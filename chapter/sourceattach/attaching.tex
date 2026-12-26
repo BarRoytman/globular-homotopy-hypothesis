@@ -1,0 +1,263 @@
+% Lean: HomotopyHypothesis/SourceAttachments/Attach.lean and HomotopyHypothesis/SourceAttachments/Pushout.lean.
+% Hypothesis ledger: blueprint/ledger/sourceattach-attaching.md.
+\section{Attaching cells along their sources}
+\label{sec:sourceattach-attaching}
+
+Throughout this section $\gext E$ is a globular extension, and the notation of
+Sections~\ref{sec:presheaf-cells} and~\ref{sec:models-attaching} is in force. The cells of a
+model are those of its underlying presheaf.
+
+Cells of dimension $n+1$ are attached to a model along source data, a family of $n$-cells of the
+model, one for each attached cell. Each attached cell has the prescribed source, and its target is
+a new cell. As for attachments along boundary data (Definition~\ref{def:is-attachment}), the
+attachment is defined by a universal property among models: a morphism of models out of it is the
+same as a morphism of models out of the base together with, for every index, a cell of the target
+model whose source is the image of the prescribed source. The source inclusion
+$\srcinc n\colon\Dm n\to\Dm{n+1}$, which names the source of the generic $(n+1)$-cell, attaches
+the generic $(n+1)$-cell along the generic $n$-cell (Lemma~\ref{lem:source-inclusion-attaches}).
+Lemma~\ref{lem:source-attachment-pushout} identifies attachments along sources with pushouts of
+families of source inclusions. These pushouts are the attachments of cells of the family $\Jsig$ of
+the source inclusions in the sense of Chapter~\ref{ch:lifting}, and are defined as such
+(Definition~\ref{def:source-inclusion-pushout}).
+
+\begin{definition}[Source data]
+  \label{def:source-data}
+  \lean{HomotopyHypothesis.Model.SourceData}
+  \leanok
+  \uses{def:presheaf, def:presheaf-cell}
+  Let $X$ be a presheaf on $\gext E$. \emph{Source data} $K$ on $X$ consist of a set $A$, a
+  dimension $n_a\ge0$ for every $a\in A$, and an $n_a$-cell $s_a\in\modcell X{n_a}$ for every
+  $a\in A$, the \emph{source} of the index $a$.
+\end{definition}
+
+Source data on a model of $\gext E$ (Definition~\ref{def:model}) are source data on its underlying
+presheaf.
+
+\begin{definition}[Images of source data, and the source data of one cell]
+  \label{def:source-data-operations}
+  \lean{HomotopyHypothesis.Model.SourceData.map, HomotopyHypothesis.Model.SourceData.single}
+  \leanok
+  \uses{def:source-data, def:presheaf-hom, def:presheaf-cell}
+  Let $X$ and $Y$ be presheaves on $\gext E$.
+  \begin{enumerate}
+    \item[(1)] Let $K$ be source data on $X$, with set $A$, dimensions $n_a$ and sources $s_a$, and
+      let $g\colon X\to Y$ be a morphism of presheaves. The \emph{image} $g(K)$ of $K$ under $g$ is
+      the source data on $Y$ with set $A$, dimensions $n_a$ and sources
+      $g(s_a)\in\modcell Y{n_a}$.
+    \item[(2)] Let $n\ge0$ and $x\in\modcell Xn$. The source data $\sdsingle x$ of the cell $x$
+      have a set with one element $\ast$, the dimension $n_\ast=n$ and the source $s_\ast=x$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Attaching cells along their sources]
+  \label{def:attaches-along-sources}
+  \lean{HomotopyHypothesis.Model.AttachesAlongSources}
+  \leanok
+  \uses{def:source-data, def:presheaf-cell, def:model-cat}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$, let $K$ be source data on $X$ with
+  set $A$, dimensions $n_a$ and sources $s_a$, and let $c=(c_a)_{a\in A}$ be a family of cells
+  $c_a\in\modcell{X'}{n_a+1}$. The morphism $i$ \emph{attaches the cells $c$ to $X$ along $K$} if
+  the following two conditions hold.
+  \begin{enumerate}
+    \item[(1)] For every $a\in A$, $\src(c_a)=i(s_a)$.
+    \item[(2)] For every model $Y$ of $\gext E$, every morphism of models $g\colon X\to Y$ and
+      every family $(z_a)_{a\in A}$ of cells $z_a\in\modcell Y{n_a+1}$ with $\src(z_a)=g(s_a)$ for
+      every $a\in A$, there is exactly one morphism of models $g'\colon X'\to Y$ with
+      $g'\circ i=g$ and $g'(c_a)=z_a$ for every $a\in A$.
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Morphisms out of an attachment along sources]
+  \label{lem:source-attachment-hom-ext}
+  \lean{HomotopyHypothesis.Model.AttachesAlongSources.hom_ext}
+  \leanok
+  \uses{def:attaches-along-sources, def:model-cat}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$ that attaches the cells
+  $(c_a)_{a\in A}$ to $X$ along source data $K$ on $X$. Let $Y$ be a model of $\gext E$ and
+  $g_1,g_2\colon X'\to Y$ morphisms of models with $g_1\circ i=g_2\circ i$ and
+  $g_1(c_a)=g_2(c_a)$ for every $a\in A$. Then $g_1=g_2$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:attaches-along-sources, lem:presheaf-map-src-tgt}
+  \leanok
+  Write $s_a$ for the sources of $K$, and put $g=g_1\circ i$ and $z_a=g_1(c_a)$. First, $z_a$ has
+  the source $g(s_a)$: by Lemma~\ref{lem:presheaf-map-src-tgt} and condition~(1) of
+  Definition~\ref{def:attaches-along-sources},
+  \[
+    \src(z_a)=g_1(\src(c_a))=g_1(i(s_a))=g(s_a).
+  \]
+  Next, condition~(2) applied to $g$ and $(z_a)_{a\in A}$ gives a morphism $g'\colon X'\to Y$ that
+  is the only one with $g'\circ i=g$ and $g'(c_a)=z_a$ for every $a$. Finally, $g_1$ has these two
+  properties by the choice of $g$ and $z_a$, and $g_2$ has them by the hypotheses; hence
+  $g_1=g'=g_2$.
+\end{proof}
+
+\begin{definition}[The morphism out of an attachment along sources given by a morphism and cells]
+  \label{def:source-attachment-lift}
+  \lean{HomotopyHypothesis.Model.AttachesAlongSources.lift}
+  \leanok
+  \uses{def:attaches-along-sources, def:model-cat, def:presheaf-cell}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$ that attaches the cells
+  $(c_a)_{a\in A}$ to $X$ along source data $K$ on $X$, with dimensions $n_a$ and sources $s_a$.
+  Let $Y$ be a model of $\gext E$, $g\colon X\to Y$ a morphism of models and $z=(z_a)_{a\in A}$ a
+  family of cells $z_a\in\modcell Y{n_a+1}$ with $\src(z_a)=g(s_a)$ for every $a\in A$. The
+  morphism of models $\salift igz\colon X'\to Y$ is the morphism $g'$ of condition~(2) of
+  Definition~\ref{def:attaches-along-sources} for $Y$, $g$ and $z$: the only morphism of models
+  $g'\colon X'\to Y$ with $g'\circ i=g$ and $g'(c_a)=z_a$ for every $a\in A$.
+\end{definition}
+
+\begin{lemma}[The morphism out of an attachment along sources extends the given data]
+  \label{lem:source-attachment-lift}
+  \lean{HomotopyHypothesis.Model.AttachesAlongSources.lift_comp,
+    HomotopyHypothesis.Model.AttachesAlongSources.lift_cell}
+  \leanok
+  \uses{def:source-attachment-lift, def:attaches-along-sources, def:presheaf-cell}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$ that attaches the cells
+  $(c_a)_{a\in A}$ to $X$ along source data $K$ on $X$, with dimensions $n_a$ and sources $s_a$,
+  let $Y$ be a model of $\gext E$, $g\colon X\to Y$ a morphism of models and $z=(z_a)_{a\in A}$ a
+  family of cells $z_a\in\modcell Y{n_a+1}$ with $\src(z_a)=g(s_a)$ for every $a\in A$. Then
+  $\salift igz\circ i=g$, and $\salift igz(c_a)=z_a$ for every $a\in A$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:source-attachment-lift, def:attaches-along-sources}
+  \leanok
+  The morphism $\salift igz$ is the morphism given by condition~(2) of
+  Definition~\ref{def:attaches-along-sources} (Definition~\ref{def:source-attachment-lift}), and
+  the two equations are the two properties that this condition asserts of it.
+\end{proof}
+
+\begin{definition}[Source inclusions]
+  \label{def:source-inclusion}
+  \lean{HomotopyHypothesis.Model.sourceInclusion, HomotopyHypothesis.Model.sourceInclusionFamily}
+  \leanok
+  \uses{def:globe-model, def:globe-cell, def:globe-model-maps, def:presheaf-cell, def:model-cat,
+    def:morphism-family}
+  Let $n\ge0$. The \emph{source inclusion} $\srcinc n\colon\Dm n\to\Dm{n+1}$ is the morphism of
+  models naming the source of the generic $(n+1)$-cell (Definitions~\ref{def:globe-cell}
+  and~\ref{def:globe-model-maps}):
+  \[
+    \srcinc n=\yelt{\src(\modgen{n+1})}.
+  \]
+  The family of morphisms of $\Mod{\gext E}$ indexed by the natural numbers whose member at $n$ is
+  $\srcinc n$ (Definition~\ref{def:morphism-family}) is written $\Jsig$.
+\end{definition}
+
+\begin{lemma}[The source inclusion attaches the generic cell]
+  \label{lem:source-inclusion-attaches}
+  \lean{HomotopyHypothesis.SourceAttachments.attachesAlongSources_sourceInclusion}
+  \leanok
+  \uses{def:source-inclusion, def:attaches-along-sources, def:source-data-operations,
+    def:globe-cell}
+  Let $n\ge0$. The source inclusion $\srcinc n\colon\Dm n\to\Dm{n+1}$ attaches the generic
+  $(n+1)$-cell $\modgen{n+1}$ to $\Dm n$ along the source data $\sdsingle{\modgen n}$ of the
+  generic $n$-cell.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:globe-model-represents, lem:presheaf-map-src-tgt, def:attaches-along-sources}
+  \leanok
+  The two conditions of Definition~\ref{def:attaches-along-sources} are checked in turn; both rest
+  on Lemma~\ref{lem:globe-model-represents}, by which a morphism out of a globe model is determined
+  by its value at the generic cell, and the morphism naming a cell takes that cell as its value
+  there.
+
+  Condition~(1). The morphism $\srcinc n$ names $\src(\modgen{n+1})$, so
+  $\srcinc n(\modgen n)=\src(\modgen{n+1})$.
+
+  Condition~(2). Let $Y$ be a model, $g\colon\Dm n\to Y$ a morphism of models and
+  $z\in\modcell Y{n+1}$ a cell with $\src(z)=g(\modgen n)$. Let $g'=\yelt z\colon\Dm{n+1}\to Y$ be
+  the morphism naming $z$, so that $g'(\modgen{n+1})=z$. The morphisms $g'\circ\srcinc n$ and $g$
+  agree at $\modgen n$: by condition~(1) and Lemma~\ref{lem:presheaf-map-src-tgt},
+  \[
+    g'(\srcinc n(\modgen n))=g'(\src(\modgen{n+1}))=\src(g'(\modgen{n+1}))=\src(z)=g(\modgen n),
+  \]
+  so $g'\circ\srcinc n=g$. Finally, a morphism $g''\colon\Dm{n+1}\to Y$ with
+  $g''(\modgen{n+1})=z$ agrees with $g'$ at the generic cell, so $g''=g'$.
+\end{proof}
+
+\begin{definition}[Pushouts of source inclusions]
+  \label{def:source-inclusion-pushout}
+  \lean{HomotopyHypothesis.Model.IsSourceInclusionPushout}
+  \leanok
+  \uses{def:source-data, def:source-inclusion, def:globe-model, def:globe-model-maps, def:model-cat,
+    def:family-attachment}
+  Let $X$ be a model of $\gext E$ and $K$ source data on $X$ with set $A$, dimensions $n_a$ and
+  sources $s_a$. Let $i\colon X\to X'$ be a morphism of models and $h=(h_a)_{a\in A}$ a family of
+  morphisms of models $h_a\colon\Dm{n_a+1}\to X'$. The pair $(i,h)$ is a \emph{pushout of the source
+  inclusions $\srcinc{n_a}$ along the morphisms $\yelt{s_a}\colon\Dm{n_a}\to X$}
+  (Definitions~\ref{def:source-inclusion} and~\ref{def:globe-model-maps}) if $i$ attaches
+  $\Jsig$-cells to $X$ along the attaching maps $(n_a,\yelt{s_a})_{a\in A}$ with characteristic maps
+  $h$ (Definition~\ref{def:family-attachment}), that is, if the following two conditions hold.
+  \begin{enumerate}
+    \item[(1)] For every $a\in A$, $h_a\circ\srcinc{n_a}=i\circ\yelt{s_a}$.
+    \item[(2)] For every model $Y$ of $\gext E$, every morphism of models $g\colon X\to Y$ and every
+      family $(g_a)_{a\in A}$ of morphisms of models $g_a\colon\Dm{n_a+1}\to Y$ with
+      $g_a\circ\srcinc{n_a}=g\circ\yelt{s_a}$ for every $a\in A$, there is exactly one morphism of
+      models $g'\colon X'\to Y$ with $g'\circ i=g$ and $g'\circ h_a=g_a$ for every $a\in A$.
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Attachments along sources are pushouts of source inclusions]
+  \label{lem:source-attachment-pushout}
+  \lean{HomotopyHypothesis.SourceAttachments.attachesAlongSources_iff_isSourceInclusionPushout,
+    HomotopyHypothesis.Model.IsSourceInclusionPushout.attachesAlongSources}
+  \leanok
+  \uses{def:attaches-along-sources, def:source-inclusion-pushout, def:source-data,
+    def:globe-model-maps, def:globe-cell, def:presheaf-cell, def:model-cat}
+  Let $X$ be a model of $\gext E$, $K$ source data on $X$ with set $A$, dimensions $n_a$ and sources
+  $s_a$, and $i\colon X\to X'$ a morphism of models.
+  \begin{enumerate}
+    \item[(a)] For every family $c=(c_a)_{a\in A}$ of cells $c_a\in\modcell{X'}{n_a+1}$, the morphism
+      $i$ attaches the cells $c$ to $X$ along $K$ (Definition~\ref{def:attaches-along-sources}) if
+      and only if the pair $\bigl(i,(\yelt{c_a})_{a\in A}\bigr)$ is a pushout of the source
+      inclusions $\srcinc{n_a}$ along the morphisms $\yelt{s_a}$
+      (Definition~\ref{def:source-inclusion-pushout}).
+    \item[(b)] For every family $h=(h_a)_{a\in A}$ of morphisms of models
+      $h_a\colon\Dm{n_a+1}\to X'$ such that $(i,h)$ is a pushout of the source inclusions
+      $\srcinc{n_a}$ along the morphisms $\yelt{s_a}$, the morphism $i$ attaches the cells
+      $h_a(\modgen{n_a+1})$ to $X$ along $K$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:globe-model-represents, lem:presheaf-map-src-tgt}
+  \leanok
+  Two computations come first, both checked at the generic cell, where a morphism out of a globe
+  model is determined (Lemma~\ref{lem:globe-model-represents}). For an $(n+1)$-cell $z$ of a model
+  $Y$, $\yelt z\circ\srcinc n=\yelt{\src(z)}$, since by Lemma~\ref{lem:presheaf-map-src-tgt} both
+  send $\modgen n$ to $\yelt z(\src(\modgen{n+1}))=\src(z)$. For a morphism of models
+  $g\colon X\to Y$ and an $n$-cell $x$ of $X$, $g\circ\yelt x=\yelt{g(x)}$, since both send
+  $\modgen n$ to $g(x)$. Moreover $z\mapsto\yelt z$ is a bijection from the $(n+1)$-cells of $Y$ onto
+  the morphisms of models $\Dm{n+1}\to Y$, with inverse $g_a\mapsto g_a(\modgen{n+1})$
+  (Lemma~\ref{lem:globe-model-represents}).
+
+  (a) Condition~(1) of the two definitions: $\yelt{c_a}\circ\srcinc{n_a}=\yelt{\src(c_a)}$ and
+  $i\circ\yelt{s_a}=\yelt{i(s_a)}$, so $\yelt{c_a}\circ\srcinc{n_a}=i\circ\yelt{s_a}$ if and only if
+  $\src(c_a)=i(s_a)$. Condition~(2): under the bijection $z_a\mapsto g_a=\yelt{z_a}$, the condition
+  $\src(z_a)=g(s_a)$ on a family of cells becomes $g_a\circ\srcinc{n_a}=\yelt{\src(z_a)}
+  =\yelt{g(s_a)}=g\circ\yelt{s_a}$, and for a morphism $g'\colon X'\to Y$ the condition
+  $g'(c_a)=z_a$ becomes $g'\circ\yelt{c_a}=\yelt{g'(c_a)}=\yelt{z_a}=g_a$. So the two universal
+  properties say the same.
+
+  (b) Each $h_a$ is the morphism naming $h_a(\modgen{n_a+1})$
+  (Lemma~\ref{lem:globe-model-represents}), so part~(a) applies to the cells
+  $h_a(\modgen{n_a+1})$.
+\end{proof}
+
+\begin{remark}[Pushouts of coproducts of source inclusions]
+  \label{rem:source-attachment-pushout}
+  Definition~\ref{def:source-inclusion-pushout} is Definition~\ref{def:family-attachment} for the
+  family $\Jsig$: the universal property of a colimit of the diagram formed by $X$, the globe models
+  $\Dm{n_a+1}$ and the spans made of $\yelt{s_a}\colon\Dm{n_a}\to X$ and
+  $\srcinc{n_a}\colon\Dm{n_a}\to\Dm{n_a+1}$ (Remark~\ref{rem:family-attachment}). The category
+  $\Mod{\gext E}$ has all colimits (Theorem~\ref{thm:model-colimits}), so the coproducts
+  $\coprod_a\Dm{n_a}$ and $\coprod_a\Dm{n_a+1}$ exist, and such a colimit is a pushout of the
+  coproduct $\coprod_a\srcinc{n_a}$ of maps of $\Jsig$ along the morphism $\coprod_a\Dm{n_a}\to X$
+  induced by the $\yelt{s_a}$. By Lemma~\ref{lem:source-attachment-pushout}, attachments along
+  source data are therefore the pushouts of coproducts of maps of $\Jsig$ of the usual definition.
+  Coproducts of models are never chosen in this blueprint, and this last step, which needs them,
+  is not stated. Lemma~\ref{lem:source-inclusion-attaches} is the case of one cell attached to
+  $\Dm n$.
+\end{remark}

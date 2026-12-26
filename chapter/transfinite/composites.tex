@@ -1,0 +1,629 @@
+% Lean: HomotopyHypothesis/Prerequisites/TransfiniteChainDiagram.lean,
+% HomotopyHypothesis/Transfinite/ChainColimitExt.lean, CompositeExt.lean and CompositeModels.lean.
+% The constructions in the proofs of the corollaries, with no node of their own: the refined chain,
+% its continuity and its cocone, for both corollaries, in Prerequisites/TransfiniteChainLex.lean,
+% TransfiniteChainLexMap.lean and TransfiniteChainLexColimit.lean; the towers on it in
+% Transfinite/CompositeExtTower.lean and CompositeModelsTower.lean.
+\section{Transfinite composites}
+\label{sec:transfinite-composites}
+
+This section proves two things about chains of length $I$ (Definition~\ref{def:transfinite-chain}).
+First, every chain of length $I$ in $\Ext$ has a colimit cocone, and a cocone under such a chain is
+a colimit exactly when its underlying functors form a colimit of the underlying categories
+(Theorem~\ref{thm:transfinite-chain-ext-colimit}). Second, transfinite composites of relative
+cellular morphisms are relative cellular. For a chain of length $I$ in $\Ext$ that is continuous at
+every limit stage, with a presentation of its morphism from every stage to its successor, the leg
+at the base of a colimit cocone has a presentation in the sense of
+Definition~\ref{def:rel-cellular} whose generators correspond bijectively to the generators of all
+the given presentations, with the same fillers in the vertex
+(Corollary~\ref{cor:transfinite-composite}). The same holds for chains of length $I$ of models,
+with relative cell complexes and their attached cells
+(Corollary~\ref{cor:transfinite-composite-model}).
+
+A well-ordered set with an element is a directed set under its order $\le$; so are the stages of
+length $I$, which contain the base (Definition~\ref{def:well-order-directed}). A chain of length $I$
+is a diagram over the directed set of its stages, sending $s\le t$ to its morphism from $s$ to $t$,
+and it has the same cocones and the same colimits as this diagram
+(Definition~\ref{def:transfinite-chain-diagram} and
+Lemma~\ref{lem:transfinite-chain-diagram-colimit}). Theorem~\ref{thm:transfinite-chain-ext-colimit}
+is the case of this diagram of Theorems~\ref{thm:ext-colimit-exists}
+and~\ref{thm:ext-colimit-underlying}.
+
+The proofs of the corollaries refine the chain. For a stage $s$ that has a successor $\wsucc s$,
+the morphism from $s$ to $\wsucc s$ is replaced by the chain of its presentation, indexed by the
+natural numbers, whose colimit is the stage $\wsucc s$. The refined chain has length
+$\lexst{\stageset I}$, the lexicographic stages of $\stageset I$ (Definition~\ref{def:lex-stages}):
+its object at the start $(s,0)$ of the block of $s$ is the stage $s$ of the given chain, and its
+object at $(s,n)$, $n\ge1$, is stage $n$ of the presentation of the morphism from $s$ to
+$\wsucc s$. With the generators, or the cells, of step $k$ of that presentation adjoined at
+$(s,k+1)$, the refined chain is a tower of length $\lexst{\stageset I}$. The stage $(s,k+1)$ is the
+successor of $(s,k)$ (Lemma~\ref{lem:lex-block-succ}), where Lemmas~\ref{lem:free-stage-succ}
+and~\ref{lem:free-stage-model-succ} apply. At the start $(t,0)$ of a block nothing is adjoined, and
+the refined chain is continuous there: at $(\stagebase,0)$ because only the base of the stages of
+length $\lexst{\stageset I}$ lies below it, and the morphism from the base to it is the identity;
+at the other starts by the colimit property of the presentation of the morphism into $t$ if $t$ is
+a successor, and by the continuity of the given chain at $t$ if $t$ is a limit, since the stages of
+a block, or the starts of the earlier blocks, are cofinal below $(t,0)$
+(Lemma~\ref{lem:lex-cofinal}). The given colimit cocone, read at the starts of the blocks, gives a
+colimit cocone of the refined chain. Theorems~\ref{thm:omega-suffices-ext}
+and~\ref{thm:omega-suffices-models} then replace the presentation of length $\lexst{\stageset I}$
+by a presentation indexed by the natural numbers. The refined chain, its tower and its cocone are
+built in the proofs of the corollaries and enter no statement.
+
+Three points are not standard. First, the corollaries take the colimit cocone as given, as
+Theorem~\ref{thm:rel-cellular-chain} does. For globular extensions one exists by
+Theorem~\ref{thm:transfinite-chain-ext-colimit}; for models, colimits of chains are formalized only
+for chains indexed by the natural numbers (Theorem~\ref{thm:model-chain-objectwise}). Second, the
+presentations of the steps are indexed by the pairs $(s,t)$ of a stage and its successor, as the
+filler data of a classical tower are (Definition~\ref{def:classical-tower}), so that the statements
+choose no successor. Third, the refined chain has two stages at the bottom with the object of the
+base: the base of the stages of length $\lexst{\stageset I}$, and the start $(\stagebase,0)$ of the
+block of the base $\stagebase$ of $\stageset I$, at which nothing is adjoined
+(Remark~\ref{rem:transfinite-composite}). Nothing is assumed of the globular extension at the base,
+nor of the globular extension whose models are considered.
+
+\subsection{Colimits of chains of length \texorpdfstring{$I$}{I} of globular extensions}
+
+\begin{definition}[The directed set of a well-ordered set]
+  \label{def:well-order-directed}
+  \lean{HomotopyHypothesis.CategoryTheory.WellOrder.toDirected,
+    HomotopyHypothesis.CategoryTheory.WellOrder.stagesDirected}
+  \leanok
+  \uses{def:well-order, def:directed-order, def:stage-order}
+  \begin{enumerate}
+    \item[(1)] Let $J$ be a well-ordered set that has an element. The \emph{directed set of $J$} is
+      the set $J$ with the relation $\le$ of $J$ (Definition~\ref{def:well-order}); it is a directed
+      set (Definition~\ref{def:directed-order}).
+    \item[(2)] Let $I$ be a well-ordered set. The \emph{directed set of the stages of length $I$} is
+      the directed set of the well-ordered set $\stageset I$ (Definition~\ref{def:stage-order}),
+      which has the element $\stagebase$. Its category is $\dircat{\stageset I}$, with exactly one
+      morphism $s\to t$ if $s\le t$ and none otherwise.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:directed-order, def:well-order, def:stage-order}
+  \leanok
+  (1) The four conditions of Definition~\ref{def:directed-order}(1). (a) The relation $\le$ is
+  reflexive by its definition. (b) It is transitive: if $a<b$ and $b<c$, then $a<c$ by
+  transitivity (Definition~\ref{def:well-order}(ii)), and if one of the two relations is an
+  equation, it is substituted into the other. (c) For $a,b\in J$, totality
+  (Definition~\ref{def:well-order}(iii)) gives $a<b$, $a=b$ or $b<a$; in the first two cases $b$ is
+  an upper bound of $a$ and $b$, and in the third case $a$ is. (d) The set $J$ has an element by
+  hypothesis. (2) The set $\stageset I$ with its relation $<$ is a well-ordered set
+  (Definition~\ref{def:stage-order}), and it has the element $\stagebase$; its category is that of
+  Definition~\ref{def:directed-order}(2).
+\end{proof}
+
+\begin{definition}[The diagram of a chain of length $I$]
+  \label{def:transfinite-chain-diagram}
+  \lean{HomotopyHypothesis.CategoryTheory.TChainFrom.toDiagram,
+    HomotopyHypothesis.CategoryTheory.TChainFrom.CoconeAt.toCocone,
+    HomotopyHypothesis.CategoryTheory.TChainFrom.CoconeAt.ofCocone}
+  \leanok
+  \uses{def:transfinite-chain, def:transfinite-chain-cocone, def:well-order-directed,
+    def:directed-order, def:cocone, def:functor}
+  Let $\cat C$ be a category, $I$ a well-ordered set and $(X_s,x_{s,t})$ a chain of length $I$ in
+  $\cat C$ starting at an object $X$ (Definition~\ref{def:transfinite-chain}).
+  \begin{enumerate}
+    \item[(1)] The \emph{diagram} of $(X_s,x_{s,t})$ is the functor
+      $\tchdiag{X_s,x_{s,t}}\colon\dircat{\stageset I}\to\cat C$, a diagram over the directed set of
+      the stages of length $I$ (Definitions~\ref{def:well-order-directed}
+      and~\ref{def:directed-order}), with $\tchdiag{X_s,x_{s,t}}(s)=X_s$ for every stage $s$ and
+      $\tchdiag{X_s,x_{s,t}}(s\to t)=x_{s,t}$ for all stages $s\le t$.
+    \item[(2)] For a cocone $\gamma$ under $(X_s,x_{s,t})$ with vertex $Z$
+      (Definition~\ref{def:transfinite-chain-cocone}), $\tchdiag\gamma$ is the cocone under
+      $\tchdiag{X_s,x_{s,t}}$ (Definition~\ref{def:cocone}) with vertex $Z$ and legs
+      $\tchdiag\gamma_s=\gamma_s$.
+    \item[(3)] For a cocone $\delta$ under $\tchdiag{X_s,x_{s,t}}$ with vertex $Z$,
+      $\tchundiag\delta$ is the cocone under $(X_s,x_{s,t})$ with vertex $Z$ and legs
+      $\tchundiag\delta_s=\delta_s$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:transfinite-chain, def:functor, def:cocone, def:transfinite-chain-cocone}
+  \leanok
+  (1) The data form a functor (Definition~\ref{def:functor}). The identity $s\to s$ is sent to
+  $x_{s,s}=\id_{X_s}$, and for stages $s\le t\le r$ the composite of $s\to t$ and $t\to r$, which is
+  $s\to r$, is sent to $x_{s,r}=x_{t,r}\circ x_{s,t}$, by conditions~(1) and~(2) of
+  Definition~\ref{def:transfinite-chain}. (2) and~(3): the condition of
+  Definition~\ref{def:cocone} for a family of morphisms $c_s\colon X_s\to Z$ at the morphism
+  $s\to t$ is $c_t\circ x_{s,t}=c_s$, which is the condition of
+  Definition~\ref{def:transfinite-chain-cocone} at the stages $s\le t$. So a family of legs is a
+  cocone under the diagram exactly when it is a cocone under the chain.
+\end{proof}
+
+\begin{lemma}[A cocone under a chain of length $I$ and under its diagram]
+  \label{lem:transfinite-chain-diagram-colimit}
+  \lean{HomotopyHypothesis.CategoryTheory.TChainFrom.CoconeAt.isColimit_iff_toCocone}
+  \leanok
+  \uses{def:transfinite-chain-diagram, def:transfinite-chain-colimit, def:colimit}
+  Let $\cat C$ be a category, $I$ a well-ordered set, $(X_s,x_{s,t})$ a chain of length $I$ in
+  $\cat C$ starting at an object $X$, and $\gamma$ a cocone under $(X_s,x_{s,t})$ with vertex $Z$.
+  Then $\gamma$ is a colimit (Definition~\ref{def:transfinite-chain-colimit}) if and only if the
+  cocone $\tchdiag\gamma$ under the diagram $\tchdiag{X_s,x_{s,t}}$
+  (Definition~\ref{def:transfinite-chain-diagram}) is a colimit (Definition~\ref{def:colimit}).
+\end{lemma}
+
+\begin{proof}
+  \uses{def:transfinite-chain-diagram, def:transfinite-chain-colimit, def:colimit}
+  \leanok
+  The two universal properties ask, for a cocone with vertex $V$ and legs $\delta_s$, for exactly
+  one morphism $m\colon Z\to V$ with $m\circ\gamma_s=\delta_s$ for every stage $s$; they differ only
+  in the cocones they range over, and Definition~\ref{def:transfinite-chain-diagram}(2) and~(3) pass
+  between the two kinds of cocones without changing the vertex or the legs. First, let $\gamma$ be a
+  colimit and $\delta$ a cocone under $\tchdiag{X_s,x_{s,t}}$ with vertex $V$: the universal
+  property of $\gamma$ (Definition~\ref{def:transfinite-chain-colimit}) at the cocone
+  $\tchundiag\delta$ is the universal property of $\tchdiag\gamma$ (Definition~\ref{def:colimit}) at
+  $\delta$. Conversely, let $\tchdiag\gamma$ be a colimit and $\delta$ a cocone under
+  $(X_s,x_{s,t})$ with vertex $V$: the universal property of $\tchdiag\gamma$ at $\tchdiag\delta$ is
+  that of $\gamma$ at $\delta$.
+\end{proof}
+
+\begin{remark}[Chains of length $I$ and chains indexed by the natural numbers]
+  \label{rem:transfinite-chain-diagram}
+  Definition~\ref{def:transfinite-chain-diagram} and
+  Lemma~\ref{lem:transfinite-chain-diagram-colimit} are the counterparts for chains of length $I$ of
+  Definition~\ref{def:chain-diagram} and Lemma~\ref{lem:chain-diagram-colimit}, and they are
+  simpler. A chain of length $I$ carries all its morphisms $x_{s,t}$
+  (Remark~\ref{rem:transfinite-chain}), so its diagram needs no composites of steps, and a cocone
+  under the chain and the corresponding cocone under its diagram are the same family of legs. A
+  well-ordered set may be empty, while a directed set may not
+  (Definition~\ref{def:directed-order}(1)(d)); the stages of length $I$ contain the base, so their
+  directed set exists for every well-ordered set $I$.
+\end{remark}
+
+\begin{definition}[Underlying functors that form a colimit, for a chain of length $I$]
+  \label{def:transfinite-chain-underlying-colimit}
+  \lean{HomotopyHypothesis.CategoryTheory.TChainFrom.CoconeAt.IsUnderlyingColimit}
+  \leanok
+  \uses{def:transfinite-chain, def:transfinite-chain-cocone, def:ext-cat, def:globular-functor,
+    def:small-category, def:functor}
+  Let $I$ be a well-ordered set, $(\gext E_s,F_{s,s'})$ a chain of length $I$ in $\Ext$ starting at
+  a globular extension $\gext E$ (Definitions~\ref{def:transfinite-chain} and~\ref{def:ext-cat}),
+  $\gext L$ a globular extension, and $\lambda$ a cocone under $(\gext E_s,F_{s,s'})$ with vertex
+  $\gext L$ and legs $\lambda_s\colon\gext E_s\to\gext L$
+  (Definition~\ref{def:transfinite-chain-cocone}). The underlying functors of $\lambda$ \emph{form a
+  colimit of the underlying categories} if for every small category $\cat D$ and all functors
+  $\mu_s\colon\gext E_s\to\cat D$, one for each stage $s$ of length $I$, with
+  $\mu_{s'}\circ F_{s,s'}=\mu_s$ for all stages $s\le s'$, there is exactly one functor
+  $u\colon\gext L\to\cat D$ with $u\circ\lambda_s=\mu_s$ for every stage $s$. Here $F_{s,s'}$ and
+  $\lambda_s$ stand for their underlying functors.
+\end{definition}
+
+\begin{theorem}[Colimits of chains of length $I$ of globular extensions]
+  \label{thm:transfinite-chain-ext-colimit}
+  \lean{HomotopyHypothesis.Globular.exists_transfinite_chain_colimit_extCat,
+    HomotopyHypothesis.Globular.exists_tchain_isColimit_extCat,
+    HomotopyHypothesis.Globular.tchain_isColimit_iff_isUnderlyingColimit}
+  \leanok
+  \uses{def:transfinite-chain, def:transfinite-chain-cocone, def:transfinite-chain-colimit,
+    def:ext-cat, def:transfinite-chain-underlying-colimit}
+  Let $I$ be a well-ordered set and $(\gext E_s,F_{s,s'})$ a chain of length $I$ in $\Ext$ starting
+  at a globular extension $\gext E$ (Definition~\ref{def:transfinite-chain}).
+  \begin{enumerate}
+    \item[(1)] The chain has a colimit cocone in $\Ext$: there are a globular extension $\gext L$ and
+      a cocone under $(\gext E_s,F_{s,s'})$ with vertex $\gext L$ that is a colimit
+      (Definition~\ref{def:transfinite-chain-colimit}).
+    \item[(2)] For every globular extension $\gext L$, a cocone $\lambda$ under $(\gext E_s,F_{s,s'})$
+      in $\Ext$ with vertex $\gext L$ is a colimit if and only if its underlying functors form a
+      colimit of the underlying categories
+      (Definition~\ref{def:transfinite-chain-underlying-colimit}).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:ext-colimit-exists, thm:ext-colimit-underlying, lem:transfinite-chain-diagram-colimit,
+    def:well-order-directed, def:transfinite-chain-diagram, def:underlying-colimit,
+    def:transfinite-chain-underlying-colimit}
+  \leanok
+  Both parts go through the diagram $\tchdiag{\gext E_s,F_{s,s'}}$ of the chain, a diagram of
+  globular extensions over the directed set of the stages of length $I$
+  (Definitions~\ref{def:well-order-directed} and~\ref{def:transfinite-chain-diagram}).
+
+  (1) Theorem~\ref{thm:ext-colimit-exists}, applied to this directed set and this diagram, gives a
+  colimit cocone $\delta$ under $\tchdiag{\gext E_s,F_{s,s'}}$, with vertex $\gext L$ say. The cocone
+  $\tchundiag\delta$ under the chain has the vertex $\gext L$ and the legs of $\delta$, so the cocone
+  $\tchdiag{\tchundiag\delta}$ has the vertex and the legs of $\delta$ and is $\delta$, a colimit
+  cocone. By Lemma~\ref{lem:transfinite-chain-diagram-colimit}, $\tchundiag\delta$ is a colimit of
+  the chain.
+
+  (2) By Lemma~\ref{lem:transfinite-chain-diagram-colimit}, $\lambda$ is a colimit of the chain
+  exactly when $\tchdiag\lambda$ is a colimit cocone under $\tchdiag{\gext E_s,F_{s,s'}}$; by
+  Theorem~\ref{thm:ext-colimit-underlying} for the directed set of the stages, exactly when the
+  underlying functors of $\tchdiag\lambda$ form a colimit of the underlying categories in the sense
+  of Definition~\ref{def:underlying-colimit}. That condition is the condition of
+  Definition~\ref{def:transfinite-chain-underlying-colimit} for $\lambda$, since the diagram sends the
+  morphism $s\to s'$ to $F_{s,s'}$ and $\tchdiag\lambda$ has the legs of $\lambda$; in the
+  formalization the two conditions are equal by definition.
+\end{proof}
+
+\begin{remark}[Colimits of chains of length $I$ and the transfinite composites]
+  \label{rem:transfinite-chain-ext-colimit}
+  For a chain indexed by the natural numbers, the condition on the underlying functors asks for
+  compatibility with the steps only (Definition~\ref{def:chain-underlying-colimit}), and
+  Lemma~\ref{lem:chain-underlying-colimit} compares it with the condition for the diagram of the
+  chain. A chain of length $I$ has no steps into its limit stages, and
+  Definition~\ref{def:transfinite-chain-underlying-colimit} asks for compatibility with all its
+  morphisms $F_{s,s'}$, which is the condition for its diagram; no comparison lemma is needed.
+  Neither the statement nor the proof of Theorem~\ref{thm:transfinite-chain-ext-colimit} uses the
+  construction of Section~\ref{sec:ext-colimits}, only its two theorems
+  (Remark~\ref{rem:ext-colim-local}).
+
+  The corollaries of the next subsection take a colimit cocone as given, and their proofs do not use
+  Theorem~\ref{thm:transfinite-chain-ext-colimit}. By part~(1) of the theorem, a chain of length $I$
+  in $\Ext$ that is continuous at its limit stages, and whose morphisms from a stage to its
+  successor are relative cellular, has a colimit cocone, and Corollary~\ref{cor:transfinite-composite}(2)
+  applies to it. The formalization does not state this combination.
+\end{remark}
+
+\subsection{Transfinite composites}
+
+Throughout this subsection $I$ is a well-ordered set, and stages, successors and limit stages are
+those of $\stageset I$, as in Section~\ref{sec:transfinite-towers}: a stage $t$ is the successor of
+a stage $s$ if $s<t$ and $t\le r$ for every stage $r>s$, and a limit stage is a stage that is a
+limit in $\stageset I$ (Definition~\ref{def:succ-limit-stage}). Every element of $I$ is a successor
+or a limit stage, and not both (Remark~\ref{rem:succ-limit}); the base is neither. A stage $s$ that
+has a successor has exactly one, $\wsucc s$ (Definition~\ref{def:lex-stages}(1)). For a presentation
+$(\celltower T,\rho)$ of a morphism of globular extensions $F\colon\gext A\to\gext B$, the filler of
+a generator $g\in\towerGens{\celltower T}$ in $\gext B$ is that of Definition~\ref{def:gen-filler};
+for a presentation $Q$ of a morphism of models, $\modcellof Qa$ is the attached cell of an index
+$a\in\modidx Q$, with its dimension (Definition~\ref{def:presentation-index}).
+
+\begin{corollary}[Transfinite composites of relative cellular morphisms]
+  \label{cor:transfinite-composite}
+  \lean{HomotopyHypothesis.Globular.exists_relCellular_transfinite_composite,
+    HomotopyHypothesis.Globular.isRelativeCellular_transfinite_composite}
+  \leanok
+  \uses{def:transfinite-chain, def:stage-order, def:succ-limit-stage,
+    def:transfinite-chain-continuous, def:transfinite-chain-cocone, def:transfinite-chain-colimit,
+    def:ext-cat, def:rel-cellular, def:tower-generator, def:gen-filler, def:gen-filler-cell,
+    def:image-filler, def:packaged-cell, def:is-rel-cellular}
+  Let $\gext C$ be a globular extension, $I$ a well-ordered set, $(\gext E_s,F_{s,s'})$ a chain of
+  length $I$ in $\Ext$ starting at $\gext C$ (Definition~\ref{def:transfinite-chain}) that is
+  continuous at every stage that is a limit in $\stageset I$ (Definitions~\ref{def:succ-limit-stage}
+  and~\ref{def:transfinite-chain-continuous}), and $\lambda$ a colimit cocone under it in $\Ext$ with
+  vertex $\gext L$ and legs $\lambda_s\colon\gext E_s\to\gext L$
+  (Definitions~\ref{def:transfinite-chain-cocone} and~\ref{def:transfinite-chain-colimit}).
+  \begin{enumerate}
+    \item[(1)] For all stages $s$ and $t$ such that $t$ is the successor of $s$ in $\stageset I$, let
+      $R_{s,t}=(\celltower T_{s,t},\rho^{s,t})$ be a presentation of $F_{s,t}$ as a relative cellular
+      morphism (Definition~\ref{def:rel-cellular}). Then $\lambda_{\stagebase}\colon\gext C\to\gext L$
+      has a presentation $P=(\celltower T,\pi)$ as a relative cellular morphism, and there is a
+      bijection $e$ from $\towerGens{\celltower T}$ onto the set of the triples $(s,t,g)$ of stages
+      $s$ and $t$ such that $t$ is the successor of $s$ in $\stageset I$ and a generator
+      $g\in\towerGens{\celltower T_{s,t}}$ (Definition~\ref{def:tower-generator}), with the following
+      property: for every generator $r$ of $\celltower T$ with $e(r)=(s,t,g)$, the packaged filler
+      of $r$ in $\gext L$ (Definition~\ref{def:gen-filler-cell}) is the packaged cell
+      (Definition~\ref{def:packaged-cell}) of the image under $\lambda_t$
+      (Definition~\ref{def:image-filler}) of the filler of $g$ in $\gext E_t$ for the presentation
+      $R_{s,t}$ (Definition~\ref{def:gen-filler}).
+    \item[(2)] If $F_{s,t}$ is relative cellular (Definition~\ref{def:is-rel-cellular}) for all
+      stages $s$ and $t$ such that $t$ is the successor of $s$ in $\stageset I$, then
+      $\lambda_{\stagebase}$ is relative cellular.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \uses{def:lex-stages, lem:lex-block-succ, lem:lex-cofinal, lem:stage-trichotomy,
+    lem:chain-composite, lem:chain-cocone-composite, lem:free-stage-succ, thm:omega-suffices-ext,
+    def:chain-composite, def:transfinite-chain, def:free-stage, def:transfinite-chain-continuous,
+    def:transfinite-tower, def:cellular-tower, def:rel-cellular, def:transfinite-rel-cellular,
+    def:transfinite-tower-generator, def:gen-filler, def:is-rel-cellular}
+  \leanok
+  Part~(2) follows from part~(1): choose a presentation $R_{s,t}$ of every $F_{s,t}$, $t$ the
+  successor of $s$ (Definition~\ref{def:is-rel-cellular}); part~(1) gives a presentation of
+  $\lambda_{\stagebase}$. For part~(1), let $s$ be a stage that has a successor $\wsucc s$
+  (Definition~\ref{def:lex-stages}(1)), and write $R_s=R_{s,\wsucc s}$, with tower $\celltower T_s$,
+  chain $\gext E_s=\gext E^s_0\to\gext E^s_1\to\cdots$, steps
+  $r^s_n\colon\gext E^s_n\to\gext E^s_{n+1}$, filler data $K^s_n=(J^s_n,p^s_n,h^s_n)$ and colimit
+  legs $\rho^s_n\colon\gext E^s_n\to\gext E_{\wsucc s}$, so that $\rho^s_0=F_{s,\wsucc s}$
+  (Definition~\ref{def:rel-cellular}). For a stage $s$ without a successor write
+  $\gext E^s_0=\gext E_s$. So $\gext E^s_n$ is defined exactly when $(s,n)$ is a lexicographic stage
+  of $\stageset I$ (Definition~\ref{def:lex-stages}(2)).
+
+  Step~1: the refined chain. There is a chain of length $\lexst{\stageset I}$ in $\Ext$ starting at
+  $\gext C$ (Definition~\ref{def:transfinite-chain}) with the object $\gext E^s_n$ at the
+  lexicographic stage $(s,n)$ and the following morphisms $b_{q,q'}$, for lexicographic stages
+  $q\le q'$. Within a block, $b_{(s,n),(s,n')}$, for $n\le n'$, is the identity of $\gext E_s$ if
+  $n'=0$, and otherwise the composite $\chcomp{r^s}{n}{n'}$ of the steps of $R_s$ from $n$ to $n'$
+  (Definition~\ref{def:chain-composite}). Across blocks, for $s<s'$,
+  $b_{(s,n),(s',n')}=b_{(s',0),(s',n')}\circ x$, where $x\colon\gext E^s_n\to\gext E_{s'}$ is
+  $F_{s,s'}$ if $n=0$, and $F_{\wsucc s,s'}\circ\rho^s_n$ if $n\ge1$; here $\wsucc s\le s'$ by the
+  successor property of $\wsucc s$. The base of the stages of length $\lexst{\stageset I}$ lies below
+  $(\stagebase,0)$; the object there is $\gext C=\gext E^{\stagebase}_0$, and the morphism from it to
+  a lexicographic stage $q$ is $b_{(\stagebase,0),q}$. The conditions $b_{q,q}=\id$ and
+  $b_{q',q''}\circ b_{q,q'}=b_{q,q''}$ of Definition~\ref{def:transfinite-chain} hold in four cases,
+  according to whether each of the two comparisons stays within a block. Within a block they are
+  Lemma~\ref{lem:chain-composite}. Leaving the block of $s$ after moving within it, from $(s,n)$ to
+  $(s,n')$, uses $\rho^s_{n'}\circ\chcomp{r^s}{n}{n'}=\rho^s_n$
+  (Lemma~\ref{lem:chain-cocone-composite}), and for $n=0$ moreover $\rho^s_0=F_{s,\wsucc s}$ and
+  $F_{\wsucc s,s'}\circ F_{s,\wsucc s}=F_{s,s'}$. Entering a block at its start and then moving
+  within it is Lemma~\ref{lem:chain-composite} again, and crossing two blocks uses the case of
+  leaving a block from its start and the laws of the chain $(\gext E_s,F_{s,s'})$. Three kinds of
+  morphisms of the refined chain are used below: between starts, $b_{(r,0),(r',0)}=F_{r,r'}$ for
+  stages $r\le r'$; within a block, $b_{(s,k),(s,k+1)}=\chcomp{r^s}{k}{k+1}=r^s_k$
+  (Lemma~\ref{lem:chain-composite}); and into the next block, $b_{(s,m),(\wsucc s,0)}=\rho^s_m$ for
+  every $m$, which is $F_{s,\wsucc s}=\rho^s_0$ for $m=0$ and $F_{\wsucc s,\wsucc s}\circ\rho^s_m=\rho^s_m$
+  for $m\ge1$. In the formalization $b_{(s,n),(s',n')}$ is defined by a classical case distinction
+  on whether $s<s'$, and in the other case, where $s=s'$, the morphism within the block is carried
+  along the equation of the two lexicographic stages. The formalization builds this chain once,
+  for chains of length $I$ in any category, from the following data: for all stages $s$ and $t$
+  such that $t$ is the successor of $s$, a chain indexed by the natural numbers starting at the
+  stage $s$, and a cocone under it with vertex the stage $t$ whose leg at $0$ is the morphism from
+  $s$ to $t$; here these are the chain and the colimit cocone of $R_{s,t}$. That these cocones are
+  colimits is not part of the data, and only Step~3(b) uses it. The continuity of the refined
+  chain at the starts of the blocks (Step~3) and its cocone (Step~4) are proved in the same
+  generality.
+
+  Step~2: the tower. At the stage $(s,k+1)$ the generators adjoined are the indices $j\in J^s_k$,
+  each with source stage $(s,k)$, pair $p^s_{k,j}$, a parallel pair of $\gext E^s_k$, and filler
+  $h^s_{k,j}$, a filler of the parallel pair $r^s_k(p^s_{k,j})=b_{(s,k),(s,k+1)}(p^s_{k,j})$ of
+  $\gext E^s_{k+1}$; no generator is adjoined at the start of a block. These data form a cellular
+  tower $\celltower B$ of length $\lexst{\stageset I}$ from $\gext C$
+  (Definition~\ref{def:transfinite-tower}) once the stage at every element of $\lexst{\stageset I}$
+  is freely generated by the earlier stages and the generators adjoined there
+  (Definition~\ref{def:free-stage}). At $(s,k+1)$ this is
+  Lemma~\ref{lem:free-stage-succ}: the stage $(s,k+1)$ is the successor of $(s,k)$ in
+  $\lexst{\stageset I}$ (Lemma~\ref{lem:lex-block-succ}), hence also among the stages of length
+  $\lexst{\stageset I}$, whose base lies below every lexicographic stage; and
+  $b_{(s,k),(s,k+1)}=r^s_k$ adjoins exactly the fillers of $K^s_k$
+  (Definition~\ref{def:cellular-tower}). In the formalization $K^s_k$ is carried along the equation
+  $b_{(s,k),(s,k+1)}=r^s_k$, with the same indices and pairs and with fillers that have the same
+  packaged cells (Remark~\ref{rem:filler-moves}); the pairs and the fillers are given by cases on
+  $k$, so that $\gext E^s_k$ is the object at $(s,k)$ by definition.
+
+  Step~3: the starts of the blocks. At a start $(t,0)$ no generator is adjoined, so the condition of
+  Definition~\ref{def:free-stage} there is that the refined chain is continuous at $(t,0)$
+  (Definition~\ref{def:transfinite-chain-continuous} and Remark~\ref{rem:free-stage}). Let $G$ be a
+  cocone below $(t,0)$ with vertex $\gext Z$ and legs $G_q$. By Lemma~\ref{lem:stage-trichotomy} for
+  the well-ordered set $\stageset I$, one of three cases holds.
+
+  (a) No stage lies below $t$. Then $t=\stagebase$, since the base lies below every element of $I$.
+  No lexicographic stage lies below $(\stagebase,0)$, so only the base of the stages of length
+  $\lexst{\stageset I}$ does, and the morphism from it to $(\stagebase,0)$ is $\id_{\gext C}$. The
+  leg of $G$ at the base is the only morphism $U\colon\gext C\to\gext Z$ with the required equation.
+
+  (b) The stage $t$ is the successor of a stage $s$; then $t=\wsucc s$. The legs $G_{(s,m)}$,
+  $m\in\mathbb N$, form a cocone under the chain of $R_s$, since $b_{(s,m),(s,m+1)}=r^s_m$. Since
+  $\rho^s$ is a colimit (Definition~\ref{def:rel-cellular}), there is exactly one morphism
+  $U\colon\gext E_t\to\gext Z$ with $U\circ\rho^s_m=G_{(s,m)}$, that is,
+  $U\circ b_{(s,m),(t,0)}=G_{(s,m)}$, for every $m$. Every stage $q<(t,0)$ lies at or below some
+  $(s,m)$: a lexicographic stage by Lemma~\ref{lem:lex-cofinal}(2), and the base since it lies below
+  $(s,0)$. Then
+  $U\circ b_{q,(t,0)}=U\circ b_{(s,m),(t,0)}\circ b_{q,(s,m)}=G_{(s,m)}\circ b_{q,(s,m)}=G_q$. A
+  morphism $U'$ with $U'\circ b_{q,(t,0)}=G_q$ for every stage $q<(t,0)$ satisfies
+  $U'\circ\rho^s_m=G_{(s,m)}$ for every $m$, so $U'=U$.
+
+  (c) The stage $t$ is a limit. The legs $G_{(r,0)}$, $r<t$, form a cocone below $t$ under the chain
+  $(\gext E_s,F_{s,s'})$, since $b_{(r,0),(r',0)}=F_{r,r'}$. Since that chain is continuous at $t$,
+  there is exactly one $U\colon\gext E_t\to\gext Z$ with $U\circ F_{r,t}=G_{(r,0)}$, that is,
+  $U\circ b_{(r,0),(t,0)}=G_{(r,0)}$, for every stage $r<t$. Every stage $q<(t,0)$ lies at or below
+  some $(r,0)$ with $r<t$: a lexicographic stage by Lemma~\ref{lem:lex-cofinal}(3), and the base
+  since it lies below $(\stagebase,0)$ and $\stagebase<t$. So $U\circ b_{q,(t,0)}=G_q$ for every
+  stage $q<(t,0)$, as in~(b), and $U$ is unique by the uniqueness in the continuity of the chain at
+  $t$. Continuity is used here and nowhere else.
+
+  Step~4: the cocone. The morphisms $\lambda'_{(s,0)}=\lambda_s$ and
+  $\lambda'_{(s,n)}=\lambda_{\wsucc s}\circ\rho^s_n$ for $n\ge1$, with $\lambda_{\stagebase}$ at the
+  base, form a cocone $\lambda'$ under the refined chain with vertex $\gext L$: within a block by
+  Lemma~\ref{lem:chain-cocone-composite}, with
+  $\lambda_{\wsucc s}\circ\rho^s_0=\lambda_{\wsucc s}\circ F_{s,\wsucc s}=\lambda_s$ for $n=0$, and
+  across blocks by the cocone equations of $\lambda$. It is a colimit. Let $\varepsilon$ be a cocone
+  under the refined chain with vertex $\gext V$. Its legs $\varepsilon_{(r,0)}$ form a cocone under
+  $(\gext E_s,F_{s,s'})$, since $b_{(r,0),(r',0)}=F_{r,r'}$, and since $\lambda$ is a colimit there is
+  exactly one $m\colon\gext L\to\gext V$ with $m\circ\lambda_r=\varepsilon_{(r,0)}$ for every stage
+  $r$. Every stage $q$ of length $\lexst{\stageset I}$ lies at or below some start $(r,0)$
+  (Lemma~\ref{lem:lex-cofinal}(1); the base lies below $(\stagebase,0)$), so
+  $m\circ\lambda'_q=m\circ\lambda_r\circ b_{q,(r,0)}=\varepsilon_{(r,0)}\circ b_{q,(r,0)}=\varepsilon_q$;
+  and a morphism $m'$ with $m'\circ\lambda'_q=\varepsilon_q$ for every $q$ satisfies
+  $m'\circ\lambda_r=\varepsilon_{(r,0)}$ for every $r$, so $m'=m$. The leg of $\lambda'$ at the base
+  is $\lambda_{\stagebase}$, so $(\celltower B,\lambda')$ is a presentation of length
+  $\lexst{\stageset I}$ of $\lambda_{\stagebase}$ as a relative cellular morphism
+  (Definition~\ref{def:transfinite-rel-cellular}).
+
+  Step~5: the generators. By Theorem~\ref{thm:omega-suffices-ext}, applied to
+  $(\celltower B,\lambda')$, there are a presentation $P=(\celltower T,\pi)$ of $\lambda_{\stagebase}$
+  as a relative cellular morphism and a bijection
+  $e_0\colon\towerGens{\celltower T}\to\towerGens{\celltower B}$ such that, for every generator $r$
+  of $\celltower T$, the filler of $r$ in $\gext L$ and the filler of $e_0(r)$ read in $\gext L$ are
+  the same cell. The generators of $\celltower B$ are the pairs $((s,k+1),j)$ with $j\in J^s_k$
+  (Definition~\ref{def:transfinite-tower-generator}), and $\theta((s,k+1),j)=(s,\wsucc s,(k,j))$ is a
+  bijection onto the set of triples of the statement: two generators with the same image have the
+  same $s$, $k$ and $j$, and a triple $(s,t,(k,j))$ has $t=\wsucc s$
+  (Definition~\ref{def:lex-stages}(1)) and is the image of $((s,k+1),j)$. The filler of
+  $((s,k+1),j)$ read in $\gext L$ (Definition~\ref{def:transfinite-rel-cellular}(3)) is
+  $\lambda'_{(s,k+1)}(h^s_{k,j})=\lambda_{\wsucc s}(\rho^s_{k+1}(h^s_{k,j}))$, the image under
+  $\lambda_{\wsucc s}$ of the filler $\rho^s_{k+1}(h^s_{k,j})$ of $(k,j)$ in $\gext E_{\wsucc s}$
+  (Definition~\ref{def:gen-filler}). So $e=\theta\circ e_0$ is a bijection as required. In the
+  formalization the fillers are compared as packaged cells, and the image of a cell under the
+  composite $\lambda_{\wsucc s}\circ\rho^s_{k+1}$ is the image under $\lambda_{\wsucc s}$ of its image
+  under $\rho^s_{k+1}$ (Remark~\ref{rem:packaged-cells}).
+\end{proof}
+
+\begin{corollary}[Transfinite composites of relative cell complexes]
+  \label{cor:transfinite-composite-model}
+  \lean{HomotopyHypothesis.Model.exists_relCellComplex_transfinite_composite,
+    HomotopyHypothesis.Model.isRelCellComplex_transfinite_composite}
+  \leanok
+  \uses{def:transfinite-chain, def:stage-order, def:succ-limit-stage,
+    def:transfinite-chain-continuous, def:transfinite-chain-cocone, def:transfinite-chain-colimit,
+    def:model-cat, def:rel-cell-complex, def:presentation-index, def:presheaf-cell}
+  Let $\gext E$ be a globular extension, $I$ a well-ordered set, $X$ a model of $\gext E$,
+  $(\modstage Xs,i_{s,s'})$ a chain of length $I$ in $\Mod{\gext E}$ starting at $X$
+  (Definition~\ref{def:transfinite-chain}) that is continuous at every stage that is a limit in
+  $\stageset I$ (Definitions~\ref{def:succ-limit-stage} and~\ref{def:transfinite-chain-continuous}),
+  and $\lambda$ a colimit cocone under it in $\Mod{\gext E}$ with vertex $Y$ and legs
+  $\lambda_s\colon\modstage Xs\to Y$ (Definitions~\ref{def:transfinite-chain-cocone}
+  and~\ref{def:transfinite-chain-colimit}).
+  \begin{enumerate}
+    \item[(1)] For all stages $s$ and $t$ such that $t$ is the successor of $s$ in $\stageset I$, let
+      $Q_{s,t}$ be a presentation of $i_{s,t}$ as a relative cell complex
+      (Definition~\ref{def:rel-cell-complex}). Then $\lambda_{\stagebase}\colon X\to Y$ has a
+      presentation $R$ as a relative cell complex, and there is a bijection $e$ from its index set
+      $\modidx R$ onto the set of the triples $(s,t,a)$ of stages $s$ and $t$ such that $t$ is the
+      successor of $s$ in $\stageset I$ and an index $a\in\modidx{Q_{s,t}}$
+      (Definition~\ref{def:presentation-index}), with
+      $\modcellof Rr=\lambda_t\bigl(\modcellof{Q_{s,t}}a\bigr)$ for every $r\in\modidx R$ with
+      $e(r)=(s,t,a)$; here $\lambda_t$ acts on a cell of $\modstage Xt$ with its dimension by
+      $\lambda_t(m,y)=(m,\lambda_t(y))$.
+    \item[(2)] If $i_{s,t}$ is a relative cell complex (Definition~\ref{def:rel-cell-complex}) for
+      all stages $s$ and $t$ such that $t$ is the successor of $s$ in $\stageset I$, then
+      $\lambda_{\stagebase}$ is a relative cell complex.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \uses{def:lex-stages, lem:lex-block-succ, lem:lex-cofinal, lem:stage-trichotomy,
+    lem:chain-composite, lem:chain-cocone-composite, lem:free-stage-model-succ,
+    thm:omega-suffices-models, def:chain-composite, def:transfinite-chain, def:free-stage-model,
+    def:transfinite-chain-continuous, def:transfinite-model-tower, def:rel-cell-complex,
+    def:transfinite-rel-cell-complex, def:transfinite-presentation-index, def:presentation-index}
+  \leanok
+  Part~(2) follows from part~(1): choose a presentation $Q_{s,t}$ of every $i_{s,t}$, $t$ the
+  successor of $s$ (Definition~\ref{def:rel-cell-complex}). For part~(1), let $s$ be a stage that has
+  a successor $\wsucc s$ (Definition~\ref{def:lex-stages}(1)), and write $Q_s=Q_{s,\wsucc s}$, with
+  chain $\modstage Xs=\modstage X{s,0}\to\modstage X{s,1}\to\cdots$, steps
+  $i^s_k\colon\modstage X{s,k}\to\modstage X{s,k+1}$, cell data $K^s_k$ on $\modstage X{s,k}$ with
+  set $A^s_k$, dimensions $\dim^s_k a$ and boundary data $\beta^s_{k,a}$, cells
+  $c^s_{k,a}\in\modcell{\modstage X{s,k+1}}{\dim^s_k a}$ attached by $i^s_k$, and colimit legs
+  $\rho^s_k\colon\modstage X{s,k}\to\modstage X{\wsucc s}$, so that $\rho^s_0=i_{s,\wsucc s}$
+  (Definition~\ref{def:rel-cell-complex}). For a stage $s$ without a successor write
+  $\modstage X{s,0}=\modstage Xs$.
+
+  Step~1: the refined chain. As for globular extensions, there is a chain of length
+  $\lexst{\stageset I}$ in $\Mod{\gext E}$ starting at $X$ (Definition~\ref{def:transfinite-chain})
+  with the object $\modstage X{s,n}$ at the lexicographic stage $(s,n)$ and the following morphisms
+  $b_{q,q'}$. Within a block, $b_{(s,n),(s,n')}$ is the identity of $\modstage Xs$ if $n'=0$ and the
+  composite $\chcomp{i^s}{n}{n'}$ of the steps of $Q_s$ otherwise
+  (Definition~\ref{def:chain-composite}); across blocks, for $s<s'$,
+  $b_{(s,n),(s',n')}=b_{(s',0),(s',n')}\circ x$ with $x=i_{s,s'}$ if $n=0$ and
+  $x=i_{\wsucc s,s'}\circ\rho^s_n$ if $n\ge1$; the base of the stages of length
+  $\lexst{\stageset I}$ has the object $X$ and the morphisms of $(\stagebase,0)$. The laws of a chain
+  hold in the four cases of staying within a block or crossing blocks, by
+  Lemmas~\ref{lem:chain-composite} and~\ref{lem:chain-cocone-composite}, the equation
+  $\rho^s_0=i_{s,\wsucc s}$ and the laws of the chain $(\modstage Xs,i_{s,s'})$. Moreover
+  $b_{(r,0),(r',0)}=i_{r,r'}$ for stages $r\le r'$, $b_{(s,k),(s,k+1)}=i^s_k$, and
+  $b_{(s,m),(\wsucc s,0)}=\rho^s_m$ for every $m$. The formalization builds it, its continuity at
+  the starts of the blocks and its cocone by the construction for chains of length $I$ in any
+  category that it uses for globular extensions, here from the chains and the colimit cocones of
+  the $Q_{s,t}$; only Step~3(b) uses that these cocones are colimits.
+
+  Step~2: the tower. At the stage $(s,k+1)$ the cells attached are the indices $a\in A^s_k$, each
+  with source stage $(s,k)$, dimension $\dim^s_k a$, boundary datum
+  $\beta^s_{k,a}\in\Bd{\modstage X{s,k}}{\dim^s_k a}$ and cell $c^s_{k,a}$; no cell is attached at
+  the start of a block. These data form a tower of models $\celltower B$ of length
+  $\lexst{\stageset I}$ starting at $X$ (Definition~\ref{def:transfinite-model-tower}) once the
+  stage at every element of $\lexst{\stageset I}$ is freely generated by the earlier stages and
+  the cells attached there (Definition~\ref{def:free-stage-model}). At $(s,k+1)$ this is
+  Lemma~\ref{lem:free-stage-model-succ}: the stage $(s,k+1)$ is the successor of $(s,k)$ in
+  $\lexst{\stageset I}$ (Lemma~\ref{lem:lex-block-succ}), hence also among the stages of length
+  $\lexst{\stageset I}$, and $b_{(s,k),(s,k+1)}=i^s_k$ attaches the cells $c^s_{k,a}$ to
+  $\modstage X{s,k}$ along $K^s_k$ (Definition~\ref{def:rel-cell-complex}). In the formalization the
+  boundary data are given by cases on $k$, so that $\modstage X{s,k}$ is the object at $(s,k)$ by
+  definition; the index sets, the dimensions and the cells are given for every $k$ at once.
+
+  Step~3: the starts of the blocks. At a start $(t,0)$ no cell is attached, so condition~(1) of
+  Definition~\ref{def:free-stage-model} holds there vacuously and condition~(2) says that the refined
+  chain is continuous at $(t,0)$ (Definition~\ref{def:transfinite-chain-continuous}). Let $G$ be a
+  cocone below $(t,0)$ with vertex $Z$ and legs $G_q$. By Lemma~\ref{lem:stage-trichotomy} for
+  $\stageset I$, one of three cases holds.
+
+  (a) No stage lies below $t$, so $t=\stagebase$: only the base lies below $(\stagebase,0)$, the
+  morphism from it to $(\stagebase,0)$ is $\id_X$, and the leg of $G$ at the base is the only
+  factorization.
+
+  (b) The stage $t$ is the successor of a stage $s$, so $t=\wsucc s$. The legs $G_{(s,m)}$ form a
+  cocone under the chain of $Q_s$, since $b_{(s,m),(s,m+1)}=i^s_m$, and since $\rho^s$ is a colimit
+  (Definition~\ref{def:rel-cell-complex}) there is exactly one morphism of models
+  $U\colon\modstage Xt\to Z$ with $U\circ\rho^s_m=G_{(s,m)}$, that is,
+  $U\circ b_{(s,m),(t,0)}=G_{(s,m)}$, for every $m$. Every stage $q<(t,0)$ lies at or below some
+  $(s,m)$ (Lemma~\ref{lem:lex-cofinal}(2); the base lies below $(s,0)$), so
+  $U\circ b_{q,(t,0)}=U\circ b_{(s,m),(t,0)}\circ b_{q,(s,m)}=G_{(s,m)}\circ b_{q,(s,m)}=G_q$ for
+  every stage $q<(t,0)$; and a morphism $U'$ with $U'\circ b_{q,(t,0)}=G_q$ for every stage
+  $q<(t,0)$ satisfies $U'\circ\rho^s_m=G_{(s,m)}$ for every $m$, so $U'=U$.
+
+  (c) The stage $t$ is a limit. The legs $G_{(r,0)}$, $r<t$, form a cocone below $t$ under the chain
+  $(\modstage Xs,i_{s,s'})$, since $b_{(r,0),(r',0)}=i_{r,r'}$, and by the continuity of that chain at
+  $t$ there is exactly one $U\colon\modstage Xt\to Z$ with $U\circ i_{r,t}=G_{(r,0)}$ for every stage
+  $r<t$. Every stage $q<(t,0)$ lies at or below some $(r,0)$ with $r<t$
+  (Lemma~\ref{lem:lex-cofinal}(3); the base lies below $(\stagebase,0)$, and $\stagebase<t$), so
+  $U\circ b_{q,(t,0)}=G_q$ for every stage $q<(t,0)$, and $U$ is unique by the uniqueness in the
+  continuity at $t$. Continuity is used here and nowhere else.
+
+  Step~4: the cocone. The morphisms $\lambda'_{(s,0)}=\lambda_s$ and
+  $\lambda'_{(s,n)}=\lambda_{\wsucc s}\circ\rho^s_n$ for $n\ge1$, with $\lambda_{\stagebase}$ at the
+  base, form a cocone $\lambda'$ under the refined chain with vertex $Y$, by
+  Lemma~\ref{lem:chain-cocone-composite}, the equation $\rho^s_0=i_{s,\wsucc s}$ and the cocone
+  equations of $\lambda$. It is a colimit: for a cocone $\varepsilon$ under the refined chain with
+  vertex $V$, the legs $\varepsilon_{(r,0)}$ form a cocone under $(\modstage Xs,i_{s,s'})$, so there is
+  exactly one $m\colon Y\to V$ with $m\circ\lambda_r=\varepsilon_{(r,0)}$ for every stage $r$; every
+  stage of length $\lexst{\stageset I}$ lies at or below some start $(r,0)$
+  (Lemma~\ref{lem:lex-cofinal}(1)), so $m\circ\lambda'_q=\varepsilon_q$ for every stage $q$, and a
+  morphism with these equations is $m$. So $(\celltower B,\lambda')$ is a presentation of length
+  $\lexst{\stageset I}$ of $\lambda_{\stagebase}$ as a relative cell complex
+  (Definition~\ref{def:transfinite-rel-cell-complex}).
+
+  Step~5: the cells. By Theorem~\ref{thm:omega-suffices-models}, applied to
+  $(\celltower B,\lambda')$, the morphism $\lambda_{\stagebase}$ has a presentation $R$ as a relative
+  cell complex with a bijection $e_0$ from $\modidx R$ onto the index set of
+  $(\celltower B,\lambda')$ such that the attached cell of $e_0(r)$ is $\modcellof Rr$ for every
+  $r\in\modidx R$. That index set consists of the pairs $((s,k+1),a)$ with $a\in A^s_k$
+  (Definition~\ref{def:transfinite-presentation-index}), and $\theta((s,k+1),a)=(s,\wsucc s,(k,a))$
+  is a bijection onto the set of triples of the statement: two indices with the same image have the
+  same $s$, $k$ and $a$, and a triple $(s,t,(k,a))$ has $t=\wsucc s$
+  (Definition~\ref{def:lex-stages}(1)) and is the image of $((s,k+1),a)$. The attached cell of
+  $((s,k+1),a)$ is
+  \[
+    \bigl(\dim^s_k a,\ \lambda'_{(s,k+1)}(c^s_{k,a})\bigr)
+      =\bigl(\dim^s_k a,\ \lambda_{\wsucc s}(\rho^s_{k+1}(c^s_{k,a}))\bigr)
+      =\lambda_{\wsucc s}\bigl(\modcellof{Q_s}{k,a}\bigr),
+  \]
+  by Definitions~\ref{def:transfinite-presentation-index} and~\ref{def:presentation-index}; in the
+  formalization the two sides are equal by definition. So $e=\theta\circ e_0$ is a bijection as
+  required.
+\end{proof}
+
+\begin{remark}[Reading the two corollaries]
+  \label{rem:transfinite-composite}
+  In the proof, the bijection of Corollary~\ref{cor:transfinite-composite}(1) is the composite of
+  the bijection of Theorem~\ref{thm:omega-suffices-ext} with the bijection that sends a generator
+  adjoined at the lexicographic stage $(s,k+1)$ of the refined tower to the triple of $s$, of
+  $\wsucc s$ and of the generator, at step $k$, of the presentation of the morphism from $s$ to
+  $\wsucc s$; the same holds for models. The fillers are compared as packaged cells, as in
+  Theorem~\ref{thm:omega-suffices-ext} (Remark~\ref{rem:omega-suffices}); the image under
+  $\lambda_t$ of the filler of $g$ in $\gext E_t$ is a filler of the image pair
+  (Lemma~\ref{lem:image-filler}). For models the cells are compared with their dimensions in
+  $\modcells Y$, and no packaged cells are needed.
+
+  Nothing is assumed of the globular extension $\gext C$, nor of the globular extension $\gext E$
+  whose models are considered. Continuity is asked at the limit stages only and used there only, at
+  the start $(t,0)$ of the block of a limit stage $t$. At the start $(\wsucc s,0)$ of the block of a
+  successor stage $\wsucc s$ the refined chain is continuous by the colimit property of the
+  presentation of the morphism from $s$ to $\wsucc s$, and at $(\stagebase,0)$ because only the base
+  of the stages of length $\lexst{\stageset I}$ lies below it, and the morphism from the base to it
+  is the identity. The presentations of the steps are indexed by the pairs $(s,t)$ with $t$ the
+  successor of $s$; such a pair is determined by either of its entries
+  (Definition~\ref{def:lex-stages}(1) and Lemma~\ref{lem:succ-unique}(1)). In the formalization
+  the index is a triple of $s$, $t$ and a proof that $t$ is the successor of $s$, as for the filler
+  data of a classical tower (Remark~\ref{rem:classical-tower}); the proofs use, for every stage $s$
+  that has a successor, the presentation of the morphism from $s$ to $\wsucc s$, and they meet an
+  index $(s,t)$ by substituting $\wsucc s$ for $t$.
+
+  The stages of length $\lexst{\stageset I}$ have a base of their own, below the start
+  $(\stagebase,0)$ of the block of the base of $\stageset I$. Both carry the object at the base of
+  the given chain, the morphism between them is the identity, and nothing is adjoined at
+  $(\stagebase,0)$. If the base has a successor in $\stageset I$, its block refines the morphism from
+  the base to that successor; on paper the successor is the least element of $I$, when $I$ is not
+  empty.
+
+  For $I=\mathbb N$ there is no limit stage, the successor of $\stagebase$ is $0$ and that of $k$ is
+  $k+1$ (Lemma~\ref{lem:nat-pred-succ}), and the chain of length $\mathbb N$ of a chain indexed by
+  the natural numbers has the steps as its morphisms from a stage to its successor
+  (Definition~\ref{def:chain-length-nat} and Lemma~\ref{lem:omega-chain-transfinite}). Read in this
+  way, Corollary~\ref{cor:transfinite-composite}(2) gives Theorem~\ref{thm:rel-cellular-chain}
+  again, and Corollary~\ref{cor:transfinite-composite-model}(1) gives part~(1) of
+  Theorem~\ref{thm:flatten} again, without the scheduling of the dependencies of part~(2). The
+  formalization does not derive the two theorems in this way.
+\end{remark}

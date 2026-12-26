@@ -1,0 +1,210 @@
+\section{Restriction of models}
+\label{sec:models-restriction}
+
+Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions. A presheaf $Y$
+on $\gext D$ restricts along the underlying functor of $F$ to the presheaf
+$\psres FY$ on $\gext C$ with $(\psres FY)(c)=Y(F(c))$
+(Definition~\ref{def:presheaf-restrict-along}). This section shows that $\psres FY$
+is a model of $\gext C$ exactly when $Y$ is a model of $\gext D$
+(Lemma~\ref{lem:model-restrict-iff}), so that restriction is a functor
+$\psres F{}\colon\Mod{\gext D}\to\Mod{\gext C}$; that this functor is faithful when
+$F$ is surjective on objects (Lemma~\ref{lem:restrict-faithful}); that cell data
+restrict with the same indices and dimensions
+(Definition~\ref{def:cell-data-restrict}); and that restriction carries colimit
+cocones of chains of models to colimit cocones
+(Theorem~\ref{thm:restrict-chain-colimit}). Cells and boundary data of $Y$ are read
+in $\psres FY$ through the identifications of
+Section~\ref{sec:presheaf-cells-restrict}.
+
+\begin{lemma}[Models and restriction]
+  \label{lem:model-restrict-iff}
+  \lean{HomotopyHypothesis.Model.isModel_restrictAlong_iff}
+  \leanok
+  \uses{def:model, def:presheaf-restrict-along, def:globular-functor}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions and $Y$ a
+  presheaf on $\gext D$. Then the restriction $\psres FY$ of $Y$ along the
+  underlying functor of $F$ is a model of $\gext C$ if and only if $Y$ is a model of
+  $\gext D$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:model, def:globular-functor, def:globular-extension, def:sends-to-limit,
+    def:presheaf-restrict-along, lem:colimit-unique, lem:sends-to-limit-iso}
+  \leanok
+  Both conditions are checked one table $T$ at a time
+  (Definition~\ref{def:model}). Let $\incl_{\gext C}$ and $\incl_{\gext D}$ be the
+  functors from the globes. The image $\mapc Fc$ of a cocone $c$ under
+  $\incl_{\gext C}\circ\diag T$ is a cocone under
+  $F\circ\incl_{\gext C}\circ\diag T=\incl_{\gext D}\circ\diag T$, by condition~(1)
+  of Definition~\ref{def:globular-functor}, and $\psres FY$ sends $c$ to a limit
+  exactly when $Y$ sends $\mapc Fc$ to a limit: both statements are about the same
+  sets $Y(F(\cdot))$ and the same maps $Y(F(c_v))$
+  (Definitions~\ref{def:sends-to-limit} and~\ref{def:presheaf-restrict-along}).
+
+  If $Y$ is a model, let $c$ be a colimit cocone under $\incl_{\gext C}\circ\diag T$.
+  Its image $\mapc Fc$ is a colimit cocone by condition~(2) of
+  Definition~\ref{def:globular-functor}, so $Y$ sends it to a limit, and $\psres FY$
+  sends $c$ to a limit.
+
+  Conversely, let $\psres FY$ be a model and let $d$ be a colimit cocone under
+  $\incl_{\gext D}\circ\diag T$. Since $\gext C$ is a globular extension, there is a
+  colimit cocone $c_0$ under $\incl_{\gext C}\circ\diag T$
+  (Definition~\ref{def:globular-extension}). The presheaf $\psres FY$ sends $c_0$ to
+  a limit, that is, $Y$ sends $\mapc F{c_0}$ to a limit, and $\mapc F{c_0}$ is a
+  colimit cocone by condition~(2) of Definition~\ref{def:globular-functor}. By
+  Lemma~\ref{lem:colimit-unique} there is an isomorphism from the vertex of
+  $\mapc F{c_0}$ to the vertex of $d$ compatible with the legs, and by
+  Lemma~\ref{lem:sends-to-limit-iso} $Y$ sends $d$ to a limit.
+
+  In the formalization the diagram $\incl_{\gext D}\circ\diag T$ is
+  $F\circ\incl_{\gext C}\circ\diag T$ only through condition~(1), an equation of
+  functors. The argument is therefore carried out for a variable functor $I$ from
+  the globes with an equation $F\circ\incl_{\gext C}=I$, which is eliminated by
+  substitution, and then applied to $I=\incl_{\gext D}$.
+\end{proof}
+
+\begin{definition}[Restriction of models]
+  \label{def:restrict-model}
+  \lean{HomotopyHypothesis.Model.restrictModel, HomotopyHypothesis.Model.restrictModelHom,
+    HomotopyHypothesis.Model.restrictFunctor}
+  \leanok
+  \uses{def:model-cat, def:presheaf-restrict-along, def:globular-functor, def:functor}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions. The
+  \emph{restriction} of a model $Y$ of $\gext D$ along $F$ is the model $\psres FY$
+  of $\gext C$, the restriction of $Y$ along the underlying functor of $F$. The
+  \emph{restriction} of a morphism of models $u\colon Y\to W$ of $\gext D$ is the
+  morphism of models $\psres Fu\colon\psres FY\to\psres FW$ of $\gext C$ with
+  components $(\psres Fu)_c=u_{F(c)}$. \emph{Restriction of models} along $F$ is the
+  functor $\psres F{}\colon\Mod{\gext D}\to\Mod{\gext C}$ with $Y\mapsto\psres FY$ and
+  $u\mapsto\psres Fu$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:model-restrict-iff, def:presheaf-restrict-along, def:model-cat,
+    lem:presheaf-restrict-functorial}
+  \leanok
+  The construction is well defined. For a model $Y$ of $\gext D$, the presheaf
+  $\psres FY$ is a model of $\gext C$ by Lemma~\ref{lem:model-restrict-iff}. The
+  restriction $\psres Fu$ is a morphism of presheaves
+  (Definition~\ref{def:presheaf-restrict-along}) between models, hence a morphism of
+  models (Definition~\ref{def:model-cat}). Restriction preserves identities and
+  composites (Lemma~\ref{lem:presheaf-restrict-functorial}), so it is a functor; in
+  the formalization both laws hold by definition.
+\end{proof}
+
+\begin{lemma}[Restriction along a morphism surjective on objects is faithful]
+  \label{lem:restrict-faithful}
+  \lean{HomotopyHypothesis.Model.restrictModelHom_injective}
+  \leanok
+  \uses{def:restrict-model, def:model-cat, def:globular-functor}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions whose function
+  on objects is surjective, let $Y_1$ and $Y_2$ be models of $\gext D$, and let
+  $\alpha,\alpha'\colon Y_1\to Y_2$ be morphisms of models with
+  $\psres F\alpha=\psres F{\alpha'}$. Then $\alpha=\alpha'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:presheaf-hom-ext, def:restrict-model}
+  \leanok
+  By Lemma~\ref{lem:presheaf-hom-ext} it suffices to show $\alpha_b=\alpha'_b$ for
+  every object $b$ of $\gext D$. By the surjectivity of $F$ on objects, $b=F(a)$ for
+  an object $a$ of $\gext C$. Then
+  $\alpha_b=(\psres F\alpha)_a=(\psres F{\alpha'})_a=\alpha'_b$, by the definition of
+  the components of a restriction (Definition~\ref{def:restrict-model}).
+\end{proof}
+
+\begin{definition}[Restriction of cell data]
+  \label{def:cell-data-restrict}
+  \lean{HomotopyHypothesis.Model.CellData.restrictAlong}
+  \leanok
+  \uses{def:cell-data, def:bdry-to-restrict, def:presheaf-restrict-along}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $Y$ a presheaf
+  on $\gext D$, and $K$ cell data on $Y$ with set $A$, dimensions $\dim a$ and
+  boundary data $\beta_a\in\Bd Y{\dim a}$ (Definition~\ref{def:cell-data}). The
+  \emph{restriction} $\psres FK$ of $K$ along $F$ is the cell data on $\psres FY$
+  with the set $A$, the dimensions $\dim a$, and the boundary data $\beta_a$ read as
+  boundary data of $\psres FY$ by Definition~\ref{def:bdry-to-restrict}.
+\end{definition}
+
+\begin{theorem}[Restriction preserves colimits of chains of models]
+  \label{thm:restrict-chain-colimit}
+  \lean{HomotopyHypothesis.Model.isChainColimit_restrict}
+  \leanok
+  \uses{def:restrict-model, def:chain, def:chain-cocone, def:chain-colimit,
+    def:chain-colimit-unbundled, def:model-cat}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $X$ a model
+  of $\gext D$, $\chain X$ a chain in $\Mod{\gext D}$ starting at $X$, with objects
+  $\modstage Xn$ and steps $i_n$, and $\gamma$ a colimit cocone under $\chain X$ in
+  $\Mod{\gext D}$ with vertex $Y$. Then the restricted legs
+  $\psres F{\gamma_n}\colon\psres F{\modstage Xn}\to\psres FY$ form a colimit cocone
+  in $\Mod{\gext C}$, with vertex $\psres FY$, of the chain
+  $(\psres F{\modstage Xn},\psres F{i_n})_n$ given by its stages and steps
+  (Definition~\ref{def:chain-colimit-unbundled}).
+\end{theorem}
+
+\begin{proof}
+  \uses{def:chain-cocone, lem:presheaf-restrict-functorial, def:model-chain-colimit,
+    thm:model-chain-colimit, lem:chain-colimit-unique, def:presheaf-chain-colimit,
+    lem:presheaf-hom-ext, def:iso}
+  \leanok
+  Condition~(1) of Definition~\ref{def:chain-colimit-unbundled} follows from the
+  cocone equation of $\gamma$ (Definition~\ref{def:chain-cocone}) and
+  Lemma~\ref{lem:presheaf-restrict-functorial}:
+  $\psres F{\gamma_{n+1}}\circ\psres F{i_n}=\psres F{(\gamma_{n+1}\circ i_n)}
+  =\psres F{\gamma_n}$. For condition~(2), let $W$ be a model of $\gext C$ and
+  $e_n\colon\psres F{\modstage Xn}\to W$ morphisms of models with
+  $e_{n+1}\circ\psres F{i_n}=e_n$ for every $n$.
+
+  Step 1: a morphism out of the objectwise colimit. Let $\modstage X\infty$ be the
+  objectwise colimit of $\chain X$, with legs $\chleg n$
+  (Definition~\ref{def:model-chain-colimit}). At an object $a$ of $\gext C$, an
+  element of $(\psres F{\modstage X\infty})(a)=\modstage X\infty(F(a))$ is a class
+  $\chcls nx$ of an element $x\in\modstage Xn(F(a))$
+  (Definition~\ref{def:presheaf-chain-colimit}). The value $(e_n)_a(x)$ respects the
+  generating relation $(n,x)\sim(n+1,i_n(x))$, because
+  $e_{n+1}\circ\psres F{i_n}=e_n$, and it is natural in $a$ because each $e_n$ is.
+  This defines a morphism of models $m_0\colon\psres F{\modstage X\infty}\to W$ with
+  $m_0(\chcls nx)=e_n(x)$.
+
+  Step 2: existence. The cocones $\gamma$ and $(\chleg n)_n$ are both colimit cocones
+  under $\chain X$ in $\Mod{\gext D}$ (Theorem~\ref{thm:model-chain-colimit}), so
+  there is an isomorphism $\varphi\colon Y\iso\modstage X\infty$ with
+  $\varphi\circ\gamma_n=\chleg n$ for every $n$
+  (Lemma~\ref{lem:chain-colimit-unique}). Let $m=m_0\circ\psres F\varphi$. Then
+  $m\circ\psres F{\gamma_n}=m_0\circ\psres F{\chleg n}=e_n$, by
+  Lemma~\ref{lem:presheaf-restrict-functorial} and the definition of $m_0$.
+
+  Step 3: uniqueness. Let $m'\colon\psres FY\to W$ satisfy
+  $m'\circ\psres F{\gamma_n}=e_n$ for every $n$. Since
+  $\varphi^{-1}\circ\chleg n=\gamma_n$ (Definition~\ref{def:iso}), the morphisms
+  $m'\circ\psres F{\varphi^{-1}}$ and $m_0$ both send $\chcls nx$ to $e_n(x)$, and
+  every element of $\modstage X\infty(F(a))$ is such a class, so the two morphisms are
+  equal (Lemma~\ref{lem:presheaf-hom-ext}). Hence
+  $m'=m'\circ\psres F{\varphi^{-1}}\circ\psres F\varphi=m_0\circ\psres F\varphi=m$.
+\end{proof}
+
+\begin{remark}[Restrictions and transports in the formalization]
+  \label{rem:restrict-transport-encoding}
+  The sets, restriction maps and components of a restricted model are those of the
+  model at the images under $F$ by definition
+  (Remark~\ref{rem:presheaf-restrict}). So are the restriction along an identity,
+  $\psres{\id}{Y}=Y$, and the restriction along a composite,
+  $\psres{(G\circ F)}{Y}=\psres F{(\psres GY)}$; the later sections compute with
+  these equations without naming them. The restriction of an isomorphism of models
+  $e\colon Y\iso W$ is its image $\psres Fe$ under the functor $\psres F{}$
+  (Definition~\ref{def:map-iso}), whose forward morphism is the restriction of the
+  forward morphism of $e$.
+
+  The restrictions of a model along two equal morphisms $G=G'\colon\gext A\to\gext B$
+  are equal only through the equation $G=G'$, not by definition. The formalization
+  accounts for this by the transport morphisms of Remark~\ref{rem:transport} in
+  $\Mod{\gext A}$. The transport $\psres GT\to\psres{G'}T$ of a model $T$ of
+  $\gext B$ is, at an object $a$ of $\gext A$, the restriction of $T$ along the
+  transport morphism $G'(a)\to G(a)$ of the equation $G'(a)=G(a)$, and these
+  transports commute with the restrictions $\psres Gu$ and $\psres{G'}u$ of a
+  morphism of models $u$. On paper both facts are identities, and this blueprint has
+  no node for them. They are used where restrictions along the two sides of an
+  equation of morphisms are compared: for the model of a morphism into $\End{X}$
+  (Section~\ref{sec:end-extension}) and along a tower
+  (Section~\ref{sec:models-glue}).
+\end{remark}

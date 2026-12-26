@@ -1,0 +1,177 @@
+% Chapter "Globular extensions": opening prose. The sections follow in
+% globes.tex, tables.tex, extensions.tex, cells.tex, indiscrete.tex,
+% presheafcells.tex, restrictcells.tex, twocells.tex, thetazero.tex, tablelabels.tex,
+% tabledisks.tex, tableslots.tex, completions.tex, uptotwocells.tex, rigidity.tex, reindex.tex
+% and extcolimits.tex.
+
+This chapter defines globular extensions, their morphisms and the two-cells
+between morphisms, constructs the globular extension $\Th$, and proves four
+theorems about globular completions: $\Th$ is a globular completion
+(Theorem~\ref{thm:theta-zero-completion}), every globular completion is
+tabular (Theorem~\ref{thm:completion-tabular}), any two globular
+completions are equivalent (Theorem~\ref{thm:completions-equivalent}), and in
+a globular completion the cells of a globular sum of a table are exactly the
+cells of the table (Theorem~\ref{thm:completion-table-cells}). It also proves
+that every diagram of globular extensions over a directed set, and in
+particular every chain, has a colimit cocone in the category $\Ext$ of
+globular extensions (Definition~\ref{def:ext-cat}), and that a cocone under
+such a diagram, or under a chain, is a colimit in $\Ext$ exactly when its
+underlying functors form a colimit of the underlying categories
+(Theorems~\ref{thm:ext-colimit-exists}, \ref{thm:ext-colimit-underlying}
+and~\ref{thm:chain-ext-colimit}, Section~\ref{sec:ext-colimits}). A
+globular extension is a small category $\gext{E}$ with a functor
+$\incl \colon \Glob \to \gext{E}$ from the category of globes such that, for
+every table $T$, there is a colimit cocone under the composite
+$\incl \circ \diag{T}$ of $\incl$ with the diagram of $T$; the vertices of
+these colimit cocones are the globular sums of $T$, and $\gext{E}$ is tabular
+if each of its objects is a globular sum of some table
+(Definitions~\ref{def:globular-extension}, \ref{def:globular-sum}
+and~\ref{def:tabular}). A globular sum structure on an object $Z$ is a table
+$T$ together with a colimit cocone under $\incl \circ \diag{T}$ with vertex
+$Z$; unlike being a globular sum, it is data
+(Definition~\ref{def:globular-sum-structure} and
+Remark~\ref{rem:globular-sum-structure}). A globular completion is a
+globular extension $\Theta$ that is bi-initial for the two-cells: it has a
+morphism to every globular extension, and any two such morphisms are joined
+by exactly one two-cell (Definition~\ref{def:completion}). The chapter also
+defines the cells, parallel pairs and boundary data of a presheaf on a
+globular extension, and their images under morphisms of presheaves
+(Section~\ref{sec:presheaf-cells}); a model of a globular extension
+(Chapter~\ref{ch:models}) has the cells and boundary data of its underlying
+presheaf. It shows that a presheaf restricted along a morphism of globular
+extensions has the cells and boundary data of the presheaf
+(Section~\ref{sec:presheaf-cells-restrict}), and it records the facts about
+cells that later chapters use: which objects receive a globe, which extensions
+have fillers (Section~\ref{sec:cells}), how a morphism into a globe factors
+through a top face (Section~\ref{sec:globes}), and the indiscrete extensions,
+into which a morphism of globular extensions is the same as a function on
+objects (Section~\ref{sec:indiscrete-ext}).
+
+The argument runs as follows. If $\gext{E}$ is tabular, two morphisms
+$F, G \colon \gext{E} \to \gext{E}'$ are joined by at most one two-cell
+(Lemma~\ref{lem:two-cell-unique}): an object $Z$ of $\gext{E}$ is the vertex
+of a colimit cocone under a table diagram, with legs $c_X$, the image cells
+$F(c_X)$ are the legs of a colimit cocone, and the condition
+$\alpha_Z \circ F(c_X) = G(c_X)$ that a two-cell $\alpha \colon F \natto G$
+satisfies at these cells (Definition~\ref{def:two-cell}) determines
+$\alpha_Z$. The objects of $\Th$ are the tables and its morphisms are the
+morphisms between their globular sets; each table is the vertex of its
+tautological cocone, which is a colimit, and so $\Th$ is tabular
+(Lemma~\ref{lem:theta-zero-tabular}).
+Every globular extension $\gext{E}$ receives the comparison morphism
+$\thzCmp{\gext{E}} \colon \Th \to \gext{E}$, which sends a table to the
+vertex of a chosen colimit cocone under its diagram in $\gext{E}$
+(Definition~\ref{def:compare}), and any two morphisms
+$F, G \colon \Th \to \gext{E}$ are joined by the two-cell whose component at a
+table is the mediating morphism between the images under $F$ and under $G$ of
+its tautological cocone (Definition~\ref{def:theta-zero-two-cell}). Its
+naturality and its condition on cells rest on the fact that every cell of
+$\Th$ is a leg of a tautological cocone composed with the image of a
+morphism of globes (Lemma~\ref{lem:theta-zero-cell}). With the uniqueness of two-cells, this
+shows that $\Th$ is a globular completion. If $\Theta$ is a globular
+completion, a morphism $\Theta \to \Th$ followed by the comparison morphism
+$\Th \to \Theta$ is joined to the identity of $\Theta$ by a two-cell, whose
+component at an object $X$ is an isomorphism to $X$ from a globular sum; so
+$\Theta$ is tabular. Two globular completions are equivalent because each has
+a morphism to the other and both composites are joined to the identities by
+two-cells, which is what an equivalence of globular extensions consists of
+(Definition~\ref{def:globular-equiv}). Finally, a cocone under the diagram of a
+table $T$ names cells at its vertex by the cells of $T$
+(Definition~\ref{def:table-cell-map}). In $\Th$ the naming is a bijection at
+every colimit cocone (Lemma~\ref{lem:theta-zero-table-cells}): at the
+tautological cocone because every cell of $\Th$ is a leg of that cocone
+composed with the image of a morphism of globes
+(Lemma~\ref{lem:theta-zero-cell}), and at any other colimit cocone through the
+isomorphism between the two colimits. A morphism from a completion $\Theta$
+to $\Th$ carries the naming in $\Theta$ to the naming in $\Th$, which gives
+injectivity in $\Theta$; for surjectivity the morphism is taken from an
+equivalence between $\Theta$ and $\Th$, which makes it injective on cells
+(Lemma~\ref{lem:two-cell-cell-injective}). So the naming is a bijection in
+every completion (Theorem~\ref{thm:completion-table-cells}), and at the point
+tables this says that the functor from the globes of a completion is fully
+faithful (Corollary~\ref{cor:completion-globes-full}).
+
+Three sections study the globular set $\gs T$ of a table $T$ of width $k$
+(Sections~\ref{sec:tablecells-labels}, \ref{sec:tablecells-disks}
+and~\ref{sec:tablecells-slots}). They define the dimension $\dim T$ of $T$, its largest long label
+(Definition~\ref{def:table-dim}). The main disks $\mdisk i=\thzcl{\zlong i}{\id_{a_i}}$, $i\le k$,
+of $T$, where $a_i=T(\zlong i)$, generate $\gs T$: every cell of $\gs T$ is a main disk or a proper
+face of one (Lemma~\ref{lem:table-cell-main-disk}), and a morphism of globular sets $\gs T\to W$ is
+the same as a family over $T$ in $W$, a tuple of cells $x_i\in W(\D{a_i})$ that satisfies the
+gluing equations of the main disks (Lemma~\ref{lem:table-family-hom} and
+Corollary~\ref{cor:table-hom-family}). Every $n$-cell $x$ of $\gs T$ has a slot $\slotcell x$, a
+natural number computed from any representative of $x$, and two $n$-cells of $\gs T$ are equal if
+and only if their slots are equal (Theorem~\ref{thm:table-cells-equal}). The later chapters decide
+with these tools whether two cells of a table are equal.
+
+Sections~\ref{sec:ext-up-to} to~\ref{sec:reindexing} compare morphisms up to
+two-cells. Two morphisms are joined when a two-cell relates them, and the
+classes of morphisms under this equivalence relation are the morphisms of the
+category $\ExtUp$ of globular
+extensions up to two-cells (Definition~\ref{def:ext-up-to}). Its isomorphisms
+are the classes of the first morphisms of equivalences of globular extensions
+(Proposition~\ref{prop:iso-up-to-equiv}), and its initial objects are exactly
+the globular completions (Proposition~\ref{prop:completion-initial}), because
+the first two conditions of a completion already make it tabular
+(Lemma~\ref{lem:completion-tabular-two}). Two morphisms that are joined and
+agree after a morphism out of a tabular extension that is surjective on
+objects are equal (Lemma~\ref{lem:rigidity}), and along a morphism bijective
+on objects a morphism can be corrected within its class to satisfy an
+equation on the nose (Lemma~\ref{lem:correction}). Finally, a globular
+extension can be re-indexed along a map from a set to its objects
+(Definition~\ref{def:reindex}); the image of a morphism is such a
+re-indexing, and the morphism factors as a morphism bijective on objects
+followed by the comparison of its image
+(Definition~\ref{def:image-factorization} and Lemma~\ref{lem:image-factor}).
+
+The last section constructs, for a diagram of globular extensions over a
+directed set, the colimit of the underlying categories of its stages, whose
+objects and morphisms are classes of objects and of morphisms of the stages;
+it is a globular extension, its legs form a colimit cocone in $\Ext$, and
+through it every colimit cocone in $\Ext$ is characterized by the underlying
+categories. Outside that section only the theorems are used
+(Remark~\ref{rem:ext-colim-local}).
+
+Nine features of the treatment are design choices. First, a morphism of
+globular extensions commutes with the functors from $\Glob$ as an equality of
+functors, not up to a natural isomorphism, and images of cells are therefore
+formed with transport morphisms, which are identities on paper
+(Remarks~\ref{rem:strict-morphisms} and~\ref{rem:image-cell-encoding}); the
+cells of a restricted presheaf are identified with those of the presheaf in
+the same way (Remark~\ref{rem:cell-to-restrict-encoding}).
+Second, a globular extension requires colimits of table diagrams to exist but
+does not choose them. The chosen colimits of Definition~\ref{def:chosen-cocone}
+are used for the comparison morphisms, in the construction of filling
+extensions (Section~\ref{sec:filling-exists}), as the cocone data of the
+extension in Chapter~\ref{ch:models} (Definition~\ref{def:chosen-cocone-data}),
+and for the binary globular sums of Chapter~\ref{ch:coherators}
+(Definition~\ref{def:pair-sum}). At a table of width zero the chosen colimit
+is the globe itself (Remarks~\ref{rem:extension-existence},
+\ref{rem:chosen-point} and~\ref{rem:compare-choices}). Third, a two-cell is
+defined by its condition on all cells, which is equivalent to the natural
+isomorphism being the identity at every globe
+(Remark~\ref{rem:two-cell-classical}). Fourth, $\Th$ has the tables
+themselves as objects, and through $T \mapsto \gs{T}$ it is equivalent to the
+full subcategory of globular sets on the globular sets $\gs{T}$, the usual
+definition of $\Th$. That $\gs{T}$ is the colimit of the representable
+globular sets along $\diag{T}$ is not formalized
+(Remarks~\ref{rem:theta-zero-full} and~\ref{rem:table-cells-quotient}).
+Fifth, the hom-sets of $\Glob$ are defined by recursion on the dimensions,
+and the description of $\Glob$ by faces is a theorem
+(Remark~\ref{rem:globe-encoding}). Sixth, the hom-sets of $\ExtUp$ are
+quotients of the sets of morphisms (Remark~\ref{rem:ext-up-to-quotient}), and
+no bicategory of globular extensions, morphisms and two-cells is formed.
+Seventh, the colimits of Section~\ref{sec:ext-colimits} are taken over
+directed sets, with at most one morphism between two indices, not over
+filtered categories, and the condition that the underlying functors of a
+cocone form a colimit of the underlying categories is stated for each small
+category separately, with no category of small categories
+(Definitions~\ref{def:directed-order} and~\ref{def:underlying-colimit}, and
+Remark~\ref{rem:underlying-colimit}). Eighth, the labels of a table can be read at every natural
+number, with the value $0$ past the width (Definition~\ref{def:table-labels-at} and
+Remark~\ref{rem:table-labels-at}), so that some statements quantify over natural numbers rather
+than over positions. Ninth, the faces of a cell of a globular set
+(Definition~\ref{def:gs-faces}) are defined separately from the faces of a cell of a presheaf on
+a globular extension (Definition~\ref{def:iterated-face} of Chapter~\ref{ch:coherators}); on the
+underlying globular set of such a presheaf both are restrictions along the same faces of globes
+(Remark~\ref{rem:gs-faces}).

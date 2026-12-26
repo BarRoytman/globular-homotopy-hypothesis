@@ -1,0 +1,77 @@
+% Chapter "Free models on globular sets": opening prose. The sections follow in ranked.tex,
+% depth.tex, free.tex and completion.tex.
+
+This chapter constructs free models on globular sets, presents them relative to sub-globular sets
+as relative cell complexes, and shows that over a globular completion every model is free on its
+underlying globular set. Throughout, $\gext E$ is a globular extension
+(Definition~\ref{def:globular-extension}) with functor $\incl\colon\Glob\to\gext E$; no property of
+$\gext E$ is used except in Section~\ref{sec:completion-globular}, where it is a globular
+completion. The underlying globular set $\psres\incl X$ of a presheaf $X$ on $\gext E$ has the
+$n$-cells of $X$ as its $n$-cells (Definition~\ref{def:underlying-globular-set}). A model $F$ is
+free on a globular set $W$ through a morphism of globular sets $\eta\colon W\to\psres\incl F$ if
+every morphism of globular sets from $W$ to the underlying globular set of a model $Y$ is
+$\psres\incl g\circ\eta$ for exactly one morphism of models $g\colon F\to Y$
+(Definition~\ref{def:free-on}).
+
+Free models exist on every globular set (Theorem~\ref{thm:free-on-exists}), and two free models
+on $W$ are related by exactly one isomorphism compatible with the generating cells
+(Lemma~\ref{lem:free-on-unique}). Let $A$ be a sub-globular set of $W$, $F_A$ a model free on $A$
+through $\eta_A$ and $F_W$ a model free on $W$ through $\eta_W$. The morphism of models
+$i\colon F_A\to F_W$ with $i(\eta_A(v))=\eta_W(v)$ for every cell $v$ of $A$ is a relative cell
+complex that attaches the generating cell $\eta_W(w)$ of each cell $w$ of $W$ outside $A$, at the
+step given by the depth of $w$ relative to $A$, and no other cell
+(Theorem~\ref{thm:free-on-relative-complex}); this is the standard presentation. The
+representable model of a globular sum is free on the globular set of its table
+(Theorem~\ref{thm:representable-free}), so the standard presentations apply to it. Over a globular
+completion $\Theta$, every model $X$ is free on $\psres\incl X$ through the identity: for all
+models $X$ and $Y$ of $\Theta$, the map $g\mapsto\psres\incl g$ is a bijection from the morphisms
+of models $X\to Y$ onto the morphisms of globular sets $\psres\incl X\to\psres\incl Y$, natural in
+$X$ and in $Y$ (Theorem~\ref{thm:completion-model-free} and Remark~\ref{rem:completion-model-free}).
+Every globular set is isomorphic to the underlying globular set of a model, its nerve
+(Lemma~\ref{lem:restrict-globes-ess-surj}), so restriction to the globes is an equivalence between
+the category of models of $\Theta$ and the category of globular sets
+(Theorem~\ref{thm:completion-models-globular-sets}).
+
+Existence and the standard presentation come from one construction, which attaches cells in the
+order of a rank (Section~\ref{sec:ranked-cells}). A system of ranked generators over a model $X$
+gives each generator $g$ a dimension $\rgdim g$, a rank $\rgrank g$ and a boundary formula
+$\rgbd g$, which computes the boundary of the cell of $g$ from a morphism of models out of $X$
+and from the cells of the generators of smaller rank (Definition~\ref{def:ranked-cells}). If the
+formulas commute with morphisms of models at solutions (Definition~\ref{def:ranked-cells-natural}),
+a universal solution exists: the colimit of a chain of models whose step $k$ attaches the cells of
+the generators of rank $k$ (Theorem~\ref{thm:ranked-cells-universal}). The base morphism of every
+universal solution of a natural system is a relative cell complex that attaches the cell of each
+generator at the step given by its rank (Theorem~\ref{thm:ranked-cells-presentation}). The depth
+of a cell of $W$ relative to $A$ is read off its source and its target (Definition~\ref{def:depth}),
+and a face outside $A$ has smaller depth than the cell (Lemma~\ref{lem:depth-face}). So the cells of $W$
+outside $A$, ranked by depth, with the formula that pairs the cells assigned to the source and to
+the target, form a natural system over every model $F_A$ with a morphism of globular sets
+$\eta_A\colon A\to\psres\incl{F_A}$, the standard system (Definition~\ref{def:standard-system} and
+Lemma~\ref{lem:standard-system-natural}); when $F_A$ is free on $A$ through $\eta_A$, a universal
+solution of it is free on $W$ (Lemma~\ref{lem:standard-system-free}). Existence takes $A$ empty
+and $F_A$ the empty model, and the standard presentation of the universal solution is carried to
+every pair of free models by the isomorphism between free models. The morphism out of the
+representable model of a globular sum of a table $T$ that extends a morphism of globular sets
+$\varphi$ is named, by the Yoneda lemma, by the amalgamation of the cells $\varphi(\thzcl X{\id})$,
+one for each vertex $X$ of the diagram of $T$. Over a globular completion every object is a
+globular sum (Theorem~\ref{thm:completion-tabular}), and every cell at an object is a leg of its colimit cocone
+composed with a morphism of globes (Theorem~\ref{thm:completion-table-cells}); so an element of a
+model is determined by its cells, and the cells that a morphism of globular sets prescribes are
+those of exactly one element.
+
+Four points are not standard. First, cells are attached in the order of a rank, not of the
+dimension: generators of different dimensions may share a rank, and in the standard presentation
+a cell of $W$ outside $A$ whose source and target lie in $A$ is attached at step $0$, whatever its
+dimension (Remark~\ref{rem:standard-presentation}). Second, a boundary formula is an arbitrary
+function of its arguments, which naturality constrains only at solutions
+(Remark~\ref{rem:ranked-cells}); since it must return a boundary datum at every family of cells,
+the pair of two cells that are not parallel is replaced by a parallel pair, a case that does not
+occur at the families to which the proofs apply the formula (Definition~\ref{def:pair-or-first}
+and Remark~\ref{rem:pair-or-first}). Third, being free on a globular set is a universal property
+of a pair $(F,\eta)$, the results about free models hold for every pair with this property, and no
+free model is chosen in this chapter. The notion differs from the free model along a morphism of
+globular extensions of Chapter~\ref{ch:restriction}, which is generated by a model of another
+globular extension (Remark~\ref{rem:free-on}). Fourth, over a globular completion the morphism of
+models that extends a morphism of globular sets is defined by its cells and depends on no choice
+of colimit cocones (Remark~\ref{rem:completion-model-free-cells}), and the equivalence of
+categories is derived from the bijection on morphisms.

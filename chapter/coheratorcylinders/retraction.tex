@@ -1,0 +1,597 @@
+% Lean: HomotopyHypothesis/CoheratorCylinders/Retraction.lean, RetractionProperties.lean, and the
+% restatements of Main.lean. Hypothesis ledger: blueprint/ledger/coheratorcylinders-retraction.md.
+
+\section{The retraction of the vertical extension}
+\label{sec:coheratorcylinders-retraction}
+
+This section defines, for a global contraction $\kappa$ of $\gext C$, a morphism of globular
+extensions $\retr\kappa\colon\vext{\gext C}\to\gext C$ with $\retr\kappa\circ\incN=\id_{\gext C}$,
+characterizes it by three conditions, and computes the composition operations that it carries to
+$\gext C$.
+
+\paragraph{The data of the section.}
+Let $\Theta$ be a globular completion, let $\lambda\colon\Theta\to\gext C$ be a morphism of globular
+extensions with a presentation $P$ as a relative cellular morphism (Definition~\ref{def:rel-cellular}),
+and let $s$ be a family of globular sum structures on the arities of the generators of $P$. The
+cellular tower of $P$ has the steps $F_n\colon\gext C_n\to\gext C_{n+1}$ and the filler data
+$K_n=(I_n,p_n,h_n)$ (Definition~\ref{def:cellular-tower}). The colimit cocone of $P$ has the legs
+$\lambda_n\colon\gext C_n\to\gext C$, with $\lambda_0=\lambda$ and
+\[
+  \lambda_{n+1}\circ F_n=\lambda_n\qquad(n\ge0).
+\]
+For a generator $g=(n,j)$ of $P$, the filler $\genfill g=\lambda_{n+1}(h_{n,j})$ of $g$ in $\gext C$
+(Definition~\ref{def:gen-filler}) fills the pair $\lambda_{n+1}(F_n(p_{n,j}))$, which is
+$\lambda_n(p_{n,j})$. Let $\kappa$ be a global contraction of $\gext C$
+(Definition~\ref{def:global-contraction}), and let $\chi_\kappa$ be its admissible contraction
+(Definition~\ref{def:gc-admissible-contraction}).
+
+The vertical extension of this chapter is the one of Chapter~\ref{ch:verticalext} formed with the
+standard Ara coherator $\stdcoh$ over $\Theta$ and its formal contraction $\fcontr$
+(Definitions~\ref{def:std-ara-coherator} and~\ref{def:formal-contraction}): that chapter is applied
+with $\gext A=\stdcoh$, $\chi=\fcontr$ and $\gext M=\gext C$. Its hypothesis that the generators of
+$\gext A$ have the dimension property holds for $\stdcoh$ by
+Lemma~\ref{lem:std-ara-dimension-property}(b). We use the following data of $(P,s)$ from that
+chapter. The stages $\cohextst n$ of $\stdcoh$ extended by $\gext C$ have the steps $\cohextstep n$
+and the morphisms $\incM_n\colon\gext C_n\to\cohextst n$, with $\cohextst 0=\stdcoh$
+(Definitions~\ref{def:extended-stages} and~\ref{def:extended-step-filling}). The step
+$\cohextstep n$ adjoins exactly the fillers of the filler data $L_n$, whose pair at $j\in I_n$ is
+$\incM_n(p_{n,j})$ and whose filler at $j$ is $\eta^n_j$ (Lemma~\ref{lem:extended-steps}). The
+presented extension $\stdcoh$ extended by $\gext C$ is the chosen colimit $\cohext{\gext C}$ of
+these stages, with legs $\cohextleg n$ (Definition~\ref{def:extended-coherator}), and
+$\incM\colon\gext C\to\cohext{\gext C}$ is the inclusion of $\gext C$
+(Definition~\ref{def:extended-inclusion}). The stages $\vstage r$ of the vertical extension have
+the steps $\vstep r$, and $\vstage 0=\cohext{\gext C}$ (Definition~\ref{def:vertical-stages}). The
+vertical extension $\vext{\gext C}$ is their chosen colimit, with legs $\vleg r$
+(Definition~\ref{def:vertical-extension}). Its morphism from $\stdcoh$ and its inclusion of
+$\gext C$ are
+\[
+  \vfrom\infty=\vleg0\circ\cohextleg0\colon\stdcoh\to\vext{\gext C},\qquad
+  \incN=\vleg0\circ\incM\colon\gext C\to\vext{\gext C}
+\]
+(Definition~\ref{def:vertical-extension-morphisms}). These symbols are those of
+Chapter~\ref{ch:verticalext}.
+
+For $r\ge0$, let $\vduepairs r$ be the family of the due vertical pairs of the stage $r$
+(Definition~\ref{def:vertical-due}). It is indexed by the set $I^{\mathcal N}_r$ of the due marked
+generators of the stage. The step $\vstep r$ is the cellular morphism of the extension
+$\adjpairs{\vstage r}{\vduepairs r}$ (Definition~\ref{def:vertical-step-components}(1)), so its
+morphism of globular extensions is the morphism of the chosen filling of $\vduepairs r$
+(Definition~\ref{def:adjoin-pairs}(3)). We write
+\[
+  \vfilldata r=\bigl(I^{\mathcal N}_r,\ (\vfpair ri)_{i\in I^{\mathcal N}_r},\ (\vfcell ri)_{i\in I^{\mathcal N}_r}\bigr)
+\]
+for the filler data of this chosen filling (Definition~\ref{def:adjoin-pairs-map}). Its pair
+$\vfpair ri$ is the pair of $\vduepairs r$ at $i$ (Definition~\ref{def:rep-pairs}(2)), a parallel
+pair of the globular extension of $\vstage r$, and $\vfcell ri$ is a filler of its image in
+$\vstage{r+1}$. The step $\vstep r$ adjoins exactly the fillers of $\vfilldata r$
+(Lemma~\ref{lem:adjoin-pairs-map}). When a morphism of presented extensions, such as $\incN$,
+$\vfrom\infty$, a leg or a step, is composed with a morphism of globular extensions into
+$\gext C$, it stands for its morphism of globular extensions.
+
+\paragraph{Morphisms out of the vertical extension.}
+Each step of the two chains above adjoins exactly the fillers of given filler data. By
+Definition~\ref{def:is-filling-by}, a morphism of globular extensions out of the target of such a
+step is therefore the same as a morphism $G$ out of its source together with a family of fillers
+along $G$ for the filler data. A morphism out of a chosen colimit of a chain is the same as a family
+of morphisms out of the stages that is compatible with the steps (Lemma~\ref{lem:chosen-chain-cocone}
+and Definition~\ref{def:chain-colimit}). A morphism $\vext{\gext C}\to\gext C$ is thus given by a
+morphism $\stdcoh\to\gext C$ and by fillers in $\gext C$ of the images of the pairs adjoined by
+the steps $\cohextstep n$ and $\vstep r$, under the morphisms already defined on the stages. The
+retraction takes the morphism $\indmor\lambda{\chi_\kappa}$ of
+Definition~\ref{def:induced-morphism} on $\stdcoh$, the fillers $\genfill g$ of the generators of
+$P$ at the steps $\cohextstep n$, and the fillers that $\kappa$ assigns at the steps $\vstep r$
+(Definition~\ref{def:contraction-fillers}).
+
+The next definition states the conditions that the retraction satisfies, as
+Definition~\ref{def:induced-by} states those of $\indmor\lambda{\chi_\kappa}$.
+
+\begin{definition}[Retractions of the vertical extension for a global contraction]
+  \label{def:retraction-for}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.IsRetractionFor}
+  \leanok
+  \uses{def:completion, def:globular-functor, def:rel-cellular, def:globular-sum-structure,
+    def:presented-of-relcellular, def:global-contraction, def:gc-admissible-contraction,
+    def:std-ara-coherator, def:formal-contraction, def:induced-morphism, def:vertical-stages,
+    def:vertical-extension, def:vertical-extension-morphisms, def:vertical-due,
+    def:adjoin-pairs-map, def:contraction-fillers, def:extends, def:ext-cat}
+  Let $\Theta$ be a globular completion, $\lambda\colon\Theta\to\gext C$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $s$ a family of globular sum
+  structures on the arities of the generators of $P$, and $\kappa$ a global contraction of
+  $\gext C$ with admissible contraction $\chi_\kappa$. Let $\vext{\gext C}$ be the vertical
+  extension of $(P,s)$ formed with the standard Ara coherator $\stdcoh$ over $\Theta$ and its
+  formal contraction $\fcontr$, with legs $\vleg r$, steps $\vstep r$, the morphism
+  $\vfrom\infty\colon\stdcoh\to\vext{\gext C}$ and the inclusion
+  $\incN\colon\gext C\to\vext{\gext C}$ (Definitions~\ref{def:vertical-extension}
+  and~\ref{def:vertical-extension-morphisms}). For $r\ge0$ let $\vfilldata r$ be the filler data
+  of the chosen filling of the family of the due vertical pairs of the stage $r$, indexed by the
+  set $I^{\mathcal N}_r$ of the due marked generators of the stage, with pairs $\vfpair ri$ and
+  fillers $\vfcell ri$ for $i\in I^{\mathcal N}_r$ (Definitions~\ref{def:vertical-due}
+  and~\ref{def:adjoin-pairs-map}). A morphism of globular extensions
+  $q\colon\vext{\gext C}\to\gext C$ is a \emph{retraction of the vertical extension for $\kappa$}
+  if the following three conditions hold.
+  \begin{enumerate}
+    \item[(i)] The morphism $q$ is a left inverse of the inclusion:
+      \[
+        q\circ\incN=\id_{\gext C}.
+      \]
+    \item[(ii)] On $\stdcoh$, $q$ is the morphism induced by $\chi_\kappa$ over $\lambda$
+      (Definition~\ref{def:induced-morphism}):
+      \[
+        q\circ\vfrom\infty=\indmor\lambda{\chi_\kappa}.
+      \]
+    \item[(iii)] For every $r\ge0$, the morphism $q\circ\vleg{r+1}$ extends $q\circ\vleg r$ along
+      $\vstep r$, carrying the fillers $(\vfcell ri)_{i\in I^{\mathcal N}_r}$ to the fillers
+      $\bigl(\kappa(q(\vleg r(\vfpair ri)))\bigr)_{i\in I^{\mathcal N}_r}$ of $\kappa$ along
+      $q\circ\vleg r$ for $\vfilldata r$ (Definitions~\ref{def:extends}
+      and~\ref{def:contraction-fillers}). That is,
+      \[
+        q\circ\vleg{r+1}\circ\vstep r=q\circ\vleg r
+        \qquad\text{and}\qquad
+        q\bigl(\vleg{r+1}(\vfcell ri)\bigr)=\kappa\bigl(q(\vleg r(\vfpair ri))\bigr)
+        \quad(i\in I^{\mathcal N}_r).
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[What the three conditions prescribe]
+  \label{rem:retraction-for}
+  By Theorem~\ref{thm:std-ara-universal}, condition~(ii) says that $q\circ\vfrom\infty$ is induced
+  by $\chi_\kappa$ over $\lambda$ (Definition~\ref{def:induced-by}). Thus, for every generator $X$
+  of $\stdcoh$ of arity table $U$, the morphism $q$ sends the image under $\vfrom\infty$ of the
+  output $\outp X$ to the cell that $\chi_\kappa$, hence $\kappa$, assigns to the image of the pair
+  $(\src(\outp X),\tgt(\outp X))$ in $\trepin{\gext C}U$. Condition~(i) prescribes $q$ on the image
+  of $\gext C$, and condition~(iii) prescribes the image of each vertical filler as the filler that
+  $\kappa$ assigns to the image of its pair. By the discussion before
+  Definition~\ref{def:contraction-fillers}, these values fix $q$, and
+  Theorem~\ref{thm:vertical-retraction}(b) proves it. The pair $\vfpair ri$ of condition~(iii) is
+  the due vertical pair of index $i$, a pair of cells of a representable, read as a parallel pair
+  of the globular extension of $\vstage r$ at the object $X$ that is the image of the globular sum
+  of its table (Definition~\ref{def:rep-pairs}(2)). In condition~(iii), $\kappa$ is applied to the
+  image of this pair under $q\circ\vleg r$, a parallel pair of $\gext C$ at the object
+  $q(\vleg r(X))$. Conditions~(i) and~(ii) are equations of morphisms of globular extensions.
+\end{remark}
+
+The retraction is defined in two steps. The step of the first recursion comes first; it is stated
+for an arbitrary presented extension $\gext A$ over $\Theta$ in place of $\stdcoh$, since it does
+not use the start of the recursion.
+
+\begin{definition}[The step of the retraction on the extended stages]
+  \label{def:retraction-extended-step}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.towerFillers,
+    HomotopyHypothesis.Globular.VerticalExt.retractionExtendedNext,
+    HomotopyHypothesis.Globular.VerticalExt.retractionExtendedNext_comp_incl}
+  \leanok
+  \uses{def:presented-extension, def:globular-functor, def:rel-cellular,
+    def:globular-sum-structure, def:extended-stages, def:extended-step-filling, def:gen-filler,
+    def:filler-family, def:filler-composite-image, def:filler-along-equations, def:extends,
+    def:ext-cat}
+  Let $\Theta$ be a globular extension, $\gext A$ a presented extension over $\Theta$,
+  $\lambda\colon\Theta\to\gext C$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism, with steps $F_n\colon\gext C_n\to\gext C_{n+1}$, filler data
+  $K_n=(I_n,p_n,h_n)$ and legs $\lambda_n$, and $s$ a family of globular sum structures on the
+  arities of the generators of $P$. Let $\cohextst n$ be the stages of $\gext A$ extended by
+  $\gext C$, with steps $\cohextstep n$, inclusions $\incM_n\colon\gext C_n\to\cohextst n$, and
+  filler data $L_n$ over $\cohextstep n$ with pairs $\incM_n(p_{n,j})$ and fillers $\eta^n_j$,
+  $j\in I_n$ (Definitions~\ref{def:extended-stages} and~\ref{def:extended-step-filling}). Let
+  $n\ge0$ and let $G\colon\cohextst n\to\gext C$ be a morphism of globular extensions with
+  \[
+    G\circ\incM_n=\lambda_n .
+  \]
+  \begin{enumerate}
+    \item[(1)] The \emph{fillers of the generators of level $n$ along $G$} form the family of
+      fillers $(\genfill{(n,j)})_{j\in I_n}$ for $L_n$ along $G$
+      (Definition~\ref{def:filler-family}). Its member at $j$ is the filler
+      $\genfill{(n,j)}=\lambda_{n+1}(h_{n,j})$ of the pair $\lambda_{n+1}(F_n(p_{n,j}))$
+      (Definition~\ref{def:gen-filler}), read as a filler of the pair $G(\incM_n(p_{n,j}))$:
+      first as a filler of the image of $p_{n,j}$ under $\lambda_{n+1}\circ F_n$, then along the
+      equation $\lambda_{n+1}\circ F_n=\lambda_n=G\circ\incM_n$, and then as a filler of the image
+      of $\incM_n(p_{n,j})$ under $G$ (Definitions~\ref{def:filler-composite-image}
+      and~\ref{def:filler-along-equations}).
+    \item[(2)] The \emph{next morphism} $G'\colon\cohextst{n+1}\to\gext C$ is a morphism of
+      globular extensions that extends $G$ along $\cohextstep n$, carrying $\eta^n$ to the fillers
+      $(\genfill{(n,j)})_{j\in I_n}$ of~(1) (Definition~\ref{def:extends}), chosen among the
+      morphisms that do. It satisfies
+      \[
+        G'\circ\incM_{n+1}=\lambda_{n+1}.
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:extended-steps}
+  \leanok
+  We check that a morphism as in~(2) exists, and that every such morphism satisfies the displayed
+  equation.
+
+  Step 1: existence. The family of~(1) is a family of fillers for $L_n$ along $G$. The step
+  $\cohextstep n$ adjoins exactly the fillers of $L_n$ (Lemma~\ref{lem:extended-steps}(a)), so
+  condition~(i) of Definition~\ref{def:is-filling-by} gives a morphism $G'$ as in~(2), and
+  condition~(ii) of that definition shows that it is the only one.
+
+  Step 2: the equation. We show that the two sides, $G'\circ\incM_{n+1}$ and $\lambda_{n+1}$,
+  both extend $\lambda_n$ along $F_n$, carrying $h_n$ to the family $(\genfill{(n,j)})_{j\in I_n}$.
+  For the right side this is the cocone equation $\lambda_{n+1}\circ F_n=\lambda_n$ and the
+  definition $\genfill{(n,j)}=\lambda_{n+1}(h_{n,j})$. For the left side,
+  Lemma~\ref{lem:extended-steps}(b) gives $\incM_{n+1}\circ F_n=\cohextstep n\circ\incM_n$ and
+  $\incM_{n+1}(h_{n,j})=\eta^n_j$. Hence
+  \[
+    G'\circ\incM_{n+1}\circ F_n=G'\circ\cohextstep n\circ\incM_n=G\circ\incM_n=\lambda_n ,
+  \]
+  by condition~(i) of Definition~\ref{def:extends} for $G'$ and the hypothesis on $G$, and
+  $G'(\incM_{n+1}(h_{n,j}))=G'(\eta^n_j)=\genfill{(n,j)}$ by condition~(ii). The step $F_n$ of
+  the tower adjoins exactly the fillers of $K_n$ (Definition~\ref{def:cellular-tower}), so the
+  uniqueness in Definition~\ref{def:is-filling-by} for $F_n$ gives
+  $G'\circ\incM_{n+1}=\lambda_{n+1}$.
+\end{proof}
+
+The stages of the construction of the retraction come next.
+
+\begin{definition}[The stages of the retraction]
+  \label{def:retraction-stages}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.retractionExtendedData,
+    HomotopyHypothesis.Globular.VerticalExt.retractionExtendedCoherator,
+    HomotopyHypothesis.Globular.VerticalExt.retractionStage}
+  \leanok
+  \uses{def:globular-extension, def:completion, def:globular-functor, def:rel-cellular,
+    def:tower-generator, def:globular-sum-structure, def:global-contraction,
+    def:gc-admissible-contraction, def:induced-morphism, def:std-ara-coherator,
+    def:formal-contraction, def:extended-stages, def:retraction-extended-step,
+    def:extended-coherator, def:vertical-stages, def:vertical-due, def:adjoin-pairs-map,
+    def:extends, def:contraction-fillers, def:chain-colimit}
+  Let $\Theta$ be a globular extension, $\lambda\colon\Theta\to\gext C$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, with legs $\lambda_n$, let
+  $s$ be a family of globular sum structures on the arities of the generators of $P$, and let
+  $\kappa$ be a global contraction of $\gext C$ with admissible contraction $\chi_\kappa$. Let
+  $\stdcoh$ be the standard Ara coherator over $\Theta$, let $\cohextst n$ be the stages of
+  $\stdcoh$ extended by $\gext C$, with steps $\cohextstep n$ and inclusions
+  $\incM_n\colon\gext C_n\to\cohextst n$ (Definitions~\ref{def:extended-stages}
+  and~\ref{def:extended-step-filling}), and let $\cohext{\gext C}$ be their chosen colimit, with
+  legs $\cohextleg n$ (Definition~\ref{def:extended-coherator}). The following morphisms of
+  globular extensions into $\gext C$ are defined.
+  \begin{enumerate}
+    \item[(1)] For $n\ge0$, the morphism $\retrext\kappa n\colon\cohextst n\to\gext C$ is defined by
+      recursion on $n$, together with the equation
+      \begin{equation}
+        \label{eq:retraction-stage-inclusion}
+        \retrext\kappa n\circ\incM_n=\lambda_n .
+      \end{equation}
+      The morphism out of the stage $\cohextst0=\stdcoh$ is
+      \[
+        \retrext\kappa0=\indmor\lambda{\chi_\kappa}.
+      \]
+      For $n\ge0$, the morphism $\retrext\kappa{n+1}$ is the next morphism of
+      $G=\retrext\kappa n$ (Definition~\ref{def:retraction-extended-step}(2), with
+      $\gext A=\stdcoh$). It extends $\retrext\kappa n$ along $\cohextstep n$, carrying the fillers
+      $\eta^n$ to the fillers $(\genfill{(n,j)})_{j\in I_n}$ of the generators of $P$ of level
+      $n$.
+    \item[(2)] The morphism $\retrcoh\kappa\colon\cohext{\gext C}\to\gext C$ is the mediating
+      morphism out of the chosen colimit cocone with
+      \[
+        \retrcoh\kappa\circ\cohextleg n=\retrext\kappa n\qquad(n\ge0).
+      \]
+    \item[(3)] Suppose moreover that $\Theta$ is a globular completion. Let $\vstage r$ be the
+      stages of the vertical extension of $(P,s)$ formed with $\stdcoh$ and its formal contraction
+      $\fcontr$ (Definition~\ref{def:formal-contraction}), with steps $\vstep r$, and let
+      $\vfilldata r$ be the filler data of the chosen filling of the due vertical pairs of the
+      stage $r$, with pairs $\vfpair ri$ and fillers $\vfcell ri$ for $i$ in the set
+      $I^{\mathcal N}_r$ of the due marked generators of the stage
+      (Definitions~\ref{def:vertical-stages}, \ref{def:vertical-due}
+      and~\ref{def:adjoin-pairs-map}). For $r\ge0$, the morphism
+      $\retrst\kappa r\colon\vstage r\to\gext C$ is defined by recursion on $r$. The morphism
+      out of the stage $\vstage0=\cohext{\gext C}$ is
+      \[
+        \retrst\kappa0=\retrcoh\kappa .
+      \]
+      For $r\ge0$, the morphism $\retrst\kappa{r+1}$ is a morphism $\vstage{r+1}\to\gext C$ that
+      extends $\retrst\kappa r$ along $\vstep r$, carrying the fillers
+      $(\vfcell ri)_{i\in I^{\mathcal N}_r}$ to the fillers
+      $\bigl(\kappa(\retrst\kappa r(\vfpair ri))\bigr)_{i\in I^{\mathcal N}_r}$ of $\kappa$ along
+      $\retrst\kappa r$ for $\vfilldata r$ (Definitions~\ref{def:extends}
+      and~\ref{def:contraction-fillers}), chosen among the morphisms that do.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:retraction-extended-step, thm:std-ara-universal, lem:adjoin-pairs-map,
+    lem:chosen-chain-cocone, lem:chain-colimit-desc}
+  \leanok
+  We check that each morphism exists, that the recursion in~(1) carries the
+  equation~\eqref{eq:retraction-stage-inclusion}, and that the morphism in~(3) exists.
+
+  Step 1: the start of~(1). The morphism $\indmor\lambda{\chi_\kappa}$ is induced by
+  $\chi_\kappa$ over $\lambda$ (Theorem~\ref{thm:std-ara-universal}), so its composite with the
+  base of $\stdcoh$ is $\lambda$ (Definition~\ref{def:induced-by}). The morphism $\incM_0$ is this
+  base (Definition~\ref{def:extended-stages}(1)), and $\lambda=\lambda_0$
+  (Definition~\ref{def:rel-cellular}). This is~\eqref{eq:retraction-stage-inclusion} for $n=0$.
+
+  Step 2: the step of~(1). Assume~\eqref{eq:retraction-stage-inclusion} for $n$. Then
+  $G=\retrext\kappa n$ satisfies the hypothesis of
+  Definition~\ref{def:retraction-extended-step}, so its next morphism $\retrext\kappa{n+1}$ is
+  defined, extends $\retrext\kappa n$ along $\cohextstep n$ as stated, and
+  satisfies~\eqref{eq:retraction-stage-inclusion} for $n+1$ by
+  Definition~\ref{def:retraction-extended-step}(2).
+
+  Step 3: part~(2). By condition~(i) of Definition~\ref{def:extends},
+  $\retrext\kappa{n+1}\circ\cohextstep n=\retrext\kappa n$ for every $n$, so the morphisms
+  $\retrext\kappa n$ form a cocone under the chain of the stages $\cohextst n$. The chosen colimit
+  cocone is a colimit cocone (Lemma~\ref{lem:chosen-chain-cocone}), so the mediating morphism
+  $\retrcoh\kappa$ exists, is unique (Definition~\ref{def:chain-colimit}), and satisfies the
+  equations of~(2) (Lemma~\ref{lem:chain-colimit-desc}).
+
+  Step 4: part~(3). Let $r\ge0$. The cells $\kappa\bigl(\retrst\kappa r(\vfpair ri)\bigr)$ form a
+  family of fillers for $\vfilldata r$ along $\retrst\kappa r$
+  (Definition~\ref{def:contraction-fillers}). The step $\vstep r$ adjoins exactly the fillers of
+  $\vfilldata r$ (Lemma~\ref{lem:adjoin-pairs-map}), so Definition~\ref{def:is-filling-by} gives
+  exactly one morphism $\retrst\kappa{r+1}$ as in~(3).
+\end{proof}
+
+\begin{definition}[The retraction of the vertical extension]
+  \label{def:vertical-retraction}
+  \lean{HomotopyHypothesis.CoheratorCylinders.retraction,
+    HomotopyHypothesis.Globular.VerticalExt.retraction}
+  \leanok
+  \uses{def:completion, def:globular-functor, def:rel-cellular, def:globular-sum-structure,
+    def:global-contraction, def:std-ara-coherator, def:formal-contraction, def:vertical-stages,
+    def:vertical-extension, def:retraction-stages, def:chosen-chain-cocone, def:chain-colimit}
+  Let $\Theta$ be a globular completion, $\lambda\colon\Theta\to\gext C$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $s$ a family of globular sum
+  structures on the arities of the generators of $P$, and $\kappa$ a global contraction of
+  $\gext C$. Let $\vext{\gext C}$ be the vertical extension of $(P,s)$ formed with the standard Ara
+  coherator $\stdcoh$ over $\Theta$ and its formal contraction $\fcontr$, the chosen colimit of its
+  stages $\vstage r$, with legs $\vleg r$, and let $\retrst\kappa r\colon\vstage r\to\gext C$ be
+  the morphisms of Definition~\ref{def:retraction-stages}(3). The \emph{retraction of the vertical
+  extension for $\kappa$} is the morphism of globular extensions
+  $\retr\kappa\colon\vext{\gext C}\to\gext C$, the mediating morphism out of the chosen colimit
+  cocone of the stages (Definitions~\ref{def:chosen-chain-cocone} and~\ref{def:chain-colimit})
+  with
+  \[
+    \retr\kappa\circ\vleg r=\retrst\kappa r\qquad(r\ge0).
+  \]
+\end{definition}
+
+\begin{proof}
+  \uses{lem:chosen-chain-cocone, lem:chain-colimit-desc}
+  \leanok
+  By condition~(i) of Definition~\ref{def:extends}, $\retrst\kappa{r+1}\circ\vstep r=\retrst\kappa r$
+  for every $r$, so the morphisms $\retrst\kappa r$ form a cocone under the chain of the stages
+  $\vstage r$. The chosen colimit cocone is a colimit cocone (Lemma~\ref{lem:chosen-chain-cocone}),
+  so the mediating morphism $\retr\kappa$ exists and is unique (Definition~\ref{def:chain-colimit}),
+  and it satisfies the displayed equations by Lemma~\ref{lem:chain-colimit-desc}.
+\end{proof}
+
+By the definitions, the retraction satisfies the equations
+\begin{equation}
+  \label{eq:retraction-legs}
+  \retr\kappa\circ\vleg0=\retrcoh\kappa,\qquad
+  \retr\kappa\circ\vleg0\circ\cohextleg n=\retrext\kappa n\qquad(n\ge0).
+\end{equation}
+
+\begin{remark}[Choices and recursion in the formalization]
+  \label{rem:retraction-stages}
+  The next morphism of Definition~\ref{def:retraction-extended-step}(2) and the morphisms
+  $\retrst\kappa{r+1}$ are chosen by the axiom of choice among the morphisms that condition~(i) of
+  Definition~\ref{def:is-filling-by} provides. By condition~(ii) there is only one, and
+  Theorem~\ref{thm:vertical-retraction}(b) shows that $\retr\kappa$ itself does not depend on the
+  choices. The recursion of Definition~\ref{def:retraction-stages}(1) has as its value at $n$ the
+  pair of $\retrext\kappa n$ and a proof of~\eqref{eq:retraction-stage-inclusion}, since the step
+  at $n$ needs that equation to read the fillers $\genfill{(n,j)}$ as fillers of the images of the
+  pairs of $L_n$. The formalization moves $\genfill{(n,j)}$ along the equation
+  $\lambda_{n+1}\circ F_n=G\circ\incM_n$ by a transport morphism (Remark~\ref{rem:transport} and
+  Remark~\ref{rem:filler-moves}), which is an identity on paper. Both recursions of
+  Definition~\ref{def:retraction-stages} are written with the recursion principle of the natural
+  numbers, so that their steps appear in their defining terms. The step of the first recursion
+  never uses its start $\indmor\lambda{\chi_\kappa}$, which is why
+  Definition~\ref{def:retraction-extended-step} is stated for every presented extension $\gext A$
+  over $\Theta$. Parts~(1) and~(2) of Definition~\ref{def:retraction-stages} assume only that
+  $\Theta$ is a globular extension, as do the stages $\cohextst n$ of
+  Chapter~\ref{ch:verticalext}. Part~(3) assumes that $\Theta$ is a globular completion, which
+  the formal contraction $\fcontr$ and the stages of the vertical extension require.
+\end{remark}
+
+\begin{theorem}[Characterization of the retraction]
+  \label{thm:vertical-retraction}
+  \lean{HomotopyHypothesis.CoheratorCylinders.isRetractionFor_retraction,
+    HomotopyHypothesis.CoheratorCylinders.eq_retraction,
+    HomotopyHypothesis.CoheratorCylinders.retraction_comp_inclusion}
+  \leanok
+  \uses{def:completion, def:globular-functor, def:rel-cellular, def:globular-sum-structure,
+    def:global-contraction, def:std-ara-coherator, def:formal-contraction,
+    def:vertical-extension, def:vertical-extension-morphisms, def:retraction-for,
+    def:vertical-retraction, def:ext-cat}
+  Let $\Theta$ be a globular completion, $\lambda\colon\Theta\to\gext C$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $s$ a family of globular sum
+  structures on the arities of the generators of $P$, and $\kappa$ a global contraction of
+  $\gext C$. Let $\vext{\gext C}$ be the vertical extension of $(P,s)$ formed with the standard Ara
+  coherator $\stdcoh$ over $\Theta$ and its formal contraction $\fcontr$, with the inclusion
+  $\incN\colon\gext C\to\vext{\gext C}$ (Definition~\ref{def:vertical-extension-morphisms}).
+  \begin{enumerate}
+    \item[(a)] The retraction $\retr\kappa$ of the vertical extension for $\kappa$ is a retraction of
+      the vertical extension for $\kappa$ (Definition~\ref{def:retraction-for}). In particular,
+      \[
+        \retr\kappa\circ\incN=\id_{\gext C}.
+      \]
+    \item[(b)] Every morphism of globular extensions $q\colon\vext{\gext C}\to\gext C$ that is a
+      retraction of the vertical extension for $\kappa$ is equal to $\retr\kappa$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:chain-colimit-hom-ext, lem:chosen-chain-cocone, lem:presented-colimit-steps,
+    lem:extended-steps, lem:adjoin-pairs-map}
+  \leanok
+  Part~(a) reads the definition on the legs. Part~(b) runs two inductions, on the stages of
+  $\cohext{\gext C}$ and on the stages of $\vext{\gext C}$, and uses at each step the uniqueness in
+  Definition~\ref{def:is-filling-by}.
+
+  (a) Condition~(ii). Since $\vfrom\infty=\vleg0\circ\cohextleg0$
+  (Definition~\ref{def:vertical-extension-morphisms}(1)), the equations~\eqref{eq:retraction-legs}
+  give $\retr\kappa\circ\vfrom\infty=\retrext\kappa0=\indmor\lambda{\chi_\kappa}$.
+
+  Condition~(i). Since $\incN=\vleg0\circ\incM$
+  (Definition~\ref{def:vertical-extension-morphisms}(2)), we have
+  $\retr\kappa\circ\incN=\retrcoh\kappa\circ\incM$ by~\eqref{eq:retraction-legs}. For every
+  $n\ge0$, the defining equation of $\incM$ (Definition~\ref{def:extended-inclusion}(2)), part~(2)
+  of Definition~\ref{def:retraction-stages} and the equation~\eqref{eq:retraction-stage-inclusion}
+  give
+  \[
+    \retrcoh\kappa\circ\incM\circ\lambda_n=\retrcoh\kappa\circ\cohextleg n\circ\incM_n
+      =\retrext\kappa n\circ\incM_n=\lambda_n=\id_{\gext C}\circ\lambda_n .
+  \]
+  The legs $\lambda_n$ form a colimit cocone (Definition~\ref{def:rel-cellular}), so
+  $\retrcoh\kappa\circ\incM=\id_{\gext C}$ by Lemma~\ref{lem:chain-colimit-hom-ext}.
+
+  Condition~(iii). By Definition~\ref{def:vertical-retraction},
+  $\retr\kappa\circ\vleg r=\retrst\kappa r$ for every $r$, and $\retrst\kappa{r+1}$ extends
+  $\retrst\kappa r$ along $\vstep r$ with the fillers of $\kappa$ along $\retrst\kappa r$, by
+  Definition~\ref{def:retraction-stages}(3).
+
+  (b) Let $q$ be a retraction of the vertical extension for $\kappa$. First, we show by induction on
+  $n$ that
+  \[
+    q\circ\vleg0\circ\cohextleg n=\retrext\kappa n\qquad(n\ge0).
+  \]
+  For $n=0$ the left side is $q\circ\vfrom\infty$, and the claim is condition~(ii). Assume the claim
+  for $n$, and write $Q=q\circ\vleg0\circ\cohextleg{n+1}$. We show that $Q$ extends $\retrext\kappa n$
+  along $\cohextstep n$, carrying $\eta^n$ to the fillers $\genfill{(n,j)}$. The legs of the chosen
+  colimit satisfy $\cohextleg{n+1}\circ\cohextstep n=\cohextleg n$
+  (Lemma~\ref{lem:presented-colimit-steps}), so $Q\circ\cohextstep n=\retrext\kappa n$ by the
+  induction hypothesis. For the fillers, Lemma~\ref{lem:extended-steps}(b) gives
+  $\eta^n_j=\incM_{n+1}(h_{n,j})$, and
+  \[
+    Q\circ\incM_{n+1}=q\circ\vleg0\circ\incM\circ\lambda_{n+1}=q\circ\incN\circ\lambda_{n+1}
+      =\lambda_{n+1}
+  \]
+  by the defining equation of $\incM$ and condition~(i). Hence
+  $Q(\eta^n_j)=\lambda_{n+1}(h_{n,j})=\genfill{(n,j)}$. The morphism $\retrext\kappa{n+1}$ extends
+  $\retrext\kappa n$ in the same way, by definition. The step $\cohextstep n$ adjoins exactly the
+  fillers of $L_n$ (Lemma~\ref{lem:extended-steps}(a)), so the uniqueness in
+  Definition~\ref{def:is-filling-by} gives $Q=\retrext\kappa{n+1}$. Since the chosen colimit cocone
+  of the stages $\cohextst n$ is a colimit cocone (Lemma~\ref{lem:chosen-chain-cocone}), the
+  equations for all $n$ and Lemma~\ref{lem:chain-colimit-hom-ext} give
+  $q\circ\vleg0=\retrcoh\kappa=\retrst\kappa0$.
+
+  Second, we show by induction on $r$ that $q\circ\vleg r=\retrst\kappa r$ for every $r\ge0$. The
+  case $r=0$ is the first part. Assume it for $r$. By condition~(iii), $q\circ\vleg{r+1}$ extends
+  $q\circ\vleg r=\retrst\kappa r$ along $\vstep r$, carrying the fillers $\vfcell ri$ to the fillers
+  $\kappa\bigl(\retrst\kappa r(\vfpair ri)\bigr)$. The morphism $\retrst\kappa{r+1}$ does the same by
+  Definition~\ref{def:retraction-stages}(3). The step $\vstep r$ adjoins exactly the fillers of
+  $\vfilldata r$ (Lemma~\ref{lem:adjoin-pairs-map}), so $q\circ\vleg{r+1}=\retrst\kappa{r+1}$ by the
+  uniqueness in Definition~\ref{def:is-filling-by}.
+
+  Finally, $q\circ\vleg r=\retrst\kappa r=\retr\kappa\circ\vleg r$ for every $r$. The chosen
+  colimit cocone of the stages $\vstage r$ is a colimit cocone (Lemma~\ref{lem:chosen-chain-cocone}),
+  so $q=\retr\kappa$ by Lemma~\ref{lem:chain-colimit-hom-ext}.
+\end{proof}
+
+\begin{remark}[Retractions for coherators]
+  \label{rem:vertical-retraction-coherators}
+  On $\stdcoh$ the retraction $\retr\kappa$ is the induced morphism
+  $\indmor\lambda{\chi_\kappa}$, so its construction along the stages of the standard Ara
+  coherator is the induction carried out in Definition~\ref{def:induced-morphism}. A coherator
+  $\gext C$ has fillers, hence a global contraction $\kappa$
+  (Lemma~\ref{lem:global-contraction-exists}). So, for every presentation $P$ of
+  $\lambda\colon\Theta\to\gext C$ and every family $s$ as above, there is a morphism of globular
+  extensions $q\colon\vext{\gext C}\to\gext C$ with $q\circ\incN=\id_{\gext C}$, namely
+  $q=\retr\kappa$. Of the conditions of Definition~\ref{def:retraction-for}, condition~(ii) is the
+  one that the next two corollaries use. It is the reason why the vertical extension of this
+  chapter is formed with $\stdcoh$ and $\fcontr$: the universal property of $\stdcoh$ gives the
+  morphism $\indmor\lambda{\chi_\kappa}$ out of it, and that morphism carries the operations
+  formed with $\fcontr$ to those of $\kappa$ (Theorem~\ref{thm:induced-ops}).
+\end{remark}
+
+The models of $\vext{\gext C}$ carry the composition operations $\extops{\vfrom\infty}$ of the
+morphism $\vfrom\infty$, formed with the formal contraction $\fcontr$
+(Definitions~\ref{def:extension-ops} and~\ref{def:vertical-extension-morphisms}(1)). Along
+$\retr\kappa$ they become the composition operations of $\kappa$.
+
+\begin{corollary}[The retraction carries the operations of the vertical extension to those of $\kappa$]
+  \label{cor:retraction-operations}
+  \lean{HomotopyHypothesis.CoheratorCylinders.image_extensionOps_retraction}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:globular-sum-structure, def:global-contraction,
+    def:std-ara-coherator, def:formal-contraction, def:vertical-extension,
+    def:vertical-extension-morphisms, def:vertical-retraction, def:extension-ops, def:ops-image,
+    def:gc-composition-ops}
+  Let $\Theta$ be a globular completion, $\lambda\colon\Theta\to\gext C$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $s$ a family of globular sum
+  structures on the arities of the generators of $P$, and $\kappa$ a global contraction of
+  $\gext C$. Let $\vext{\gext C}$ be the vertical extension of $(P,s)$ formed with the standard Ara
+  coherator $\stdcoh$ over $\Theta$ and its formal contraction $\fcontr$, with the morphism
+  $\vfrom\infty\colon\stdcoh\to\vext{\gext C}$. Then the image along $\retr\kappa$ of the
+  composition operations $\extops{\vfrom\infty}$ of $\vext{\gext C}$ along $\vfrom\infty$, formed
+  with $\fcontr$ (Definitions~\ref{def:extension-ops} and~\ref{def:ops-image}), is the family of
+  composition operations of $\kappa$ (Definition~\ref{def:gc-composition-ops}):
+  \[
+    \opsimg{(\retr\kappa)}{\extops{\vfrom\infty}}=\gcops\kappa .
+  \]
+\end{corollary}
+
+\begin{proof}
+  \uses{thm:vertical-retraction, cor:induced-extension-ops}
+  \leanok
+  Apply Corollary~\ref{cor:induced-extension-ops} with $\gext E=\vext{\gext C}$, the morphism of
+  presented extensions $\vfrom\infty\colon\stdcoh\to\vext{\gext C}$, $\beta=\lambda$ and
+  $\rho=\retr\kappa$. Its hypothesis $\retr\kappa\circ\vfrom\infty=\indmor\lambda{\chi_\kappa}$ is
+  condition~(ii) of Definition~\ref{def:retraction-for}, which $\retr\kappa$ satisfies by
+  Theorem~\ref{thm:vertical-retraction}(a).
+\end{proof}
+
+\begin{corollary}[Composites of $\kappa$ computed along the retraction]
+  \label{cor:retraction-composites}
+  \lean{HomotopyHypothesis.CoheratorCylinders.whiskerL_retraction,
+    HomotopyHypothesis.CoheratorCylinders.whiskerR_reversal_retraction,
+    HomotopyHypothesis.CoheratorCylinders.identity_retraction}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:globular-sum-structure, def:global-contraction,
+    def:std-ara-coherator, def:formal-contraction, def:vertical-extension,
+    def:vertical-extension-morphisms, def:vertical-retraction, def:extension-ops,
+    def:gc-composition-ops, def:ops-composites, def:ops-identity-cells, def:model,
+    def:restrict-model, def:cell-to-restrict, def:iterated-face}
+  Let $\Theta$ be a globular completion, $\lambda\colon\Theta\to\gext C$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $s$ a family of globular sum
+  structures on the arities of the generators of $P$, and $\kappa$ a global contraction of
+  $\gext C$. Let $\vext{\gext C}$ be the vertical extension of $(P,s)$ formed with the standard Ara
+  coherator $\stdcoh$ over $\Theta$ and its formal contraction $\fcontr$, with the morphism
+  $\vfrom\infty\colon\stdcoh\to\vext{\gext C}$. Let $Y$ be a model of $\gext C$, and for a cell
+  $c$ of $Y$ write $\bar c$ for $c$ read as a cell of the restriction $\psres{\retr\kappa}Y$
+  (Definition~\ref{def:cell-to-restrict}). Composites, reversals and identity cells in
+  $\psres{\retr\kappa}Y$ are computed with the operations $\extops{\vfrom\infty}$, formed with
+  $\fcontr$ (Definitions~\ref{def:extension-ops}, \ref{def:ops-composites}
+  and~\ref{def:ops-identity-cells}). Composites, reversals and identity cells in $Y$ are computed
+  with the composition operations $\gcops\kappa$ of $\kappa$ (Definition~\ref{def:gc-composition-ops}).
+  \begin{enumerate}
+    \item[(a)] Let $j<b$ be natural numbers, $m\in\modcell Y{j+1}$ and $x\in\modcell Yb$ with
+      $\src(m)=\modres{\tauf_{j,b}}x$. Then $m\whcomp jx$ is $\bar m\whcomp j\bar x$, read as a
+      cell of $Y$.
+    \item[(b)] Let $j<b$ be natural numbers, $x\in\modcell Yb$ and $m\in\modcell Y{j+1}$ with
+      $\modres{\sigmaf_{j,b}}x=\tgt(m)$. Then $x\whcomp jm$ is $\bar x\whcomp j\bar m$, read as a
+      cell of $Y$.
+    \item[(c)] Let $j\ge0$ and $m\in\modcell Y{j+1}$. Then $\rev m$ is $\rev{\bar m}$, read as a
+      cell of $Y$.
+    \item[(d)] Let $j\ge0$ and $y\in\modcell Yj$. Then $\idcell y$ is $\idcell{\bar y}$, read as a
+      cell of $Y$.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \uses{thm:vertical-retraction, cor:induced-composites, cor:retraction-operations,
+    lem:ops-image-reversal}
+  \leanok
+  Parts~(a), (b) and~(c) are Corollary~\ref{cor:induced-composites}(a), (b) and~(c), applied with
+  $\gext E=\vext{\gext C}$, the morphism $\vfrom\infty$, $\beta=\lambda$ and $\rho=\retr\kappa$.
+  Its hypothesis $\retr\kappa\circ\vfrom\infty=\indmor\lambda{\chi_\kappa}$ holds by
+  Theorem~\ref{thm:vertical-retraction}(a). For part~(d), the identity cell of $y$ computed with
+  $\gcops\kappa$ is the one computed with $\opsimg{(\retr\kappa)}{\extops{\vfrom\infty}}$, by
+  Corollary~\ref{cor:retraction-operations}. Lemma~\ref{lem:ops-image-reversal}(b), applied to
+  $\retr\kappa$ and the operations $\extops{\vfrom\infty}$, identifies it with $\idcell{\bar y}$
+  computed in $\psres{\retr\kappa}Y$, read as a cell of $Y$.
+\end{proof}
+
+\begin{remark}[Where the statements live in the formalization]
+  \label{rem:retraction-composites}
+  In the formalization, parts~(a), (b) and~(c) of Corollary~\ref{cor:retraction-composites} are
+  derived from Corollary~\ref{cor:induced-composites} of Chapter~\ref{ch:aracoherators}, and
+  parts~(b) and~(c) are stated there as one conjunction. Part~(d) has no counterpart in
+  Corollary~\ref{cor:induced-composites}, which treats composites and reversals only, and is proved
+  from Corollary~\ref{cor:retraction-operations}.
+\end{remark}

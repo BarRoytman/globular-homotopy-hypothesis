@@ -1,0 +1,45 @@
+% Chapter "Composites of relative cellular morphisms": opening prose. The sections follow in
+% union.tex, insertion.tex, diagonal.tex and composites.tex.
+
+This chapter proves that relative cellular morphisms compose. If $F\colon\gext A\to\gext B$ and
+$G\colon\gext B\to\gext C$ are relative cellular morphisms of globular extensions, then $G\circ F$
+is relative cellular (Theorem~\ref{thm:rel-cellular-comp}). If $\chain{\gext E}$ is a chain in
+$\Ext$ starting at a globular extension $\gext E$ whose steps are relative cellular, and $\lambda$
+is a colimit cocone under it in $\Ext$, then the leg $\lambda_0$ out of $\gext E$ is relative
+cellular (Theorem~\ref{thm:rel-cellular-chain}). Hence the target of a relative cellular morphism
+out of a cellular globular extension is cellular, over the same globular completion
+(Corollary~\ref{cor:cellular-target}).
+
+Towers are indexed by the natural numbers, so a presentation of $G\circ F$ is not obtained by
+concatenating a presentation $P$ of $F$ with a presentation $Q$ of $G$
+(Remark~\ref{rem:tower-omega}). The steps of $Q$ are inserted into $P$ instead, one at a time.
+Inserting a step $J\colon\gext X\to\gext X'$ that adjoins exactly fillers of parallel pairs $q_i$
+of $\gext X$ into a presentation of a morphism $h\colon\gext A\to\gext X$ gives a presentation of
+$J\circ h$ that fills each $q_i$ at a stage $s_i\ge k$ of the old presentation, for a given
+threshold $k$, at which $q_i$ is the image of a parallel pair of the stage
+(Section~\ref{sec:insertion}). The comparisons between the old and the new stages commute with
+the steps and the legs, and they are isomorphisms up to the threshold
+(Theorem~\ref{thm:insert-filling}). Inserting the steps of $Q$
+in turn, the $m$-th above the threshold $m$, gives presentations of the composites of $F$ with the
+first steps of $Q$, which form a double chain of presentations. The comparison between the rows
+$m$ and $m+1$ is an isomorphism at the stage $m$, so the diagonal of the double chain, with each
+diagonal step a filling step after an isomorphism, is again a cellular tower, and its legs form a
+colimit cocone by the diagonal lemma for double chains (Section~\ref{sec:diagonal-presentations}
+and Lemma~\ref{lem:double-chain-diagonal}). The same argument, applied to the steps of a chain,
+gives Theorem~\ref{thm:rel-cellular-chain} (Section~\ref{sec:composites}).
+
+The insertion needs that every parallel pair of the target of a presentation comes from a stage
+at or above any given one (Lemma~\ref{lem:union-stage-pair}). This fact, and the corresponding
+facts for morphisms, are proved in Section~\ref{sec:union-stages} from the gluing of models along
+the tower of a presentation (Theorems~\ref{thm:glue-exists} and~\ref{thm:glue-universal}),
+applied to the representable models of the stages.
+
+Two points are not standard. First, in the theorems of this chapter the colimit of a chain of
+globular extensions is given, not constructed. Every chain in $\Ext$ has a colimit, computed by
+the colimit of the underlying categories (Theorem~\ref{thm:chain-ext-colimit}), but the
+consequences for the finite stages of a presentation that the insertion needs are proved from the
+gluing of models along the tower, not from that theorem (Remark~\ref{rem:union-lemma}). Second,
+the insertion is a construction with choices, local to
+Section~\ref{sec:insertion}: it takes its filling extensions from
+Theorem~\ref{thm:filling-exists}, not from the construction proving that theorem, and the later
+sections use only Theorem~\ref{thm:insert-filling}, which states its properties.

@@ -1,0 +1,70 @@
+% Macros added for the chapter "Relative cylinders" (ch:relcylinders).
+% Each macro is the notation fixed in the section named in its comment. The chapter writes
+% \gext{E}, \gext{E}' for globular extensions and \cops, \cops' for composition operations on them
+% (coherators.tex), with the composites m \whcomp{j} x, x \whcomp{j} m, the reversals \rev{m}
+% and the identity cells \idcell{y} they define (coherators.tex). It writes
+% W_n for the n-cells of a globular set W and \modcell{Y}{n} for those of a model Y, \src_j(x),
+% \tgt_j(x) for faces in dimension j (common.tex), \gs{T} for the globular set of a table T, \trep{T}
+% and \trepin{\gext E}{T} for its representable, \fm{y} for the morphism named by a family,
+% \repcmp{\sigma}{T} for comparison morphisms, \tgensub{V} and \tpre{w}{A} for generated submodels
+% and preimages, \artab{X}, \outp{X} and \gcell{X}{u} for arity tables, outputs and generated cells,
+% \relrank{z} for the rank, \subon{Z}{A} for the submodel on a set of indices, \psres{\sigma}{Y} for
+% restriction, \opsimg{\sigma}{\cops} for the image of composition operations, \mdisk{i}, \pdisk{n}
+% and \leastdim{S} for main disks and markings (earlier macro files). A pair over a model B is
+% written (Z,A), with A a closed set of indices of Z. The macros need no renderer-specific forms.
+
+% Chain paths (Section "Chain paths"); a thick n-run of a table with chain cells c_0, ..., c_r and
+% links e_1, ..., e_r is fixed by the context.
+\newcommand{\chpath}[2]{\Pi_{#1,#2}}                  % \chpath{l}{i}: for i < l, the chain path from c_l to c_i, the (n+1)-cell e_{i+1} \whcomp{n} (e_{i+2} \whcomp{n} (... \whcomp{n} e_l)) of \trep{T}
+
+% Conjugates (Section "Conjugates"); W is a globular set, A a sub-presheaf of W and Y a model.
+\newcommand{\cnj}[4]{{#1}^{#2,#3}_{<#4}}              % \cnj{x}{h}{w}{d}: the conjugate of the cell x of Y along the n-cell w of W by the middle cells h below d <= n, the partial conjugate number d
+\newcommand{\cnjf}[2]{({#1})^{#2}}                    % \cnjf{f(w)}{h}: the conjugate of f(w) by h, the conjugate \cnj{f(w)}{h}{w}{n} of f(w) along the n-cell w below n
+
+% Relative cylinders of sub-presheaves (Section "Relative cylinders of sub-presheaves"); A is a
+% sub-presheaf of the globular set W.
+\newcommand{\scgens}[2]{G_{#1,#2}}                    % \scgens{W}{A}: the set of cylinder generators of A \subseteq W
+\newcommand{\scbot}[1]{\mathrm{b}(#1)}                % \scbot{w}: the cylinder generator of the bottom cell over w
+\newcommand{\sctop}[1]{\mathrm{t}(#1)}                % \sctop{w}: the cylinder generator of the top cell over w
+\newcommand{\scmid}[1]{\mathrm{m}(#1)}                % \scmid{w}: the cylinder generator of the middle cell over w
+
+% Relative cylinders of markings (Section "Relative cylinders of markings"); T is a table, S a
+% marking of T, and \beta, \theta, \mu the bottom, top and middle cells of a relative cylinder.
+\newcommand{\cylcells}[1]{C_{#1}}                     % \cylcells{S}: the cylinder cells of the marking S, the formal symbols \beta e, \theta v, \mu_v
+\newcommand{\rclift}[2]{\operatorname{lift}_{#1}(#2)} % \rclift{R}{d}: the lift of the cylinder datum d out of the relative cylinder R
+\newcommand{\gsmap}[1]{\underline{#1}}                % \gsmap{f}: for a morphism of models f : \trep{T} -> Y, the map of globular sets \gs{T} -> Y sending e to f of the generating cell of e
+\newcommand{\relcyl}[1]{J_{#1}}                       % \relcyl{S}, also \relcyl{T,S}: the chosen relative cylinder of the marking S of T over the globular extension and composition operations fixed by the context; J, not Y, which names models
+\newcommand{\relcylin}[2]{J^{#1}_{#2}}              % \relcylin{\gext E'}{S}: the chosen relative cylinder of S over the globular extension E' named in the first argument, when two extensions occur
+\newcommand{\cylidx}[1]{\lfloor #1\rfloor}            % \cylidx{\beta e}, \cylidx{\theta v}, \cylidx{\mu_v}: the index, in the presentation of a relative cylinder, whose attached cell is the named cell
+\newcommand{\cylends}[1]{E_{#1}}                      % \cylends{S}: the ends of the relative cylinder of S, the closed set of the indices \cylidx{\beta e} (e a cell of \gs{T}) and \cylidx{\theta v} (v a mark)
+
+% Relative cylinders along a morphism of globular extensions (Section "Relative cylinders along a
+% morphism of globular extensions"); \sigma : E -> E' with \opsimg{\sigma}{\cops} = \cops'.
+\newcommand{\cylcmp}[2]{\bar{\zeta}^{\,#1}_{#2}}      % \cylcmp{\sigma}{S}: the comparison of relative cylinders, the morphism \relcylin{\gext E}{S} -> \psres{\sigma}{\relcylin{\gext E'}{S}} of models of E
+\newcommand{\pcylcmp}[2]{\zeta_{#1,#2}}               % \pcylcmp{C}{C'}: the comparison C -> \psres{\sigma}{C'} of a cylinder C of a pair (Z,A) with a cylinder C' of a matched pair (Z',A') (def:pair-cylinder-comparison)
+
+% Filler sets and the values of a cylinder datum (Section "Filler sets and the values of a
+% cylinder datum"); \Phi is a filler set and d = (f_0, f_1, x) a cylinder datum for a pair (Z,A).
+\newcommand{\fsres}[2]{{#1}|_{#2}}                    % \fsres{\Phi}{\mathcal{P}}: the restriction of the filler set \Phi to the set \mathcal{P} of marked generators
+\newcommand{\emptyfs}{\varnothing}                      % \emptyfs: the empty filler set, defined at no marked generator (def:empty-filler-set)
+\newcommand{\pends}[1]{E^{L}_{#1}}                  % \pends{S}: the partial ends of \relcyl{S}, the closed set of the indices of the attached cells \beta(e) and \theta(u), u a lowest mark; also the pair (\relcyl{S},\pends{S})
+\newcommand{\fsread}[2]{{#1}_{!}#2}                   % \fsread{\sigma}{\Phi}: the filler set \Phi read over E' along the morphism of presented extensions with underlying morphism \sigma
+\newcommand{\dimg}[2]{{#1}_{\ast}#2}                  % \dimg{g}{d}: the image of the cylinder datum d under the morphism of models g, its bottom, top and components composed with g
+\newcommand{\dres}[2]{{#1}|_{#2}}                     % \dres{d}{G}: the restriction of the cylinder datum d for (Z,A) to the sub-pair on the closed set G containing A
+\newcommand{\dpull}[2]{{#1}^{\ast}#2}                 % \dpull{u}{d}: the cylinder datum d pulled back along the morphism u (out of a representable \trep{T'}, or along a morphism of globular extensions or a matching, or along a morphism of pairs, def:pair-datum-along)
+\newcommand{\pcylmap}[1]{{#1}_{\sharp}}               % \pcylmap{j}: the map C -> C' of cylinders of pairs along the morphism of pairs j (def:pair-cylinder-map)
+\newcommand{\dval}[2]{\hat{#1}(#2)}                   % \dval{d}{z}: the value at the cell z of the cylinder datum d (or of the homotopy d) relative to the filler set fixed by the context
+\newcommand{\dvals}[1]{\hat{#1}}                      % \dvals{d}: the values of d as a family of middle cells, for instance in the conjugate \cnj{y}{\dvals{d}}{z}{j} by the values
+\newcommand{\cylmor}[1]{\operatorname{Cyl}(#1)}       % \cylmor{u}: the lift out of a relative cylinder of the datum pulled back along u with the values of a datum d (def:pair-compatible (3)); the morphisms of the relative cylinder functor of a filler set are of this form
+\newcommand{\cancell}[2]{\mu^{#1}_{#2}}               % \cancell{S}{\psi}: the canonical cell of \relcyl{S} at the cell \psi of \trep{T} outside \tgensub{S}, the value there of the datum of \relcyl{S}
+\newcommand{\pairdat}[1]{\delta_{#1}}                 % \pairdat{R}: the datum of the relative cylinder R of a marking S of T, read as a cylinder datum for the pair (\trep{T},\tidx{S})
+\newcommand{\canconj}[2]{\xi_{#1}(#2)}                % \canconj{S}{\psi}: the canonical conjugate of \beta\psi, the conjugate of \beta\psi by the canonical cells of \relcyl{S}
+
+% Cylinders of pairs (Section "Cylinders of pairs").
+\newcommand{\pcyl}[2]{\operatorname{Cyl}(#1,#2)}      % \pcyl{Z}{A}: the chosen cylinder of the pair (Z,A) relative to the filler set fixed by the context
+\newcommand{\stincl}[1]{j_{#1,#1+1}}                   % \stincl{i}: the inclusion Z_{G_i} -> Z_{G_{i+1}} of consecutive stages of the construction of the cylinder of (Z,A), G_i the set of A and the indices of step < i; j as for the inclusion j_G of a sub-pair, so that j_{G_{i+1}} \circ \stincl{i} = j_{G_i}, and not \iota, which is \pdisk{n}
+
+% The filler set of a relative cylinder functor (Section "Relative cylinder functors", last subsection).
+\newcommand{\pmark}[2]{{#1}_{#2}}                     % \pmark{S}{\psi}: the marking \tpre{\fm{\psi}}{\tgensub{S}} of the point table \pt{k}, for a k-cell \psi of \trep{T} outside \tgensub{S}
+\newcommand{\fcell}[2]{\nu^{#1}_{#2}}                 % \fcell{F}{\psi}: the cell F(\fm{\psi})(\mu_{\pdisk{k}}) of \relcyl{T,S} of the relative cylinder functor F at the cell \psi of \trep{T}
+\newcommand{\ffs}[1]{\Phi_{#1}}                       % \ffs{F}: the filler set of the relative cylinder functor F, with \ffs{F}(X,S) = \fcell{F}{\outp{X}}

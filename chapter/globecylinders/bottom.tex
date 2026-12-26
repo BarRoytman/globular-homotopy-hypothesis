@@ -1,0 +1,106 @@
+% Section "The bottom of a cylinder" of the chapter "Cylinders of globes and boundaries".
+% Lean: HomotopyHypothesis/GlobeCylinders/BottomComplex.lean; the lemma is restated in
+% HomotopyHypothesis/GlobeCylinders/Main.lean.
+% Hypothesis ledger: blueprint/ledger/globecylinders-bottom.md.
+\section{The bottom of a cylinder}
+\label{sec:globecylinders-bottom}
+
+The cylinder of a pair is built from its bottom by attaching cells along their sources. This section
+reads the construction of Section~\ref{sec:relcylinders-paircylinders} in that way: the bottom of
+every cylinder of a pair is a relative $\Jsig$-cell complex, and by Theorem~J for presented
+extensions it is a weak equivalence.
+
+Throughout the section $\Theta$ is a globular completion, $\gext E$ a presented extension over
+$\Theta$ with composition operations $\cops$ on its globular extension, $\Phi$ a filler set on
+$\gext E$, $B$ a model of $\gext E$, and $(Z,A)$ a pair over $\gext E$ relative to $B$, with base
+map $i_Z\colon B\to Z$, presentation $Q$ and attached cells $z_a$. For $i\ge0$, $G_i$ is the set
+formed by $A$ and the indices of step less than $i$, $j_{G_i}\colon\subon Z{G_i}\to Z$ the
+inclusion of the sub-pair on $G_i$, and $N_i$ the set of the indices $a\notin A$ of step $i$; for
+$a\in N_i$, $t_a$ is the index $a$ read in $\subon Z{G_{i+1}}$
+(Section~\ref{sec:relcylinders-paircylinders}).
+
+\begin{lemma}[The bottom of a cylinder is a relative $J_\sigma$-cell complex]
+  \label{lem:cylinder-bottom-source-complex}
+  \lean{HomotopyHypothesis.GlobeCylinders.isSourceComplex_pairCylinder_bot,
+    HomotopyHypothesis.GlobeCylinders.isWeakEquivalence_pairCylinder_bot}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:consistent-filler-set, def:complex-pair, def:pair-cylinder, def:source-complex,
+    def:left-inverse-cells, def:filler-set-defined-everywhere, def:weak-equivalence}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a consistent filler set on
+  $\gext E$ (Definition~\ref{def:consistent-filler-set}), $B$ a model of $\gext E$, $(Z,A)$ a pair
+  over $\gext E$ relative to $B$, and $C$ a cylinder of $(Z,A)$ relative to $\Phi$ with datum
+  $(\beta',\theta',\nu)$ (Definition~\ref{def:pair-cylinder}).
+  \begin{enumerate}
+    \item[(1)] The bottom $\beta'\colon Z\to C$ is a relative $\Jsig$-cell complex
+      (Definition~\ref{def:source-complex}).
+    \item[(2)] If moreover the composition operations $\cops$ have left-inverse cells
+      (Definition~\ref{def:left-inverse-cells}) and $\Phi$ is defined at every marked generator
+      (Definition~\ref{def:filler-set-defined-everywhere}), then $\beta'$ is a weak equivalence
+      (Definition~\ref{def:weak-equivalence}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:pair-cylinder-exists, def:cylinder-stage-zero, lem:cylinder-stage-step,
+    def:cylinder-stage-chain, def:cylinder-stage-step, def:cylinder-stage-sources,
+    lem:source-attachment-two-steps, def:source-data, def:source-data-boundaries,
+    def:source-data-pairs, thm:model-chain-objectwise, lem:chain-colimit-unbundled,
+    lem:cylinder-of-stages, lem:pair-cylinder-compare, lem:pair-cylinder-values,
+    lem:chain-colimit-tail, lem:chain-colimit-unbundled-push, lem:chain-of-steps,
+    thm:source-complex-weq-presented}
+  Step 1 (the cylinder stages). By Theorem~\ref{thm:pair-cylinder-exists}, $\Phi$ is defined at the
+  faces of $(Z,A)$, since $(Z,A)$ has the cylinder $C$. So Definition~\ref{def:cylinder-stage-zero}
+  and Lemma~\ref{lem:cylinder-stage-step} give a chain of cylinder stages $(C_i,\iota_i,d_i)$, with
+  steps $(\alpha^i_1,\alpha^i_2)$ of morphisms $m_i=\alpha^i_2\circ\alpha^i_1\colon C_i\to C_{i+1}$
+  (Definition~\ref{def:cylinder-stage-chain}), whose first cylinder stage is $Z$ with
+  $\iota_0=\id_Z$. Write $x^{i+1}_{t_a}$ for the component of $d_{i+1}$ at $t_a$.
+
+  Step 2 (each step attaches cells along their sources). Let $K_i$ be the source data on $C_i$
+  (Definition~\ref{def:source-data}) with set $N_i$, the dimension of $z_a$ and the source $w_a$ of
+  step $i$ at $a$ (Definition~\ref{def:cylinder-stage-sources}). By
+  Definition~\ref{def:cylinder-stage-step}, $\alpha^i_1$ attaches cells $q_a$ along the boundaries
+  $\modbdry w_a$, which are the cell data $\sdbd{K_i}$ of
+  Definition~\ref{def:source-data-boundaries}, and $\alpha^i_2$ attaches the cells $x^{i+1}_{t_a}$
+  along the pairs $(\alpha^i_1(w_a),q_a)$, which are the cell data $\sdpairs{K_i}{\alpha^i_1}q$ of
+  Definition~\ref{def:source-data-pairs}. By Lemma~\ref{lem:source-attachment-two-steps}, $m_i$
+  attaches the cells $x^{i+1}_{t_a}$, $a\in N_i$, to $C_i$ along $K_i$.
+
+  Step 3 (the comparison with $C$). By Theorem~\ref{thm:model-chain-objectwise}(1) the chain of the
+  cylinder stages $B\to C_0\to C_1\to\cdots$ has a colimit cocone
+  $\lambda_B,\lambda_0,\lambda_1,\dots$ with vertex $C_\omega$, which is a colimit cocone of its
+  stages and steps (Lemma~\ref{lem:chain-colimit-unbundled}). By
+  Lemma~\ref{lem:cylinder-of-stages}(d), $C_\omega$ with the datum $D$ on $C_\omega$ is a cylinder
+  of $(Z,A)$, and the bottom of $D$ is $\lambda_0\circ\iota_0=\lambda_0$. By
+  Lemma~\ref{lem:pair-cylinder-compare}, the lift $\varphi\colon C_\omega\to C$ of the datum
+  $(\beta',\theta',\nu)$ out of $C_\omega$ is an isomorphism, with inverse the lift of $D$ out of
+  $C$. It carries $D$ to $(\beta',\theta',\nu)$ (Lemma~\ref{lem:pair-cylinder-values}(a)); in
+  particular $\varphi\circ\lambda_0=\beta'$.
+
+  Step 4 (the presentation). The legs $\lambda_0,\lambda_1,\dots$ are a colimit cocone of the
+  stages $C_i$ and the steps $m_i$ (Lemma~\ref{lem:chain-colimit-tail}), and so are the morphisms
+  $\varphi\circ\lambda_i$ (Lemma~\ref{lem:chain-colimit-unbundled-push}). So the chain
+  $Z=C_0\to C_1\to\cdots$ (Lemma~\ref{lem:chain-of-steps}), the source data $K_i$ of Step~2 and
+  the legs $\varphi\circ\lambda_i$, with leg $\varphi\circ\lambda_0=\beta'$ at $0$, are a
+  presentation of $\beta'$ as a relative $\Jsig$-cell complex. This is~(1).
+
+  Part~(2) follows from~(1) by Theorem~\ref{thm:source-complex-weq-presented}.
+\end{proof}
+
+\begin{remark}[The cells attached by the presentation]
+  \label{rem:cylinder-bottom-source-complex}
+  The presentation of the proof attaches, at its step $i$, the cells $\varphi(\lambda_{i+1}(
+  x^{i+1}_{t_a}))=\nu_a$ for the indices $a\notin A$ of step $i$ of the presentation of $Z$, along
+  the sources $w_a$ of step $i$, formed in the cylinder stage $C_i$ from the values of $d_i$ at the
+  proper faces of $z_a$ (Definition~\ref{def:cylinder-stage-sources}). Their images in $C$ are the
+  conjugates of the cells $\beta'(z_a)$ by the canonical cells of $C$ at those faces
+  (Lemma~\ref{lem:cylinder-stage-sources}(c), Definition~\ref{def:pair-cylinder}), and the targets
+  of the attached cells are the cells
+  $\theta'(z_a)$. The same chain of cylinder stages gives the cylinder in
+  Theorem~\ref{thm:pair-cylinder-exists}, so the existence of cylinders and this lemma rest on one
+  construction (Remark~\ref{rem:cylinder-stages}). Every cylinder of $(Z,A)$ is isomorphic under $Z$
+  to the colimit of the cylinder stages (Lemma~\ref{lem:pair-cylinder-compare}), which is how the
+  lemma holds for every cylinder.
+\end{remark}

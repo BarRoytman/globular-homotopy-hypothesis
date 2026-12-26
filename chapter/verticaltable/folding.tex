@@ -1,0 +1,987 @@
+% Section "The top and the folding map" of the chapter "Fillers through the vertical table".
+% Lean: HomotopyHypothesis/VerticalTable/FormalCells.lean, Top.lean, TopMap.lean, ReturnPaths.lean,
+% MidLowest.lean, FoldingCells.lean, FoldingEntries.lean, Folding.lean.
+% Hypothesis ledger: blueprint/ledger/verticaltable-folding.md.
+
+\section{The top and the folding map}
+\label{sec:verticaltable-folding}
+
+This section constructs two morphisms of models that involve the vertical table. The top
+$\vtp\colon\trep T\to\trep{\vtab S}$ agrees with the bottom $\vbot$ on $S$ and sends every lowest
+mark $u$ to the target of its vertical disk $\vdisk u$. The folding map
+$\vfold\colon\trep{\vtab S}\to\relcyl S$ satisfies $\vfold\circ\vbot=\beta$, sends the target of
+$\vdisk u$ to $\theta(u)$, and sends $\vdisk u$ to the middle cell $\mu_u$ composed with the image
+of a return path.
+
+Throughout the section, $S$ is a marking of a table $T$ of width $k$, $d=\leastdim S$, and $\vtab S$
+is the vertical table of $S$, with the vertical disks $\vdisk u$ of the lowest marks $u$ and the
+bottom $\vbot$ (Section~\ref{sec:verticaltable-table}). The section has two settings. The top is
+formed with chosen fillers. For it, $\Theta$ is a globular completion, $\gext A$ is a presented
+extension over $\Theta$, $\chi$ is an admissible contraction of $\gext A$
+(Definition~\ref{def:admissible-contraction}), $\gext E$ is a presented extension over $\Theta$, and
+$\upsilon$ is the morphism of globular extensions of a morphism of presented extensions from
+$\gext A$ to $\gext E$; the map of generators of this morphism is not named in this chapter. Cells
+over the formal coherences and chosen fillers are taken along this morphism of presented
+extensions, chosen fillers with $\chi$, and composites, reversals and identity cells are those of
+$\extops\upsilon$ (Definition~\ref{def:extension-ops}). Where a statement needs it, the set of all
+generators of $\gext A$ has the dimension property
+(Definition~\ref{def:generator-dimension-property}). The return paths and the folding map need only
+composition operations $\cops$ on a globular extension $\gext E$. For them, composites, reversals
+and identity cells are those of $\cops$, and $\relcyl S$ is the relative cylinder of $S$ over
+$\gext E$ and $\cops$ (Definition~\ref{def:chosen-relative-cylinder}), with datum
+$(\beta,\theta,\mu)$. In both settings $\trep T$ and $\trep{\vtab S}$ are the representables over
+$\gext E$, and a cell of $\gs T$ or of $\gs{\vtab S}$ is read in them as its generating cell; for
+the bottom the two readings of $\vbot(e)$ agree by Lemma~\ref{lem:vertical-bottom-generating}.
+Each statement lists its hypotheses in full.
+
+\subsection{Cells over the formal coherences}
+
+A chosen filler fills a parallel pair of cells of a representable that are over the formal
+coherences (Lemma~\ref{lem:chosen-filler}). The next lemma describes these cells and shows that the
+operations used in this chapter do not lead out of them; the lemma after it shows that their faces
+are over the formal coherences as well.
+
+\begin{lemma}[Cells of a representable over the formal coherences]
+  \label{lem:formal-closure}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.isOverFormal_tableRep_iff,
+    HomotopyHypothesis.Globular.VerticalTable.isOverFormal_tableGen,
+    HomotopyHypothesis.Globular.VerticalTable.isOverFormal_tableRep_ops}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:admissible-contraction,
+    def:table-representable, def:formal-coherences-of-extension, def:repcell-image,
+    def:extension-ops, def:ops-composites, def:ops-identity-cells}
+  Let $\Theta$ be a globular completion, $\gext A$ and $\gext E$ presented extensions over
+  $\Theta$, and $\upsilon$ the morphism of globular extensions of a morphism of presented extensions
+  from $\gext A$ to $\gext E$; cells over the formal coherences are taken along this morphism of
+  presented extensions. Let $U$ be a table.
+  \begin{enumerate}
+    \item[(a)] Let $n\ge0$. An $n$-cell $z$ of $\trepin{\gext E}U$ is over the formal coherences
+      if and only if there is an $n$-cell $z_0$ of $\trepin{\gext A}U$ with $\upsilon(z_0)=z$
+      (Definition~\ref{def:repcell-image}).
+    \item[(b)] Let $\chi$ be an admissible contraction of $\gext A$, and let composites, reversals
+      and identity cells be those of the operations $\extops\upsilon$. The generating cells of
+      $\trepin{\gext E}U$ are over the formal coherences, and the cells over the formal coherences
+      are closed under composites, reversals and identity cells:
+      \begin{enumerate}
+        \item[(1)] for every $n\ge0$ and every $n$-cell $e$ of $\gs U$, the generating cell of $e$
+          is over the formal coherences;
+        \item[(2)] for natural numbers $j<b$, a $(j+1)$-cell $m$ and a $b$-cell $x$ of
+          $\trepin{\gext E}U$ that are over the formal coherences, with $\src(m)=\tgt_j(x)$, the
+          composite $m\whcomp jx$ is over the formal coherences;
+        \item[(3)] for natural numbers $j<b$, a $b$-cell $x$ and a $(j+1)$-cell $m$ of
+          $\trepin{\gext E}U$ that are over the formal coherences, with $\src_j(x)=\tgt(m)$, the
+          composite $x\whcomp jm$ is over the formal coherences;
+        \item[(4)] for $j\ge0$ and a $(j+1)$-cell $m$ of $\trepin{\gext E}U$ over the formal
+          coherences, the reversal $\rev m$ is over the formal coherences;
+        \item[(5)] for $j\ge0$ and a $j$-cell $y$ of $\trepin{\gext E}U$ over the formal
+          coherences, the identity cell $\idcell y$ is over the formal coherences.
+      \end{enumerate}
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:representable-comparison-free, thm:enlarge, lem:repcell-image-faces,
+    lem:extension-ops-images, lem:faces-over-image, lem:image-over, thm:representable-complex,
+    lem:pair-morphism-legs, lem:family-morphism-point, lem:table-cell-main-disk}
+  (a) By Theorem~\ref{thm:representable-comparison-free}~(b), the comparison morphism
+  $\repcmp\upsilon U$ exhibits $\trepin{\gext E}U$ as a free model of $\gext E$ on
+  $\trepin{\gext A}U$ along $\upsilon$. We apply Theorem~\ref{thm:enlarge}~(c) to the
+  representable complex of $U$ over $\gext A$ (Definition~\ref{def:representable-complex})
+  and to this free model. It says that a cell of $\trepin{\gext E}U$ is the image of a cell of
+  $\trepin{\gext A}U$ if and only if it is over the set of the generators of $\gext E$ that
+  are images of generators of $\gext A$. That set is the set of the formal coherences of
+  $\gext E$ (Definition~\ref{def:formal-coherences-of-extension}). The image of a cell $z_0$ in
+  the sense of Theorem~\ref{thm:enlarge} is the cell $\upsilon(z_0)$ of
+  Definition~\ref{def:repcell-image}, read as a cell of $\trepin{\gext E}U$.
+
+  (b)(1) By Theorem~\ref{thm:representable-comparison-free}~(a), the generating cell of $e$ in
+  $\trepin{\gext E}U$ is the image $\upsilon(z_0)$ of the generating cell $z_0$ of $e$ in
+  $\trepin{\gext A}U$, and part~(a) applies.
+
+  We first note that a restriction of a cell over the formal coherences along a morphism of
+  $\Glob$ is over the formal coherences. Indeed, by part~(a) the cell is $\upsilon(z_0)$, images
+  commute with restrictions (Lemma~\ref{lem:repcell-image-faces}), so the restriction is the image
+  of the restriction of $z_0$, and part~(a) applies again.
+
+  (b)(2)--(5) The four parts have the same proof. Let $H$ be the set of the formal coherences of
+  $\gext E$. By Lemma~\ref{lem:extension-ops-images}, each of the four cells is a cell
+  $f(\upsilon(w))$. Here $w$ is the left whiskering, right whiskering, reversal or identity
+  operation of $\opsof\chi$, a cell of the representable over $\gext A$ of a pair table or of a
+  point table $T'$, and $f\colon\trepin{\gext E}{T'}\to\trepin{\gext E}U$ is the morphism of models
+  named by the pair $(m,x)$, by the pair $(x,m)$, by $m$, or by $y$. The cell $\upsilon(w)$ is over
+  $H$ by Lemma~\ref{lem:faces-over-image}~(a). We apply Lemma~\ref{lem:image-over} to the set $H$,
+  the representable complex of $U$ (Theorem~\ref{thm:representable-complex}), the table $T'$, the
+  morphism $f$ and the cell $\upsilon(w)$. Its hypothesis asks that $f(e)$ be over $H$ for every
+  cell $e$ of $\gs{T'}$. By Lemma~\ref{lem:table-cell-main-disk}~(a), every such cell $e$ is a
+  restriction of a main disk along a morphism of $\Glob$, so $f(e)$ is the same restriction of the
+  image of that main disk. The images of the main disks are the given cells $m$, $x$ or $y$, by
+  Lemma~\ref{lem:pair-morphism-legs} for a pair and by Lemma~\ref{lem:family-morphism-point}~(a)
+  for a point table. They are over the formal coherences by hypothesis, and so are their
+  restrictions, by the note above. So $f(\upsilon(w))$ is over $H$.
+\end{proof}
+
+\begin{lemma}[Faces of cells over the formal coherences]
+  \label{lem:formal-closure-faces}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.isOverFormal_tableRep_face}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom,
+    def:table-representable, def:formal-coherences-of-extension, def:iterated-face}
+  Let $\Theta$ be a globular completion, $\gext A$ and $\gext E$ presented extensions over
+  $\Theta$, and $\upsilon$ the morphism of globular extensions of a morphism of presented extensions
+  from $\gext A$ to $\gext E$; cells over the formal coherences are taken along this morphism of
+  presented extensions. Let $U$ be a table, $n\ge0$, and $z$ an $n$-cell of $\trepin{\gext E}U$
+  that is over the formal coherences. Then for every $i<n$ the faces $\src_i(z)$ and $\tgt_i(z)$
+  are over the formal coherences.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:formal-closure, lem:repcell-image-faces}
+  By Lemma~\ref{lem:formal-closure}~(a), $z=\upsilon(z_0)$ for an $n$-cell $z_0$ of
+  $\trepin{\gext A}U$. Images commute with faces (Lemma~\ref{lem:repcell-image-faces}), so
+  $\src_i(z)=\upsilon(\src_i(z_0))$ and $\tgt_i(z)=\upsilon(\tgt_i(z_0))$, and
+  Lemma~\ref{lem:formal-closure}~(a) applies again.
+\end{proof}
+
+\begin{remark}[Composites in the formalization, and the place of the two lemmas]
+  \label{rem:formal-closure}
+  In the formalization parts~(b)(2) and~(b)(3) of Lemma~\ref{lem:formal-closure} have no
+  hypothesis that $m$ and $x$ are composable. The composites there are total functions whose value
+  at a pair that is not composable is $x$ (Remark~\ref{rem:ops-composites-encoding}), and $x$ is
+  over the formal coherences by hypothesis. The formalized statement therefore also covers the
+  pairs that are not composable. The two lemmas concern only the notions of
+  Chapter~\ref{ch:aracoherators}, and are stated here because this chapter is the first to use
+  them.
+\end{remark}
+
+\subsection{The top}
+
+The top of the vertical table agrees with the bottom on $S$, sends each lowest mark to the target
+of its vertical disk, and sends each higher mark (Definition~\ref{def:higher-mark}) to the chosen
+filler of the images of its source and its target. Its cells are defined first, by recursion on
+the dimension. Lemma~\ref{lem:vertical-top-cells} shows that they commute with faces, and the top
+is the morphism of models that they name.
+
+\begin{definition}[The cells of the top]
+  \label{def:vertical-top-cells}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.topCase,
+    HomotopyHypothesis.Globular.VerticalTable.topCell}
+  \leanok
+  \uses{def:presented-extension, def:presented-hom, def:admissible-contraction, def:table-marking,
+    def:higher-mark, def:vertical-table, def:lowest-readings, def:vertical-bottom,
+    def:table-representable, def:chosen-filler}
+  Let $\Theta$ be a globular extension, $\gext A$ and $\gext E$ presented extensions over $\Theta$,
+  $\chi$ an admissible contraction of $\gext A$, $\upsilon$ the morphism of globular extensions of a
+  morphism of presented extensions from $\gext A$ to $\gext E$, $S$ a marking of a table $T$, and
+  $d=\leastdim S$. For every $n\ge0$ and every
+  $n$-cell $c$ of $\gs T$, define an $n$-cell $\vtp(c)$ of $\trepin{\gext E}{\vtab S}$ by recursion
+  on $n$:
+  \[
+    \vtp(c)=
+    \begin{cases}
+      \vbot(c) & \text{if } c\in S,\\
+      \tgt(\vdisk c) & \text{if $c$ is a lowest mark of $S$},\\
+      \chfill{\vtab S}{\vtp(\src c)}{\vtp(\tgt c)} & \text{if $c$ is a higher mark of $S$.}
+    \end{cases}
+  \]
+  Here $\vbot(c)$ and $\tgt(\vdisk c)$ are cells of $\gs{\vtab S}$, read as generating cells. The
+  chosen filler is that of Definition~\ref{def:chosen-filler} for the table $\vtab S$, the
+  admissible contraction $\chi$ and the morphism of presented extensions; by case~(2) of that
+  definition it is the identity cell $\idcell{\vtp(\src c)}$ for the operations $\extops\upsilon$
+  when no admissible pair over $\gext A$ has the two cells as its images.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:marking-least-dim}
+  Every mark of $S$ has dimension at least $d$ (Lemma~\ref{lem:marking-least-dim}~(b)), so every
+  cell of $\gs T$ lies in $S$, is a lowest mark, or is a higher mark, and exactly one of the three
+  cases applies. A higher mark has dimension $n>d\ge0$, so its source and its target are
+  $(n-1)$-cells, at which $\vtp$ is defined by the recursion.
+\end{proof}
+
+When $\Theta$ is a globular completion and the set of all generators of $\gext A$ has the dimension
+property, Lemma~\ref{lem:vertical-top-higher} below shows that every chosen filler in the third case
+is taken at a parallel pair over the formal coherences, which it fills by
+Lemma~\ref{lem:chosen-filler}.
+
+\begin{remark}[The recursion in the formalization]
+  \label{rem:vertical-top-cells}
+  The formalized recursion runs on the dimension $n$, and at each $n$ the case split of the
+  definition is a separate declaration. Its cases are ``$c\in S$'', ``$c$ is a higher mark'' and
+  ``otherwise''; the last case is that of the lowest marks, by Lemma~\ref{lem:marking-least-dim}~(b).
+  In the second case the value is the chosen filler when $n\ge1$; when $n=0$ the second case cannot
+  occur, since a mark of dimension $0$ is a lowest mark, and the value given there is the generating
+  cell of $\vbot(c)$. At a lowest mark $c$ of dimension $n$ the value is the generating cell of the
+  lowest target of $c$ (Definition~\ref{def:lowest-readings}), which is $\tgt(\vdisk c)$. Because the
+  chosen filler is defined at every pair, the recursion needs no hypothesis, and its properties are
+  proved afterwards, under the hypotheses of Lemma~\ref{lem:vertical-top-cells}.
+\end{remark}
+
+\begin{lemma}[The cells of the top commute with faces]
+  \label{lem:vertical-top-cells}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.restrictCell_topCell,
+    HomotopyHypothesis.Globular.VerticalTable.isOverFormal_topCell}
+  \leanok
+  \uses{def:vertical-top-cells, def:formal-coherences-of-extension, def:gs-faces, def:completion,
+    def:generator-dimension-property, def:presheaf-cell-face}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, and $S$ a marking of a table
+  $T$; cells over the formal coherences are taken along this
+  morphism of presented extensions.
+  \begin{enumerate}
+    \item[(a)] For every $m\ge0$ and every $(m+1)$-cell $c$ of $\gs T$,
+      \[
+        \src\bigl(\vtp(c)\bigr)=\vtp(\src c)\qquad\text{and}\qquad
+        \tgt\bigl(\vtp(c)\bigr)=\vtp(\tgt c).
+      \]
+    \item[(b)] For every $n\ge0$ and every $n$-cell $c$ of $\gs T$, the cell $\vtp(c)$ is over the
+      formal coherences.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:formal-closure, thm:representable-comparison-free, lem:marking-least-dim,
+    lem:chosen-filler, lem:chosen-filler-lifts, lem:marking-enlarged-faces, lem:vertical-disk,
+    lem:gs-face-face}
+  We prove~(b) first, by induction on $n$. If $c\in S$ or $c$ is a lowest mark, then $\vtp(c)$ is
+  a generating cell. It is the image under $\upsilon$ of the generating cell of the same cell in
+  $\trepin{\gext A}{\vtab S}$ (Theorem~\ref{thm:representable-comparison-free}~(a)), so it is
+  over the formal coherences by Lemma~\ref{lem:formal-closure}~(a), as in the proof of part~(b)(1)
+  of that lemma. Otherwise $c$ is a mark outside $S$ whose dimension is not $d$, so it is a higher
+  mark (Lemma~\ref{lem:marking-least-dim}~(b)); in particular $n\ge1$. Then $\vtp(\src c)$ and
+  $\vtp(\tgt c)$ are over the formal coherences
+  by the induction hypothesis. If they are parallel, their chosen filler is over the formal
+  coherences by Lemma~\ref{lem:chosen-filler}~(b); this is where the dimension property of the
+  generators of $\gext A$ is used. Otherwise the chosen filler is the identity cell of
+  $\vtp(\src c)$ (Lemma~\ref{lem:chosen-filler-lifts}~(b)), which is over the formal coherences by
+  Lemma~\ref{lem:formal-closure}~(b)(5). The proof of~(b) does not use~(a).
+
+  We prove~(a) by induction on $m$, with the three cases of
+  Definition~\ref{def:vertical-top-cells} for the $(m+1)$-cell $c$. Generating cells commute
+  with faces, because they are the values of a morphism of globular sets
+  (Definition~\ref{def:table-representable}).
+
+  Case $c\in S$. The faces $\src c$ and $\tgt c$ lie in $S$, a sub-presheaf of $\gs T$, and the
+  bottom $\vbot$ is a morphism of globular sets. Hence
+  $\src(\vtp(c))=\src(\vbot(c))=\vbot(\src c)=\vtp(\src c)$, and likewise for the target.
+
+  Case $c$ a lowest mark, so that $m+1=d$. The faces $\src c$ and $\tgt c$ lie in $S$ by
+  Lemma~\ref{lem:marking-enlarged-faces}, so $\vtp(\src c)=\vbot(\src c)$ and
+  $\vtp(\tgt c)=\vbot(\tgt c)$. On the other side,
+  $\src(\tgt(\vdisk c))=\src_m(\vdisk c)$ by Lemma~\ref{lem:gs-face-face}, and
+  $\src_m(\vdisk c)=\vbot(\src_m c)=\vbot(\src c)$ by Lemma~\ref{lem:vertical-disk}~(a), since
+  $m<d$. The target is treated in the same way.
+
+  Case $c$ a higher mark. By part~(b), the cells $\vtp(\src c)$ and $\vtp(\tgt c)$ are over the
+  formal coherences. They are parallel: for $m=0$ every two $0$-cells are parallel
+  (Definition~\ref{def:parallel-pair}), and for $m=m'+1$ the induction hypothesis and
+  Lemma~\ref{lem:gs-face-face} give
+  \[
+    \src\bigl(\vtp(\src c)\bigr)=\vtp(\src\src c)=\vtp(\src_{m'}c)=\vtp(\src\tgt c)
+    =\src\bigl(\vtp(\tgt c)\bigr),
+  \]
+  and likewise for the targets. So Lemma~\ref{lem:chosen-filler}~(a) applies:
+  $\src(\vtp(c))=\vtp(\src c)$ and $\tgt(\vtp(c))=\vtp(\tgt c)$.
+\end{proof}
+
+\begin{definition}[The top of the vertical table]
+  \label{def:vertical-top}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.topMap,
+    HomotopyHypothesis.Globular.VerticalTable.top}
+  \leanok
+  \uses{def:vertical-top-cells, def:generator-dimension-property, def:table-representable,
+    def:free-on, def:model-cat, def:completion, def:hom-of-faces}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, and $S$ a marking of a table
+  $T$. The \emph{top} of the vertical table is the
+  morphism of models
+  \[
+    \vtp\colon\trepin{\gext E}T\to\trepin{\gext E}{\vtab S}
+  \]
+  that the freeness of $\trepin{\gext E}T$ on $\gs T$ assigns to the morphism of globular sets
+  $c\mapsto\vtp(c)$ (Definition~\ref{def:vertical-top-cells}).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:vertical-top-cells, lem:maps-from-faces, lem:table-representable-free,
+    lem:free-on-lift}
+  By Lemma~\ref{lem:vertical-top-cells}~(a), the maps $c\mapsto\vtp(c)$ commute with the faces in
+  codimension one. Lemma~\ref{lem:maps-from-faces}~(2) shows that they are the components of a
+  morphism of globular sets $\gs T\to\psres\incl{\trepin{\gext E}{\vtab S}}$. The representable
+  $\trepin{\gext E}T$ is free on $\gs T$ (Lemma~\ref{lem:table-representable-free}), so this
+  morphism extends to a morphism of models (Lemma~\ref{lem:free-on-lift}).
+\end{proof}
+
+\begin{lemma}[The top on generating cells]
+  \label{lem:vertical-top-generating}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.top_tableGen}
+  \leanok
+  \uses{def:vertical-top, def:vertical-top-cells, def:table-representable}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, and $S$ a marking of a table
+  $T$. For every $k\ge0$ and every $k$-cell $c$ of $\gs T$,
+  the top $\vtp$ sends the generating cell of $c$ in $\trepin{\gext E}T$ to the cell $\vtp(c)$ of
+  Definition~\ref{def:vertical-top-cells}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:free-on-lift}
+  The top is the extension given by freeness of the morphism of globular sets $c\mapsto\vtp(c)$
+  (Definition~\ref{def:vertical-top}), and part~(1) of Lemma~\ref{lem:free-on-lift} says that this
+  extension restricts to that morphism on the generating cells.
+\end{proof}
+
+By Lemma~\ref{lem:vertical-top-generating}, the notation $\vtp(c)$ need not distinguish the cell of
+Definition~\ref{def:vertical-top-cells} from the image under the top of the generating cell of $c$.
+
+\begin{lemma}[The top on the marking and at the lowest marks]
+  \label{lem:vertical-top}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.top_tableGen_of_mem,
+    HomotopyHypothesis.Globular.VerticalTable.agree_top_bottom,
+    HomotopyHypothesis.Globular.VerticalTable.top_tableGen_of_lowest}
+  \leanok
+  \uses{def:vertical-top, def:vertical-bottom, def:vertical-disk, def:table-generated-submodel,
+    def:marking-least-dim}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, and $S$ a marking of a table
+  $T$.
+  \begin{enumerate}
+    \item[(a)] The top and the bottom agree on the submodel $\tgensub S$ of $\trepin{\gext E}T$
+      generated by $S$ (Definition~\ref{def:table-generated-submodel}): $\vtp(z)=\vbot(z)$ for
+      every object $b$ of $\gext E$ and every element $z$ of $\tgensub S(b)$.
+    \item[(b)] The top agrees with the bottom on the cells of $S$, and sends each lowest mark to
+      the target of its vertical disk:
+      \[
+        \vtp(e)=\vbot(e)\quad\text{for every cell $e$ of $\gs T$ with $e\in S$,}
+      \]
+      \[
+        \vtp(u)=\tgt(\vdisk u)\quad\text{for every lowest mark $u$ of $S$.}
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:vertical-bottom-generating, cor:complex-agree-on-submodel-on,
+    lem:representable-complex-cells, lem:vertical-top-generating}
+  We prove~(b) first. Let $e$ be a cell of $\gs T$ in $S$. By Lemma~\ref{lem:vertical-top-generating},
+  the top sends the generating cell of $e$ to $\vtp(e)$, which is the generating cell of $\vbot(e)$
+  by the first case of Definition~\ref{def:vertical-top-cells}. By
+  Lemma~\ref{lem:vertical-bottom-generating}, the bottom sends the generating cell of $e$ to the
+  same cell. In the same way the top sends the generating cell of a lowest mark $u$ to $\vtp(u)$,
+  which is the generating cell of $\tgt(\vdisk u)$ by the second case of
+  Definition~\ref{def:vertical-top-cells}.
+
+  (a) We apply Corollary~\ref{cor:complex-agree-on-submodel-on} to the representable complex of $T$
+  (Definition~\ref{def:representable-complex}), the set $\tidx S$ of indices of $S$, and the
+  morphisms $\vtp$ and $\vbot$. By Lemma~\ref{lem:representable-complex-cells}, the attached cell of
+  an index $a\in\tidx S$ is the generating cell of the cell $\tidxcell T(a)$, which lies in $S$. The
+  two morphisms agree on it by~(b), so they agree on $\tgensub S=\subon{\trep T}{\tidx S}$.
+\end{proof}
+
+\begin{lemma}[The top at the higher marks]
+  \label{lem:vertical-top-higher}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.top_tableGen_of_higher}
+  \leanok
+  \uses{def:vertical-top, def:higher-mark, def:chosen-filler, def:parallel-pair,
+    def:formal-coherences-of-extension}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, and $S$ a marking of a table
+  $T$; cells over the formal coherences and chosen fillers
+  are taken along this morphism of presented extensions. Let $n\ge0$ and let $c$ be a higher mark of
+  $S$ of dimension $n+1$. Then the $n$-cells $\vtp(\src c)$ and $\vtp(\tgt c)$ of
+  $\trepin{\gext E}{\vtab S}$ are parallel and over the formal coherences, and
+  \[
+    \vtp(c)=\chfill{\vtab S}{\vtp(\src c)}{\vtp(\tgt c)}.
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:vertical-top-cells, lem:gs-face-face, lem:vertical-top-generating}
+  The equation is the third case of Definition~\ref{def:vertical-top-cells}, read through
+  Lemma~\ref{lem:vertical-top-generating}. The two cells are over the formal coherences by
+  Lemma~\ref{lem:vertical-top-cells}~(b). They are parallel by the computation in the proof of
+  Lemma~\ref{lem:vertical-top-cells}~(a): for $n=0$ there is nothing to prove, and for $n=n'+1$,
+  part~(a) of that lemma and Lemma~\ref{lem:gs-face-face} give
+  $\src(\vtp(\src c))=\vtp(\src_{n'}c)=\src(\vtp(\tgt c))$, and likewise for the targets.
+\end{proof}
+
+With Lemma~\ref{lem:chosen-filler}~(a), Lemma~\ref{lem:vertical-top-higher} shows that
+$\vtp(c)\colon\vtp(\src c)\Rightarrow\vtp(\tgt c)$ for every higher mark $c$, in the notation of
+Definition~\ref{def:gs-faces}.
+
+\subsection{Return paths}
+
+Let $u$ be a lowest mark whose vertical disk is an inserted disk $\newdisk pi$, for a thick
+$d$-run $[p,q]$ with chain cells $c_0,\dots,c_r$. By Remark~\ref{rem:vertical-disk-path}, the
+inserted disks $\newdisk p0,\newdisk p1,\dots$ form a path of $(d+1)$-cells that starts at
+$\vbot(c_0)$, and $\vdisk u$ starts where $\newdisk p{i-1}$ ends, or at $\vbot(c_0)$ if $i=0$. The
+return path of $u$ goes back along this path to $\vbot(c_0)$, by the reversals of the inserted
+disks, and then from $\vbot(c_0)$ to $\vbot(u)$, by the reversal of the image under $\vbot$ of the
+chain path from $u$ to $c_0$. For a lowest mark that is a main disk, the return path is an identity
+cell.
+
+\begin{definition}[Return paths]
+  \label{def:return-path}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.extendedChainPath,
+    HomotopyHypothesis.Globular.VerticalTable.chainDisk,
+    HomotopyHypothesis.Globular.VerticalTable.chainReturn,
+    HomotopyHypothesis.Globular.VerticalTable.returnPath}
+  \leanok
+  \uses{def:composition-operations, def:ops-composites, def:ops-identity-cells,
+    def:table-thick-run, def:table-chain-cells, def:chain-path, def:table-representable,
+    def:vertical-table-data, def:vertical-table, def:table-old-new-disks, def:vertical-bottom,
+    def:vertical-disk, def:table-cell-run, def:table-run-end}
+  Let $\gext E$ be a globular extension with composition operations $\cops$; composites,
+  reversals and identity cells are those of $\cops$.
+  \begin{enumerate}
+    \item[(1)] Let $T$ be a table, $n\ge0$, and $[p,q]$ a thick $n$-run of $T$ with chain length
+      $r$ and chain cells $c_0,\dots,c_r$. For $l\le r$, the \emph{extended chain path} of $c_l$
+      is the $(n+1)$-cell of $\trepin{\gext E}T$
+      \[
+        \chpathstart 0=\idcell{c_0},\qquad \chpathstart l=\chpath l0\quad(1\le l\le r),
+      \]
+      where $\chpath l0$ is the chain path from $c_l$ to $c_0$ (Definition~\ref{def:chain-path}).
+    \item[(2)] Let $S$ be a marking of $T$, $d=\leastdim S$, and $[p,q]$ a thick $d$-run of $T$
+      with chain cells $c_0,\dots,c_r$. For every natural number $i$, the \emph{disk of the chain}
+      at $i$ is the $(d+1)$-cell of $\trepin{\gext E}{\vtab S}$
+      \[
+        \chdisk i=
+        \begin{cases}
+          \newdisk pi & \text{if } i<\vcount Sp,\\
+          \idcell{\vbot(c_0)} & \text{if } i\ge\vcount Sp.
+        \end{cases}
+      \]
+      The \emph{return paths along the chain} are the $(d+1)$-cells $\chretv i$ of
+      $\trepin{\gext E}{\vtab S}$, for the natural numbers $i$, defined by recursion on $i$:
+      \[
+        \chretv 0=\idcell{\vbot(c_0)},\qquad
+        \chretv{i+1}=\chretv i\whcomp d\rev{\chdisk i}.
+      \]
+    \item[(3)] Let $S$ be a marking of $T$, $d=\leastdim S$, $u$ a lowest mark of $S$, and
+      $p=\runstart u$. If $p$ starts a thick $d$-run, let $c_0,\dots,c_r$ be the chain cells of
+      $[p,\runend dp]$, let $l=\chainidx u$, and let $i$ be the number of indices $l'<l$ such that
+      $c_{l'}$ is a lowest mark of $S$, as in Definition~\ref{def:vertical-disk}. The \emph{return
+      path} of $u$ is the $(d+1)$-cell of $\trepin{\gext E}{\vtab S}$
+      \[
+        \rpath u=
+        \begin{cases}
+          \rev{\vbot(\chpathstart l)}\whcomp d\chretv i & \text{if $p$ starts a thick $d$-run},\\
+          \idcell{\vbot(u)} & \text{otherwise.}
+        \end{cases}
+      \]
+  \end{enumerate}
+  The composites are those of Definition~\ref{def:ops-composites}~(1) with $j=d$ and $b=d+1$,
+  and the cells of $\gs{\vtab S}$ are read as generating cells.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-cell-run, lem:table-chain-list, lem:marking-chain-lowest}
+  In~(3), $[p,\runend dp]$ is a thick $d$-run whose $d$-chain contains $u$
+  (Lemma~\ref{lem:table-cell-run}~(a)), so $l\le r$ and $c_l=u$ by
+  Lemma~\ref{lem:table-chain-list}~(b), and $i<\vcount Sp$ by
+  Lemma~\ref{lem:marking-chain-lowest}~(c). So $\chpathstart l$ is defined, and
+  $\chdisk{i'}=\newdisk p{i'}$ for every $i'<i$. The formalization defines $\chpathstart l$ for
+  every natural number $l$ (Remark~\ref{rem:return-path}), so its definition does not use these
+  three facts.
+\end{proof}
+
+Lemma~\ref{lem:return-path} shows that the two cells of each composite in~(2) and~(3) are
+composable. In the formalization the composites are total
+(Remark~\ref{rem:ops-composites-encoding}), so the definition needs no hypothesis, and the
+composability is proved afterwards.
+
+\begin{remark}[Identity factors in return paths]
+  \label{rem:return-path}
+  The return path of a lowest main disk is an identity cell, and so is the extended chain path
+  $\chpathstart 0$ of the first chain cell. So every lowest mark has a return path, and the folding
+  map, the
+  vertical datum and the straightening homotopy treat all lowest marks by one formula. Composition
+  operations satisfy no unit law (Remark~\ref{rem:ops-identity-cells}). For instance, when $c_0$
+  is a lowest mark, its return path $\rev{\vbot(\chpathstart 0)}\whcomp d\chretv 0$ is a cell
+  from $\vbot(c_0)$ to $\vbot(c_0)$ that nothing identifies with an identity cell.
+  The recursion that defines $\chretv i$ brackets the composite of the reversed inserted disks
+  from the left. Only the cells $\chretv i$ with $i\le\vcount Sp$ occur in the later statements;
+  the disk of the chain is an identity cell for $i\ge\vcount Sp$ only so that the recursion is
+  defined at every $i$. In the formalization $\chpathstart l$ is also defined for every natural
+  number $l$: for $l>r$ it is a chain path with indices beyond the chain length. No statement
+  concerns these values. The case distinctions of~(2) and~(3) are decided by classical logic.
+\end{remark}
+
+\begin{lemma}[Return paths run back to the bottom]
+  \label{lem:return-path}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.extendedChainPath_src_tgt,
+    HomotopyHypothesis.Globular.VerticalTable.chainReturn_src_tgt,
+    HomotopyHypothesis.Globular.VerticalTable.returnPath_src_tgt}
+  \leanok
+  \uses{def:return-path, def:vertical-disk, def:vertical-bottom, def:table-old-new-disks,
+    def:vertical-table, def:table-thick-run, def:table-chain-cells}
+  Let $\gext E$ be a globular extension with composition operations $\cops$; composites,
+  reversals and identity cells are those of $\cops$.
+  \begin{enumerate}
+    \item[(a)] Let $T$ be a table, $n\ge0$, and $[p,q]$ a thick $n$-run of $T$ with chain length
+      $r$ and chain cells $c_0,\dots,c_r$. For every $l\le r$, in $\trepin{\gext E}T$,
+      \[
+        \chpathstart l\colon c_l\Rightarrow c_0 .
+      \]
+    \item[(b)] Let $S$ be a marking of $T$, $d=\leastdim S$, and $[p,q]$ a thick $d$-run of $T$ with
+      chain cells $c_0,\dots,c_r$. For every $i<\vcount Sp$, in $\trepin{\gext E}{\vtab S}$,
+      \[
+        \chretv i\colon\src(\newdisk pi)\Rightarrow\vbot(c_0)\qquad\text{and}\qquad
+        \chretv{i+1}\colon\tgt(\newdisk pi)\Rightarrow\vbot(c_0).
+      \]
+    \item[(c)] Let $S$ be a marking of $T$. For every lowest mark $u$ of $S$, in
+      $\trepin{\gext E}{\vtab S}$,
+      \[
+        \rpath u\colon\src(\vdisk u)\Rightarrow\vbot(u).
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:ops-identity-faces, lem:chain-path, lem:ops-reversal-faces, lem:ops-composites-faces,
+    lem:table-insert-disks-glue, lem:table-chain-ends, lem:table-family-hom, lem:table-raise-lower,
+    lem:table-cell-run, lem:table-chain-list, lem:marking-chain-lowest, lem:vertical-disk-source}
+  (a) For $l=0$, the identity cell $\idcell{c_0}$ runs from $c_0$ to $c_0$
+  (Lemma~\ref{lem:ops-identity-faces}~(1)). For $l\ge1$, Lemma~\ref{lem:chain-path}~(b) with $i=0$
+  gives $\chpath l0\colon c_l\Rightarrow c_0$.
+
+  (b) We first compute $\src(\newdisk p0)$ when $\vcount Sp>0$. By
+  Lemma~\ref{lem:table-insert-disks-glue}~(b), $\src_d(\newdisk p0)=\tgt_d(\olddisk p)$. By
+  Lemma~\ref{lem:table-chain-ends}, $c_0=\tgt_d(\mdisk p)$. The long label $a_p$ is greater than
+  $d$, so by Lemma~\ref{lem:table-family-hom}~(a) and Lemma~\ref{lem:table-raise-lower}~(a),
+  $\tgt_d(\vbot(\mdisk p))=\tgt_d(\olddisk p)$; this holds whether or not $p\in\lowpos S$. Since
+  $\vbot$ commutes with faces,
+  \[
+    \src(\newdisk p0)=\tgt_d(\olddisk p)=\tgt_d(\vbot(\mdisk p))=\vbot(\tgt_d\mdisk p)=\vbot(c_0).
+  \]
+
+  Now we induct on $i<\vcount Sp$, proving both statements. Suppose that
+  $\chretv i\colon\src(\newdisk pi)\Rightarrow\vbot(c_0)$; for $i=0$ this holds because
+  $\chretv0=\idcell{\vbot(c_0)}$ (Lemma~\ref{lem:ops-identity-faces}~(1)) and by the computation
+  above. Since $i<\vcount Sp$, the disk of the chain at $i$ is $\chdisk i=\newdisk pi$, and
+  $\chretv{i+1}=\chretv i\whcomp d\rev{\newdisk pi}$. The reversal $\rev{\newdisk pi}$ runs from
+  $\tgt(\newdisk pi)$ to $\src(\newdisk pi)$ (Lemma~\ref{lem:ops-reversal-faces}~(1)), so its target
+  is the source of $\chretv i$, and the composite $\chretv i\whcomp d\rev{\newdisk pi}$ is
+  composable. By
+  Lemma~\ref{lem:ops-composites-faces}~(1) it runs from $\tgt(\newdisk pi)$ to $\vbot(c_0)$. This is
+  the second statement at $i$. If $i+1<\vcount Sp$, then
+  $\tgt(\newdisk pi)=\src(\newdisk p{i+1})$ by Lemma~\ref{lem:table-insert-disks-glue}~(c), which
+  is the first statement at $i+1$.
+
+  (c) Let $p=\runstart u$. Suppose first that $p$ starts a thick $d$-run, and let $l$ and $i$ be
+  as in Definition~\ref{def:return-path}~(3), so that $\vdisk u=\newdisk pi$. By
+  Lemma~\ref{lem:table-cell-run}~(a) and Lemma~\ref{lem:table-chain-list}~(b), $l\le r$ and
+  $c_l=u$, and $i<\vcount Sp$ by Lemma~\ref{lem:marking-chain-lowest}~(c). By part~(a),
+  $\chpathstart l\colon u\Rightarrow c_0$, and since the bottom is a morphism of models, it
+  commutes with sources and targets, so
+  $\vbot(\chpathstart l)\colon\vbot(u)\Rightarrow\vbot(c_0)$. Its reversal runs from $\vbot(c_0)$
+  to $\vbot(u)$. By part~(b), $\chretv i\colon\src(\vdisk u)\Rightarrow\vbot(c_0)$. So the composite
+  $\rev{\vbot(\chpathstart l)}\whcomp d\chretv i$ is composable, and by
+  Lemma~\ref{lem:ops-composites-faces}~(1) it runs from $\src(\vdisk u)$ to $\vbot(u)$.
+
+  Otherwise $\rpath u=\idcell{\vbot(u)}$ runs from $\vbot(u)$ to $\vbot(u)$
+  (Lemma~\ref{lem:ops-identity-faces}~(1)), and $\src(\vdisk u)=\vbot(u)$ by
+  Lemma~\ref{lem:vertical-disk-source}.
+\end{proof}
+
+\subsection{The middle cells at the lowest marks}
+
+The folding map sends a vertical disk $\vdisk u$ to a composite whose last factor is the middle
+cell $\mu_u$. Its composability needs the source of $\mu_u$. Compatibility of the datum of a
+relative cylinder describes that source as a conjugate of $\beta(u)$ along $u$
+(Definition~\ref{def:compatible-at}), and a conjugate along a cell all of whose proper faces lie in
+the sub-presheaf is the cell itself (Lemma~\ref{lem:conjugate-faces-in-sub}).
+
+\begin{lemma}[The middle cell at a lowest mark]
+  \label{lem:middle-cell-lowest}
+  \lean{HomotopyHypothesis.Model.RelCylinder.mid_lowest_src_tgt}
+  \leanok
+  \uses{def:marking-relative-cylinder, def:marking-least-dim}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, $S$ a marking of a
+  table $T$, and $R$ a relative cylinder of $S$ over $\gext E$ and $\cops$
+  (Definition~\ref{def:marking-relative-cylinder}) with datum $(\beta,\theta,\mu)$. For every
+  lowest mark $u$ of $S$,
+  \[
+    \mu_u\colon\beta(u)\Rightarrow\theta(u).
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:marking-enlarged-faces, lem:conjugate-faces-in-sub}
+  The datum $(\beta,\theta,\mu)$ is a cylinder datum for $S$
+  (Definition~\ref{def:marking-cylinder-datum}), so it is compatible at the mark $u$:
+  $\mu_u\colon\cnjf{\beta(u)}\mu\Rightarrow\theta(u)$, where the conjugate is taken along the
+  $\leastdim S$-cell $u$ of $\gs T$ relative to the sub-presheaf $S$
+  (Definition~\ref{def:compatible-at}).
+  Every proper face of $u$ lies in $S$, by Lemma~\ref{lem:marking-enlarged-faces}. So
+  Lemma~\ref{lem:conjugate-faces-in-sub}, with $W=\gs T$, $A=S$, $w=u$ and $j=n=b=\leastdim S$, gives
+  $\cnjf{\beta(u)}\mu=\beta(u)$.
+\end{proof}
+
+Lemma~\ref{lem:middle-cell-lowest} is stated for every relative cylinder of $S$, as are the results
+of Section~\ref{sec:relcylinders-markings}; this section uses it for $\relcyl S$.
+
+\subsection{The folding map}
+
+Fix a thick $d$-run $[p,q]$ of $T$ with chain cells $c_0,\dots,c_r$, and let $N$ and
+$l_1,l_2,\dots$ be the number and the indices of the lowest marks of its chain
+(Definition~\ref{def:marking-chain-lowest}). Then $N=\vcount Sp$ (Remark~\ref{rem:vertical-table}),
+the lowest marks of the chain are $c_{l_1},\dots,c_{l_N}$, and
+$\vdisk{c_{l_{i+1}}}=\newdisk pi$ for $i<N$ (Lemma~\ref{lem:vertical-disk}~(c)). The folding map
+sends $\newdisk pi$ to a cell $\foldcell i$ of $\relcyl S$ formed from the middle cell at
+$c_{l_{i+1}}$ and a return path $\chret i$ along the chain in $\relcyl S$. The cells $\chret i$
+will be the images of the cells $\chretv i$, but they are defined directly in $\relcyl S$, together
+with the cells $\foldcell i$, by recursion on $i$, before the folding map exists.
+
+\begin{definition}[The cells of the folding map along a chain]
+  \label{def:folding-cells}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.foldStep,
+    HomotopyHypothesis.Globular.VerticalTable.foldReturn,
+    HomotopyHypothesis.Globular.VerticalTable.foldDisk}
+  \leanok
+  \uses{def:composition-operations, def:ops-composites, def:chosen-relative-cylinder,
+    def:table-thick-run, def:table-chain-cells, def:marking-chain-lowest, def:return-path}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, $S$ a marking of a
+  table $T$, $d=\leastdim S$, and $\relcyl S$ the relative cylinder of $S$ over $\gext E$ and
+  $\cops$, with datum $(\beta,\theta,\mu)$; composites, reversals and identity cells are those of
+  $\cops$. Let $[p,q]$ be a thick $d$-run of $T$ with chain cells $c_0,\dots,c_r$, and let $N$ and
+  $l_1,l_2,\dots$ be the number and the indices of the lowest marks of its chain. The
+  \emph{return paths along the chain in $\relcyl S$} are the $(d+1)$-cells $\chret i$ of
+  $\relcyl S$, for $0\le i\le N$, and the \emph{cells of the folding map along the chain} are the
+  $(d+1)$-cells $\foldcell i$ of $\relcyl S$, for $0\le i<N$, defined by recursion on $i$:
+  \[
+    \chret 0=\idcell{\beta(c_0)},\qquad
+    \foldcell i=\mu_{c_{l_{i+1}}}\whcomp d\bigl(\rev{\beta(\chpathstart{l_{i+1}})}\whcomp d\chret
+    i\bigr),
+    \qquad
+    \chret{i+1}=\chret i\whcomp d\rev{\foldcell i}.
+  \]
+  Here $\chpathstart l$ is the extended chain path of $c_l$ in $\trepin{\gext E}T$
+  (Definition~\ref{def:return-path}~(1)).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:marking-chain-lowest}
+  For $i<N$, Lemma~\ref{lem:marking-chain-lowest}~(a) gives $l_{i+1}\le r$ and that
+  $c_{l_{i+1}}$ is a lowest mark of $S$. So $\chpathstart{l_{i+1}}$ and the middle cell
+  $\mu_{c_{l_{i+1}}}$ are defined.
+\end{proof}
+
+\begin{lemma}[Sources and targets of the cells of the folding map]
+  \label{lem:folding-cells}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.foldStep_src_tgt,
+    HomotopyHypothesis.Globular.VerticalTable.foldReturn_tgt,
+    HomotopyHypothesis.Globular.VerticalTable.foldReturn_src_succ}
+  \leanok
+  \uses{def:folding-cells}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, $S$ a marking of a
+  table $T$, $d=\leastdim S$, and $\relcyl S$ the relative cylinder of $S$ over $\gext E$ and
+  $\cops$, with datum $(\beta,\theta,\mu)$; composites, reversals and identity cells are those of
+  $\cops$. Let $[p,q]$ be a thick $d$-run of $T$ with chain cells $c_0,\dots,c_r$, and let $N$ and
+  $l_1,l_2,\dots$ be the number and the indices of the lowest marks of its chain.
+  \begin{enumerate}
+    \item[(a)] Let $i<N$, and let $y$ be a $(d+1)$-cell of $\relcyl S$ with $\tgt(y)=\beta(c_0)$.
+      Then
+      \[
+        \mu_{c_{l_{i+1}}}\whcomp d\bigl(\rev{\beta(\chpathstart{l_{i+1}})}\whcomp dy\bigr)\colon
+        \src(y)\Rightarrow\theta(c_{l_{i+1}}).
+      \]
+    \item[(b)] For every $i\le N$, $\tgt(\chret i)=\beta(c_0)$.
+    \item[(c)] For every $i<N$, $\src(\chret{i+1})=\theta(c_{l_{i+1}})$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:marking-chain-lowest, lem:return-path, lem:presheaf-map-src-tgt,
+    lem:ops-reversal-faces, lem:ops-composites-faces, lem:middle-cell-lowest,
+    lem:ops-identity-faces}
+  (a) Write $l=l_{i+1}$ and $u=c_l$, a lowest mark with $l\le r$
+  (Lemma~\ref{lem:marking-chain-lowest}~(a)). By Lemma~\ref{lem:return-path}~(a),
+  $\chpathstart l\colon u\Rightarrow c_0$, and since $\beta$ is a morphism of models
+  (Lemma~\ref{lem:presheaf-map-src-tgt}), $\beta(\chpathstart l)\colon\beta(u)\Rightarrow\beta(c_0)$.
+  Its reversal runs from $\beta(c_0)=\tgt(y)$ to $\beta(u)$ (Lemma~\ref{lem:ops-reversal-faces}~(1)),
+  so the inner composite is composable and runs from $\src(y)$ to $\beta(u)$
+  (Lemma~\ref{lem:ops-composites-faces}~(1)). By Lemma~\ref{lem:middle-cell-lowest},
+  $\mu_u\colon\beta(u)\Rightarrow\theta(u)$, so the outer composite is composable as well, and it
+  runs from $\src(y)$ to $\theta(u)$.
+
+  (b) and (c). We induct on $i$. The cell $\chret 0=\idcell{\beta(c_0)}$ has target $\beta(c_0)$
+  (Lemma~\ref{lem:ops-identity-faces}~(1)). Let $i<N$ and suppose that $\tgt(\chret i)=\beta(c_0)$.
+  Part~(a) with $y=\chret i$ gives $\foldcell i\colon\src(\chret i)\Rightarrow\theta(c_{l_{i+1}})$,
+  so $\rev{\foldcell i}$ runs from $\theta(c_{l_{i+1}})$ to $\src(\chret i)$. The composite
+  $\chret{i+1}=\chret i\whcomp d\rev{\foldcell i}$ is therefore composable, and it runs from
+  $\theta(c_{l_{i+1}})$ to $\tgt(\chret i)=\beta(c_0)$ (Lemma~\ref{lem:ops-composites-faces}~(1)).
+\end{proof}
+
+By Lemma~\ref{lem:folding-cells}, the cells of the folding map along the chain form a path of
+$(d+1)$-cells of $\relcyl S$ through the top copies of the lowest marks:
+\[
+  \foldcell 0\colon\beta(c_0)\Rightarrow\theta(c_{l_1}),\qquad
+  \foldcell i\colon\theta(c_{l_i})\Rightarrow\theta(c_{l_{i+1}})\quad(1\le i<N).
+\]
+This is the path of the inserted disks of Remark~\ref{rem:vertical-disk-path}, moved into the
+relative cylinder.
+
+The folding map is the morphism of models named by a family over the vertical table. Its entries at
+the old
+positions are the bottom copies $\beta(\mdisk j)$ of the main disks that are not lowest marks, and
+the middle cells, composed with an identity cell, at the raised positions. Its entries at the
+inserted positions are the cells $\foldcell i$.
+
+\begin{definition}[The folding map]
+  \label{def:folding-map}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.foldRaisedCell,
+    HomotopyHypothesis.Globular.VerticalTable.foldOld,
+    HomotopyHypothesis.Globular.VerticalTable.foldNew,
+    HomotopyHypothesis.Globular.VerticalTable.fold}
+  \leanok
+  \uses{def:composition-operations, def:ops-composites, def:ops-identity-cells,
+    def:chosen-relative-cylinder, def:vertical-table-data, def:vertical-table, def:table-main-disk,
+    def:lowest-readings, def:folding-cells, def:table-insert-family, def:family-morphism,
+    def:table-run-end}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, $S$ a marking of a
+  table $T$ of width $k$, $d=\leastdim S$, and $\relcyl S$ the relative cylinder of $S$ over
+  $\gext E$ and $\cops$, with datum $(\beta,\theta,\mu)$; composites, reversals and identity cells
+  are those of $\cops$. Write $\hat a_j$ for the long label of the raised table
+  $\raisetab T{\lowpos S}$ at a position $j\le k$.
+  \begin{enumerate}
+    \item[(1)] For every position $j\le k$, let $x_j$ be the $\hat a_j$-cell of $\relcyl S$
+      \[
+        x_j=
+        \begin{cases}
+          \beta(\mdisk j) & \text{if } j\notin\lowpos S,\\
+          \mu_{\mdisk j}\whcomp d\idcell{\beta(\mdisk j)} & \text{if } j\in\lowpos S.
+        \end{cases}
+      \]
+    \item[(2)] Let $p\le k$ be a position with $\vcount Sp>0$; it starts a thick $d$-run
+      (Definition~\ref{def:vertical-table-data}~(4)). For every $i<\vcount Sp$, let
+      $z_{p,i}=\foldcell i$ be the cell of Definition~\ref{def:folding-cells} for the thick
+      $d$-run $[p,\runend dp]$.
+  \end{enumerate}
+  The \emph{folding map} is the morphism of models
+  \[
+    \vfold=\fm{x'}\colon\trepin{\gext E}{\vtab S}\to\relcyl S
+  \]
+  named by the combined family $x'$ of $x=(x_0,\dots,x_k)$ and the cells $z_{p,i}$
+  (Definitions~\ref{def:table-insert-family} and~\ref{def:family-morphism}). For a lowest mark $u$
+  of $S$ we write
+  \[
+    \rpathcyl u=\vfold(\rpath u)
+  \]
+  for the image of its return path.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:middle-cell-lowest, lem:ops-identity-faces, cor:ops-composites-faces-below,
+    lem:table-main-disk-glue, lem:folding-cells, lem:table-chain-ends,
+    thm:table-insert-disks-family}
+  First, the dimensions. If $j\in\lowpos S$, then $\mdisk j$ is a lowest mark, of dimension
+  $a_j=d$, and $\mu_{\mdisk j}$ and $\idcell{\beta(\mdisk j)}$ are $(d+1)$-cells, as is
+  $\hat a_j=d+1$. Their composite is composable: $\src(\mu_{\mdisk j})=\beta(\mdisk j)$ by
+  Lemma~\ref{lem:middle-cell-lowest}, and $\tgt(\idcell{\beta(\mdisk j)})=\beta(\mdisk j)$ by
+  Lemma~\ref{lem:ops-identity-faces}~(1).
+
+  Second, $x$ is a family over $\raisetab T{\lowpos S}$. Let $j\le k$ and $n<a_j$. We claim that
+  $\src_n(x_j)=\src_n(\beta(\mdisk j))$ and $\tgt_n(x_j)=\tgt_n(\beta(\mdisk j))$. If
+  $j\notin\lowpos S$, then $x_j=\beta(\mdisk j)$. If
+  $j\in\lowpos S$, then $n<d$, and by Corollary~\ref{cor:ops-composites-faces-below}~(1) the
+  faces of $\mu_{\mdisk j}\whcomp d\idcell{\beta(\mdisk j)}$ in dimension $n$ are those of
+  $\idcell{\beta(\mdisk j)}$, which are those of $\beta(\mdisk j)$ by
+  Lemma~\ref{lem:ops-identity-faces}~(1). The short labels of the raised table are those of $T$
+  (Definition~\ref{def:table-raise}), and each short label $b_j$ is less than $a_j$ and $a_{j+1}$
+  (Definition~\ref{def:table}). By the claim, the gluing equation of $x$ at $j<k$ is
+  $\src_{b_j}(\beta(\mdisk j))=\tgt_{b_j}(\beta(\mdisk{j+1}))$. It holds because the main disks
+  satisfy it (Lemma~\ref{lem:table-main-disk-glue}) and $\beta$, a morphism of models, commutes
+  with restrictions.
+
+  Third, the two hypotheses of Theorem~\ref{thm:table-insert-disks-family}. Let $p\le k$ with
+  $\vcount Sp>0$, and use the cells of Definition~\ref{def:folding-cells} for the thick $d$-run
+  $[p,\runend dp]$, whose number of lowest marks is $N=\vcount Sp$. By
+  Lemma~\ref{lem:folding-cells}~(a) with $y=\chret 0$, the cell $z_{p,0}=\foldcell 0$ starts at
+  $\src(\chret 0)=\beta(c_0)$. Since $a_p>d$, we have $p\notin\lowpos S$ and $x_p=\beta(\mdisk p)$,
+  and $c_0=\tgt_d(\mdisk p)$ by Lemma~\ref{lem:table-chain-ends}. Hence
+  $\src(z_{p,0})=\beta(\tgt_d\mdisk p)=\tgt_d(x_p)$, which is the first hypothesis. For $i+1<N$,
+  Lemma~\ref{lem:folding-cells}~(a), with $y=\chret{i+1}$ and with $y=\chret i$, and parts~(b)
+  and~(c) of that lemma give
+  \[
+    \src(z_{p,i+1})=\src(\chret{i+1})=\theta(c_{l_{i+1}})=\tgt(\foldcell i)=\tgt(z_{p,i}),
+  \]
+  which is the second hypothesis. So Theorem~\ref{thm:table-insert-disks-family} shows that $x'$ is
+  a family over $\vtab S$, and it names the morphism $\vfold$.
+\end{proof}
+
+\begin{remark}[Identity factors and encoding of the folding map]
+  \label{rem:folding-map}
+  The folding map sends the raised disk $\olddisk j$, $j\in\lowpos S$, to
+  $\mu_{\mdisk j}\whcomp d\idcell{\beta(\mdisk j)}$ and not to the middle cell $\mu_{\mdisk j}$,
+  so that Lemma~\ref{lem:folding-map}~(b) below has one formula for every lowest mark: the return
+  path of a lowest main disk is an identity cell (Remark~\ref{rem:return-path}). The cells
+  $\chret i$ and $\foldcell i$ are defined in $\relcyl S$ before the folding map, so the image of
+  each inserted disk is given by an explicit cell, and Step~1 of the proof of
+  Lemma~\ref{lem:folding-map} shows that $\vfold(\chretv i)=\chret i$. The folding map is defined
+  for arbitrary
+  composition operations $\cops$; the rest of the chapter uses it for $\extops\upsilon$. In the
+  formalization the cells $\chret i$ and $\foldcell i$ are defined for every natural number $i$,
+  the recursion step returning its argument when $i\ge N$. At a raised position $j$ the main disk
+  $\mdisk j$ is an $a_j$-cell with $a_j=d$, and the middle cell is taken at its reading in
+  dimension $d$ (Definition~\ref{def:lowest-readings}); the entry $x_j$ is then read as an
+  $\hat a_j$-cell along the identity morphism $\srcmap{\hat a_j}{d+1}$, as in
+  Remark~\ref{rem:vertical-disk}. The cells $z_{p,i}$ are indexed by the pairs $(p,i)$ with
+  $i<\vcount Sp$ only (Remark~\ref{rem:table-insert-family}).
+\end{remark}
+
+\begin{lemma}[The folding map on the old and the inserted disks]
+  \label{lem:folding-map-disks}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.fold_oldDisk,
+    HomotopyHypothesis.Globular.VerticalTable.fold_newDisk}
+  \leanok
+  \uses{def:folding-map, def:table-old-new-disks}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, $S$ a marking of a
+  table $T$ of width $k$, $\relcyl S$ the relative cylinder of $S$ over $\gext E$ and $\cops$, and
+  $\vfold$ the folding map, with the cells $x_j$ and $z_{p,i}$ of
+  Definition~\ref{def:folding-map}.
+  \begin{enumerate}
+    \item[(a)] For every position $j\le k$, $\vfold(\olddisk j)=x_j$.
+    \item[(b)] For every position $p\le k$ and every $i<\vcount Sp$, $\vfold(\newdisk pi)=z_{p,i}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:family-morphism-values, thm:table-insert-disks-family}
+  By Lemma~\ref{lem:family-morphism-values}~(a), the morphism $\vfold=\fm{x'}$ sends the generating
+  cell of a cell $e$ of $\gs{\vtab S}$ to $\famgs{x'}(e)$. By
+  Theorem~\ref{thm:table-insert-disks-family}, $\famgs{x'}(\olddisk j)=x_j$ and
+  $\famgs{x'}(\newdisk pi)=z_{p,i}$.
+\end{proof}
+
+\begin{lemma}[The folding map on the bottom and on the vertical disks]
+  \label{lem:folding-map}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.fold_comp_bottom,
+    HomotopyHypothesis.Globular.VerticalTable.fold_verticalDisk,
+    HomotopyHypothesis.Globular.VerticalTable.fold_target_verticalDisk}
+  \leanok
+  \uses{def:folding-map, def:vertical-bottom, def:vertical-disk, def:return-path,
+    def:chosen-relative-cylinder}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, $S$ a marking of a
+  table $T$, $d=\leastdim S$, $\relcyl S$ the relative cylinder of $S$ over $\gext E$ and $\cops$,
+  with datum $(\beta,\theta,\mu)$, and $\vfold$ the folding map; composites are those of $\cops$.
+  \begin{enumerate}
+    \item[(a)] The folding map after the bottom is the bottom of the relative cylinder:
+      \[
+        \vfold\circ\vbot=\beta\colon\trepin{\gext E}T\to\relcyl S .
+      \]
+    \item[(b)] For every lowest mark $u$ of $S$,
+      \[
+        \vfold(\vdisk u)=\mu_u\whcomp d\rpathcyl u,\qquad\text{where } \rpathcyl u=\vfold(\rpath u).
+      \]
+    \item[(c)] For every lowest mark $u$ of $S$,
+      \[
+        \vfold\bigl(\tgt(\vdisk u)\bigr)=\theta(u).
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-representable-free, lem:free-on-lift, lem:table-family-hom,
+    lem:folding-map-disks, lem:ops-composites-faces, lem:middle-cell-lowest,
+    lem:ops-identity-faces, lem:return-path, lem:ops-composites-natural,
+    lem:marking-chain-lowest, lem:table-cell-run, lem:table-chain-list,
+    lem:presheaf-map-src-tgt}
+  (a) Both sides are morphisms of models out of $\trepin{\gext E}T$, which is free on $\gs T$
+  (Lemma~\ref{lem:table-representable-free}). By part~(3) of Lemma~\ref{lem:free-on-lift} and
+  part~(b) of Lemma~\ref{lem:table-family-hom}, it suffices to compare them on the main disks
+  $\mdisk j$, for the positions $j\le k$ of $T$, where $k$ is the width of $T$. By
+  Definition~\ref{def:vertical-bottom} and
+  Lemma~\ref{lem:table-family-hom}~(a), $\vbot(\mdisk j)$ is $\olddisk j$ if $j\notin\lowpos S$
+  and $\src(\olddisk j)$ if $j\in\lowpos S$. In the first case
+  $\vfold(\olddisk j)=x_j=\beta(\mdisk j)$ by Lemma~\ref{lem:folding-map-disks}~(a). In the
+  second case, $\vfold(\src\olddisk j)=\src(x_j)$, and the composite
+  $x_j=\mu_{\mdisk j}\whcomp d\idcell{\beta(\mdisk j)}$ has the source of
+  $\idcell{\beta(\mdisk j)}$, which is $\beta(\mdisk j)$, by
+  Lemmas~\ref{lem:ops-composites-faces}~(1), \ref{lem:middle-cell-lowest}
+  and~\ref{lem:ops-identity-faces}~(1).
+
+  (b) Step~1: the return paths along a chain. Let $p$ start a thick $d$-run, with chain cells
+  $c_0,\dots,c_r$ of $[p,\runend dp]$. We show by induction on $i$ that
+  $\vfold(\chretv i)=\chret i$ for every $i\le\vcount Sp$. For $i=0$, a morphism of models
+  preserves identity cells (Lemma~\ref{lem:ops-identity-faces}~(2)), so
+  $\vfold(\idcell{\vbot(c_0)})=\idcell{\vfold\vbot(c_0)}=\idcell{\beta(c_0)}$ by~(a). For
+  $i<\vcount Sp$, the disk of the chain at $i$ is $\newdisk pi$, and the composite
+  $\chretv{i+1}=\chretv i\whcomp d\rev{\newdisk pi}$ is composable by
+  Lemma~\ref{lem:return-path}~(b) and its proof. A morphism of models preserves such composites
+  and reversals (Lemma~\ref{lem:ops-composites-natural}), so
+  \[
+    \vfold(\chretv{i+1})=\vfold(\chretv i)\whcomp d\rev{\vfold(\newdisk pi)}
+    =\chret i\whcomp d\rev{\foldcell i}=\chret{i+1},
+  \]
+  by the induction hypothesis and Lemma~\ref{lem:folding-map-disks}~(b).
+
+  Step~2: the vertical disks. Let $u$ be a lowest mark and $p=\runstart u$. Suppose first that $p$
+  starts a thick $d$-run, and let $l$ and $i$ be as in Definition~\ref{def:return-path}~(3), so
+  that $\vdisk u=\newdisk pi$, $l\le r$ and $c_l=u$ (Lemmas~\ref{lem:table-cell-run}~(a)
+  and~\ref{lem:table-chain-list}~(b)). By Lemma~\ref{lem:marking-chain-lowest}~(c), $i<N$ and
+  $l_{i+1}=l$. So Lemma~\ref{lem:folding-map-disks}~(b) and Definition~\ref{def:folding-cells}
+  give
+  \[
+    \vfold(\vdisk u)=\foldcell i
+    =\mu_u\whcomp d\bigl(\rev{\beta(\chpathstart l)}\whcomp d\chret i\bigr).
+  \]
+  The composite $\rpath u=\rev{\vbot(\chpathstart l)}\whcomp d\chretv i$ is composable, by the proof
+  of Lemma~\ref{lem:return-path}~(c). Lemma~\ref{lem:ops-composites-natural}, part~(a) and Step~1
+  give $\rpathcyl u=\rev{\beta(\chpathstart l)}\whcomp d\chret i$, which proves the claim.
+  Otherwise $u$ is the main disk $\mdisk p$ with $p\in\lowpos S$ (Remark~\ref{rem:vertical-disk}),
+  $\vdisk u=\olddisk p$, and $\vfold(\vdisk u)=x_p=\mu_u\whcomp d\idcell{\beta(u)}$ by
+  Lemma~\ref{lem:folding-map-disks}~(a). In this case
+  $\rpathcyl u=\vfold(\idcell{\vbot(u)})=\idcell{\beta(u)}$ by
+  Lemma~\ref{lem:ops-identity-faces}~(2) and part~(a).
+
+  (c) The folding map commutes with targets (Lemma~\ref{lem:presheaf-map-src-tgt}), so
+  $\vfold(\tgt(\vdisk u))=\tgt(\mu_u\whcomp d\rpathcyl u)$ by~(b). The composite is composable:
+  $\src(\mu_u)=\beta(u)$ by Lemma~\ref{lem:middle-cell-lowest}, and
+  $\tgt(\rpathcyl u)=\vfold(\vbot(u))=\beta(u)$ by Lemma~\ref{lem:return-path}~(c) and part~(a).
+  By Lemma~\ref{lem:ops-composites-faces}~(1) its target is $\tgt(\mu_u)=\theta(u)$, again by
+  Lemma~\ref{lem:middle-cell-lowest}.
+\end{proof}
+
+By Lemma~\ref{lem:return-path}~(c) and part~(a) of Lemma~\ref{lem:folding-map}, the image of the
+return path runs back to the bottom copy in the relative cylinder,
+\[
+  \rpathcyl u\colon\vfold\bigl(\src(\vdisk u)\bigr)\Rightarrow\beta(u),
+\]
+and with Lemma~\ref{lem:middle-cell-lowest} the composite $\mu_u\whcomp d\rpathcyl u$ of part~(b)
+is composable.

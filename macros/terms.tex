@@ -1,0 +1,37 @@
+% Macros added for the section "Terms over a signature" of the Prerequisites chapter
+% (chapter/prerequisites/terms.tex, sec:terms). Each macro is the notation fixed in that section;
+% the notation subsection of the conventions chapter for the Prerequisites chapter
+% (sec:notation-prerequisites) lists it. "Has height at most n" (Definition def:term-height) is
+% written in words and has no macro, since it is a relation and not a function. The nodes added
+% for terms to the chapters "Globular extensions" (globular sum structures, def:globular-sum-structure)
+% and "Models" (lem:element-ext-long, lem:amalgamation-closed-long) introduce no macro: a globular sum
+% structure is written as a pair (T, c), with the legs c_v, and given no letter of its own, since
+% \sigma is the source-face label \sigmaf (common.tex).
+
+% Terms over a signature (Definition def:sig-term): L and G sets and V = (V_g)_{g \in G} a family
+% of sets, the signature. \sigterms takes its arguments in the order of the Lean, Term L V.
+% A leaf is drawn with corner quotes, the formal name of l: single angle brackets are the point
+% table \pt (common.tex) and the pairs \pairof (macros/coherators.tex), double angle brackets the
+% element subfunctor \eltsub (macros/prerequisites2.tex), and an underline the category \dircat of
+% a directed set (macros/extcolimits.tex).
+% \signode takes the operation symbol, the child written with its index, and the range of the
+% index: \signode{g}{t_v}{v \in V_g}, or \signode{g}{t_j}{j \le m} when V_g = {0, ..., m}.
+\newcommand{\sigterms}[2]{\mathrm{Tm}_{#2}(#1)}        % \sigterms{L}{V}: the set of terms with leaves in L over V
+\newcommand{\sigleaf}[1]{\ulcorner #1\urcorner}        % \sigleaf{l}: the leaf of l \in L, a term
+\newcommand{\signode}[3]{#1(#2)_{#3}}                  % \signode{g}{t_v}{v \in V_g}: the node of g \in G with the children t_v, a term
+
+% The terms of the chapters "Normal forms" and "Supports and subcomplexes". The sections "Terms of
+% the cells of a relative cell complex" (chapter/normalforms/cellterms.tex,
+% sec:normal-form-cell-terms) and "Terms of the cells of a cellular extension"
+% (chapter/normalforms/morphismterms.tex, sec:normal-form-morphism-terms) introduce no macro: their
+% terms are terms over a signature, written with \sigleaf and \signode, as \sigleaf{x}, \sigleaf{s},
+% \sigleaf{y} and \signode{g}{t_j}{j \le m_g}; their sets are written \sigterms{L}{V} where needed;
+% "t has the value y" and "t is reduced" are relations, written in words; and the family of
+% globular sum structures is written (T_g, c^g)_g, with no letter of its own.
+% Supports and terms (Section "Supports and terms" of the chapter "Supports and subcomplexes",
+% chapter/supports/terms.tex, sec:supports-terms): for a term t of a presentation Q of a relative
+% cell complex (Definition def:cell-term), the set of the indices s in A_Q whose attached leaves
+% \sigleaf{s} occur in t. It is not written L(t), since L is the set of leaves of a signature in
+% Section "Terms over a signature" and \zlong (macros/prerequisites.tex) writes the long vertices
+% L_j; nor with \attidx or \modattach, the restriction index sets and attachments.
+\newcommand{\attleaves}[1]{\operatorname{att}(#1)}     % \attleaves{t}: the set att(t) \subseteq A_Q of the attached leaves of the term t of Q

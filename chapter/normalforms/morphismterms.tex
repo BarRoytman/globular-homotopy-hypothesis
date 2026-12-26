@@ -1,0 +1,232 @@
+% Lean: HomotopyHypothesis/NormalForm/MorphismTerms.lean.
+\section{Terms of the cells of a cellular extension}
+\label{sec:normal-form-morphism-terms}
+
+Throughout this section the notation of Sections~\ref{sec:normal-form-morphisms}
+and~\ref{sec:normal-form-cell-terms} is in force: $F\colon\Theta\to\gext D$ is a morphism of
+globular extensions with a presentation $P$ as a relative cellular morphism, whose generators $g$
+have arities $\arity g$, numbers $\gendim g$ and cells
+$\genfill g\in\Cells{\gext D}{\gendim g+1}{F(\arity g)}$, and $(T_g,c^g)_g$ is a family of
+globular sum structures, one on the arity $\arity g$ of each generator $g$ of the tower of $P$,
+with $m_g=\width(T_g)$ and legs $c^g_v$. In this section $Y$ is an object of $\Theta$, and
+$\extcells{\gext D}{F(Y)}$ is the set of the cells of $\gext D$ at $F(Y)$ of all dimensions
+(Definition~\ref{def:cell}).
+
+The section describes the cells of $\gext D$ at $F(Y)$ by terms, as
+Section~\ref{sec:normal-form-cell-terms} describes the cells of a relative cell complex. A term at
+$Y$ is a leaf $\sigleaf y$, for a cell $y$ of $\Theta$ at $Y$, with the value $F(y)$, or a node
+$\signode g{t_j}{j\le m_g}$, which has the value $w\circ\genfill g$ whenever its children have the
+values $w\circ F(c^g_{\zlong j})$ for a morphism $w\colon F(\arity g)\to F(Y)$
+(Definition~\ref{def:morphism-term}). Every term at $Y$ has at most one value, and over a globular
+completion every cell of $\gext D$ at $F(Y)$ is the value of exactly one term at $Y$
+(Theorem~\ref{thm:morphism-terms}). Every term at $Y$ has a finite height, and a term with the
+value $u$ has height at most $\rho(u)$ for every function $\rho$ on the cells of $\gext D$ at
+$F(Y)$ that is larger on $w\circ\genfill g$ than on the composites $w\circ F(c^g_{\zlong j})$
+(Theorem~\ref{thm:morphism-terms-height}); over a completion, the rank of
+Theorem~\ref{thm:cellular-morphisms-rank} is such a function
+(Remark~\ref{rem:morphism-terms-height}).
+
+The proofs follow those of Section~\ref{sec:normal-form-cell-terms}, with the normal form of
+morphisms (Theorem~\ref{thm:cellular-morphisms}) in place of the normal form of cells, and
+induction on morphisms (Lemma~\ref{lem:morphism-induction}) in place of induction on cells. A
+morphism out of $F(\arity g)$ is determined by its composites with the images of the long legs of
+$c^g$ (Lemma~\ref{lem:hom-ext-long}), which is why a node has one child for each long vertex, as
+in Remark~\ref{rem:cell-term-long}. Two things differ from the terms of cells of models. No
+reduction is needed, since over a completion the value of a node is never an image $F(y)$
+(Remark~\ref{rem:morphism-terms}). And the bound on heights assumes no completion, since its proof
+needs no lemma on old values. As in Section~\ref{sec:normal-form-cell-terms}, the one-to-one
+correspondence is stated in two parts.
+
+\begin{definition}[Terms at an object, and their values]
+  \label{def:morphism-term}
+  \lean{HomotopyHypothesis.Globular.MorphismTerm, HomotopyHypothesis.Globular.MorphismTerm.HasValue}
+  \leanok
+  \uses{def:rel-cellular, def:presentation-generators, def:tower-generator,
+    def:globular-sum-structure, def:cell, def:image-cell, def:sig-term}
+  Let $\Theta$ and $\gext D$ be globular extensions, $F\colon\Theta\to\gext D$ a morphism of
+  globular extensions with a presentation $P$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}), whose generators $g$ have arities $\arity g$, numbers
+  $\gendim g$ and cells $\genfill g\in\Cells{\gext D}{\gendim g+1}{F(\arity g)}$
+  (Definition~\ref{def:presentation-generators}), $(T_g,c^g)_g$ a family of globular sum
+  structures, one on the arity $\arity g$ of each generator $g$ of the tower of $P$
+  (Definition~\ref{def:globular-sum-structure}), with $m_g=\width(T_g)$, and $Y$ an object of
+  $\Theta$.
+  \begin{enumerate}
+    \item[(1)] The \emph{terms at $Y$} are the elements of $\sigterms{\extcells\Theta Y}V$, the
+      terms with leaves in $\extcells\Theta Y$ over the signature $V=(\{0,\dots,m_g\})_g$ indexed
+      by the generators $g$ of the tower of $P$ (Definitions~\ref{def:cell}
+      and~\ref{def:sig-term}). They are the leaves $\sigleaf y$, for
+      $k\ge0$ and a $k$-cell $y$ of $\Theta$ at $Y$, where $\sigleaf y$ is the leaf of
+      $(k,y)\in\extcells\Theta Y$; and the nodes $\signode g{t_j}{j\le m_g}$, with one child $t_j$
+      for each long vertex $\zlong j$ of the zigzag graph $\ZigGr{m_g}$
+      (Definition~\ref{def:zigzag}).
+    \item[(2)] The relation \emph{$t$ has the value $u$}, between the terms $t$ at $Y$ and the
+      cells $u\in\extcells{\gext D}{F(Y)}$ of $\gext D$ at $F(Y)$ of all dimensions, is the least
+      relation with the following two properties.
+      \begin{enumerate}
+        \item[(a)] For every $k\ge0$ and every $k$-cell $y$ of $\Theta$ at $Y$, the leaf
+          $\sigleaf y$ has the value $(k,F(y))$, where $F(y)\in\Cells{\gext D}k{F(Y)}$ is the
+          image of $y$ (Definition~\ref{def:image-cell}).
+        \item[(b)] For every generator $g$ of the tower of $P$, every family $(t_j)_{j\le m_g}$
+          of terms at $Y$ and every morphism $w\colon F(\arity g)\to F(Y)$ of $\gext D$: if $t_j$
+          has the value $(T_g(\zlong j),w\circ F(c^g_{\zlong j}))$ for every $j\le m_g$, where
+          $F(c^g_{\zlong j})\in\Cells{\gext D}{T_g(\zlong j)}{F(\arity g)}$ is the image of the
+          leg $c^g_{\zlong j}$, then the node $\signode g{t_j}{j\le m_g}$ has the value
+          $(\gendim g+1,w\circ\genfill g)$.
+      \end{enumerate}
+  \end{enumerate}
+  For a $k$-cell $u$ of $\gext D$ at $F(Y)$, we say that $t$ has the value $u$ when $t$ has the
+  value $(k,u)$.
+\end{definition}
+
+\begin{theorem}[Terms of the cells of a cellular extension]
+  \label{thm:morphism-terms}
+  \lean{HomotopyHypothesis.Globular.MorphismTerm.value_unique,
+    HomotopyHypothesis.Globular.IsCompletion.exists_unique_morphismTerm}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:presentation-generators, def:tower-generator,
+    def:globular-sum-structure, def:cell, def:morphism-term}
+  Let $\Theta$ and $\gext D$ be globular extensions, $F\colon\Theta\to\gext D$ a morphism of
+  globular extensions with a presentation $P$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}), whose generators $g$ have arities $\arity g$, numbers
+  $\gendim g$ and cells $\genfill g$ (Definition~\ref{def:presentation-generators}),
+  $(T_g,c^g)_g$ a family of globular sum structures, one on the arity $\arity g$ of each generator
+  $g$ of the tower of $P$ (Definition~\ref{def:globular-sum-structure}), and $Y$ an object of
+  $\Theta$.
+  \begin{enumerate}
+    \item[(1)] Every term at $Y$ has at most one value: if a term $t$ at $Y$ has the value $u$ and
+      the value $u'$ (Definition~\ref{def:morphism-term}), for cells
+      $u,u'\in\extcells{\gext D}{F(Y)}$ (Definition~\ref{def:cell}), then $u=u'$.
+    \item[(2)] If $\Theta$ is a globular completion (Definition~\ref{def:completion}), every cell
+      $u$ of $\gext D$ at $F(Y)$, of any dimension, is the value of exactly one term at $Y$: some
+      term $t$ at $Y$ has the value $u$, and every term at $Y$ with the value $u$ equals $t$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{def:globular-sum-structure, def:image-cocone, lem:image-cocone, lem:hom-ext-long,
+    lem:morphism-induction, thm:cellular-morphisms, def:normal-form-map, def:sig-term,
+    def:morphism-term}
+  \leanok
+  The relation of Definition~\ref{def:morphism-term} is the least one with properties~(a)
+  and~(b), so each value of a term comes from the property for its kind. For every generator $g$,
+  the cocone of $(T_g,c^g)$ is a colimit cocone (Definition~\ref{def:globular-sum-structure}), so
+  its image $\cimg F{c^g}$, with vertex $F(\arity g)$ and legs $F(c^g_v)$
+  (Definition~\ref{def:image-cocone}), is a colimit cocone under $\incl\circ\diag{T_g}$ in
+  $\gext D$ (Lemma~\ref{lem:image-cocone}).
+
+  (1) By induction on $t$ (Definition~\ref{def:sig-term}), for all $u$ and $u'$. Both values of a
+  leaf $\sigleaf y$ are $(k,F(y))$, by property~(a). Let $t=\signode g{t_j}{j\le m_g}$. By
+  property~(b), $u=(\gendim g+1,w\circ\genfill g)$ and $u'=(\gendim g+1,w'\circ\genfill g)$ for
+  morphisms $w,w'\colon F(\arity g)\to F(Y)$ such that $t_j$ has the values
+  $w\circ F(c^g_{\zlong j})$ and $w'\circ F(c^g_{\zlong j})$ for every $j\le m_g$. By the
+  induction hypothesis these are equal for every $j$. They are the composites of $w$ and $w'$
+  with the legs of the colimit cocone $\cimg F{c^g}$ at the long vertices, so $w=w'$ by
+  Lemma~\ref{lem:hom-ext-long}, and $u=u'$. No completion is used.
+
+  (2), existence. By induction on morphisms (Lemma~\ref{lem:morphism-induction}), for the
+  property ``$u$ is the value of a term at $Y$''. An image $F(y)$ of a $k$-cell $y$ of $\Theta$ at
+  $Y$ is the value of the leaf $\sigleaf y$, by property~(a). Let $g$ be a generator and
+  $w\colon F(\arity g)\to F(Y)$ a morphism of $\gext D$, and suppose that every composite
+  $w\circ F(u')$, for $u'$ a cell of $\Theta$ at $\arity g$, is the value of a term at $Y$. For
+  every $j\le m_g$, choose a term $t_j$ with the value $w\circ F(c^g_{\zlong j})$, the case
+  $u'=c^g_{\zlong j}$; the formalization makes this choice by the axiom of choice. By
+  property~(b), the node $\signode g{t_j}{j\le m_g}$ has the value $w\circ\genfill g$. The
+  hypotheses on the source and the target of $w\circ\genfill g$, and on the composites
+  $w\circ F(u')$ for the cells $u'$ that are not long legs, are not used.
+
+  (2), uniqueness. By induction on $t$: for every term $t'$ at $Y$ and every cell $u$, if $t$ and
+  $t'$ both have the value $u$, then $t=t'$. The value of a leaf $\sigleaf y$ is $\nfmap PY(y)$,
+  and the value of a node $\signode g{t_j}{j\le m_g}$ that comes from a morphism $w$ by
+  property~(b) is $\nfmap PY(g,w)$ (Definition~\ref{def:normal-form-map}). The map $\nfmap PY$ is
+  injective (Theorem~\ref{thm:cellular-morphisms}), so $t$ and $t'$ are of the same kind and have
+  the same datum. Two leaves with the same datum are equal. Two nodes
+  $\signode g{t_j}{j\le m_g}$ and $\signode g{t'_j}{j\le m_g}$ with the same pair $(g,w)$ have
+  children $t_j$ and $t'_j$ that both have the value $w\circ F(c^g_{\zlong j})$, so $t_j=t'_j$ by
+  the induction hypothesis, for every $j\le m_g$, and the two nodes are equal
+  (Definition~\ref{def:sig-term}). The formalization proves the existence and the uniqueness
+  separately and assembles them into part~(2).
+\end{proof}
+
+\begin{remark}[No reduction]
+  \label{rem:morphism-terms}
+  Unlike the terms of a relative cell complex (Definition~\ref{def:reduced-term}), the terms at
+  $Y$ need no reduction for Theorem~\ref{thm:morphism-terms}(2). The second summand of the domain
+  of $\nfmap PY$ contains every pair $(g,w)$ of a generator and a morphism
+  $w\colon F(\arity g)\to F(Y)$ (Definition~\ref{def:normal-form-map}), so over a completion the
+  value $w\circ\genfill g$ of a node is never an image $F(y)$
+  (Theorem~\ref{thm:cellular-morphisms}). In the normal form of cells, by contrast, the third
+  summand contains only the pairs $(g,w)$ with $w$ outside the image of $i$, because
+  $\modres{\genfill g}{i(x)}=i(\modres{\genfill g}x)$ is an old cell
+  (Remark~\ref{rem:cell-terms-two-parts}). As in that remark, the one-to-one correspondence
+  between the terms at $Y$ that have a value and the cells of $\gext D$ at $F(Y)$ is stated in two
+  parts, because the value is a relation: a function would have to choose the morphism $w$ of
+  every node.
+\end{remark}
+
+\begin{theorem}[Heights of the terms at an object]
+  \label{thm:morphism-terms-height}
+  \lean{HomotopyHypothesis.Globular.MorphismTerm.exists_heightLE,
+    HomotopyHypothesis.Globular.MorphismTerm.heightLE_of_hasValue}
+  \leanok
+  \uses{def:rel-cellular, def:presentation-generators, def:tower-generator,
+    def:globular-sum-structure, def:cell, def:image-cell, def:morphism-term, def:term-height}
+  Let $\Theta$ and $\gext D$ be globular extensions, $F\colon\Theta\to\gext D$ a morphism of
+  globular extensions with a presentation $P$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}), whose generators $g$ have arities $\arity g$, numbers
+  $\gendim g$ and cells $\genfill g$ (Definition~\ref{def:presentation-generators}),
+  $(T_g,c^g)_g$ a family of globular sum structures, one on the arity $\arity g$ of each generator
+  $g$ of the tower of $P$ (Definition~\ref{def:globular-sum-structure}), with $m_g=\width(T_g)$,
+  and $Y$ an object of $\Theta$.
+  \begin{enumerate}
+    \item[(1)] For every term $t$ at $Y$ (Definition~\ref{def:morphism-term}) there is a natural
+      number $n$ such that $t$ has height at most $n$ (Definition~\ref{def:term-height}).
+    \item[(2)] Let $\rho\colon\extcells{\gext D}{F(Y)}\to\mathbb N$ be a function, written
+      $\rho(u)$ for a cell $u$ of $\gext D$ at $F(Y)$ of any dimension (Definition~\ref{def:cell}),
+      such that
+      \[
+        \rho\bigl(w\circ F(c^g_{\zlong j})\bigr)<\rho\bigl(w\circ\genfill g\bigr)
+      \]
+      for every generator $g$ of the tower of $P$, every morphism $w\colon F(\arity g)\to F(Y)$ of
+      $\gext D$ and every $j\le m_g$, where $F(c^g_{\zlong j})$ is the image of the leg
+      $c^g_{\zlong j}$ (Definition~\ref{def:image-cell}). Then for every cell $u$ of $\gext D$ at
+      $F(Y)$, every term at $Y$ with the value $u$ has height at most $\rho(u)$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:term-height-finite, def:finite-set, def:zigzag-bound, lem:zigzag-bound,
+    lem:term-height-mono, def:term-height, def:morphism-term}
+  \leanok
+  (1) The terms at $Y$ are the terms over the signature $V=(\{0,\dots,m_g\})_g$
+  (Definition~\ref{def:morphism-term}), and each set $\{0,\dots,m_g\}$ is finite
+  (Definition~\ref{def:finite-set}): a family $(n_j)_{j\le m_g}$ of natural numbers is bounded by
+  its sum $\zbound{m_g+1}{n_0,\dots,n_{m_g}}$ (Definition~\ref{def:zigzag-bound} and
+  Lemma~\ref{lem:zigzag-bound}(i)). Lemma~\ref{lem:term-height-finite} gives the claim.
+
+  (2) By induction on $t$, for every cell $u$. A leaf has height at most $\rho(u)$, by
+  property~(1) of Definition~\ref{def:term-height}. Let $t=\signode g{t_j}{j\le m_g}$ be a node
+  with the value $u$. The relation of Definition~\ref{def:morphism-term} is the least one with its
+  properties~(a) and~(b), so by property~(b) $u=(\gendim g+1,w\circ\genfill g)$ for a morphism
+  $w\colon F(\arity g)\to F(Y)$ such that $t_j$ has the value $w\circ F(c^g_{\zlong j})$ for every
+  $j\le m_g$. By the hypothesis on $\rho$, $\rho(w\circ F(c^g_{\zlong j}))<\rho(u)$ for every
+  $j\le m_g$. The long row contains the vertex $\zlong 0$, so $\rho(u)>0$, that is,
+  $\rho(u)=m+1$ for a natural number $m$. By the induction hypothesis, each $t_j$ has height at
+  most $\rho(w\circ F(c^g_{\zlong j}))\le m$, hence at most $m$
+  (Lemma~\ref{lem:term-height-mono}). So $t$ has height at most $m+1=\rho(u)$, by property~(2) of
+  Definition~\ref{def:term-height}. Neither part uses a completion.
+\end{proof}
+
+\begin{remark}[Heights and the rank]
+  \label{rem:morphism-terms-height}
+  If $\Theta$ is a globular completion, the rank $\rho$ of
+  Theorem~\ref{thm:cellular-morphisms-rank} satisfies the hypothesis of part~(2) of
+  Theorem~\ref{thm:morphism-terms-height}: its part~(2), applied to the $T_g(\zlong j)$-cell
+  $u=c^g_{\zlong j}$ of $\Theta$ at $\arity g$, gives
+  $\rho(w\circ F(c^g_{\zlong j}))<\rho(w\circ\genfill g)$. So the term at $Y$ of a cell of
+  $\gext D$ at $F(Y)$ (Theorem~\ref{thm:morphism-terms}(2)) has height at most its rank. The
+  formalization does not state this consequence. As for the terms of cells of models
+  (Remark~\ref{rem:cell-terms-height}), every term at $Y$ is finite because every node has
+  finitely many children, and the rank is what makes every cell the value of a term, through
+  induction on morphisms.
+\end{remark}

@@ -1,0 +1,604 @@
+% Lean: HomotopyHypothesis/AraCoherator/Induced.lean (the morphism induced by an admissible
+% contraction, existence half of the universal property), InducedUnique.lean (uniqueness half) and
+% InducedOps.lean (the induced morphism and the formal operations).
+% Hypothesis ledger: blueprint/ledger/aracoherators-universal.md.
+\section{The universal property of the standard Ara coherator and the operations of a global
+contraction}
+\label{sec:aracoherators-universal}
+
+This section proves that a morphism $\beta\colon\Theta\to\gext C$ and an admissible contraction
+$\chi$ of $\gext C$ determine exactly one morphism $\stdcoh\to\gext C$ out of the standard Ara
+coherator with two properties. Its composite with the base of $\stdcoh$ is $\beta$, and it sends
+the output of each generator to the filler that $\chi$ gives the image of the pair the generator
+fills. It then shows that this morphism carries the formal operations to the operations generated
+by $\chi$.
+
+Throughout the section, $\Theta$ and $\gext C$ are globular extensions, and every statement repeats
+its hypotheses. No statement before Theorem~\ref{thm:induced-ops} assumes that $\Theta$ is a
+globular completion. We use the notation of Section~\ref{sec:aracoherators-construction}. The
+stages $\stdstage k$ have bases $\lambda_k$, with $\lambda_0=\id_\Theta$, and steps
+$(\sigma_k,\gamma_k)\colon\stdstage k\to\stdstage{k+1}$. The standard Ara coherator $\stdcoh$ has
+base $\lambda=d_0\circ\lambda_0$ and legs $(d_k,\gamma^\infty_k)\colon\stdstage k\to\stdcoh$
+(Definitions~\ref{def:std-ara-stages} and~\ref{def:std-ara-coherator}). For a morphism of globular
+extensions $\tau$ out of $\stdstage k$ or out of $\stdcoh$ and a cell $z$ of a representable over
+its source, $\tau(z)$ is the image of $z$ (Definition~\ref{def:repcell-image}).
+
+Fix $k\ge0$. The step $\sigma_k$ is the morphism $F_P$ of the chosen filling of the family
+$P=\admpairs{\stdstage k}$ (Definitions~\ref{def:adjoin-pairs-map}, \ref{def:admissible-family}
+and~\ref{def:std-ara-stages}). Let $Q=(U,n,y,y')$ be an admissible pair of $\stdstage k$
+(Definition~\ref{def:admissible-pair}(2)). We write $p_Q$ for the pair of $P$ at $Q$, which is the
+parallel pair of $\stdstage k$ of dimension $n$ at the object $\lambda_k(\thzSum\Theta U)$ given by
+\[
+  p_Q=\bigl(\zeta_Q(y),\zeta_Q(y')\bigr),\qquad
+  \zeta_Q=\sumcmp{\thzCh{\stdstage k}U}{\cimg{{\lambda_k}}{\thzCh\Theta U}}
+\]
+(Definition~\ref{def:rep-pairs}). We write $h_Q$ for the filler of the image pair $\sigma_k(p_Q)$
+that the chosen filling provides, an $(n+1)$-cell of $\stdstage{k+1}$ at
+$\sigma_k(\lambda_k(\thzSum\Theta U))$, and $X_Q$ for the generator adjoined at stage $k+1$ for $Q$
+(Definition~\ref{def:std-ara-stages}).
+
+The fillers that $\chi$ prescribes at a stage are read at the image of a globular sum of $\Theta$,
+not at the chosen globular sum of $\gext C$. Lemma~\ref{lem:repcell-image-sum-comparison} moves cells
+between the two.
+
+\subsection{The induced morphism}
+
+\begin{definition}[Morphisms induced by an admissible contraction]
+  \label{def:induced-by}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.IsInducedBy}
+  \leanok
+  \uses{def:globular-functor, def:admissible-contraction, def:std-ara-coherator,
+    def:table-representable, def:repcell-image}
+  Let $\Theta$ and $\gext C$ be globular extensions, $\stdcoh$ the standard Ara coherator over
+  $\Theta$, $\beta\colon\Theta\to\gext C$ a morphism of globular extensions and $\chi$ an
+  admissible contraction of $\gext C$ (Definition~\ref{def:admissible-contraction}). Let $\lambda$
+  be the base of $\stdcoh$. A morphism of globular extensions $\tau\colon\stdcoh\to\gext C$ is
+  \emph{induced by $\chi$ over $\beta$} if
+  \[
+    \tau\circ\lambda=\beta
+  \]
+  and, for every table $U$, every $n\ge0$ and every generator $X\in\pgenof{\stdcoh}Un$,
+  \[
+    \tau(\outp X)=\chi_U\bigl(\tau(\src(\outp X)),\ \tau(\tgt(\outp X))\bigr)
+  \]
+  in $\trepin{\gext C}U$, where $\tau(z)$ is the image of a cell $z$ of $\trepin{\stdcoh}U$
+  (Definition~\ref{def:repcell-image}).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:presheaf-src-tgt-parallel, lem:repcell-image-faces, lem:std-ara-dimension-property}
+  The right side of the second condition is defined. The output $\outp X$ is an $(n+1)$-cell of
+  $\trepin{\stdcoh}U$, so its source and target are parallel $n$-cells
+  (Lemma~\ref{lem:presheaf-src-tgt-parallel}), and $\dim U\le n+1$ by
+  Lemma~\ref{lem:std-ara-dimension-property}(a); so the pair is admissible. Its image under
+  $\tau$ is admissible, because images of parallel cells are parallel
+  (Lemma~\ref{lem:repcell-image-faces}(b)) and the table is unchanged.
+\end{proof}
+
+\begin{remark}[Reading the definition]
+  \label{rem:induced-by}
+  A generator $X$ of $\stdcoh$ fills the pair $(\src(\outp X),\tgt(\outp X))$. So the second
+  condition says that $\tau$ sends the output of each generator to the filler that $\chi$ assigns
+  to the image of the pair the generator fills. In the formalization the value of $\chi$ takes as
+  arguments, besides the two cells, a proof that the pair is admissible; the definition supplies
+  the proof given above, and the value does not depend on it. The fillers are fixed in advance by
+  $\chi$, and this makes the morphism unique (Theorem~\ref{thm:std-ara-universal}).
+\end{remark}
+
+\begin{definition}[The morphisms of the stages induced by an admissible contraction]
+  \label{def:induced-stage-morphisms}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.inducedFillers,
+    HomotopyHypothesis.Globular.AraCoherator.inducedStage}
+  \leanok
+  \uses{def:globular-functor, def:admissible-contraction, def:std-ara-stages,
+    def:adjoin-pairs-map, def:filler-family, def:extends, def:globular-sum-comparison,
+    def:image-cocone, def:repcell-image}
+  Let $\Theta$ and $\gext C$ be globular extensions and $\chi$ an admissible contraction of
+  $\gext C$.
+  \begin{enumerate}
+    \item[(1)] Let $k\ge0$ and let $\tau\colon\stdstage k\to\gext C$ be a morphism of globular
+      extensions. The \emph{fillers prescribed by $\chi$ along $\tau$} form the family
+      $\psi^\tau=(\psi^\tau_Q)_Q$, indexed by the admissible pairs $Q=(U,n,y,y')$ of
+      $\stdstage k$, given by
+      \[
+        \psi^\tau_Q=\sumcmp{\thzCh{\gext C}U}{\cimg\tau{(\cimg{{\lambda_k}}{\thzCh\Theta U})}}
+          \Bigl(\chi_U\bigl(\tau(y),\tau(y')\bigr)\Bigr),
+      \]
+      an $(n+1)$-cell of $\gext C$ at the object $\tau(\lambda_k(\thzSum\Theta U))$. It is a
+      family of fillers along $\tau$ for the filler data of the step $\sigma_k$
+      (Definition~\ref{def:filler-family}): the cell $\psi^\tau_Q$ is a filler of the image pair
+      $\tau(p_Q)$.
+    \item[(2)] Let $\beta\colon\Theta\to\gext C$ be a morphism of globular extensions. The
+      \emph{morphisms of the stages} $\tau_k\colon\stdstage k\to\gext C$ are defined by recursion
+      on $k$. First, $\tau_0=\beta$. Second, $\tau_{k+1}$ is a morphism that extends
+      $\tau_k$ along $\sigma_k$, carrying the fillers $h$ of the chosen filling to $\psi^{\tau_k}$
+      (Definition~\ref{def:extends}); there is exactly one
+      (Definition~\ref{def:is-filling-by}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:repcell-image-sum-comparison, lem:repcell-image-faces, lem:presheaf-map-src-tgt,
+    lem:chosen-cocone-colimit, lem:image-cocone, lem:adjoin-pairs-map}
+  We check that each part is well defined.
+
+  (1) The pair $(\tau(y),\tau(y'))$ of $n$-cells of $\trepin{\gext C}U$ is admissible, because
+  $Q$ is and images of parallel cells are parallel (Lemma~\ref{lem:repcell-image-faces}(b)). So
+  $\chi_U(\tau(y),\tau(y'))$ is defined, with source $\tau(y)$. The cocone
+  $c=\cimg{{\lambda_k}}{\thzCh\Theta U}$ is a colimit cocone
+  (Lemmas~\ref{lem:chosen-cocone-colimit} and~\ref{lem:image-cocone}), so the comparison in the
+  display is defined, and it is a morphism of models, which commutes with sources
+  (Lemma~\ref{lem:presheaf-map-src-tgt}). Hence
+  \[
+    \src(\psi^\tau_Q)=\sumcmp{\thzCh{\gext C}U}{\cimg\tau c}\bigl(\tau(y)\bigr)
+      =\tau\bigl(\zeta_Q(y)\bigr),
+  \]
+  by Lemma~\ref{lem:repcell-image-sum-comparison} applied to $\tau$, the cocone $c$ and the cell
+  $y$, where on the right $\tau(\zeta_Q(y))$ is the image cell. The cell $\zeta_Q(y)$ is the source
+  of $p_Q$, so $\src(\psi^\tau_Q)$ is the source of the image pair $\tau(p_Q)$. The targets are
+  treated in the same way.
+
+  (2) By Lemma~\ref{lem:adjoin-pairs-map}, the step $\sigma_k$ adjoins exactly the fillers of its
+  filler data, whose pair at $Q$ is $p_Q$. By Definition~\ref{def:is-filling-by}, applied to the
+  morphism $\tau_k$ and the family $\psi^{\tau_k}$ of part~(1), there is exactly one morphism that
+  extends $\tau_k$ along $\sigma_k$, carrying $h$ to $\psi^{\tau_k}$.
+\end{proof}
+
+\begin{definition}[The morphism induced by an admissible contraction]
+  \label{def:induced-morphism}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.induced,
+    HomotopyHypothesis.Globular.AraCoherator.inducedCocone}
+  \leanok
+  \uses{def:globular-functor, def:admissible-contraction, def:induced-stage-morphisms,
+    def:std-ara-stages, def:std-ara-coherator, def:chain-of-steps, def:chain-cocone,
+    def:chain-colimit, def:chosen-chain-cocone}
+  Let $\Theta$ and $\gext C$ be globular extensions, $\beta\colon\Theta\to\gext C$ a morphism of
+  globular extensions and $\chi$ an admissible contraction of $\gext C$, with morphisms of the
+  stages $\tau_k\colon\stdstage k\to\gext C$ (Definition~\ref{def:induced-stage-morphisms}).
+  \begin{enumerate}
+    \item[(1)] The morphisms $\tau_k$ are the legs of a cocone $\tau_\bullet$ with vertex
+      $\gext C$ under the chain of the stages and steps $(\stdstage k,\sigma_k)_k$ in $\Ext$
+      (Definitions~\ref{def:chain-of-steps} and~\ref{def:chain-cocone}).
+    \item[(2)] Let $d$ be the chosen colimit cocone of this chain, with legs $d_k$
+      (Definition~\ref{def:chosen-chain-cocone}). The \emph{morphism induced by $\chi$ over
+      $\beta$} is the mediating morphism
+      \[
+        \indmor\beta\chi=\desc d{\tau_\bullet}\colon\stdcoh\to\gext C
+      \]
+      (Definition~\ref{def:chain-colimit}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:induced-stage-morphisms, def:extends, lem:chosen-chain-cocone}
+  (1) The morphism $\tau_{k+1}$ extends $\tau_k$ along $\sigma_k$
+  (Definition~\ref{def:induced-stage-morphisms}(2)), and condition~(i) of
+  Definition~\ref{def:extends} is the cocone condition $\tau_{k+1}\circ\sigma_k=\tau_k$. The
+  formalization proves this equation first, as a statement about the morphisms of the stages
+  alone, and builds the cocone from it.
+  (2) The chosen colimit cocone is a colimit (Lemma~\ref{lem:chosen-chain-cocone}), so the
+  mediating morphism exists.
+\end{proof}
+
+\begin{lemma}[The morphisms of the stages]
+  \label{lem:induced-stages}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.inducedStage_extends,
+    HomotopyHypothesis.Globular.AraCoherator.inducedStage_succ_comp,
+    HomotopyHypothesis.Globular.AraCoherator.induced_comp_stageLeg}
+  \leanok
+  \uses{def:induced-stage-morphisms, def:induced-morphism, def:extends, def:std-ara-stages,
+    def:std-ara-coherator, def:globular-functor}
+  Let $\Theta$ and $\gext C$ be globular extensions, $\beta\colon\Theta\to\gext C$ a morphism of
+  globular extensions and $\chi$ an admissible contraction of $\gext C$, with morphisms of the
+  stages $\tau_k\colon\stdstage k\to\gext C$ (Definition~\ref{def:induced-stage-morphisms}) and
+  induced morphism $\indmor\beta\chi$ (Definition~\ref{def:induced-morphism}). Let $k\ge0$.
+  \begin{enumerate}
+    \item[(a)] The morphism $\tau_{k+1}$ extends $\tau_k$ along $\sigma_k$, carrying the fillers
+      $h$ of the chosen filling to the prescribed fillers $\psi^{\tau_k}$. In particular
+      $\tau_{k+1}\circ\sigma_k=\tau_k$.
+    \item[(b)] The induced morphism satisfies $\indmor\beta\chi\circ d_k=\tau_k$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:adjoin-pairs-map, lem:chosen-chain-cocone, lem:chain-colimit-desc}
+  (a) The morphism $\tau_{k+1}$ was selected among the morphisms with this property, which exist
+  because the step $\sigma_k$ adjoins exactly the fillers of its filler data
+  (Lemma~\ref{lem:adjoin-pairs-map}). The equation is condition~(i) of
+  Definition~\ref{def:extends}.
+
+  (b) The chosen colimit cocone is a colimit (Lemma~\ref{lem:chosen-chain-cocone}), and the
+  mediating morphism composed with its leg $d_k$ is the leg $\tau_k$ of the cocone
+  (Lemma~\ref{lem:chain-colimit-desc}).
+\end{proof}
+
+\begin{remark}[The prescribed fillers, and the choices]
+  \label{rem:induced-morphism}
+  The pair $p_Q$ that the step $\sigma_k$ fills lies at the object $\lambda_k(\thzSum\Theta U)$,
+  and its image under $\tau$ lies at $\tau(\lambda_k(\thzSum\Theta U))$, whereas $\chi$ fills pairs
+  at the vertex $\thzSum{\gext C}U$ of the chosen cocone of $\gext C$. The comparison of globular
+  sums in Definition~\ref{def:induced-stage-morphisms}(1) moves the filler $\chi_U(\tau(y),\tau(y'))$
+  from one object to the other. The prescribed fillers are defined for every morphism
+  $\tau\colon\stdstage k\to\gext C$, with no condition relating $\tau$ to $\beta$; for this reason
+  Lemma~\ref{lem:induced-restrictions} below can apply them to the restriction of an arbitrary
+  morphism out of $\stdcoh$. In the formalization the morphisms $\tau_k$ are defined by recursion
+  on $k$ through the recursor of the natural numbers, the morphism $\tau_{k+1}$ is the witness that
+  the axiom of choice selects from the existence half of Definition~\ref{def:is-filling-by}, and
+  the cocone and the colimit are those of Definition~\ref{def:chosen-chain-cocone}. The uniqueness
+  half of Definition~\ref{def:is-filling-by} shows that no other choice of $\tau_{k+1}$ is
+  possible, and the proof of Lemma~\ref{lem:induced-restrictions}(b) uses it in this form. The
+  recursion never uses that a pair was not filled at an earlier stage, only that it is admissible.
+\end{remark}
+
+\subsection{The universal property}
+
+The next lemma computes the condition of Definition~\ref{def:induced-by} at the generators
+adjoined at one stage. It is the step of both halves of Theorem~\ref{thm:std-ara-universal}.
+
+\begin{lemma}[The restrictions of an induced morphism to the stages]
+  \label{lem:induced-restrictions}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.extends_comp_stageLeg,
+    HomotopyHypothesis.Globular.AraCoherator.comp_stageLeg_eq_inducedStage}
+  \leanok
+  \uses{def:induced-by, def:induced-stage-morphisms, def:extends, def:std-ara-stages,
+    def:std-ara-coherator, def:globular-functor, def:admissible-contraction,
+    def:table-representable, def:repcell-image}
+  Let $\Theta$ and $\gext C$ be globular extensions, $\stdcoh$ the standard Ara coherator over
+  $\Theta$, $\chi$ an admissible contraction of $\gext C$, and $\tau\colon\stdcoh\to\gext C$ a
+  morphism of globular extensions.
+  \begin{enumerate}
+    \item[(a)] Suppose that $\tau$ satisfies the second condition of
+      Definition~\ref{def:induced-by}: for every table $U$, every $n\ge0$ and every generator
+      $X\in\pgenof{\stdcoh}Un$,
+      \[
+        \tau(\outp X)=\chi_U\bigl(\tau(\src(\outp X)),\ \tau(\tgt(\outp X))\bigr).
+      \]
+      Then, for every $k\ge0$, the morphism $\tau\circ d_{k+1}$ extends $\tau\circ d_k$ along
+      $\sigma_k$, carrying the fillers $h$ of the chosen filling to the prescribed fillers
+      $\psi^{\tau\circ d_k}$.
+    \item[(b)] Let $\beta\colon\Theta\to\gext C$ be a morphism of globular extensions, with
+      morphisms of the stages $\tau_k\colon\stdstage k\to\gext C$
+      (Definition~\ref{def:induced-stage-morphisms}), and suppose that $\tau$ is induced by $\chi$
+      over $\beta$ (Definition~\ref{def:induced-by}). Then $\tau\circ d_k=\tau_k$ for every
+      $k\ge0$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:std-ara-stage-generators, lem:presented-colimit-steps, lem:chosen-chain-cocone,
+    lem:repcell-image-faces, lem:repcell-image-compose, lem:repcell-image-sum-comparison,
+    lem:image-cell-composite, lem:globular-sum-comparison, lem:image-cocone,
+    lem:chosen-cocone-colimit, lem:adjoin-pairs-map, lem:induced-stages}
+  We first show, for an arbitrary morphism of globular extensions
+  $\tau\colon\stdcoh\to\gext C$, that the condition of Definition~\ref{def:induced-by} at a
+  generator adjoined at stage $k+1$ implies an equation of fillers. Let $k\ge0$, let
+  $Q=(U,n,y,y')$ be an admissible pair of $\stdstage k$, and let $X=\gamma^\infty_{k+1}(X_Q)$, a
+  generator of $\stdcoh$ of arity table $U$ and dimension $n$. Write $\tau'=\tau\circ d_{k+1}$, and
+  let $c=\cimg{(\sigma_k\circ\lambda_k)}{\thzCh\Theta U}$, a globular sum of $U$ in
+  $\stdstage{k+1}$ (Lemmas~\ref{lem:chosen-cocone-colimit} and~\ref{lem:image-cocone}), and
+  $\bar c=\thzCh{\stdstage{k+1}}U$. The equation $d_{k+1}\circ\sigma_k=d_k$ is
+  Lemma~\ref{lem:presented-colimit-steps} for the chosen colimit cocone of the stages, a colimit
+  cocone (Lemma~\ref{lem:chosen-chain-cocone}).
+
+  Step 1, the faces. The output equation of the morphism of presented extensions
+  $(d_{k+1},\gamma^\infty_{k+1})$ (Definition~\ref{def:presented-hom}) gives
+  $\outp X=d_{k+1}(\outp{X_Q})$. Images commute with faces (Lemma~\ref{lem:repcell-image-faces}(a)),
+  and $\src(\outp{X_Q})=\sigma_k(y)$ by Lemma~\ref{lem:std-ara-stage-generators}(a). Since
+  $d_{k+1}\circ\sigma_k=d_k$ and images compose (Lemma~\ref{lem:repcell-image-compose}(b)),
+  \[
+    \src(\outp X)=d_{k+1}\bigl(\sigma_k(y)\bigr)=d_k(y),\qquad\text{and likewise}\qquad
+    \tgt(\outp X)=d_k(y').
+  \]
+  So the right side of the condition at $X$ is
+  $\chi_U\bigl((\tau\circ d_k)(y),(\tau\circ d_k)(y')\bigr)$, again by
+  Lemma~\ref{lem:repcell-image-compose}(b), and its left side is
+  $\tau(\outp X)=\tau'(\outp{X_Q})$.
+
+  Step 2, the output. The outputs of adjoined generators are given by
+  Definition~\ref{def:presented-adjoin-generators}(2), so $\outp{X_Q}=\sumcmp c{\bar c}(h_Q)$ and
+  $\sumcmp{\bar c}c(\outp{X_Q})=h_Q$, because the two comparisons are inverse to each other
+  (Lemma~\ref{lem:globular-sum-comparison}(b)). Lemma~\ref{lem:repcell-image-sum-comparison},
+  applied to $\tau'$, the cocone $c$ and the cell $\outp{X_Q}$, gives
+  \[
+    \sumcmp{\thzCh{\gext C}U}{\cimg{\tau'}c}\bigl(\tau'(\outp{X_Q})\bigr)=\tau'(h_Q),
+  \]
+  with the image cell $\tau'(h_Q)$ on the right.
+
+  Step 3, the cocones. The image of a cocone along a composite of morphisms is the iterated image,
+  since the images of its legs are (Lemma~\ref{lem:image-cell-composite}(2)), and
+  $\tau'\circ\sigma_k=\tau\circ d_k$. So the image cocone $\cimg{\tau'}c$ is the cocone
+  $\cimg{(\tau\circ d_k)}{(\cimg{{\lambda_k}}{\thzCh\Theta U})}$ of
+  Definition~\ref{def:induced-stage-morphisms}(1). Together with Steps 1 and 2, this shows that the
+  condition of Definition~\ref{def:induced-by} at $X$ implies
+  \[
+    \tau'(h_Q)=\psi^{\tau\circ d_k}_Q .
+  \]
+
+  (a) The equation $\tau\circ d_{k+1}\circ\sigma_k=\tau\circ d_k$ follows from
+  $d_{k+1}\circ\sigma_k=d_k$ (Lemma~\ref{lem:presented-colimit-steps}). This is condition~(i) of
+  Definition~\ref{def:extends}. By hypothesis, the second condition of
+  Definition~\ref{def:induced-by} holds at the generator $\gamma^\infty_{k+1}(X_Q)$, for every
+  admissible pair $Q$ of $\stdstage k$. By Step 3 it implies condition~(ii) of
+  Definition~\ref{def:extends}.
+
+  (b) By induction on $k$. For $k=0$, the stage $\stdstage0$ is $\Theta$ and
+  $\lambda=d_0\circ\lambda_0=d_0$, so $\tau\circ d_0=\tau\circ\lambda=\beta=\tau_0$, by the first
+  condition of Definition~\ref{def:induced-by}. For the step, assume $\tau\circ d_k=\tau_k$. By
+  part~(a), $\tau\circ d_{k+1}$ extends $\tau_k$ along $\sigma_k$, carrying $h$ to
+  $\psi^{\tau_k}$. So does $\tau_{k+1}$, by Lemma~\ref{lem:induced-stages}(a). The step $\sigma_k$
+  adjoins exactly the fillers of its filler data (Lemma~\ref{lem:adjoin-pairs-map}), and by the
+  uniqueness clause of Definition~\ref{def:is-filling-by} the two morphisms are equal.
+
+  In the formalization condition~(ii) of Definition~\ref{def:extends} compares the image of $h_Q$
+  with $\psi^{\tau\circ d_k}_Q$ after composing with the identity morphism given by the equation
+  of objects $\tau'(\sigma_k(\lambda_k(\thzSum\Theta U)))=(\tau\circ d_k)(\lambda_k(\thzSum\Theta
+  U))$ (Remark~\ref{rem:extends-transport}). Steps 2 and 3 are stated there for an arbitrary
+  morphism $\tau'\colon\stdstage{k+1}\to\gext C$ and a morphism $\stdstage k\to\gext C$ equal to
+  $\tau'\circ\sigma_k$. The converse implication is proved separately, in the existence half of the
+  next theorem.
+\end{proof}
+
+\begin{theorem}[The universal property of the standard Ara coherator]
+  \label{thm:std-ara-universal}
+  \lean{HomotopyHypothesis.AraCoherator.isInducedBy_induced,
+    HomotopyHypothesis.AraCoherator.eq_induced}
+  \leanok
+  \uses{def:induced-by, def:induced-morphism, def:admissible-contraction, def:std-ara-coherator,
+    def:globular-functor}
+  Let $\Theta$ and $\gext C$ be globular extensions, $\stdcoh$ the standard Ara coherator over
+  $\Theta$, $\beta\colon\Theta\to\gext C$ a morphism of globular extensions and $\chi$ an
+  admissible contraction of $\gext C$. Then the morphism $\indmor\beta\chi\colon\stdcoh\to\gext C$
+  is induced by $\chi$ over $\beta$, and every morphism of globular extensions
+  $\tau\colon\stdcoh\to\gext C$ induced by $\chi$ over $\beta$ is equal to $\indmor\beta\chi$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:induced-stages, lem:induced-restrictions, lem:std-ara-stage-generators,
+    lem:chosen-chain-cocone, lem:chain-colimit-hom-ext, lem:presented-colimit-steps,
+    lem:repcell-image-faces, lem:repcell-image-compose, lem:representable-comparison-image-cell,
+    lem:cell-to-restrict-inv, lem:globular-sum-comparison, lem:globular-sum-comparison-desc,
+    thm:table-representable-families, lem:image-cell-composite, lem:image-cocone,
+    lem:chosen-cocone-colimit}
+  \emph{Existence.} The first condition of Definition~\ref{def:induced-by} is
+  Lemma~\ref{lem:induced-stages}(b) at $k=0$, since $\lambda=d_0\circ\lambda_0=d_0$ and
+  $\tau_0=\beta$. For the second condition, let $X$ be a generator of $\stdcoh$ of arity table
+  $U$ and dimension $n$. By Lemma~\ref{lem:std-ara-stage-generators}(b) there are $k\ge0$ and an
+  admissible pair $Q=(U,n,y,y')$ of $\stdstage k$ with $X=\gamma^\infty_{k+1}(X_Q)$. Write
+  $\tau=\indmor\beta\chi$.
+
+  First, the right side. As in Step 1 of the proof of Lemma~\ref{lem:induced-restrictions}, with
+  Lemmas~\ref{lem:std-ara-stage-generators}(a), \ref{lem:repcell-image-faces}(a),
+  \ref{lem:presented-colimit-steps} (for the chosen colimit cocone,
+  Lemma~\ref{lem:chosen-chain-cocone}) and~\ref{lem:repcell-image-compose}(b), the source and the
+  target of $\outp X$ are $d_k(y)$ and $d_k(y')$. Their images under $\tau$ are $\tau_k(y)$ and
+  $\tau_k(y')$, by Lemma~\ref{lem:repcell-image-compose}(b) and Lemma~\ref{lem:induced-stages}(b).
+  So the right side of the condition is $\chi_U(\tau_k(y),\tau_k(y'))$.
+
+  Second, the left side. The output of $X$ is $d_{k+1}(\outp{X_Q})$
+  (Definition~\ref{def:presented-hom}), so its image under $\tau$ is $\tau_{k+1}(\outp{X_Q})$, by
+  the same two lemmas. Let $c=\cimg{(\sigma_k\circ\lambda_k)}{\thzCh\Theta U}$, a globular sum of
+  $U$ in $\stdstage{k+1}$ (Lemmas~\ref{lem:chosen-cocone-colimit} and~\ref{lem:image-cocone}). By
+  the definition of the outputs of adjoined generators
+  (Definition~\ref{def:presented-adjoin-generators}(2)),
+  $\outp{X_Q}=\sumcmp c{\thzCh{\stdstage{k+1}}U}(h_Q)$.
+  Lemma~\ref{lem:representable-comparison-image-cell}, applied to $\tau_{k+1}$, the cocone $c$ and
+  the cell $h_Q$, and read back in $\trepin{\gext C}U$ (Lemma~\ref{lem:cell-to-restrict-inv}),
+  gives
+  \[
+    \tau_{k+1}(\outp{X_Q})=\sumcmp{\cimg{{\tau_{k+1}}}c}{\thzCh{\gext C}U}\bigl(\tau_{k+1}(h_Q)\bigr),
+  \]
+  with the image cell $\tau_{k+1}(h_Q)$ on the right. By Lemma~\ref{lem:induced-stages}(a),
+  $\tau_{k+1}\circ\sigma_k=\tau_k$ and $\tau_{k+1}(h_Q)=\psi^{\tau_k}_Q$. The cocones
+  $\cimg{{\tau_{k+1}}}c$ and $\cimg{{\tau_k}}{(\cimg{{\lambda_k}}{\thzCh\Theta U})}$ have the same
+  vertex and the same legs (Lemma~\ref{lem:image-cell-composite}(2)), so the comparisons from
+  $\thzCh{\gext C}U$ to them agree: both send each leg of $\thzCh{\gext C}U$ to the corresponding
+  leg (Lemma~\ref{lem:globular-sum-comparison-desc}(a)), and
+  Theorem~\ref{thm:table-representable-families}(c) applies. By the definition of
+  $\psi^{\tau_k}_Q$ (Definition~\ref{def:induced-stage-morphisms}(1)) and since the comparisons
+  between two globular sums are inverse to each other (Lemma~\ref{lem:globular-sum-comparison}(b)),
+  the left side is $\chi_U(\tau_k(y),\tau_k(y'))$. This is the converse of the implication of
+  Steps 1 to 3 of the proof of Lemma~\ref{lem:induced-restrictions}, for the morphisms $\tau_k$ and
+  $\tau_{k+1}$.
+
+  \emph{Uniqueness.} Let $\tau$ be induced by $\chi$ over $\beta$. For every $k\ge0$,
+  \[
+    \tau\circ d_k=\tau_k=\indmor\beta\chi\circ d_k,
+  \]
+  by Lemma~\ref{lem:induced-restrictions}(b) and Lemma~\ref{lem:induced-stages}(b). The chosen
+  colimit cocone of the stages is a colimit (Lemma~\ref{lem:chosen-chain-cocone}), and morphisms
+  out of the colimit of a chain are determined by their composites with the legs
+  (Lemma~\ref{lem:chain-colimit-hom-ext}). So $\tau=\indmor\beta\chi$.
+
+  The formalized proof of the existence half splits on the generator through the equation of
+  triples of Remark~\ref{rem:std-ara-stage-generators}, and its last step uses that the value of
+  $\chi$ at a pair depends only on the two cells. The implication used for existence is stated in
+  the formalization for morphisms out of the stages $\stdstage k$ and $\stdstage{k+1}$.
+\end{proof}
+
+\begin{remark}[Hypotheses]
+  \label{rem:std-ara-universal}
+  No step of the proofs of Lemmas~\ref{lem:induced-stages} and~\ref{lem:induced-restrictions} and of
+  Theorem~\ref{thm:std-ara-universal} uses a globular completion: they use the description of the
+  generators of $\stdcoh$ through the stages (Lemma~\ref{lem:std-ara-stage-generators}), which holds
+  for every globular extension $\Theta$, and not Theorem~\ref{thm:std-ara-fills}. The later
+  chapters use the existence half and the equations of Lemma~\ref{lem:induced-stages}; the
+  uniqueness half completes the universal property.
+\end{remark}
+
+\subsection{The induced morphism and the formal operations}
+
+From now on $\Theta$ is a globular completion, so that the formal contraction $\fcontr$ and the
+formal operations $\fops$ are defined (Definitions~\ref{def:formal-contraction}
+and~\ref{def:formal-ops}).
+
+\begin{theorem}[The induced morphism carries the formal operations]
+  \label{thm:induced-ops}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.induced_formalContraction,
+    HomotopyHypothesis.AraCoherator.image_formalOps_induced,
+    HomotopyHypothesis.AraCoherator.image_formalOps_induced_contraction}
+  \leanok
+  \uses{def:completion, def:induced-morphism, def:admissible-contraction, def:admissible-pair,
+    def:formal-contraction, def:formal-ops, def:ops-image, def:ops-of-contraction,
+    def:global-contraction, def:gc-admissible-contraction, def:gc-composition-ops,
+    def:repcell-image, def:std-ara-coherator, def:table-representable}
+  Let $\Theta$ be a globular completion, $\stdcoh$ the standard Ara coherator over $\Theta$,
+  $\gext C$ a globular extension and $\beta\colon\Theta\to\gext C$ a morphism of globular
+  extensions.
+  \begin{enumerate}
+    \item[(a)] Let $\chi$ be an admissible contraction of $\gext C$. For every table $U$, every
+      $n\ge0$ and every admissible pair $(y,y')$ of $n$-cells of $\trepin{\stdcoh}U$,
+      \[
+        \indmor\beta\chi\bigl(\fcontr_U(y,y')\bigr)
+          =\chi_U\bigl(\indmor\beta\chi(y),\ \indmor\beta\chi(y')\bigr).
+      \]
+    \item[(b)] Let $\chi$ be an admissible contraction of $\gext C$. Then
+      \[
+        \opsimg{\indmor\beta\chi}{\fops}=\opsof\chi .
+      \]
+    \item[(c)] Let $\kappa$ be a global contraction of $\gext C$, with admissible contraction
+      $\chi_\kappa$ (Definition~\ref{def:gc-admissible-contraction}). Then
+      \[
+        \opsimg{\indmor\beta{\chi_\kappa}}{\fops}=\gcops\kappa .
+      \]
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:std-ara-universal, lem:ops-image-contraction, def:gc-composition-ops,
+    lem:repcell-image-faces, def:formal-coherence}
+  (a) The right side is defined: the pair $(\indmor\beta\chi(y),\indmor\beta\chi(y'))$ is
+  admissible, because $(y,y')$ is, images of parallel cells are parallel
+  (Lemma~\ref{lem:repcell-image-faces}(b)) and the table $U$ is unchanged. Let $X=\fcoh Uy{y'}$, a
+  generator of $\stdcoh$ of arity table $U$ and dimension $n$. By
+  Definition~\ref{def:formal-contraction}, $\fcontr_U(y,y')=\outp X$, and by
+  Definition~\ref{def:formal-coherence} the source and the target of $\outp X$ are $y$ and $y'$.
+  The morphism $\indmor\beta\chi$ is induced by $\chi$ over $\beta$
+  (Theorem~\ref{thm:std-ara-universal}), and the condition of Definition~\ref{def:induced-by} at
+  $X$ is the claim, since the value of $\chi$ depends only on the two cells.
+
+  (b) Apply Lemma~\ref{lem:ops-image-contraction} to the morphism $\indmor\beta\chi$, the admissible
+  contraction $\fcontr$ of $\stdcoh$ and the admissible contraction $\chi$ of $\gext C$. Its
+  hypothesis is part~(a), and its conclusion is
+  $\opsimg{\indmor\beta\chi}{\opsof\fcontr}=\opsof\chi$, where $\opsof\fcontr=\fops$ by
+  Definition~\ref{def:formal-ops}.
+
+  (c) By part~(b) for $\chi=\chi_\kappa$, the image of $\fops$ is $\opsof{\chi_\kappa}$, which is
+  $\gcops\kappa$ by Definition~\ref{def:gc-composition-ops}.
+\end{proof}
+
+\begin{remark}[What part (a) uses]
+  \label{rem:induced-ops}
+  Part~(a) uses only that each value $\fcontr_U(y,y')$ is the output of a generator of $\stdcoh$
+  that fills $(y,y')$, together with the existence half of the universal property. The completion
+  enters only through the formal coherence $\fcoh Uy{y'}$, which exists by
+  Theorem~\ref{thm:std-ara-fills}. For an arbitrary Ara coherator with an admissible contraction
+  whose values are not outputs of generators no such statement is available, and for this reason
+  the later chapters that need the operations $\gcops\kappa$ of a global contraction use the
+  standard Ara coherator with its formal contraction. Part~(c) relates the formal operations of
+  $\stdcoh$ to the operations of a global contraction: for every global contraction $\kappa$ of
+  $\gext C$, the morphism induced by $\chi_\kappa$ sends each formal operation to the
+  corresponding operation of $\gcops\kappa$, the filler that $\kappa$ assigns to the pair that the
+  operation fills (Remark~\ref{rem:gc-composition-ops}).
+\end{remark}
+
+\begin{corollary}[The operations of an extension of the standard Ara coherator over a global
+  contraction]
+  \label{cor:induced-extension-ops}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.image_extensionOps_eq}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:std-ara-coherator,
+    def:global-contraction, def:gc-admissible-contraction, def:induced-morphism,
+    def:formal-contraction, def:extension-ops, def:ops-image, def:gc-composition-ops}
+  Let $\Theta$ be a globular completion, $\stdcoh$ the standard Ara coherator over $\Theta$,
+  $\gext C$ a globular extension, $\beta\colon\Theta\to\gext C$ a morphism of globular extensions
+  and $\kappa$ a global contraction of $\gext C$. Let $\gext E$ be a presented extension over
+  $\Theta$, $(\upsilon,\gamma)\colon\stdcoh\to\gext E$ a morphism of presented extensions and
+  $\rho\colon\gext E\to\gext C$ a morphism of globular extensions with
+  \[
+    \rho\circ\upsilon=\indmor\beta{\chi_\kappa}.
+  \]
+  Then the image along $\rho$ of the operations of $\gext E$ along $(\upsilon,\gamma)$, formed with
+  the formal contraction $\fcontr$, consists of the composition operations of $\kappa$:
+  \[
+    \opsimg\rho{\extops\upsilon}=\gcops\kappa .
+  \]
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{lem:ops-image-functorial, thm:induced-ops}
+  By Definitions~\ref{def:extension-ops} and~\ref{def:formal-ops},
+  $\extops\upsilon=\opsimg\upsilon{\opsof\fcontr}=\opsimg\upsilon\fops$. By
+  Lemma~\ref{lem:ops-image-functorial}(b) and the hypothesis,
+  \[
+    \opsimg\rho{\bigl(\opsimg\upsilon\fops\bigr)}=\opsimg{(\rho\circ\upsilon)}\fops
+      =\opsimg{\indmor\beta{\chi_\kappa}}\fops ,
+  \]
+  which is $\gcops\kappa$ by Theorem~\ref{thm:induced-ops}(c).
+\end{proof}
+
+\begin{corollary}[Composites of a global contraction computed in an extension of the standard Ara
+  coherator]
+  \label{cor:induced-composites}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.whiskerL_contraction_eq,
+    HomotopyHypothesis.Globular.AraCoherator.whiskerR_reversal_contraction_eq}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:std-ara-coherator,
+    def:global-contraction, def:gc-admissible-contraction, def:induced-morphism,
+    def:formal-contraction, def:extension-ops, def:gc-composition-ops, def:ops-composites,
+    def:model, def:restrict-model, def:cell-to-restrict, def:iterated-face}
+  Let $\Theta$ be a globular completion, $\stdcoh$ the standard Ara coherator over $\Theta$,
+  $\gext C$ a globular extension, $\beta\colon\Theta\to\gext C$ a morphism of globular extensions
+  and $\kappa$ a global contraction of $\gext C$. Let $\gext E$ be a presented extension over
+  $\Theta$, $(\upsilon,\gamma)\colon\stdcoh\to\gext E$ a morphism of presented extensions and
+  $\rho\colon\gext E\to\gext C$ a morphism of globular extensions with
+  $\rho\circ\upsilon=\indmor\beta{\chi_\kappa}$. Let $Y$ be a model of $\gext C$, and for a cell $c$
+  of $Y$ write $\bar c$ for $c$ read as a cell of the restriction $\psres\rho Y$
+  (Definition~\ref{def:cell-to-restrict}). Composites and reversals in $\psres\rho Y$ are computed
+  with the operations $\extops\upsilon$ formed with the formal contraction $\fcontr$, and
+  composites and reversals in $Y$ with the composition operations $\gcops\kappa$ of $\kappa$
+  (Definitions~\ref{def:ops-composites} and~\ref{def:gc-composition-ops}).
+  \begin{enumerate}
+    \item[(a)] Let $j<b$ be natural numbers, $m\in\modcell Y{j+1}$ and $x\in\modcell Yb$ with
+      $\src(m)=\modres{\tauf_{j,b}}x$. Then $m\whcomp jx$ is $\bar m\whcomp j\bar x$, read as a
+      cell of $Y$.
+    \item[(b)] Let $j<b$ be natural numbers, $x\in\modcell Yb$ and $m\in\modcell Y{j+1}$ with
+      $\modres{\sigmaf_{j,b}}x=\tgt(m)$. Then $x\whcomp jm$ is $\bar x\whcomp j\bar m$, read as a
+      cell of $Y$.
+    \item[(c)] Let $j\ge0$ and $m\in\modcell Y{j+1}$. Then $\rev m$ is $\rev{\bar m}$, read as a
+      cell of $Y$.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{cor:induced-extension-ops, lem:ops-image-composites, lem:ops-image-reversal}
+  Each part is a chain of two equalities. First,
+  $\gcops\kappa=\opsimg\rho{\extops\upsilon}$ by Corollary~\ref{cor:induced-extension-ops}. Second,
+  the composites computed with $\opsimg\rho{\extops\upsilon}$ in $Y$ are those computed with
+  $\extops\upsilon$ in $\psres\rho Y$, read as cells of $Y$, by
+  Lemma~\ref{lem:ops-image-composites}(a) for part~(a) and Lemma~\ref{lem:ops-image-composites}(b)
+  for part~(b). For part~(c) the second step is Lemma~\ref{lem:ops-image-reversal}(a).
+\end{proof}
+
+\begin{remark}[Identity cells, and the encoding]
+  \label{rem:induced-composites}
+  The chain of the proof, with Lemma~\ref{lem:ops-image-reversal}(b) in its second step, also
+  shows that the identity cell of a $j$-cell $y$ of $Y$ computed with $\gcops\kappa$ is the
+  identity cell of $\bar y$ computed with $\extops\upsilon$ in $\psres\rho Y$, read in $Y$. The formalization does not state this case. In
+  the formalization the composites are defined for every two cells
+  (Remark~\ref{rem:ops-composites-encoding}), so the equations of parts~(a) and~(b) carry the
+  conditions on faces only as hypotheses, and parts~(b) and~(c) form one declaration.
+  Corollary~\ref{cor:induced-composites} applies to an extension $\gext E$ of $\stdcoh$ that has no
+  global contraction of its own, and to a morphism $\rho\colon\gext E\to\gext C$ that restricts to
+  $\indmor\beta{\chi_\kappa}$ on $\stdcoh$. The composites and reversals that $\gcops\kappa$
+  defines in a model of $\gext C$ are then computed with the operations of $\gext E$ in the
+  underlying model of $\gext E$.
+\end{remark}

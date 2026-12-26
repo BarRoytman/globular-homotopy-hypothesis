@@ -1,0 +1,384 @@
+% Lean: HomotopyHypothesis/Prerequisites/WellOrder.lean, WellOrderLex.lean and WellOrderLexNat.lean.
+\section{Well-ordered sets}
+\label{sec:well-orders}
+
+This section fixes the indexing sets of the chains of length $I$ of
+Section~\ref{sec:transfinite-chains}, and of the towers and relative cell complexes of
+Chapter~\ref{ch:transfinite}. A length is a well-ordered set $I$, given as a parameter
+(Definition~\ref{def:well-order}). No type of ordinals is introduced: a phrase such as ``of length
+$\alpha$'', for an ordinal $\alpha$, is read as ``of length $I$'' for a well-ordered set $I$ of
+order type $\alpha$, and statements quantify over all well-ordered sets
+(Remark~\ref{rem:well-order}). The stages of length $I$ are the elements of $I$ together with a
+new element, the base, placed below all of them; they form a well-ordered set $\stageset I$
+again (Definition~\ref{def:stage-order}), and a chain of length $I$ has an object at every stage,
+the object at the base being the object at which it starts. Then come successor and limit
+elements (Definition~\ref{def:succ-limit-stage}). For every element $t$ of a well-ordered
+set, nothing lies below $t$, or $t$ is a successor, or $t$ is a limit
+(Lemma~\ref{lem:stage-trichotomy}); an element is the successor of at most one element, a limit
+is not a successor, and every element below a successor lies at or below its predecessor
+(Lemma~\ref{lem:succ-unique}).
+
+The last subsection defines the lexicographic stages of a well-ordered set $K$: the pairs $(s,n)$
+of an element $s\in K$ and a natural number $n$, with $n=0$ unless $s$ has a successor, ordered
+lexicographically; they form a well-ordered set $\lexst K$ (Definition~\ref{def:lex-stages}). The
+transfinite composites of Section~\ref{sec:transfinite-composites} use them, for $K=\stageset I$,
+to refine every step of a chain of length $I$ by a chain indexed by the natural numbers. Within
+the block of an element $s$, every stage $(s,n+1)$ is the successor of $(s,n)$
+(Lemma~\ref{lem:lex-block-succ}). Three families are cofinal (Lemma~\ref{lem:lex-cofinal}): the
+starts $(r,0)$ of the blocks in all of $\lexst K$; the block of $s$ below $(t,0)$, when $t$ is the
+successor of $s$; and the starts $(r,0)$ with $r<t$ below $(t,0)$, when $t$ is a limit.
+
+The proofs are case distinctions on the order. Well-foundedness enters only through the
+well-foundedness of the stages, proved by induction along the order of $I$, and of the
+lexicographic stages, proved by induction along the order of $K$ and then along the natural
+numbers. It is stated through accessibility, not through least elements of nonempty subsets, and
+the order $<$ is the data, with $\le$ defined from it.
+
+\begin{definition}[Well-ordered set]
+  \label{def:well-order}
+  \lean{HomotopyHypothesis.CategoryTheory.WellOrder, HomotopyHypothesis.CategoryTheory.WellOrder.le}
+  \leanok
+  Let $I$ be a set. A \emph{well-order} on $I$ is a relation $<$ on $I$ with the following four
+  properties.
+  \begin{enumerate}
+    \item[(i)] Irreflexivity: $a<a$ holds for no $a\in I$.
+    \item[(ii)] Transitivity: for all $a,b,c\in I$, if $a<b$ and $b<c$, then $a<c$.
+    \item[(iii)] Totality: for all $a,b\in I$, $a<b$ or $a=b$ or $b<a$.
+    \item[(iv)] Well-foundedness: every element of $I$ is accessible. The accessible elements are
+      the members of the smallest subset $A\subseteq I$ that contains every $a\in I$ such that
+      every $b\in I$ with $b<a$ lies in $A$.
+  \end{enumerate}
+  A \emph{well-ordered set} is a set $I$ together with a well-order $<$ on $I$. For $a,b\in I$
+  we write $a\le b$ if $a<b$ or $a=b$.
+\end{definition}
+
+\begin{definition}[The well-ordered set $\mathbb N$]
+  \label{def:nat-well-order}
+  \lean{HomotopyHypothesis.CategoryTheory.WellOrder.nat}
+  \leanok
+  \uses{def:well-order}
+  The natural numbers, with their usual order $<$, form a well-ordered set
+  (Definition~\ref{def:well-order}), the \emph{well-ordered set $\mathbb N$}.
+\end{definition}
+
+\begin{proof}
+  \uses{def:well-order}
+  \leanok
+  The usual order of the natural numbers has the properties (i)--(iv) of
+  Definition~\ref{def:well-order}. Irreflexivity, transitivity and totality are the standard
+  properties of the order of $\mathbb N$. For well-foundedness, every $m\le n$ is accessible, by
+  induction on $n$: an element is accessible as soon as every element below it is accessible,
+  nothing lies below $0$, and the numbers below $n+1$ are the numbers $m\le n$. The formalization
+  takes these four facts from the core of Lean.
+\end{proof}
+
+\begin{remark}[Lengths]
+  \label{rem:well-order}
+  No type of ordinals is introduced. A length is a well-ordered set $I$, given as a parameter of
+  the definitions that use it, and the statements quantify over all well-ordered sets; ``of
+  length $\alpha$'', for an ordinal $\alpha$, is read as ``of length $I$'' for a well-ordered set
+  $I$ of order type $\alpha$. Neither order types nor order isomorphisms between well-ordered sets
+  are defined. The set $I$ is a member of $\Univ{0}$ (Remark~\ref{rem:universes}).
+
+  The strict order $<$ is the data, and $\le$ is defined from it. Well-foundedness is stated
+  through accessibility, which is what an induction along $<$ uses: to prove a property of every
+  element of $I$, it suffices to prove it at every $a\in I$ assuming it at every $b<a$. The
+  textbook form of the condition, that every nonempty subset of $I$ has a least element, is not
+  used, and its equivalence with condition~(iv) is not formalized. The elementary consequences of
+  (i)--(iii), that $\le$ is reflexive and transitive, that $a\le b$ and $b<c$ give $a<c$, that
+  $a<b$ and $b\le c$ give $a<c$, that $a\le b$ excludes $b<a$, and that $a\le b$ when $b<a$ fails,
+  are proved in the formalization; the proofs below derive them where they are used.
+\end{remark}
+
+\begin{definition}[The stages of length $I$]
+  \label{def:stage-order}
+  \lean{HomotopyHypothesis.CategoryTheory.WellOrder.stageLt,
+    HomotopyHypothesis.CategoryTheory.WellOrder.stages,
+    HomotopyHypothesis.CategoryTheory.WellOrder.stageLt_wf}
+  \leanok
+  \uses{def:well-order}
+  Let $I$ be a well-ordered set. The \emph{stages of length $I$} are the elements of the set
+  $\stageset I$ that consists of the elements of $I$ and one new element $\stagebase$, the
+  \emph{base}. The relation $<$ on $\stageset I$ is defined as follows: for stages $s$ and $t$,
+  $s<t$ holds if either $s=\stagebase$ and $t\in I$, or $s,t\in I$ and $s<t$ in $I$. Thus the base
+  lies below every element of $I$, no stage lies below the base, and on the elements of $I$ the
+  relation is the order of $I$. With this relation, $\stageset I$ is a well-ordered set
+  (Definition~\ref{def:well-order}), the \emph{well-ordered set of the stages of length $I$}.
+\end{definition}
+
+\begin{proof}
+  \uses{def:well-order}
+  \leanok
+  The four conditions of Definition~\ref{def:well-order} are checked by cases on which of the
+  stages involved are the base. Irreflexivity: $\stagebase<\stagebase$ never holds, and $a<a$ holds
+  for no $a\in I$. Transitivity: if $s<t$ and $t<r$, then $t$ and $r$ are elements of $I$, since no
+  stage lies below the base; so $s<r$, by definition if $s=\stagebase$ and by transitivity in $I$
+  otherwise. Totality: the base is below every element of $I$, and two elements of $I$ are
+  comparable in $I$. Well-foundedness: first, the base is accessible, since no stage lies below it.
+  Next, every $a\in I$ is accessible in $\stageset I$, by induction along $<$ in $I$, which
+  condition~(iv) for $I$ provides: the stages below $a$ are the base and the elements $b<a$ of
+  $I$, accessible by the first step and by the induction hypothesis.
+\end{proof}
+
+\begin{definition}[Successors and limits]
+  \label{def:succ-limit-stage}
+  \lean{HomotopyHypothesis.CategoryTheory.WellOrder.IsSucc,
+    HomotopyHypothesis.CategoryTheory.WellOrder.IsLimit}
+  \leanok
+  \uses{def:well-order}
+  Let $I$ be a well-ordered set.
+  \begin{enumerate}
+    \item[(1)] For $s,t\in I$, the element $t$ is the \emph{successor} of $s$, and $s$ is a
+      \emph{predecessor} of $t$, if $s<t$ and $t\le r$ for every $r\in I$ with $s<r$.
+    \item[(2)] An element $t\in I$ is a \emph{limit} if some element of $I$ lies below $t$, and for
+      every $s\in I$ with $s<t$ there is an $r\in I$ with $s<r$ and $r<t$.
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Every element is least, a successor or a limit]
+  \label{lem:stage-trichotomy}
+  \lean{HomotopyHypothesis.CategoryTheory.WellOrder.trichotomy}
+  \leanok
+  \uses{def:well-order, def:succ-limit-stage}
+  Let $I$ be a well-ordered set and $t\in I$. Then no element of $I$ lies below $t$, or $t$ is the
+  successor of some $s\in I$, or $t$ is a limit.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:succ-limit-stage, def:well-order}
+  \leanok
+  By cases. If no element lies below $t$, the first alternative holds. Otherwise some element
+  lies below $t$, and if moreover every $s<t$ admits an $r$ with $s<r<t$, then $t$ is a limit
+  (Definition~\ref{def:succ-limit-stage}(2)). In the remaining case some $s<t$ admits no $r\in I$
+  with $s<r<t$. Then $t$ is the successor of $s$: for $r\in I$ with $s<r$, the relation $r<t$
+  fails, so $r=t$ or $t<r$ by totality (Definition~\ref{def:well-order}(iii)), that is, $t\le r$.
+  The case distinctions are classical.
+\end{proof}
+
+\begin{lemma}[Predecessors]
+  \label{lem:succ-unique}
+  \lean{HomotopyHypothesis.CategoryTheory.WellOrder.IsSucc.eq,
+    HomotopyHypothesis.CategoryTheory.WellOrder.IsLimit.not_isSucc,
+    HomotopyHypothesis.CategoryTheory.WellOrder.IsSucc.le_of_lt}
+  \leanok
+  \uses{def:well-order, def:succ-limit-stage}
+  Let $I$ be a well-ordered set and $t\in I$.
+  \begin{enumerate}
+    \item[(1)] If $t$ is the successor of $s\in I$ and the successor of $s'\in I$, then $s=s'$.
+    \item[(2)] If $t$ is a limit, then $t$ is the successor of no element of $I$.
+    \item[(3)] If $t$ is the successor of $s_0\in I$, then $s\le s_0$ for every $s\in I$ with
+      $s<t$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:well-order, def:succ-limit-stage}
+  \leanok
+  The three parts use that $t\le r$ and $r<t$ do not both hold, for $r\in I$: if $t=r$, then
+  $r<r$, and if $t<r$, then $t<t$ by transitivity, both excluded by irreflexivity
+  (Definition~\ref{def:well-order}(i) and~(ii)). Each part also uses the successor property of
+  Definition~\ref{def:succ-limit-stage}(1).
+
+  (1) By totality (Definition~\ref{def:well-order}(iii)), $s<s'$, $s=s'$ or $s'<s$. If $s<s'$, the
+  successor property of $t$ over $s$ gives $t\le s'$, while $s'<t$; this is excluded. The case
+  $s'<s$ is excluded in the same way, with $s$ and $s'$ exchanged. So $s=s'$.
+
+  (2) Let $t$ be the successor of $s$. Then $s<t$, so, $t$ being a limit, there is an $r$ with
+  $s<r<t$ (Definition~\ref{def:succ-limit-stage}(2)), and the successor property gives $t\le r$,
+  while $r<t$; this is excluded. Only the second clause of the definition of a limit is used.
+
+  (3) Let $s<t$, and suppose $s_0<s$. Then the successor property gives $t\le s$, while $s<t$;
+  this is excluded. So $s_0<s$ fails, and $s\le s_0$ by totality.
+\end{proof}
+
+\begin{remark}[Successors and limits among the stages]
+  \label{rem:succ-limit}
+  Well-foundedness, condition~(iv) of Definition~\ref{def:well-order}, is not used in
+  Lemmas~\ref{lem:stage-trichotomy} and~\ref{lem:succ-unique}: their proofs use only conditions
+  (i)--(iii), so they hold for every relation with these three properties. They are stated for
+  well-ordered sets, to which they are applied, and in particular to the well-ordered set
+  $\stageset I$ of the stages of length $I$ (Definition~\ref{def:stage-order}). There the base
+  lies below every element of $I$, so by Lemma~\ref{lem:stage-trichotomy} every element of $I$
+  is, among the stages, the successor of a stage or a limit, and by
+  Lemma~\ref{lem:succ-unique}(2) not both. Chapter~\ref{ch:transfinite} compares its towers of
+  length $I$ with the classical ones, which adjoin fillers, or attach cells, from each stage to
+  its successor and are continuous at every limit stage, through this case distinction.
+\end{remark}
+
+\subsection{Lexicographic stages}
+
+In this subsection $K$ is a well-ordered set. Section~\ref{sec:transfinite-composites} applies
+it to the well-ordered set $K=\stageset I$ of the stages of length $I$: there the block of a stage
+$s$ that has a successor $\wsucc s$ indexes a chain, indexed by the natural numbers, that refines
+the morphism from $s$ to $\wsucc s$ of a chain of length $I$, and the start $(s,0)$ of the block
+stands for the stage $s$ itself.
+
+\begin{definition}[Lexicographic stages]
+  \label{def:lex-stages}
+  \lean{HomotopyHypothesis.CategoryTheory.WellOrder.HasSucc,
+    HomotopyHypothesis.CategoryTheory.WellOrder.succ,
+    HomotopyHypothesis.CategoryTheory.WellOrder.LexStage,
+    HomotopyHypothesis.CategoryTheory.WellOrder.lexLt,
+    HomotopyHypothesis.CategoryTheory.WellOrder.lex}
+  \leanok
+  \uses{def:well-order, def:succ-limit-stage}
+  Let $K$ be a well-ordered set.
+  \begin{enumerate}
+    \item[(1)] An element $s\in K$ \emph{has a successor} if some $t\in K$ is the successor of
+      $s$ (Definition~\ref{def:succ-limit-stage}(1)). This $t$ is then the only successor of $s$,
+      and it is written $\wsucc s$.
+    \item[(2)] A \emph{lexicographic stage} of $K$ is a pair $(s,n)$ of an element $s\in K$ and a
+      natural number $n$ such that $n=0$ or $s$ has a successor. The set of the lexicographic
+      stages of $K$ is written $\lexst K$.
+    \item[(3)] For lexicographic stages $(s,n)$ and $(s',n')$ of $K$, $(s,n)<(s',n')$ holds if
+      $s<s'$ in $K$, or $s=s'$ and $n<n'$. With this relation, $\lexst K$ is a well-ordered set
+      (Definition~\ref{def:well-order}), the \emph{well-ordered set of the lexicographic stages of
+      $K$}.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:well-order, def:succ-limit-stage}
+  \leanok
+  (1) Let $t$ and $t'$ be successors of $s$. Since $s<t'$, the successor property of $t$
+  (Definition~\ref{def:succ-limit-stage}(1)) gives $t\le t'$, and in the same way $t'\le t$. If
+  $t\neq t'$, then $t<t'$ and $t'<t$, so $t<t$ by transitivity, which irreflexivity excludes
+  (Definition~\ref{def:well-order}(i) and~(ii)). So $t=t'$. The formalization chooses $\wsucc s$
+  from the existence of a successor by the axiom of choice, and every successor of $s$ is equal to
+  the chosen one.
+
+  (3) The four conditions of Definition~\ref{def:well-order}. Irreflexivity: neither $s<s$ nor
+  $n<n$ holds. Transitivity: let $(s,n)<(s',n')$ and $(s',n')<(s'',n'')$. If both comparisons
+  compare the elements, $s<s''$ by transitivity in $K$; if exactly one of them has equal elements,
+  that equation is substituted into the other comparison, which gives $s<s''$; if both have equal
+  elements, $s=s''$ and $n<n''$. Totality: $s<s'$, $s=s'$ or $s'<s$ by totality in $K$; in the
+  middle case $n<n'$, $n=n'$ or $n'<n$, and if $n=n'$ the two lexicographic stages are equal.
+  Well-foundedness: every lexicographic stage $(s,n)$ is accessible, by induction on $s$ along the
+  order of $K$ (condition~(iv) for $K$) and, for a fixed $s$, by induction on $n$. The
+  lexicographic stages below $(s,n)$ are the stages $(s',n')$ with $s'<s$, accessible by the
+  induction hypothesis on $s$, and the stages $(s,n')$ with $n'<n$, accessible by the induction
+  hypothesis on $n$.
+\end{proof}
+
+\begin{definition}[Blocks and their starts]
+  \label{def:lex-block}
+  \lean{HomotopyHypothesis.CategoryTheory.WellOrder.lexStart,
+    HomotopyHypothesis.CategoryTheory.WellOrder.lexAt}
+  \leanok
+  \uses{def:lex-stages}
+  Let $K$ be a well-ordered set and $s\in K$. The \emph{block} of $s$ is the set of the
+  lexicographic stages of $K$ of the form $(s,n)$, $n$ a natural number
+  (Definition~\ref{def:lex-stages}(2)). Its \emph{start} is the lexicographic stage $(s,0)$. If $s$
+  has a successor (Definition~\ref{def:lex-stages}(1)), the block of $s$ contains $(s,n)$ for every
+  natural number $n$.
+\end{definition}
+
+\begin{lemma}[Successors within a block]
+  \label{lem:lex-block-succ}
+  \lean{HomotopyHypothesis.CategoryTheory.WellOrder.lexAt_isSucc}
+  \leanok
+  \uses{def:lex-block, def:lex-stages, def:succ-limit-stage}
+  Let $K$ be a well-ordered set and $s\in K$ an element that has a successor
+  (Definition~\ref{def:lex-stages}(1)). Then for every natural number $n$ the lexicographic stage
+  $(s,n+1)$ is the successor of $(s,n)$ in $\lexst K$ (Definitions~\ref{def:lex-stages}(3)
+  and~\ref{def:succ-limit-stage}(1)).
+\end{lemma}
+
+\begin{proof}
+  \uses{def:lex-stages, def:succ-limit-stage}
+  \leanok
+  Both pairs are lexicographic stages, since $s$ has a successor, and $(s,n)<(s,n+1)$ since
+  $n<n+1$ (Definition~\ref{def:lex-stages}(3)). Let $(s',n')$ be a lexicographic stage with
+  $(s,n)<(s',n')$. If $s<s'$, then $(s,n+1)<(s',n')$. Otherwise $s'=s$ and $n<n'$, so $n+1\le n'$
+  and $(s,n+1)\le(s,n')$. In both cases $(s,n+1)\le(s',n')$, which is the successor property of
+  Definition~\ref{def:succ-limit-stage}(1).
+\end{proof}
+
+\begin{lemma}[Cofinal lexicographic stages]
+  \label{lem:lex-cofinal}
+  \lean{HomotopyHypothesis.CategoryTheory.WellOrder.exists_le_lexStart,
+    HomotopyHypothesis.CategoryTheory.WellOrder.exists_le_lexAt,
+    HomotopyHypothesis.CategoryTheory.WellOrder.exists_lt_lexStart}
+  \leanok
+  \uses{def:lex-block, def:lex-stages, def:succ-limit-stage}
+  Let $K$ be a well-ordered set.
+  \begin{enumerate}
+    \item[(1)] For every lexicographic stage $p\in\lexst K$ there is an element $r\in K$ with
+      $p\le(r,0)$ (Definition~\ref{def:lex-stages}).
+    \item[(2)] Let $s,t\in K$ be such that $t$ is the successor of $s$
+      (Definition~\ref{def:succ-limit-stage}(1)). For every lexicographic stage $p\in\lexst K$
+      with $p<(t,0)$ there is a natural number $m$ with $p\le(s,m)$; here $(s,m)$ is a
+      lexicographic stage, since $s$ has a successor.
+    \item[(3)] Let $t\in K$ be a limit (Definition~\ref{def:succ-limit-stage}(2)). For every
+      lexicographic stage $p\in\lexst K$ with $p<(t,0)$ there is an element $r\in K$ with $r<t$
+      and $p<(r,0)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:lex-stages, lem:succ-unique, def:succ-limit-stage}
+  \leanok
+  Let $p=(s',n')$. In~(2) and~(3), $p<(t,0)$ means $s'<t$, since $n'<0$ is impossible
+  (Definition~\ref{def:lex-stages}(3)).
+
+  (1) If $n'=0$, take $r=s'$. Otherwise $s'$ has a successor (Definition~\ref{def:lex-stages}(2)),
+  and $p<(\wsucc{s'},0)$ since $s'<\wsucc{s'}$; take $r=\wsucc{s'}$.
+
+  (2) Since $s'<t$ and $t$ is the successor of $s$, $s'\le s$ by
+  Lemma~\ref{lem:succ-unique}(3). If $s'<s$, then $p<(s,0)$; take $m=0$. If $s'=s$, then
+  $p=(s,n')$; take $m=n'$.
+
+  (3) Since $t$ is a limit and $s'<t$, there is $r\in K$ with $s'<r$ and $r<t$
+  (Definition~\ref{def:succ-limit-stage}(2)), and then $p<(r,0)$.
+\end{proof}
+
+\begin{remark}[The shape of the lexicographic stages]
+  \label{rem:lex-stages}
+  In increasing order, $\lexst K$ runs through the blocks of the elements of $K$ in the order of
+  $K$. The block of an element $s$ that has a successor is $(s,0)<(s,1)<(s,2)<\cdots$, and every
+  stage in it lies below the start $(\wsucc s,0)$ of the block of $\wsucc s$; the block of an
+  element without a successor is its start alone. On paper every element of $K$ except a largest
+  one has a successor, so that $\lexst K$ is the ordered sum over $s\in K$ of copies of the natural
+  numbers, with one point for a largest element if there is one; the formalization neither proves
+  nor uses this, and order types are not defined (Remark~\ref{rem:well-order}). The start $(s,0)$
+  is kept for every $s$, also when $s$ has no successor, so that the starts $(r,0)$, $r\in K$, are
+  a copy of $K$ in $\lexst K$; Lemma~\ref{lem:lex-cofinal} says how they are cofinal.
+
+  In the formalization a lexicographic stage is a triple of $s$, $n$ and a proof that $n=0$ or $s$
+  has a successor, and two of them with the same $s$ and the same $n$ are equal, since any two
+  proofs of a proposition are equal. Objects indexed by the lexicographic stages are defined by
+  cases on $n$, with no recursion along $K$; well-foundedness of $K$ enters only the
+  well-foundedness of $\lexst K$. The formalization also proves an elementary consequence of
+  conditions (i)--(iii) of Definition~\ref{def:well-order} not listed in
+  Remark~\ref{rem:well-order}: $a\le b$ and $b\le a$ give $a=b$. The proof of
+  Definition~\ref{def:lex-stages}(1) derives it where it is used.
+\end{remark}
+
+For the well-ordered set $\mathbb N$ of Definition~\ref{def:nat-well-order} the condition on the
+lexicographic stages is no restriction.
+
+\begin{lemma}[Pairs of natural numbers are lexicographic stages]
+  \label{lem:nat-pairs-lex-stages}
+  \lean{HomotopyHypothesis.CategoryTheory.WellOrder.nat_hasSucc}
+  \leanok
+  \uses{def:nat-well-order, def:lex-stages}
+  Every natural number $d$ has a successor in the well-ordered set $\mathbb N$
+  (Definitions~\ref{def:nat-well-order} and~\ref{def:lex-stages}(1)), namely $d+1$. Consequently
+  every pair $(d,e)$ of natural numbers is a lexicographic stage of $\mathbb N$
+  (Definition~\ref{def:lex-stages}(2)), and $\lexst{\mathbb N}$ is the set of all pairs of natural
+  numbers, ordered by
+  \[
+    (d',e')<(d,e)\quad\text{if}\quad d'<d,\ \text{or}\ d'=d\ \text{and}\ e'<e .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:nat-well-order, def:succ-limit-stage, def:lex-stages}
+  Let $d$ be a natural number. Then $d<d+1$, and every natural number $r$ with $d<r$ satisfies
+  $d+1\le r$. These are the two conditions of Definition~\ref{def:succ-limit-stage}(1) for the
+  successor $d+1$ of $d$ in $\mathbb N$, so $d$ has a successor in the sense of
+  Definition~\ref{def:lex-stages}(1). So every pair $(d,e)$ satisfies the condition of
+  Definition~\ref{def:lex-stages}(2), and the order displayed above is the order of
+  Definition~\ref{def:lex-stages}(3).
+\end{proof}

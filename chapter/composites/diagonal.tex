@@ -1,0 +1,240 @@
+% Lean: HomotopyHypothesis/Composites/Diagonal.lean.
+\section{Diagonals of presentations}
+\label{sec:diagonal-presentations}
+
+Throughout this section, for every natural number $m$, $f_m\colon\gext A\to\gext B_m$ is a
+morphism of globular extensions and $R_m$ a presentation of $f_m$ as a relative cellular
+morphism, with stages $(\gext R_m)_n$, so that $(\gext R_m)_0=\gext A$, steps
+$r^m_n\colon(\gext R_m)_n\to(\gext R_m)_{n+1}$ adjoining exactly the fillers of filler data
+$K^m_n\in\Fill(r^m_n)$, and legs $\lambda^m_n\colon(\gext R_m)_n\to\gext B_m$, so that
+$\lambda^m_0=f_m$. Morphisms $\theta^m_n\colon(\gext R_m)_n\to(\gext R_{m+1})_n$ that commute with
+the steps make the stages a double chain in $\Ext$ (Definition~\ref{def:double-chain}), whose
+rows are the chains of the presentations $R_m$.
+
+If the morphism $\theta^n_n$ on the diagonal is an isomorphism $e_n$ for every $n$, the diagonal
+stages $(\gext R_n)_n$, with the steps $r^{n+1}_n\circ e_n$, form a cellular tower, the diagonal
+tower, since a filling step after an isomorphism is a filling step
+(Lemma~\ref{lem:filling-precomp-iso}). If moreover the targets $\gext B_m$ form a chain whose
+colimit cocone $(\zeta_m)_m$ is compatible with the legs, the morphisms $\zeta_n\circ\lambda^n_n$
+form a cocone under the diagonal tower (Definition~\ref{def:diagonal-tower}), and this cocone is a
+colimit cocone (Lemma~\ref{lem:diagonal-presentation}), by the diagonal lemma for double chains
+(Lemma~\ref{lem:double-chain-diagonal}). The diagonal tower then presents $\zeta_0\circ f_0$
+(Definition~\ref{def:diagonal-presentation}). The composites $\theta_n$ of the morphisms
+$\theta^0_n,\dots,\theta^{n-1}_n$ compare the first row with the diagonal
+(Definition~\ref{def:diagonal-comparison} and Lemma~\ref{lem:diagonal-comparison}).
+
+\begin{definition}[The diagonal tower and its cocone]
+  \label{def:diagonal-tower}
+  \lean{HomotopyHypothesis.Globular.diagTower, HomotopyHypothesis.Globular.diagLeg,
+    HomotopyHypothesis.Globular.diagCocone}
+  \leanok
+  \uses{def:rel-cellular, def:cellular-tower, def:filler-data-precomp-iso, def:chain-cocone,
+    def:chain-colimit-unbundled, def:ext-cat, def:iso}
+  For every natural number $m$, let $f_m\colon\gext A\to\gext B_m$ be a morphism of globular
+  extensions and $R_m$ a presentation of $f_m$ as a relative cellular morphism, with stages
+  $(\gext R_m)_n$, steps $r^m_n$ adjoining exactly the fillers of filler data
+  $K^m_n\in\Fill(r^m_n)$, and legs $\lambda^m_n$. Let $e_n\colon(\gext R_n)_n\iso(\gext R_{n+1})_n$,
+  $n\in\mathbb N$, be isomorphisms of $\Ext$.
+  \begin{enumerate}
+    \item[(1)] The \emph{diagonal tower} is the cellular tower from $\gext A$ with chain
+      $\gext A=(\gext R_0)_0\to(\gext R_1)_1\to\cdots$, steps $r^{n+1}_n\circ e_n$ and, at step
+      $n$, the filler data $\fdpre{(K^{n+1}_n)}{e_n}$ of the step $r^{n+1}_n$ carried back along
+      $e_n$ (Definition~\ref{def:filler-data-precomp-iso}).
+    \item[(2)] Let $\zeta_m\colon\gext B_m\to\gext C$, $m\in\mathbb N$, be morphisms of globular
+      extensions. The \emph{legs} of the diagonal tower are the morphisms
+      $\zeta_n\circ\lambda^n_n\colon(\gext R_n)_n\to\gext C$.
+    \item[(3)] Let moreover $\theta^m_n\colon(\gext R_m)_n\to(\gext R_{m+1})_n$ be morphisms of
+      globular extensions with $\theta^m_{n+1}\circ r^m_n=r^{m+1}_n\circ\theta^m_n$ for all $m$ and
+      $n$ and $\theta^n_n=e_n$ for every $n$; let $g_m\colon\gext B_m\to\gext B_{m+1}$ be morphisms
+      with $g_m\circ\lambda^m_n=\lambda^{m+1}_n\circ\theta^m_n$ for all $m$ and $n$; and let the
+      morphisms $\zeta_m$ form a colimit cocone in $\Ext$ of the chain $(\gext B_m,g_m)_m$ given by
+      its stages and steps (Definition~\ref{def:chain-colimit-unbundled}). The \emph{diagonal
+      cocone} is the cocone under the chain of the diagonal tower (Definition~\ref{def:chain-cocone})
+      with vertex $\gext C$ and legs $\zeta_n\circ\lambda^n_n$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:filling-precomp-iso, def:cellular-tower, def:rel-cellular, def:chain-cocone,
+    def:chain-colimit-unbundled}
+  \leanok
+  (1) is a cellular tower (Definition~\ref{def:cellular-tower}): the step $r^{n+1}_n$ adjoins
+  exactly the fillers of $K^{n+1}_n$, so $r^{n+1}_n\circ e_n$ adjoins exactly the fillers of
+  $\fdpre{(K^{n+1}_n)}{e_n}$ by Lemma~\ref{lem:filling-precomp-iso}.
+
+  (3) The legs satisfy the cocone equations (Definition~\ref{def:chain-cocone}). For every $n$,
+  \[
+    (\zeta_{n+1}\circ\lambda^{n+1}_{n+1})\circ(r^{n+1}_n\circ e_n)
+      =\zeta_{n+1}\circ\lambda^{n+1}_n\circ\theta^n_n
+      =\zeta_{n+1}\circ g_n\circ\lambda^n_n=\zeta_n\circ\lambda^n_n,
+  \]
+  by the cocone equation $\lambda^{n+1}_{n+1}\circ r^{n+1}_n=\lambda^{n+1}_n$ of $R_{n+1}$
+  (Definition~\ref{def:rel-cellular}) and $e_n=\theta^n_n$, then by the equation
+  $g_n\circ\lambda^n_n=\lambda^{n+1}_n\circ\theta^n_n$, and finally by the cocone equation
+  $\zeta_{n+1}\circ g_n=\zeta_n$ (Definition~\ref{def:chain-colimit-unbundled}).
+\end{proof}
+
+\begin{lemma}[The diagonal of a double chain of presentations]
+  \label{lem:diagonal-presentation}
+  \lean{HomotopyHypothesis.Globular.diagCocone_isColimit}
+  \leanok
+  \uses{def:diagonal-tower, def:rel-cellular, def:chain, def:chain-colimit,
+    def:chain-colimit-unbundled, def:ext-cat, def:iso}
+  For every natural number $m$, let $f_m\colon\gext A\to\gext B_m$ be a morphism of globular
+  extensions and $R_m$ a presentation of $f_m$ as a relative cellular morphism, with stages
+  $(\gext R_m)_n$, steps $r^m_n$ and legs $\lambda^m_n$. Let
+  \begin{enumerate}
+    \item[(i)] $\theta^m_n\colon(\gext R_m)_n\to(\gext R_{m+1})_n$ be morphisms of globular
+      extensions with $\theta^m_{n+1}\circ r^m_n=r^{m+1}_n\circ\theta^m_n$ for all $m$ and $n$;
+    \item[(ii)] $e_n\colon(\gext R_n)_n\iso(\gext R_{n+1})_n$ be isomorphisms of $\Ext$ with
+      $\theta^n_n=e_n$ for every $n$;
+    \item[(iii)] $g_m\colon\gext B_m\to\gext B_{m+1}$ be morphisms of globular extensions with
+      $g_m\circ\lambda^m_n=\lambda^{m+1}_n\circ\theta^m_n$ for all $m$ and $n$; and
+    \item[(iv)] $\zeta_m\colon\gext B_m\to\gext C$, $m\in\mathbb N$, be a colimit cocone in $\Ext$
+      of the chain $(\gext B_m,g_m)_m$ given by its stages and steps
+      (Definition~\ref{def:chain-colimit-unbundled}).
+  \end{enumerate}
+  Then the diagonal cocone (Definition~\ref{def:diagonal-tower}(3)), with legs
+  $\zeta_n\circ\lambda^n_n\colon(\gext R_n)_n\to\gext C$, is a colimit cocone in $\Ext$ under the
+  chain $\gext A=(\gext R_0)_0\to(\gext R_1)_1\to(\gext R_2)_2\to\cdots$ of the diagonal tower,
+  whose steps are the morphisms $r^{n+1}_n\circ e_n\colon(\gext R_n)_n\to(\gext R_{n+1})_{n+1}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:double-chain-diagonal, lem:chain-colimit-unbundled, def:double-chain,
+    def:grid-composite, def:chain-colimit-unbundled, def:chain-colimit, def:rel-cellular,
+    def:diagonal-tower}
+  \leanok
+  The objects $(\gext R_m)_n$, the horizontal steps $r^m_n$ and the vertical steps $\theta^m_n$
+  form a double chain in $\Ext$ (Definition~\ref{def:double-chain}); hypothesis~(i) gives its
+  commuting squares. The legs $(\lambda^m_n)_n$ of $R_m$ are a colimit cocone of row $m$, given
+  by its stages and steps (Definition~\ref{def:rel-cellular} and
+  Lemma~\ref{lem:chain-colimit-unbundled}). By hypotheses~(iii) and~(iv),
+  Lemma~\ref{lem:double-chain-diagonal} applies, with $Y_m=\gext B_m$, $\rho_{m,n}=\lambda^m_n$,
+  $y_m=g_m$ and the colimit cocone $(\zeta_m)_m$: the morphisms $\zeta_n\circ\lambda^n_n$ are a
+  colimit cocone of the diagonal, whose steps are $r^{n+1}_n\circ\theta^n_n$
+  (Definition~\ref{def:grid-composite}), and these are $r^{n+1}_n\circ e_n$ by
+  hypothesis~(ii). The chain of the statement has the same objects and the same steps, so by
+  Lemma~\ref{lem:chain-colimit-unbundled} the morphisms $\zeta_n\circ\lambda^n_n$ satisfy its
+  cocone equations and form a colimit cocone under it (Definition~\ref{def:chain-colimit}).
+\end{proof}
+
+\begin{definition}[The diagonal presentation]
+  \label{def:diagonal-presentation}
+  \lean{HomotopyHypothesis.Globular.RelCellular.diagonal}
+  \leanok
+  \uses{def:diagonal-tower, def:rel-cellular, def:chain-colimit-unbundled, def:ext-cat, def:iso}
+  For every natural number $m$, let $f_m\colon\gext A\to\gext B_m$ be a morphism of globular
+  extensions and $R_m$ a presentation of $f_m$ as a relative cellular morphism, with stages
+  $(\gext R_m)_n$, steps $r^m_n$ and legs $\lambda^m_n$. Let
+  $\theta^m_n\colon(\gext R_m)_n\to(\gext R_{m+1})_n$ be morphisms with
+  $\theta^m_{n+1}\circ r^m_n=r^{m+1}_n\circ\theta^m_n$ for all $m$ and $n$; let
+  $e_n\colon(\gext R_n)_n\iso(\gext R_{n+1})_n$ be isomorphisms of $\Ext$ with $\theta^n_n=e_n$ for
+  every $n$; let $g_m\colon\gext B_m\to\gext B_{m+1}$ be morphisms with
+  $g_m\circ\lambda^m_n=\lambda^{m+1}_n\circ\theta^m_n$ for all $m$ and $n$; let
+  $\zeta_m\colon\gext B_m\to\gext C$, $m\in\mathbb N$, be a colimit cocone in $\Ext$ of the chain
+  $(\gext B_m,g_m)_m$ given by its stages and steps (Definition~\ref{def:chain-colimit-unbundled});
+  and let $H\colon\gext A\to\gext C$ be a morphism with $\zeta_0\circ f_0=H$. The \emph{diagonal
+  presentation} of $H$ is the presentation of $H$ as a relative cellular morphism formed by the
+  diagonal tower and the diagonal cocone, with legs $\zeta_n\circ\lambda^n_n$
+  (Definition~\ref{def:diagonal-tower}).
+\end{definition}
+
+\begin{proof}
+  \uses{lem:diagonal-presentation, def:diagonal-tower, def:rel-cellular}
+  \leanok
+  It is a presentation of $H$ (Definition~\ref{def:rel-cellular}): the diagonal tower is a cellular
+  tower, the diagonal cocone is a colimit cocone under its chain by
+  Lemma~\ref{lem:diagonal-presentation}, and the leg at $0$ is
+  $\zeta_0\circ\lambda^0_0=\zeta_0\circ f_0=H$, since $\lambda^0_0=f_0$.
+\end{proof}
+
+\begin{definition}[The comparisons of the first row with the diagonal]
+  \label{def:diagonal-comparison}
+  \lean{HomotopyHypothesis.Globular.diagTheta}
+  \leanok
+  \uses{def:diagonal-tower, def:rel-cellular, def:chain-composite, def:ext-cat, def:iso}
+  For every natural number $m$, let $f_m\colon\gext A\to\gext B_m$ be a morphism of globular
+  extensions and $R_m$ a presentation of $f_m$ as a relative cellular morphism, with stages
+  $(\gext R_m)_n$; let $\theta^m_n\colon(\gext R_m)_n\to(\gext R_{m+1})_n$ be morphisms of globular
+  extensions; and let $e_n\colon(\gext R_n)_n\iso(\gext R_{n+1})_n$, $n\in\mathbb N$, be
+  isomorphisms of $\Ext$. For every natural number $n$, the \emph{comparison}
+  $\theta_n\colon(\gext R_0)_n\to(\gext R_n)_n$, a morphism into the stage $n$ of the diagonal tower
+  (Definition~\ref{def:diagonal-tower}), is the composite
+  $\theta^{n-1}_n\circ\cdots\circ\theta^0_n$, that is, the composite from $0$ to $n$ of the steps of
+  the chain $((\gext R_i)_n,\theta^i_n)_i$ (Definition~\ref{def:chain-composite}); $\theta_0$ is the
+  identity of $\gext A$.
+\end{definition}
+
+\begin{lemma}[Comparisons of the first row with the diagonal]
+  \label{lem:diagonal-comparison}
+  \lean{HomotopyHypothesis.Globular.diagTheta_step, HomotopyHypothesis.Globular.diagTheta_leg,
+    HomotopyHypothesis.Globular.diagTheta_iso}
+  \leanok
+  \uses{def:diagonal-comparison, def:diagonal-tower, def:rel-cellular, def:ext-cat, def:iso}
+  For every natural number $m$, let $f_m\colon\gext A\to\gext B_m$ be a morphism of globular
+  extensions and $R_m$ a presentation of $f_m$ as a relative cellular morphism, with stages
+  $(\gext R_m)_n$, steps $r^m_n$ and legs $\lambda^m_n$, and let
+  $\theta^m_n\colon(\gext R_m)_n\to(\gext R_{m+1})_n$ be morphisms of globular extensions and
+  $e_n\colon(\gext R_n)_n\iso(\gext R_{n+1})_n$, $n\in\mathbb N$, isomorphisms of $\Ext$. Let
+  $\theta_n\colon(\gext R_0)_n\to(\gext R_n)_n$ be the comparisons of the first row with the
+  diagonal (Definition~\ref{def:diagonal-comparison}).
+  \begin{enumerate}
+    \item[(1)] If $\theta^m_{n+1}\circ r^m_n=r^{m+1}_n\circ\theta^m_n$ for all $m$ and $n$, and
+      $\theta^n_n=e_n$ for every $n$, then
+      $\theta_{n+1}\circ r^0_n=(r^{n+1}_n\circ e_n)\circ\theta_n$ for every $n$; here
+      $r^{n+1}_n\circ e_n$ is the step $n$ of the diagonal tower
+      (Definition~\ref{def:diagonal-tower}(1)).
+    \item[(2)] If $g_m\colon\gext B_m\to\gext B_{m+1}$ and $\zeta_m\colon\gext B_m\to\gext C$ are
+      morphisms of globular extensions with $g_m\circ\lambda^m_n=\lambda^{m+1}_n\circ\theta^m_n$
+      for all $m$ and $n$ and $\zeta_{m+1}\circ g_m=\zeta_m$ for every $m$, then the leg
+      $\zeta_n\circ\lambda^n_n$ of the diagonal tower (Definition~\ref{def:diagonal-tower}(2))
+      satisfies $(\zeta_n\circ\lambda^n_n)\circ\theta_n=\zeta_0\circ\lambda^0_n$ for every $n$.
+    \item[(3)] If $n$ is a natural number such that $\theta^m_n$ is an isomorphism of $\Ext$ for
+      every $m<n$, then $\theta_n$ is an isomorphism of $\Ext$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:grid-composite-trans, lem:chain-composite, lem:chain-steps-cocone-composite,
+    lem:chain-composite-iso, def:double-chain, def:grid-composite, def:chain-composite,
+    def:diagonal-comparison}
+  \leanok
+  (1) Under the hypotheses of~(1), the stages, the steps $r^m_n$ and the morphisms $\theta^m_n$
+  form a double chain (Definition~\ref{def:double-chain}), and $\theta_n$ is its vertical
+  composite $v^n_{0,n}$ down column $n$ (Definition~\ref{def:diagonal-comparison}). Both sides of the equation equal
+  $h^{n+1}_{n,n+1}\circ v^n_{0,n+1}$. On the left, $r^0_n=h^0_{n,n+1}$
+  (Lemma~\ref{lem:chain-composite}) and
+  $v^{n+1}_{0,n+1}\circ h^0_{n,n+1}=h^{n+1}_{n,n+1}\circ v^n_{0,n+1}$ by
+  Lemma~\ref{lem:grid-composite-trans}(1). On the right, $r^{n+1}_n=h^{n+1}_{n,n+1}$ and
+  $e_n\circ\theta_n=\theta^n_n\circ v^n_{0,n}=v^n_{0,n+1}$, by hypothesis and
+  Lemma~\ref{lem:chain-composite}. Both sides are thus the grid composite
+  $g_{(0,n),(n+1,n+1)}$ (Definition~\ref{def:grid-composite}).
+
+  (2) The morphisms $\zeta_i\circ\lambda^i_n\colon(\gext R_i)_n\to\gext C$ satisfy the cocone
+  equations down column $n$:
+  $(\zeta_{i+1}\circ\lambda^{i+1}_n)\circ\theta^i_n=\zeta_{i+1}\circ g_i\circ\lambda^i_n
+  =\zeta_i\circ\lambda^i_n$. So Lemma~\ref{lem:chain-steps-cocone-composite}, for the chain
+  $((\gext R_i)_n,\theta^i_n)_i$ from $0$ to $n$, gives
+  $(\zeta_n\circ\lambda^n_n)\circ\theta_n=\zeta_0\circ\lambda^0_n$. Neither commuting squares nor a
+  colimit property is used.
+
+  (3) Lemma~\ref{lem:chain-composite-iso}(2), for the chain $((\gext R_i)_n,\theta^i_n)_i$ from
+  $0$ to $n$.
+\end{proof}
+
+\begin{remark}[The diagonal in the formalization]
+  \label{rem:diagonal-encoding}
+  The chain of the diagonal tower starts at $\gext A$, and the formalization defines its stage
+  $n+1$ as $(\gext R_{n+1})_{n+1}$; the stages agree with $(\gext R_n)_n$ by definition at $0$
+  and at $n+1$ separately, so the steps, the legs and the comparisons of this section are written
+  by the same case distinction. The comparisons $\theta_n$ of
+  Definition~\ref{def:diagonal-comparison} are morphisms into the stages of the diagonal tower,
+  which is built from the isomorphisms $e_n$; the comparisons and parts~(2) and~(3) of
+  Lemma~\ref{lem:diagonal-comparison} therefore take the $e_n$ as parameters, although the
+  composites and the conclusions of these parts do not involve them. The colimit of
+  Lemma~\ref{lem:diagonal-presentation} is obtained from the diagonal of the double chain, whose
+  steps are $r^{n+1}_n\circ\theta^n_n$, by rewriting with $\theta^n_n=e_n$; the isomorphisms $e_n$
+  serve only to make the diagonal steps filling steps, through
+  Definition~\ref{def:diagonal-tower}(1).
+\end{remark}

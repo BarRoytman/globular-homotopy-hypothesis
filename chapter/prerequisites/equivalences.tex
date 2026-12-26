@@ -1,0 +1,147 @@
+% Lean: HomotopyHypothesis/Prerequisites/Equivalence.lean.
+\section{Equivalences of categories}
+\label{sec:equivalences}
+
+An equivalence of categories is a functor that has a functor back, with
+natural isomorphisms from both composites to the identities
+(Definition~\ref{def:equivalence} and Remark~\ref{rem:equivalence}). The
+equivalences are exactly the full, faithful and essentially surjective
+functors (Theorem~\ref{thm:equivalence-iff}). Through this characterization,
+the functor back of an equivalence and the composite of two equivalences are
+equivalences (Lemmas~\ref{lem:equivalence-symm}
+and~\ref{lem:equivalence-comp}).
+
+\begin{definition}[Full and faithful functors]
+  \label{def:full-faithful}
+  \lean{HomotopyHypothesis.CategoryTheory.Functor.Full, HomotopyHypothesis.CategoryTheory.Functor.Faithful}
+  \leanok
+  \uses{def:functor}
+  Let $F \colon \cat C \to \cat D$ be a functor. It is \emph{full} if for all
+  objects $X$ and $Y$ of $\cat C$ every morphism $h \colon F(X) \to F(Y)$ of
+  $\cat D$ is $F(f)$ for some morphism $f \colon X \to Y$ of $\cat C$. It is
+  \emph{faithful} if $F(f) = F(g)$ implies $f = g$ for all morphisms
+  $f, g \colon X \to Y$ of $\cat C$.
+\end{definition}
+
+\begin{definition}[Essentially surjective functor]
+  \label{def:ess-surj}
+  \lean{HomotopyHypothesis.CategoryTheory.Functor.EssSurj}
+  \leanok
+  \uses{def:functor, def:iso}
+  A functor $F \colon \cat C \to \cat D$ is \emph{essentially surjective} if
+  for every object $Y$ of $\cat D$ there are an object $X$ of $\cat C$ and an
+  isomorphism $F(X) \iso Y$.
+\end{definition}
+
+\begin{definition}[Equivalence of categories]
+  \label{def:equivalence}
+  \lean{HomotopyHypothesis.CategoryTheory.Functor.IsEquivalence}
+  \leanok
+  \uses{def:functor, def:nat-iso}
+  A functor $F \colon \cat C \to \cat D$ is an \emph{equivalence of
+  categories} if there are a functor $G \colon \cat D \to \cat C$ and natural
+  isomorphisms $G \circ F \iso \id_{\cat C}$ and $F \circ G \iso \id_{\cat D}$.
+  Such a functor $G$ is a \emph{functor back} for $F$.
+\end{definition}
+
+\begin{remark}[An equivalence is a property of a functor]
+  \label{rem:equivalence}
+  Being an equivalence is a property of a functor: the functor back and the
+  two natural isomorphisms are asserted to exist, and they are not part of
+  the data. No triangle identity is asked of the two natural isomorphisms.
+  Both round trips are part of the definition, so it is symmetric in $F$ and
+  $G$ (Lemma~\ref{lem:equivalence-symm}). The equivalences of globular
+  extensions (Definition~\ref{def:globular-equiv}) are a separate notion, with
+  morphisms of globular extensions in place of functors and two-cells in place
+  of natural isomorphisms.
+\end{remark}
+
+\begin{theorem}[Equivalences are the full, faithful and essentially surjective functors]
+  \label{thm:equivalence-iff}
+  \lean{HomotopyHypothesis.CategoryTheory.Functor.isEquivalence_of_full_faithful_essSurj, HomotopyHypothesis.CategoryTheory.Functor.IsEquivalence.full_faithful_essSurj}
+  \leanok
+  \uses{def:equivalence, def:full-faithful, def:ess-surj}
+  A functor $F \colon \cat C \to \cat D$ is an equivalence of categories if
+  and only if it is full, faithful and essentially surjective.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:iso-cancel-right, def:full-faithful, def:ess-surj, def:equivalence, def:nat-iso, def:functor}
+  \leanok
+  ``If''. By essential surjectivity and the axiom of choice, choose for every
+  object $Y$ of $\cat D$ an object $G(Y)$ of $\cat C$ and an isomorphism
+  $\varepsilon_Y \colon F(G(Y)) \iso Y$. By fullness, choose for every
+  morphism $h \colon Y \to Y'$ a morphism $G(h) \colon G(Y) \to G(Y')$ with
+  $F(G(h)) = \varepsilon_{Y'}^{-1} \circ h \circ \varepsilon_Y$. Then $G$ is
+  a functor (Definition~\ref{def:functor}): $F(G(\id_Y)) = \id_{F(G(Y))}
+  = F(\id_{G(Y)})$, and $F(G(h' \circ h)) = F(G(h') \circ G(h))$ because the
+  middle factor $\varepsilon_{Y'} \circ \varepsilon_{Y'}^{-1}$ cancels, so
+  faithfulness gives $G(\id_Y) = \id_{G(Y)}$ and
+  $G(h' \circ h) = G(h') \circ G(h)$. The isomorphisms $\varepsilon_Y$ form a
+  natural isomorphism $F \circ G \iso \id_{\cat D}$, since
+  $\varepsilon_{Y'} \circ F(G(h)) = h \circ \varepsilon_Y$ by the choice of
+  $G(h)$. For an object $X$ of $\cat C$, fullness gives morphisms
+  $u_X \colon G(F(X)) \to X$ and $u'_X \colon X \to G(F(X))$ with
+  $F(u_X) = \varepsilon_{F(X)}$ and $F(u'_X) = \varepsilon_{F(X)}^{-1}$. They
+  are inverse to each other, and natural in $X$, because their images under
+  $F$ are and $F$ is faithful; so they form a natural isomorphism
+  $G \circ F \iso \id_{\cat C}$ (Definition~\ref{def:nat-iso}).
+
+  ``Only if''. Let $G$ be a functor back for $F$, with natural isomorphisms
+  $\eta \colon G \circ F \iso \id_{\cat C}$ and
+  $\varepsilon \colon F \circ G \iso \id_{\cat D}$. First, $F$ is faithful:
+  if $F(f) = F(f')$ for $f, f' \colon X \to Y$, then the naturality of $\eta$
+  gives $f \circ \eta_X = \eta_Y \circ G(F(f)) = \eta_Y \circ G(F(f'))
+  = f' \circ \eta_X$, so $f = f'$ by Lemma~\ref{lem:iso-cancel-right}. In the
+  same way $G$ is faithful, by the naturality of $\varepsilon$. Next, $F$ is
+  essentially surjective, by the isomorphisms
+  $\varepsilon_Y \colon F(G(Y)) \iso Y$. Finally, $F$ is full: for
+  $h \colon F(X) \to F(Y)$, the morphism
+  $f = \eta_Y \circ G(h) \circ \eta_X^{-1}$ satisfies
+  $\eta_Y \circ G(F(f)) = f \circ \eta_X = \eta_Y \circ G(h)$ by the
+  naturality of $\eta$ at $f$, so $G(F(f)) = G(h)$, after composing with
+  $\eta_Y^{-1}$ on the left, and $F(f) = h$ because $G$ is faithful.
+\end{proof}
+
+\begin{lemma}[The functor back of an equivalence is an equivalence]
+  \label{lem:equivalence-symm}
+  \lean{HomotopyHypothesis.CategoryTheory.Functor.IsEquivalence.symm}
+  \leanok
+  \uses{def:equivalence}
+  Let $F \colon \cat C \to \cat D$ and $G \colon \cat D \to \cat C$ be
+  functors for which there are natural isomorphisms
+  $G \circ F \iso \id_{\cat C}$ and $F \circ G \iso \id_{\cat D}$. Then $G$ is
+  an equivalence of categories.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:equivalence}
+  \leanok
+  The functor $F$ is a functor back for $G$, with the two natural
+  isomorphisms exchanged (Definition~\ref{def:equivalence}).
+\end{proof}
+
+\begin{lemma}[Composites of equivalences]
+  \label{lem:equivalence-comp}
+  \lean{HomotopyHypothesis.CategoryTheory.Functor.IsEquivalence.comp}
+  \leanok
+  \uses{def:equivalence}
+  If $F \colon \cat C \to \cat D$ and $G \colon \cat D \to \cat E$ are
+  equivalences of categories, then so is $G \circ F$.
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:equivalence-iff, def:full-faithful, def:ess-surj, def:map-iso, def:iso-ops}
+  \leanok
+  By Theorem~\ref{thm:equivalence-iff}, $F$ and $G$ are full, faithful and
+  essentially surjective, and it suffices to show that $G \circ F$ is. It is
+  full: a morphism $G(F(X)) \to G(F(Y))$ is $G(h')$ for some
+  $h' \colon F(X) \to F(Y)$, and $h' = F(h'')$ for some $h'' \colon X \to Y$.
+  It is faithful, as a composite of faithful functors. It is essentially
+  surjective: an object $Z$ of $\cat E$ has an isomorphism
+  $e \colon G(Y) \iso Z$ for some object $Y$ of $\cat D$, and $Y$ an
+  isomorphism $e' \colon F(X) \iso Y$ for some object $X$ of $\cat C$; then
+  $e \circ G(e') \colon G(F(X)) \iso Z$ (Definitions~\ref{def:map-iso}
+  and~\ref{def:iso-ops}). Theorem~\ref{thm:equivalence-iff} applies to
+  $G \circ F$.
+\end{proof}

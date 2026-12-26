@@ -1,0 +1,211 @@
+% Lean: HomotopyHypothesis/Supports/Submodel.lean.
+\section{Submodels on sets of attached cells}
+\label{sec:supports-submodels}
+
+Throughout this section $\gext E$ is a globular extension and $Q$ is a presentation of a
+morphism of models $i\colon X\to Y$ of $\gext E$ as a relative cell complex
+(Definition~\ref{def:rel-cell-complex}). As in Section~\ref{sec:models-flatten}, $Q$ has stages
+$Q_n$, with $Q_0=X$, steps $x_n\colon Q_n\to Q_{n+1}$, cell data $K_n$ on $Q_n$ with set $A_n$,
+dimensions $\dim_n a$ and boundary data $\beta_{n,a}$, cells $c_{n,a}$ of $Q_{n+1}$ attached at
+step $n$, and legs $\lambda_n\colon Q_n\to Y$ with $\lambda_0=i$. Its index set $\modidx Q$ is
+the set of the pairs $s=(n,a)$ of $n\ge0$ and $a\in A_n$ (Definition~\ref{def:presentation-index}).
+The attached cell of an index $s=(n,a)$ is the $(\dim_n a)$-cell $z_s=\lambda_{n+1}(c_{n,a})$ of
+$Y$ (Definition~\ref{def:complex-cell}), so that $\modcellof Qs=(\dim_n a,z_s)$. A set of indices
+is a subset $S\subseteq\modidx Q$. A $k$-cell $y$ of $Y$ \emph{lies in} a sub-presheaf $T$ of
+$Y$, and $T$ \emph{contains} it, if $y\in T(\incl(\D k))$ (Definition~\ref{def:presheaf-cell}).
+
+For every set $S$ of indices, the section defines the submodel $\subon YS$ on $S$: the
+intersection of the sub-presheaves of $Y$ that are closed under amalgamation and contain the
+image of $i$ and the cells $z_s$, $s\in S$ (Definition~\ref{def:submodel-on}). It is a submodel
+of $Y$ containing these generators (Lemma~\ref{lem:submodel-on-generators}), it is the least
+such, and it grows with $S$ (Lemma~\ref{lem:submodel-on-least}). Regarded as a model, it
+receives the corestriction $i_S\colon X\to\subon YS$ of $i$ and contains the cells $z_s$,
+$s\in S$ (Definition~\ref{def:submodel-on-model}). A morphism of models into $Y$ with values in
+$\subon YS$, and a cell of $Y$ lying in $\subon YS$, are read in the model $\subon YS$
+(Definition~\ref{def:submodel-on-read}). When $i$ is injective on cells, the submodel
+on the empty set is the image of $i$ (Lemma~\ref{lem:submodel-on-empty}). The definitions and
+the lemmas hold over every globular extension, and they depend on $Q$ alone. The word
+subcomplex is kept for the submodels on the closed sets of the next section
+(Definition~\ref{def:subcomplex}).
+
+\begin{definition}[The submodel on a set of indices]
+  \label{def:submodel-on}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.submodelOn}
+  \leanok
+  \uses{def:rel-cell-complex, def:presentation-index, def:sub-presheaf, def:submodel,
+    def:presheaf-cell}
+  Let $\gext E$ be a globular extension, $Q$ a presentation of a morphism of models
+  $i\colon X\to Y$ of $\gext E$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}) with index set $\modidx Q$
+  (Definition~\ref{def:presentation-index}), and, for $s\in\modidx Q$, let $z_s$ be the
+  attached cell of $s$, so that $\modcellof Qs=(k,z_s)$ for a $k\ge0$. Let
+  $S\subseteq\modidx Q$.
+  The \emph{submodel on $S$} is the sub-presheaf $\subon YS$ of $Y$ whose elements at an object
+  $b$ of $\gext E$ are the $y\in Y(b)$ such that $y\in T(b)$ for every sub-presheaf $T$ of $Y$
+  (Definition~\ref{def:sub-presheaf}) with the following three properties: $T$ is closed under
+  amalgamation in $Y$ (Definition~\ref{def:submodel}); $i(x)\in T(b')$ for every object $b'$ of
+  $\gext E$ and every $x\in X(b')$; and $T$ contains $z_s$ for every $s\in S$, that is,
+  $z_s\in T(\incl(\D k))$ when $\modcellof Qs=(k,z_s)$ (Definition~\ref{def:presheaf-cell}).
+\end{definition}
+
+\begin{proof}
+  \uses{def:sub-presheaf}
+  \leanok
+  The family $\subon YS$ is closed under restriction, as Definition~\ref{def:sub-presheaf}
+  requires. Let $y\in\subon YS(b)$ and let $f\colon b'\to b$ be a morphism of $\gext E$. Every
+  sub-presheaf $T$ of $Y$ with the three properties contains $y$, and hence contains
+  $\modres fy$, since $T$ is closed under restriction. So $\modres fy\in\subon YS(b')$.
+\end{proof}
+
+\begin{lemma}[The submodel on a set of indices is a submodel containing its generators]
+  \label{lem:submodel-on-generators}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.isClosedUnderAmalgamation_submodelOn,
+    HomotopyHypothesis.Model.RelCellComplex.base_mem_submodelOn,
+    HomotopyHypothesis.Model.RelCellComplex.cellOf_mem_submodelOn}
+  \leanok
+  \uses{def:rel-cell-complex, def:presentation-index, def:submodel-on, def:submodel}
+  Let $\gext E$ be a globular extension, $Q$ a presentation of a morphism of models
+  $i\colon X\to Y$ of $\gext E$ as a relative cell complex, with attached cells $z_s$,
+  $s\in\modidx Q$ (Definition~\ref{def:presentation-index}), and $S\subseteq\modidx Q$.
+  \begin{enumerate}
+    \item[(1)] The sub-presheaf $\subon YS$ (Definition~\ref{def:submodel-on}) is closed under
+      amalgamation in $Y$; that is, it is a submodel of $Y$ (Definition~\ref{def:submodel}).
+    \item[(2)] For every object $b$ of $\gext E$ and every $x\in X(b)$, $i(x)\in\subon YS(b)$.
+    \item[(3)] For every $s\in S$, the cell $z_s$ lies in $\subon YS$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:submodel-on, def:submodel}
+  \leanok
+  Each part unfolds Definition~\ref{def:submodel-on}; call a sub-presheaf of $Y$ with the three
+  properties of that definition admissible. (1) Let $c$ be a colimit cocone under the diagram
+  of a table, as in Definition~\ref{def:submodel}, with vertex $Z$ and legs $c_v$, and let
+  $w\in Y(Z)$ have every restriction $\modres{c_v}w$ in $\subon YS$. Every admissible $T$
+  contains every $\modres{c_v}w$, hence contains $w$, since $T$ is closed under amalgamation in
+  $Y$. So $w\in\subon YS(Z)$. (2) and (3): every admissible $T$ contains $i(x)$ and $z_s$, by
+  its second and third properties.
+\end{proof}
+
+\begin{lemma}[The submodel on a set of indices is the least such; monotonicity]
+  \label{lem:submodel-on-least}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.submodelOn_le,
+    HomotopyHypothesis.Model.RelCellComplex.submodelOn_mono}
+  \leanok
+  \uses{def:rel-cell-complex, def:presentation-index, def:sub-presheaf, def:submodel-on,
+    def:submodel, def:sub-presheaf-le}
+  Let $\gext E$ be a globular extension and $Q$ a presentation of a morphism of models
+  $i\colon X\to Y$ of $\gext E$ as a relative cell complex, with attached cells $z_s$,
+  $s\in\modidx Q$ (Definition~\ref{def:presentation-index}).
+  \begin{enumerate}
+    \item[(1)] Let $S\subseteq\modidx Q$, and let $T$ be a sub-presheaf of $Y$ that is closed
+      under amalgamation in $Y$ (Definition~\ref{def:submodel}), contains $i(x)$ for every
+      object $b$ of $\gext E$ and every $x\in X(b)$, and contains $z_s$ for every $s\in S$.
+      Then $\subon YS\subseteq T$ (Definitions~\ref{def:submodel-on}
+      and~\ref{def:sub-presheaf-le}).
+    \item[(2)] If $S\subseteq S'\subseteq\modidx Q$, then $\subon YS\subseteq\subon Y{S'}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:submodel-on, lem:submodel-on-generators}
+  \leanok
+  (1) An element of $\subon YS$ lies in every sub-presheaf of $Y$ with the three properties of
+  Definition~\ref{def:submodel-on}, and $T$ is one of them. (2) By
+  Lemma~\ref{lem:submodel-on-generators}, $\subon Y{S'}$ is closed under amalgamation in $Y$,
+  contains every $i(x)$, and contains $z_s$ for every $s\in S'$, in particular for every
+  $s\in S$. So~(1), applied to $T=\subon Y{S'}$, gives $\subon YS\subseteq\subon Y{S'}$.
+\end{proof}
+
+\begin{definition}[The model $\subon YS$, its base map and its cells]
+  \label{def:submodel-on-model}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.submodelOnModel,
+    HomotopyHypothesis.Model.RelCellComplex.submodelOnBase,
+    HomotopyHypothesis.Model.RelCellComplex.submodelOnCell}
+  \leanok
+  \uses{def:rel-cell-complex, def:presentation-index, def:submodel-on, def:submodel-as-model,
+    def:sub-presheaf-corestrict, def:presheaf-cell}
+  Let $\gext E$ be a globular extension, $Q$ a presentation of a morphism of models
+  $i\colon X\to Y$ of $\gext E$ as a relative cell complex, and $S\subseteq\modidx Q$.
+  \begin{enumerate}
+    \item[(1)] The submodel $\subon YS$ (Definition~\ref{def:submodel-on}) regarded as a model
+      (Definition~\ref{def:submodel-as-model}) is written $\subon YS$ again.
+    \item[(2)] The \emph{base map} of $\subon YS$ is the corestriction
+      $i_S=\corestr i{\subon YS}\colon X\to\subon YS$ of $i$ to $\subon YS$
+      (Definition~\ref{def:sub-presheaf-corestrict}), a morphism of models.
+    \item[(3)] For $s\in S$ with $\modcellof Qs=(k,z_s)$ (Definition~\ref{def:presentation-index}),
+      the \emph{cell of $s$ in $\subon YS$} is $\subcell Ss=(k,z_s)\in\modcells{\subon YS}$, the
+      attached cell $z_s$ read as a $k$-cell of $\subon YS$
+      (Definition~\ref{def:presheaf-cell}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:submodel-on-generators, lem:submodel-model}
+  \leanok
+  The three items are well defined by Lemma~\ref{lem:submodel-on-generators}. By its part~(1),
+  $\subon YS$ is a submodel of $Y$, and so a model (Lemma~\ref{lem:submodel-model}), as
+  Definition~\ref{def:submodel-as-model} requires. By its part~(2), every value $i(x)$ lies in
+  $\subon YS$, so the corestriction of $i$ to $\subon YS$ is defined; it is a morphism of
+  models, since a morphism of models is a morphism of the underlying presheaves. By its
+  part~(3), $z_s\in\subon YS(\incl(\D k))$ for every $s\in S$.
+\end{proof}
+
+\begin{definition}[Morphisms and cells read in $\subon YS$]
+  \label{def:submodel-on-read}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.submodelOnLift,
+    HomotopyHypothesis.Model.RelCellComplex.submodelOnCellMk}
+  \leanok
+  \uses{def:rel-cell-complex, def:presentation-index, def:submodel-on, def:submodel-on-model,
+    def:sub-presheaf-corestrict, def:presheaf-cell, def:model-cat}
+  Let $\gext E$ be a globular extension, $Q$ a presentation of a morphism of models
+  $i\colon X\to Y$ of $\gext E$ as a relative cell complex, and $S\subseteq\modidx Q$.
+  \begin{enumerate}
+    \item[(1)] Let $V$ be a model of $\gext E$ and $v\colon V\to Y$ a morphism of models such
+      that $v(x)\in\subon YS(b)$ for every object $b$ of $\gext E$ and every $x\in V(b)$
+      (Definition~\ref{def:submodel-on}). The morphism $v$ \emph{read in $\subon YS$} is the
+      corestriction $\corestr v{\subon YS}\colon V\to\subon YS$ of $v$ to $\subon YS$
+      (Definition~\ref{def:sub-presheaf-corestrict}), a morphism of models from $V$ to the
+      model $\subon YS$ (Definitions~\ref{def:submodel-on-model} and~\ref{def:model-cat}).
+    \item[(2)] Let $k\ge0$ and let $y$ be a $k$-cell of $Y$ that lies in $\subon YS$, that is,
+      $y\in\subon YS(\incl(\D k))$ (Definition~\ref{def:presheaf-cell}). The cell $y$
+      \emph{read in $\subon YS$} is $y$ regarded as a $k$-cell of the model $\subon YS$.
+  \end{enumerate}
+  The base map $i_S$ of Definition~\ref{def:submodel-on-model} is $i$ read in $\subon YS$, and
+  the cell $\subcell Ss$ of $s\in S$ is the pair of the dimension of $z_s$ and the cell $z_s$
+  read in $\subon YS$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:sub-presheaf-corestrict}
+  \leanok
+  (1) The corestriction of $v$ to $\subon YS$ is defined, since every value of $v$ lies in
+  $\subon YS$ (Definition~\ref{def:sub-presheaf-corestrict}). It is a morphism of models, since a
+  morphism of models is a morphism of the underlying presheaves. (2) A $k$-cell of the model
+  $\subon YS$ is an element of $\subon YS(\incl(\D k))$, and $y$ is one.
+\end{proof}
+
+\begin{lemma}[The submodel on no index]
+  \label{lem:submodel-on-empty}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.mem_submodelOn_empty_iff}
+  \leanok
+  \uses{def:rel-cell-complex, def:presentation-index, def:submodel-on, def:presheaf-cell}
+  Let $\gext E$ be a globular extension and $Q$ a presentation of a morphism of models
+  $i\colon X\to Y$ of $\gext E$ as a relative cell complex such that $i$ is injective on cells:
+  for every $m\ge0$, the map $x\mapsto i(x)$ from the $m$-cells of $X$ to the $m$-cells of $Y$
+  (Definition~\ref{def:presheaf-cell}) is injective. Let $S\subseteq\modidx Q$ have no element. Then for
+  every object $b$ of $\gext E$ and every $y\in Y(b)$: $y\in\subon YS(b)$
+  (Definition~\ref{def:submodel-on}) if and only if $y=i(x)$ for some $x\in X(b)$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:submodel-image, def:sub-presheaf-preimage, lem:submodel-on-least,
+    lem:submodel-on-generators}
+  \leanok
+  ``Only if'': the image $\img i$ (Definition~\ref{def:sub-presheaf-preimage}) is a submodel of
+  $Y$ by Lemma~\ref{lem:submodel-image}, since $i$ is injective on cells. It contains $i(x)$
+  for every element $x$ of $X$, and it contains $z_s$ for every $s\in S$, as there is no such
+  $s$. So $\subon YS\subseteq\img i$ by Lemma~\ref{lem:submodel-on-least}(1). ``If'': $i(x)$
+  lies in $\subon YS(b)$ by Lemma~\ref{lem:submodel-on-generators}(2). The injectivity of $i$ is
+  used for ``only if'' alone.
+\end{proof}

@@ -1,0 +1,392 @@
+% Lean: HomotopyHypothesis/Tables/Markings.lean, HomotopyHypothesis/Tables/MarkingChains.lean.
+\section{Markings}
+\label{sec:tablecells-markings}
+
+This section defines the markings of a table $T$, which are the sub-presheaves of $\gs T$ other
+than $\gs T$, and their marks, least mark dimension and enlarged set. It then lists the lowest
+marks in the $n$-chain of a thick $n$-run in the order of that chain.
+Throughout, $T$ is a table of width $k$ with long labels $a_i$ ($i\le k$) and short labels $b_j$
+($j<k$), as in the introduction of the chapter.
+
+\begin{definition}[Markings and marks]
+  \label{def:table-marking}
+  \lean{HomotopyHypothesis.Globular.Table.Marking,
+    HomotopyHypothesis.Globular.Table.Marking.IsMark}
+  \leanok
+  \uses{def:sub-presheaf, def:table-globular-set}
+  Let $T$ be a table. A \emph{marking} of $T$ is a sub-presheaf $S$ of the globular set $\gs T$
+  (Definitions~\ref{def:sub-presheaf} and~\ref{def:table-globular-set}) such that some cell of
+  $\gs T$ does not lie in $S$: there are $n\ge0$ and $x\in\gs T_n$ with $x\notin S(\D n)$. For
+  $x\in\gs T_n$ we write $x\in S$ for $x\in S(\D n)$. The \emph{marks} of $S$ are the cells $x$ of
+  $\gs T$ with $x\notin S$.
+\end{definition}
+
+\begin{remark}[Markings as sets of cells closed under faces]
+  \label{rem:table-marking-faces}
+  A marking of $T$ is the same as a set of cells of $\gs T$ that is closed under faces and is not
+  all of $\gs T$. A sub-presheaf of
+  $\gs T$ is closed under restriction along every morphism $f\colon\D m\to\D n$ of $\Glob$. By
+  Remark~\ref{rem:globe-description}, such a morphism exists only if $m\le n$; it is $\id_n$ if
+  $m=n$, and it is $\sigmaf_{m,n}$ or $\tauf_{m,n}$ if $m<n$. So closure under restriction is
+  closure under the faces $\src_m(x)=\modres{\sigmaf_{m,n}}x$ and
+  $\tgt_m(x)=\modres{\tauf_{m,n}}x$, $m<n$, of Definition~\ref{def:gs-faces}. In the formalization
+  a marking is a structure that pairs a sub-presheaf with the statement that some cell lies
+  outside it, and being a mark is a property of a cell rather than membership in a set of marks.
+\end{remark}
+
+\begin{lemma}[Some main disk is a mark]
+  \label{lem:marking-main-disk}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.isMark_disk_of_restrict,
+    HomotopyHypothesis.Globular.Table.Marking.exists_disk_mark}
+  \leanok
+  \uses{def:table-marking, def:table-main-disk}
+  Let $S$ be a marking of a table $T$ of width $k$.
+  \begin{enumerate}
+    \item[(a)] Let $i\le k$, $n\ge0$ and $y\colon\D n\to\D{a_i}$ a morphism of $\Glob$. If
+      $\modres y{\mdisk i}$ is a mark of $S$, then the main disk $\mdisk i$ is a mark of $S$.
+    \item[(b)] There is a position $i\le k$ such that $\mdisk i$ is a mark of $S$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-cell-main-disk}
+  (a) If $\mdisk i$ lay in $S$, then so would its restriction $\modres y{\mdisk i}$, because $S$
+  is a sub-presheaf of $\gs T$.
+
+  (b) By Definition~\ref{def:table-marking}, $S$ has a mark $x\in\gs T_n$ for some $n\ge0$. By
+  Lemma~\ref{lem:table-cell-main-disk}~(a), $x=\modres y{\mdisk i}$ for a position $i\le k$ and a
+  morphism $y\colon\D n\to\D{a_i}$ of $\Glob$. Part (a) shows that $\mdisk i$ is a mark.
+\end{proof}
+
+\begin{definition}[Least mark dimension and lowest marks]
+  \label{def:marking-least-dim}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.leastDim,
+    HomotopyHypothesis.Globular.Table.Marking.IsLowest}
+  \leanok
+  \uses{def:table-marking, def:table-dim, def:nat-search}
+  Let $S$ be a marking of a table $T$. The \emph{least mark dimension} of $S$ is the search
+  (Definitions~\ref{def:table-dim} and~\ref{def:nat-search})
+  \[
+    \leastdim S=\natsearch Q{\dim T+1}0,
+  \]
+  where $Q$ is the property of a natural number $n$ that some $n$-cell of $\gs T$ is a mark of
+  $S$. A \emph{lowest mark} of $S$
+  is a mark of $S$ of dimension $\leastdim S$. We write $\lowmarks S$ for the set of lowest marks
+  of $S$:
+  \[
+    \lowmarks S=\{\,x\in\gs T_{\leastdim S} : x\notin S\,\}.
+  \]
+\end{definition}
+
+\begin{remark}[The least mark dimension is a minimum]
+  \label{rem:marking-least-dim}
+  By Lemma~\ref{lem:nat-search}, $\leastdim S$ is the least natural number $n\le\dim T$ such
+  that some $n$-cell of $\gs T$ is a mark of $S$, and $\dim T+1$ if there is no such $n$. By
+  Lemma~\ref{lem:marking-least-dim}~(a) and~(b), the number $\leastdim S$ of
+  Definition~\ref{def:marking-least-dim} is the least dimension of a mark of $S$, and the value
+  $\dim T+1$ never occurs. The bound $\dim T$ makes the definition a search through finitely many natural numbers.
+  It excludes no mark, because every cell of $\gs T$ has dimension at most $\dim T$
+  (Lemma~\ref{lem:table-cell-dim}).
+\end{remark}
+
+\begin{lemma}[The least mark dimension]
+  \label{lem:marking-least-dim}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.exists_isMark_leastDim,
+    HomotopyHypothesis.Globular.Table.Marking.leastDim_le_of_isMark,
+    HomotopyHypothesis.Globular.Table.Marking.le_leastDim_of}
+  \leanok
+  \uses{def:table-marking, def:marking-least-dim}
+  Let $S$ be a marking of a table $T$.
+  \begin{enumerate}
+    \item[(a)] Some cell of $\gs T_{\leastdim S}$ is a mark of $S$.
+    \item[(b)] Every mark of $S$ has dimension at least $\leastdim S$: if $n\ge0$ and
+      $x\in\gs T_n$ is a mark of $S$, then $\leastdim S\le n$.
+    \item[(c)] Let $m\ge0$. If every cell of $\gs T$ of dimension less than $m$ lies in $S$, then
+      $m\le\leastdim S$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-cell-dim, lem:nat-search}
+  Let $Q$ be the property of Definition~\ref{def:marking-least-dim}. By
+  Lemma~\ref{lem:nat-search}(a), applied to the search from $0\le\dim T+1$, no natural number
+  $i<\leastdim S$ has the property $Q$, $\leastdim S\le\dim T+1$, and $Q(\leastdim S)$ holds if
+  $\leastdim S<\dim T+1$.
+
+  (b) Let $x\in\gs T_n$ be a mark. Then $Q(n)$ holds, so $n$ is not less than $\leastdim S$.
+
+  (a) By Definition~\ref{def:table-marking}, $S$ has a mark $x\in\gs T_n$ for some $n\ge0$. By
+  (b) and Lemma~\ref{lem:table-cell-dim},
+  \[
+    \leastdim S\le n\le\dim T<\dim T+1 .
+  \]
+  Hence $Q(\leastdim S)$ holds: some cell of $\gs T_{\leastdim S}$ is a mark.
+
+  (c) Suppose $\leastdim S<m$. By (a), some cell of dimension $\leastdim S$ is a mark. It has
+  dimension less than $m$, so it lies in $S$ by the hypothesis, a contradiction.
+\end{proof}
+
+\begin{lemma}[The least mark dimension is at most the dimension of the table]
+  \label{lem:marking-least-dim-bound}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.leastDim_le_dim}
+  \leanok
+  \uses{def:marking-least-dim, def:table-dim}
+  Let $S$ be a marking of a table $T$. Then $\leastdim S\le\dim T$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:marking-least-dim, lem:table-cell-dim}
+  By Lemma~\ref{lem:marking-least-dim}~(a), $\gs T$ has a cell of dimension $\leastdim S$, and
+  Lemma~\ref{lem:table-cell-dim} bounds its dimension by $\dim T$.
+\end{proof}
+
+\begin{lemma}[The proper faces of a lowest mark]
+  \label{lem:marking-enlarged-faces}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.mem_restrict_of_isLowest}
+  \leanok
+  \uses{def:table-marking, def:marking-least-dim}
+  Let $S$ be a marking of a table $T$, let $n\ge0$, and let $u\in\gs T_n$ be a lowest mark of $S$.
+  Let $m<n$ and let $y\colon\D m\to\D n$ be a morphism of $\Glob$. Then $\modres yu$ lies in $S$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:marking-least-dim}
+  We argue by contradiction. Suppose $\modres yu\notin S$. Then $\modres yu$ is a mark of
+  dimension $m$, so $\leastdim S\le m$ by Lemma~\ref{lem:marking-least-dim}~(b). Since $u$ is a
+  lowest mark, $n=\leastdim S$, and so $n\le m$, against the hypothesis $m<n$.
+\end{proof}
+
+By Remark~\ref{rem:globe-description}, the morphisms $y\colon\D m\to\D n$ with $m<n$ are the
+faces $\sigmaf_{m,n}$ and $\tauf_{m,n}$. Lemma~\ref{lem:marking-enlarged-faces} therefore says
+that every proper face of a lowest mark (Definition~\ref{def:gs-faces}) lies in $S$.
+
+\begin{definition}[The enlarged set]
+  \label{def:marking-enlarged}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.enlarged}
+  \leanok
+  \uses{def:table-marking, def:marking-least-dim, def:sub-presheaf}
+  Let $S$ be a marking of a table $T$. The \emph{enlarged set} of $S$ is the sub-presheaf
+  $\enlarged S$ of $\gs T$ whose $n$-cells, for $n\ge0$, are the cells $x\in\gs T_n$ with $x\in S$
+  or $x\in\lowmarks S$:
+  \[
+    \enlarged S=S\cup\lowmarks S .
+  \]
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:marking-enlarged-faces, lem:globe-hom-descend, lem:globe-hom}
+  We show that $\enlarged S$ is closed under restriction. Let $f\colon\D m\to\D n$ be a morphism of
+  $\Glob$ and $x\in\gs T_n$ a cell of $\enlarged S$. If $x\in S$, then $\modres fx\in S$, because
+  $S$ is a sub-presheaf. Otherwise $x$ is a lowest mark, and we distinguish two cases. If $m<n$,
+  then $\modres fx\in S$ by Lemma~\ref{lem:marking-enlarged-faces}. If $m\ge n$, then $m\le n$ by
+  Lemma~\ref{lem:globe-hom-descend}, so $m=n$. Then $f=\id_n$ by Lemma~\ref{lem:globe-hom}~(1),
+  and $\modres fx=x$ by the identity law of the presheaf $\gs T$ (Definition~\ref{def:presheaf}).
+  So $\modres fx$ lies in $\lowmarks S$.
+\end{proof}
+
+\begin{definition}[The enlarged marking]
+  \label{def:marking-enlarged-marking}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.enlargedMarking}
+  \leanok
+  \uses{def:table-marking, def:marking-least-dim, def:marking-enlarged}
+  Let $S$ be a marking of a table $T$, and suppose that some mark of $S$ has dimension greater than
+  $\leastdim S$. The \emph{enlarged marking} of $S$ is the enlarged set $\enlarged S$, regarded as
+  a marking of $T$. It is also written $\enlarged S$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:marking-enlarged}
+  By Definition~\ref{def:marking-enlarged}, $\enlarged S$ is a sub-presheaf of $\gs T$. Let
+  $x\in\gs T_n$ be a mark of $S$ with $n>\leastdim S$. Then $x\notin S$, and $x$ is not a lowest
+  mark, because its dimension $n$ differs from $\leastdim S$. So $x\notin\enlarged S$, and
+  $\enlarged S$ is not all of $\gs T$.
+\end{proof}
+
+\begin{lemma}[The marks of the enlarged marking]
+  \label{lem:marking-enlarged-proper}
+  \lean{HomotopyHypothesis.TableCells.isMark_enlargedMarking_iff,
+    HomotopyHypothesis.TableCells.leastDim_lt_leastDim_enlarged}
+  \leanok
+  \uses{def:table-marking, def:marking-least-dim, def:marking-enlarged-marking}
+  Let $S$ be a marking of a table $T$, and suppose that some mark of $S$ has dimension greater than
+  $\leastdim S$. Let $\enlarged S$ be the enlarged marking of $S$.
+  \begin{enumerate}
+    \item[(a)] Let $n\ge0$ and $x\in\gs T_n$. Then $x$ is a mark of $\enlarged S$ if and only if
+      $x$ is a mark of $S$ and $n>\leastdim S$.
+    \item[(b)] The least mark dimensions satisfy
+      \[
+        \leastdim S+1\le\leastdim{\enlarged S}.
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:marking-least-dim}
+  (a) Suppose first that $x\notin\enlarged S$. Then $x\notin S$, so $x$ is a mark of $S$, and
+  $\leastdim S\le n$ by Lemma~\ref{lem:marking-least-dim}~(b). If $n$ were equal to
+  $\leastdim S$, then $x$ would be a lowest mark and would lie in $\enlarged S$. So
+  $n>\leastdim S$. Conversely, a mark $x$ of $S$ with $n>\leastdim S$ does not lie in $S$, and it
+  is not a lowest mark because $n\ne\leastdim S$, so it does not lie in $\enlarged S$.
+
+  (b) We apply Lemma~\ref{lem:marking-least-dim}~(c) to the marking $\enlarged S$ and the number
+  $m=\leastdim S+1$. Let $x\in\gs T_n$ with $n\le\leastdim S$. If $x\in S$, then
+  $x\in\enlarged S$. Otherwise $x$ is a mark of $S$, so $\leastdim S\le n$ by
+  Lemma~\ref{lem:marking-least-dim}~(b). Hence $n=\leastdim S$, so $x$ is a lowest mark and lies
+  in $\enlarged S$.
+\end{proof}
+
+\begin{remark}[A marking of the $2$-globe]
+  \label{rem:table-marking-example}
+  Let $T=\pt 2$ be the point table of dimension $2$, with main disk $\pdisk 2$. By
+  Lemmas~\ref{lem:point-table-cells} and~\ref{lem:point-table-cells-unique} and
+  Remark~\ref{rem:globe-description}, the cells of $\gs{\pt 2}$ are the five distinct cells
+  $\src_0(\pdisk 2)$, $\tgt_0(\pdisk 2)$, $\src_1(\pdisk 2)$, $\tgt_1(\pdisk 2)$ and $\pdisk 2$.
+  The set $S=\{\src_0(\pdisk 2),\tgt_0(\pdisk 2),\src_1(\pdisk 2)\}$ is closed under faces, so it
+  is a marking, and its marks are $\tgt_1(\pdisk 2)$ and $\pdisk 2$. Then $\leastdim S=1$, the only lowest mark is $\tgt_1(\pdisk 2)$, and the enlarged set
+  $\enlarged S$ consists of the four cells of dimension at most $1$. It is a marking whose only
+  mark is $\pdisk 2$, so $\leastdim{\enlarged S}=2$.
+\end{remark}
+
+\begin{lemma}[When all marks have the least mark dimension]
+  \label{lem:marking-enlarged-full}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.mem_enlarged_of_forall_isMark_dim_eq,
+    HomotopyHypothesis.Globular.Table.Marking.eq_disk_of_forall_isMark_dim_eq}
+  \leanok
+  \uses{def:table-marking, def:marking-least-dim, def:marking-enlarged, def:table-main-disk}
+  Let $S$ be a marking of a table $T$ of width $k$ such that every mark of $S$ has dimension
+  $\leastdim S$.
+  \begin{enumerate}
+    \item[(a)] Every cell of $\gs T$ lies in the enlarged set $\enlarged S$.
+    \item[(b)] Let $n\ge0$ and let $x\in\gs T_n$ be a mark of $S$. There are a position $i\le k$
+      with $a_i=n$ and a morphism $y\colon\D n\to\D{a_i}$ of $\Glob$ such that
+      $x=\modres y{\mdisk i}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-cell-main-disk, lem:marking-main-disk}
+  (a) A cell that does not lie in $S$ is a mark of $S$. By the hypothesis it has dimension
+  $\leastdim S$, so it is a lowest mark and lies in $\enlarged S$.
+
+  (b) By Lemma~\ref{lem:table-cell-main-disk}~(b), in the form of
+  Remark~\ref{rem:table-cell-main-disk}, there is a position $i\le k$ for which one of two cases
+  holds. In the first case $a_i=n$ and $x=\modres y{\mdisk i}$ for a morphism
+  $y\colon\D n\to\D{a_i}$, which is the claim. In the second case $n<a_i$ and
+  $x=\modres{\varepsilon_{n,a_i}}{\mdisk i}$ for a label $\varepsilon\in\{\sigmaf,\tauf\}$. Then
+  $\mdisk i$ is a mark by Lemma~\ref{lem:marking-main-disk}~(a). By the hypothesis, both marks $x$
+  and $\mdisk i$ have dimension $\leastdim S$, so $a_i=\leastdim S=n$, against $n<a_i$. So the
+  second case does not occur.
+\end{proof}
+
+\begin{remark}[The form of the two cases]
+  \label{rem:marking-enlarged-cases}
+  The hypotheses of Lemmas~\ref{lem:marking-enlarged-proper} and~\ref{lem:marking-enlarged-full}
+  are the two cases of a dichotomy, of which exactly one holds. By
+  Lemma~\ref{lem:marking-least-dim}~(b), every mark has dimension at least $\leastdim S$, so
+  either some mark has dimension greater than $\leastdim S$ or every mark has dimension
+  $\leastdim S$, and not both, since a lowest mark exists by Lemma~\ref{lem:marking-least-dim}~(a).
+  In the second case $\enlarged S=\gs T$, by Lemma~\ref{lem:marking-enlarged-full}~(a).
+  In Lemma~\ref{lem:marking-enlarged-full}~(b), the morphism $y\colon\D n\to\D{a_i}$ is an
+  endomorphism of $\D n$, because $a_i=n$, so $y=\id_n$ by Lemma~\ref{lem:globe-hom}~(1) and
+  $x=\mdisk i$: every mark is a main disk. The statement keeps $y$ for the reason given in
+  Remark~\ref{rem:table-cell-main-disk}: the cells $x$ and $\mdisk i$ lie in $\gs T_n$ and
+  $\gs T_{a_i}$, which are the same set only through the equation $a_i=n$.
+\end{remark}
+
+\begin{definition}[The lowest marks of a chain, in chain order]
+  \label{def:marking-chain-lowest}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.chainLowCount,
+    HomotopyHypothesis.Globular.Table.Marking.chainLowIndex}
+  \leanok
+  \uses{def:table-marking, def:marking-least-dim, def:table-thick-run, def:table-sub-blocks,
+    def:table-chain-cells, def:nat-count, def:nat-list}
+  Let $S$ be a marking of a table $T$, let $n\ge0$, and let $[p,q]$ be a thick $n$-run of $T$
+  with chain length $r$ and chain cells $c_0,\dots,c_r$ (Definitions~\ref{def:table-thick-run},
+  \ref{def:table-sub-blocks} and~\ref{def:table-chain-cells}). Write $P$ for the property
+  $c_l\in\lowmarks S$ of a natural number $l$. The \emph{number of lowest marks of the chain} is
+  the count (Definition~\ref{def:nat-count})
+  \[
+    N=\natcount P{r+1},
+  \]
+  the number of indices $l\le r$ such that $c_l\in\lowmarks S$. The \emph{indices of the lowest
+  marks of the chain} are the natural numbers given by the listing of
+  Definition~\ref{def:nat-list},
+  \[
+    l_{i+1}=\natlist P{r+1}i\qquad(i\ge0).
+  \]
+\end{definition}
+
+\begin{remark}[The indices as searches]
+  \label{rem:marking-chain-lowest-search}
+  By Definition~\ref{def:nat-list} and Lemma~\ref{lem:nat-search}, the index $l_1$ is the least
+  $l\le r$ with $c_l\in\lowmarks S$, and for $i\ge1$ the index $l_{i+1}$ is the least $l$ with
+  $l_i<l\le r$ and $c_l\in\lowmarks S$; in both cases the value is $r+1$ if there is no such $l$.
+\end{remark}
+
+\begin{lemma}[The listing of the lowest marks of a chain]
+  \label{lem:marking-chain-lowest}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.chainLowIndex_spec,
+    HomotopyHypothesis.Globular.Table.Marking.chainLowIndex_lt_succ,
+    HomotopyHypothesis.Globular.Table.Marking.chainLowIndex_of_isLowest}
+  \leanok
+  \uses{def:marking-chain-lowest, def:marking-least-dim, def:table-chain-cells, def:nat-count}
+  Let $S$ be a marking of a table $T$, let $n\ge0$, and let $[p,q]$ be a thick $n$-run of $T$
+  with chain cells $c_0,\dots,c_r$. Let $N$ and $l_1,l_2,\dots$ be the number and the indices of
+  the lowest marks of the chain, and let $P$ be the property $c_l\in\lowmarks S$ of a natural
+  number $l$.
+  \begin{enumerate}
+    \item[(a)] For $1\le i\le N$, we have $l_i\le r$ and $c_{l_i}\in\lowmarks S$.
+    \item[(b)] For $1\le i\le N$, we have $l_i<l_{i+1}$.
+    \item[(c)] Let $l\le r$ with $c_l\in\lowmarks S$, and let $i=\natcount Pl$ be the number of
+      indices $l'<l$ such that $c_{l'}\in\lowmarks S$ (Definition~\ref{def:nat-count}). Then $i<N$
+      and $l_{i+1}=l$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:marking-chain-lowest, def:nat-count, lem:nat-search}
+  The proof uses the definitions of $N$ and of the indices $l_i$, through the description of the
+  indices as searches in Remark~\ref{rem:marking-chain-lowest-search}; the properties of a search
+  that it uses are those of Lemma~\ref{lem:nat-search}.
+
+  First, a count. We show by induction on $i$ that, for $1\le i\le N+1$, exactly $i-1$ natural
+  numbers $l<l_i$ have the property $P$. For $i=1$, no number below $l_1$ has $P$: if $l_1\le r$,
+  because $l_1$ is the least number with $P$; if $l_1=r+1$, because no $l\le r$ has $P$. For the
+  step from $i$ to $i+1$, let $i\le N$. By the induction hypothesis, exactly $i-1$ numbers below
+  $l_i$ have $P$. Since $i-1<N$ and exactly $N$ numbers $l\le r$ have $P$, the index $l_i$ is not
+  $r+1$. So $l_i\le r$, and $P(l_i)$ holds by the choice of $l_i$. No number $l$ with
+  $l_i<l<l_{i+1}$ has $P$, by the choice of $l_{i+1}$. Hence the numbers below $l_{i+1}$ with $P$
+  are the $i-1$ numbers below $l_i$ together with $l_i$, and there are exactly $i$ of them.
+
+  (a) The inductive step shows, for every $i\le N$, that $l_i\le r$ and that $P(l_i)$ holds.
+
+  (b) Let $i\le N$. The index $l_i$ is at most $r$ by (a), and the search for $l_{i+1}$ starts
+  at $l_i+1$. So $l_{i+1}\ge l_i+1$, also when the search returns $r+1$.
+
+  (c) The numbers $l'\le l$ with $P(l')$ are $i+1$ among the $N$ numbers $l'\le r$ with $P(l')$,
+  so $i<N$. By the count, exactly $i$ numbers below $l_{i+1}$ have $P$, and by (a)
+  $P(l_{i+1})$ holds. We compare $l_{i+1}$ with $l$. If $l_{i+1}<l$, then the numbers below $l$
+  with $P$ include $l_{i+1}$ and the $i$ numbers below $l_{i+1}$, so there are at least $i+1$ of
+  them, against the choice of $i$. If $l<l_{i+1}$, then the numbers below $l_{i+1}$ with $P$
+  include $l$ and the $i$ numbers below $l$, again at least $i+1$. So $l_{i+1}=l$.
+\end{proof}
+
+\begin{remark}[Indexing of the lowest marks of a chain]
+  \label{rem:marking-chain-lowest}
+  Lemma~\ref{lem:marking-chain-lowest} lists the lowest marks of the chain as
+  $c_{l_1},\dots,c_{l_N}$, and each lowest mark in the chain is $c_{l_i}$ for exactly one $i$: by
+  (a) and (b) the cells $c_{l_1},\dots,c_{l_N}$ are lowest marks at strictly increasing indices,
+  and by (c) every lowest mark in the chain is one of them. The formalization numbers the indices from $0$: its $i$-th index is $l_{i+1}$, and its
+  parts (a) and (b) are stated for $0\le i<N$. The value $r+1$ of
+  Remark~\ref{rem:marking-chain-lowest-search} is the result of a search that finds nothing. It
+  makes $l_i$ defined for every $i\ge1$, and part (b) at $i=N$ compares $l_N$ with this value.
+\end{remark}

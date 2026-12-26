@@ -1,0 +1,143 @@
+import HomotopyHypothesis.ComplexRestriction.OpTower
+import HomotopyHypothesis.ComplexRestriction.OpColimit
+import HomotopyHypothesis.ComplexRestriction.OpModel
+import HomotopyHypothesis.ComplexRestriction.OpUniversal
+import HomotopyHypothesis.ComplexRestriction.StepRestrict
+import HomotopyHypothesis.ComplexRestriction.StepRestrictCells
+import HomotopyHypothesis.ComplexRestriction.StepFree
+import HomotopyHypothesis.ComplexRestriction.RestrictComplexes
+import HomotopyHypothesis.ComplexRestriction.StepComplex
+import HomotopyHypothesis.ComplexRestriction.GeneratorsUpTo
+import HomotopyHypothesis.ComplexRestriction.ComposeIndex
+import HomotopyHypothesis.ComplexRestriction.Compose
+import HomotopyHypothesis.ComplexRestriction.FiniteTower
+import HomotopyHypothesis.ComplexRestriction.TowerRestrict
+import HomotopyHypothesis.ComplexRestriction.TowerCounting
+import HomotopyHypothesis.ComplexRestriction.TowerFree
+import HomotopyHypothesis.ComplexRestriction.TowerFreeIndex
+import HomotopyHypothesis.ComplexRestriction.TowerFreeCells
+import HomotopyHypothesis.ComplexRestriction.TowerFreeInjective
+import HomotopyHypothesis.ComplexRestriction.TowerFreeComplex
+import HomotopyHypothesis.ComplexRestriction.TowerAttachLevel
+import HomotopyHypothesis.ComplexRestriction.TowerAttach
+import HomotopyHypothesis.ComplexRestriction.TowerAttachGlue
+import HomotopyHypothesis.ComplexRestriction.TowerAttachLift
+import HomotopyHypothesis.ComplexRestriction.TowerAttachUniversal
+import HomotopyHypothesis.ComplexRestriction.TowerAttachElements
+import HomotopyHypothesis.ComplexRestriction.TowerAttachReindex
+import HomotopyHypothesis.ComplexRestriction.TowerAttachInjective
+import HomotopyHypothesis.ComplexRestriction.TowerAttachSurjective
+import HomotopyHypothesis.ComplexRestriction.TowerComplex
+import HomotopyHypothesis.ComplexRestriction.Tower
+import HomotopyHypothesis.ComplexRestriction.Cellular
+
+/-!
+# Restriction of cell complexes
+
+This is the front file of the blueprint chapter "Restriction of cell complexes"
+(`ch:complex-restriction`). The chapter describes how restriction along a relative cellular morphism
+acts on cell structures: along one filling step, through the operation tower of a model; for
+relative cell complexes, along one filling step, along composites, and along finite towers and then
+whole towers; and, for a cellular source, the theorems that restriction carries relative cell
+complexes to relative cell complexes with named cells, that the unit of a free model is a relative
+cell complex, and their corollaries for representables and injectivity.
+
+The principal definitions, in the files imported above, are the following. Operation bases
+(`OpBase`) and their operation towers (`opChain`), which present the leg at `0` of their colimit as
+a relative cell complex (`opComplex`), with the operations on the stages (`opAt`) and on the colimit
+(`opTopFun`, `opTop`); for a morphism that adjoins exactly the fillers of filler data, the operation
+model (`opModel`) of an operation base, with its unit (`opUnit`) and its extra cells
+(`opExtraCell`); the restriction base (`restrictBase`) of a model of the target with cell data, with
+the inclusion of the model into its operation model (`restrictIncl`), and the free base (`freeBase`)
+of a model of the source. The composite generator system (`GenSystem.comp`) and the generator system
+of the composite of the first steps of a cellular tower (`CellularTower.genUpTo`), with its
+generators read as generators of the tower (`CellularTower.genUpToEquiv`). For a morphism with a
+generator system, the index sets of the restriction of a relative cell complex, of an attachment and
+of a free model (`restrictIdx`, `attachIdx`, `freeIdx`), and the three properties that restriction
+carries relative cell complexes, attachments and the units of free models to relative cell complexes
+that attach exactly the cells of these index sets (`RestrictsComplexes`, `RestrictsAttachments`,
+`FreeUnitsComplexes`). For a lax system along the tower of a presentation whose maps carry
+presentations, the tower index set (`LaxSystem.towerIdx`); the free tower of a model of the source
+(`freeTower`); the attachment tower of cell data on a model of the target, with its levels
+(`attachTower`, `AttachLevel`, `attachLevel`), and the glued base map and glued cells of a gluing of
+it (`glueBase`, `glueCell`); and the stage clauses without dependencies (`restrictIdxStage₀`).
+
+The headline results are restated below with one-line proofs, and the blueprint's `\lean` tags name
+both these declarations and the originals (`rem:restriction-cellular-names`). Let `C` be a cellular
+globular extension and `F : C → D` a morphism with a presentation `P` as a relative cellular
+morphism. Restriction along `F` carries every relative cell complex of models of `D` to a relative
+cell complex of models of `C` that attaches exactly the cells of the given presentation and the
+cells generated by the generators of `P`, with stage clauses (`restrict_relCellComplex`); the unit
+of every free model along `F` is a relative cell complex that attaches exactly the generated cells
+(`relCellComplex_of_isFreeModel`), and so is the comparison `y(c) → F^* y(F(c))`
+(`yonedaToRestrict_relCellComplex`); and every relative cell complex of models of `C` is injective
+at every object (`relCellComplex_injective_of_isCellular`). The restriction theorems along a
+relative cellular morphism under the hypothesis that attaching cells to models of the source is
+injective at the objects receiving a globe (`RelCellular.restrictsAttachments`,
+`RelCellular.restrictsComplexes`, `RelCellular.freeUnitsComplexes`,
+`IsRelativeCellular.attachInjectiveAtGlobes`) are in their own files and are not restated here.
+-/
+
+set_option autoImplicit false
+
+namespace HomotopyHypothesis.Model
+
+open HomotopyHypothesis.Globular
+
+/-- **Restriction of relative cell complexes along a cellular morphism** (blueprint
+`thm:restriction-cellular`). Let `C` be a cellular globular extension, `F : C → D` a morphism with a
+presentation `P` as a relative cellular morphism, whose generators `g` have arities `a_g` in `C` and
+cells `φ_g`, and `Q` a presentation of a morphism of models `i : X → Y` of `D` as a relative cell
+complex. Then `F^* i` has a presentation `Q'` as a relative cell complex of models of `C` that
+attaches exactly the attached cells of `Q`, read in `F^* Y`, and, for every generator `g` and every
+element `w ∈ Y(F(a_g))` not in the image of `i`, the cell `φ_g^* w`, read in `F^* Y`, attached at a
+step whose source stage of `Q'` contains `w` (`def:restriction-index-no-dependencies`). The proof is
+`IsCellular.restrict_relCellComplex`, in `Cellular.lean`. -/
+theorem restrict_relCellComplex {C D : GlobularExtension} {F : GlobularFunctor C D}
+    (hC : IsCellular C) (P : RelCellular F) {X Y : Mod D} {i : (modelCat D).Hom X Y}
+    (Q : RelCellComplex i) :
+    ∃ Q' : RelCellComplex (restrictModelHom F i),
+      Q'.AttachesExactly (restrictIdxCell P.genSystem Q) (restrictIdxStage₀ P.genSystem Q Q') :=
+  hC.restrict_relCellComplex P Q
+
+/-- **The unit of a free model along a cellular morphism** (blueprint `thm:free-unit-cellular`). Let
+`C` be a cellular globular extension, `F : C → D` a morphism with a presentation `P` as a relative
+cellular morphism, whose generators `g` have arities `a_g` in `C` and cells `φ_g`, `X` a model of
+`C`, `Z` a model of `D`, and `η : X → F^* Z` a morphism of models exhibiting `Z` as a free model of
+`D` on `X` along `F`. Then `η` has a presentation `Q` as a relative cell complex of models of `C`
+that attaches exactly the cells `φ_g^* w`, read in `F^* Z`, one for every generator `g` and every
+`w ∈ Z(F(a_g))`, each at a step whose source stage of `Q` contains `w`. The proof is
+`IsCellular.relCellComplex_of_isFreeModel`, in `Cellular.lean`. -/
+theorem relCellComplex_of_isFreeModel {C D : GlobularExtension} {F : GlobularFunctor C D}
+    (hC : IsCellular C) (P : RelCellular F) {X : Mod C} {Z : Mod D}
+    {η : (modelCat C).Hom X (restrictModel F Z)} (hη : IsFreeModel F η) :
+    ∃ Q : RelCellComplex η,
+      Q.AttachesExactly (freeIdxCell P.genSystem Z) (freeIdxStage P.genSystem Q) :=
+  hC.relCellComplex_of_isFreeModel P hη
+
+/-- **The comparison of representables is a relative cell complex** (blueprint
+`cor:representable-complex`). Let `C` be a cellular globular extension, `F : C → D` a morphism with
+a presentation `P` as a relative cellular morphism, whose generators `g` have arities `a_g` in `C`
+and cells `φ_g : ι(D_{d_g+1}) → F(a_g)`, and `c` an object of `C`. Then the comparison
+`y(c) → F^* y(F(c))`, `f ↦ F(f)`, has a presentation `Q` as a relative cell complex of models of `C`
+that attaches exactly the cells `w ∘ φ_g`, read in `F^* y(F(c))`, one for every generator `g` and
+every morphism `w : F(a_g) → F(c)` of `D`, each at a step whose source stage of `Q` contains `w`.
+The proof is `IsCellular.yonedaToRestrict_relCellComplex`, in `Cellular.lean`. -/
+theorem yonedaToRestrict_relCellComplex {C D : GlobularExtension} {F : GlobularFunctor C D}
+    (hC : IsCellular C) (P : RelCellular F) (c : C.cat.Obj) :
+    ∃ Q : RelCellComplex (yonedaToRestrict F c),
+      Q.AttachesExactly (freeIdxCell P.genSystem (yonedaModel D (F.obj c)))
+        (freeIdxStage P.genSystem Q) :=
+  hC.yonedaToRestrict_relCellComplex P c
+
+/-- **Relative cell complexes over a cellular extension are injective** (blueprint
+`cor:complex-injective`). Let `C` be a cellular globular extension, `Q` a presentation of a morphism
+of models `i : X → Y` of `C` as a relative cell complex, and `a` an object of `C`. Then the map
+`i_a : X(a) → Y(a)` is injective. The proof is `IsCellular.relCellComplex_injective`, in
+`Cellular.lean`. -/
+theorem relCellComplex_injective_of_isCellular {C : GlobularExtension} (hC : IsCellular C)
+    {X Y : Mod C} {i : (modelCat C).Hom X Y} (Q : RelCellComplex i) (a : C.cat.Obj) :
+    Function.Injective (i.app a) :=
+  hC.relCellComplex_injective Q a
+
+end HomotopyHypothesis.Model

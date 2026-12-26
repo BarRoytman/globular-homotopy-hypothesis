@@ -1,0 +1,69 @@
+% Macros added for the prerequisites chapter (sections on sub-presheaves, cocone
+% data and the reflection into presheaves sending cocone data to limits; restriction of
+% presheaves along a functor, the left Kan extension of a presheaf, categories of
+% restriction functions, indiscrete categories, and counting, searching and listing natural
+% numbers).
+% Each macro is the notation fixed in the section named in its comment; once that
+% section is written, the notation section of the conventions chapter lists the macro.
+
+% Sub-presheaves (Section "Sub-presheaves and the element subfunctor").
+% Sub-presheaves themselves use no macro: a sub-presheaf P of X has sets
+% P(a) \subseteq X(a), inclusion of sub-presheaves is written P \subseteq Q,
+% and P regarded as a presheaf is written P again.
+% Double angle brackets, because \pt{#1} = \langle #1 \rangle is the point table.
+\newcommand{\eltsub}[1]{\langle\!\langle #1 \rangle\!\rangle} % the element subfunctor of an element #1 of a presheaf
+
+% Preimages, images, corestrictions (Section "Sub-presheaves and the element subfunctor").
+% \corestr also reads a boundary datum lying in a sub-presheaf in that sub-presheaf (Section
+% "Cells and boundaries in a presheaf" of the Globular chapter).
+\newcommand{\preim}[2]{{#1}^{-1}#2}                    % \preim{f}{P}: the preimage f^{-1}P of the sub-presheaf P under the morphism of presheaves f
+\newcommand{\img}[1]{\operatorname{im}#1}              % \img{f}: the image of the morphism of presheaves f, a sub-presheaf of its target
+\newcommand{\corestr}[2]{{#1}|^{#2}}                   % \corestr{f}{P}: the corestriction f|^P of f to P; \corestr{\beta}{T}: the boundary datum \beta read in T
+
+% Cocone data (Section "Cocone data"). Cocone data are written \Phi, and their
+% graph, diagram and cocone at an index i are written G_i, D_i and c_i.
+\newcommand{\cvert}[1]{\lvert #1\rvert}                % \cvert{c}: the vertex of the cocone c
+\newcommand{\cdfill}[2]{\operatorname{fill}_{#1}(#2)}  % \cdfill{Y}{p}: the amalgamation in the presheaf Y of the family p over the cocone data
+
+% The reflection (Section "The reflection into presheaves sending cocone data to
+% limits"); the cocone data \Phi are fixed in the section.
+\newcommand{\reflstep}[1]{\mathrm{S}(#1)}              % \reflstep{X}: one step of the small object argument applied to the presheaf X
+% The classes in \reflstep{X}(a) of an element x of X(a) and of a pair (p, f) are
+% written [x] and [(p, f)], with no macro.
+\newcommand{\reflin}[1]{\mathrm{j}_{#1}}               % \reflin{X}: the morphism X \to \reflstep{X}, x \mapsto [x]
+\newcommand{\reflgen}[1]{\mathrm{g}_{#1}}              % \reflgen{p}: the formal filler of the family p, an element of \reflstep{X}
+\newcommand{\refllift}[1]{{#1}^{\sharp}}               % \refllift{\beta}: the extension \reflstep{X} \to Y of \beta \colon X \to Y, for Y sending \Phi to limits
+\newcommand{\reflstage}[2]{\mathrm{S}^{#2}(#1)}        % \reflstage{X}{n}: the n-th stage of the tower, S^0(X) = X and S^{n+1}(X) = S(S^n(X))
+\newcommand{\reflcolim}[2]{\mathrm{L}_{#1}#2}          % \reflcolim{\Phi}{X}: the objectwise colimit L_\Phi X of the tower of X; for finite \Phi, the reflection of X into the presheaves sending \Phi to limits
+\newcommand{\reflunit}[1]{\eta_{#1}}                   % \reflunit{X}: its unit X \to L_\Phi X; also the unit of the reflection into models
+
+% Restriction along a functor (Section "Restriction of presheaves along a functor").
+% Used from the Globular chapter on for the restriction of a presheaf, a morphism of
+% presheaves or a model along a functor or a morphism of globular extensions.
+% The arguments are braced so that primed or subscripted arguments work.
+\newcommand{\psres}[2]{{#1}^{*}{#2}}                  % \psres{F}{X}: the restriction F^*X of X along F
+
+% The left Kan extension of a presheaf (Section "The left Kan extension of a presheaf");
+% F : C -> D is a functor of small categories and X a presheaf on C.
+\newcommand{\Lan}[2]{\mathrm{Lan}_{#1}#2}              % \Lan{F}{X}: the left Kan extension Lan_F X, a presheaf on D
+\newcommand{\lanunit}[1]{\eta^{\mathrm{Lan}}_{#1}}     % \lanunit{X}: the unit X -> F^*(Lan_F X)
+\newcommand{\landesc}[1]{\overline{#1}}                % \landesc{\alpha}: the morphism Lan_F X -> W given by \alpha : X -> F^*W (not \widehat, which is \hatX)
+
+% Categories of restriction functions (Section "Categories of restriction functions");
+% X is a presheaf on a small category C and \beta : X_1 -> X_2 a morphism of presheaves.
+\newcommand{\End}[1]{\mathrm{End}(#1)}                 % \End{X}: the category End(X) of restriction functions of X
+\newcommand{\Endsq}[1]{\mathrm{End}(#1)}               % \Endsq{\beta}: the category End(\beta) of commuting squares over \beta
+\newcommand{\evx}[1]{\mathrm{ev}_{#1}}                 % \evx{X}: evaluation, the presheaf on End(X) with ev_X(a) = X(a)
+\newcommand{\hatX}[1]{\widehat{#1}}                    % \hatX{X}: the functor C -> End(X), identity on objects, f |-> X(f)
+
+% Indiscrete categories (Section "Indiscrete categories"); A is a set. The indiscrete
+% extension \Ind{A}{g} of macros/globular.tex has this category as its underlying category.
+\newcommand{\Indcat}[1]{\mathrm{Ind}(#1)}              % \Indcat{A}: the indiscrete category on A
+
+% Counting, searching and listing (Section "Counting, searching and listing natural numbers"); Q is a
+% property of natural numbers.
+\newcommand{\dotminus}{\mathbin{\dot{-}}}                % m \dotminus l: m - l if l <= m, and 0 if l > m
+\newcommand{\natcount}[2]{\operatorname{count}_{#1}(#2)}  % \natcount{Q}{r}: the number of natural numbers j < r with Q(j)
+\newcommand{\natsearch}[3]{\operatorname{search}_{#1}(#2,#3)} % \natsearch{Q}{b}{l}: the least j with l <= j < b and Q(j), and b if there is none
+\newcommand{\natsearchsteps}[4]{\operatorname{search}^{#2}_{#1}(#3,#4)} % \natsearchsteps{Q}{f}{b}{l}: the search with f steps
+\newcommand{\natlist}[3]{\operatorname{list}_{#1}(#2,#3)}  % \natlist{Q}{b}{e}: the e-th natural number below b with Q, counted from 0, and b if there is none

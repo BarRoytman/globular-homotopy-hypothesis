@@ -1,0 +1,305 @@
+% Lean: HomotopyHypothesis/FreeModels/RankedCells.lean, with RankedCellsDefs, RankedCellsBasic,
+% RankedCellsStages, RankedCellsChain, RankedCellsLift and RankedCellsPresentation; the headline
+% results are restated in HomotopyHypothesis/FreeModels/Main.lean.
+\section{Attaching ranked generators}
+\label{sec:ranked-cells}
+
+Throughout this section $\gext E$ is a globular extension. A system of ranked generators over a
+model $X$ of $\gext E$ consists of generators $g$, each with a dimension $\rgdim g$ and a rank
+$\rgrank g$, and of a boundary formula $\rgbd g$ for each generator: given a model $Y$, a morphism
+of models $f\colon X\to Y$ and cells of $Y$ for the generators of rank less than $\rgrank g$, it
+returns a boundary datum of dimension $\rgdim g$ in $Y$ (Definition~\ref{def:ranked-cells}). A
+solution at a morphism of models $f\colon X\to Y$ assigns to every generator $h$ a cell $y_h$ of
+$Y$ with the boundary its formula prescribes (Definition~\ref{def:ranked-cells-solution}). A
+universal solution $(Z,f_0,y^0)$ is a solution $y^0$ at a morphism of models $f_0\colon X\to Z$
+such that for every solution $y$ at a morphism of models $f\colon X\to Y$ there is exactly one
+morphism of models $g\colon Z\to Y$ with $g\circ f_0=f$ and $g(y^0_h)=y_h$ for every generator $h$
+(Definition~\ref{def:ranked-cells-universal}). Universal solutions are unique up to isomorphism
+(Lemma~\ref{lem:ranked-cells-unique}). If the system is natural, that is, if morphisms of models
+carry the formulas at solutions to the formulas at their images
+(Definition~\ref{def:ranked-cells-natural}), it has a universal solution
+(Theorem~\ref{thm:ranked-cells-universal}), and the base morphism of every universal solution is a
+relative cell complex that attaches the cell of each generator $g$ at step $\rgrank g$ and no
+other cell (Theorem~\ref{thm:ranked-cells-presentation}).
+
+The universal solution is the colimit of a chain of models whose $k$-th step attaches the
+generators of rank $k$. Naturality is used to show that the cells attached at the earlier steps
+form a solution, at every stage and in the colimit, and to extend a given solution along the
+steps. The construction appears only in the proof of
+Theorem~\ref{thm:ranked-cells-universal}; the proof of Theorem~\ref{thm:ranked-cells-presentation}
+presents the constructed solution and transports the presentation along the isomorphism of
+Lemma~\ref{lem:ranked-cells-unique}.
+
+Two features are nonstandard. The order of attachment is the rank, not the dimension: generators
+of any dimensions may share a rank, and the formula of $g$ reads only the cells of the generators
+of smaller rank. And a boundary formula is an arbitrary function of its arguments; naturality
+constrains it only at solutions. Section~\ref{sec:free-on} applies the two theorems to
+the cells of a globular set outside a sub-globular set, ranked by depth
+(Section~\ref{sec:depth}).
+
+\begin{definition}[System of ranked generators]
+  \label{def:ranked-cells}
+  \lean{HomotopyHypothesis.Model.RankedCells}
+  \leanok
+  \uses{def:model-cat, def:presheaf-cell, def:presheaf-bdry}
+  Let $\gext E$ be a globular extension and $X$ a model of $\gext E$. A \emph{system of ranked
+  generators} $S$ over $X$ consists of the following data.
+  \begin{enumerate}
+    \item[(1)] A set $G$, whose elements are the \emph{generators} of $S$.
+    \item[(2)] For every generator $g$, two natural numbers: its \emph{dimension} $\rgdim g$ and its
+      \emph{rank} $\rgrank g$.
+    \item[(3)] For every generator $g$, a \emph{boundary formula} $\rgbd g$, which assigns to every
+      model $Y$ of $\gext E$, every morphism of models $f\colon X\to Y$ and every family
+      $y=(y_h)_h$ of cells $y_h\in\modcell Y{\rgdim h}$ (Definition~\ref{def:presheaf-cell}),
+      indexed by the generators $h$ with $\rgrank h<\rgrank g$, a boundary datum
+      $\rgbd g(f,y)\in\Bd Y{\rgdim g}$ (Definition~\ref{def:presheaf-bdry}).
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Solutions]
+  \label{def:ranked-cells-solution}
+  \lean{HomotopyHypothesis.Model.RankedCells.IsSolBelow,
+    HomotopyHypothesis.Model.RankedCells.IsSol}
+  \leanok
+  \uses{def:ranked-cells, def:presheaf-cell, def:presheaf-bdry-of, def:model-cat}
+  Let $\gext E$ be a globular extension, $X$ a model of $\gext E$, $S$ a system of ranked
+  generators over $X$ with set of generators $G$, $Y$ a model of $\gext E$ and $f\colon X\to Y$ a
+  morphism of models. For a generator $g$ and a family $y$ of cells of $Y$ indexed by a set of
+  generators that contains every generator of rank less than $\rgrank g$, we write $\rgbd g(f,y)$
+  for the boundary formula of $g$ at $f$ and at the restriction of $y$ to the generators of rank
+  less than $\rgrank g$.
+  \begin{enumerate}
+    \item[(1)] Let $N\ge0$. A \emph{solution of $S$ below $N$ at $f$} is a family
+      $y=(y_h)_{h\in G,\ \rgrank h<N}$ of cells $y_h\in\modcell Y{\rgdim h}$ such that
+      $\modbdry y_h=\rgbd h(f,y)$ for every generator $h$ with $\rgrank h<N$, where $\modbdry y_h$
+      is the boundary of $y_h$ (Definition~\ref{def:presheaf-bdry-of}).
+    \item[(2)] A \emph{solution of $S$ at $f$} is a family $y=(y_h)_{h\in G}$ of cells
+      $y_h\in\modcell Y{\rgdim h}$ such that $\modbdry y_h=\rgbd h(f,y)$ for every generator $h$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Natural systems]
+  \label{def:ranked-cells-natural}
+  \lean{HomotopyHypothesis.Model.RankedCells.IsNatural}
+  \leanok
+  \uses{def:ranked-cells, def:ranked-cells-solution, def:presheaf-bdry-map, def:model-cat}
+  Let $\gext E$ be a globular extension and $X$ a model of $\gext E$. A system $S$ of ranked
+  generators over $X$ is \emph{natural} if for every generator $g$, all models $Y$ and $Y'$ of
+  $\gext E$, every morphism of models $k\colon Y\to Y'$, every morphism of models $f\colon X\to Y$
+  and every solution $y$ of $S$ below $\rgrank g$ at $f$
+  (Definition~\ref{def:ranked-cells-solution}),
+  \[
+    \rgbd g\bigl(k\circ f,\ (k(y_h))_{\rgrank h<\rgrank g}\bigr)=k\bigl(\rgbd g(f,y)\bigr),
+  \]
+  where the right side is the image of the boundary datum $\rgbd g(f,y)$ under $k$
+  (Definition~\ref{def:presheaf-bdry-map}).
+\end{definition}
+
+\begin{definition}[Universal solutions]
+  \label{def:ranked-cells-universal}
+  \lean{HomotopyHypothesis.Model.RankedCells.IsUniversal}
+  \leanok
+  \uses{def:ranked-cells, def:ranked-cells-solution, def:model-cat, def:presheaf-cell}
+  Let $\gext E$ be a globular extension, $X$ a model of $\gext E$ and $S$ a system of ranked
+  generators over $X$ with set of generators $G$. A \emph{universal solution} of $S$ consists of a
+  model $Z$ of $\gext E$, a morphism of models $f_0\colon X\to Z$, the \emph{base}, and a family
+  $y^0=(y^0_h)_{h\in G}$ of cells $y^0_h\in\modcell Z{\rgdim h}$ such that $y^0$ is a solution of
+  $S$ at $f_0$ (Definition~\ref{def:ranked-cells-solution}), and such that for every model $Y$ of
+  $\gext E$, every morphism of models $f\colon X\to Y$ and every solution $y$ of $S$ at $f$ there is
+  exactly one morphism of models $g\colon Z\to Y$ with $g\circ f_0=f$ and $g(y^0_h)=y_h$ for every
+  $h\in G$.
+\end{definition}
+
+\begin{remark}[What a boundary formula may read]
+  \label{rem:ranked-cells}
+  The values a boundary formula reads form a family indexed by the generators of smaller rank, so
+  the formula of $g$ can read neither the cell of $g$ nor the cell of any generator of rank at least
+  $\rgrank g$, whatever the dimensions. Nothing else is asked of a formula in
+  Definition~\ref{def:ranked-cells}: its values at different models and at different families are
+  unrelated. Naturality relates them only at solutions below the rank of the generator. The
+  restriction of a solution below $N$ to the generators of rank less than $M\le N$ is a solution
+  below $M$, and the restriction of a solution to the generators of rank less than $N$ is a
+  solution below $N$; so at a solution $y$ at $f$, the formula of every generator $g$ is read at a
+  solution below $\rgrank g$.
+
+  Being a universal solution is a universal property of the triple $(Z,f_0,y^0)$. The
+  formalization does not choose a universal solution; Theorem~\ref{thm:ranked-cells-universal}
+  states that one exists.
+\end{remark}
+
+\begin{lemma}[Universal solutions are unique up to isomorphism]
+  \label{lem:ranked-cells-unique}
+  \lean{HomotopyHypothesis.Model.RankedCells.IsUniversal.exists_iso}
+  \leanok
+  \uses{def:ranked-cells-universal, def:iso, def:model-cat}
+  Let $\gext E$ be a globular extension, $X$ a model of $\gext E$, $S$ a system of ranked
+  generators over $X$ with set of generators $G$, and $(Z_1,f_1,y^1)$ and $(Z_2,f_2,y^2)$ universal
+  solutions of $S$ (Definition~\ref{def:ranked-cells-universal}). Then there is an isomorphism of
+  models $e\colon Z_1\iso Z_2$ (Definition~\ref{def:iso}) with $e\circ f_1=f_2$ and $e(y^1_h)=y^2_h$
+  for every $h\in G$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:ranked-cells-universal, def:iso}
+  \leanok
+  Since $y^2$ is a solution at $f_2$ and $(Z_1,f_1,y^1)$ is universal, there is a morphism of
+  models $u\colon Z_1\to Z_2$ with $u\circ f_1=f_2$ and $u(y^1_h)=y^2_h$ for every $h$
+  (Definition~\ref{def:ranked-cells-universal}); symmetrically there is $v\colon Z_2\to Z_1$ with
+  $v\circ f_2=f_1$ and $v(y^2_h)=y^1_h$. The composite $v\circ u$ satisfies
+  $(v\circ u)\circ f_1=f_1$ and $(v\circ u)(y^1_h)=y^1_h$, and so does $\id_{Z_1}$. Applying the
+  universal property of $(Z_1,f_1,y^1)$ to its own solution $y^1$ at $f_1$, the uniqueness clause
+  gives $v\circ u=\id_{Z_1}$. In the same way $u\circ v=\id_{Z_2}$. So $u$ is the forward morphism
+  of an isomorphism $e$ with inverse $v$ (Definition~\ref{def:iso}), and $e$ has the two required
+  properties. Naturality of $S$ is not used.
+\end{proof}
+
+\begin{theorem}[Natural systems have universal solutions]
+  \label{thm:ranked-cells-universal}
+  \lean{HomotopyHypothesis.Model.rankedCells_exists_universal}
+  \leanok
+  \uses{def:ranked-cells, def:ranked-cells-natural, def:ranked-cells-universal, def:model-cat,
+    def:presheaf-cell}
+  Let $\gext E$ be a globular extension, $X$ a model of $\gext E$ and $S$ a natural system of
+  ranked generators over $X$ (Definitions~\ref{def:ranked-cells}
+  and~\ref{def:ranked-cells-natural}), with set of generators $G$. Then there are a model $Z$ of
+  $\gext E$, a morphism of models $f_0\colon X\to Z$ and cells $y^0_h\in\modcell Z{\rgdim h}$,
+  $h\in G$, such that $(Z,f_0,y^0)$ is a universal solution of $S$
+  (Definition~\ref{def:ranked-cells-universal}).
+\end{theorem}
+
+\begin{proof}
+  \uses{def:cell-data, def:attach-model, thm:attachment-exists, def:is-attachment,
+    def:ranked-cells-natural, def:ranked-cells-solution, lem:presheaf-bdry-of-map, def:chain,
+    def:chain-cocone, def:model-chain-colimit, thm:model-chain-colimit, def:attachment-lift,
+    lem:attachment-lift, def:chain-colimit, lem:chain-colimit-desc, lem:attachment-hom-ext,
+    lem:chain-colimit-hom-ext}
+  \leanok
+  For $k\ge0$ let $G_k=\{h\in G\mid\rgrank h=k\}$. Naturality of $S$
+  (Definition~\ref{def:ranked-cells-natural}) is used in Steps~2, 3 and~4, each time along a
+  different family of morphisms.
+
+  Step 1: the stages. By recursion on $k$ we define a model $\modstage Xk$, a morphism of models
+  $b_k\colon X\to\modstage Xk$ and cells $v^k_h\in\modcell{\modstage Xk}{\rgdim h}$ for the
+  generators $h$ with $\rgrank h<k$. Put $\modstage X0=X$ and $b_0=\id_X$, with no cells. Given
+  stage $k$, let $K_k$ be the cell data on $\modstage Xk$ (Definition~\ref{def:cell-data}) with set
+  $G_k$, dimensions $\rgdim h$ and boundary data $\rgbd h(b_k,v^k)$; these are defined, since the
+  generators of rank less than $\rgrank h=k$ are those with a cell in stage $k$. Let
+  $i_k\colon\modstage Xk\to\modstage X{k+1}$ be the morphism
+  $i_{K_k}\colon\modstage Xk\to\modattach{\modstage Xk}{K_k}$ of
+  Definition~\ref{def:attach-model}, which attaches cells $c_{k,h}$, $h\in G_k$, to $\modstage Xk$
+  along $K_k$ (Theorem~\ref{thm:attachment-exists}). Put $b_{k+1}=i_k\circ b_k$,
+  $v^{k+1}_h=i_k(v^k_h)$ for $\rgrank h<k$, and $v^{k+1}_h=c_{k,h}$ for $h\in G_k$.
+
+  Step 2: for every $k$, the family $v^k$ is a solution of $S$ below $k$ at $b_k$
+  (Definition~\ref{def:ranked-cells-solution}). By induction on $k$; for $k=0$ there is nothing to
+  show. Assume it for $k$, and let $h$ be a generator with $\rgrank h\le k$. By the induction
+  hypothesis, the restriction of $v^k$ to the generators of rank less than $\rgrank h$ is a
+  solution below $\rgrank h$ at $b_k$, and for those generators $h'$ we have
+  $v^{k+1}_{h'}=i_k(v^k_{h'})$, since $\rgrank{h'}<k$.
+  Naturality along $i_k$ therefore gives
+  $\rgbd h(b_{k+1},v^{k+1})=\rgbd h(i_k\circ b_k,(i_k(v^k_{h'}))_{h'})=i_k(\rgbd h(b_k,v^k))$. If
+  $\rgrank h<k$, then $\modbdry v^{k+1}_h=\modbdry i_k(v^k_h)=i_k(\modbdry v^k_h)$ by
+  Lemma~\ref{lem:presheaf-bdry-of-map}, and $\modbdry v^k_h=\rgbd h(b_k,v^k)$ by the induction
+  hypothesis. If $\rgrank h=k$, then $\modbdry c_{k,h}=i_k(\rgbd h(b_k,v^k))$ by condition~(1) of
+  Definition~\ref{def:is-attachment}. In both cases $\modbdry v^{k+1}_h=\rgbd h(b_{k+1},v^{k+1})$.
+
+  Step 3: the colimit and its solution. The models $\modstage Xk$ and the morphisms $i_k$ form a
+  chain in $\Mod{\gext E}$ starting at $X$ (Definition~\ref{def:chain}). Let $Z$ be its objectwise
+  colimit, with legs $\lambda_k\colon\modstage Xk\to Z$ (Definition~\ref{def:model-chain-colimit});
+  it is a colimit in $\Mod{\gext E}$ by Theorem~\ref{thm:model-chain-colimit}. Put
+  $f_0=\lambda_0\colon X\to Z$ and
+  $y^0_h=\lambda_{r+1}(c_{r,h})$ for a generator $h$ of rank $r$. Since
+  $\lambda_{k+1}\circ i_k=\lambda_k$ (Definition~\ref{def:chain-cocone}), an induction on $k$ gives
+  $\lambda_k\circ b_k=f_0$, and $\lambda_k(v^k_h)=y^0_h$ whenever $\rgrank h<k$: a cell
+  $v^{k+1}_h=i_k(v^k_h)$ goes to $\lambda_k(v^k_h)$, and a cell $v^{k+1}_h=c_{k,h}$ goes to $y^0_h$
+  by definition. Now let $h$ have rank $r$, so that $y^0_h=\lambda_{r+1}(v^{r+1}_h)$. By
+  Lemma~\ref{lem:presheaf-bdry-of-map} and Step~2,
+  $\modbdry y^0_h=\lambda_{r+1}(\modbdry v^{r+1}_h)=\lambda_{r+1}(\rgbd h(b_{r+1},v^{r+1}))$.
+  Naturality along $\lambda_{r+1}$, applied to the restriction of $v^{r+1}$ to the generators of
+  rank less than $r$, turns this into
+  $\rgbd h(\lambda_{r+1}\circ b_{r+1},(\lambda_{r+1}(v^{r+1}_{h'}))_{h'})=\rgbd h(f_0,y^0)$. So
+  $y^0$ is a solution of $S$ at $f_0$.
+
+  Step 4: universality. Let $Y$ be a model, $f\colon X\to Y$ a morphism of models and $y$ a
+  solution of $S$ at $f$. By recursion on $k$ we define morphisms of models
+  $\varphi_k\colon\modstage Xk\to Y$ with $\varphi_k\circ b_k=f$ and $\varphi_k(v^k_h)=y_h$ for
+  $\rgrank h<k$. Put $\varphi_0=f$. Given $\varphi_k$ and $h\in G_k$, the solution equation, the
+  two properties of $\varphi_k$ and naturality along $\varphi_k$, applied to the solution $v^k$
+  below $k$ of Step~2, give
+  \[
+    \modbdry y_h=\rgbd h(f,y)=\rgbd h\bigl(\varphi_k\circ b_k,(\varphi_k(v^k_{h'}))_{h'}\bigr)
+      =\varphi_k\bigl(\rgbd h(b_k,v^k)\bigr),
+  \]
+  the image under $\varphi_k$ of the boundary datum of $K_k$ at $h$. So the morphism
+  $\varphi_{k+1}=\modattlift{i_k}{\varphi_k}{(y_h)_{h\in G_k}}$ of
+  Definition~\ref{def:attachment-lift} is defined. It satisfies $\varphi_{k+1}\circ i_k=\varphi_k$
+  and $\varphi_{k+1}(c_{k,h})=y_h$ for $h\in G_k$ (Lemma~\ref{lem:attachment-lift}), which give the
+  two properties at $k+1$. The morphisms $\varphi_k$ form a cocone under the chain, and the
+  mediating morphism $g\colon Z\to Y$ from $\lambda$ to it (Definition~\ref{def:chain-colimit})
+  satisfies $g\circ\lambda_k=\varphi_k$ for every $k$ (Lemma~\ref{lem:chain-colimit-desc}). Hence
+  $g\circ f_0=\varphi_0=f$, and $g(y^0_h)=\varphi_{r+1}(c_{r,h})=y_h$ for $h$ of rank $r$.
+
+  For uniqueness, let $g'\colon Z\to Y$ be a morphism of models with $g'\circ f_0=f$ and
+  $g'(y^0_h)=y_h$ for every $h$. By induction on $k$, $g'\circ\lambda_k=\varphi_k$. For $k=0$ this
+  is $g'\circ f_0=f$. At $k+1$, the morphisms $g'\circ\lambda_{k+1}$ and $\varphi_{k+1}$ agree
+  after $i_k$, where both give $\varphi_k$, and at the attached cells $c_{k,h}$, where both give
+  $y_h$; so they are equal by Lemma~\ref{lem:attachment-hom-ext}. Thus $g'\circ\lambda_k=g\circ
+  \lambda_k$ for every $k$, and $g'=g$ by Lemma~\ref{lem:chain-colimit-hom-ext}.
+\end{proof}
+
+\begin{theorem}[The base of a universal solution is a relative cell complex]
+  \label{thm:ranked-cells-presentation}
+  \lean{HomotopyHypothesis.Model.rankedCells_exists_presentation}
+  \leanok
+  \uses{def:ranked-cells, def:ranked-cells-natural, def:ranked-cells-universal,
+    def:rel-cell-complex, def:attaches-exactly, def:presheaf-cell}
+  Let $\gext E$ be a globular extension, $X$ a model of $\gext E$, $S$ a natural system of ranked
+  generators over $X$ with set of generators $G$ (Definitions~\ref{def:ranked-cells}
+  and~\ref{def:ranked-cells-natural}), and $(Z,f_0,y^0)$ a universal solution of $S$
+  (Definition~\ref{def:ranked-cells-universal}). Then there is a presentation $P$ of
+  $f_0\colon X\to Z$ as a relative cell complex (Definition~\ref{def:rel-cell-complex}) that
+  attaches exactly the cells $(\rgdim h,y^0_h)\in\modcells Z$, $h\in G$, with the stage clauses
+  $R_h$, $h\in G$, where $R_h(k)$ holds if and only if $\rgrank h=k$
+  (Definition~\ref{def:attaches-exactly}).
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:ranked-cells-universal, thm:attachment-exists, thm:model-chain-colimit,
+    def:rel-cell-complex, def:presentation-index, def:attaches-exactly, lem:ranked-cells-unique,
+    def:presentation-push, lem:attaches-exactly-transport}
+  \leanok
+  First, the construction in the proof of Theorem~\ref{thm:ranked-cells-universal} gives a
+  universal solution $(Z',f'_0,y')$ of $S$ together with a presentation $P'$ of $f'_0$ as a
+  relative cell complex. With the notation of that proof, $Z'$ is the colimit of the chain of
+  stages $\modstage Xk$, with legs $\lambda_k$, $f'_0=\lambda_0$ and
+  $y'_h=\lambda_{r+1}(c_{r,h})$ for $h$ of rank $r$. The presentation $P'$ has the chain of the
+  $\modstage Xk$; at step $k$ the cell data $K_k$, with set $G_k$, and the cells $c_{k,h}$,
+  $h\in G_k$, which $i_k$ attaches
+  (Theorem~\ref{thm:attachment-exists}); and the cocone $\lambda$, a colimit by
+  Theorem~\ref{thm:model-chain-colimit}, with $\lambda_0=f'_0$
+  (Definition~\ref{def:rel-cell-complex}). Its index set is $\{(k,h)\mid k\ge0,\ h\in G_k\}$
+  (Definition~\ref{def:presentation-index}). The map $(k,h)\mapsto h$ is a bijection from it onto
+  $G$, with inverse $h\mapsto(\rgrank h,h)$. It sends $(k,h)$ to a generator $h$ with
+  $\rgrank h=k$, and $\modcellof{P'}{k,h}=(\rgdim h,\lambda_{k+1}(c_{k,h}))=(\rgdim h,y'_h)$. So
+  $P'$ attaches exactly the cells $(\rgdim h,y'_h)$, $h\in G$, with the stage clauses $R_h$
+  (Definition~\ref{def:attaches-exactly}).
+
+  Next, by Lemma~\ref{lem:ranked-cells-unique} there is an isomorphism of models $e\colon Z'\iso Z$
+  with $e\circ f'_0=f_0$ and $e(y'_h)=y^0_h$ for every $h$. The presentation $\modpush e{P'}$ of
+  $e\circ f'_0=f_0$ (Definition~\ref{def:presentation-push}) attaches exactly the cells
+  $e(\rgdim h,y'_h)=(\rgdim h,y^0_h)$, $h\in G$, with the same stage clauses, by
+  Lemma~\ref{lem:attaches-exactly-transport}(2).
+\end{proof}
+
+\begin{remark}[Reading the presentation]
+  \label{rem:ranked-cells-presentation}
+  By Remark~\ref{rem:attaches-exactly}, the presentation $P$ of
+  Theorem~\ref{thm:ranked-cells-presentation} attaches every cell $y^0_h$ exactly once, at step
+  $\rgrank h$, and no other cell; the cells attached at step $k$ are the cells of the generators of
+  rank $k$, in all dimensions. A step $k$ with no generator of rank $k$ attaches no cell. The
+  proof builds no chain of stages from $(Z,f_0,y^0)$ itself: it pushes the presentation $P'$ of the
+  base $f'_0$ of the constructed universal solution along the isomorphism $e$ of
+  Lemma~\ref{lem:ranked-cells-unique}, which satisfies $e\circ f'_0=f_0$. In the formalization the
+  pushed presentation, a presentation of $e\circ f'_0$, is read as a presentation of $f_0$ through
+  this equation, a step with no counterpart on paper.
+\end{remark}

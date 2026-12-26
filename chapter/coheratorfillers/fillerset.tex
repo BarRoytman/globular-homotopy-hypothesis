@@ -1,0 +1,320 @@
+% Section "The filler set of A" of the chapter "Relative cylinders over Ara coherators"
+% (ch:coheratorfillers). Lean: HomotopyHypothesis/CoheratorFillers/Recursion.lean and FillerSet.lean;
+% the results are restated in HomotopyHypothesis/CoheratorFillers/Main.lean.
+% Hypothesis ledger: blueprint/ledger/coheratorfillers-fillerset.md.
+
+\section{The filler set of $\gext A$}
+\label{sec:coheratorfillers-fillerset}
+
+This section defines the filler set $\cohfillers$ of $\gext A$ by recursion on the keys of marked
+generators, and proves that it is defined at every marked generator, that it satisfies the
+recursion equation and is the only filler set that does, and that it is consistent.
+
+Throughout the section $\Theta$ is a globular completion, $\gext A$ is a presented extension over
+$\Theta$ such that the set of all generators of $\gext A$ has the dimension property, $\chi$ is an
+admissible contraction of $\gext A$, and filler sets on $\gext A$ are filler sets for the operations
+$\extops{\id}$ of $\gext A$ (Definition~\ref{def:coherator-ops}). For a marked generator $(X,S)$ of
+$\gext A$ with $X\in\pgenof{\gext A}Tn$, the key is
+\[
+  \mkey XS=\mkeyat nS=\bigl(n+1,\ n+1-\leastdim S\bigr)
+\]
+(Definition~\ref{def:marked-key} and Remark~\ref{rem:marked-key-coherator}), and its second
+entry is at most its first.
+
+The value of $\cohfillers$ at a marked generator $(X,S)$ is the filler of $\gext A$ at $(X,S)$
+(Definition~\ref{def:coherator-filler}) relative to the values of $\cohfillers$ at the marked
+generators of smaller key. The definition below therefore builds, for every pair $(D,e)$ of
+natural numbers, a filler set $\fbelow De$ that holds the values at the marked generators of key
+less than $(D,e)$. Since the second entry of a key is at most its first entry, every key with first
+entry $D$ is less than $(D,D+1)$, so $\fbelow D{D+1}$ holds every value at a key whose first entry
+is at most $D$. It is the starting point for the keys with first entry $D+1$, and the recursion
+needs no limit step: it runs on the first entry $D$ and, for a fixed first entry, on the second
+entry $e$. Lemma~\ref{lem:coherator-filler-set-recursion} then states the recursion through the
+restriction of a filler set to the marked generators of smaller key, which the next definition
+introduces for every presented extension.
+
+\begin{definition}[The restriction to the marked generators of smaller key]
+  \label{def:filler-set-before}
+  \lean{HomotopyHypothesis.Globular.FillerSet.restrictBefore}
+  \leanok
+  \uses{def:presented-extension, def:composition-operations, def:filler-set, def:table-marking,
+    def:marked-key}
+  Let $\Theta$ be a globular extension, $\gext E$ a presented extension over $\Theta$, $\cops$
+  composition operations on $\gext E$, $\Phi$ a filler set on $\gext E$ for $\cops$, $T$ a table,
+  $S$ a marking of $T$ and $n$ a natural number. The restriction of $\Phi$ below the key of $S$ in
+  dimension $n$ is the restriction of $\Phi$ (Definition~\ref{def:filler-set}(3)) to the marked
+  generators $(X',S')$ of $\gext E$, with $X'\in\pgen{T'}{n'}$, such that the key of $S'$ in
+  dimension $n'$ is smaller than the key of $S$ in dimension $n$
+  (Definition~\ref{def:marked-key}(2)). For a generator $X\in\pgen Tn$ it is written
+  \[
+    \fsbefore\Phi XS=\fsres\Phi{\{(X',S')\mid X'\in\pgen{T'}{n'},\ \mkeyat{n'}{S'}<\mkeyat nS\}} .
+  \]
+\end{definition}
+
+The filler set $\fsbefore\Phi XS$ depends on $X$ only through its dimension $n$; it is the
+restriction of $\Phi$ to the marked generators whose key is less than $\mkey XS$
+(Remark~\ref{rem:marked-key-coherator}).
+
+\begin{definition}[The filler sets below a pair]
+  \label{def:fillers-below}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.extendAtKey,
+    HomotopyHypothesis.Globular.AraCoherator.fillersBelowAux,
+    HomotopyHypothesis.Globular.AraCoherator.fillersBelow}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:generator-dimension-property,
+    def:admissible-contraction, def:coherator-ops, def:filler-set, def:marking-least-dim,
+    def:coherator-filler, def:empty-filler-set}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that
+  the set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}) and $\chi$ an admissible contraction of
+  $\gext A$. Filler sets on $\gext A$ are filler sets for $\extops{\id}$.
+  \begin{enumerate}
+    \item[(1)] Let $\Phi$ be a filler set on $\gext A$ and $D$, $e$ natural numbers. The
+      \emph{extension of $\Phi$ at $(D,e)$} is the filler set $\fsextat\Phi De$ on $\gext A$ that
+      takes at a marked generator $(X,S)$, with $X\in\pgenof{\gext A}Tn$, the value
+      \[
+        \fsextat\Phi De(X,S)=
+        \begin{cases}
+          \cfill\Phi XS & \text{if } n+1=D \text{ and } (n+1)-\leastdim S=e,\\
+          \Phi(X,S) & \text{otherwise},
+        \end{cases}
+      \]
+      where $\cfill\Phi XS$ is the filler of $\gext A$ at $(X,S)$ relative to $\Phi$
+      (Definition~\ref{def:coherator-filler}). In the first case it is defined at $(X,S)$; in the
+      second it is defined at $(X,S)$ exactly when $\Phi$ is. The difference $(n+1)-\leastdim S$ is
+      taken to be $0$ when $\leastdim S>n+1$.
+    \item[(2)] For natural numbers $D$ and $e$, the filler set $\fbelow De$ on $\gext A$, the
+      \emph{filler set below $(D,e)$}, is defined by recursion on $D$ and, for a fixed $D$, by
+      recursion on $e$. For every natural number $e$,
+      \[
+        \fbelow 0e=\emptyfs ,
+      \]
+      the empty filler set (Definition~\ref{def:empty-filler-set}). For every natural number $D$,
+      \[
+        \fbelow{D+1}0=\fbelow D{D+1},
+      \]
+      and for every natural number $e$,
+      \[
+        \fbelow{D+1}{e+1}=\fsextat{\fbelow{D+1}e}{D+1}e .
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[The filler set of $\gext A$]
+  \label{def:coherator-filler-set}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.coheratorFillerSet}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:generator-dimension-property,
+    def:admissible-contraction, def:coherator-ops, def:filler-set, def:marking-least-dim,
+    def:coherator-filler, def:fillers-below}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that
+  the set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}) and $\chi$ an admissible contraction of
+  $\gext A$. The \emph{filler set of $\gext A$} is the filler set $\cohfillers$ on $\gext A$ for
+  $\extops{\id}$ that is defined at every marked generator $(X,S)$, with $X\in\pgenof{\gext A}Tn$,
+  with the value
+  \[
+    \cohfillers(X,S)=\cfill{\fbelow De}XS,\qquad D=n+1,\quad e=(n+1)-\leastdim S
+  \]
+  (Definitions~\ref{def:coherator-filler} and~\ref{def:fillers-below}), the difference being taken
+  to be $0$ when $\leastdim S>n+1$.
+\end{definition}
+
+The two filler sets $\fsbefore\Phi XS$ and $\fbelow De$ carry similar subscripts. The subscript
+$<(X,S)$ restricts to the marked generators whose key is less than $\mkey XS$, and the subscript
+$<(D,e)$ of the filler set below $(D,e)$ records that it holds the values of $\cohfillers$ at the
+marked generators of key less than $(D,e)$ (Lemma~\ref{lem:coherator-filler-set-recursion}(a)).
+
+\begin{remark}[The recursion and the keys]
+  \label{rem:coherator-filler-set-encoding}
+  Both recursions of Definition~\ref{def:fillers-below}(2) are formalized as recursions on the
+  natural numbers, written with the recursor of $\mathbb N$, the inner one nested in the outer. The
+  inner one starts from a given filler set and, at its step from $e$ to $e+1$, takes the extension
+  at $(D+1,e)$. The defining equations of Definitions~\ref{def:fillers-below}
+  and~\ref{def:coherator-filler-set} hold by definition. The order of $\lexst{\mathbb N}$ is not
+  encoded into a single natural number, and the definitions do not use the well-foundedness of
+  $\lexst{\mathbb N}$; that is used only in proofs by induction on keys
+  (Lemma~\ref{lem:coherator-key-induction}(b)).
+
+  For a marked generator $(X,S)$ with $X\in\pgenof{\gext A}Tn$, the two conditions $n+1=D$ and
+  $(n+1)-\leastdim S=e$ of Definition~\ref{def:fillers-below}(1) say that $\mkeyat nS=(D,e)$
+  (Definition~\ref{def:marked-key}(1)). So the extension at $(D,e)$ adds the values of the filler
+  of $\gext A$ at the marked generators of key $(D,e)$, and $\cohfillers(X,S)$ is the filler of
+  $\gext A$ relative to the filler set below the key of $(X,S)$. Since the generators of $\gext A$
+  have the dimension property, $\leastdim S\le n+1$ for every marked generator
+  (Remark~\ref{rem:marked-key-coherator}), so the convention on the difference is never used for a
+  marked generator of $\gext A$.
+\end{remark}
+
+\begin{lemma}[The recursion equation]
+  \label{lem:coherator-filler-set-recursion}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.fillersBelow_eq_restrict,
+    HomotopyHypothesis.CoheratorFillers.coheratorFillerSet_recursion,
+    HomotopyHypothesis.CoheratorFillers.eq_coheratorFillerSet}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:generator-dimension-property,
+    def:admissible-contraction, def:coherator-ops, def:filler-set, def:marked-key,
+    def:nat-well-order, def:lex-stages, def:lex-block, def:coherator-filler,
+    def:filler-set-before, def:fillers-below, def:coherator-filler-set}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that
+  the set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}) and $\chi$ an admissible contraction of
+  $\gext A$.
+  \begin{enumerate}
+    \item[(a)] For all natural numbers $D$ and $e$, the filler set below $(D,e)$ is the
+      restriction of $\cohfillers$ to the marked generators $(X,S)$ of $\gext A$, with
+      $X\in\pgenof{\gext A}Tn$, such that $\mkeyat nS<(D,e)$ in $\lexst{\mathbb N}$:
+      \[
+        \fbelow De=\fsres{\cohfillers}{\{(X,S)\mid X\in\pgenof{\gext A}Tn,\ \mkeyat nS<(D,e)\}}.
+      \]
+    \item[(b)] For every marked generator $(X,S)$ of $\gext A$,
+      \[
+        \cohfillers(X,S)=\cfill{\fsbefore{\cohfillers}XS}XS.
+      \]
+    \item[(c)] Let $\Phi$ be a filler set on $\gext A$ for $\extops{\id}$ such that, for every
+      marked generator $(X,S)$ of $\gext A$, the filler set $\Phi$ is defined at $(X,S)$ and
+      \[
+        \Phi(X,S)=\cfill{\fsbefore\Phi XS}XS.
+      \]
+      Then $\Phi=\cohfillers$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:coherator-key-induction}
+  In each part, two filler sets are compared at every marked generator $(X,S)$, with
+  $X\in\pgenof{\gext A}Tn$; two filler sets that have the same values at every marked generator
+  are equal. Write $\mkeyat nS=(n+1,m)$, where $m=n+1-\leastdim S\le n+1$.
+
+  (a) We argue by induction on $D$ and, in the successor case, by an inner induction on $e$.
+
+  \emph{Case $D=0$.} The filler set $\fbelow0e$ is the empty filler set. The restriction is
+  defined at no marked generator either, since the first entry $n+1$ of a key is positive, so no
+  key is less than $(0,e)$.
+
+  \emph{Case $(D+1,0)$.} By definition $\fbelow{D+1}0=\fbelow D{D+1}$, which by the induction
+  hypothesis on $D$ is the restriction of $\cohfillers$ to the marked generators of key less than
+  $(D,D+1)$. Restrictions to two sets with the same members are equal, and the two sets have the
+  same members: since $m\le n+1$, each of the conditions $(n+1,m)<(D+1,0)$ and
+  $(n+1,m)<(D,D+1)$ is equivalent to $n+1\le D$.
+
+  \emph{Case $(D+1,e+1)$}, assuming~(a) for $(D+1,e)$. Suppose first that $\mkeyat nS=(D+1,e)$,
+  that is, $n+1=D+1$ and $m=e$. Then $\fbelow{D+1}{e+1}(X,S)=\cfill{\fbelow{D+1}e}XS$ by
+  Definition~\ref{def:fillers-below}(1), and this is $\cohfillers(X,S)$ by
+  Definition~\ref{def:coherator-filler-set}; since $(D+1,e)<(D+1,e+1)$, the restriction also takes
+  the value $\cohfillers(X,S)$ at $(X,S)$. Suppose now that $\mkeyat nS\ne(D+1,e)$. Then
+  $\fbelow{D+1}{e+1}$ agrees with $\fbelow{D+1}e$ at $(X,S)$, hence, by the induction hypothesis on
+  $e$, with the restriction to the keys less than $(D+1,e)$. A key different from $(D+1,e)$ is less
+  than $(D+1,e)$ exactly when it is less than $(D+1,e+1)$, so this restriction agrees at $(X,S)$
+  with the restriction to the keys less than $(D+1,e+1)$.
+
+  (b) By Definition~\ref{def:coherator-filler-set}, $\cohfillers(X,S)=\cfill{\fbelow De}XS$
+  with $(D,e)=(n+1,m)=\mkeyat nS$. By~(a), $\fbelow De$ is the restriction of $\cohfillers$ to the
+  marked generators of key less than $\mkeyat nS$, which is $\fsbefore{\cohfillers}XS$ by
+  Definition~\ref{def:filler-set-before}.
+
+  (c) We show that $\Phi$ and $\cohfillers$ agree at every marked generator, by induction on keys
+  (Lemma~\ref{lem:coherator-key-induction}(b)). Let $(X,S)$ be a marked generator, and suppose that
+  $\Phi$ and $\cohfillers$ agree at every marked generator of key less than $\mkeyat nS$. The
+  restrictions $\fsbefore\Phi XS$ and $\fsbefore{\cohfillers}XS$ are both defined only at such
+  marked generators, and there they agree by the induction hypothesis, so they are equal. The
+  hypothesis on $\Phi$ and part~(b) then give
+  \[
+    \Phi(X,S)=\cfill{\fsbefore\Phi XS}XS=\cfill{\fsbefore{\cohfillers}XS}XS=\cohfillers(X,S).
+  \]
+\end{proof}
+
+\begin{theorem}[The filler set of $\gext A$]
+  \label{thm:coherator-filler-set}
+  \lean{HomotopyHypothesis.CoheratorFillers.coheratorFillerSet_isSome,
+    HomotopyHypothesis.Globular.AraCoherator.isFiller_coheratorFiller_restrictBefore,
+    HomotopyHypothesis.CoheratorFillers.isConsistent_coheratorFillerSet}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:generator-dimension-property,
+    def:admissible-contraction, def:coherator-filler, def:filler-set-before,
+    def:coherator-filler-set, def:filler-set-defined-everywhere, def:filler-relative,
+    def:consistent-filler-set}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that
+  the set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}) and $\chi$ an admissible contraction of
+  $\gext A$.
+  \begin{enumerate}
+    \item[(a)] The filler set $\cohfillers$ is defined at every marked generator of $\gext A$
+      (Definition~\ref{def:filler-set-defined-everywhere}).
+    \item[(b)] For every marked generator $(X,S)$ of $\gext A$, the cell
+      $\cfill{\fsbefore{\cohfillers}XS}XS$ is a filler of $(X,S)$ relative to
+      $\fsbefore{\cohfillers}XS$.
+    \item[(c)] The filler set $\cohfillers$ is consistent: for every marked generator $(X,S)$ of
+      $\gext A$, the cell $\cohfillers(X,S)$ is a filler of $(X,S)$ relative to $\cohfillers$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:coherator-key-induction, lem:coherator-filler-set-recursion, cor:filler-mono,
+    prop:coherator-filler, lem:filler-set-order}
+  (a) Definition~\ref{def:coherator-filler-set} assigns a value to every marked generator.
+
+  (b) We argue by induction on keys (Lemma~\ref{lem:coherator-key-induction}(b)). Let $(X,S)$ be a
+  marked generator, with $X\in\pgenof{\gext A}Tn$, and suppose that~(b) holds at every marked
+  generator of key less than $\mkeyat nS$. We check the two hypotheses of
+  Proposition~\ref{prop:coherator-filler} for the filler set $\fsbefore{\cohfillers}XS$ and the
+  marked generator $(X,S)$.
+
+  \emph{Step 1.} The filler set $\fsbefore{\cohfillers}XS$ is consistent. Let $(W,S')$ be a marked
+  generator at which $\fsbefore{\cohfillers}XS$ is defined, with $W\in\pgenof{\gext A}{T'}{n'}$.
+  Then $\mkeyat{n'}{S'}<\mkeyat nS$, and
+  \[
+    \fsbefore{\cohfillers}XS(W,S')=\cohfillers(W,S')=\cfill{\fsbefore{\cohfillers}W{S'}}W{S'}
+  \]
+  by Lemma~\ref{lem:coherator-filler-set-recursion}(b). By the induction hypothesis, this cell is
+  a filler of $(W,S')$ relative to $\fsbefore{\cohfillers}W{S'}$. The order of keys is transitive
+  (Lemma~\ref{lem:coherator-key-induction}(a)), so every marked generator of key less than
+  $\mkeyat{n'}{S'}$ has key less than $\mkeyat nS$, and therefore
+  $\fsbefore{\cohfillers}W{S'}\le\fsbefore{\cohfillers}XS$ in the sense of
+  Definition~\ref{def:filler-set}(4). By Corollary~\ref{cor:filler-mono}(a), the cell is a filler
+  of $(W,S')$ relative to $\fsbefore{\cohfillers}XS$.
+
+  \emph{Step 2.} The filler set $\fsbefore{\cohfillers}XS$ is defined at every marked generator of
+  key less than $\mkeyat nS$, because $\cohfillers$ is defined at every marked generator, by~(a).
+
+  \emph{Step 3.} By Steps~1 and~2, Proposition~\ref{prop:coherator-filler} applies to
+  $\fsbefore{\cohfillers}XS$ and $(X,S)$, and shows that $\cfill{\fsbefore{\cohfillers}XS}XS$ is a
+  filler of $(X,S)$ relative to $\fsbefore{\cohfillers}XS$.
+
+  (c) Let $(X,S)$ be a marked generator. By Lemma~\ref{lem:coherator-filler-set-recursion}(b),
+  $\cohfillers(X,S)=\cfill{\fsbefore{\cohfillers}XS}XS$, which by~(b) is a filler of $(X,S)$
+  relative to $\fsbefore{\cohfillers}XS$. Since $\fsbefore{\cohfillers}XS$ is a restriction of
+  $\cohfillers$, the relation $\fsbefore{\cohfillers}XS\le\cohfillers$ holds
+  (Lemma~\ref{lem:filler-set-order}(c)), and Corollary~\ref{cor:filler-mono}(a) shows that
+  $\cohfillers(X,S)$ is a filler of $(X,S)$ relative to $\cohfillers$.
+
+  The recursion of Definitions~\ref{def:fillers-below} and~\ref{def:coherator-filler-set} imposes no
+  condition on the values, because the filler of $\gext A$ is formed relative to every filler set
+  (Definition~\ref{def:coherator-filler}). For this reason the filler property of the values is
+  proved after the recursion, by the induction on keys in~(b).
+\end{proof}
+
+By Lemma~\ref{lem:coherator-filler-set-recursion}(b), the cell of part~(b) of
+Theorem~\ref{thm:coherator-filler-set} is the value $\cohfillers(X,S)$. So every value of
+$\cohfillers$ is a filler relative to the values of $\cohfillers$ at the marked generators of
+smaller key.
+
+\begin{remark}[Markings without a higher mark]
+  \label{rem:coherator-filler-set-no-higher-mark}
+  This remark records which values the recursion reads when the marking has no higher mark. Let
+  $(X,S)$ be a marked generator of $\gext A$, with $X\in\pgenof{\gext A}Tn$, such that $S$ has no
+  higher mark (Definition~\ref{def:higher-mark}). Then every cell of $\gs T$ lies in the enlarged
+  set $\enlarged S$ (Lemma~\ref{lem:marking-enlarged-full}(a)), so $S$ has no enlarged marking,
+  and condition~(iv) of Proposition~\ref{prop:filler-through} imposes nothing. Moreover, the value
+  $\cohfillers(X,S)$ reads no value of $\cohfillers$ at a marked generator $(X,S')$ with $S'$ a
+  marking of $T$ that contains $S$ properly. Indeed, by
+  Lemma~\ref{lem:coherator-filler-set-recursion}(b) the value is formed relative to
+  $\fsbefore{\cohfillers}XS$, which is defined only at marked generators of key less than
+  $\mkey XS$. Every mark of such a marking $S'$ is a mark of $S$, so it has dimension
+  $\leastdim S$, since $S$ has no higher mark and no mark of $S$ has dimension less than
+  $\leastdim S$ (Remark~\ref{rem:higher-mark}). Also, $S'$ has a mark
+  (Definition~\ref{def:table-marking}). Hence
+  $\leastdim{S'}=\leastdim S$, and $(X,S')$ has the same key as $(X,S)$.
+\end{remark}

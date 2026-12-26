@@ -1,0 +1,444 @@
+% Lean: HomotopyHypothesis/Supports/{Built,BuiltElements}.lean.
+\section{Cells built from a set}
+\label{sec:supports-built}
+
+Throughout this section $\Theta$ and $\gext D$ are globular extensions and
+$F\colon\Theta\to\gext D$ is a morphism of globular extensions with a presentation $P$ as a
+relative cellular morphism (Definition~\ref{def:rel-cellular}), whose generators $g$ have arities
+$\arity g$, objects of $\Theta$, numbers $\gendim g$ and cells
+$\genfill g\in\Cells{\gext D}{\gendim g+1}{F(\arity g)}$
+(Definition~\ref{def:presentation-generators}); each lemma says whether it assumes $\Theta$ to be
+a globular completion, or tabular. As in Section~\ref{sec:supports-submodels}, $Q$ is a
+presentation of a morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex,
+with index set $\modidx Q$ and attached cells $z_s$, so that $\modcellof Qs=(\dim_n a,z_s)$ for
+$s=(n,a)$. For a $k$-cell $u$ of $\Theta$ at an object $b'$ of $\Theta$, $F(u)$ is its image, a
+$k$-cell of $\gext D$ at $F(b')$ (Definition~\ref{def:image-cell}). For a generator $g$ and an
+element $w\in Y(F(\arity g))$, the restriction $\modres{\genfill g}w$ is a $(\gendim g+1)$-cell of
+$Y$. The functor of $\Theta$ from the globes is written $\incl_\Theta$, and that of $\gext D$ is
+written $\incl$.
+
+For a set $S\subseteq\modidx Q$ of indices, the cells of $Y$ built from $S$ form the least set of
+cells of $Y$ that contains the cells $i(x)$, the attached cells $z_s$ with $s\in S$, and every
+cell $\modres{\genfill g}w$ whose restrictions $\modres{F(u)}w$, for the cells $u$ of $\Theta$ at
+$\arity g$, all belong to it (Definition~\ref{def:built-cells}). An element of $Y$ is built from
+$S$ when all its cells are, and these elements form a sub-presheaf $\builtsub YPS$ of $Y$
+(Definition~\ref{def:built-elements}). The set $S$ is closed for $P$ when the source and the
+target of every attached cell $z_s$, $s\in S$, of positive dimension are built from $S$
+(Definition~\ref{def:closed-for}); over a completion, the sets closed for $P$ are the closed sets
+of Definition~\ref{def:closed-index-set} (Theorem~\ref{thm:closed-iff-closed-for}). Being built
+from $S$ is monotone in $S$ (Lemma~\ref{lem:built-mono}). Over a globular completion $\Theta$,
+the normal form of cells (Theorem~\ref{thm:normal-form}) inverts the rules: $z_s$ is built from
+$S$ only if
+$s\in S$, and $\modres{\genfill g}w$ only if all the restrictions $\modres{F(u)}w$ are
+(Lemma~\ref{lem:built-inversion}). With induction on cells, a cell built from every member of a
+family of sets is built from their intersection (Lemma~\ref{lem:built-intersection}). With
+induction on morphisms, an element $w$ of $Y$ at the image $F(b')$ of an object of $\Theta$ is
+built from $S$ as soon as its restrictions $\modres{F(u)}w$ along the images of the cells of
+$\Theta$ at $b'$ are (Lemma~\ref{lem:built-components}); at a globe, the restrictions along the
+morphisms of globes suffice (Lemma~\ref{lem:built-globe}). Over a completion, $\builtsub YPS$ is
+closed under amalgamation (Lemma~\ref{lem:built-amalgamation}) and contains $w$ as soon as it
+contains $\modres{\genfill g}w$ (Lemma~\ref{lem:built-saturation}); over every $\Theta$, it
+contains the image of $i$ (Lemma~\ref{lem:built-base}). Over a tabular $\Theta$, every cell and
+every element of $Y$ built from $S$ lies in the submodel $\subon YS$
+(Lemma~\ref{lem:built-in-submodel}).
+
+The notion is auxiliary: through it the normal form enters the proofs of the chapter. Closed
+sets, supports and subcomplexes are defined from $Q$ alone
+(Definitions~\ref{def:closed-index-set}, \ref{def:support} and~\ref{def:subcomplex}), while
+being built from $S$ depends on $P$. Nor is it a notion of leaves of terms
+(Section~\ref{sec:normal-form-cell-terms}): the rule for a cell $\modres{\genfill g}w$ asks every
+restriction $\modres{F(u)}w$ to be built from $S$, not only the components of $w$
+(Remark~\ref{rem:normal-form-induction}), whereas a node of a term has children for the long
+components of $w$ only. The rule does not ask $w$ to lie outside the image of $i$; when
+$w=i(x)$, the cell $\modres{\genfill g}w$ is also the cell $i(\modres{\genfill g}x)$ of the first
+rule.
+
+\begin{definition}[Cells built from a set]
+  \label{def:built-cells}
+  \lean{HomotopyHypothesis.Model.CellBuiltFrom}
+  \leanok
+  \uses{def:rel-cellular, def:tower-generator, def:presentation-generators, def:cell,
+    def:image-cell, def:rel-cell-complex, def:presentation-index, def:presheaf-cell}
+  Let $\Theta$ and $\gext D$ be globular extensions, $F\colon\Theta\to\gext D$ a morphism of
+  globular extensions with a presentation $P$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}), whose generators $g$ have arities $\arity g$, numbers
+  $\gendim g$ and cells $\genfill g$ (Definition~\ref{def:presentation-generators}), $Q$ a
+  presentation of a morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}), with index set $\modidx Q$ and attached cells
+  $\modcellof Qs$ (Definition~\ref{def:presentation-index}), and $S\subseteq\modidx Q$. The set
+  of the cells of $Y$ \emph{built from $S$} (for $P$) is the least subset $B$ of $\modcells Y$
+  (Definition~\ref{def:presheaf-cell}) with the following three properties.
+  \begin{enumerate}
+    \item[(1)] $(k,i(x))\in B$ for every $k\ge0$ and every $k$-cell $x$ of $X$.
+    \item[(2)] $\modcellof Qs\in B$ for every $s\in S$.
+    \item[(3)] For every generator $g$ of the tower of $P$ (Definition~\ref{def:tower-generator})
+      and every $w\in Y(F(\arity g))$: if $(k,\modres{F(u)}w)\in B$ for every $k\ge0$ and every $k$-cell $u$ of $\Theta$ at
+      $\arity g$ (Definition~\ref{def:cell}), where $F(u)$ is the image of $u$
+      (Definition~\ref{def:image-cell}), then $(\gendim g+1,\modres{\genfill g}w)\in B$.
+  \end{enumerate}
+  A $k$-cell $y$ of $Y$ is \emph{built from $S$} if $(k,y)\in B$.
+\end{definition}
+
+\begin{definition}[Elements built from a set]
+  \label{def:built-elements}
+  \lean{HomotopyHypothesis.Model.builtSub}
+  \leanok
+  \uses{def:rel-cellular, def:built-cells, def:cell, def:sub-presheaf}
+  Let $\Theta$ and $\gext D$ be globular extensions, $F\colon\Theta\to\gext D$ a morphism of
+  globular extensions with a presentation $P$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}), $Q$ a
+  presentation of a morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex,
+  and $S\subseteq\modidx Q$. An element $y\in Y(b)$, at an object $b$ of $\gext D$, is
+  \emph{built from $S$} if the $k$-cell $\modres hy$ of $Y$ is built from $S$
+  (Definition~\ref{def:built-cells}) for every $k\ge0$ and every $k$-cell $h$ of $\gext D$ at $b$
+  (Definition~\ref{def:cell}). The elements built from $S$ form a sub-presheaf $\builtsub YPS$ of
+  $Y$ (Definition~\ref{def:sub-presheaf}): $\builtsub YPS(b)$ is the set of the elements of $Y(b)$
+  built from $S$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:presheaf, def:sub-presheaf}
+  \leanok
+  The family $\builtsub YPS$ is closed under restriction, as Definition~\ref{def:sub-presheaf}
+  requires. Let $y\in\builtsub YPS(b)$ and let $f\colon b_1\to b$ be a morphism of $\gext D$. For
+  every $k$-cell $h$ of $\gext D$ at $b_1$, the composite $f\circ h$ is a $k$-cell at $b$, and
+  $\modres h{(\modres fy)}=\modres{(f\circ h)}y$ (Definition~\ref{def:presheaf}), which is built
+  from $S$. So $\modres fy\in\builtsub YPS(b_1)$.
+\end{proof}
+
+\begin{definition}[Sets closed for a presentation]
+  \label{def:closed-for}
+  \lean{HomotopyHypothesis.Model.IsClosedFor}
+  \leanok
+  \uses{def:rel-cellular, def:built-cells, def:presentation-index, def:presheaf-cell}
+  Let $\Theta$ and $\gext D$ be globular extensions, $F\colon\Theta\to\gext D$ a morphism of
+  globular extensions with a presentation $P$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}), and $Q$ a
+  presentation of a morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex.
+  A set $S\subseteq\modidx Q$ is \emph{closed for $P$} if for every $s\in S$, every $m\ge0$ and
+  every $(m+1)$-cell $y$ of $Y$ with $\modcellof Qs=(m+1,y)$
+  (Definition~\ref{def:presentation-index}), the source and the target of $y$
+  (Definition~\ref{def:presheaf-cell}), which are $m$-cells of $Y$, are built from $S$
+  (Definition~\ref{def:built-cells}).
+\end{definition}
+
+\begin{lemma}[Monotonicity]
+  \label{lem:built-mono}
+  \lean{HomotopyHypothesis.Model.CellBuiltFrom.mono}
+  \leanok
+  \uses{def:rel-cellular, def:built-cells}
+  Let $\Theta$ and $\gext D$ be globular extensions, $F\colon\Theta\to\gext D$ a morphism of
+  globular extensions with a presentation $P$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}), $Q$ a
+  presentation of a morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex,
+  and $S\subseteq S'\subseteq\modidx Q$. Every cell of $Y$ built from $S$
+  (Definition~\ref{def:built-cells}) is built from $S'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:built-cells}
+  \leanok
+  By the minimality in Definition~\ref{def:built-cells}, that is, by induction on the three
+  rules: the set of the cells built from $S'$ has the three properties of that definition for
+  $S$. It contains the cells $(k,i(x))$, by property~(1) for $S'$. It contains the attached cells
+  $\modcellof Qs$ with $s\in S$, by property~(2) for $S'$, since $s\in S'$. If it contains
+  $(k,\modres{F(u)}w)$ for every cell $u$ of $\Theta$ at $\arity g$, it contains
+  $(\gendim g+1,\modres{\genfill g}w)$, by property~(3) for $S'$. So it contains the least set with
+  these properties for $S$.
+\end{proof}
+
+\begin{lemma}[Inversion of the rules over a completion]
+  \label{lem:built-inversion}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.cellBuiltFrom_cellOf_iff,
+    HomotopyHypothesis.Globular.IsCompletion.cellBuiltFrom_gen_iff}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:tower-generator, def:presentation-generators,
+    def:cell, def:image-cell, def:presentation-index, def:built-cells}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}),
+  $F\colon\Theta\to\gext D$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism, whose generators $g$ have arities $\arity g$, numbers $\gendim g$
+  and cells $\genfill g$, $Q$ a presentation of a morphism of models $i\colon X\to Y$ of
+  $\gext D$ as a relative cell complex, and $S\subseteq\modidx Q$.
+  \begin{enumerate}
+    \item[(1)] For every $s\in\modidx Q$, the attached cell $\modcellof Qs$ is built from $S$
+      (Definition~\ref{def:built-cells}) if and only if $s\in S$.
+    \item[(2)] For every generator $g$ of the tower of $P$ (Definition~\ref{def:tower-generator})
+      and every $w\in Y(F(\arity g))$, the $(\gendim g+1)$-cell $\modres{\genfill g}w$ is built from $S$ if and only if the $k$-cell
+      $\modres{F(u)}w$ is built from $S$ for every $k\ge0$ and every $k$-cell $u$ of $\Theta$ at
+      $\arity g$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:built-cells, thm:normal-form, def:normal-cell-map, def:presheaf-hom}
+  \leanok
+  The ``if'' directions are properties~(2) and~(3) of Definition~\ref{def:built-cells}. For the
+  ``only if'' directions, first, every built cell is produced by one of the three rules from
+  built cells: the built cells that are a cell $(k,i(x))$, an attached cell $\modcellof Qr$ with
+  $r\in S$, or a cell $(\gendim{g'}+1,\modres{\genfill{g'}}{w'})$ with every
+  $(k,\modres{F(u)}{w'})$ built from $S$, form a set with the three properties of the definition,
+  which therefore contains every built cell. Next, these three forms are compared with the given
+  cell through the normal-form map $\ncmap PQ$ (Definition~\ref{def:normal-cell-map}), which is
+  injective since $\Theta$ is a completion (Theorem~\ref{thm:normal-form}). A cell
+  $(\gendim{g'}+1,\modres{\genfill{g'}}{w'})$ with $w'=i(x)$ for some $x\in X(F(\arity{g'}))$ is
+  the old cell $(\gendim{g'}+1,i(\modres{\genfill{g'}}x))$, by the naturality of $i$
+  (Definition~\ref{def:presheaf-hom}); otherwise it is the value of $\ncmap PQ$ at the pair
+  $(g',w')$.
+
+  (1) The cell $\modcellof Qs$ is the value of $\ncmap PQ$ at the index $s$. By the injectivity
+  of $\ncmap PQ$, it is neither an old cell nor the value at a pair $(g',w')$. So it is an attached
+  cell $\modcellof Qr$ with $r\in S$, and $r=s$ by the injectivity again; hence $s\in S$.
+
+  (2) If $w=i(x)$ for some $x\in X(F(\arity g))$, every restriction
+  $\modres{F(u)}w=i(\modres{F(u)}x)$ is an old cell, built from $S$ by property~(1), so the right
+  side holds whether or not the left side does. Otherwise $(\gendim g+1,\modres{\genfill g}w)$ is
+  the value of $\ncmap PQ$ at $(g,w)$. By the injectivity of $\ncmap PQ$, it is neither an old cell
+  nor an attached cell, and it is a cell $(\gendim{g'}+1,\modres{\genfill{g'}}{w'})$ with $w'$
+  outside the image of $i$ only if $(g',w')=(g,w)$. So it is produced by property~(3) from
+  $(g,w)$ itself: every $(k,\modres{F(u)}w)$ is built from $S$.
+\end{proof}
+
+\begin{lemma}[Intersections]
+  \label{lem:built-intersection}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.cellBuiltFrom_iInter}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:rel-cell-complex, def:presentation-index,
+    def:presheaf-cell, def:built-cells}
+  Let $\Theta$ be a globular completion, $F\colon\Theta\to\gext D$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $Q$ a presentation of a
+  morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex, $J$ a set,
+  $(S_j)_{j\in J}$ a family of subsets of $\modidx Q$, and $(k,y)\in\modcells Y$ a cell of $Y$
+  that is built from $S_j$ for every $j\in J$ (Definition~\ref{def:built-cells}). Then $(k,y)$
+  is built from $\bigcap_{j\in J}S_j$, the set of the $s\in\modidx Q$ with $s\in S_j$ for every
+  $j\in J$ (all of $\modidx Q$ when $J$ is empty).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:cell-induction, lem:built-inversion, def:built-cells}
+  \leanok
+  By induction on the cells of $Y$ (Lemma~\ref{lem:cell-induction}), for the property
+  $\mathcal R(y)$: if $y$ is built from every $S_j$, then $y$ is built from
+  $U=\bigcap_{j\in J}S_j$. An old cell $i(x)$ is built from $U$ by property~(1) of
+  Definition~\ref{def:built-cells}. Let $s\in\modidx Q$ be an index whose attached cell
+  $\modcellof Qs$ is built from every $S_j$. Then $s\in S_j$ for every $j$, by
+  Lemma~\ref{lem:built-inversion}(1), so $s\in U$, and $\modcellof Qs$ is built from $U$ by
+  property~(2). Let $g$ be a generator and $w\in Y(F(\arity g))$ an element outside the image of
+  $i$ such that $\modres{\genfill g}w$ is built from every $S_j$, and suppose that $\mathcal R$
+  holds for every cell $\modres{F(u)}w$. By Lemma~\ref{lem:built-inversion}(2), every
+  $\modres{F(u)}w$ is built from every $S_j$, hence from $U$ by $\mathcal R$; so
+  $\modres{\genfill g}w$ is built from $U$ by property~(3). The induction hypotheses on sources
+  and targets are not used.
+\end{proof}
+
+\begin{lemma}[Elements at the image of an object of the completion]
+  \label{lem:built-components}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.mem_builtSub_iff}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:cell, def:image-cell, def:built-cells,
+    def:built-elements}
+  Let $\Theta$ be a globular completion, $F\colon\Theta\to\gext D$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $Q$ a presentation of a
+  morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex,
+  $S\subseteq\modidx Q$, $b'$ an object of $\Theta$ and $w\in Y(F(b'))$. Then
+  $w\in\builtsub YPS(F(b'))$ (Definition~\ref{def:built-elements}) if and only if the $k$-cell
+  $\modres{F(u)}w$ of $Y$ is built from $S$ (Definition~\ref{def:built-cells}) for every $k\ge0$
+  and every $k$-cell $u$ of $\Theta$ at $b'$, where $F(u)$ is the image of $u$
+  (Definition~\ref{def:image-cell}).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:morphism-induction, def:built-cells, def:built-elements, def:image-cell,
+    def:presheaf}
+  \leanok
+  ``Only if'': each image $F(u)$ is a $k$-cell of $\gext D$ at $F(b')$
+  (Definition~\ref{def:image-cell}), so $\modres{F(u)}w$ is built from $S$ by
+  Definition~\ref{def:built-elements}. ``If'': by induction on the cells of $\gext D$ at $F(b')$
+  (Lemma~\ref{lem:morphism-induction}), for the property $\mathcal R(h)$ of a $k$-cell $h$ of
+  $\gext D$ at $F(b')$: the $k$-cell $\modres hw$ of $Y$ is built from $S$. For an image $F(u)$
+  of a cell $u$ of $\Theta$ at $b'$, this is the hypothesis. Let $g$ be a generator and
+  $v\colon F(\arity g)\to F(b')$ a morphism of $\gext D$, and suppose that $\mathcal R$ holds for
+  every composite $v\circ F(u)$, $u$ a cell of $\Theta$ at $\arity g$. Restriction is functorial
+  (Definition~\ref{def:presheaf}), so $\modres{(v\circ\genfill g)}w=\modres{\genfill g}{(\modres vw)}$,
+  and the restrictions of the element $\modres vw\in Y(F(\arity g))$ along the images $F(u)$ are
+  the cells $\modres{F(u)}{(\modres vw)}=\modres{(v\circ F(u))}w$, which are built from $S$ by
+  $\mathcal R$. So $\modres{(v\circ\genfill g)}w$ is built from $S$, by property~(3) of
+  Definition~\ref{def:built-cells}. The induction hypotheses on sources and targets are not used.
+\end{proof}
+
+\begin{lemma}[Elements at a globe]
+  \label{lem:built-globe}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.mem_builtSub_globe_iff}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:globe-morphisms, def:presheaf-cell,
+    def:built-cells, def:built-elements}
+  Let $\Theta$ be a globular completion, $F\colon\Theta\to\gext D$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $Q$ a presentation of a
+  morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex,
+  $S\subseteq\modidx Q$, $m\ge0$ and $y$ an $m$-cell of $Y$ (Definition~\ref{def:presheaf-cell}).
+  Then $y\in\builtsub YPS(\incl(\D m))$ (Definition~\ref{def:built-elements}) if and only if the
+  $k$-cell $\modres{\incl(\gamma)}y$ of $Y$ is built from $S$ (Definition~\ref{def:built-cells})
+  for every $k\ge0$ and every morphism of globes $\gamma\colon\D k\to\D m$
+  (Definition~\ref{def:globe-morphisms}).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:built-components, cor:completion-globes-full, def:globular-functor, def:cell,
+    def:built-elements}
+  \leanok
+  ``Only if'': $\incl(\gamma)$ is a $k$-cell of $\gext D$ at $\incl(\D m)$
+  (Definition~\ref{def:cell}), and Definition~\ref{def:built-elements} applies. ``If'': by
+  condition~(1) of Definition~\ref{def:globular-functor}, $F(\incl_\Theta(\D m))=\incl(\D m)$
+  and $F(\incl_\Theta(\gamma))=\incl(\gamma)$ for every morphism of globes $\gamma$, so
+  Lemma~\ref{lem:built-components} applies to $y$ at the object $\incl_\Theta(\D m)$ of $\Theta$.
+  Since $\Theta$ is a completion, every $k$-cell of $\Theta$ at $\incl_\Theta(\D m)$ is
+  $\incl_\Theta(\gamma)$ for a morphism of globes $\gamma\colon\D k\to\D m$
+  (Corollary~\ref{cor:completion-globes-full}), and its image is $\incl(\gamma)$. So the
+  hypothesis of Lemma~\ref{lem:built-components} is the hypothesis here, and $y$ is built from
+  $S$. In the formalization, $F(\incl_\Theta(\D m))=\incl(\D m)$ is an equation of objects that
+  does not hold by definition, and $y$ is read at $F(\incl_\Theta(\D m))$ through its transport
+  morphism (Remark~\ref{rem:transport}).
+\end{proof}
+
+\begin{lemma}[Built elements are closed under amalgamation]
+  \label{lem:built-amalgamation}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.isClosedUnderAmalgamation_builtSub}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:rel-cell-complex, def:built-elements,
+    def:submodel}
+  Let $\Theta$ be a globular completion, $F\colon\Theta\to\gext D$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, and $Q$ a presentation of
+  a morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex. For every
+  $S\subseteq\modidx Q$, the sub-presheaf $\builtsub YPS$ (Definition~\ref{def:built-elements}) is
+  closed under amalgamation in $Y$ (Definition~\ref{def:submodel}).
+\end{lemma}
+
+\begin{proof}
+  \uses{def:globular-extension, lem:image-cocone, lem:colimit-unique,
+    thm:completion-table-cells, lem:image-cell-globe, lem:built-components, def:built-elements,
+    def:presheaf, def:submodel}
+  \leanok
+  Let $T$ be a table, $c$ a colimit cocone under $\incl\circ\diag T$ in $\gext D$, with vertex
+  $Z$ and legs $c_v$, and $x\in Y(Z)$ with $\modres{c_v}x\in\builtsub YPS$ for every vertex $v$
+  (Definition~\ref{def:submodel}).
+
+  First, $c$ is compared with a cocone that comes from $\Theta$. The extension $\Theta$ has a
+  colimit cocone $c'$ under $\incl_\Theta\circ\diag T$ (Definition~\ref{def:globular-extension}),
+  with vertex $Z'$ and legs $c'_v$. Its image $\cimg F{c'}$, with vertex $F(Z')$ and the image
+  cells $F(c'_v)$ as legs, is a colimit cocone under $\incl\circ\diag T$
+  (Lemma~\ref{lem:image-cocone}). So there is an isomorphism $e\colon F(Z')\to Z$ with
+  $e\circ F(c'_v)=c_v$ for every vertex $v$ (Lemma~\ref{lem:colimit-unique}).
+
+  Next, $\modres ex\in Y(F(Z'))$ is built from $S$, by Lemma~\ref{lem:built-components} at the
+  object $Z'$ of $\Theta$. Let $u$ be a $k$-cell of $\Theta$ at $Z'$. Since $\Theta$ is a
+  completion, $u=c'_v\circ\incl_\Theta(\gamma)$ for a vertex $v$ and a morphism of globes
+  $\gamma$ (Theorem~\ref{thm:completion-table-cells}), and then
+  $F(u)=F(c'_v)\circ\incl(\gamma)$ (Lemma~\ref{lem:image-cell-globe}(1)). So
+  \[
+    \modres{F(u)}{(\modres ex)}=\modres{(e\circ F(c'_v)\circ\incl(\gamma))}x
+      =\modres{\incl(\gamma)}{(\modres{c_v}x)}
+  \]
+  (Definition~\ref{def:presheaf}), a cell of the element $\modres{c_v}x$, which is built from $S$
+  by hypothesis.
+
+  Finally, $\builtsub YPS$ is closed under restriction (Definition~\ref{def:built-elements}), so
+  $x=\modres{(e^{-1})}{(\modres ex)}$ lies in $\builtsub YPS(Z)$.
+\end{proof}
+
+\begin{lemma}[Elements of the base; built elements and built cells]
+  \label{lem:built-base}
+  \lean{HomotopyHypothesis.Model.base_mem_builtSub,
+    HomotopyHypothesis.Model.cellBuiltFrom_of_mem_builtSub}
+  \leanok
+  \uses{def:rel-cellular, def:rel-cell-complex, def:presheaf-cell, def:built-cells,
+    def:built-elements}
+  Let $\Theta$ and $\gext D$ be globular extensions, $F\colon\Theta\to\gext D$ a morphism of
+  globular extensions with a presentation $P$ as a relative cellular morphism, $Q$ a
+  presentation of a morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex,
+  and $S\subseteq\modidx Q$.
+  \begin{enumerate}
+    \item[(1)] For every object $b$ of $\gext D$ and every $x\in X(b)$,
+      $i(x)\in\builtsub YPS(b)$ (Definition~\ref{def:built-elements}).
+    \item[(2)] For every $k\ge0$ and every $k$-cell $y$ of $Y$ with
+      $y\in\builtsub YPS(\incl(\D k))$, the cell $y$ is built from $S$
+      (Definition~\ref{def:built-cells}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:built-cells, def:built-elements, def:presheaf-hom, def:presheaf}
+  \leanok
+  (1) For a $k$-cell $h$ of $\gext D$ at $b$, $\modres h{i(x)}=i(\modres hx)$ by the naturality of
+  $i$ (Definition~\ref{def:presheaf-hom}), and $(k,i(\modres hx))$ is built from $S$ by
+  property~(1) of Definition~\ref{def:built-cells}. (2) Definition~\ref{def:built-elements}, at the
+  identity of $\incl(\D k)$, a $k$-cell of $\gext D$ at $\incl(\D k)$, gives that
+  $\modres{\id}y=y$ is built from $S$ (Definition~\ref{def:presheaf}). Neither part assumes
+  anything of $\Theta$.
+\end{proof}
+
+\begin{lemma}[Saturation]
+  \label{lem:built-saturation}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.mem_builtSub_of_gen}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:tower-generator, def:presentation-generators,
+    def:built-cells, def:built-elements}
+  Let $\Theta$ be a globular completion, $F\colon\Theta\to\gext D$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, whose generators $g$ have
+  arities $\arity g$, numbers $\gendim g$ and cells $\genfill g$, $Q$ a presentation of a
+  morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex,
+  $S\subseteq\modidx Q$, $g$ a generator of the tower of $P$ (Definition~\ref{def:tower-generator})
+  and $w\in Y(F(\arity g))$. If the
+  $(\gendim g+1)$-cell $\modres{\genfill g}w$ is built from $S$
+  (Definition~\ref{def:built-cells}), then $w\in\builtsub YPS(F(\arity g))$
+  (Definition~\ref{def:built-elements}).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:built-inversion, lem:built-components}
+  \leanok
+  By Lemma~\ref{lem:built-inversion}(2), the cells $\modres{F(u)}w$, for the cells $u$ of $\Theta$
+  at $\arity g$, are built from $S$. So $w$ is built from $S$, by
+  Lemma~\ref{lem:built-components} at the object $\arity g$ of $\Theta$.
+\end{proof}
+
+\begin{lemma}[Built cells and built elements lie in the submodel]
+  \label{lem:built-in-submodel}
+  \lean{HomotopyHypothesis.Globular.IsTabular.cellBuiltFrom_mem_submodelOn,
+    HomotopyHypothesis.Globular.IsTabular.builtSub_le_submodelOn}
+  \leanok
+  \uses{def:tabular, def:rel-cellular, def:rel-cell-complex, def:built-cells,
+    def:built-elements, def:submodel-on, def:sub-presheaf-le}
+  Let $\Theta$ be a tabular globular extension (Definition~\ref{def:tabular}),
+  $F\colon\Theta\to\gext D$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism, $Q$ a presentation of a morphism of models $i\colon X\to Y$ of
+  $\gext D$ as a relative cell complex, and $S\subseteq\modidx Q$.
+  \begin{enumerate}
+    \item[(1)] Every $k$-cell $y$ of $Y$ built from $S$ (Definition~\ref{def:built-cells}) lies in
+      $\subon YS$ (Definition~\ref{def:submodel-on}): $y\in\subon YS(\incl(\D k))$.
+    \item[(2)] $\builtsub YPS\subseteq\subon YS$ (Definitions~\ref{def:built-elements}
+      and~\ref{def:sub-presheaf-le}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:submodel-on-generators, lem:image-object-cells, cor:tabular-of-rel-cellular,
+    def:is-rel-cellular, def:tabular, def:globular-sum, def:built-cells, def:built-elements}
+  \leanok
+  (1) By the minimality in Definition~\ref{def:built-cells}: the set of the cells of $Y$ that lie
+  in $\subon YS$ has the three properties of that definition. It contains the cells $i(x)$ and
+  the attached cells $z_s$, $s\in S$, by Lemma~\ref{lem:submodel-on-generators}(2) and~(3). Let
+  $g$ be a generator and $w\in Y(F(\arity g))$ with every $\modres{F(u)}w$ in $\subon YS$. The
+  sub-presheaf $\subon YS$ is closed under amalgamation in $Y$
+  (Lemma~\ref{lem:submodel-on-generators}(1)) and $\Theta$ is tabular, so
+  $w\in\subon YS(F(\arity g))$ by Lemma~\ref{lem:image-object-cells}(1). Then its restriction
+  $\modres{\genfill g}w$ lies in $\subon YS$, a sub-presheaf of $Y$.
+
+  (2) The morphism $F$ is relative cellular, with the presentation $P$
+  (Definition~\ref{def:is-rel-cellular}), and $\Theta$ is tabular, so $\gext D$ is tabular
+  (Corollary~\ref{cor:tabular-of-rel-cellular}). Let $y\in\builtsub YPS(b)$. The object $b$ is
+  the vertex of a colimit cocone $c$ under $\incl\circ\diag T$ for a table $T$
+  (Definitions~\ref{def:tabular} and~\ref{def:globular-sum}), and each restriction
+  $\modres{c_v}y$ along a leg is a cell of $Y$ built from $S$
+  (Definition~\ref{def:built-elements}), which lies in $\subon YS$ by~(1). Since $\subon YS$ is
+  closed under amalgamation in $Y$ (Lemma~\ref{lem:submodel-on-generators}(1)),
+  $y\in\subon YS(b)$. Both parts use only the tabularity of $\Theta$.
+\end{proof}

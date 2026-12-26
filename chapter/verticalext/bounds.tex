@@ -1,0 +1,658 @@
+% Section "The bounds along the construction" of the chapter "The vertical extension".
+% Lean: HomotopyHypothesis/VerticalExtension/BelowValues.lean, FormalStructure.lean,
+% FormalStraightening.lean, BelowConjugate.lean, BoundsStart.lean, Bounds.lean.
+
+\section{The bounds along the construction}
+\label{sec:verticalext-bounds}
+
+This section proves that the three bounds of Definition~\ref{def:bounds} hold at every stage of
+the construction (Proposition~\ref{prop:vertical-bounds}), which is what the order of
+Section~\ref{sec:verticalext-order} needs.
+
+The first four results hold for every presented extension $\gext E$ over a globular completion
+$\Theta$ with a morphism of presented extensions $\upsilon\colon\gext A\to\gext E$ from a
+presented extension $\gext A$ over $\Theta$ with an admissible contraction $\chi$. As in
+Section~\ref{sec:verticalext-below}, cells over the formal coherences are taken along $\upsilon$,
+composites, reversals and identity cells are those of $\extops\upsilon$, formed with $\chi$, and
+relative cylinders,
+values, canonical cells and the constructions of Chapter~\ref{ch:verticaltable} are formed over
+$(\gext E,\extops\upsilon)$. Where an ancestry enters, it is an ancestry $\alpha$ of $\gext E$ over
+a presented extension $\gext M$ with a level function $\rho$, and cells below a pair are taken for
+$\rho$, $\alpha$ and $\upsilon$ (Definition~\ref{def:below}). Lemma~\ref{lem:below-values} bounds
+the values of cylinder data whose bottom, top and components are formal.
+Lemmas~\ref{lem:formal-structure} and~\ref{lem:formal-straightening} show that the maps of
+Chapters~\ref{ch:relcylinders} and~\ref{ch:verticaltable} and the straightening homotopy are
+formal. Together they bound the canonical conjugate (Lemma~\ref{lem:below-canonical-conjugate})
+and every cell from which the next stage is built. The results that involve the top of the vertical
+table, the straightening homotopy or chosen fillers assume that the generators of $\gext A$ have the
+dimension property, and they say so.
+
+\subsection{Values of formal cylinder data}
+
+\begin{lemma}[Values of formal cylinder data]
+  \label{lem:below-values}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.isOverFormal_value,
+    HomotopyHypothesis.Globular.VerticalExt.Ancestry.isBelow_value,
+    HomotopyHypothesis.Globular.VerticalExt.isFormalHom_cylMor}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:admissible-contraction,
+    def:extension-ops, def:filler-set, def:presented-complex, def:complex-pair,
+    def:pair-cylinder-datum, def:pair-values, def:pair-compatible, def:chosen-relative-cylinder,
+    def:formal-coherences-of-extension, def:formal-morphism, def:ancestry, def:below, def:bounds}
+  Let $\Theta$ be a globular completion, $\gext A$ and $\gext E$ presented extensions over $\Theta$,
+  $\chi$ an admissible contraction of $\gext A$, $\upsilon\colon\gext A\to\gext E$ a morphism of
+  presented extensions, and $\Phi$ a filler set on $\gext E$ for $\extops\upsilon$ with formal
+  fillers (Definition~\ref{def:bounds}(2)). Let $(Z,A)$
+  be a pair of complexes over $\gext E$, $K$ a complex over $\gext E$, and $d=(f_0,f_1,x)$ a formal
+  cylinder datum for $(Z,A)$ in $K$ (Definition~\ref{def:formal-morphism}(3)). Values are relative
+  to $\Phi$.
+  \begin{enumerate}
+    \item[(a)] Let $k\ge0$, let $z$ be a $k$-cell of $Z$ over the formal coherences, and let $v$ be
+      a $(k+1)$-cell of $K$ such that the value $\dval dz$ is defined and equal to $v$. Then $v$ is
+      over the formal coherences.
+    \item[(b)] Let $\gext M$ be a presented extension over $\Theta$, $\rho$ a level function on
+      $\gext M$, and $\alpha$ an ancestry of $\gext E$ over $\gext M$ such that $\Phi$ has bounded
+      fillers (Definition~\ref{def:bounds}(3)). Let $g$ be a generator of $\gext M$, let $h,k\ge0$,
+      let $z$ be a $k$-cell of $Z$ below $(g,h)$, and let $v$ be a $(k+1)$-cell of $K$ such that
+      $\dval dz$ is defined and equal to $v$. Then $v$ is below $(g,h+1)$.
+    \item[(c)] Let $T'$ be a table, $u\colon\trep{T'}\to Z$ a formal morphism of models, and $S'$ a
+      marking of $T'$ such that, for every cell $e$ of $\gs{T'}$, $e\in S'$ if and only if
+      $u(e)\in\subon ZA$. Suppose that $d$ is compatible at $u(e)$ and its faces for every mark $e$
+      of $S'$ (Definition~\ref{def:pair-compatible}(1)). Then the morphism
+      \[
+        \cylmor u\colon\relcyl{T',S'}\to K
+      \]
+      of Definition~\ref{def:pair-compatible}(3) is formal.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:presented-cell-induction, lem:pair-values-unfold, lem:subterms-image,
+    lem:marking-relative-cylinder, lem:formal-morphisms, lem:below-basic}
+  The three parts are proved in the order (a), (c), (b), and the formalization states them as three
+  results in this order. One fact is used throughout: the morphism $\cylmor u$ is the lift of the
+  datum pulled back along $u$ with the values of $d$ (Definition~\ref{def:datum-pullback}), so by
+  Lemma~\ref{lem:marking-relative-cylinder}(1) it sends the attached cells $\beta e$, $\theta e$ and
+  $\mu_e$ of $\relcyl{T',S'}$ to $f_0(u(e))$, $f_1(u(e))$ and $\dval d{u(e)}$.
+
+  (a) We induct on the rank of $z$ (Lemma~\ref{lem:presented-cell-induction}). The value at a cell
+  of $\subon ZA$ is undefined (Lemma~\ref{lem:pair-values-unfold}(a)). If $z$ is the attached cell
+  $z_a$ with $a\notin A$, then $v=x_a$ by Lemma~\ref{lem:pair-values-unfold}(b), and $x_a$ is over
+  the formal coherences because $d$ is formal. Otherwise $z=\gcell Wu$ with $W\in\pgen Tn$ and
+  $u\colon\trep T\to Z$. Put $S'=\tpre u{\subon ZA}$ and $y=\Phi(W,S')$. By
+  Lemma~\ref{lem:pair-values-unfold}(c), $\Phi$ is defined at $(W,S')$, the values of $d$ are
+  defined at the cells $u(e)$ for the marks $e$ of $S'$, and $v=\cylmor u(y)$. The pair $(W,u)$ is
+  an occurrence of $z$, so $W$ is a formal coherence, and $y$ is over the formal coherences because
+  $\Phi$ has formal fillers. The morphism $\cylmor u$ is formal: the members $u(e)$ of $z$ are
+  subterms of $z$, hence over the formal coherences, so $f_0(u(e))$ and $f_1(u(e))$ are over the
+  formal coherences by Lemma~\ref{lem:formal-morphisms}(a), since $f_0$ and $f_1$ are formal; and the
+  members have smaller rank than $z$, so the induction hypothesis applies to $\dval d{u(e)}$. Hence
+  $v=\cylmor u(y)$ is over the formal coherences by Lemma~\ref{lem:formal-morphisms}(a).
+
+  (c) The morphism $\cylmor u$ is formal if the cells $f_0(u(e))$ and $f_1(u(e))$, for the cells
+  $e$ of $\gs{T'}$, and the values $\dval d{u(e)}$, for the marks $e$ of $S'$, are over the formal
+  coherences. The cell $u(e)$ is over the formal coherences because $u$ is formal. The first two
+  cells are then over the formal coherences by Lemma~\ref{lem:formal-morphisms}(a). The value is
+  defined by the compatibility at $u(e)$, and it is over the formal coherences by~(a).
+
+  (b) We induct on the rank of $z$, as in~(a). An attached cell $z_a$ has the value $x_a$, which is
+  over the formal coherences, hence below $(g,h+1)$ (Lemma~\ref{lem:below-basic}(a)). Let
+  $z=\gcell Wu$, with $S'$, $y$ and $v=\cylmor u(y)$ as in~(a). By
+  Lemma~\ref{lem:subterms-image}(b) applied to $\cylmor u$, every occurrence of $v$ is either an
+  occurrence of the image under $\cylmor u$ of an attached cell of $\relcyl{T,S'}$, or of the form
+  $(W',\cylmor u\circ f')$ for an occurrence $(W',f')$ of $y$. The occurrences of the first kind
+  are occurrences of $f_0(u(e))$, $f_1(u(e))$ or $\dval d{u(e)}$. The member $u(e)$ is below $(g,h)$
+  by Lemma~\ref{lem:below-basic}(c), so $f_0(u(e))$ and $f_1(u(e))$ are below $(g,h)$ by
+  Lemma~\ref{lem:formal-morphisms}(a), hence below $(g,h+1)$ by Lemma~\ref{lem:below-basic}(b). The
+  value $\dval d{u(e)}$ is below $(g,h+1)$ by the induction hypothesis. For an occurrence
+  $(W',\cylmor u\circ f')$ of the second kind we distinguish the three conditions of
+  Definition~\ref{def:below} that the occurrence $(W,u)$ of $z$ may satisfy.
+  \begin{enumerate}
+    \item[(i)] The generator $W$ is a formal coherence. Then $y$ is over the formal coherences
+      because $\Phi$ has formal fillers, and $W'$ is a formal coherence.
+    \item[(ii)] The ancestor $g'$ of $W$ has $\rho(g')<\rho(g)$. Since $\Phi$ has bounded fillers,
+      $y$ is below $(g',\genof W+2)$. So $W'$ is a formal coherence, or its ancestor has a level
+      less than $\rho(g')$, or its ancestor is $g'$. In each case condition~(i) or~(ii) holds for
+      $(W',\cylmor u\circ f')$.
+    \item[(iii)] The ancestor of $W$ is $g$, $\genof W<h$, and $u$ is formal. Since $\Phi$ has
+      bounded fillers, $y$ is below $(g,\genof W+2)$. So $W'$ is a formal coherence, or has an
+      ancestor of level less than $\rho(g)$, or has the ancestor $g$, the generation
+      \[
+        \genof{W'}<\genof W+2\le h+1,
+      \]
+      and a formal morphism $f'$. In the last case $\cylmor u$ is formal by the argument of~(c),
+      run with the values of $d$ at the cells $u(e)$ that Lemma~\ref{lem:pair-values-unfold}(c)
+      provides, and $\cylmor u\circ f'$ is formal by Lemma~\ref{lem:formal-morphisms}(b).
+  \end{enumerate}
+  So every occurrence of $v$ satisfies a condition of Definition~\ref{def:below} for $(g,h+1)$.
+
+  The formalization repeats the argument of~(c) in case~(iii) instead of applying~(c), because the
+  lift that Lemma~\ref{lem:pair-values-unfold}(c) provides comes with the values of $d$ at the cells
+  $u(e)$ but not with the compatibility at their faces that~(c) assumes. In~(a) it shows first that
+  $\cylmor u$ is formal and then applies Lemma~\ref{lem:formal-morphisms}(a), whose proof sorts the
+  occurrences of $\cylmor u(y)$ as in~(b).
+\end{proof}
+
+\begin{remark}[Values of cylinder data rather than canonical cells]
+  \label{rem:below-values}
+  The lemma bounds the values of an arbitrary formal cylinder datum, so that one lemma covers the canonical cells of a relative cylinder, which are the values of its datum, formal
+  by Lemma~\ref{lem:formal-structure}(b), and the values of the straightening homotopy, formal by
+  Lemma~\ref{lem:formal-straightening}. A value is an optional cell, so the hypothesis that it is
+  defined appears as the equation $\dval dz=v$. Bounded faces are not a hypothesis: the bound of a
+  value comes from the bound of the filler it reads.
+\end{remark}
+
+\subsection{Formal faces and formal maps}
+
+\begin{lemma}[Formal faces and formal maps]
+  \label{lem:formal-structure}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.hasFormalFaces_tableRep,
+    HomotopyHypothesis.Globular.VerticalExt.hasFormalFaces_relCyl,
+    HomotopyHypothesis.Globular.VerticalExt.isFormal_verticalMaps}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:admissible-contraction,
+    def:generator-dimension-property, def:extension-ops, def:representable-complex,
+    def:chosen-relative-cylinder, def:canonical-cells, def:vertical-table, def:vertical-bottom,
+    def:vertical-top, def:vertical-datum, def:folding-map, def:formal-morphism}
+  Let $\Theta$ be a globular completion, $\gext A$ and $\gext E$ presented extensions over
+  $\Theta$, and $\upsilon\colon\gext A\to\gext E$ a morphism of presented extensions.
+  \begin{enumerate}
+    \item[(a)] For every table $T'$, the representable complex $\trep{T'}$
+      (Definition~\ref{def:representable-complex}) has formal faces. Let moreover $\chi$ be an
+      admissible contraction of $\gext A$, $T$ a table and $S$ a marking of $T$. The relative
+      cylinder $\relcyl S$ over $(\gext E,\extops\upsilon)$ has formal faces.
+    \item[(b)] Suppose moreover that the generators of $\gext A$ have the dimension property. Let
+      $\chi$ be an admissible contraction of $\gext A$, $T$ a table and $S$ a marking of $T$, and
+      let $(\beta,\theta,\mu)$ be the datum of the relative cylinder $\relcyl S$ over
+      $(\gext E,\extops\upsilon)$. The datum $\pairdat{\relcyl S}$ of $\relcyl S$, a cylinder datum for the pair
+      $(\trep T,\tgensub S)$ (Definition~\ref{def:canonical-cells}(1)), is formal. The following
+      morphisms of models are formal: the bottom $\vbot\colon\trep T\to\trep{\vtab S}$ and the top
+      $\vtp\colon\trep T\to\trep{\vtab S}$ of the vertical table, the unfolding map
+      $\vunfold\colon\relcyl S\to\trep{\vtab S}$, the folding map
+      $\vfold\colon\trep{\vtab S}\to\relcyl S$, and the vertical homotopy
+      $\vhtpy\colon\relcyl S\to\relcyl S$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:representable-complex-cells, lem:formal-closure, lem:formal-closure-faces,
+    cor:subterm-over, lem:formal-images, lem:below-faces, lem:vertical-bottom-generating,
+    lem:vertical-top-cells, lem:marking-relative-cylinder, lem:vertical-datum,
+    lem:formal-morphisms, lem:iterated-face-face, lem:table-cell-main-disk,
+    lem:table-insert-disks-cases, lem:folding-map-disks, lem:globe-hom, lem:globe-hom-descend}
+  (a) The attached cells of $\trep{T'}$ are its generating cells
+  (Lemma~\ref{lem:representable-complex-cells}). A generating cell is over the formal coherences by
+  Lemma~\ref{lem:formal-closure}(b)(1), so its proper faces are over the formal coherences by
+  Lemma~\ref{lem:formal-closure-faces}.
+
+  For $\relcyl S$ we show, by induction on $m$, that $\relcyl S$ has formal faces up to dimension
+  $m$ (Definition~\ref{def:formal-faces-up-to}). The attached cells are $\beta e$, $\theta v$ and
+  $\mu_v$, and every attached cell is over the formal coherences
+  (Corollary~\ref{cor:subterm-over}(b)). The morphisms $\beta$ and $\theta$ out of the representable
+  complex of $T$ are therefore formal: they send generating cells to attached cells, or, for a cell
+  $c\in S$, to $\theta c=\beta c$. A proper face of $\beta e$ is the image under $\beta$ of a face of
+  the generating cell of $e$, which is over the formal coherences by
+  Lemma~\ref{lem:formal-closure-faces}, so it is over the formal coherences by
+  Lemma~\ref{lem:formal-morphisms}(a); the same holds for $\theta v$. Let $v$ be a mark of
+  dimension $k$ with $k+1\le m$, so that $\mu_v$ is a $(k+1)$-cell. A face of $\mu_v$ of dimension
+  less than $k$ is a face of its target $\theta v$ (Lemma~\ref{lem:iterated-face-face}(1)), so it is
+  over the formal coherences as before. The target itself is the attached cell $\theta v$. The source
+  of $\mu_v$ is the conjugate of $\beta v$ by the middle cells $\mu_c$ at the marks $c$ among the
+  proper faces of $v$ (Definition~\ref{def:marking-cylinder-datum}), that is, a cell formed from
+  $\beta v$ and these middle cells, which are over the formal coherences, by composites and reversals
+  (Definition~\ref{def:conjugate-step}). These cells have dimension at most $k\le m-1$, and
+  $\relcyl S$ has formal faces up to dimension $m-1$ by the induction hypothesis. So
+  Lemma~\ref{lem:formal-images}(b), applied at each step of the conjugation, shows that the source is
+  over the formal coherences.
+
+  (b) We begin with the datum. The morphisms $\beta$ and $\theta$ are formal, as shown in~(a), and
+  the components $\mu_v$ are attached cells, which are over the formal coherences. The bottom sends generating cells to
+  generating cells (Lemma~\ref{lem:vertical-bottom-generating}), which are over the formal
+  coherences by Lemma~\ref{lem:formal-closure}(b)(1). The top sends the generating cell of $c$ to
+  $\vtp(c)$, which is over the formal coherences by Lemma~\ref{lem:vertical-top-cells}(b). By
+  Lemma~\ref{lem:marking-relative-cylinder}(1), the unfolding map sends $\beta e$, $\theta v$ and
+  $\mu_v$ to $\vbot(e)$, $\vtp(v)$ and $\vgam v$, and $\vgam v$ is over the formal coherences by
+  Lemma~\ref{lem:vertical-datum}(b). The folding map is the morphism of models named by a family
+  of cells of $\relcyl S$ (Definitions~\ref{def:folding-map} and~\ref{def:family-morphism}): the
+  cells $\beta$ of main disks, the composites of middle
+  cells $\mu_u$ with identity cells, and the cells of the folding map along the chains, which are
+  formed from middle cells, images under $\beta$ of chain paths and identity cells by composites and
+  reversals (Definition~\ref{def:folding-cells}). A chain path is over the formal coherences by
+  Lemma~\ref{lem:formal-closure}(b), and so is its image under the formal morphism $\beta$ by
+  Lemma~\ref{lem:formal-morphisms}(a). By Lemma~\ref{lem:formal-images}(b) in $\relcyl S$, which has
+  formal faces by~(a), the entries of the family are over the formal coherences. Every cell of
+  $\gs{\vtab S}$ is the restriction of a main disk along a morphism of $\Glob$
+  (Lemma~\ref{lem:table-cell-main-disk}(a)), and every position of $\vtab S$ is old or inserted
+  (Lemma~\ref{lem:table-insert-disks-cases}), so every main disk is an old or an inserted disk. The folding map sends their generating
+  cells to entries of the family (Lemma~\ref{lem:folding-map-disks}), and it commutes with
+  restrictions. A morphism of $\Glob$ is an identity or a face (Lemmas~\ref{lem:globe-hom}
+  and~\ref{lem:globe-hom-descend}), so the image of a generating cell is an entry or a proper face of
+  one, over the formal coherences by Lemma~\ref{lem:below-faces}(a). Finally $\vhtpy=\vfold\circ\vunfold$ is formal by
+  Lemma~\ref{lem:formal-morphisms}(b).
+\end{proof}
+
+\begin{remark}[The induction for formal faces]
+  \label{rem:formal-structure}
+  The proof above inducts on the dimension $m$ inside $\relcyl S$, with the notion of formal faces
+  up to dimension $m$ (Remark~\ref{rem:formal-faces-up-to}). It does not argue in the subcomplex
+  attached before each middle cell, so no transport along the inclusion of a subcomplex is needed.
+  Part~(a) holds for every table $T'$, and so covers both $\trep T$ and $\trep{\vtab S}$.
+\end{remark}
+
+\begin{lemma}[The straightening homotopy is formal]
+  \label{lem:formal-straightening}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.isFormalDatum_straighteningHomotopy}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:admissible-contraction,
+    def:generator-dimension-property, def:extension-ops, def:filler-set,
+    def:chosen-relative-cylinder, def:partial-ends, def:straightening, def:formal-morphism,
+    def:bounds}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, $\gext E$
+  a presented extension over $\Theta$, $\upsilon\colon\gext A\to\gext E$ a morphism of presented
+  extensions, and $\Phi$ a filler set on $\gext E$ for $\extops\upsilon$ with formal fillers. Let $T$ be a table and $S$ a marking of $T$.
+  Then the straightening homotopy $\shtpy$ of $S$ relative to $\Phi$
+  (Definition~\ref{def:straightening}) is a formal cylinder datum for the pair
+  $(\relcyl S,\pends S)$ in $\relcyl S$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:formal-structure, lem:relative-cylinder-cells, lem:formal-morphisms, lem:formal-images,
+    lem:formal-closure, lem:below-faces, lem:below-values, lem:cancellation-sources,
+    lem:chosen-filler}
+  The formalized proof shows, by induction on $r$, that every iterate $\shtpy_r$ of
+  Definition~\ref{def:straightening}(1) is a formal cylinder datum. Then $\shtpy=\shtpy_{\dim T+1}$ is
+  formal. Every iterate has the bottom $\vhtpy$ and the top the identity of $\relcyl S$. The bottom
+  is formal by Lemma~\ref{lem:formal-structure}(b). The identity is formal because the attached
+  cells of $\relcyl S$ are the cells $\beta e$, $\theta v$ and $\mu_v$ of its datum
+  (Lemma~\ref{lem:relative-cylinder-cells}(1)), which are over the formal coherences, as in the proof
+  of Lemma~\ref{lem:formal-structure}. It remains to show that the components are over the formal
+  coherences. Throughout, $\relcyl S$ has formal faces (Lemma~\ref{lem:formal-structure}(a)), so
+  composites, reversals and identity cells of cells over the formal coherences in $\relcyl S$ are
+  over the formal coherences (Lemma~\ref{lem:formal-images}(b)), and so are the proper faces of a
+  cell over the formal coherences (Lemma~\ref{lem:below-faces}(a)).
+
+  Case $r=0$. The component at an attached cell $y$ is $\idcell{\vhtpy(y)}$. The cell $\vhtpy(y)$
+  is over the formal coherences because $\vhtpy$ is formal, and so is its identity cell.
+
+  Step from $r$ to $r+1$. Let $D=\shtpy_r$, formal by the induction hypothesis, so that
+  $\shtpy_{r+1}=D^+$. We check the components of $D^+$ of
+  Definition~\ref{def:straightening-components},
+  cylinder cell by cylinder cell. In the formalization the component is defined at every cylinder
+  cell, and it is an identity cell of a cell of the datum at the partial ends; these are over the
+  formal coherences. The cells from which the other components are formed are over the formal
+  coherences, as follows. The middle cell $\mu_v$ is a cell of the datum. Its image $\vhtpy(\mu_v)$
+  is over the formal coherences by Lemma~\ref{lem:formal-morphisms}(a). The correction
+  $\vcorr v(D)$, when it is defined, is the value of $D$ at the face $\src\mu_v$, which is over the
+  formal coherences, so it is over the formal coherences by Lemma~\ref{lem:below-values}(a); this is
+  where the formal fillers of $\Phi$ are used. The conjugated vertical cell $\vconj v(D)$ is the
+  conjugate of $\vhtpy(\mu_v)$ along $\mu_v$ by the values of $D$ at the proper faces of $\mu_v$, or
+  the identity cells of the images of these faces under the bottom of $D$ where a value is
+  undefined. The values are over the formal coherences by Lemma~\ref{lem:below-values}(a), and the
+  identity cells by Lemma~\ref{lem:formal-morphisms}(a) and Lemma~\ref{lem:formal-images}(b). Each
+  step of the conjugation is a composite with one of these cells or with a reversal of one, so the
+  conjugate is over the formal coherences.
+  \begin{enumerate}
+    \item[(1)] At $\theta(v)$, for a mark $v$ of dimension greater than $\leastdim S$, the component
+      is the fourth side $\fourthside{\mu_v}{\vcorr v(D)}{\vconj v(D)}$, a composite of cells over
+      the formal coherences and a reversal.
+    \item[(2)] At $\mu_u$, for a lowest mark $u$, the component is the cancellation cell
+      $\cancelcell{\mu_u}{\rpathcyl u}$. The return path $\rpathcyl u=\vfold(\rpath u)$ is the
+      image under the formal morphism $\vfold$ of a cell over the formal coherences
+      (Lemma~\ref{lem:formal-closure}(b)), so it is over the formal coherences by
+      Lemma~\ref{lem:formal-morphisms}(a). The cancellation cell is the image of a chosen filler
+      under the morphism of models named by the two cells. The filled pair consists of parallel cells over
+      the formal coherences (Lemma~\ref{lem:cancellation-sources}), so the chosen filler is over
+      the formal coherences (Lemma~\ref{lem:chosen-filler}(b)), which uses the dimension property of the
+  generators of $\gext A$. The members of the named morphism
+      are the two cells and their proper faces, so its image is over the formal coherences by
+      Lemma~\ref{lem:formal-images}(a).
+    \item[(3)] At $\mu_v$, for a mark $v$ of dimension greater than $\leastdim S$, the component is
+      the cancellation cell $\sqcancel{\mu_v}{\vcorr v(D)}{\vconj v(D)}$ of the square. By
+      Definition~\ref{def:square}(2) it is a composite of a cancellation cell of two or three cells,
+      the double reversal filler of $\vconj v(D)$, the fourth side of~(1) and a reversal. The
+      cancellation cell and the double reversal filler are images of chosen fillers of parallel
+      pairs over the formal coherences (Definitions~\ref{def:cancellation-cells}
+      and~\ref{def:double-reversal-filler}), and they are over the formal coherences as in~(2). So
+      the composite is over the formal coherences.
+  \end{enumerate}
+
+  The induction on the iterates needs no restriction of the homotopy to sub-pairs on closed sets
+  of indices: the components of $D^+$ read only values of $D$, which is formal by the induction
+  hypothesis.
+\end{proof}
+
+\begin{remark}[The straightening lemma needs no definedness hypothesis]
+  \label{rem:formal-straightening}
+  The straightening homotopy is a total definition (Remark~\ref{rem:straightening-encoding}), so
+  the lemma needs no hypothesis that the cylinder of the pair $(\relcyl S,\pends S)$ is defined,
+  and its values at cells over the formal coherences are over them by
+  Lemma~\ref{lem:below-values}(a). No statement about the morphism out of the relative cylinder of
+  the enlarged marking is needed, because the filler through a cell of the vertical table reads the values of
+  $\shtpy$ directly (Definition~\ref{def:filler-through}). The statements for cells over the formal
+  coherences that the proof uses for cancellation cells and conjugates are not stated separately in
+  Section~\ref{sec:verticalext-below} (Remark~\ref{rem:below-formal}); they follow from
+  Lemma~\ref{lem:formal-images} as indicated.
+\end{remark}
+
+\subsection{The canonical conjugate}
+
+\begin{lemma}[The canonical conjugate is bounded]
+  \label{lem:below-canonical-conjugate}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.isOverFormal_canonicalConj,
+    HomotopyHypothesis.Globular.VerticalExt.Ancestry.isBelow_canonicalConj,
+    HomotopyHypothesis.Globular.VerticalExt.Ancestry.isBelow_canonicalCell_face}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:admissible-contraction,
+    def:generator-dimension-property, def:extension-ops, def:filler-set, def:iterated-face,
+    def:chosen-relative-cylinder, def:canonical-cells, def:formal-coherences-of-extension,
+    def:ancestry, def:below, def:bounds}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, $\gext E$
+  a presented extension over $\Theta$, $\upsilon\colon\gext A\to\gext E$ a morphism of presented
+  extensions, and $\Phi$ a filler set on $\gext E$ for $\extops\upsilon$ with formal fillers. Let $T$ be a table, $n\ge0$ and $S$ a
+  marking of $T$. Canonical cells and canonical conjugates of $\relcyl S$ are relative to $\Phi$.
+  \begin{enumerate}
+    \item[(a)] For every generator $X_0\in\pgenof{\gext A}Tn$, the canonical conjugate
+      $\canconj S{\outp{\upsilon X_0}}$ is over the formal coherences.
+  \end{enumerate}
+  Let moreover $\gext M$ be a presented extension over $\Theta$, $\rho$ a level function on
+  $\gext M$, and $\alpha$ an ancestry of $\gext E$ over $\gext M$ with bounded faces, such that
+  $\Phi$ has bounded fillers. Let $X\in\pgenof{\gext E}Tn$ be a generator whose ancestor is a
+  generator $g$ of $\gext M$.
+  \begin{enumerate}
+    \item[(b)] The canonical conjugate $\canconj S{\outp X}$ is below $(g,\genof X+1)$.
+    \item[(c)] Let $i\le n$ and let $y$ be the face $\src_i(\outp X)$ or $\tgt_i(\outp X)$. If the
+      canonical cell $\cancell Sy$ is defined, then it is below $(g,\genof X+1)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:formal-structure, lem:below-values, lem:below-images, lem:formal-images, lem:below-basic,
+    lem:formal-morphisms, lem:formal-closure, lem:formal-closure-faces, lem:subterm-basic}
+  By Definition~\ref{def:canonical-cells}(2), $\canconj S{\outp X}$ is the conjugate of
+  $\beta(\outp X)$ along $\outp X$ by the canonical cells $\cancell Sy$ at the proper faces $y$ of
+  $\outp X$ outside $\tgensub S$, with the identity cell $\idcell{\beta(y)}$ where a canonical cell
+  is undefined. The canonical cells are the values of the datum $\pairdat{\relcyl S}$, which is
+  formal by Lemma~\ref{lem:formal-structure}(b), and $\relcyl S$ has formal faces by
+  Lemma~\ref{lem:formal-structure}(a). Part~(b) of Lemma~\ref{lem:formal-structure} is where the
+  dimension property of the generators of $\gext A$ is used.
+
+  (c) The face $y$ is below $(g,\genof X)$ because $\alpha$ has bounded faces, so $\cancell Sy$ is
+  below $(g,\genof X+1)$ by Lemma~\ref{lem:below-values}(b).
+
+  (b) The canonical cells at the faces are bounded by~(c). The face $y$ is below $(g,\genof X)$ and
+  $\beta$ is formal, so $\beta(y)$ is below $(g,\genof X)$ by Lemma~\ref{lem:formal-morphisms}(a),
+  and so is $\idcell{\beta(y)}$ by Lemma~\ref{lem:below-images}(b)(1). The cell
+  $\beta(\outp X)=\gcell X\beta$ has the occurrence $(X,\beta)$, whose generator has the ancestor
+  $g$ and the generation $\genof X<\genof X+1$, and whose morphism $\beta$ is formal. By
+  Lemma~\ref{lem:subterm-basic}(c), its other occurrences are occurrences of its members
+  $\beta(e)$. These are over the formal coherences, because the generating cell of $e$ is
+  (Lemma~\ref{lem:formal-closure}(b)(1)) and $\beta$ is formal
+  (Lemma~\ref{lem:formal-morphisms}(a)). So $\beta(\outp X)$ is below $(g,\genof X+1)$. By
+  Lemma~\ref{lem:below-basic}(b) all these cells are below $(g,\genof X+1)$. The conjugate along
+  $\outp X$ reads its middle cells only at the proper faces of $\outp X$: step $j$ of the conjugation
+  uses the cells at $\tgt_j(\outp X)$ and $\src_j(\outp X)$ (Definition~\ref{def:conjugate-step}).
+  So the conjugate is below $(g,\genof X+1)$ by Lemma~\ref{lem:below-images}(b)(2) in $\relcyl S$,
+  which uses the bounded faces of $\alpha$ and the formal faces of $\relcyl S$.
+
+  (a) The output $\outp{\upsilon X_0}$ is the image of $\outp{X_0}$ under the comparison along
+  $\upsilon$ (Definition~\ref{def:presented-hom}(1)), so it is over the formal coherences by
+  Lemma~\ref{lem:formal-closure}(a), and so are its proper faces by
+  Lemma~\ref{lem:formal-closure-faces}. The argument of~(b) then goes through with ``over the formal
+  coherences'' in place of ``below $(g,\genof X+1)$'', using Lemma~\ref{lem:formal-morphisms}(a) for
+  $\beta(\outp{\upsilon X_0})$ and for $\beta(y)$, Lemma~\ref{lem:below-values}(a) for the canonical
+  cells, and Lemma~\ref{lem:formal-images}(b) for the identity cells and, at each step of the
+  conjugation, for the composites and reversals that form the conjugate.
+\end{proof}
+
+\begin{remark}[The canonical conjugate is total]
+  \label{rem:below-canonical-conjugate}
+  The canonical conjugate is a total definition, with identity cells where a canonical cell is
+  undefined (Definition~\ref{def:pair-values}(2)), and these identity cells are bounded as well.
+  So the lemma needs no hypothesis that the canonical cells at the proper faces of $\outp X$ are
+  defined. The formal case is stated for the conjugate only, and not for the canonical cells at
+  the faces. Part~(a) needs neither an
+  ancestry nor bounded faces, and part~(c) is the step of~(b) that bounds the middle cells.
+\end{remark}
+
+\subsection{The bounds at every stage}
+
+From here on, $\Theta$ is a globular completion, $\gext A$ a presented extension over $\Theta$
+whose generators have the dimension property, $\chi$ an admissible contraction of $\gext A$,
+$\lambda\colon\Theta\to\gext M$ a morphism of globular extensions with a presentation $P$ by a
+cellular tower, and $s$ a family of globular sum structures on the arities of the generators of $P$.
+The stages $(\vstage r,\vfrom r,\vfs r,V_r)$ and the steps $\vstep r$ are those of
+Definition~\ref{def:vertical-stages}, the ancestries $\vanc r$ are those of
+Definition~\ref{def:vertical-ancestry}, and the level function on $\gext M$ is $g\mapsto\genLevel g$
+(Definition~\ref{def:generator-level}).
+
+\begin{definition}[The bounds at a stage]
+  \label{def:stage-bounds}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.StageBounds}
+  \leanok
+  \uses{def:vertical-stages, def:vertical-ancestry, def:generator-level, def:bounds}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$,
+  $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions with a presentation $P$ by a
+  cellular tower, and $s$ a family of globular sum structures on the arities of the generators of
+  $P$. Let $r\ge0$. The \emph{bounds hold at the stage $r$} if the following three conditions
+  hold, for the level function $g\mapsto\genLevel g$ on $\gext M$
+  (Definition~\ref{def:generator-level}):
+  \begin{enumerate}
+    \item[(i)] the ancestry $\vanc r$ of $\vstage r$ has bounded faces for $\vfrom r$
+      (Definition~\ref{def:bounds}(1));
+    \item[(ii)] the filler set $\vfs r$ has formal fillers (Definition~\ref{def:bounds}(2));
+    \item[(iii)] the filler set $\vfs r$ has bounded fillers for $\vanc r$
+      (Definition~\ref{def:bounds}(3)).
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[The bounds at the first stage]
+  \label{lem:vertical-bounds-start}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.bounds_start_faces,
+    HomotopyHypothesis.Globular.VerticalExt.bounds_start_formal,
+    HomotopyHypothesis.Globular.VerticalExt.bounds_start_fillers}
+  \leanok
+  \uses{def:vertical-stages, def:vertical-ancestry, def:generator-level, def:bounds}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$,
+  $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions with a presentation $P$ by a
+  cellular tower, and $s$ a family of globular sum structures on the arities of the generators of
+  $P$. Bounds are taken for the level function $g\mapsto\genLevel g$ on $\gext M$
+  (Definition~\ref{def:generator-level}).
+  \begin{enumerate}
+    \item[(a)] The ancestry $\vanc 0$ of $\vstage 0=\cohext{\gext M}$ has bounded faces for
+      $\vfrom 0=\cohextleg 0$.
+    \item[(b)] The filler set $\vfs 0=\fsread{\cohextleg 0}{\cohfillers}$ has formal fillers.
+    \item[(c)] The filler set $\vfs 0$ has bounded fillers for $\vanc 0$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:extended-generator-faces, lem:vertical-ancestry, lem:relative-cylinder-cells,
+    lem:below-along}
+  (a) Let $W$ be a generator of $\cohext{\gext M}$ with an ancestor $g$. By
+  Definition~\ref{def:vertical-ancestry}(1), $W=\incM g$ and $\genof W=0$. By
+  Lemma~\ref{lem:extended-generator-faces}(b), every proper face of $\outp{\incM g}$ is over the
+  generators $\incM g'$ with $\genLevel{g'}<\genLevel g$. So every occurrence of such a face has a
+  generator $\incM g'$ with $\genLevel{g'}<\genLevel g$. Its ancestor is $g'$, because the map of
+  generators of the morphism of presented extensions $\incM$ (Definition~\ref{def:extended-inclusion}(2))
+  is injective (Definition~\ref{def:presented-hom}(1)). This is condition~(ii) of
+  Definition~\ref{def:below}, so the face is below $(g,0)$.
+
+  (b) By Definition~\ref{def:filler-set-read}, a value of $\fsread{\cohextleg 0}{\cohfillers}$ at a
+  marked generator $(X',S)$ is the image under the comparison $\cylcmp{\cohextleg 0}S$ of a value
+  $\cohfillers(X,S)$ with $\cohextleg 0X=X'$. Every generator of $\gext A$ is a formal coherence
+  along the identity of $\gext A$, so $\cohfillers(X,S)$ is over the formal coherences along the
+  identity. The comparison sends attached cells to attached cells: the attached cells of the two
+  relative cylinders at the same cylinder cell are the cells of their data there
+  (Lemma~\ref{lem:relative-cylinder-cells}(1)), and the comparison carries the datum of the first to
+  the restriction of the datum of the second (Definition~\ref{def:relative-cylinder-comparison}).
+  This is the matching of the partial ends of Remark~\ref{rem:matching-instances}. So
+  Lemma~\ref{lem:below-along}(a), for the identity of $\gext A$ followed by $\cohextleg 0$,
+  shows that the image is over the formal coherences along $\cohextleg 0$.
+
+  (c) By the same description, $\vfs 0$ is defined only at marked generators $(\cohextleg 0X,S)$.
+  These are formal coherences, which have no ancestor because $\vanc 0$ is exact
+  (Lemma~\ref{lem:vertical-ancestry}(a)). So the condition of bounded fillers is empty.
+\end{proof}
+
+\begin{lemma}[The bounds pass to the next stage]
+  \label{lem:vertical-bounds-step}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.bounds_step}
+  \leanok
+  \uses{def:stage-bounds}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$,
+  $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions with a presentation $P$ by a
+  cellular tower, and $s$ a family of globular sum structures on the arities of the generators of
+  $P$. Let $r\ge0$. If the bounds hold at the stage $r$ (Definition~\ref{def:stage-bounds}), that
+  is, $\vanc r$ has bounded faces for $\vfrom r$ and $\vfs r$ has formal fillers and bounded fillers
+  for $\vanc r$, then the bounds hold at the stage $r+1$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:vertical-step, lem:vertical-ancestry-filler, lem:below-along,
+    lem:relative-cylinder-cells, lem:filler-set-read-extends, lem:iterated-face-face, lem:vertical-pair, lem:below-canonical-conjugate,
+    lem:formal-structure, lem:formal-morphisms, lem:below-faces, lem:below-basic,
+    lem:formal-straightening, lem:below-values, lem:below-images, lem:below-squares, thm:vertical-extension,
+    thm:representable-comparison-free}
+  Write $\sigma=\vstep r$, and let $\fsread\sigma{\vfs r}$ be the filler set $\vfs r$ read along
+  $\sigma$. Every generator of $\vstage{r+1}$ is $\sigma W$ for a generator $W$ of $\vstage r$, or
+  the new generator $\vnewgen XS$ of a marked generator $(X,S)$ of $\vstage r$ that is due for a
+  vertical filler (Definition~\ref{def:vertical-step-ancestry}). That definition gives
+  \[
+    \vanc{r+1}(\sigma W)=\vanc r(W)\qquad\text{and}\qquad
+    \vanc{r+1}\bigl(\vnewgen XS\bigr)=\bigl(\ancof X,\ \genof X+1\bigr).
+  \]
+
+  Step 1, bounded faces at the generators $\sigma W$. Let $W\in\pgen Tn$ have the ancestor $g$. The
+  output of $\sigma W$ is the image of $\outp W$ under the comparison $\repcmp\sigma T$
+  (Definition~\ref{def:presented-hom}(1)), which commutes with faces and sends generating cells to
+  generating cells (Theorem~\ref{thm:representable-comparison-free}(a)). The proper faces of $\outp W$ are below $(g,\genof W)$ by hypothesis, so their
+  images are below $(g,\genof{\sigma W})$ by Lemma~\ref{lem:below-along}(b).
+
+  Step 2, bounded faces at the new generators. Let $N=\vnewgen XS$ with $X\in\pgen Tn$, and let $g$
+  be the ancestor of $N$, which is the ancestor of $X$. The proper faces of the $(n+2)$-cell
+  $\outp N$ are its source and its target and the proper faces of its source
+  (Lemma~\ref{lem:iterated-face-face}(1)). By
+  Lemmas~\ref{lem:vertical-step}(a) and~\ref{lem:vertical-pair}(a), the source and the target are
+  the images under $\sigma$ of the two cells
+  \[
+    \vunfold\bigl(\canconj S{\outp X}\bigr)\qquad\text{and}\qquad\gcell X{\vtp}
+  \]
+  of the vertical pair of $(X,S)$ over $\vstage r$ relative to $\vfs r$. The first cell is below
+  $(g,\genof X+1)$ by Lemma~\ref{lem:below-canonical-conjugate}(b) at stage $r$, which uses
+  the dimension property of the generators of $\gext A$ and the bounded faces, formal fillers and
+  bounded fillers at stage $r$, by Lemma~\ref{lem:formal-structure}(b) for $\vunfold$, and by
+  Lemma~\ref{lem:formal-morphisms}(a). The second has the occurrence $(X,\vtp)$, of ancestor $g$,
+  generation $\genof X<\genof X+1$ and formal morphism $\vtp$
+  (Lemma~\ref{lem:formal-structure}(b)). Its other occurrences are occurrences of the cells
+  $\vtp(e)$, which are over the formal coherences. So it is below $(g,\genof X+1)$. The proper faces
+  of the two cells are below $(g,\genof X+1)$ by Lemma~\ref{lem:below-faces}(b) in $\trep{\vtab S}$,
+  which has formal faces (Lemma~\ref{lem:formal-structure}(a)). The images keep the bound by
+  Lemma~\ref{lem:below-along}(b), and $\genof X+1=\genof N$.
+
+  Step 3, the values read along $\sigma$. A value of $\fsread\sigma{\vfs r}$ at $(X',S)$ is the image under the
+  comparison $\cylcmp\sigma S$ of a value $\vfs r(X,S)$ with $\sigma X=X'$
+  (Definition~\ref{def:filler-set-read}). This comparison sends attached cells to attached cells, by
+  Lemma~\ref{lem:relative-cylinder-cells}(1) and Definition~\ref{def:relative-cylinder-comparison}
+  (Remark~\ref{rem:matching-instances}). If $X'$ is
+  a formal coherence $\vfrom{r+1}X_0=\sigma(\vfrom rX_0)$, then $X=\vfrom rX_0$ because the map of
+  generators of $\sigma$ is injective, and the value is over the formal coherences by
+  Lemma~\ref{lem:below-along}(a). If $X'$ has the ancestor $g$, so has $X$, and the value is below
+  $(g,\genof{X'}+2)$ by Lemma~\ref{lem:below-along}(b). So $\fsread\sigma{\vfs r}$ has formal fillers and bounded
+  fillers for $\vanc{r+1}$.
+
+  Step 4, the new values. By Lemma~\ref{lem:vertical-step}(b), a value of $\vfs{r+1}$ at $(X',S)$
+  that is not a value of $\fsread\sigma{\vfs r}$ is the filler $\fthrough{\fsread\sigma{\vfs r}}{X'}S{\outp{W'}}$ through the output
+  of the vertical filler $W'=V_{r+1}(X',S)$. A marked formal coherence receives no such value:
+  stage $r$ is sound (Theorem~\ref{thm:vertical-extension}(a)), so $\vfs r$ is defined at every
+  marked formal coherence, and then $\fsread\sigma{\vfs r}$ is defined at every marked formal coherence of
+  $\vstage{r+1}$, because it extends $\vfs r$ along $\sigma$
+  (Lemma~\ref{lem:filler-set-read-extends}). Let $X'\in\pgen Tn$ have the ancestor $g$. By
+  Lemma~\ref{lem:vertical-ancestry-filler}, $W'$ has the ancestor $g$ and the generation
+  $\genof{X'}+1$. By Steps~1 to~3 the lemmas of this section apply at stage $r+1$ to $\fsread\sigma{\vfs r}$. By
+  Definition~\ref{def:filler-through}, the filler is the fourth side
+  \[
+    \fourthside cba=(c\whcomp{n+1}b)\whcomp{n+1}\rev a
+  \]
+  of three $(n+2)$-cells of $\relcyl S$, which we bound in turn by $(g,\genof{X'}+2)$.
+  \begin{enumerate}
+    \item[(1)] The cell $c$ is the value of $\shtpy$ at $\theta(\outp{X'})=\gcell{X'}\theta$, or the
+      identity cell of $\gcell{X'}\theta$. The cell $\gcell{X'}\theta$ is below $(g,\genof{X'}+1)$, by
+      the argument used for $\gcell X{\vtp}$ in Step~2. The datum $\shtpy$ relative to $\fsread\sigma{\vfs r}$ is
+      formal (Lemma~\ref{lem:formal-straightening}), so its value is below $(g,\genof{X'}+2)$ by
+      Lemma~\ref{lem:below-values}(b).
+    \item[(2)] The cell $b$ is the conjugate of $\vfold(\outp{W'})=\gcell{W'}\vfold$ along
+      $\outp{X'}$ by the values of $\shtpy$ at the cells $\theta(y)$, or their identity cells, for
+      the proper faces $y$ of $\outp{X'}$. The cell $\gcell{W'}\vfold$ has the occurrence
+      $(W',\vfold)$, of ancestor $g$, generation $\genof{X'}+1<\genof{X'}+2$ and formal morphism
+      $\vfold$, and otherwise the occurrences of the cells $\vfold(e)$, which are over the formal
+      coherences. Each face $y$ is below $(g,\genof{X'})$ by Steps~1 and~2, so $\theta(y)$ is below
+      $(g,\genof{X'})$ by Lemma~\ref{lem:formal-morphisms}(a), and the value of $\shtpy$ there is
+      below $(g,\genof{X'}+1)$ by Lemma~\ref{lem:below-values}(b).
+    \item[(3)] The cell $a$ is the value of $\shtpy$ at the canonical conjugate
+      $\xi=\canconj S{\outp{X'}}$ relative to $\fsread\sigma{\vfs r}$, or the identity cell of $\xi$. The cell $\xi$
+      is below $(g,\genof{X'}+1)$ by Lemma~\ref{lem:below-canonical-conjugate}(b) at stage $r+1$, so
+      the value is below $(g,\genof{X'}+2)$ by Lemma~\ref{lem:below-values}(b).
+  \end{enumerate}
+  The smaller bounds are raised to $(g,\genof{X'}+2)$ by Lemma~\ref{lem:below-basic}(b). In
+  $\relcyl S$, which has formal faces (Lemma~\ref{lem:formal-structure}(a)), identity cells of
+  cells below $(g,\genof{X'}+2)$ are below $(g,\genof{X'}+2)$ by
+  Lemma~\ref{lem:below-images}(b)(1). The conjugate of~(2) is below $(g,\genof{X'}+2)$ by
+  Lemma~\ref{lem:below-images}(b)(2), whose hypothesis asks the bound of the middle cells only at
+  the proper faces of $\outp{X'}$, where~(2) establishes it. The fourth side of the three cells is
+  below $(g,\genof{X'}+2)$ by Lemma~\ref{lem:below-squares}(a). So the new value is below
+  $(g,\genof{X'}+2)$.
+\end{proof}
+
+\begin{proposition}[The bounds hold at every stage]
+  \label{prop:vertical-bounds}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.stage_boundedFaces,
+    HomotopyHypothesis.Globular.VerticalExt.stage_hasFormalFillers,
+    HomotopyHypothesis.Globular.VerticalExt.stage_boundedFillers}
+  \leanok
+  \uses{def:vertical-stages, def:vertical-ancestry, def:generator-level, def:bounds}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$,
+  $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions with a presentation $P$ by a
+  cellular tower, and $s$ a family of globular sum structures on the arities of the generators of
+  $P$. Bounds are taken for the level function $g\mapsto\genLevel g$ on $\gext M$
+  (Definition~\ref{def:generator-level}). For every $r\ge0$:
+  \begin{enumerate}
+    \item[(a)] the ancestry $\vanc r$ of $\vstage r$ has bounded faces for $\vfrom r$;
+    \item[(b)] the filler set $\vfs r$ has formal fillers;
+    \item[(c)] the filler set $\vfs r$ has bounded fillers for $\vanc r$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:vertical-bounds-start, lem:vertical-bounds-step}
+  We induct on $r$, proving that the bounds hold at the stage $r$ (Definition~\ref{def:stage-bounds}).
+  Lemma~\ref{lem:vertical-bounds-start} gives them for $r=0$, and
+  Lemma~\ref{lem:vertical-bounds-step} passes them from $r$ to $r+1$.
+\end{proof}
+
+\begin{remark}[The bounds as one record]
+  \label{rem:vertical-bounds}
+  The three bounds at the stage $r$ are collected in Definition~\ref{def:stage-bounds}, proved by
+  induction on $r$, and parts~(a) to~(c) of Proposition~\ref{prop:vertical-bounds} are its three
+  conditions. Bounded faces leave the formal coherences out, since their outputs are over the formal
+  coherences in every presented extension with a morphism from $\gext A$
+  (Remark~\ref{rem:bounds}). The bounds are not
+  proved for the vertical extension and its filler set $\vfsall$. They are not needed there,
+  because the order and the induction of Sections~\ref{sec:verticalext-order}
+  and~\ref{sec:verticalext-totality} are formed at the stages. In the step, the new value is formed
+  with $\fsread{\vstep r}{\vfs r}$ (Lemma~\ref{lem:vertical-step}(b)), and the values of $\shtpy$ it
+  reads are bounded directly by Lemma~\ref{lem:below-values}(b), with no argument that they are
+  defined.
+\end{remark}

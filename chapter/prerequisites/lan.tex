@@ -1,0 +1,232 @@
+% Lean: HomotopyHypothesis/Prerequisites/Lan.lean.
+% Hypothesis ledger: blueprint/ledger/the-left-kan-extension-of-a-presheaf.md.
+\section{The left Kan extension of a presheaf}
+\label{sec:lan}
+
+Let $F \colon \cat C \to \cat D$ be a functor between small categories and
+$X$ a presheaf on $\cat C$. The left Kan extension $\Lan{F}{X}$ is the colimit
+presheaf (Definition~\ref{def:presheaf-family-colimit}) of a family of
+representable presheaves on $\cat D$: the presheaf $\yon(F(c))$ for every
+element $(c, x)$ of $X$, and the morphism
+$\yon(F(h)) \colon \yon(F(c)) \to \yon(F(c'))$ for every morphism
+$h \colon c \to c'$ of $\cat C$ and every $x' \in X(c')$, from the index
+$(c, X(h)(x'))$ to the index $(c', x')$ (Definition~\ref{def:lan-presheaf}).
+Its unit $\lanunit{X} \colon X \to \psres{F}{(\Lan{F}{X})}$ sends
+$x \in X(c)$ to the value at the identity of the leg at $(c, x)$
+(Definition~\ref{def:lan-unit}). For every presheaf $W$ on $\cat D$, every
+morphism of presheaves $X \to \psres{F}{W}$ is
+$\psres{F}{u} \circ \lanunit{X}$ for exactly one morphism
+$u \colon \Lan{F}{X} \to W$ (Lemma~\ref{lem:lan-universal}). The morphism $u$
+is given by the universal property of the colimit presheaf, with the morphisms
+out of the representables named by elements of $W$
+(Definition~\ref{def:lan-desc}), and it is unique by the Yoneda bijection
+(Lemma~\ref{lem:lan-desc}). Chapter~\ref{ch:restriction} constructs free
+models from it.
+
+\begin{definition}[The left Kan extension]
+  \label{def:lan-presheaf}
+  \lean{HomotopyHypothesis.CategoryTheory.LanArrow,
+    HomotopyHypothesis.CategoryTheory.lanPresheaf,
+    HomotopyHypothesis.CategoryTheory.lanLeg}
+  \leanok
+  \uses{def:presheaf-family-colimit, def:representable, def:presheaf, def:functor}
+  Let $F \colon \cat C \to \cat D$ be a functor between small categories and
+  $X$ a presheaf on $\cat C$. Let $V$ be the set of the \emph{elements} of
+  $X$, the pairs $(c, x)$ of an object $c$ of $\cat C$ and an element
+  $x \in X(c)$, and let $E$ be the set of the pairs $(h, x')$ of a morphism
+  $h \colon c \to c'$ of $\cat C$ and an element $x' \in X(c')$, with
+  \[
+    s(h, x') = (c, X(h)(x')), \qquad t(h, x') = (c', x').
+  \]
+  The \emph{left Kan extension} of $X$ along $F$ is the colimit presheaf
+  $\Lan{F}{X}$ (Definition~\ref{def:presheaf-family-colimit}) of the family of
+  morphisms of presheaves on $\cat D$
+  \[
+    \yon(F(h)) \colon \yon(F(c)) \to \yon(F(c')), \qquad (h, x') \in E,
+  \]
+  whose presheaf at the index $(c, x) \in V$ is the representable presheaf
+  $\yon(F(c))$ (Definition~\ref{def:representable}). Its leg at $(c, x)$ is
+  written $\fleg{(c,x)} \colon \yon(F(c)) \to \Lan{F}{X}$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:representable}
+  \leanok
+  The family is one in the sense of
+  Definition~\ref{def:presheaf-family-colimit}: the presheaf at the index
+  $s(h, x') = (c, X(h)(x'))$ is $\yon(F(c))$ and the presheaf at the index
+  $t(h, x') = (c', x')$ is $\yon(F(c'))$, the source and the target of the
+  morphism $\yon(F(h))$ (Definition~\ref{def:representable}).
+\end{proof}
+
+\begin{definition}[The unit of the left Kan extension]
+  \label{def:lan-unit}
+  \lean{HomotopyHypothesis.CategoryTheory.lanUnit}
+  \leanok
+  \uses{def:lan-presheaf, def:yoneda-maps, def:presheaf-restrict-along, def:presheaf-hom}
+  Let $F \colon \cat C \to \cat D$ be a functor between small categories and
+  $X$ a presheaf on $\cat C$. The \emph{unit}
+  $\lanunit{X} \colon X \to \psres{F}{(\Lan{F}{X})}$ is the morphism of
+  presheaves on $\cat C$ with
+  \[
+    (\lanunit{X})_c(x) = \yev{\fleg{(c,x)}} = \fleg{(c,x)}(\id_{F(c)})
+      \in (\Lan{F}{X})(F(c))
+  \]
+  for every object $c$ of $\cat C$ and every $x \in X(c)$, the value at the
+  identity (Definition~\ref{def:yoneda-maps}) of the leg at $(c, x)$
+  (Definition~\ref{def:lan-presheaf}).
+\end{definition}
+
+\begin{proof}
+  \uses{lem:presheaf-family-colimit-cocone, def:lan-presheaf, def:representable,
+    def:presheaf-restrict-along, def:presheaf-hom}
+  \leanok
+  The maps satisfy the naturality condition of
+  Definition~\ref{def:presheaf-hom}. Let $h \colon c \to c'$ be a morphism of
+  $\cat C$ and $x' \in X(c')$. The restriction of
+  $\fleg{(c',x')}(\id_{F(c')})$ along $h$ in $\psres{F}{(\Lan{F}{X})}$ is its
+  restriction along $F(h)$ in $\Lan{F}{X}$
+  (Definition~\ref{def:presheaf-restrict-along}), which is
+  $\fleg{(c',x')}(\id_{F(c')} \circ F(h))$ by the naturality of the leg. Since
+  $\id_{F(c')} \circ F(h) = F(h) \circ \id_{F(c)} = \yon(F(h))(\id_{F(c)})$
+  (Definition~\ref{def:representable}), this is
+  $\fleg{(c',x')}(\yon(F(h))(\id_{F(c)})) = \fleg{(c, X(h)(x'))}(\id_{F(c)})$,
+  by Lemma~\ref{lem:presheaf-family-colimit-cocone} at the index
+  $(h, x') \in E$ of Definition~\ref{def:lan-presheaf}; and this is
+  $(\lanunit{X})_c(X(h)(x'))$.
+\end{proof}
+
+\begin{definition}[The morphism out of the left Kan extension given by a morphism to a restriction]
+  \label{def:lan-desc}
+  \lean{HomotopyHypothesis.CategoryTheory.lanDesc}
+  \leanok
+  \uses{def:lan-presheaf, def:presheaf-family-colimit-desc, def:yoneda-maps,
+    def:presheaf-restrict-along, def:presheaf-hom}
+  Let $F \colon \cat C \to \cat D$ be a functor between small categories, $X$
+  a presheaf on $\cat C$, $W$ a presheaf on $\cat D$ and
+  $\alpha \colon X \to \psres{F}{W}$ a morphism of presheaves on $\cat C$. The
+  morphism of presheaves $\landesc{\alpha} \colon \Lan{F}{X} \to W$ on $\cat D$
+  is the morphism $\desc{\ell}{L}$ of
+  Definition~\ref{def:presheaf-family-colimit-desc} for the morphisms
+  \[
+    L_{(c,x)} = \yelt{\alpha_c(x)} \colon \yon(F(c)) \to W, \qquad
+    (c, x) \in V,
+  \]
+  named by the elements $\alpha_c(x) \in (\psres{F}{W})(c) = W(F(c))$
+  (Definition~\ref{def:yoneda-maps}).
+\end{definition}
+
+\begin{proof}
+  \uses{def:presheaf-family-colimit-desc, def:yoneda-maps, def:presheaf, def:presheaf-hom,
+    def:presheaf-restrict-along, lem:presheaf-hom-ext}
+  \leanok
+  The morphisms $L_{(c,x)}$ satisfy the hypothesis of
+  Definition~\ref{def:presheaf-family-colimit-desc}:
+  $L_{t(h,x')} \circ \yon(F(h)) = L_{s(h,x')}$ for every $(h, x') \in E$. By
+  Lemma~\ref{lem:presheaf-hom-ext} it suffices to compare components. At a
+  morphism $g \colon b \to F(c)$, the left side takes the value
+  \[
+    W(F(h) \circ g)(\alpha_{c'}(x')) = W(g)\bigl(W(F(h))(\alpha_{c'}(x'))\bigr)
+    = W(g)\bigl(\alpha_c(X(h)(x'))\bigr),
+  \]
+  by the second condition of Definition~\ref{def:presheaf} for $W$ and by the
+  naturality of $\alpha$ at $h$ (Definition~\ref{def:presheaf-hom}), the
+  restriction map of $\psres{F}{W}$ along $h$ being $W(F(h))$
+  (Definition~\ref{def:presheaf-restrict-along}); and the right side takes the
+  value $W(g)(\alpha_c(X(h)(x')))$. On classes,
+  $\landesc{\alpha}(\chcls{(c,x)}{f}) = \yelt{\alpha_c(x)}(f) = W(f)(\alpha_c(x))$
+  for every morphism $f \colon d \to F(c)$ of $\cat D$
+  (Definitions~\ref{def:presheaf-family-colimit-desc} and~\ref{def:yoneda-maps}).
+\end{proof}
+
+\begin{lemma}[Morphisms out of the left Kan extension]
+  \label{lem:lan-desc}
+  \lean{HomotopyHypothesis.CategoryTheory.lanDesc_unit,
+    HomotopyHypothesis.CategoryTheory.lanPresheaf_hom_ext}
+  \leanok
+  \uses{def:lan-presheaf, def:lan-unit, def:lan-desc, def:presheaf-restrict-along}
+  Let $F \colon \cat C \to \cat D$ be a functor between small categories and
+  $X$ a presheaf on $\cat C$.
+  \begin{enumerate}
+    \item[(1)] For every presheaf $W$ on $\cat D$ and every morphism of
+      presheaves $\alpha \colon X \to \psres{F}{W}$ on $\cat C$,
+      $\psres{F}{\landesc{\alpha}} \circ \lanunit{X} = \alpha$.
+    \item[(2)] Let $W$ be a presheaf on $\cat D$ and
+      $u, u' \colon \Lan{F}{X} \to W$ morphisms of presheaves with
+      $\psres{F}{u} \circ \lanunit{X} = \psres{F}{u'} \circ \lanunit{X}$.
+      Then $u = u'$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:presheaf-family-colimit-universal, lem:yoneda, cor:yoneda-ext,
+    lem:presheaf-hom-ext, def:lan-unit, def:lan-desc}
+  \leanok
+  (1) By Lemma~\ref{lem:presheaf-hom-ext} it suffices to compare components.
+  At an object $c$ of $\cat C$ and $x \in X(c)$, the left side takes the value
+  \[
+    \landesc{\alpha}\bigl(\fleg{(c,x)}(\id_{F(c)})\bigr)
+    = \yev{\landesc{\alpha} \circ \fleg{(c,x)}} = \yev{\yelt{\alpha_c(x)}}
+    = \alpha_c(x),
+  \]
+  by Definition~\ref{def:lan-unit}, part~(i) of
+  Lemma~\ref{lem:presheaf-family-colimit-universal} with
+  Definition~\ref{def:lan-desc}, and the first equation of
+  Lemma~\ref{lem:yoneda}.
+
+  (2) By part~(ii) of Lemma~\ref{lem:presheaf-family-colimit-universal} it
+  suffices to show $u \circ \fleg{(c,x)} = u' \circ \fleg{(c,x)}$ for every
+  element $(c, x)$ of $X$. Both are morphisms out of the representable
+  presheaf $\yon(F(c))$, so by Corollary~\ref{cor:yoneda-ext} it suffices that
+  their values at $\id_{F(c)}$ agree. These values are
+  $u_{F(c)}((\lanunit{X})_c(x))$ and $u'_{F(c)}((\lanunit{X})_c(x))$
+  (Definition~\ref{def:lan-unit}), the components at $c$ and $x$ of
+  $\psres{F}{u} \circ \lanunit{X}$ and of $\psres{F}{u'} \circ \lanunit{X}$,
+  which are equal by hypothesis.
+\end{proof}
+
+\begin{lemma}[The universal property of the left Kan extension]
+  \label{lem:lan-universal}
+  \lean{HomotopyHypothesis.CategoryTheory.lanUnit_universal}
+  \leanok
+  \uses{def:lan-presheaf, def:lan-unit, def:presheaf-restrict-along, def:presheaf-hom}
+  Let $F \colon \cat C \to \cat D$ be a functor between small categories, $X$
+  a presheaf on $\cat C$, $W$ a presheaf on $\cat D$ and
+  $\alpha \colon X \to \psres{F}{W}$ a morphism of presheaves on $\cat C$.
+  Then there is exactly one morphism of presheaves
+  $u \colon \Lan{F}{X} \to W$ on $\cat D$ with
+  $\psres{F}{u} \circ \lanunit{X} = \alpha$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:lan-desc, def:lan-desc}
+  \leanok
+  Existence: the morphism $\landesc{\alpha}$ of
+  Definition~\ref{def:lan-desc} satisfies the equation by
+  Lemma~\ref{lem:lan-desc}(1). Uniqueness: if $u'$ satisfies it as well, then
+  $\psres{F}{u'} \circ \lanunit{X} = \alpha
+  = \psres{F}{\landesc{\alpha}} \circ \lanunit{X}$, so
+  $u' = \landesc{\alpha}$ by Lemma~\ref{lem:lan-desc}(2).
+\end{proof}
+
+\begin{remark}
+  \label{rem:lan-quotient}
+  An element of $(\Lan{F}{X})(d)$ is a class $\chcls{(c,x)}{f}$ of a morphism
+  $f \colon d \to F(c)$ of $\cat D$ at an element $(c, x)$ of $X$, and the
+  generating pairs of Definition~\ref{def:presheaf-family-colimit} are
+  \[
+    \bigl((c, X(h)(x')), f\bigr) \sim \bigl((c', x'), F(h) \circ f\bigr)
+  \]
+  for every morphism $h \colon c \to c'$ of $\cat C$, every $x' \in X(c')$ and
+  every $f \colon d \to F(c)$. So $(\Lan{F}{X})(d)$ is the colimit of the sets
+  $X(c)$ indexed by the pairs $(c, f)$ of an object $c$ of $\cat C$ and a
+  morphism $f \colon d \to F(c)$, along the maps $X(h) \colon X(c') \to X(c)$
+  from the pair $(c', F(h) \circ f)$ to the pair $(c, f)$. This is the usual
+  pointwise formula for the left Kan extension of $X$, regarded as a functor
+  $\cat C^{\op} \to \Set$, along the opposite functor of $F$, and
+  Lemma~\ref{lem:lan-universal} says that $\Lan{F}{X}$, with the unit
+  $\lanunit{X}$, is the value at $X$ of a left adjoint of the restriction along
+  $F$. No left adjoint is defined as a functor. The construction of free models
+  in Chapter~\ref{ch:restriction} uses both parts of
+  Lemma~\ref{lem:lan-desc}.
+\end{remark}

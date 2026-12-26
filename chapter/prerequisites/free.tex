@@ -1,0 +1,324 @@
+\section{Free categories and zigzags}
+\label{sec:free}
+
+\begin{definition}[Graph, path, concatenation]
+  \label{def:graph}
+  \lean{HomotopyHypothesis.CategoryTheory.Graph, HomotopyHypothesis.CategoryTheory.Path, HomotopyHypothesis.CategoryTheory.Path.comp}
+  \leanok
+  A \emph{graph} $G$ consists of a set $\Verts{G}$, whose members are the
+  \emph{vertices} of $G$, and, for all vertices $X$ and $Y$, a set
+  $\Edges{G}{X}{Y}$, whose members are the \emph{edges} from $X$ to $Y$.
+
+  For vertices $X$ and $Z$ of $G$, the set $\Path{G}{X}{Z}$ of \emph{paths}
+  from $X$ to $Z$ is defined inductively by two clauses: there is the
+  \emph{empty path} $\pnil{X} \in \Path{G}{X}{X}$; and for an edge
+  $e \in \Edges{G}{X}{Y}$ and a path $p \in \Path{G}{Y}{Z}$ there is the path
+  $\pcons{e}{p} \in \Path{G}{X}{Z}$, which runs along $e$ and then along $p$.
+
+  For paths $p \in \Path{G}{X}{Y}$ and $q \in \Path{G}{Y}{Z}$, the
+  \emph{concatenation} $q \circ p \in \Path{G}{X}{Z}$, which runs along $p$
+  and then along $q$, is defined by recursion on $p$:
+  \[
+    q \circ \pnil{X} = q, \qquad
+    q \circ (\pcons{e}{p'}) = \pcons{e}{(q \circ p')}
+  \]
+  for $e \in \Edges{G}{X}{X'}$ and $p' \in \Path{G}{X'}{Y}$.
+\end{definition}
+
+\begin{lemma}[Concatenation is unital and associative]
+  \label{lem:path-comp}
+  \lean{HomotopyHypothesis.CategoryTheory.Path.nil_comp, HomotopyHypothesis.CategoryTheory.Path.comp_assoc}
+  \leanok
+  \uses{def:graph}
+  Let $G$ be a graph. For every path $p \in \Path{G}{X}{Y}$,
+  $\pnil{Y} \circ p = p$. For all paths $p \in \Path{G}{W}{X}$,
+  $q \in \Path{G}{X}{Y}$ and $r \in \Path{G}{Y}{Z}$,
+  $(r \circ q) \circ p = r \circ (q \circ p)$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:graph}
+  \leanok
+  Both equations are proved by induction on $p$, using the two defining
+  equations of concatenation in Definition~\ref{def:graph}. If $p$ is the
+  empty path, both sides of each equation reduce by the first defining
+  equation to the same path: $\pnil{X} \circ \pnil{X} = \pnil{X}$, and
+  $(r \circ q) \circ \pnil{W} = r \circ q = r \circ (q \circ \pnil{W})$. If
+  $p = \pcons{e}{p'}$, the second defining equation brings $e$ to the front:
+  $\pnil{Y} \circ (\pcons{e}{p'}) = \pcons{e}{(\pnil{Y} \circ p')}$, and
+  $(r \circ q) \circ (\pcons{e}{p'}) = \pcons{e}{((r \circ q) \circ p')}$
+  while $r \circ (q \circ (\pcons{e}{p'})) = \pcons{e}{(r \circ (q \circ p'))}$.
+  The induction hypothesis for $p'$ identifies the paths that follow $e$.
+\end{proof}
+
+\begin{definition}[Free category]
+  \label{def:free-category}
+  \lean{HomotopyHypothesis.CategoryTheory.Graph.free}
+  \leanok
+  \uses{def:graph, def:small-category}
+  The \emph{free category} $\Free{G}$ on a graph $G$ is the small category
+  whose objects are the vertices of $G$, with
+  $\Hom_{\Free{G}}(X,Y) = \Path{G}{X}{Y}$, with the empty paths $\pnil{X}$ as
+  identities, and with concatenation of paths as composition.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:path-comp}
+  \leanok
+  The law $q \circ \pnil{X} = q$ is the first defining equation of
+  concatenation. The law $\pnil{Y} \circ p = p$ and associativity are
+  Lemma~\ref{lem:path-comp}.
+\end{proof}
+
+\begin{remark}
+  \label{rem:graph}
+  A graph in the sense of Definition~\ref{def:graph} is what is also called a
+  quiver or a directed multigraph: an edge has a direction, two vertices may
+  be joined by several edges, and an edge may run from a vertex to itself.
+  Vertices and edges form sets, so the free category on a graph is small.
+  Paths are built by prepending edges, and concatenation is written in the
+  order of composition, so that $q \circ p$ runs along $p$ first. With these
+  conventions the law $q \circ \pnil{X} = q$ holds by definition, while
+  $\pnil{Y} \circ p = p$ needs the induction of Lemma~\ref{lem:path-comp}.
+\end{remark}
+
+\begin{definition}[Finite set]
+  \label{def:finite-set}
+  \lean{HomotopyHypothesis.CategoryTheory.IsFinite}
+  \leanok
+  A set $V$ is \emph{finite} if every family $(g_v)_{v \in V}$ of natural
+  numbers indexed by $V$ has an upper bound: a natural number $N$ with
+  $g_v \le N$ for every $v \in V$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:finite-set}
+  With the axiom of choice, a set is finite in the sense of
+  Definition~\ref{def:finite-set} exactly when it is finite in the usual
+  sense. A family $(g_v)_v$ indexed by a set $\{v_1, \dots, v_k\}$ is bounded
+  by $g_{v_1} + \dots + g_{v_k}$. An infinite set $V$ contains, by the axiom
+  of choice, pairwise distinct elements $v_0, v_1, v_2, \dots$, and the
+  family with $g_{v_i} = i$ for every $i$ and $g_v = 0$ for every other
+  $v \in V$ has no upper bound. The formalization does not prove this
+  equivalence. As a hypothesis, finiteness is used to find one stage of a
+  chain past finitely many given stages
+  (Lemmas~\ref{lem:presheaf-chain-common-stage}
+  and~\ref{lem:presheaf-chain-finite-eq}), and such a stage is an upper
+  bound of a family of natural numbers, which
+  Definition~\ref{def:finite-set} provides directly. Subsets, one-point sets
+  and finite unions of finite sets are finite
+  (Lemmas~\ref{lem:finite-set-subsets}, \ref{lem:finite-set-small}
+  and~\ref{lem:finite-set-unions}).
+\end{remark}
+
+\begin{definition}[Finite graph]
+  \label{def:finite-graph}
+  \lean{HomotopyHypothesis.CategoryTheory.Graph.IsFinite}
+  \leanok
+  \uses{def:graph, def:finite-set}
+  A graph $G$ is \emph{finite} if the set $\Verts{G}$ of its vertices is
+  finite and the set of all its edges, that is, of all triples $(X, Y, e)$
+  of vertices $X$ and $Y$ of $G$ and an edge $e \in \Edges{G}{X}{Y}$, is
+  finite (Definition~\ref{def:finite-set}).
+\end{definition}
+
+\begin{definition}[Zigzag graphs and zigzag categories]
+  \label{def:zigzag}
+  \lean{HomotopyHypothesis.CategoryTheory.Zigzag.Vert, HomotopyHypothesis.CategoryTheory.Zigzag.Edge, HomotopyHypothesis.CategoryTheory.Zigzag.graph, HomotopyHypothesis.CategoryTheory.Zigzag.category}
+  \leanok
+  \uses{def:graph, def:free-category}
+  Let $k$ be a natural number. The \emph{$k$-th zigzag graph} $\ZigGr{k}$ is
+  the graph with the $2k+1$ vertices
+  \[
+    \zlong{0}, \zlong{1}, \dots, \zlong{k} \quad \text{(the }\textit{long row}\text{)},
+    \qquad
+    \zshort{0}, \zshort{1}, \dots, \zshort{k-1} \quad \text{(the }\textit{short row}\text{)},
+  \]
+  and, for every $i$ with $0 \le i < k$, one edge
+  $\zleft{i} \colon \zshort{i} \to \zlong{i}$ and one edge
+  $\zright{i} \colon \zshort{i} \to \zlong{i+1}$; there are no other edges.
+  The vertices of the long row are the \emph{long vertices}, and those of the
+  short row the \emph{short vertices}. The \emph{$k$-th zigzag category} is
+  the free category $\Zig{k} = \Free{\ZigGr{k}}$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:zigzag}
+  For $k \ge 1$ the graph $\ZigGr{k}$ is the zigzag
+  \[
+    \zlong{0} \xleftarrow{\ \zleft{0}\ } \zshort{0} \xrightarrow{\ \zright{0}\ }
+    \zlong{1} \xleftarrow{\ \zleft{1}\ } \zshort{1} \xrightarrow{\ \zright{1}\ }
+    \zlong{2} \;\cdots\; \zlong{k-1} \xleftarrow{\ \zleft{k-1}\ } \zshort{k-1}
+    \xrightarrow{\ \zright{k-1}\ } \zlong{k}.
+  \]
+  For $k = 0$ it has the single vertex $\zlong{0}$ and no edges. Every edge
+  runs from the short row to the long row, so a path in $\ZigGr{k}$ has at
+  most one edge, and the morphisms of $\Zig{k}$ other than identities are the
+  $2k$ edges; this observation is not used in the formalization. There the
+  vertices are encoded as the disjoint union of $\{0, \dots, k\}$, the long
+  row, and $\{0, \dots, k-1\}$, the short row. In Chapter~\ref{ch:globular} a
+  table of width $k$ labels the vertices of $\ZigGr{k}$ by natural numbers,
+  and the diagram of a table is a functor out of $\Zig{k}$.
+\end{remark}
+
+\begin{definition}[Sums, vertex sums and edge sums]
+  \label{def:zigzag-bound}
+  \lean{HomotopyHypothesis.CategoryTheory.Zigzag.finBound, HomotopyHypothesis.CategoryTheory.Zigzag.vertBound, HomotopyHypothesis.CategoryTheory.Zigzag.edgeBound}
+  \leanok
+  \uses{def:zigzag}
+  Let $k$ be a natural number and $g = (g_0, \dots, g_{k-1})$ a family of
+  natural numbers indexed by $\{0, \dots, k-1\}$. Its \emph{sum}
+  $\zbound{k}{g}$ is defined by recursion on $k$: $\zbound{0}{g} = 0$ for the
+  empty family, and
+  $\zbound{k+1}{g_0, \dots, g_k} = g_k + \zbound{k}{g_0, \dots, g_{k-1}}$.
+  Thus $\zbound{k}{g} = g_0 + \dots + g_{k-1}$.
+
+  Let $w$ be a natural number. For a family $g = (g_v)_v$ of natural numbers
+  indexed by the vertices $v$ of the zigzag graph $\ZigGr{w}$, the
+  \emph{vertex sum} of $g$ is
+  \[
+    \zvbound{w}{g} = \zbound{w+1}{g_{\zlong{0}}, \dots, g_{\zlong{w}}}
+      + \zbound{w}{g_{\zshort{0}}, \dots, g_{\zshort{w-1}}}.
+  \]
+  For a family $g = (g_e)_e$ of natural numbers indexed by the edges $e$ of
+  $\ZigGr{w}$, the \emph{edge sum} of $g$ is
+  \[
+    \zebound{w}{g} = \zbound{w}{g_{\zleft{0}}, \dots, g_{\zleft{w-1}}}
+      + \zbound{w}{g_{\zright{0}}, \dots, g_{\zright{w-1}}}.
+  \]
+\end{definition}
+
+\begin{lemma}[Each term is bounded by the sum]
+  \label{lem:zigzag-bound}
+  \lean{HomotopyHypothesis.CategoryTheory.Zigzag.le_finBound, HomotopyHypothesis.CategoryTheory.Zigzag.le_vertBound, HomotopyHypothesis.CategoryTheory.Zigzag.le_edgeBound}
+  \leanok
+  \uses{def:zigzag-bound}
+  Let $k$ and $w$ be natural numbers.
+  \begin{enumerate}
+    \item[(i)] For every family $g = (g_0, \dots, g_{k-1})$ of natural numbers
+      and every $i < k$, $g_i \le \zbound{k}{g}$.
+    \item[(ii)] For every family $g$ of natural numbers indexed by the vertices
+      of $\ZigGr{w}$ and every vertex $v$ of $\ZigGr{w}$,
+      $g_v \le \zvbound{w}{g}$.
+    \item[(iii)] For every family $g$ of natural numbers indexed by the edges
+      of $\ZigGr{w}$ and every edge $e$ of $\ZigGr{w}$,
+      $g_e \le \zebound{w}{g}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:zigzag-bound, def:zigzag}
+  \leanok
+  Part~(i) is proved by induction on $k$. For $k = 0$ there is no $i < k$.
+  For the family $g_0, \dots, g_k$ and $i \le k$: if $i < k$, the induction
+  hypothesis for $g_0, \dots, g_{k-1}$ gives
+  $g_i \le \zbound{k}{g_0, \dots, g_{k-1}}
+  \le g_k + \zbound{k}{g_0, \dots, g_{k-1}} = \zbound{k+1}{g}$; if $i = k$,
+  then $g_k$ is a summand of $\zbound{k+1}{g}$
+  (Definition~\ref{def:zigzag-bound}). For part~(ii), a vertex of
+  $\ZigGr{w}$ is either a long vertex $\zlong{i}$ with $i \le w$ or a short
+  vertex $\zshort{i}$ with $i < w$ (Definition~\ref{def:zigzag}). In the
+  first case part~(i) bounds $g_v$ by the first summand of $\zvbound{w}{g}$,
+  and in the second case by the second summand. Part~(iii) is the same
+  argument for the edges, each of which is $\zleft{i}$ or $\zright{i}$ for
+  some $i < w$, with the first and the second summand of $\zebound{w}{g}$.
+\end{proof}
+
+\begin{lemma}[The zigzag graphs are finite]
+  \label{lem:zigzag-finite}
+  \lean{HomotopyHypothesis.CategoryTheory.Zigzag.graph_isFinite}
+  \leanok
+  \uses{def:zigzag, def:finite-graph}
+  For every natural number $w$, the zigzag graph $\ZigGr{w}$ is finite.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:finite-graph, def:finite-set, def:zigzag-bound, lem:zigzag-bound}
+  \leanok
+  By Definitions~\ref{def:finite-graph} and~\ref{def:finite-set}, two kinds
+  of families of natural numbers must be shown to have upper bounds. A family
+  $g$ indexed by the vertices of $\ZigGr{w}$ is bounded by its vertex sum
+  $\zvbound{w}{g}$ (Definition~\ref{def:zigzag-bound}). A family $g$ indexed
+  by the triples $(X, Y, e)$ with $e \in \Edges{\ZigGr{w}}{X}{Y}$ is bounded
+  by the edge sum of the family $e \mapsto g_{(X, Y, e)}$. Both bounds hold
+  by Lemma~\ref{lem:zigzag-bound}.
+\end{proof}
+
+\begin{remark}
+  \label{rem:zigzag-bound}
+  The sums of Definition~\ref{def:zigzag-bound} serve only as upper bounds,
+  and a maximum would serve as well. They are used in the proof of
+  Lemma~\ref{lem:zigzag-finite}, and the sum of a family indexed by
+  $\{0, \dots, m\}$ also in the proofs of part~(1) of
+  Theorems~\ref{thm:cell-terms-height} and~\ref{thm:morphism-terms-height},
+  which show with it that $\{0, \dots, m\}$ is finite
+  (Definition~\ref{def:finite-set}).
+\end{remark}
+
+\begin{lemma}[Injections into finite sets, and subsets of finite sets]
+  \label{lem:finite-set-subsets}
+  \lean{HomotopyHypothesis.CategoryTheory.IsFinite.of_injective,
+    HomotopyHypothesis.CategoryTheory.isFinite_subtype_mono}
+  \leanok
+  \uses{def:finite-set}
+  \begin{enumerate}
+    \item[(1)] Let $V$ and $W$ be sets and $e\colon V\to W$ an injective map.
+      If $W$ is finite, then $V$ is finite.
+    \item[(2)] Let $A$ be a set and $R'\subseteq R\subseteq A$. If $R$ is
+      finite, then $R'$ is finite.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:finite-set}
+  (1) Let $(g_v)_{v\in V}$ be a family of natural numbers. Define a family
+  $(g'_w)_{w\in W}$ by $g'_{e(v)}=g_v$ for $v\in V$, which is well defined
+  since $e$ is injective, and $g'_w=0$ for the $w$ that are not in the image
+  of $e$. Since $W$ is finite (Definition~\ref{def:finite-set}), the family
+  $g'$ has an upper bound $N$, and $g_v=g'_{e(v)}\le N$ for every $v\in V$.
+  (2) is~(1) for the inclusion $R'\to R$.
+\end{proof}
+
+\begin{lemma}[The empty set and the one-point sets are finite]
+  \label{lem:finite-set-small}
+  \lean{HomotopyHypothesis.CategoryTheory.isFinite_subtype_false,
+    HomotopyHypothesis.CategoryTheory.isFinite_subtype_eq}
+  \leanok
+  \uses{def:finite-set}
+  Let $A$ be a set. The empty subset of $A$ is finite, and for every
+  $a_0\in A$ the one-point subset $\{a_0\}$ of $A$ is finite.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:finite-set}
+  In the sense of Definition~\ref{def:finite-set}: the empty family is bounded
+  by $0$, and a family $(g_a)_{a\in\{a_0\}}$ is bounded by $g_{a_0}$.
+\end{proof}
+
+\begin{lemma}[Unions of finite sets are finite]
+  \label{lem:finite-set-unions}
+  \lean{HomotopyHypothesis.CategoryTheory.isFinite_subtype_or,
+    HomotopyHypothesis.CategoryTheory.isFinite_subtype_exists}
+  \leanok
+  \uses{def:finite-set}
+  \begin{enumerate}
+    \item[(1)] Let $A$ be a set and $R,R'\subseteq A$ finite subsets. Then
+      $R\cup R'$ is finite.
+    \item[(2)] Let $V$ and $A$ be sets, with $V$ finite, and let
+      $(R_v)_{v\in V}$ be a family of finite subsets of $A$. Then
+      $\bigcup_{v\in V}R_v$ is finite.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:finite-set}
+  Let $g$ be a family of natural numbers indexed by the union
+  (Definition~\ref{def:finite-set}). (1) If $N_1$ bounds $g$ on $R$ and $N_2$
+  bounds $g$ on $R'$, then $N_1+N_2$ bounds $g$ on $R\cup R'$. (2) Choose for
+  every $v\in V$ a bound $N_v$ of $g$ on $R_v$. Since $V$ is finite, the family
+  $(N_v)_{v\in V}$ has an upper bound $M$, and $M$ bounds $g$ on
+  $\bigcup_{v\in V}R_v$.
+\end{proof}

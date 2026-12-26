@@ -1,0 +1,574 @@
+% Section "A step of vertical fillers" of the chapter "The vertical extension".
+% Lean: HomotopyHypothesis/VerticalExtension/Stage.lean, StepProperties.lean, StepSound.lean.
+
+\section{A step of vertical fillers}
+\label{sec:verticalext-step}
+
+This section defines the stages from which the vertical extension is built, the step that passes
+from a stage to the next one, and the soundness of a stage, and it proves that the step preserves
+soundness.
+
+Throughout the section $\Theta$ is a globular extension, $\gext A$ is a presented extension over
+$\Theta$ and $\chi$ is an admissible contraction of $\gext A$
+(Definition~\ref{def:admissible-contraction}). From Definition~\ref{def:output-faces-compatible} on,
+$\Theta$ is a globular completion, and from part~(2) of Definition~\ref{def:vertical-due} on, the
+set of all generators of $\gext A$ has the dimension property
+(Definition~\ref{def:generator-dimension-property}); we then say that the generators of $\gext A$
+have the dimension property. As in the introduction of the chapter, a
+morphism of presented extensions is written with one letter, which also names its map of
+generators. For a morphism of presented extensions $\sigma\colon\gext E\to\gext E'$, a table $U$ and
+a cell $z$ of $\trepin{\gext E}U$, we write $\sigma(z)$ for the image of $z$ along $\sigma$, a cell
+of $\trepin{\gext E'}U$ of the same dimension (Definition~\ref{def:repcell-image}). With this
+notation the outputs of the generators satisfy
+\[
+  \outp{\sigma X}=\sigma(\outp X)
+\]
+for every generator $X$ of $\gext E$ (Definition~\ref{def:presented-hom}). For a morphism of
+presented extensions $\upsilon\colon\gext A\to\gext E$, relative cylinders, filler sets,
+values, canonical cells and fillers over $\gext E$ are taken for the operations $\extops\upsilon$
+of $\gext E$ along $\upsilon$, formed with $\chi$ (Definition~\ref{def:extension-ops}), and the
+vertical pair and the filler through a cell of a
+vertical table are those of Chapter~\ref{ch:verticaltable}, formed along $\upsilon$. For a marking
+$S$ of a table $T$, the datum of the chosen relative cylinder $\relcyl S$ is $(\beta,\theta,\mu)$,
+and $\pairdat{\relcyl S}$ is this datum read as a cylinder datum for the pair of complexes
+$(\trep T,\tidx S)$, whose subcomplex is $\tgensub S$ (Definition~\ref{def:canonical-cells}). Each statement repeats its
+hypotheses.
+
+\subsection{Stages and the next stage}
+
+\begin{definition}[Stages for vertical fillers]
+  \label{def:vertical-stage}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.Stage}
+  \leanok
+  \uses{def:presented-extension, def:admissible-contraction, def:presented-hom,
+    def:extension-ops, def:filler-set, def:table-marking, def:vertical-table}
+  Let $\Theta$ be a globular extension, $\gext A$ a presented extension over $\Theta$ and $\chi$ an
+  admissible contraction of $\gext A$. A \emph{stage for vertical fillers} over $(\gext A,\chi)$
+  is a quadruple $(\gext E,\upsilon,\Phi,V)$ consisting of
+  \begin{enumerate}
+    \item[(1)] a presented extension $\gext E$ over $\Theta$
+      (Definition~\ref{def:presented-extension});
+    \item[(2)] a morphism of presented extensions $\upsilon\colon\gext A\to\gext E$
+      (Definition~\ref{def:presented-hom});
+    \item[(3)] a filler set $\Phi$ on $\gext E$ for the operations $\extops\upsilon$ of $\gext E$
+      along $\upsilon$, formed with $\chi$ (Definitions~\ref{def:filler-set}
+      and~\ref{def:extension-ops});
+    \item[(4)] an assignment $V$ that sends some of the marked generators $(X,S)$ of $\gext E$, with
+      $X\in\pgen Tn$, to a generator
+      \[
+        \vfiller XS\in\pgen{\vtab S}{n+1}
+      \]
+      of $\gext E$ whose arity table is the vertical table $\vtab S$ of $S$
+      (Definition~\ref{def:vertical-table}). We say that $V$ is \emph{defined at} these marked
+      generators, and $\vfiller XS$ is the \emph{vertical filler} of $(X,S)$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[Stages in the formalization]
+  \label{rem:vertical-stage}
+  A stage is formalized as a structure with four fields, one for each item of
+  Definition~\ref{def:vertical-stage}. The assignment $V$ sends a generator $X\in\pgen Tn$ and a
+  marking $S$ of $T$ to an optional generator in $\pgen{\vtab S}{n+1}$, and $V$ is undefined at
+  $(X,S)$ when the optional generator is absent. The definition imposes no relation between a
+  vertical filler and its marked generator. The relation that the construction maintains, namely
+  that the output of $\vfiller XS$ fills the vertical pair of $(X,S)$, is the third condition of
+  soundness (Definition~\ref{def:sound-stage}). The definition needs neither that $\Theta$ is a
+  globular completion nor the dimension property of the generators of $\gext A$; the
+  constructions on stages below need them.
+\end{remark}
+
+The following condition is the hypothesis of Lemma~\ref{lem:vertical-pair}(b), under which the two
+cells of the vertical pair are parallel. It recurs in this section and in the later ones, so we
+name it.
+
+\begin{definition}[Compatibility at the faces of an output]
+  \label{def:output-faces-compatible}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.FacesCompatible}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:admissible-contraction, def:presented-hom,
+    def:extension-ops, def:filler-set, def:table-marking, def:chosen-relative-cylinder,
+    def:canonical-cells, def:iterated-face, def:table-generated-submodel, def:pair-compatible}
+  Let $\Theta$ be a globular completion, $\gext A$ and $\gext E$ presented extensions over
+  $\Theta$, $\chi$ an admissible contraction of $\gext A$, $\upsilon\colon\gext A\to\gext E$ a
+  morphism of presented extensions, $\Phi$ a filler set on $\gext E$ for $\extops\upsilon$, $T$ a
+  table, $n\ge0$, $X\in\pgen Tn$ and $S$ a marking of
+  $T$. The datum of $\relcyl S$ is \emph{compatible at the faces of $\outp X$} relative to $\Phi$ if,
+  for every $i\le n$, the datum $\pairdat{\relcyl S}$ is compatible relative to $\Phi$ at each of
+  the cells $\src_i(\outp X)$ and $\tgt_i(\outp X)$ that lies outside $\tgensub S$, and at its faces
+  (Definition~\ref{def:pair-compatible}(1)).
+\end{definition}
+
+\begin{remark}[The same condition in earlier chapters]
+  \label{rem:output-faces-compatible}
+  The condition of Definition~\ref{def:output-faces-compatible} is clause~(i) of the definition of
+  a filler (Definition~\ref{def:filler-relative}) and the hypothesis of
+  Lemma~\ref{lem:vertical-pair}(b) and of Lemma~\ref{lem:vertical-compare}. The datum
+  $\pairdat{\relcyl S}$ is compatible at a cell outside $\tgensub S$ only if its value there is
+  defined. So the condition implies that the canonical cells at the proper faces of $\outp X$
+  outside $\tgensub S$ are defined, and it also records the source and the target of these values.
+\end{remark}
+
+\begin{definition}[Marked generators due for a vertical filler]
+  \label{def:vertical-due}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.Stage.IsDue,
+    HomotopyHypothesis.Globular.VerticalExt.Stage.DueIndex,
+    HomotopyHypothesis.Globular.VerticalExt.Stage.duePairs}
+  \leanok
+  \uses{def:completion, def:generator-dimension-property, def:vertical-stage,
+    def:formal-coherences-of-extension, def:output-faces-compatible, def:vertical-pair,
+    def:rep-pairs}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$, $\chi$ an
+  admissible contraction of $\gext A$ and $(\gext E,\upsilon,\Phi,V)$ a stage for vertical
+  fillers over $(\gext A,\chi)$.
+  \begin{enumerate}
+    \item[(1)] A marked generator $(X,S)$ of $\gext E$, with $X\in\pgen Tn$, is \emph{due for a
+      vertical filler} if the following three conditions hold.
+      \begin{enumerate}
+        \item[(i)] The generator $X$ is not a formal coherence of $\gext E$ along $\upsilon$
+          (Definition~\ref{def:formal-coherences-of-extension}).
+        \item[(ii)] The assignment $V$ is not defined at $(X,S)$.
+        \item[(iii)] The datum of $\relcyl S$ is compatible at the faces of $\outp X$ relative to
+          $\Phi$ (Definition~\ref{def:output-faces-compatible}).
+      \end{enumerate}
+    \item[(2)] Suppose moreover that the generators of $\gext A$ have the dimension property. For a
+      due marked generator $(X,S)$ with $X\in\pgen Tn$, let $(y_{X,S},y'_{X,S})$ be
+      the vertical pair of $(X,S)$ relative to $\Phi$ (Definition~\ref{def:vertical-pair}), a pair
+      of $(n+1)$-cells of $\trep{\vtab S}$. The \emph{due vertical pairs} of the stage form the
+      family of pairs of representables of $\gext E$ (Definition~\ref{def:rep-pairs})
+      \[
+        Q=\bigl(\vtab S,\ n+1,\ y_{X,S},\ y'_{X,S}\bigr)_{(X,S)},
+      \]
+      indexed by the set of the due marked generators $(X,S)$, with $X\in\pgen Tn$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:vertical-pair}
+  A family of pairs of representables consists of parallel pairs. For a due marked generator
+  $(X,S)$, condition~(iii) is the hypothesis of Lemma~\ref{lem:vertical-pair}(b), so the two cells
+  $y_{X,S}$ and $y'_{X,S}$ are parallel.
+\end{proof}
+
+\begin{remark}[The due marked generators as indices]
+  \label{rem:vertical-due}
+  One step adjoins a generator filling the vertical pair of every due marked generator.
+  Condition~(ii) uses that a stage records its vertical fillers: a marked generator that already
+  has one is not due. Condition~(iii) makes the two cells of the vertical pair parallel, and it
+  implies that the canonical cells at the proper faces of $\outp X$ outside $\tgensub S$ are
+  defined (Remark~\ref{rem:output-faces-compatible}). In the formalization an index of the family $Q$ is a
+  record of a table $T$, a number $n$, a generator $X\in\pgen Tn$, a marking $S$ of $T$ and a proof
+  that $(X,S)$ is due. Two indices with the same table, number, generator and marking are equal,
+  because two proofs of the same proposition are equal, so the indices are the due marked
+  generators.
+\end{remark}
+
+\begin{definition}[The extension and the step of the next stage]
+  \label{def:vertical-step-components}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.Stage.nextExt,
+    HomotopyHypothesis.Globular.VerticalExt.Stage.nextHom,
+    HomotopyHypothesis.Globular.VerticalExt.Stage.newVertical,
+    HomotopyHypothesis.Globular.VerticalExt.Stage.nextFrom}
+  \leanok
+  \uses{def:vertical-stage, def:vertical-due, def:adjoin-pairs, def:presented-cellular-hom,
+    def:presented-hom}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$ and
+  $(\gext E,\upsilon,\Phi,V)$ a stage for vertical fillers over $(\gext A,\chi)$, with due vertical
+  pairs $Q$ (Definition~\ref{def:vertical-due}).
+  \begin{enumerate}
+    \item[(1)] The \emph{next extension} is the presented extension
+      \[
+        \gext E'=\adjpairs{\gext E}Q ,
+      \]
+      the extension of $\gext E$ adjoining fillers of $Q$ (Definition~\ref{def:adjoin-pairs}), and
+      the \emph{step} $\sigma\colon\gext E\to\gext E'$ is its cellular morphism of presented
+      extensions.
+    \item[(2)] For a due marked generator $(X,S)$ with $X\in\pgen Tn$, the generator
+      $\vnewgen XS\in\pgenof{\gext E'}{\vtab S}{n+1}$ is the new generator of $\gext E'$ of the index
+      $(X,S)$.
+    \item[(3)] The \emph{morphism from $\gext A$} of the next stage is the composite
+      \[
+        \upsilon'=\sigma\circ\upsilon\colon\gext A\to\gext E' .
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:vertical-due}
+  The family $Q$ is a family of pairs of representables by Definition~\ref{def:vertical-due}, so
+  $\adjpairs{\gext E}Q$ and $\sigma$ are defined. The new generator of the index $(X,S)$ has the
+  arity table and the dimension of the pair $Q_{(X,S)}$, which are $\vtab S$ and $n+1$
+  (Definition~\ref{def:adjoin-pairs}(2)). The composite in~(3) is a morphism of presented extensions
+  (Definition~\ref{def:presented-hom}(3)).
+\end{proof}
+
+\begin{definition}[The next stage]
+  \label{def:vertical-step}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.Stage.readFillers,
+    HomotopyHypothesis.Globular.VerticalExt.Stage.nextVertical,
+    HomotopyHypothesis.Globular.VerticalExt.Stage.nextFillers,
+    HomotopyHypothesis.Globular.VerticalExt.Stage.next}
+  \leanok
+  \uses{def:vertical-stage, def:vertical-due, def:vertical-step-components, def:extension-ops,
+    def:filler-set-read, def:filler-through, def:filler-relative}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$ and
+  $(\gext E,\upsilon,\Phi,V)$ a stage for vertical fillers over $(\gext A,\chi)$. Let $\gext E'$,
+  $\sigma\colon\gext E\to\gext E'$, $\vnewgen XS$ and $\upsilon'$ be the next extension, the step,
+  the new generators and the morphism from $\gext A$ of
+  Definition~\ref{def:vertical-step-components}.
+  \begin{enumerate}
+    \item[(1)] The \emph{read filler set} $\fsread\sigma\Phi$ is the filler set $\Phi$ read along
+      $\sigma$ (Definition~\ref{def:filler-set-read}), a filler set on $\gext E'$ for
+      $\extops{\upsilon'}$.
+    \item[(2)] For every marked generator $(X,S)$ of $\gext E$, the assignment $V'$ is defined at
+      $(\sigma X,S)$ exactly when $V$ is defined at $(X,S)$ or $(X,S)$ is due, and then
+      \[
+        V'(\sigma X,S)=\begin{cases}
+          \sigma\bigl(\vfiller XS\bigr) & \text{if $V$ is defined at $(X,S)$},\\
+          \vnewgen XS & \text{if $(X,S)$ is due}.
+        \end{cases}
+      \]
+      The assignment $V'$ is not defined at the marked generators $(Y,S')$ of $\gext E'$ whose
+      generator $Y$ is a new generator $\vnewgen XS$.
+    \item[(3)] Let $(X',S)$ be a marked generator of $\gext E'$, with $X'\in\pgenof{\gext E'}Tn$. If
+      $\fsread\sigma\Phi$ is defined at $(X',S)$, then $\Phi'$ is defined there and
+      \[
+        \Phi'(X',S)=\fsread\sigma\Phi(X',S).
+      \]
+      Otherwise, $\Phi'$ is defined at $(X',S)$ exactly when $V'$ is defined at $(X',S)$ and the
+      filler of $(X',S)$ through the output of its vertical filler, formed over $\gext E'$ along
+      $\upsilon'$ relative to $\fsread\sigma\Phi$ (Definition~\ref{def:filler-through}),
+      \[
+        x=\fthrough{\fsread\sigma\Phi}{X'}S{\outp{V'(X',S)}},
+      \]
+      is a filler of $(X',S)$ relative to $\fsread\sigma\Phi$
+      (Definition~\ref{def:filler-relative}). In that case $\Phi'(X',S)=x$.
+    \item[(4)] The \emph{next stage} of $(\gext E,\upsilon,\Phi,V)$ is the stage for vertical fillers
+      $(\gext E',\upsilon',\Phi',V')$ over $(\gext A,\chi)$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:extension-ops-functorial}
+  Every generator of $\gext E'$ is either $\sigma X$ for a unique generator $X$ of $\gext E$ or a
+  new generator $\vnewgen XS$ for a unique due $(X,S)$ (Definition~\ref{def:adjoin-pairs}(2)), so
+  item~(2) defines $V'$ at every marked generator of $\gext E'$. A due marked generator has no
+  vertical filler, by condition~(ii) of Definition~\ref{def:vertical-due}, so the two cases
+  of~(2) exclude each other. The map of generators of $\sigma$ preserves arity tables and
+  dimensions (Definition~\ref{def:presented-hom}), so in both cases $V'(\sigma X,S)$ lies in
+  $\pgenof{\gext E'}{\vtab S}{n+1}$ when $X\in\pgen Tn$. By
+  Lemma~\ref{lem:extension-ops-functorial}(b),
+  \[
+    \extops{\upsilon'}=\opsimg\sigma{\extops\upsilon},
+  \]
+  which is the equation that Definition~\ref{def:filler-set-read} requires of the operations, so
+  $\fsread\sigma\Phi$ is a filler set on $\gext E'$ for $\extops{\upsilon'}$. Finally, the output of
+  $V'(X',S)$ is an $(n+2)$-cell of $\trepin{\gext E'}{\vtab S}$, so
+  Definition~\ref{def:filler-through} applies to it and gives an $(n+2)$-cell of $\relcyl S$ over
+  $\gext E'$.
+\end{proof}
+
+\begin{remark}[The two halves of the next stage]
+  \label{rem:vertical-step}
+  Definition~\ref{def:vertical-step-components}(1) adjoins a generator filling the vertical pair of
+  every due marked generator. The fillers are adjoined by the construction of
+  Chapter~\ref{ch:presentedcomplexes} that adjoins fillers of a family of pairs of representables
+  (Definition~\ref{def:adjoin-pairs}), so
+  the step is a cellular morphism of presented extensions with known filler data.
+  Definition~\ref{def:vertical-step}(3) adds the filler through the vertical filler exactly
+  when this cell is a filler, so the definition of the next stage uses no property of fillers.
+  That the cell is a filler once the marked generators it reads have values is proved in
+  Section~\ref{sec:verticalext-totality}. In the formalization the next stage decides classically
+  whether a marked generator is due and whether a cell is a filler. The filler through the
+  vertical filler is formed relative to $\fsread\sigma\Phi$, the filler set of the previous stage
+  read over $\gext E'$, so a value of $\Phi'$ never depends on another value added by the same
+  step.
+\end{remark}
+
+\subsection{Properties of the next stage}
+
+\begin{lemma}[The new generators and the filler set of the next stage]
+  \label{lem:vertical-step}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.Stage.src_output_new,
+    HomotopyHypothesis.Globular.VerticalExt.Stage.tgt_output_new,
+    HomotopyHypothesis.Globular.VerticalExt.Stage.next_fillers_eq_some}
+  \leanok
+  \uses{def:vertical-stage, def:vertical-due, def:vertical-step-components, def:vertical-step,
+    def:vertical-pair, def:repcell-image, def:filler-through, def:filler-relative}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$,
+  $(\gext E,\upsilon,\Phi,V)$ a stage for vertical fillers over $(\gext A,\chi)$,
+  $(\gext E',\upsilon',\Phi',V')$ its next stage and $\sigma\colon\gext E\to\gext E'$ its step
+  (Definitions~\ref{def:vertical-step-components} and~\ref{def:vertical-step}).
+  \begin{enumerate}
+    \item[(a)] Let $(X,S)$ be a marked generator of $\gext E$ that is due for a vertical filler, with
+      $X\in\pgen Tn$, and let $(y,y')$ be its vertical pair relative to $\Phi$. Then the output of
+      the new generator $\vnewgen XS$, an $(n+2)$-cell of $\trepin{\gext E'}{\vtab S}$, satisfies
+      \[
+        \src\bigl(\outp{\vnewgen XS}\bigr)=\sigma(y)
+        \qquad\text{and}\qquad
+        \tgt\bigl(\outp{\vnewgen XS}\bigr)=\sigma(y').
+      \]
+    \item[(b)] Let $T$ be a table, $n\ge0$, $X'\in\pgenof{\gext E'}Tn$, $S$ a marking of $T$ and $x$
+      an $(n+2)$-cell of $\relcyl S$ over $\gext E'$. Then $\Phi'$ is defined at $(X',S)$ with
+      $\Phi'(X',S)=x$ if and only if one of the following holds.
+      \begin{enumerate}
+        \item[(i)] The filler set $\fsread\sigma\Phi$ is defined at $(X',S)$ and
+          $\fsread\sigma\Phi(X',S)=x$.
+        \item[(ii)] The filler set $\fsread\sigma\Phi$ is not defined at $(X',S)$, the assignment
+          $V'$ is defined at $(X',S)$, the cell
+          $\fthrough{\fsread\sigma\Phi}{X'}S{\outp{V'(X',S)}}$ is a filler of $(X',S)$ relative to
+          $\fsread\sigma\Phi$, and
+          \[
+            x=\fthrough{\fsread\sigma\Phi}{X'}S{\outp{V'(X',S)}} .
+          \]
+      \end{enumerate}
+      In particular $\fsread\sigma\Phi\le\Phi'$ (Definition~\ref{def:filler-set}(4)).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:adjoin-pairs}
+  (a) The new generator $\vnewgen XS$ is the new generator of the index $(X,S)$ of the family $Q$
+  of due vertical pairs, whose pair at $(X,S)$ is $(y,y')$. Lemma~\ref{lem:adjoin-pairs}(b) applied
+  to this index gives the two equations, since the image along the morphism of globular extensions
+  of $\sigma$ is the image of Definition~\ref{def:repcell-image}.
+
+  (b) We argue by cases, following item~(3) of Definition~\ref{def:vertical-step}. If
+  $\fsread\sigma\Phi$ is defined at $(X',S)$, then $\Phi'(X',S)=\fsread\sigma\Phi(X',S)$, and
+  alternative~(ii) fails, so both sides say that $\fsread\sigma\Phi(X',S)=x$. Suppose that
+  $\fsread\sigma\Phi$ is not defined at $(X',S)$, so that alternative~(i) fails. If $V'$ is not
+  defined at $(X',S)$, then neither $\Phi'$ is, and alternative~(ii) fails. If $V'$ is defined at
+  $(X',S)$, we distinguish whether the filler through the output of $V'(X',S)$ is a filler of
+  $(X',S)$ relative to $\fsread\sigma\Phi$. If it is, $\Phi'(X',S)$ is that cell, and both sides say
+  that $x$ equals it. If it is not, $\Phi'$ is not defined at $(X',S)$ and alternative~(ii) fails.
+  The last sentence of~(b) is the implication from alternative~(i).
+\end{proof}
+
+\begin{lemma}[The vertical fillers of the next stage]
+  \label{lem:vertical-step-vertical}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.Stage.next_verticalFiller_gen,
+    HomotopyHypothesis.Globular.VerticalExt.Stage.next_verticalFiller_new}
+  \leanok
+  \uses{def:vertical-stage, def:vertical-due, def:vertical-step-components, def:vertical-step}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$,
+  $(\gext E,\upsilon,\Phi,V)$ a stage for vertical fillers over $(\gext A,\chi)$,
+  $(\gext E',\upsilon',\Phi',V')$ its next stage and $\sigma\colon\gext E\to\gext E'$ its step
+  (Definitions~\ref{def:vertical-step-components} and~\ref{def:vertical-step}).
+  \begin{enumerate}
+    \item[(a)] Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$, $S$ a marking of $T$ and
+      $W'\in\pgenof{\gext E'}{\vtab S}{n+1}$. Then $V'$ is defined at $(\sigma X,S)$ with
+      $V'(\sigma X,S)=W'$ if and only if one of the following holds: $V$ is defined at $(X,S)$ and
+      $\sigma(\vfiller XS)=W'$; or $(X,S)$ is due for a vertical filler and $W'=\vnewgen XS$.
+    \item[(b)] Let $(X,S)$ be a marked generator of $\gext E$ that is due for a vertical filler. Then,
+      for every marking $S'$ of $\vtab S$, the assignment $V'$ is not defined at
+      $(\vnewgen XS,S')$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:adjoin-pairs}
+  (a) By Lemma~\ref{lem:adjoin-pairs}(a), $\sigma X$ is $X$ read in the first summand of the
+  generators of $\gext E'$, so item~(2) of Definition~\ref{def:vertical-step} applies to
+  $(\sigma X,S)$. We argue by cases. If $V$ is defined at $(X,S)$, then $(X,S)$ is not due, by
+  condition~(ii) of Definition~\ref{def:vertical-due}, and $V'(\sigma X,S)=\sigma(\vfiller XS)$, so
+  both sides say that $W'=\sigma(\vfiller XS)$. If $V$ is not defined at $(X,S)$ and $(X,S)$ is due,
+  then $V'(\sigma X,S)=\vnewgen XS$ and both sides say that $W'=\vnewgen XS$. Otherwise $V'$ is not
+  defined at $(\sigma X,S)$ and neither alternative holds.
+
+  (b) The generator $\vnewgen XS$ lies in the second summand of the generators of $\gext E'$
+  (Definition~\ref{def:adjoin-pairs}(2)), where item~(2) of Definition~\ref{def:vertical-step}
+  leaves $V'$ undefined. Since every generator of $\gext E'$ outside the first summand is a new
+  generator $\vnewgen XS$, part~(b) says that $V'$ is undefined at every marked generator of
+  $\gext E'$ whose generator is new.
+\end{proof}
+
+\subsection{Sound stages}
+
+\begin{definition}[Sound stages]
+  \label{def:sound-stage}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.Stage.IsSound}
+  \leanok
+  \uses{def:completion, def:generator-dimension-property, def:vertical-stage,
+    def:consistent-filler-set, def:output-faces-compatible, def:vertical-pair}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property and $\chi$ an admissible contraction of $\gext A$. A
+  stage for vertical fillers $(\gext E,\upsilon,\Phi,V)$ over $(\gext A,\chi)$ is \emph{sound} if
+  the following three conditions hold.
+  \begin{enumerate}
+    \item[(i)] The filler set $\Phi$ is consistent (Definition~\ref{def:consistent-filler-set}).
+    \item[(ii)] For every table $T$, every $n\ge0$, every generator $X_0\in\pgenof{\gext A}Tn$
+      and every marking $S$ of $T$, the filler set $\Phi$ is defined at the marked generator
+      $(\upsilon X_0,S)$.
+    \item[(iii)] For every marked generator $(X,S)$ of $\gext E$ at which $V$ is defined, the datum
+      of $\relcyl S$ is compatible at the faces of $\outp X$ relative to $\Phi$
+      (Definition~\ref{def:output-faces-compatible}), and the output of the vertical filler
+      $\vfiller XS$ fills the vertical pair of $(X,S)$ relative to $\Phi$
+      (Definition~\ref{def:vertical-pair}(2)).
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[The three conditions of soundness]
+  \label{rem:sound-stage}
+  The marked generators of condition~(ii) are the marked formal coherences of $\gext E$ along
+  $\upsilon$ (Definition~\ref{def:formal-coherences-of-extension}). Condition~(ii) holds along the
+  construction because the first filler set is defined at every marked formal coherence and every
+  later filler set extends the one before it. Condition~(iii) is
+  needed to form the filler through the output of the vertical filler, which
+  Proposition~\ref{prop:filler-through} applies to a cell filling the vertical pair. It is part of
+  the statement carried from one stage to the next, and the proof that the step preserves it is
+  Proposition~\ref{prop:vertical-step-sound}.
+\end{remark}
+
+The proof of Proposition~\ref{prop:vertical-step-sound} moves the condition of
+Definition~\ref{def:output-faces-compatible} and the vertical pair along the step. The next two
+lemmas do this.
+
+\begin{lemma}[Compatibility at the faces of an output under larger filler sets and along morphisms]
+  \label{lem:output-faces-compatible}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.FacesCompatible.mono,
+    HomotopyHypothesis.Globular.VerticalExt.FacesCompatible.compare}
+  \leanok
+  \uses{def:output-faces-compatible, def:filler-set, def:filler-set-read, def:presented-hom,
+    def:extension-ops}
+  Let $\Theta$ be a globular completion, $\gext A$ and $\gext E$ presented extensions over
+  $\Theta$, $\chi$ an admissible contraction of $\gext A$ and
+  $\upsilon\colon\gext A\to\gext E$ a morphism of presented extensions. Let $T$ be a table,
+  $n\ge0$, $X\in\pgen Tn$ and $S$ a marking of $T$.
+  \begin{enumerate}
+    \item[(a)] Let $\Phi$ and $\Phi'$ be filler sets on $\gext E$ for $\extops\upsilon$ with
+      $\Phi\le\Phi'$. If the datum of $\relcyl S$ is compatible at the faces of $\outp X$ relative to
+      $\Phi$, then it is compatible at the faces of $\outp X$ relative to $\Phi'$.
+    \item[(b)] Let $\gext E'$ be a presented extension over $\Theta$, $\sigma\colon\gext E\to\gext E'$
+      a morphism of presented extensions, $\Phi$ a filler set on $\gext E$ for $\extops\upsilon$,
+      and $\Phi'$ a filler set on $\gext E'$ for $\extops{\sigma\circ\upsilon}$ that extends $\Phi$
+      along $\sigma$ (Definition~\ref{def:filler-set-read}(2)). If the datum of $\relcyl S$ over
+      $\gext E$ is compatible at the faces of $\outp X$ relative to $\Phi$, then the datum of
+      $\relcyl S$ over $\gext E'$ is compatible at the faces of $\outp{\sigma X}$ relative to $\Phi'$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:values-mono, lem:repcell-image-faces, lem:matching-subcomplexes, lem:persist-canonical}
+  (a) At each face $\src_i(\outp X)$ or $\tgt_i(\outp X)$ outside $\tgensub S$, compatibility at the
+  face and its faces relative to $\Phi$ implies the same relative to $\Phi'$, by
+  Lemma~\ref{lem:values-mono}(b).
+
+  (b) Let $i\le n$, and let $y'$ be the face of $\outp{\sigma X}$ with a label $\varepsilon$ in
+  dimension $i$, and suppose that $y'$ lies outside $\tgensub S$ over $\gext E'$. Since
+  $\outp{\sigma X}=\sigma(\outp X)$, Lemma~\ref{lem:repcell-image-faces}(a) gives $y'=\sigma(y)$ for
+  the face $y$ of $\outp X$ with the label $\varepsilon$ in dimension $i$. The matching of the
+  representable pairs $(\trepin{\gext E}T,\tidx S)$ and $(\trepin{\gext E'}T,\tidx S)$ along
+  the comparison morphism (Remark~\ref{rem:pair-matching}) and Lemma~\ref{lem:matching-subcomplexes}
+  show that $y$ lies outside
+  $\tgensub S$ over $\gext E$. The hypothesis gives compatibility relative to $\Phi$ at $y$ and its
+  faces, and Lemma~\ref{lem:persist-canonical}(c) carries it to compatibility relative to $\Phi'$ at
+  $\sigma(y)=y'$ and its faces.
+\end{proof}
+
+\begin{lemma}[The vertical pair does not change when the filler set grows]
+  \label{lem:vertical-pair-mono}
+  \lean{HomotopyHypothesis.Globular.FillerSet.verticalPair_mono}
+  \leanok
+  \uses{def:generator-dimension-property, def:output-faces-compatible, def:vertical-pair,
+    def:filler-set}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, $\gext E$
+  a presented extension over $\Theta$, $\upsilon\colon\gext A\to\gext E$ a morphism of presented
+  extensions, $\Phi$ and $\Phi'$ filler sets on $\gext E$ for $\extops\upsilon$ with $\Phi\le\Phi'$, $T$ a table, $n\ge0$,
+  $X\in\pgen Tn$ and $S$ a marking of $T$. Suppose that the datum of $\relcyl S$ is compatible at the
+  faces of $\outp X$ relative to $\Phi$. Then the vertical pair of $(X,S)$ relative to $\Phi'$ is
+  the vertical pair of $(X,S)$ relative to $\Phi$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:values-mono, lem:conjugate-congr}
+  The vertical pair is $(\vunfold(\xi),\vunfold(\theta(\outp X)))$, where $\xi=\canconj S{\outp X}$
+  is the canonical conjugate (Definition~\ref{def:vertical-pair}). The second cell does not involve
+  the filler set, so it suffices to show that the canonical conjugates relative to $\Phi$ and to
+  $\Phi'$ agree. Both are conjugates of $\beta(\outp X)$ along the $(n+1)$-cell $\outp X$ by the
+  values of $\pairdat{\relcyl S}$, extended by identity cells (Definition~\ref{def:canonical-cells}).
+  By Lemma~\ref{lem:conjugate-congr} it suffices that the two families of extended values agree at
+  every proper face $v$ of $\outp X$ that lies outside $\tgensub S$. Such a face is $\src_i(\outp X)$
+  or $\tgt_i(\outp X)$ for some $i\le n$. By the hypothesis the datum is compatible relative to
+  $\Phi$ at $v$, so its value at $v$ relative to $\Phi$ is defined
+  (Definition~\ref{def:family-compatible-at}). By Lemma~\ref{lem:values-mono}(a) the value relative
+  to $\Phi'$ is defined and equal to it, so the extended values agree at $v$.
+\end{proof}
+
+\begin{proposition}[The next stage of a sound stage is sound]
+  \label{prop:vertical-step-sound}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.Stage.IsSound.next}
+  \leanok
+  \uses{def:vertical-stage, def:vertical-step, def:sound-stage}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$ and
+  $(\gext E,\upsilon,\Phi,V)$ a sound stage for vertical fillers over $(\gext A,\chi)$. Then its
+  next stage $(\gext E',\upsilon',\Phi',V')$ is sound.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:vertical-step, lem:vertical-step-vertical, lem:persist-fillers, cor:filler-mono,
+    lem:filler-set-read-extends, lem:output-faces-compatible, lem:vertical-compare,
+    lem:vertical-pair-mono, lem:repcell-image-faces}
+  Let $\sigma\colon\gext E\to\gext E'$ be the step, so that $\upsilon'=\sigma\circ\upsilon$. The
+  filler set $\fsread\sigma\Phi$ extends $\Phi$ along $\sigma$
+  (Lemma~\ref{lem:filler-set-read-extends}), and $\fsread\sigma\Phi\le\Phi'$ by
+  Lemma~\ref{lem:vertical-step}(b). We check the three conditions of
+  Definition~\ref{def:sound-stage} for the next stage.
+
+  Condition~(i). Since $\Phi$ is consistent, so is $\fsread\sigma\Phi$, by
+  Lemma~\ref{lem:persist-fillers}(b). Let $(X',S)$ be a marked generator at which $\Phi'$ is defined
+  and $\fsread\sigma\Phi$ is not. By Lemma~\ref{lem:vertical-step}(b), the value $\Phi'(X',S)$ is a
+  filler of $(X',S)$ relative to $\fsread\sigma\Phi$, hence relative to $\Phi'$ by
+  Corollary~\ref{cor:filler-mono}(a). Corollary~\ref{cor:filler-mono}(b) now shows that $\Phi'$ is
+  consistent.
+
+  Condition~(ii). Let $X_0$ be a generator of $\gext A$ and $S$ a marking of its arity table.
+  The formal coherence $\upsilon'X_0$ is $\sigma(\upsilon X_0)$. By condition~(ii) for the given
+  stage, $\Phi$ is defined at $(\upsilon X_0,S)$, so $\fsread\sigma\Phi$ is defined at
+  $(\sigma(\upsilon X_0),S)$, and so is $\Phi'$, because $\fsread\sigma\Phi\le\Phi'$.
+
+  Condition~(iii). Let $(X',S)$ be a marked generator of $\gext E'$ at which $V'$ is defined, with
+  $X'\in\pgenof{\gext E'}Tn$, and let $W'=V'(X',S)$. By
+  Lemma~\ref{lem:vertical-step-vertical}(b), $X'$ is not a new generator, so $X'=\sigma X$ for a
+  generator $X\in\pgen Tn$. Let $(y,y')$ be the vertical pair of $(X,S)$ relative to $\Phi$. We first
+  show, by the two cases of Lemma~\ref{lem:vertical-step-vertical}(a), that the datum of $\relcyl S$
+  over $\gext E$ is compatible at the faces of $\outp X$ relative to $\Phi$ and that
+  \[
+    \src(\outp{W'})=\sigma(y)\qquad\text{and}\qquad\tgt(\outp{W'})=\sigma(y').
+  \]
+  In the first case $V$ is defined at $(X,S)$ and $W'=\sigma W$ with $W=\vfiller XS$. Condition~(iii)
+  for the given stage gives the compatibility, and $\src(\outp W)=y$ and $\tgt(\outp W)=y'$. Since
+  $\outp{\sigma W}=\sigma(\outp W)$ and images commute with sources and targets
+  (Lemma~\ref{lem:repcell-image-faces}(a)), the displayed equations follow. In the second case
+  $(X,S)$ is due and $W'=\vnewgen XS$. Condition~(iii) of Definition~\ref{def:vertical-due} gives the
+  compatibility, and Lemma~\ref{lem:vertical-step}(a) gives the displayed equations.
+
+  It remains to move both facts to $\Phi'$. By Lemma~\ref{lem:output-faces-compatible}(b), applied
+  to $\fsread\sigma\Phi$, the datum of $\relcyl S$ over $\gext E'$ is compatible at the faces of
+  $\outp{\sigma X}$ relative to $\fsread\sigma\Phi$, and by Lemma~\ref{lem:output-faces-compatible}(a)
+  it is compatible there relative to $\Phi'$. By Lemma~\ref{lem:vertical-compare}, applied with
+  $\fsread\sigma\Phi$ in the role of the filler set over $\gext E'$, the pair $(\sigma(y),\sigma(y'))$
+  is the vertical pair of $(\sigma X,S)$ relative to $\fsread\sigma\Phi$. By
+  Lemma~\ref{lem:vertical-pair-mono}, applied to $\fsread\sigma\Phi\le\Phi'$ with the compatibility
+  just obtained, this is also the vertical pair of $(\sigma X,S)$ relative to $\Phi'$. So the
+  output of $W'$ fills the vertical pair of $(X',S)$ relative to $\Phi'$.
+\end{proof}
+
+\begin{remark}[Two filler sets in the proof]
+  \label{rem:vertical-step-sound}
+  The proof compares the vertical pair along the step relative to the read filler set
+  $\fsread\sigma\Phi$, by Lemma~\ref{lem:vertical-compare}. Lemma~\ref{lem:vertical-pair-mono}
+  then passes from $\fsread\sigma\Phi$ to the larger filler set $\Phi'$ of the next stage.
+\end{remark}

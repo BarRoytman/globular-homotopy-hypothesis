@@ -1,0 +1,576 @@
+% Lean: HomotopyHypothesis/Lifting/SmallObject.lean (the hypotheses, the factorizations, the chain),
+% HomotopyHypothesis/Lifting/Cocomplete.lean (lem:cocomplete-attachments),
+% HomotopyHypothesis/Lifting/SmallObjectMaps.lean (the maps of chains along squares) and
+% HomotopyHypothesis/Lifting/SmallObjectFunctorial.lean (the factorization and the theorems).
+% Hypothesis ledger: blueprint/ledger/lifting-small-object.md.
+\section{The small object argument}
+\label{sec:lifting-small-object}
+
+Throughout this section $A=(A_\lambda\colon P_\lambda\to Q_\lambda)_{\lambda\in\Lambda}$ is a family
+of morphisms of $\cat M$. The small object argument factors a morphism $f\colon X\to Y$ through the
+colimit of a chain starting at $X$. Each step of the chain attaches one $A$-cell for every square
+from a member of $A$ to the morphism from the current stage to $Y$. The section first names the
+three hypotheses of the argument, together with separation relative to cell chains, which
+Chapter~\ref{ch:balllifting} uses beside smallness, and its two conclusions: cell factorizations,
+and functorial cell factorizations, in which a square between two morphisms induces a morphism
+between the middle objects of their factorizations. It then defines the chain, the maps between
+the chains of two morphisms induced by a square, and the factorization they form, and proves the
+argument in its functorial form (Theorem~\ref{thm:functorial-small-object-argument}), from which
+the existence of the factorizations (Theorem~\ref{thm:small-object-argument}) and its consequence
+for cofibrations (Corollary~\ref{cor:cofibration-eq-llp}) follow. In a cocomplete category the first
+hypothesis, that cells of the family can be attached along any attaching maps, holds for every
+family (Lemma~\ref{lem:cocomplete-attachments}).
+
+\begin{definition}[Attachments and colimits of cell chains exist]
+  \label{def:has-attachments}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.HasAttachments,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.HasCellChainColimits}
+  \leanok
+  \uses{def:family-attachment, def:cell-chain, def:chain-cocone, def:chain-colimit}
+  \begin{enumerate}
+    \item[(1)] The family $A$ \emph{has attachments} if for every object $X$ of $\cat M$ and all
+      attaching maps $g$ for $A$ on $X$ there are an object $X'$, a morphism $i\colon X\to X'$ and
+      characteristic maps $c$ such that $i$ attaches $A$-cells to $X$ along $g$ with characteristic
+      maps $c$ (Definition~\ref{def:family-attachment}).
+    \item[(2)] \emph{$A$-cell chains have colimits} if for every $A$-cell chain $\chain X$ in
+      $\cat M$ (Definition~\ref{def:cell-chain}) there are an object $Z$ and a cocone under
+      $\chain X$ with vertex $Z$ that is a colimit.
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Attachments in a cocomplete category]
+  \label{lem:cocomplete-attachments}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.hasAttachments_of_isCocomplete}
+  \leanok
+  \uses{def:has-attachments, def:complete-cocomplete}
+  If the category $\cat M$ is cocomplete (Definition~\ref{def:complete-cocomplete}), then every
+  family of morphisms of $\cat M$ has attachments (Definition~\ref{def:has-attachments}(1)).
+\end{lemma}
+
+\begin{proof}
+  \uses{def:family-attachment, def:small-category, def:functor, def:cocone, def:colimit}
+  \leanok
+  Let $A$ be a family of morphisms of $\cat M$ and $g$ attaching maps for $A$ on an object $X$, with
+  set $K$, indices $\lambda_k$ and morphisms $g_k\colon P_{\lambda_k}\to X$. Let $\cat K$ be the small
+  category (Definition~\ref{def:small-category}) with objects $\ast$, $p_k$ and $q_k$ for $k\in K$,
+  whose morphisms are the identities and, for every $k\in K$, one morphism $p_k\to\ast$ and one
+  morphism $p_k\to q_k$; no two morphisms other than identities are composable. Let
+  $D\colon\cat K\to\cat M$ be the functor (Definition~\ref{def:functor}) with $D(\ast)=X$,
+  $D(p_k)=P_{\lambda_k}$ and $D(q_k)=Q_{\lambda_k}$ that sends $p_k\to\ast$ to $g_k$ and
+  $p_k\to q_k$ to $A_{\lambda_k}$. Since $\cat M$ is cocomplete, $D$ has a colimit cocone $\gamma$
+  (Definitions~\ref{def:cocone} and~\ref{def:colimit}), with vertex $X'$. Put $i=\gamma_\ast$ and
+  $c_k=\gamma_{q_k}$; the two conditions of Definition~\ref{def:family-attachment} hold.
+
+  Condition~(1). The cocone conditions at the two morphisms out of $p_k$ give
+  $c_k\circ A_{\lambda_k}=\gamma_{p_k}=i\circ g_k$.
+
+  Condition~(2). Let $\varphi\colon X\to Z$ and $\psi_k\colon Q_{\lambda_k}\to Z$ satisfy
+  $\psi_k\circ A_{\lambda_k}=\varphi\circ g_k$ for every $k$. The morphisms $\varphi$ at $\ast$,
+  $\varphi\circ g_k$ at $p_k$ and $\psi_k$ at $q_k$ form a cocone $\delta$ under $D$ with vertex $Z$:
+  its cocone condition at $p_k\to\ast$ holds by definition, and at $p_k\to q_k$ it is the
+  hypothesis. A morphism $\chi\colon X'\to Z$ satisfies $\chi\circ i=\varphi$ and
+  $\chi\circ c_k=\psi_k$ for every $k$ if and only if $\chi\circ\gamma_x=\delta_x$ for every object
+  $x$ of $\cat K$, since $\chi\circ\gamma_{p_k}=\chi\circ i\circ g_k$. By
+  Definition~\ref{def:colimit} there is exactly one such morphism.
+\end{proof}
+
+\begin{definition}[Small objects relative to cell chains]
+  \label{def:small-relative}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.IsSmallRel}
+  \leanok
+  \uses{def:cell-chain, def:chain-cocone, def:chain-colimit, def:small-for-cocone}
+  An object $P$ of $\cat M$ is \emph{small relative to $A$-cell chains} if for every $A$-cell chain
+  $\chain X$ (Definition~\ref{def:cell-chain}) and every colimit cocone $\gamma$ under $\chain X$,
+  the object $P$ is small for the legs $(\gamma_n)_n$ of $\gamma$
+  (Definition~\ref{def:small-for-cocone}): every morphism $u\colon P\to Z$ to the vertex is
+  $\gamma_n\circ v$ for some natural number $n$ and some morphism $v\colon P\to X_n$.
+\end{definition}
+
+\begin{definition}[Separated objects relative to cell chains]
+  \label{def:separated-relative}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.IsSeparatedRel}
+  \leanok
+  \uses{def:cell-chain, def:chain-cocone, def:chain-colimit, def:separated-for-cocone}
+  An object $P$ of $\cat M$ is \emph{separated relative to $A$-cell chains} if for every $A$-cell
+  chain $\chain X$ and every colimit cocone $\gamma$ under $\chain X$, the object $P$ is separated
+  for the legs $(\gamma_n)_n$ of $\gamma$ (Definition~\ref{def:separated-for-cocone}).
+\end{definition}
+
+\begin{lemma}[Finitely presentable objects are small]
+  \label{lem:finitely-presentable-small}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.isSmallRel_of_isFinitelyPresentable}
+  \leanok
+  \uses{def:small-relative, def:finitely-presentable}
+  Every finitely presentable object $P$ of $\cat M$ (Definition~\ref{def:finitely-presentable}) is
+  small relative to $A$-cell chains.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-colimit-unbundled, lem:finitely-presentable-chain}
+  \leanok
+  Let $\chain X$ be an $A$-cell chain and $\gamma$ a colimit cocone under it. Its legs form a
+  colimit cocone of the stages and steps of $\chain X$ (Lemma~\ref{lem:chain-colimit-unbundled}),
+  so $P$ is small for them by Lemma~\ref{lem:finitely-presentable-chain}(1). That the steps attach
+  $A$-cells is not used.
+\end{proof}
+
+\begin{definition}[Cell factorizations]
+  \label{def:cell-factorizations}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.HasCellFactorizations}
+  \leanok
+  \uses{def:family-cell-complex, def:injective}
+  The family $A$ \emph{has cell factorizations} if every morphism $f\colon X\to Y$ of $\cat M$
+  factors as $f=p\circ j$ with $j\colon X\to Z$ a relative $A$-cell complex and $p\colon Z\to Y$ an
+  $A$-injective morphism.
+\end{definition}
+
+\begin{definition}[Functorial factorization]
+  \label{def:functorial-factorization}
+  \lean{HomotopyHypothesis.CategoryTheory.FunctorialFactorization}
+  \leanok
+  \uses{def:category}
+  A \emph{functorial factorization} $\Phi$ of $\cat M$ assigns to every morphism $f\colon X\to Y$
+  of $\cat M$ an object $\ffE\Phi f$ and morphisms $\ffL\Phi f\colon X\to\ffE\Phi f$ and
+  $\ffR\Phi f\colon\ffE\Phi f\to Y$, and to every square $(u,v)$ from a morphism $f$ to a morphism
+  $f'$ (Section~\ref{sec:lifting-properties}) a morphism
+  $\ffmap\Phi uv\colon\ffE\Phi f\to\ffE\Phi{f'}$, such that the following hold.
+  \begin{enumerate}
+    \item[(1)] For every morphism $f$, $\ffR\Phi f\circ\ffL\Phi f=f$.
+    \item[(2)] For every square $(u,v)$ from $f$ to $f'$,
+      \[
+        \ffmap\Phi uv\circ\ffL\Phi f=\ffL\Phi{f'}\circ u,\qquad
+        \ffR\Phi{f'}\circ\ffmap\Phi uv=v\circ\ffR\Phi f .
+      \]
+    \item[(3)] For every morphism $f\colon X\to Y$, the square $(\id_X,\id_Y)$ from $f$ to $f$
+      satisfies $\ffmap\Phi{\id_X}{\id_Y}=\id_{\ffE\Phi f}$.
+    \item[(4)] For every square $(u,v)$ from $f$ to $f'$ and every square $(u',v')$ from $f'$ to
+      $f''$, the square $(u'\circ u,v'\circ v)$ from $f$ to $f''$ satisfies
+      $\ffmap\Phi{u'\circ u}{v'\circ v}=\ffmap\Phi{u'}{v'}\circ\ffmap\Phi uv$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[Functorial factorizations and the category of morphisms]
+  \label{rem:functorial-factorization}
+  A functorial factorization is a section of the composition functor: a functor from the category
+  of morphisms of $\cat M$, whose objects are the morphisms of $\cat M$ and whose morphisms are the
+  squares, to the category of composable pairs of morphisms of $\cat M$, whose composite with the
+  composition functor, which sends a composable pair to its composite, is the identity functor.
+  The blueprint defines neither category. In the
+  formalization a square is given by its two morphisms together with a proof of its equation, and
+  conditions~(3) and~(4) of Definition~\ref{def:functorial-factorization} are asserted for every
+  such proof; by proof irrelevance the morphism $\ffmap\Phi uv$ depends only on $u$ and $v$.
+\end{remark}
+
+\begin{definition}[Functorial cell factorizations]
+  \label{def:functorial-cell-factorizations}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.HasFunctorialCellFactorizations}
+  \leanok
+  \uses{def:functorial-factorization, def:family-cell-complex, def:injective}
+  The family $A$ \emph{has functorial cell factorizations} if there is a functorial factorization
+  $\Phi$ of $\cat M$ such that, for every morphism $f$ of $\cat M$, the morphism $\ffL\Phi f$ is a
+  relative $A$-cell complex and the morphism $\ffR\Phi f$ is $A$-injective.
+\end{definition}
+
+\begin{lemma}[Functorial cell factorizations are cell factorizations]
+  \label{lem:functorial-cell-factorizations}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.HasFunctorialCellFactorizations.hasCellFactorizations}
+  \leanok
+  \uses{def:functorial-cell-factorizations, def:cell-factorizations}
+  If $A$ has functorial cell factorizations, then $A$ has cell factorizations.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:functorial-cell-factorizations, def:functorial-factorization, def:cell-factorizations}
+  \leanok
+  Let $\Phi$ be a functorial factorization as in
+  Definition~\ref{def:functorial-cell-factorizations}. Every morphism $f\colon X\to Y$ factors as
+  $f=\ffR\Phi f\circ\ffL\Phi f$ by condition~(1) of Definition~\ref{def:functorial-factorization},
+  with $\ffL\Phi f\colon X\to\ffE\Phi f$ a relative $A$-cell complex and $\ffR\Phi f$ an
+  $A$-injective morphism.
+\end{proof}
+
+\begin{definition}[The attaching maps of the squares]
+  \label{def:square-attaching-maps}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.squareMaps}
+  \leanok
+  \uses{def:family-attachment}
+  Let $p\colon Z\to Y$ be a morphism of $\cat M$. The attaching maps $\sqmaps Ap$ for $A$ on $Z$ have
+  as set the triples $q=(\lambda,u,v)$ of $\lambda\in\Lambda$, $u\colon P_\lambda\to Z$ and
+  $v\colon Q_\lambda\to Y$ with $p\circ u=v\circ A_\lambda$, the squares from members of $A$ to $p$;
+  the triple $q$ has the index $\lambda_q=\lambda$ and the morphism $g_q=u$.
+\end{definition}
+
+\begin{definition}[The small object chain]
+  \label{def:small-object-chain}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.smallObjectStage,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.smallObjectStep,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.smallObjectChain}
+  \leanok
+  \uses{def:has-attachments, def:square-attaching-maps, def:family-attachment-lift,
+    def:chain-of-steps}
+  Let $A$ have attachments, and choose, for every object $W$ of $\cat M$ and all attaching maps $g$
+  for $A$ on $W$, a morphism $i_g\colon W\to W_g$ that attaches $A$-cells to $W$ along $g$ with
+  characteristic maps $c_g$ (Definition~\ref{def:has-attachments}(1)). Let $f\colon X\to Y$ be a
+  morphism of $\cat M$. The \emph{stages} $(X_n,p_n)$, of an object $X_n$ and a morphism
+  $p_n\colon X_n\to Y$, are defined by recursion on $n$: $(X_0,p_0)=(X,f)$, and, for $g=\sqmaps A{p_n}$
+  (Definition~\ref{def:square-attaching-maps}),
+  \[
+    X_{n+1}=(X_n)_g,\qquad
+    p_{n+1}=\falift A{i_g}{p_n}{v}\colon X_{n+1}\to Y,
+  \]
+  the morphism of Definition~\ref{def:family-attachment-lift} for $p_n$ and the family that sends a
+  square $q=(\lambda,u,v)$ to $v\colon Q_\lambda\to Y$. The \emph{step} $x_n\colon X_n\to X_{n+1}$ is
+  $i_g$. The \emph{small object chain} of $f$ is the chain starting at $X$ with objects $X_n$ and steps
+  $x_n$ (Definition~\ref{def:chain-of-steps}).
+\end{definition}
+
+\begin{proof}
+  \uses{def:family-attachment-lift}
+  \leanok
+  The morphism $p_{n+1}$ is defined: for a square $q=(\lambda,u,v)$ to $p_n$, the condition
+  $v\circ A_\lambda=p_n\circ u=p_n\circ g_q$ of Definition~\ref{def:family-attachment-lift} is the
+  equation of the square.
+\end{proof}
+
+\begin{definition}[The characteristic maps of the small object chain]
+  \label{def:small-object-char}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.smallObjectChar}
+  \leanok
+  \uses{def:small-object-chain, def:square-attaching-maps}
+  Let $A$ have attachments, chosen as in Definition~\ref{def:small-object-chain}, let
+  $f\colon X\to Y$ be a morphism of $\cat M$, and let $n$ be a natural number. For
+  $g=\sqmaps A{p_n}$, the step $x_n=i_g$ of the small object chain of $f$ comes with the chosen
+  characteristic maps $c_g$. The \emph{characteristic maps} of $x_n$ are the morphisms
+  \[
+    c_{n,q}=(c_g)_q\colon Q_\lambda\to X_{n+1},
+  \]
+  one for every square $q=(\lambda,u,v)$ to $p_n$ (Definition~\ref{def:square-attaching-maps}).
+\end{definition}
+
+\begin{lemma}[The small object chain]
+  \label{lem:small-object-chain}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.smallObjectStep_isCellAttachment,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.smallObjectStage_comp_step,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.isCellChain_smallObjectChain}
+  \leanok
+  \uses{def:small-object-chain, def:small-object-char, def:cell-chain, def:family-attachment}
+  Let $A$ have attachments and let $f\colon X\to Y$ be a morphism of $\cat M$, with stages
+  $(X_n,p_n)$ and steps $x_n$ as in Definition~\ref{def:small-object-chain} and characteristic maps
+  $c_{n,q}$ as in Definition~\ref{def:small-object-char}. For every natural number $n$:
+  \begin{enumerate}
+    \item[(a)] $x_n$ attaches $A$-cells to $X_n$ along $\sqmaps A{p_n}$ with the characteristic
+      maps $(c_{n,q})_q$, and $p_{n+1}\circ c_{n,q}=v$ for every square $q=(\lambda,u,v)$ to $p_n$;
+    \item[(b)] $p_{n+1}\circ x_n=p_n$.
+  \end{enumerate}
+  In particular the small object chain of $f$ is an $A$-cell chain.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:small-object-chain, def:small-object-char, lem:family-attachment-lift, def:cell-chain}
+  \leanok
+  By Definitions~\ref{def:small-object-chain} and~\ref{def:small-object-char}, $x_n$ is the chosen
+  attachment along $\sqmaps A{p_n}$, with the chosen characteristic maps $c_{n,q}$, and $p_{n+1}=\falift A{x_n}{p_n}v$. The equations
+  $p_{n+1}\circ c_{n,q}=v$ and $p_{n+1}\circ x_n=p_n$ are those of
+  Lemma~\ref{lem:family-attachment-lift}. The last claim is part~(a) for every $n$, which is
+  Definition~\ref{def:cell-chain}.
+\end{proof}
+
+\begin{definition}[Maps of small object chains]
+  \label{def:small-object-chain-map}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.squareMapsPush,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.smallObjectStepMap,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.smallObjectMap}
+  \leanok
+  \uses{def:small-object-chain, def:small-object-char, def:square-attaching-maps,
+    def:family-attachment-lift}
+  Let $A$ have attachments, chosen as in Definition~\ref{def:small-object-chain}. For every morphism
+  $f$ of $\cat M$ and every natural number $n$, let $(X_n,p_n)$, $x_n$ and $c_{n,q}$ be the stages,
+  the steps and the characteristic maps of the small object chain of $f$
+  (Definitions~\ref{def:small-object-chain} and~\ref{def:small-object-char}): $x_n$ attaches $A$-cells along $\sqmaps A{p_n}$ with
+  the characteristic maps $c_{n,q}$, and $p_{n+1}\circ c_{n,q}=b$ for every square
+  $q=(\lambda,a,b)$ to $p_n$ (Lemma~\ref{lem:small-object-chain}(a)). For a second morphism $f'$
+  the same data are written $(X'_n,p'_n)$, $x'_n$ and $c'_{n,q}$.
+  \begin{enumerate}
+    \item[(1)] Let $p\colon Z\to Y$ and $p'\colon Z'\to Y'$ be morphisms and $(m,v)$ a square from
+      $p$ to $p'$. The \emph{push} of a square $q=(\lambda,a,b)$ to $p$
+      (Definition~\ref{def:square-attaching-maps}) along $(m,v)$ is the square
+      $\pushsq mvq=(\lambda,m\circ a,v\circ b)$ to $p'$.
+    \item[(2)] Let $f\colon X\to Y$ and $f'\colon X'\to Y'$ be morphisms, $v\colon Y\to Y'$ a
+      morphism, $n$ a natural number and $m\colon X_n\to X'_n$ a morphism with
+      $p'_n\circ m=v\circ p_n$. The \emph{step map} of $m$ is the morphism
+      \[
+        m^+=\falift A{x_n}{x'_n\circ m}{\psi}\colon X_{n+1}\to X'_{n+1},\qquad
+        \psi_q=c'_{n,\pushsq mvq},
+      \]
+      of Definition~\ref{def:family-attachment-lift}, for the attachment $x_n$ along
+      $\sqmaps A{p_n}$ with characteristic maps $c_{n,q}$, the morphism $x'_n\circ m$ and the
+      family $\psi$ indexed by the squares $q$ to $p_n$.
+    \item[(3)] Let $(u,v)$ be a square from $f\colon X\to Y$ to $f'\colon X'\to Y'$. The \emph{maps
+      of small object chains} along $(u,v)$ are the morphisms $\somap uvn\colon X_n\to X'_n$
+      defined by recursion on $n$, together with the equation
+      $p'_n\circ\somap uvn=v\circ p_n$: $\somap uv0=u$, and $\somap uv{n+1}$ is the step map of
+      $\somap uvn$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:family-attachment, def:family-attachment-lift, lem:small-object-chain,
+    lem:family-attachment-hom-ext}
+  \leanok
+  (1) The triple $\pushsq mvq$ is a square: $p'\circ m\circ a=v\circ p\circ a=v\circ b\circ A_\lambda$.
+
+  (2) The family $\psi$ satisfies the condition of Definition~\ref{def:family-attachment-lift}: for
+  a square $q=(\lambda,a,b)$ to $p_n$, condition~(1) of Definition~\ref{def:family-attachment} for
+  the attachment $x'_n$ and the square $\pushsq mvq=(\lambda,m\circ a,v\circ b)$ gives
+  $c'_{n,\pushsq mvq}\circ A_\lambda=x'_n\circ m\circ a$.
+
+  (3) The step map of $\somap uvn$ is defined once $p'_n\circ\somap uvn=v\circ p_n$, so the
+  recursion carries this equation. For $n=0$ it is $f'\circ u=v\circ f$. Let it hold for $n$, and
+  put $m=\somap uvn$. The morphisms $p'_{n+1}\circ m^+$ and $v\circ p_{n+1}$ agree after $x_n$,
+  since by Lemma~\ref{lem:small-object-chain}(b)
+  \[
+    p'_{n+1}\circ m^+\circ x_n=p'_{n+1}\circ x'_n\circ m=p'_n\circ m=v\circ p_n=v\circ p_{n+1}\circ x_n,
+  \]
+  and after $c_{n,q}$ for every square $q=(\lambda,a,b)$ to $p_n$, since by
+  Lemma~\ref{lem:small-object-chain}(a)
+  \[
+    p'_{n+1}\circ m^+\circ c_{n,q}=p'_{n+1}\circ c'_{n,\pushsq mvq}=v\circ b=v\circ p_{n+1}\circ c_{n,q}.
+  \]
+  So $p'_{n+1}\circ m^+=v\circ p_{n+1}$ by Lemma~\ref{lem:family-attachment-hom-ext}.
+\end{proof}
+
+\begin{lemma}[Maps of small object chains commute with the steps and the cells]
+  \label{lem:small-object-chain-map}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.smallObjectMap_zero,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.smallObjectMap_comp_step,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.smallObjectMap_comp_char}
+  \leanok
+  \uses{def:small-object-chain-map}
+  Let $A$ have attachments, let $(u,v)$ be a square from $f\colon X\to Y$ to $f'\colon X'\to Y'$,
+  and let $\somap uvn$ be the maps of small object chains along $(u,v)$, with the notation of
+  Definition~\ref{def:small-object-chain-map}. For every natural number $n$:
+  \begin{enumerate}
+    \item[(a)] $\somap uv0=u$ and $\somap uv{n+1}\circ x_n=x'_n\circ\somap uvn$;
+    \item[(b)] $\somap uv{n+1}\circ c_{n,q}=c'_{n,\pushsq{\somap uvn}vq}$ for every square $q$ to
+      $p_n$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:small-object-chain-map, lem:family-attachment-lift}
+  \leanok
+  The equation $\somap uv0=u$ is the definition. The morphism $\somap uv{n+1}$ is the step map of
+  $\somap uvn$, the morphism of Definition~\ref{def:family-attachment-lift} for $x'_n\circ\somap uvn$
+  and the characteristic maps $c'_{n,\pushsq{\somap uvn}vq}$; the two equations are those of
+  Lemma~\ref{lem:family-attachment-lift}.
+\end{proof}
+
+\begin{lemma}[Maps of small object chains preserve identities and composites]
+  \label{lem:small-object-chain-map-functorial}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.smallObjectMap_id,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.smallObjectMap_comp}
+  \leanok
+  \uses{def:small-object-chain-map}
+  Let $A$ have attachments, and use the notation of Definition~\ref{def:small-object-chain-map}.
+  \begin{enumerate}
+    \item[(1)] For every morphism $f\colon X\to Y$ and every natural number $n$, the maps along the
+      square $(\id_X,\id_Y)$ from $f$ to $f$ satisfy $\somap{\id_X}{\id_Y}n=\id_{X_n}$.
+    \item[(2)] For every square $(u,v)$ from $f$ to $f'$, every square $(u',v')$ from $f'$ to
+      $f''$ and every natural number $n$,
+      $\somap{u'\circ u}{v'\circ v}n=\somap{u'}{v'}n\circ\somap uvn$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:small-object-chain-map, lem:family-attachment-hom-ext, lem:small-object-chain}
+  \leanok
+  Both parts are proved by induction on $n$, and both are the definition for $n=0$. At $n+1$ the
+  two sides are morphisms out of $X_{n+1}$, which $x_n$ attaches along $\sqmaps A{p_n}$ with the
+  characteristic maps $c_{n,q}$ (Lemma~\ref{lem:small-object-chain}(a)), so by
+  Lemma~\ref{lem:family-attachment-hom-ext} it suffices that they agree after $x_n$ and after every
+  $c_{n,q}$. Let $q=(\lambda,a,b)$ be a square to $p_n$.
+
+  (1) Write $\mu_n=\somap{\id_X}{\id_Y}n$, so $\mu_n=\id_{X_n}$ by induction. By
+  Lemma~\ref{lem:small-object-chain-map}(a), $\mu_{n+1}\circ x_n=x_n\circ\mu_n=x_n$. By
+  Lemma~\ref{lem:small-object-chain-map}(b), $\mu_{n+1}\circ c_{n,q}=c_{n,\pushsq{\mu_n}{\id_Y}q}$,
+  and $\pushsq{\mu_n}{\id_Y}q=(\lambda,\mu_n\circ a,\id_Y\circ b)=q$.
+
+  (2) Write $\mu_n$, $\mu'_n$ and $\mu''_n$ for the maps along $(u,v)$, $(u',v')$ and
+  $(u'\circ u,v'\circ v)$, so $\mu''_n=\mu'_n\circ\mu_n$ by induction. After $x_n$,
+  Lemma~\ref{lem:small-object-chain-map}(a) gives
+  \[
+    \mu''_{n+1}\circ x_n=x''_n\circ\mu''_n=x''_n\circ\mu'_n\circ\mu_n
+    =\mu'_{n+1}\circ x'_n\circ\mu_n=\mu'_{n+1}\circ\mu_{n+1}\circ x_n .
+  \]
+  After $c_{n,q}$, Lemma~\ref{lem:small-object-chain-map}(b) gives
+  \[
+    \mu''_{n+1}\circ c_{n,q}=c''_{n,r},\qquad
+    \mu'_{n+1}\circ\mu_{n+1}\circ c_{n,q}=\mu'_{n+1}\circ c'_{n,\pushsq{\mu_n}vq}=c''_{n,r'},
+  \]
+  with $r=(\lambda,\mu''_n\circ a,v'\circ v\circ b)$ and
+  $r'=(\lambda,\mu'_n\circ\mu_n\circ a,v'\circ v\circ b)$. The squares $r$ and $r'$ are equal
+  because $\mu''_n=\mu'_n\circ\mu_n$.
+\end{proof}
+
+\begin{definition}[The small object factorization]
+  \label{def:small-object-factorization}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.smallObjectMid,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.smallObjectCocone,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.smallObjectFactorization}
+  \leanok
+  \uses{def:small-object-chain-map, def:has-attachments, def:functorial-factorization,
+    def:chain-colimit, def:chain-cocone, def:chain-of-steps}
+  Let $A$ have attachments and let $A$-cell chains have colimits
+  (Definition~\ref{def:has-attachments}), and use the notation of
+  Definition~\ref{def:small-object-chain-map}. For every morphism $f\colon X\to Y$ choose a colimit
+  cocone $\gamma^f$ under the small object chain of $f$, with vertex $E(f)$. The \emph{small object
+  factorization} $\soaf A$ is the functorial factorization of $\cat M$ with
+  $\ffE{\soaf A}f=E(f)$, $\ffL{\soaf A}f=\gamma^f_0$, $\ffR{\soaf A}f$ the morphism
+  $E(f)\to Y$ with
+  \[
+    \ffR{\soaf A}f\circ\gamma^f_n=p_n\quad\text{for every }n,
+  \]
+  and, for a square $(u,v)$ from $f$ to $f'$, $\ffmap{\soaf A}uv$ the morphism $E(f)\to E(f')$ with
+  \[
+    \ffmap{\soaf A}uv\circ\gamma^f_n=\gamma^{f'}_n\circ\somap uvn\quad\text{for every }n.
+  \]
+\end{definition}
+
+\begin{proof}
+  \uses{lem:small-object-chain, lem:small-object-chain-map, lem:small-object-chain-map-functorial,
+    lem:chain-colimit-hom-ext, lem:chain-of-steps}
+  \leanok
+  The small object chain of $f$ is an $A$-cell chain (Lemma~\ref{lem:small-object-chain}), so it has
+  a colimit cocone. The legs of $\gamma^f$ are read on the stages $X_n$
+  (Lemma~\ref{lem:chain-of-steps}). The morphisms $p_n$ form a cocone, by
+  Lemma~\ref{lem:small-object-chain}(b), and so do the morphisms $\gamma^{f'}_n\circ\somap uvn$, since
+  \[
+    \gamma^{f'}_{n+1}\circ\somap uv{n+1}\circ x_n=\gamma^{f'}_{n+1}\circ x'_n\circ\somap uvn
+    =\gamma^{f'}_n\circ\somap uvn
+  \]
+  by Lemma~\ref{lem:small-object-chain-map}(a); so the universal property of $\gamma^f$ gives
+  $\ffR{\soaf A}f$ and $\ffmap{\soaf A}uv$.
+
+  The four conditions of Definition~\ref{def:functorial-factorization} hold. Condition~(1) is the
+  equation of $\ffR{\soaf A}f$ at $n=0$, since $p_0=f$, and the first equation of~(2) is that of
+  $\ffmap{\soaf A}uv$ at $n=0$, since $\somap uv0=u$. The remaining equations are equations between
+  morphisms out of $E(f)$, which are equal as soon as they agree after every leg $\gamma^f_n$
+  (Lemma~\ref{lem:chain-colimit-hom-ext}). For the second equation of~(2), with
+  $p'_n\circ\somap uvn=v\circ p_n$ (Definition~\ref{def:small-object-chain-map}(3)),
+  \[
+    \ffR{\soaf A}{f'}\circ\ffmap{\soaf A}uv\circ\gamma^f_n
+    =\ffR{\soaf A}{f'}\circ\gamma^{f'}_n\circ\somap uvn
+    =p'_n\circ\somap uvn=v\circ p_n=v\circ\ffR{\soaf A}f\circ\gamma^f_n .
+  \]
+  For~(3), $\ffmap{\soaf A}{\id_X}{\id_Y}\circ\gamma^f_n=\gamma^f_n\circ\somap{\id_X}{\id_Y}n=\gamma^f_n$
+  by Lemma~\ref{lem:small-object-chain-map-functorial}(1). For~(4), by
+  Lemma~\ref{lem:small-object-chain-map-functorial}(2),
+  \[
+    \ffmap{\soaf A}{u'\circ u}{v'\circ v}\circ\gamma^f_n
+    =\gamma^{f''}_n\circ\somap{u'}{v'}n\circ\somap uvn
+    =\ffmap{\soaf A}{u'}{v'}\circ\gamma^{f'}_n\circ\somap uvn
+    =\ffmap{\soaf A}{u'}{v'}\circ\ffmap{\soaf A}uv\circ\gamma^f_n .
+  \]
+\end{proof}
+
+\begin{theorem}[The small object argument, functorial form]
+  \label{thm:functorial-small-object-argument}
+  \lean{HomotopyHypothesis.Lifting.hasFunctorialCellFactorizations}
+  \leanok
+  \uses{def:has-attachments, def:small-relative, def:functorial-cell-factorizations}
+  Let $A=(A_\lambda\colon P_\lambda\to Q_\lambda)_{\lambda\in\Lambda}$ be a family of morphisms of a
+  category $\cat M$ such that
+  \begin{enumerate}
+    \item[(i)] $A$ has attachments;
+    \item[(ii)] $A$-cell chains have colimits;
+    \item[(iii)] for every $\lambda\in\Lambda$, the source $P_\lambda$ is small relative to $A$-cell
+      chains.
+  \end{enumerate}
+  Then $A$ has functorial cell factorizations.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:small-object-factorization, lem:small-object-chain, def:small-relative,
+    def:chain-colimit, def:chain-cocone, def:family-attachment, def:family-cell-complex}
+  \leanok
+  By hypotheses~(i) and~(ii), the small object factorization $\soaf A$ is defined
+  (Definition~\ref{def:small-object-factorization}). Let $f\colon X\to Y$ be a morphism, with the
+  stages $(X_n,p_n)$, steps $x_n$ and characteristic maps $c_{n,q}$ of its small object chain, and
+  the chosen colimit cocone $\gamma=\gamma^f$.
+
+  Step~1: $\ffL{\soaf A}f$ is a relative $A$-cell complex. It is the first leg $\gamma_0$ of a
+  colimit cocone of the small object chain, which is an $A$-cell chain by
+  Lemma~\ref{lem:small-object-chain} (Definition~\ref{def:family-cell-complex}).
+
+  Step~2: $p=\ffR{\soaf A}f$ is $A$-injective. Let $\lambda\in\Lambda$ and let $(u,v)$ be a square
+  from $A_\lambda$ to $p$, so $p\circ u=v\circ A_\lambda$ with $u\colon P_\lambda\to E(f)$. By
+  hypothesis~(iii) (Definition~\ref{def:small-relative}) there are $n$ and $w\colon P_\lambda\to X_n$
+  with $\gamma_n\circ w=u$. Then $p_n\circ w=p\circ\gamma_n\circ w=p\circ u=v\circ A_\lambda$, so
+  $q=(\lambda,w,v)$ is a square to $p_n$. The morphism $\gamma_{n+1}\circ c_{n,q}$ is a lift of
+  $(u,v)$: by condition~(1) of Definition~\ref{def:family-attachment} and the cocone condition,
+  \[
+    \gamma_{n+1}\circ c_{n,q}\circ A_\lambda=\gamma_{n+1}\circ x_n\circ w=\gamma_n\circ w=u,
+  \]
+  and $p\circ\gamma_{n+1}\circ c_{n,q}=p_{n+1}\circ c_{n,q}=v$ by
+  Lemma~\ref{lem:small-object-chain}(a).
+\end{proof}
+
+\begin{theorem}[The small object argument]
+  \label{thm:small-object-argument}
+  \lean{HomotopyHypothesis.Lifting.hasCellFactorizations}
+  \leanok
+  \uses{def:has-attachments, def:small-relative, def:cell-factorizations}
+  Let $A=(A_\lambda\colon P_\lambda\to Q_\lambda)_{\lambda\in\Lambda}$ be a family of morphisms of a
+  category $\cat M$ such that
+  \begin{enumerate}
+    \item[(i)] $A$ has attachments;
+    \item[(ii)] $A$-cell chains have colimits;
+    \item[(iii)] for every $\lambda\in\Lambda$, the source $P_\lambda$ is small relative to $A$-cell
+      chains.
+  \end{enumerate}
+  Then $A$ has cell factorizations.
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:functorial-small-object-argument, lem:functorial-cell-factorizations}
+  \leanok
+  By Theorem~\ref{thm:functorial-small-object-argument}, $A$ has functorial cell factorizations,
+  hence cell factorizations by Lemma~\ref{lem:functorial-cell-factorizations}.
+\end{proof}
+
+\begin{corollary}[Cofibrations are the morphisms lifting against the injectives]
+  \label{cor:cofibration-eq-llp}
+  \lean{HomotopyHypothesis.Lifting.isCofibration_iff_llp}
+  \leanok
+  \uses{def:cell-factorizations, def:generated-cofibration, def:injective}
+  Let $A$ be a family of morphisms of $\cat M$ that has cell factorizations. Then a morphism of
+  $\cat M$ is an $A$-cofibration if and only if it lies in $\Llp{\Inj A}$.
+\end{corollary}
+
+\begin{proof}
+  \uses{lem:cofibration-llp, lem:retract-argument, def:cell-factorizations,
+    def:generated-cofibration}
+  \leanok
+  An $A$-cofibration lies in $\Llp{\Inj A}$ by Lemma~\ref{lem:cofibration-llp}. Conversely, let
+  $f\colon X\to Y$ lie in $\Llp{\Inj A}$, and factor it as $f=p\circ j$ with $j\colon X\to Z$ a
+  relative $A$-cell complex and $p$ an $A$-injective morphism (Definition~\ref{def:cell-factorizations}).
+  Then $f$ has the left lifting property against $p$, so $f$ is a retract of $j$ under $X$ by
+  Lemma~\ref{lem:retract-argument}, and $f$ is an $A$-cofibration
+  (Definition~\ref{def:generated-cofibration}).
+\end{proof}
+
+\begin{remark}[Chains of length $\omega$, and the choices]
+  \label{rem:small-object}
+  Theorem~\ref{thm:functorial-small-object-argument} is the small object argument for the cardinal
+  $\omega$: the chain is indexed by the natural numbers, and smallness is asked relative to the
+  $A$-cell chains only. The attachments of Definition~\ref{def:small-object-chain}, with their
+  characteristic maps (Definition~\ref{def:small-object-char}), and the colimit cocones of Definition~\ref{def:small-object-factorization}
+  are chosen once and for all, by the axiom of choice, as functions of the attaching maps and of the
+  morphism $f$. This is what makes the factorization
+  functorial: the maps $\somap uvn$ and $\ffmap{\soaf A}uv$ are determined by universal properties,
+  so identities and composites of squares are preserved by uniqueness. In the formalization the
+  stages are defined by recursion on $n$, each together with its morphism $p_n$ to $Y$, the maps
+  $\somap uvn$ by recursion on $n$ together with the equation $p'_n\circ\somap uvn=v\circ p_n$, and
+  the chain is the chain of the stages and steps, whose colimit cocones are read on the stages
+  through Definition~\ref{def:chain-of-steps}(3).
+\end{remark}

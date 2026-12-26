@@ -1,0 +1,82 @@
+% Chapter "Weak equivalences": opening prose. The sections follow in shapes.tex, definition.tex,
+% chains.tex, retracts.tex and fibrations.tex.
+
+This chapter defines the weak equivalences between models of a globular extension $\gext E$ and
+proves their closure properties. A morphism of models $f\colon X\to Y$ is a weak equivalence if it
+satisfies the \emph{lifting criterion} (Definition~\ref{def:weak-equivalence}). Let $n\ge0$, let
+$\beta$ be a boundary datum of $X$ of dimension $n$, and let $b$ be an $n$-cell of $Y$ whose
+boundary is the image $f(\beta)$. Then there are an $n$-cell $a$ of $X$ with boundary $\beta$, an
+$(n+1)$-cell of $Y$ from $b$ to $f(a)$, and an $(n+1)$-cell of $Y$ from $f(a)$ to $b$. For $n=0$
+the boundary datum is the point, and the criterion says that every $0$-cell of $Y$ is joined in
+both directions by $1$-cells to the image of a $0$-cell of $X$.
+
+The category of models is an instance of Chapter~\ref{ch:balllifting}. Its ball shapes
+(Definition~\ref{def:model-ball-shapes}, Section~\ref{sec:weakequiv-shapes}) have the boundary
+models $\modbdmodel n$ as spheres and the globe models $\Dm n$ as balls, the source and target
+inclusions $\srcinc n,\tgtinc n\colon\Dm n\to\Dm{n+1}$, and as hemispheres the morphisms naming the
+two members of the universal boundary datum of $\modbdmodel{n+1}$, which make it a pushout of two
+copies of $\Dm n$ (Lemma~\ref{lem:boundary-model-pushout}). The family $\Jtau$ of the target
+inclusions is defined with them (Definition~\ref{def:target-inclusion}); it is used in
+Chapter~\ref{ch:modelstructure}. Composition operations give them
+operations (Definition~\ref{def:model-ball-operations}): the degeneracies are the canonical
+retractions of the source inclusions, and concatenation and reversal are the composites and
+reversals of cells. The weak equivalences are exactly the morphisms with homotopy lifting for
+balls (Lemma~\ref{lem:weq-is-ball-lifting}), since a morphism out of $\Dm n$ is an $n$-cell and a
+morphism out of $\modbdmodel n$ is a boundary datum.
+
+The closure properties are then instances of the lemmas of Chapter~\ref{ch:balllifting}. Over a
+globular extension with composition operations, either half of the criterion suffices, identities
+and composites of weak equivalences are weak equivalences, and $f$ is a weak equivalence when
+$g\circ f$ and $g$ are (Section~\ref{sec:weakequiv-definition}); the leg $X_0\to V$ at the first
+stage of a colimit cocone with vertex $V$ of a chain of weak equivalences is a weak equivalence
+(Section~\ref{sec:weakequiv-chains}).
+Without operations, a morphism of chains of weak equivalences induces a weak equivalence of the
+colimits, a retract of a weak equivalence is a weak equivalence, and restriction along a morphism
+of globular extensions preserves weak equivalences (Sections~\ref{sec:weakequiv-chains}
+and~\ref{sec:weakequiv-retracts}). Section~\ref{sec:weakequiv-fibrations} relates weak equivalences
+to the families $\Ibd$ of the boundary inclusions and $\Jsig$ of the source inclusions: the
+$\Jsig$-injective weak equivalences are $\Ibd$-injective, and, over composition operations, the
+$\Ibd$-injective morphisms are weak equivalences, every morphism to a terminal model is
+$\Jsig$-injective, and pullbacks along $\Jsig$-injective morphisms preserve weak equivalences.
+Chapter~\ref{ch:jsigma} uses Lemma~\ref{lem:weq-one-side} and the result on chains
+(Lemma~\ref{lem:weq-chain}).
+
+\paragraph{The route.}
+Each closure property is proved once, for ball shapes in an arbitrary category, and read in models
+through Lemma~\ref{lem:weq-is-ball-lifting}. For chains, the globe models and the boundary models
+are small for a colimit cocone of a chain of models, and the boundary models are separated for it
+(Lemma~\ref{lem:model-chain-small}), because they are finitely presentable
+(Lemmas~\ref{lem:globe-boundary-finitely-presentable} and~\ref{lem:finitely-presentable-chain}).
+For restriction along a morphism $\sigma$ of globular extensions, the cells, sources, targets and
+boundary data of a restricted model $\psres\sigma Y$ are those of $Y$, read through the
+identifications of Section~\ref{sec:presheaf-cells-restrict}; it is the only closure property of
+the chapter that is not an instance.
+
+\paragraph{What is not standard.}
+First, weak equivalences are defined by the lifting criterion itself; homotopy groups are not used.
+Second, the definition asks for cells in both directions between $b$ and $f(a)$, so that it is
+symmetric and makes sense over every globular extension. Over a globular extension with
+composition operations, either direction gives the other by reversal
+(Lemma~\ref{lem:weq-one-side}). Third, the results on chains are stated for chains indexed by the
+natural numbers, given by their stages and steps (Definition~\ref{def:chain-colimit-unbundled});
+colimits of chains starting at a model in the sense of Definition~\ref{def:chain-colimit} are a case
+(Remark~\ref{rem:weq-chain-forms}). Fourth, the boundaries $\partial\Dm n\to X$ of the usual
+formulation of the lifting criterion appear as boundary data $\beta\in\Bd Xn$; the two agree
+through boundary models (Remark~\ref{rem:weak-equivalence} and Lemma~\ref{lem:weq-is-ball-lifting}).
+
+\paragraph{Background.}
+The chapter uses the cells of a presheaf with their sources and targets, boundary data, the
+boundary of a cell and the image of a boundary datum under a morphism
+(Definitions~\ref{def:presheaf-cell}, \ref{def:presheaf-bdry}, \ref{def:presheaf-bdry-of}
+and~\ref{def:presheaf-bdry-map}), which apply to models through their underlying presheaves
+(Remark~\ref{rem:presheaf-cells-on-models}). It uses the category of models
+(Definition~\ref{def:model-cat}), globe models, boundary models and boundary inclusions
+(Definitions~\ref{def:globe-model}, \ref{def:boundary-model}, \ref{def:boundary-inclusion}
+and~\ref{def:boundary-model-construction}), composition operations with the composites, reversals
+and identity cells they define (Definitions~\ref{def:composition-operations},
+\ref{def:ops-composites} and~\ref{def:ops-identity-cells}), the source inclusions and canonical
+retractions of Chapter~\ref{ch:sourceattach} (Definitions~\ref{def:source-inclusion}
+and~\ref{def:canonical-retraction}), colimits of chains given by their stages and steps and the
+composites of the steps (Definitions~\ref{def:chain-colimit-unbundled}
+and~\ref{def:chain-composite}), and restriction of models along a morphism of globular extensions
+(Definition~\ref{def:restrict-model}).

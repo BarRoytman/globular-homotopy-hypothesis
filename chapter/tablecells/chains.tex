@@ -1,0 +1,444 @@
+\section{The chain of a thick run}
+\label{sec:tablecells-chains}
+
+This section lists the $n$-chain of an $n$-run whose main disks all have dimension greater than
+$n$ as a sequence of $n$-cells $c_0,\dots,c_r$, from the target $\tgt_n(\mdisk p)$ of its first
+main disk $\mdisk p$ in dimension $n$ to the source $\src_n(\mdisk q)$ of its last main disk
+$\mdisk q$, and joins consecutive members of the list by $(n+1)$-cells.
+The identifications of cells in the section are proved by computing slots
+(Section~\ref{sec:tablecells-slots}) and applying Theorem~\ref{thm:table-cells-equal}, without a
+description of the gluing relation.
+
+\subsection{Thick runs and their sub-blocks}
+
+\begin{definition}[Thick runs]
+  \label{def:table-thick-run}
+  \lean{HomotopyHypothesis.Globular.Table.IsThickRun}
+  \leanok
+  \uses{def:table, def:table-run}
+  Let $T$ be a table and $n$ a natural number. An $n$-run $[p,q]$ of $T$
+  (Definition~\ref{def:table-run}) is \emph{thick} if
+  \[
+    a_i>n\qquad\text{for every }i\text{ with }p\le i\le q.
+  \]
+\end{definition}
+
+The main disk $\mdisk i$ has dimension $a_i$ (Definition~\ref{def:table-main-disk}), and $a_i\ge n$
+at every position $i$ of an $n$-run. So an $n$-run is thick if and only if it contains no main disk
+of dimension $n$.
+
+\begin{lemma}[Every run is thick or consists of one position]
+  \label{lem:table-run-thick-or-disk}
+  \lean{HomotopyHypothesis.Globular.Table.IsRun.isThickRun_or}
+  \leanok
+  \uses{def:table-run, def:table-thick-run, def:table-labels-at}
+  Let $T$ be a table, $n$ a natural number and $[p,q]$ an $n$-run of $T$. Then $[p,q]$ is thick,
+  or $p=q$ and the long label $a_p$ of $T$ at $p$ (Definition~\ref{def:table-labels-at}) is $n$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-run-kinds, def:table-thick-run}
+  An $n$-run is an $n$-linked interval. By Lemma~\ref{lem:table-run-kinds}~(b), either $p=q$ and
+  $a_p=n$, or $a_i>n$ for every $i$ with $p\le i\le q$. In the second case the run is thick by
+  Definition~\ref{def:table-thick-run}.
+\end{proof}
+
+\begin{remark}[The two kinds of runs]
+  \label{rem:table-run-thick-or-disk}
+  The two alternatives of Lemma~\ref{lem:table-run-thick-or-disk} exclude each other, because a
+  thick run has $a_p>n$. In the second alternative the $n$-chain $\chainof npp$ contains the main
+  disk $\mdisk p=\thzcl{\zlong p}{\id_n}$ (Definition~\ref{def:table-run-chain}), and it has at
+  most one element by Lemma~\ref{lem:table-run-kinds}~(c). So it is the one-element set
+  $\{\mdisk p\}$. The rest of the section concerns the first alternative.
+\end{remark}
+
+The short labels inside an $n$-run are at least $n$. Those equal to $n$ cut the run into pieces,
+and the pieces are numbered from the left.
+
+\begin{definition}[Cuts and sub-blocks]
+  \label{def:table-sub-blocks}
+  \lean{HomotopyHypothesis.Globular.Table.cutCount, HomotopyHypothesis.Globular.Table.chainLength, HomotopyHypothesis.Globular.Table.blockStart}
+  \leanok
+  \uses{def:table, def:table-labels-at, def:nat-count, def:nat-search}
+  Let $T$ be a table and $n$, $p$, $q$ natural numbers, and write $b_j$ for the short label of $T$
+  at a natural number $j$ (Definition~\ref{def:table-labels-at}).
+  \begin{enumerate}
+    \item[(1)] A \emph{cut} of $[p,q]$ at level $n$ is a natural number $j$ with $p\le j<q$ and
+      $b_j=n$.
+    \item[(2)] For a natural number $l$, the number $\cutcount l$ is the count
+      (Definition~\ref{def:nat-count})
+      \[
+        \cutcount l=\natcount Ql,
+      \]
+      where $Q$ is the property of a natural number $j$ that $p\le j$ and $b_j=n$. It is the number
+      of natural numbers $j$ with $p\le j<l$ and $b_j=n$; for $l\le q$ it is the number of cuts of
+      $[p,q]$ at level $n$ that are less than $l$.
+    \item[(3)] The \emph{chain length} of $[p,q]$ at level $n$ is the natural number
+      \[
+        r=\cutcount q+1.
+      \]
+    \item[(4)] For $1\le i\le r$, the \emph{$i$-th sub-block} of $[p,q]$ at level $n$ is the set of
+      the natural numbers $l$ with $p\le l\le q$ and $\cutcount l=i-1$.
+    \item[(5)] The natural numbers $\blkstart i$, for $i\ge1$, called the \emph{first positions},
+      are defined by recursion on $i$ with the searches of Definition~\ref{def:nat-search}:
+      \[
+        \blkstart 1=p,\qquad \blkstart{i+1}=\natsearch{Q'}q{\blkstart i}+1,
+      \]
+      where $Q'$ is the property $b_j=n$ of a natural number $j$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[Sub-blocks in the formalization]
+  \label{rem:table-sub-blocks}
+  By Lemma~\ref{lem:nat-search}, the search $\natsearch{Q'}q{\blkstart i}$ in part~(5) is the
+  least natural number $j$ with $\blkstart i\le j<q$ and $b_j=n$ if such a $j$ exists, and $q$
+  otherwise. The formalization defines $\cutcount l$, $r$ and $\blkstart i$ for all natural numbers $n$, $p$,
+  $q$, $l$ and $i$, with no hypothesis on the interval $[p,q]$. It numbers the first positions
+  from $0$: its sequence takes the value $\blkstart{i+1}$ at $i$. The first positions are given
+  by an explicit recursion. The search decides the property $b_j=n$ by classical logic, but it
+  selects no witness by the axiom of choice, unlike the first position of the run of a cell
+  (Remark~\ref{rem:table-cell-run-choice}). Whenever $p\le q$, a
+  number $j$ found by the search satisfies $j\ge\blkstart i\ge p$, by
+  Lemma~\ref{lem:table-sub-blocks}~(a), so it is a cut. The formalization does not name the
+  sub-blocks of part~(4) as sets; it works with the numbers $\cutcount l$ and $\blkstart i$ only.
+
+  The name of the first positions has the following reason, which no later statement uses. Let
+  $p\le q$ and $1\le i\le r$. By Lemma~\ref{lem:table-sub-blocks}~(b), $\blkstart i$ lies in
+  the $i$-th sub-block. For $i\ge2$, the proof of that lemma shows that
+  $\blkstart i-1$ is a cut $h$ with $\cutcount h=i-2$. Since $\cutcount l$ is nondecreasing in
+  $l$, every $l<\blkstart i$ has $\cutcount l\le i-2$. So $\blkstart i$ is the least element of
+  the $i$-th sub-block.
+\end{remark}
+
+\begin{lemma}[First positions of the sub-blocks]
+  \label{lem:table-sub-blocks}
+  \lean{HomotopyHypothesis.Globular.Table.le_blockStart, HomotopyHypothesis.Globular.Table.blockStart_le, HomotopyHypothesis.Globular.Table.cutCount_blockStart}
+  \leanok
+  \uses{def:table-sub-blocks}
+  Let $T$ be a table and $n$, $p$, $q$ natural numbers with $p\le q$, and let $r=\cutcount q+1$
+  be the chain length of $[p,q]$ at level $n$.
+  \begin{enumerate}
+    \item[(a)] For every $i\ge1$, $p\le\blkstart i$.
+    \item[(b)] For every $i$ with $1\le i\le r$,
+      \[
+        \blkstart i\le q\qquad\text{and}\qquad\cutcount{\blkstart i}=i-1.
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-sub-blocks, lem:nat-search}
+  Both parts are proved by induction on $i$, from the recursion of
+  Definition~\ref{def:table-sub-blocks}~(5). For $i\ge1$ let $h_i=\natsearch{Q'}q{\blkstart i}$
+  be the search of the recursive step, so that $\blkstart{i+1}=h_i+1$.
+
+  (a) The case $i=1$ is $\blkstart 1=p$. For the inductive step there are two cases. If
+  $\blkstart i\le q$, then $h_i\ge\blkstart i\ge p$ by Lemma~\ref{lem:nat-search}(a), so
+  $\blkstart{i+1}>p$. If $\blkstart i>q$, then $h_i=q$ by Lemma~\ref{lem:nat-search}(c), and
+  $q\ge p$ by hypothesis.
+
+  (b) The two equations are proved together. For $i=1$, $\blkstart 1=p\le q$ by hypothesis, and
+  $\cutcount p=0$ because no $j<p$ satisfies $p\le j$. For the inductive step let $1\le i<r$, and
+  assume $\blkstart i\le q$ and $\cutcount{\blkstart i}=i-1$. No $j$ with $\blkstart i\le j<h_i$
+  has $b_j=n$, by Lemma~\ref{lem:nat-search}(a), so
+  \[
+    \cutcount{h_i}=\cutcount{\blkstart i}=i-1.
+  \]
+  If $h_i$ were equal to $q$, this would give $\cutcount q=i-1$, against $i<r=\cutcount q+1$. Hence
+  $h_i<q$, since $h_i\le q$ by Lemma~\ref{lem:nat-search}(a), and then $b_{h_i}=n$ by the same
+  lemma. Since $p\le\blkstart i\le h_i$ by~(a), the number $h_i$ is
+  counted in $\cutcount{h_i+1}$, so $\cutcount{h_i+1}=\cutcount{h_i}+1=i$. This gives
+  $\blkstart{i+1}=h_i+1\le q$ and $\cutcount{\blkstart{i+1}}=i$.
+\end{proof}
+
+\begin{lemma}[Slots along a linked interval]
+  \label{lem:table-chain-slots}
+  \lean{HomotopyHypothesis.Globular.Table.IsLinked.longSlot_eq_add_cutCount, HomotopyHypothesis.Globular.Table.longSlot_le_cellSlot_of_inChain, HomotopyHypothesis.Globular.Table.cellSlot_le_of_inChain}
+  \leanok
+  \uses{def:table-run, def:table-run-chain, def:table-cell-slot, def:table-sub-blocks}
+  Let $T$ be a table and $n$, $p$, $q$ natural numbers.
+  \begin{enumerate}
+    \item[(a)] If $[p,q]$ is $n$-linked, then
+      \[
+        \slotpos nl=\slotpos np+\cutcount l\qquad\text{for every }l\text{ with }p\le l\le q.
+      \]
+    \item[(b)] Every cell $x\in\chainof npq$ satisfies
+      \[
+        \slotpos np\le\slotcell x\le\slotpos nq+1.
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-cell-slot, def:table-run, def:table-run-chain}
+  (a) Induction on $l$. Every $l\le p$ has $\cutcount l=0$, because no $j<l$ satisfies $p\le j$;
+  this gives the case $l=p$. For the step from $l$ to $l+1$, where $p\le l<q$, the recursion of
+  Definition~\ref{def:table-cell-slot} gives
+  \[
+    \slotpos n{l+1}=\slotpos nl+\lvlwt n{b_l}.
+  \]
+  Since $[p,q]$ is $n$-linked (Definition~\ref{def:table-run}) and $p\le l<q$, the short label
+  $b_l$ is at least $n$. If $b_l=n$, then $\lvlwt n{b_l}=1$ and $l$ is counted in $\cutcount{l+1}$, so
+  $\cutcount{l+1}=\cutcount l+1$. If $b_l>n$, then $\lvlwt n{b_l}=0$ and
+  $\cutcount{l+1}=\cutcount l$. In both cases the induction hypothesis at $l$ gives the equation
+  at $l+1$.
+
+  (b) By Definition~\ref{def:table-run-chain}, $x=\thzcl{\zlong i}y$ for a position $i$ with
+  $p\le i\le q$ and a morphism $y\colon\D n\to\D{a_i}$. By Definition~\ref{def:table-cell-slot},
+  $\slotcell x=\slotpos ni+\slotbit y$ with $\slotbit y\le1$. The slot $\slotpos nl$ of a position
+  is nondecreasing in $l$, since each step of its recursion adds a weight. Hence
+  $\slotpos np\le\slotpos ni\le\slotcell x$ and $\slotcell x\le\slotpos nq+1$.
+\end{proof}
+
+\subsection{The listed chain and its links}
+
+\begin{definition}[Chain cells, links and the chain index]
+  \label{def:table-chain-cells}
+  \lean{HomotopyHypothesis.Globular.Table.IsThickRun.chainCell, HomotopyHypothesis.Globular.Table.IsThickRun.chainLink, HomotopyHypothesis.Globular.Table.chainIndex}
+  \leanok
+  \uses{def:globe-source-or-id, def:table-thick-run, def:table-sub-blocks, def:table-main-disk, def:gs-faces, def:table-cell-slot, def:table-globular-set}
+  Let $T$ be a table, $n$ a natural number and $[p,q]$ a thick $n$-run of $T$, with chain length
+  $r$ and first positions $\blkstart i$ at level $n$ (Definition~\ref{def:table-sub-blocks}).
+  \begin{enumerate}
+    \item[(1)] The \emph{chain cells} of $[p,q]$ are the $n$-cells of $\gs T$
+      \[
+        c_i=\tgt_n\bigl(\mdisk{\blkstart{i+1}}\bigr)\quad(0\le i<r),\qquad
+        c_r=\src_n(\mdisk q).
+      \]
+    \item[(2)] The \emph{links} of $[p,q]$ are the $(n+1)$-cells of $\gs T$
+      \[
+        e_i=\modres{\srcmap{n+1}{a}}{\mdisk{\blkstart i}},\quad\text{with }a=a_{\blkstart i}
+        \qquad(1\le i\le r),
+      \]
+      where $\srcmap{n+1}a$ is the source face or the identity of
+      Definition~\ref{def:globe-source-or-id}.
+    \item[(3)] The \emph{chain index} of an $n$-cell $x$ of $\gs T$ is the natural number
+      \[
+        \chainidx x=\slotcell x-\slotpos np\quad\text{if }\slotcell x\ge\slotpos np,\qquad
+        \chainidx x=0\quad\text{otherwise}.
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-thick-run, def:globe-source-or-id}
+  The cells in~(1) and~(2) are read at main disks $\mdisk l$ at positions $l$ with $p\le l\le q$,
+  as Remark~\ref{rem:table-chain-cells-total} explains. At such a position $a_l>n$, because the
+  run is thick (Definition~\ref{def:table-thick-run}). So the faces $\tgt_n(\mdisk l)$ and
+  $\src_n(\mdisk l)$ of $\mdisk l$ in dimension $n$ exist, and $n+1\le a_l$, so that
+  $\srcmap{n+1}{a_l}$ is defined (Definition~\ref{def:globe-source-or-id}).
+\end{proof}
+
+The link $e_i$ is the main disk $\mdisk{\blkstart i}$ at the first position of the $i$-th
+sub-block if this disk has dimension $n+1$, and its source $\src_{n+1}(\mdisk{\blkstart i})$ in
+dimension $n+1$ otherwise. The chain index depends on the table, on $n$ and on $p$ only.
+
+\begin{remark}[Total functions in the formalization]
+  \label{rem:table-chain-cells-total}
+  The formalization defines $c_i$ and $e_i$ for every natural number $i$, and no lemma about
+  sub-blocks enters these definitions. It reads the face in dimension $n$, or the restriction
+  along $\srcmap{n+1}{a_l}$, of the main disk $\mdisk l$ at a natural number $l$ when $l$ is a
+  position with $p\le l\le q$, and that of $\mdisk q$ otherwise. For $1\le i\le r$ the number
+  $l=\blkstart i$ is such a position by Lemma~\ref{lem:table-sub-blocks}, because an $n$-run has
+  $p\le q\le k$; so the cells $c_{i-1}$ and $e_i$ are those of parts~(1) and~(2) of
+  Definition~\ref{def:table-chain-cells}, and so is $c_r=\src_n(\mdisk q)$. That lemma enters
+  the later proofs each time they read $c_i$ or $e_i$ at the main disk $\mdisk{\blkstart i}$. With this reading, $c_i=\src_n(\mdisk q)$
+  for every $i\ge r$. The link at a natural number $i$ is read at the first position
+  $\blkstart i$, whose index in the numbering from $0$ of Remark~\ref{rem:table-sub-blocks} is
+  $i-1$. At $i=0$ this index is computed by truncated subtraction as $0$, so the value at $0$
+  equals $e_1$. The values $c_i$ for $i>r$ and the values of the links at $0$ and at $i>r$ are not
+  used by a statement of the blueprint. The formalized part~(a) of
+  Lemma~\ref{lem:table-chain-list} is stated for every natural number $i$, which adds nothing
+  for $i>r$, where $c_i=c_r$. The chain index is the truncated difference of natural numbers. On the
+  cells of $\chainof npq$ no truncation occurs, because $\slotcell x\ge\slotpos np$ there by
+  Lemma~\ref{lem:table-chain-slots}~(b).
+\end{remark}
+
+\begin{lemma}[Slots of the chain cells]
+  \label{lem:table-chain-cell-slot}
+  \lean{HomotopyHypothesis.Globular.Table.IsThickRun.cellSlot_chainCell}
+  \leanok
+  \uses{def:table-chain-cells, def:table-cell-slot}
+  Let $T$ be a table, $n$ a natural number and $[p,q]$ a thick $n$-run of $T$ with chain length
+  $r$ and chain cells $c_0,\dots,c_r$. Then
+  \[
+    \slotcell{c_i}=\slotpos np+i\qquad\text{for every }i\text{ with }0\le i\le r.
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-sub-blocks, lem:table-face-slot, lem:table-chain-slots, lem:globe-laws}
+  The run is $n$-linked and $p\le q$. For a position $l$ of the run and a label $\varepsilon$, the
+  face $\modres{\varepsilon_{n,a_l}}{\mdisk l}$ is the cell $\thzcl{\zlong l}{\varepsilon_{n,a_l}}$,
+  by Definition~\ref{def:table-main-disk} and the unit law of Lemma~\ref{lem:globe-laws}, and
+  Lemma~\ref{lem:table-face-slot}~(c) gives its slot $\slotpos nl+\slotbit\varepsilon$. The proof
+  is a case split on whether $i<r$ or $i=r$.
+
+  Case $i<r$. Put $l=\blkstart{i+1}$, so that $c_i=\tgt_n(\mdisk l)$. By
+  Lemma~\ref{lem:table-sub-blocks}~(b) at the index $i+1\le r$, $p\le l\le q$ and
+  $\cutcount l=i$. The slot of $c_i$ is $\slotpos nl$, the source bit of a target face being
+  $0$. Lemma~\ref{lem:table-chain-slots}~(a) gives
+  $\slotpos nl=\slotpos np+\cutcount l=\slotpos np+i$.
+
+  Case $i=r$. Here $c_r=\src_n(\mdisk q)$, whose slot is $\slotpos nq+1$, the source bit of a
+  source face being $1$, and
+  Lemma~\ref{lem:table-chain-slots}~(a) at $l=q$ gives
+  \[
+    \slotpos nq+1=\slotpos np+\cutcount q+1=\slotpos np+r.
+  \]
+\end{proof}
+
+Let $[p,q]$ be a thick $n$-run with chain length $r$, and let $p\le l\le q$. The number
+$\cutcount l$ counts the elements of a set that grows with $l$
+(Definition~\ref{def:table-sub-blocks}~(2)), so $\cutcount l\le\cutcount q=r-1$. Hence the
+chain cells $c_{\cutcount l}$ and $c_{\cutcount l+1}$ in the next lemma are among
+$c_0,\dots,c_r$.
+
+\begin{lemma}[The faces of the main disks of a thick run]
+  \label{lem:table-sub-block-faces}
+  \lean{HomotopyHypothesis.Globular.Table.IsThickRun.target_disk_eq, HomotopyHypothesis.Globular.Table.IsThickRun.source_disk_eq}
+  \leanok
+  \uses{def:table-chain-cells, def:table-sub-blocks, def:table-main-disk, def:gs-faces, def:table-globular-set}
+  Let $T$ be a table, $n$ a natural number and $[p,q]$ a thick $n$-run of $T$ with chain cells
+  $c_0,\dots,c_r$. For every natural number $l$ with $p\le l\le q$,
+  \[
+    \tgt_n(\mdisk l)=c_{\cutcount l}\qquad\text{and}\qquad\src_n(\mdisk l)=c_{\cutcount l+1}.
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-face-slot, lem:table-chain-slots, lem:table-chain-cell-slot, thm:table-cells-equal,
+    lem:globe-laws}
+  Both equations are proved by computing the slots of their two sides and applying
+  Theorem~\ref{thm:table-cells-equal}. The thickness of the run gives $a_l>n$, so the two
+  faces of $\mdisk l$ in dimension $n$ exist. They are the cells $\thzcl{\zlong l}{\tauf_{n,a_l}}$ and
+  $\thzcl{\zlong l}{\sigmaf_{n,a_l}}$, by Definition~\ref{def:table-main-disk} and the unit law
+  of Lemma~\ref{lem:globe-laws}, so Lemma~\ref{lem:table-face-slot}~(c) gives
+  \[
+    \slotcell{\tgt_n(\mdisk l)}=\slotpos nl\qquad\text{and}\qquad
+    \slotcell{\src_n(\mdisk l)}=\slotpos nl+1.
+  \]
+  The run is $n$-linked, so Lemma~\ref{lem:table-chain-slots}~(a) gives
+  $\slotpos nl=\slotpos np+\cutcount l$. On the other side, $\cutcount l\le\cutcount q$, because
+  $\cutcount l$ counts the elements of a set that grows with $l$
+  (Definition~\ref{def:table-sub-blocks}~(2)). So $\cutcount l+1\le\cutcount q+1=r$, and
+  Lemma~\ref{lem:table-chain-cell-slot} gives
+  \[
+    \slotcell{c_{\cutcount l}}=\slotpos np+\cutcount l\qquad\text{and}\qquad
+    \slotcell{c_{\cutcount l+1}}=\slotpos np+\cutcount l+1.
+  \]
+\end{proof}
+
+A position $l$ lies in the $i$-th sub-block exactly when $p\le l\le q$ and $\cutcount l=i-1$. So
+Lemma~\ref{lem:table-sub-block-faces} says that every main disk $\mdisk l$ of the $i$-th
+sub-block satisfies $\tgt_n(\mdisk l)=c_{i-1}$ and $\src_n(\mdisk l)=c_i$.
+
+\begin{lemma}[The ends of the chain]
+  \label{lem:table-chain-ends}
+  \lean{HomotopyHypothesis.Globular.Table.IsThickRun.chainCell_zero, HomotopyHypothesis.Globular.Table.IsThickRun.chainCell_length}
+  \leanok
+  \uses{def:table-chain-cells, def:table-main-disk, def:gs-faces, def:table-globular-set}
+  Let $T$ be a table, $n$ a natural number and $[p,q]$ a thick $n$-run of $T$ with chain length
+  $r$ and chain cells $c_0,\dots,c_r$. Then
+  \[
+    c_0=\tgt_n(\mdisk p)\qquad\text{and}\qquad c_r=\src_n(\mdisk q).
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-sub-blocks, def:table-chain-cells}
+  The chain length $r=\cutcount q+1$ is at least $1$, so the index $0$ is less than $r$, and
+  Definition~\ref{def:table-chain-cells}~(1) gives $c_0=\tgt_n(\mdisk{\blkstart 1})$. By
+  Definition~\ref{def:table-sub-blocks}~(5), $\blkstart 1=p$. The second equation is the
+  definition of $c_r$.
+\end{proof}
+
+\begin{lemma}[The chain of a thick run, listed]
+  \label{lem:table-chain-list}
+  \lean{HomotopyHypothesis.Globular.Table.IsThickRun.chainCell_inChain, HomotopyHypothesis.TableCells.chainCell_chainIndex, HomotopyHypothesis.TableCells.chainIndex_chainCell}
+  \leanok
+  \uses{def:table-chain-cells, def:table-run-chain}
+  Let $T$ be a table, $n$ a natural number and $[p,q]$ a thick $n$-run of $T$ with chain length
+  $r$ and chain cells $c_0,\dots,c_r$, and let $\chainidx x$ denote the chain index of an $n$-cell $x$ of $\gs T$.
+  \begin{enumerate}
+    \item[(a)] For every $i$ with $0\le i\le r$, $c_i\in\chainof npq$.
+    \item[(b)] Every cell $x\in\chainof npq$ satisfies
+      \[
+        \chainidx x\le r\qquad\text{and}\qquad c_{\chainidx x}=x.
+      \]
+    \item[(c)] For every $i$ with $0\le i\le r$, $\chainidx{c_i}=i$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-chain-cells, def:table-main-disk, def:table-run-chain, lem:table-chain-slots,
+    lem:table-chain-cell-slot, thm:table-cells-equal, lem:globe-laws}
+  (a) By Definition~\ref{def:table-chain-cells} and its justification, $c_i$ is the face
+  $\modres{\varepsilon_{n,a_l}}{\mdisk l}$ for a label $\varepsilon$ and a position $l$ with
+  $p\le l\le q$. By Definition~\ref{def:table-main-disk} and the unit law of
+  Lemma~\ref{lem:globe-laws} this face is the cell $\thzcl{\zlong l}{\varepsilon_{n,a_l}}$, which
+  lies in $\chainof npq$ by Definition~\ref{def:table-run-chain}. The formalization proves this by
+  a case split on whether $i<r$, in the total reading of
+  Remark~\ref{rem:table-chain-cells-total}, and so for every natural number $i$.
+
+  (b) Lemma~\ref{lem:table-chain-slots}~(b) gives $\slotpos np\le\slotcell x\le\slotpos nq+1$, and
+  Lemma~\ref{lem:table-chain-slots}~(a) at $l=q$, applied to the $n$-linked interval $[p,q]$, gives
+  $\slotpos nq+1=\slotpos np+\cutcount q+1=\slotpos np+r$. So $d=\chainidx x$ satisfies
+  $\slotcell x=\slotpos np+d$ and $d\le r$. By Lemma~\ref{lem:table-chain-cell-slot},
+  $\slotcell{c_d}=\slotpos np+d=\slotcell x$, and Theorem~\ref{thm:table-cells-equal} gives
+  $c_d=x$.
+
+  (c) By Lemma~\ref{lem:table-chain-cell-slot}, $\slotcell{c_i}=\slotpos np+i$, so
+  $\chainidx{c_i}=i$.
+\end{proof}
+
+\begin{remark}[The chain as a list]
+  \label{rem:table-chain-list}
+  Parts~(a) and~(b) of Lemma~\ref{lem:table-chain-list} give
+  $\chainof npq=\{c_0,\dots,c_r\}$, and part~(c) shows that $c_i\ne c_j$ for $i\ne j$. So the
+  $n$-chain of a thick $n$-run has exactly $r+1$ elements, with $r\ge1$, listed from
+  $c_0=\tgt_n(\mdisk p)$ to $c_r=\src_n(\mdisk q)$ (Lemma~\ref{lem:table-chain-ends}). The chain
+  index of an element of the chain is its place in this list. The proofs of this description
+  never describe the gluing relation: they compute slots, and
+  Theorem~\ref{thm:table-cells-equal} turns equal slots into equal cells.
+\end{remark}
+
+\begin{lemma}[The links of a chain]
+  \label{lem:table-chain-links}
+  \lean{HomotopyHypothesis.Globular.Table.IsThickRun.chainLink_source, HomotopyHypothesis.Globular.Table.IsThickRun.chainLink_target}
+  \leanok
+  \uses{def:table-chain-cells, def:gs-faces, def:table-globular-set}
+  Let $T$ be a table, $n$ a natural number and $[p,q]$ a thick $n$-run of $T$ with chain length
+  $r$, chain cells $c_0,\dots,c_r$ and links $e_1,\dots,e_r$. For every $i$ with $1\le i\le r$,
+  \[
+    \src_n(e_i)=c_i\qquad\text{and}\qquad\tgt_n(e_i)=c_{i-1},
+  \]
+  that is, $e_i\colon c_i\Rightarrow c_{i-1}$ in the notation of Definition~\ref{def:gs-faces}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-sub-blocks, lem:gs-face-restrict-source-or-id, lem:table-sub-block-faces}
+  Fix $i$ with $1\le i\le r$, and put $l=\blkstart i$ and $a=a_l$. By
+  Lemma~\ref{lem:table-sub-blocks}, $p\le l\le q$ and $\cutcount l=i-1$; the thickness of the run
+  gives $a>n$.
+
+  First, the faces of $e_i$ in dimension $n$ are those of $\mdisk l$. Let $\varepsilon$ be a
+  label. Lemma~\ref{lem:gs-face-restrict-source-or-id}, applied in $\gs T$ to $n<n+1\le a$ and
+  to the cell $\mdisk l$, gives
+  \[
+    \modres{\varepsilon_{n,n+1}}{e_i}
+    =\modres{\varepsilon_{n,n+1}}{\bigl(\modres{\srcmap{n+1}a}{\mdisk l}\bigr)}
+    =\modres{\varepsilon_{n,a}}{\mdisk l}.
+  \]
+  Second, Lemma~\ref{lem:table-sub-block-faces} at $l$ gives
+  $\src_n(\mdisk l)=c_{\cutcount l+1}=c_i$ and $\tgt_n(\mdisk l)=c_{\cutcount l}=c_{i-1}$.
+\end{proof}

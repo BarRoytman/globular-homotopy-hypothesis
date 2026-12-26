@@ -1,0 +1,625 @@
+\section{Cells and boundaries in a presheaf}
+\label{sec:presheaf-cells}
+
+Throughout this section $\gext E$ is a globular extension with functor
+$\incl\colon\Glob\to\gext E$. A presheaf on $\gext E$ is a presheaf on its
+underlying small category (Definition~\ref{def:presheaf}). Restrictions and
+values of morphisms of presheaves are written as in
+Section~\ref{sec:presheaves}: $\modres fx$ is the restriction of $x$ along a
+morphism $f$, and $g(x)$ is the value at $x$ of a morphism of presheaves $g$.
+For a morphism $h$ of $\Glob$ we write $\modres hx$ for $\modres{\incl(h)}x$.
+Faces are written as in Definition~\ref{def:globe-face}: for $n<m$ and a label
+$\varepsilon\in\{\sigmaf,\tauf\}$, $\varepsilon_{n,m}\colon\D n\to\D m$ is the
+face with label $\varepsilon$.
+
+The $n$-cells of a presheaf $X$ on $\gext E$ are its elements at $\incl(\D n)$,
+and the source and the target of a cell are its restrictions along the two
+faces of the globe. A boundary datum of dimension $n$ in $X$ is what an
+$n$-cell has as its boundary: the point for $n=0$, and a parallel pair of
+$(n-1)$-cells for $n\ge1$. Two cells are parallel exactly when they have the
+same boundary (Lemma~\ref{lem:presheaf-parallel-bdry}), and the two members of
+a parallel pair agree along every proper face of the globe
+(Lemma~\ref{lem:presheaf-pair-globular}). Morphisms of presheaves
+carry the cells, parallel pairs and boundary data of their source to those of
+their target, compatibly with boundaries and with composition. An element
+$w\in X(S)$ and a parallel pair $p$ of $\gext E$ at $S$ determine the boundary
+datum of $w$ at $p$, formed by the restrictions of $w$ along the two cells of
+$p$ (Definition~\ref{def:pair-boundary}). For a sub-presheaf $T$ of $X$, two
+cells of $T$ that are parallel in $X$ are parallel in $T$
+(Lemma~\ref{lem:sub-presheaf-parallel}), so a boundary datum of $X$ whose
+members lie in $T$ is a boundary datum of $T$
+(Definition~\ref{def:bdry-in-sub-presheaf}). The section
+uses only the presheaf structure of $X$. The cells and boundary data of a
+model of $\gext E$, in Chapter~\ref{ch:models}, are those of its underlying
+presheaf (Remark~\ref{rem:presheaf-cells-on-models}).
+
+\begin{definition}[Cells of a presheaf]
+  \label{def:presheaf-cell}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.Cell,
+    HomotopyHypothesis.CategoryTheory.Presheaf.src,
+    HomotopyHypothesis.CategoryTheory.Presheaf.tgt}
+  \leanok
+  \uses{def:presheaf, def:globular-extension, def:globe-category,
+    def:globe-face}
+  Let $X$ be a presheaf on $\gext E$. For $n\ge0$, the \emph{$n$-cells} of $X$
+  are the elements of the set $\modcell Xn=X(\incl(\D n))$. For $m\ge0$, the
+  \emph{source} and the \emph{target} of an $(m+1)$-cell $x$ of $X$ are the
+  $m$-cells
+  \[
+    \src(x)=\modres{\sigmaf_{m,m+1}}x,\qquad\tgt(x)=\modres{\tauf_{m,m+1}}x,
+  \]
+  the restrictions of $x$ along $\incl(\sigmaf_{m,m+1})$ and
+  $\incl(\tauf_{m,m+1})$. The \emph{cells of all dimensions} of $X$ are the pairs
+  $(n,x)$ of $n\ge0$ and an $n$-cell $x$ of $X$; they form the set $\modcells X$, in
+  which two cells of different dimensions are different elements.
+\end{definition}
+
+\begin{remark}
+  \label{rem:presheaf-cell-representable}
+  For an object $Z$ of $\gext E$, the $n$-cells of the representable presheaf
+  $\yon(Z)$ (Definition~\ref{def:representable}) are the morphisms
+  $\incl(\D n)\to Z$, that is, the $n$-cells of $\gext E$ at $Z$
+  (Definition~\ref{def:cell}). Restriction in $\yon(Z)$ is precomposition, so
+  their sources and targets in the sense of Definition~\ref{def:presheaf-cell}
+  are those of Definition~\ref{def:cell}. In the formalization the two
+  descriptions of cells, sources and targets agree by definition. Both notions
+  of parallel cells are defined by recursion on the dimension, and the direction
+  of their agreement that is used, from parallel cells of $\gext E$ to parallel
+  cells of $\yon(Z)$, is Lemma~\ref{lem:parallel-yoneda}.
+\end{remark}
+
+\begin{definition}[Faces of a cell of a presheaf]
+  \label{def:presheaf-cell-face}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.restrictCell}
+  \leanok
+  \uses{def:presheaf-cell, def:globe-face}
+  Let $X$ be a presheaf on $\gext E$, $m\ge0$, $x\in\modcell X{m+1}$ and
+  $\varepsilon\in\{\sigmaf,\tauf\}$. The \emph{$\varepsilon$-face} of $x$ is
+  the $m$-cell $\modres{\varepsilon_{m,m+1}}x$, the restriction of $x$ along
+  $\incl(\varepsilon_{m,m+1})$. The $\sigmaf$-face of $x$ is its source and
+  the $\tauf$-face is its target.
+\end{definition}
+
+\begin{lemma}[A face of a face, in the extension]
+  \label{lem:ext-face-face}
+  \lean{HomotopyHypothesis.Globular.GlobularExtension.globeFace_comp_globeFace}
+  \leanok
+  \uses{def:globular-extension, def:globe-category, def:globe-face, def:cell-face}
+  Let $k\ge0$ and $\varepsilon,\varepsilon'\in\{\sigmaf,\tauf\}$. In
+  $\gext E$,
+  \[
+    \incl(\varepsilon_{k+1,k+2})\circ\incl(\varepsilon'_{k,k+1})
+      =\incl(\varepsilon'_{k,k+2}),
+  \]
+  an equation between images of faces (Definition~\ref{def:cell-face}).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:globe-comp-face}
+  \leanok
+  By functoriality of $\incl$, the left side is
+  $\incl(\varepsilon_{k+1,k+2}\circ\varepsilon'_{k,k+1})$.
+  Lemma~\ref{lem:globe-comp-face}, applied to the morphism
+  $\varepsilon_{k+1,k+2}\colon\D{k+1}\to\D{k+2}$ and the face
+  $\varepsilon'_{k,k+1}$, gives
+  $\varepsilon_{k+1,k+2}\circ\varepsilon'_{k,k+1}=\varepsilon'_{k,k+2}$: a face
+  followed by any morphism of globes is the face with the same label.
+\end{proof}
+
+\begin{lemma}[A face of a face, in a presheaf]
+  \label{lem:presheaf-face-face}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.restrictCell_restrictCell}
+  \leanok
+  \uses{def:presheaf-cell-face, def:globe-face}
+  Let $X$ be a presheaf on $\gext E$, $k\ge0$, $x\in\modcell X{k+2}$ and
+  $\varepsilon,\varepsilon'\in\{\sigmaf,\tauf\}$. The $\varepsilon'$-face of
+  the $\varepsilon$-face of $x$ is the restriction of $x$ along
+  $\incl(\varepsilon'_{k,k+2})$:
+  \[
+    \modres{\varepsilon'_{k,k+1}}{\bigl(\modres{\varepsilon_{k+1,k+2}}x\bigr)}
+      =\modres{\varepsilon'_{k,k+2}}x .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf, lem:ext-face-face}
+  \leanok
+  By the composition law of Definition~\ref{def:presheaf}, the left side is
+  the restriction of $x$ along the composite
+  $\incl(\varepsilon_{k+1,k+2})\circ\incl(\varepsilon'_{k,k+1})$, and this
+  composite is $\incl(\varepsilon'_{k,k+2})$ by
+  Lemma~\ref{lem:ext-face-face}.
+\end{proof}
+
+\begin{remark}
+  \label{rem:presheaf-globular-identities}
+  For a presheaf $X$ on $\gext E$, Lemma~\ref{lem:presheaf-face-face} gives
+  the globular identities $\src\circ\src=\src\circ\tgt$ and
+  $\tgt\circ\src=\tgt\circ\tgt$ on the sets $\modcell X{k+2}$: both sides of
+  the first are the restriction along $\incl(\sigmaf_{k,k+2})$, and both sides
+  of the second the restriction along $\incl(\tauf_{k,k+2})$. These identities
+  are the content of Lemma~\ref{lem:presheaf-src-tgt-parallel} below.
+\end{remark}
+
+\begin{definition}[Parallel cells of a presheaf]
+  \label{def:presheaf-parallel}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.Parallel,
+    HomotopyHypothesis.CategoryTheory.Presheaf.PairOf}
+  \leanok
+  \uses{def:presheaf-cell}
+  Let $X$ be a presheaf on $\gext E$ and $n\ge0$. Two $n$-cells $a,b$ of $X$
+  are \emph{parallel}, written $a\modpar b$, if either $n=0$, or $n=m+1$ with
+  $\src(a)=\src(b)$ and $\tgt(a)=\tgt(b)$. A \emph{parallel pair} of $n$-cells
+  of $X$ is a pair $(a,b)$ of $n$-cells with $a\modpar b$; the cell $a$ is its
+  \emph{source} and the cell $b$ its \emph{target}. The set of parallel pairs
+  of $n$-cells of $X$ is $\modPar Xn$.
+\end{definition}
+
+\begin{definition}[The members of a parallel pair, by face label]
+  \label{def:presheaf-pair-face}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.PairOf.face}
+  \leanok
+  \uses{def:presheaf-parallel, def:globe-morphisms}
+  Let $X$ be a presheaf on $\gext E$, $m\ge0$ and $p=(a,b)\in\modPar Xm$. For
+  a label $\varepsilon\in\{\sigmaf,\tauf\}$, the \emph{$\varepsilon$-member}
+  $p_\varepsilon$ of $p$ is given by $p_\sigmaf=a$ and $p_\tauf=b$.
+\end{definition}
+
+\begin{lemma}[The members of a parallel pair agree along proper faces]
+  \label{lem:presheaf-pair-globular}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.PairOf.restrictCell_face,
+    HomotopyHypothesis.CategoryTheory.Presheaf.PairOf.restrict_face_of_lt}
+  \leanok
+  \uses{def:presheaf-parallel, def:presheaf-pair-face, def:presheaf-cell-face,
+    def:globe-category}
+  Let $X$ be a presheaf on $\gext E$ and
+  $\varepsilon,\varepsilon'\in\{\sigmaf,\tauf\}$ labels.
+  \begin{enumerate}
+    \item[(1)] Let $k\ge0$, $p\in\modPar X{k+1}$ and $\varepsilon_0$ a label.
+      The $\varepsilon_0$-faces of the members $p_\varepsilon$ and
+      $p_{\varepsilon'}$ of $p$ are equal:
+      $\modres{(\varepsilon_0)_{k,k+1}}{p_\varepsilon}
+        =\modres{(\varepsilon_0)_{k,k+1}}{p_{\varepsilon'}}$.
+    \item[(2)] Let $m<k$, $p\in\modPar Xk$ and $\psi\colon\D m\to\D k$ a
+      morphism of $\Glob$. Then
+      $\modres{\psi}{p_\varepsilon}=\modres{\psi}{p_{\varepsilon'}}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-parallel, def:presheaf-pair-face, def:presheaf,
+    lem:globe-top-face-factor}
+  \leanok
+  (1) If $\varepsilon=\varepsilon'$ there is nothing to show. Otherwise the two
+  members are the source $a$ and the target $b$ of $p=(a,b)$, in one order or
+  the other (Definition~\ref{def:presheaf-pair-face}), and the claim is
+  $\src(a)=\src(b)$ for $\varepsilon_0=\sigmaf$ and $\tgt(a)=\tgt(b)$ for
+  $\varepsilon_0=\tauf$, or one of these equations read from right to left.
+  Both equations hold because $a\modpar b$
+  (Definition~\ref{def:presheaf-parallel}).
+
+  (2) Since $m<k$, $k=j+1$ for some $j\ge0$. By
+  Lemma~\ref{lem:globe-top-face-factor} applied to $\psi$, either $m=j+1$,
+  which contradicts $m<k$, or $\psi=(\varepsilon_0)_{j,j+1}\circ\psi_0$ for a
+  label $\varepsilon_0$ and a morphism $\psi_0\colon\D m\to\D j$ of $\Glob$. In
+  the second case
+  $\incl(\psi)=\incl((\varepsilon_0)_{j,j+1})\circ\incl(\psi_0)$, so the
+  composition law of Definition~\ref{def:presheaf} gives
+  \[
+    \modres{\psi}{p_\varepsilon}
+      =\modres{\psi_0}{\bigl(\modres{(\varepsilon_0)_{j,j+1}}{p_\varepsilon}\bigr)},
+  \]
+  and likewise for $\varepsilon'$. The two inner terms are equal by~(1).
+\end{proof}
+
+\begin{definition}[Boundary data in a presheaf]
+  \label{def:presheaf-bdry}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.Bdry}
+  \leanok
+  \uses{def:presheaf-parallel}
+  Let $X$ be a presheaf on $\gext E$. The set $\Bd Xn$ of \emph{boundary data
+  of dimension $n$} in $X$ is the one-point set $\{\modbdzero\}$ if $n=0$, and
+  $\Bd X{m+1}=\modPar Xm$ for $m\ge0$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:presheaf-bdry}
+  A boundary datum of dimension $n$ is what an $n$-cell has as its boundary
+  (Definition~\ref{def:presheaf-bdry-of}): the point $\modbdzero$ for $n=0$, and
+  a parallel pair of $m$-cells for $n=m+1$. An $n$-cell $z$ with
+  $\modbdry z=\beta$ is called a \emph{filler} of the boundary datum
+  $\beta\in\Bd Xn$; for $n=m+1$ and $\beta=(a,b)$ it is an $(m+1)$-cell with
+  source $a$ and target $b$, as for the fillers of parallel pairs of
+  $\gext E$ (Definition~\ref{def:filler}). The definition of boundary data uses
+  only the cells of $X$, and no boundary model
+  (Definition~\ref{def:boundary-model}). Cells are therefore attached to a
+  model along boundary data (Section~\ref{sec:models-attaching}) before any
+  boundary model is constructed, and the boundary models are then built by
+  attaching cells (Section~\ref{sec:models-existence}).
+\end{remark}
+
+\begin{lemma}[Source and target are parallel]
+  \label{lem:presheaf-src-tgt-parallel}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.parallel_src_tgt}
+  \leanok
+  \uses{def:presheaf-parallel}
+  Let $X$ be a presheaf on $\gext E$ and $m\ge0$. For every
+  $x\in\modcell X{m+1}$, $\src(x)\modpar\tgt(x)$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:presheaf-face-face}
+  \leanok
+  By cases on $m$. If $m=0$, any two $0$-cells are parallel. If $m=k+1$,
+  Lemma~\ref{lem:presheaf-face-face} with $\varepsilon'=\sigmaf$, applied once
+  with $\varepsilon=\sigmaf$ and once with $\varepsilon=\tauf$, gives
+  $\src(\src(x))=\modres{\sigmaf_{k,k+2}}x=\src(\tgt(x))$. In the same way,
+  with $\varepsilon'=\tauf$ it gives
+  $\tgt(\src(x))=\modres{\tauf_{k,k+2}}x=\tgt(\tgt(x))$.
+\end{proof}
+
+\begin{definition}[Boundary of a cell of a presheaf]
+  \label{def:presheaf-bdry-of}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.bdryOf}
+  \leanok
+  \uses{def:presheaf-cell, def:presheaf-bdry}
+  Let $X$ be a presheaf on $\gext E$ and $n\ge0$. The \emph{boundary} of an
+  $n$-cell $x$ of $X$ is the boundary datum $\modbdry x\in\Bd Xn$ given by
+  $\modbdry x=\modbdzero$ if $n=0$, and by $\modbdry x=(\src(x),\tgt(x))$ if
+  $n=m+1$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:presheaf-src-tgt-parallel}
+  \leanok
+  For $n=m+1$, the pair $(\src(x),\tgt(x))$ is parallel by
+  Lemma~\ref{lem:presheaf-src-tgt-parallel}, so it lies in
+  $\modPar Xm=\Bd X{m+1}$.
+\end{proof}
+
+\begin{lemma}[Parallel cells are the cells with equal boundaries]
+  \label{lem:presheaf-parallel-bdry}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.parallel_of_bdryOf_eq,
+    HomotopyHypothesis.CategoryTheory.Presheaf.bdryOf_eq_of_parallel}
+  \leanok
+  \uses{def:presheaf-parallel, def:presheaf-bdry-of}
+  Let $X$ be a presheaf on $\gext E$, $n\ge0$ and $x,y\in\modcell Xn$. Then
+  $x\modpar y$ if and only if $\modbdry x=\modbdry y$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-parallel, def:presheaf-bdry-of}
+  \leanok
+  By cases on $n$. If $n=0$, both conditions hold: any two $0$-cells are
+  parallel (Definition~\ref{def:presheaf-parallel}), and
+  $\modbdry x=\modbdry y=\modbdzero$. If $n=m+1$, then
+  $\modbdry x=(\src(x),\tgt(x))$ and $\modbdry y=(\src(y),\tgt(y))$
+  (Definition~\ref{def:presheaf-bdry-of}). Two parallel pairs are equal
+  exactly when their sources are equal and their targets are equal, since
+  being parallel is a property of a pair of cells. So
+  $\modbdry x=\modbdry y$ exactly when $\src(x)=\src(y)$ and
+  $\tgt(x)=\tgt(y)$, that is, when $x\modpar y$.
+\end{proof}
+
+\begin{lemma}[Morphisms of presheaves commute with source and target]
+  \label{lem:presheaf-map-src-tgt}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.map_src,
+    HomotopyHypothesis.CategoryTheory.Presheaf.map_tgt}
+  \leanok
+  \uses{def:presheaf-cell, def:presheaf-hom}
+  Let $g\colon X\to Y$ be a morphism of presheaves on $\gext E$, $m\ge0$ and
+  $x\in\modcell X{m+1}$. Then $g(\src(x))=\src(g(x))$ and
+  $g(\tgt(x))=\tgt(g(x))$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-hom}
+  \leanok
+  These are the naturality equations of $g$
+  (Definition~\ref{def:presheaf-hom}) at the morphisms
+  $\incl(\sigmaf_{m,m+1})$ and $\incl(\tauf_{m,m+1})$ from $\incl(\D m)$ to
+  $\incl(\D{m+1})$.
+\end{proof}
+
+\begin{lemma}[Morphisms of presheaves preserve parallelism]
+  \label{lem:presheaf-map-parallel}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.map_parallel}
+  \leanok
+  \uses{def:presheaf-parallel, def:presheaf-hom}
+  Let $g\colon X\to Y$ be a morphism of presheaves on $\gext E$ and $n\ge0$.
+  If $a,b\in\modcell Xn$ are parallel, then $g(a)\modpar g(b)$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:presheaf-map-src-tgt}
+  \leanok
+  By cases on $n$. If $n=0$, any two $0$-cells of $Y$ are parallel. If
+  $n=m+1$, then $\src(g(a))=g(\src(a))=g(\src(b))=\src(g(b))$: the outer
+  equalities hold by Lemma~\ref{lem:presheaf-map-src-tgt}, and the middle one
+  because $\src(a)=\src(b)$. The targets are treated in the same way.
+\end{proof}
+
+\begin{definition}[Images of parallel pairs and boundary data]
+  \label{def:presheaf-bdry-map}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.PairOf.map,
+    HomotopyHypothesis.CategoryTheory.Presheaf.Bdry.map}
+  \leanok
+  \uses{def:presheaf-bdry, def:presheaf-hom}
+  Let $g\colon X\to Y$ be a morphism of presheaves on $\gext E$. The
+  \emph{image} of a parallel pair $p=(a,b)\in\modPar Xm$ is the parallel pair
+  $g(p)=(g(a),g(b))\in\modPar Ym$. For $n\ge0$, the \emph{image} of a
+  boundary datum $\beta\in\Bd Xn$ is the boundary datum $g(\beta)\in\Bd Yn$
+  given by $g(\modbdzero)=\modbdzero$ if $n=0$, and by the image of parallel
+  pairs if $n=m+1$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:presheaf-map-parallel}
+  \leanok
+  The pair $(g(a),g(b))$ is parallel by Lemma~\ref{lem:presheaf-map-parallel}.
+\end{proof}
+
+\begin{lemma}[Boundary data face by face]
+  \label{lem:presheaf-bdry-face}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.bdryOf_face,
+    HomotopyHypothesis.CategoryTheory.Presheaf.PairOf.map_face}
+  \leanok
+  \uses{def:presheaf-pair-face, def:presheaf-bdry-of, def:presheaf-bdry-map,
+    def:presheaf-cell-face}
+  Let $m\ge0$ and $\varepsilon\in\{\sigmaf,\tauf\}$.
+  \begin{enumerate}
+    \item[(1)] Let $X$ be a presheaf on $\gext E$ and $x\in\modcell X{m+1}$.
+      The $\varepsilon$-member of the boundary of $x$ is the
+      $\varepsilon$-face of $x$:
+      $(\modbdry x)_\varepsilon=\modres{\varepsilon_{m,m+1}}x$.
+    \item[(2)] Let $g\colon X\to Y$ be a morphism of presheaves on $\gext E$
+      and $p\in\modPar Xm$. Then $g(p)_\varepsilon=g(p_\varepsilon)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-pair-face, def:presheaf-bdry-of, def:presheaf-bdry-map,
+    def:presheaf-cell-face}
+  \leanok
+  By cases on $\varepsilon$; in each case the two sides are equal by the
+  definitions. (1) The $\sigmaf$-member of $\modbdry x=(\src(x),\tgt(x))$ is
+  $\src(x)$ (Definitions~\ref{def:presheaf-bdry-of}
+  and~\ref{def:presheaf-pair-face}), the $\sigmaf$-face of $x$
+  (Definition~\ref{def:presheaf-cell-face}); its $\tauf$-member is $\tgt(x)$,
+  the $\tauf$-face of $x$. (2) If $p=(a,b)$, then $g(p)=(g(a),g(b))$
+  (Definition~\ref{def:presheaf-bdry-map}), so $g(p)_\sigmaf=g(a)=g(p_\sigmaf)$
+  and $g(p)_\tauf=g(b)=g(p_\tauf)$.
+\end{proof}
+
+\begin{lemma}[Morphisms of presheaves carry boundaries to boundaries]
+  \label{lem:presheaf-bdry-of-map}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.bdryOf_map}
+  \leanok
+  \uses{def:presheaf-bdry-of, def:presheaf-bdry-map}
+  Let $g\colon X\to Y$ be a morphism of presheaves on $\gext E$, $n\ge0$ and
+  $x\in\modcell Xn$. Then $g(\modbdry x)=\modbdry(g(x))$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:presheaf-map-src-tgt}
+  \leanok
+  By cases on $n$. If $n=0$, both sides are $\modbdzero$. If $n=m+1$, the left
+  side is $(g(\src(x)),g(\tgt(x)))$ and the right side is
+  $(\src(g(x)),\tgt(g(x)))$. Their sources agree and their targets agree by
+  Lemma~\ref{lem:presheaf-map-src-tgt}, and parallel pairs with the same
+  source and the same target are equal.
+\end{proof}
+
+\begin{lemma}[Images of boundary data along a composite]
+  \label{lem:presheaf-bdry-map-comp}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.Bdry.map_comp}
+  \leanok
+  \uses{def:presheaf-bdry-map, def:presheaf-hom}
+  Let $f\colon X\to Y$ and $g\colon Y\to W$ be morphisms of presheaves on
+  $\gext E$ and $n\ge0$. For every $\beta\in\Bd Xn$,
+  $(g\circ f)(\beta)=g(f(\beta))$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-bdry-map, def:presheaf-hom}
+  \leanok
+  By cases on $n$. If $n=0$, both sides are $\modbdzero$. If $n=m+1$ and
+  $\beta=(a,b)$, both sides are $(g(f(a)),g(f(b)))$ by
+  Definition~\ref{def:presheaf-bdry-map}, since the composite $g\circ f$ has
+  the components $(g\circ f)_c=g_c\circ f_c$
+  (Definition~\ref{def:presheaf-hom}). In the formalization both cases hold
+  by definition.
+\end{proof}
+
+\begin{lemma}[Morphisms injective on cells are injective on boundary data]
+  \label{lem:presheaf-bdry-map-injective}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.Bdry.map_injective}
+  \leanok
+  \uses{def:presheaf-bdry-map, def:presheaf-cell, def:presheaf-hom}
+  Let $g\colon X\to Y$ be a morphism of presheaves on $\gext E$ such that the
+  map $g\colon\modcell Xm\to\modcell Ym$ is injective for every $m\ge0$. Then
+  for every $n\ge0$ the map $\Bd Xn\to\Bd Yn$, $\beta\mapsto g(\beta)$, is
+  injective.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-bdry, def:presheaf-bdry-map}
+  \leanok
+  By cases on $n$. If $n=0$, the set $\Bd X0$ has one element. If $n=k+1$ and
+  $g(a,b)=g(a',b')$ for parallel pairs $(a,b)$ and $(a',b')$ of $k$-cells of
+  $X$, then $g(a)=g(a')$ and $g(b)=g(b')$
+  (Definition~\ref{def:presheaf-bdry-map}), so $a=a'$ and $b=b'$ by the
+  injectivity of $g$ on $k$-cells; parallel pairs with the same source and the
+  same target are equal.
+\end{proof}
+
+\begin{lemma}[Parallel cells of the extension are parallel in the representable]
+  \label{lem:parallel-yoneda}
+  \lean{HomotopyHypothesis.CategoryTheory.parallel_yoneda}
+  \leanok
+  \uses{def:cell, def:parallel-pair, def:presheaf-parallel, def:representable}
+  Let $a$ be an object of $\gext E$, $n\ge0$, and $u,v\in\Cells{\gext E}na$
+  parallel $n$-cells of $\gext E$. Then $u$ and $v$, as $n$-cells of the
+  representable presheaf $\yon(a)$, are parallel: $u\modpar v$ in $\yon(a)$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:cell, def:representable, def:presheaf-parallel}
+  \leanok
+  By cases on $n$. If $n=0$, any two $0$-cells of $\yon(a)$ are parallel. If
+  $n=m+1$, restriction in $\yon(a)$ is precomposition
+  (Definition~\ref{def:representable}), so the source and the target of $u$ in
+  $\yon(a)$ are $u\circ\incl(\sigmaf_{m,m+1})$ and
+  $u\circ\incl(\tauf_{m,m+1})$, which are its source and target in $\gext E$
+  (Definition~\ref{def:cell}), and likewise for $v$. The conditions
+  $\src(u)=\src(v)$ and $\tgt(u)=\tgt(v)$ of the two notions of parallel cells
+  are therefore the same equations.
+\end{proof}
+
+\begin{definition}[The boundary datum of an element at a parallel pair]
+  \label{def:pair-boundary}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.pairBdry,
+    HomotopyHypothesis.Globular.ParallelPair.toPairOf}
+  \leanok
+  \uses{def:parallel-pair, def:presheaf-parallel, def:presheaf-bdry,
+    def:presheaf-bdry-map, def:representable, def:yoneda-maps}
+  Let $X$ be a presheaf on $\gext E$ and $p=(u,v)$ a parallel pair of
+  $\gext E$ of dimension $n$ at an object $S$. Read in the representable
+  presheaf $\yon(S)$, the pair $p$ is the parallel pair
+  $(u,v)\in\modPar{\yon(S)}n$. For $w\in X(S)$, the \emph{boundary datum of
+  $w$ at $p$} is
+  \[
+    \pbd pw=\yelt w(u,v)=(\modres uw,\modres vw)\in\Bd X{n+1},
+  \]
+  the image of the pair $(u,v)$ of $\yon(S)$ under the morphism of presheaves
+  $\yelt w\colon\yon(S)\to X$ named by $w$: the parallel pair of the
+  restrictions of $w$ along $u$ and along $v$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:parallel-yoneda, def:presheaf-bdry-map, def:yoneda-maps}
+  \leanok
+  The construction is well defined. The cells $u$ and $v$ are parallel in
+  $\yon(S)$ by Lemma~\ref{lem:parallel-yoneda}, so
+  $(u,v)\in\modPar{\yon(S)}n$, and its image under $\yelt w$ is a parallel pair
+  of $n$-cells of $X$, an element of $\modPar Xn=\Bd X{n+1}$
+  (Definition~\ref{def:presheaf-bdry-map}). Its members are
+  $\yelt w(u)=\modres uw$ and $\yelt w(v)=\modres vw$
+  (Definition~\ref{def:yoneda-maps}).
+\end{proof}
+
+\begin{lemma}[The boundary datum at a pair is natural]
+  \label{lem:pair-boundary-natural}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.pairBdry_map}
+  \leanok
+  \uses{def:pair-boundary, def:presheaf-bdry-map, def:presheaf-hom}
+  Let $g\colon X\to Y$ be a morphism of presheaves on $\gext E$, $p$ a parallel
+  pair of $\gext E$ of dimension $n$ at an object $S$, and $w\in X(S)$. Then
+  $g(\pbd pw)=\pbd p{(g(w))}$ in $\Bd Y{n+1}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-hom, def:pair-boundary, def:presheaf-bdry-map}
+  \leanok
+  Let $p=(u,v)$. Both sides are parallel pairs of $n$-cells of $Y$. The source
+  of the left side is $g(\modres uw)$, and that of the right side is
+  $\modres u{g(w)}$ (Definitions~\ref{def:presheaf-bdry-map}
+  and~\ref{def:pair-boundary}); they are equal by the naturality of $g$ at $u$
+  (Definition~\ref{def:presheaf-hom}). The targets are equal by the naturality
+  of $g$ at $v$, and parallel pairs with the same source and the same target
+  are equal.
+\end{proof}
+
+\begin{lemma}[Parallel cells of a sub-presheaf]
+  \label{lem:sub-presheaf-parallel}
+  \lean{HomotopyHypothesis.CategoryTheory.SubPresheaf.parallel_of_val}
+  \leanok
+  \uses{def:sub-presheaf-presheaf, def:presheaf-parallel}
+  Let $Y$ be a presheaf on $\gext E$, $T$ a sub-presheaf of $Y$, regarded as a
+  presheaf on $\gext E$ (Definition~\ref{def:sub-presheaf-presheaf}), and
+  $m\ge0$. Two $m$-cells of $T$ that are parallel as $m$-cells of $Y$ are
+  parallel as $m$-cells of $T$ (Definition~\ref{def:presheaf-parallel}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:presheaf-parallel, def:sub-presheaf-presheaf}
+  By cases on $m$. If $m=0$, any two $0$-cells of $T$ are parallel. If
+  $m=k+1$, the restriction maps of $T$ are those of $Y$
+  (Definition~\ref{def:sub-presheaf-presheaf}), so the source and the target
+  of an $m$-cell of $T$ are its source and its target in $Y$. The equations
+  $\src(x)=\src(y)$ and $\tgt(x)=\tgt(y)$ of
+  Definition~\ref{def:presheaf-parallel} therefore hold in $T$ when they hold
+  in $Y$.
+\end{proof}
+
+\begin{definition}[Boundary data lying in a sub-presheaf]
+  \label{def:bdry-in-sub-presheaf}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.Bdry.MemIn,
+    HomotopyHypothesis.CategoryTheory.Presheaf.Bdry.corestrict}
+  \leanok
+  \uses{def:presheaf-bdry, def:sub-presheaf, def:sub-presheaf-presheaf}
+  Let $Y$ be a presheaf on $\gext E$, $T$ a sub-presheaf of $Y$, regarded as a
+  presheaf on $\gext E$ (Definition~\ref{def:sub-presheaf-presheaf}), $n\ge0$
+  and $\beta\in\Bd Yn$ (Definition~\ref{def:presheaf-bdry}). The boundary datum
+  $\beta$ \emph{lies in $T$} if $n=0$, or if $n=m+1$ and both members of the
+  parallel pair $\beta$ are cells of $Y$ lying in $T$. If $\beta$ lies in $T$,
+  then $\corestr\beta T\in\Bd Tn$ is the boundary datum $\beta$ read in $T$:
+  the point $\modbdzero$ if $n=0$, and, if $n=m+1$ and $\beta=(a,b)$, the pair
+  $(a,b)$ of $m$-cells of $T$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:sub-presheaf-parallel}
+  For $n=m+1$, the cells $a$ and $b$ of $T$ are parallel in $Y$, hence in $T$
+  by Lemma~\ref{lem:sub-presheaf-parallel}; so $(a,b)\in\modPar Tm=\Bd T{m+1}$.
+\end{proof}
+
+\begin{lemma}[Boundary data in a sub-presheaf]
+  \label{lem:bdry-corestrict}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.Bdry.map_incl_corestrict,
+    HomotopyHypothesis.CategoryTheory.Presheaf.memIn_bdryOf}
+  \leanok
+  \uses{def:bdry-in-sub-presheaf, def:sub-presheaf-corestrict,
+    def:presheaf-bdry-map, def:presheaf-bdry-of}
+  Let $Y$ be a presheaf on $\gext E$ and $T$ a sub-presheaf of $Y$.
+  \begin{enumerate}
+    \item[(1)] For every $n\ge0$ and every $\beta\in\Bd Yn$ lying in $T$
+      (Definition~\ref{def:bdry-in-sub-presheaf}), the inclusion $T\to Y$
+      (Definition~\ref{def:sub-presheaf-corestrict}) carries $\corestr\beta T$
+      to $\beta$ (Definition~\ref{def:presheaf-bdry-map}).
+    \item[(2)] Let $d\ge0$ and let $y$ be a $d$-cell of $Y$ such that, if
+      $d=k+1$, the source and the target of $y$ lie in $T$. Then the boundary
+      datum $\modbdry y$ (Definition~\ref{def:presheaf-bdry-of}) lies in $T$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:presheaf-bdry-map, def:presheaf-bdry-of, def:bdry-in-sub-presheaf,
+    def:sub-presheaf-corestrict}
+  (1) By cases on $n$. If $n=0$, both sides are $\modbdzero$. If $n=m+1$ and
+  $\beta=(a,b)$, the inclusion, whose components are the maps $x\mapsto x$
+  (Definition~\ref{def:sub-presheaf-corestrict}), carries the pair $(a,b)$ of
+  $T$ to the pair $(a,b)$ of $Y$ (Definition~\ref{def:presheaf-bdry-map}).
+  (2) By cases on $d$. If $d=0$, every boundary datum of dimension $0$ lies in
+  $T$ (Definition~\ref{def:bdry-in-sub-presheaf}). If $d=k+1$, then
+  $\modbdry y=(\src(y),\tgt(y))$ (Definition~\ref{def:presheaf-bdry-of}), and
+  both members lie in $T$ by hypothesis.
+\end{proof}
+
+\begin{remark}
+  \label{rem:presheaf-cells-on-models}
+  The notions of this section are defined for every presheaf on $\gext E$, and
+  none of its results uses more than the presheaf structure. A model of
+  $\gext E$ (Definition~\ref{def:model}) is a presheaf on $\gext E$ with a
+  property, and a morphism of models is a morphism of the underlying
+  presheaves, composed as such (Definition~\ref{def:model-cat}). The cells,
+  sources, targets, parallel pairs and boundary data of a model are therefore
+  defined as those of its underlying presheaf, and the images of parallel
+  pairs and boundary data under a morphism of models are its images as a
+  morphism of presheaves. With these readings every definition and result of
+  this section applies to models and their morphisms as it stands, and
+  Chapter~\ref{ch:models} uses the same names for models.
+\end{remark}

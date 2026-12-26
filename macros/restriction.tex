@@ -1,0 +1,39 @@
+% Macros added for the chapter "Restriction and free models".
+% Each macro is the notation fixed in the section named in its comment; once that section
+% is written, the notation section of the conventions chapter lists the macro, in a
+% subsection for this chapter. The chapter also uses the restriction
+% \psres, the left Kan extension \Lan, \lanunit, \landesc and the categories of
+% restriction functions \End, \Endsq, \evx, \hatX of macros/prerequisites2.tex, the
+% reflection \modrefl, \reflunit and the stages \modstage of macros/models.tex and
+% macros/prerequisites2.tex, and the composites \chupto, \chcomp, \chuptoinv of
+% macros/cellular.tex and macros/prerequisites.tex.
+
+% Free models (Section "Free models"); F : C -> D is a morphism of globular extensions
+% and X a model of C.
+\newcommand{\freemod}[2]{{#1}_{!}{#2}}                 % \freemod{F}{X}: the free model F_! X of D on X
+\newcommand{\freeunit}[2]{\eta^{#1}_{#2}}              % \freeunit{F}{X}: its unit X -> F^*(F_! X)
+\newcommand{\freelift}[2]{\operatorname{lift}^{#1}(#2)} % \freelift{F}{f}: for a free model X -> F^*Z, the morphism Z -> W given by f : X -> F^*W
+\newcommand{\yoncmp}[2]{\kappa^{#1}_{#2}}              % \yoncmp{F}{c}: the comparison y(c) -> F^*y(F(c)) of representables
+
+% Restriction functions of a model (Section "Restriction functions of a model"): for a
+% morphism F : E -> E' and a model Y of E', the comparison End(F^*Y) -> End(Y),
+% a |-> F(a), u |-> u; and, for a morphism V : D -> End(X) with V o F = \hatX{X}, the
+% isomorphism X -> F^*(V^* ev_X) of the model of V.
+\newcommand{\Endcmp}[2]{\operatorname{cmp}^{#1}_{#2}}  % \Endcmp{F}{Y}: the comparison End(F^*Y) -> End(Y)
+\newcommand{\modeliso}[1]{e_{#1}}                      % \modeliso{V}: the isomorphism X -> F^*(V^* ev_X) of the model of V
+
+% Models of a filling extension (Section "Models of a filling extension"): operations
+% \theta on a presheaf for a family of parallel pairs p_i = (a_i, b_i) of dimension n_i at
+% objects S_i. For filler data K = (I, p, h) over F : E -> E' (the fillers are h_i, as in
+% \Fill(F)), the fillers act on the restriction F^*Y of a presheaf Y on E'.
+\newcommand{\ops}[2]{{#1}_{#2}}                        % \ops{\theta}{i}: the operation \theta_i : X(S_i) -> X_{n_i + 1} of the pair p_i
+\newcommand{\fillops}[1]{h^{#1}}                       % \fillops{Y}: the operations of the fillers h_i of K on F^*Y, w |-> h_i^* w
+\newcommand{\opsmod}[2]{{#1}^{#2}}                     % \opsmod{X}{\theta}: the model of E' given by a model X of E with operations \theta
+
+% Gluing models along a tower (Section "Gluing models along a tower"): a lax system
+% (X^{(l)}, i_l) along a chain of globular extensions starting at C, its restriction to
+% the bottom with objectwise colimit Y and legs \mu_m (not \lambda, the cocone of the
+% presentation), and the actions of the stages on Y.
+\newcommand{\glueactrep}[3]{#1\cdot_{#2}#3}            % \glueactrep{\varphi}{s}{x}: the action of \varphi on the representative x, computed at the stage s
+\newcommand{\glueact}[1]{\mathrm{A}_{#1}}              % \glueact{\ell}: the action C_l -> End(Y) of the stage C_l on Y
+\newcommand{\gluetop}{\mathrm{A}}                      % \gluetop: the action D -> End(Y) of the top of the tower on Y

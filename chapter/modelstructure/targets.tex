@@ -1,0 +1,238 @@
+% Lean: HomotopyHypothesis/ModelStructure/Targets.lean.
+% Hypothesis ledger: blueprint/ledger/modelstructure-targets.md.
+\section{Source and target inclusions}
+\label{sec:modelstructure-targets}
+
+This section proves that, over a globular extension with fillers, the family $\Jsig$ of the source
+inclusions and the family $\Jtau$ of the target inclusions (Definitions~\ref{def:source-inclusion}
+and~\ref{def:target-inclusion}) have the same injective morphisms, and that $\Jsig$, $\Jtau$ and
+$\Jsig\cup\Jtau$ generate the same cofibrations
+(Corollary~\ref{cor:source-target-generation}). Theorem~M uses it to pass from the generation by
+$\Ibd$ and $\Jsig$, which the recognition theorem gives, to the generation by $\Ibd$ and
+$\Jsig\cup\Jtau$, and by $\Ibd$ and $\Jtau$.
+
+The proof reverses cells by an operation of the globe models. A filler $r$ in $\Dm{n+1}$ of the
+pair formed by the target and the source of the generic cell names a morphism of models
+$\rho\colon\Dm{n+1}\to\Dm{n+1}$ that exchanges the source inclusion $\srcinc n$ and the target
+inclusion $\tgtinc n$,
+and fillers in $\Dm{n+1}$ join $\rho\circ\rho$ to the identity in both directions
+(Lemma~\ref{lem:globe-reversal}). A lifting problem against $\tgtinc n$ is then solved by two
+lifting problems against source inclusions, of dimensions $n$ and $n+1$
+(Lemma~\ref{lem:target-inclusion-lifting}), and dually
+(Lemma~\ref{lem:source-inclusion-lifting}). The cofibrations follow from the injectives and the
+small object argument.
+
+Throughout this section $\gext E$ is a globular extension. As in
+Section~\ref{sec:weakequiv-shapes}, for an $n$-cell $x$ of a model $Y$, $\yelt x\colon\Dm n\to Y$ is
+the morphism of models naming $x$, and $\modgen n$ is the generic $n$-cell of $\Dm n$
+(Definitions~\ref{def:globe-cell} and~\ref{def:globe-model-maps}).
+
+\begin{lemma}[The globular identities of the source and target inclusions]
+  \label{lem:globe-inclusions-globular}
+  \lean{HomotopyHypothesis.Model.sourceInclusion_comp_sourceInclusion,
+    HomotopyHypothesis.Model.sourceInclusion_comp_targetInclusion}
+  \leanok
+  \uses{def:source-inclusion, def:target-inclusion, def:model-cat}
+  For every $n\ge0$,
+  \[
+    \srcinc{n+1}\circ\srcinc n=\tgtinc{n+1}\circ\srcinc n,\qquad
+    \srcinc{n+1}\circ\tgtinc n=\tgtinc{n+1}\circ\tgtinc n .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:globe-model-represents, lem:presheaf-map-src-tgt, lem:presheaf-src-tgt-parallel}
+  \leanok
+  A morphism of models out of $\Dm n$ is determined by its value at $\modgen n$
+  (Lemma~\ref{lem:globe-model-represents}). For a morphism of models $H\colon\Dm{n+1}\to Z$, the
+  composite $H\circ\srcinc n$ carries $\modgen n$ to $H(\src(\modgen{n+1}))=\src(H(\modgen{n+1}))$,
+  and $H\circ\tgtinc n$ carries it to $\tgt(H(\modgen{n+1}))$
+  (Lemma~\ref{lem:presheaf-map-src-tgt}). With $H=\srcinc{n+1}$ and $H=\tgtinc{n+1}$, which carry
+  $\modgen{n+1}$ to $\src(\modgen{n+2})$ and to $\tgt(\modgen{n+2})$, the composites
+  $\srcinc{n+1}\circ\srcinc n$, $\tgtinc{n+1}\circ\srcinc n$, $\srcinc{n+1}\circ\tgtinc n$ and
+  $\tgtinc{n+1}\circ\tgtinc n$ carry $\modgen n$ to, respectively,
+  \[
+    \src(\src(\modgen{n+2})),\quad\src(\tgt(\modgen{n+2})),\quad\tgt(\src(\modgen{n+2})),\quad
+    \tgt(\tgt(\modgen{n+2})).
+  \]
+  The source and the target of $\modgen{n+2}$ are parallel
+  (Lemma~\ref{lem:presheaf-src-tgt-parallel}), so the first two cells are equal, and so are the
+  last two.
+\end{proof}
+
+\begin{lemma}[A reversal of the generic cell]
+  \label{lem:globe-reversal}
+  \lean{HomotopyHypothesis.Model.exists_globeReversal}
+  \leanok
+  \uses{def:has-fillers, def:source-inclusion, def:target-inclusion, def:globe-model,
+    def:model-cat}
+  Let $\gext E$ be a globular extension with fillers (Definition~\ref{def:has-fillers}) and
+  $n\ge0$. There are morphisms of models $\rho\colon\Dm{n+1}\to\Dm{n+1}$ and
+  $\Phi,\Psi\colon\Dm{n+2}\to\Dm{n+1}$ with
+  \[
+    \rho\circ\srcinc n=\tgtinc n,\qquad\rho\circ\tgtinc n=\srcinc n,
+  \]
+  \[
+    \Phi\circ\srcinc{n+1}=\rho\circ\rho,\qquad\Phi\circ\tgtinc{n+1}=\id_{\Dm{n+1}},\qquad
+    \Psi\circ\srcinc{n+1}=\id_{\Dm{n+1}},\qquad\Psi\circ\tgtinc{n+1}=\rho\circ\rho .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:representable-fillers, lem:presheaf-src-tgt-parallel, lem:presheaf-map-src-tgt,
+    lem:globe-model-represents}
+  \leanok
+  Write $\gamma=\modgen{n+1}$. The globe model $\Dm{n+1}$ is the representable model on the
+  globe of dimension $n+1$ (Definition~\ref{def:globe-model}), so it has fillers
+  (Lemma~\ref{lem:representable-fillers}). Morphisms of models out of a globe model are determined
+  by their values at the generic cell, and $\yelt x$ carries the generic cell to $x$
+  (Lemma~\ref{lem:globe-model-represents}).
+
+  Step~1: $\rho$. The $n$-cells $\tgt(\gamma)$ and $\src(\gamma)$ are parallel
+  (Lemma~\ref{lem:presheaf-src-tgt-parallel}), so $\Dm{n+1}$ has an $(n+1)$-cell $r$ with
+  $\src(r)=\tgt(\gamma)$ and $\tgt(r)=\src(\gamma)$. Let $\rho=\yelt r$, so that $\rho(\gamma)=r$.
+  The morphism $\rho\circ\srcinc n$ carries $\modgen n$ to
+  $\rho(\src(\gamma))=\src(\rho(\gamma))=\src(r)=\tgt(\gamma)$
+  (Lemma~\ref{lem:presheaf-map-src-tgt}), as $\tgtinc n$ does; so $\rho\circ\srcinc n=\tgtinc n$.
+  Likewise $\rho\circ\tgtinc n$ carries $\modgen n$ to $\tgt(r)=\src(\gamma)$, so
+  $\rho\circ\tgtinc n=\srcinc n$.
+
+  Step~2: $\Phi$ and $\Psi$. The morphism $\rho\circ\rho$ carries $\gamma$ to $\rho(r)$, so it is
+  $\yelt{\rho(r)}$. The cells $\rho(r)$ and $\gamma$ are parallel: by
+  Lemma~\ref{lem:presheaf-map-src-tgt},
+  \[
+    \src(\rho(r))=\rho(\src(r))=\rho(\tgt(\gamma))=\tgt(\rho(\gamma))=\tgt(r)=\src(\gamma),
+  \]
+  \[
+    \tgt(\rho(r))=\rho(\tgt(r))=\rho(\src(\gamma))=\src(\rho(\gamma))=\src(r)=\tgt(\gamma).
+  \]
+  So $\Dm{n+1}$ has an $(n+2)$-cell $\varphi$ from $\rho(r)$ to $\gamma$ and an $(n+2)$-cell $\psi$
+  from $\gamma$ to $\rho(r)$. Let $\Phi=\yelt\varphi$ and $\Psi=\yelt\psi$. The morphism
+  $\Phi\circ\srcinc{n+1}$ carries $\modgen{n+1}$ to $\src(\varphi)=\rho(r)$, so it is
+  $\rho\circ\rho$, and $\Phi\circ\tgtinc{n+1}$ carries it to $\tgt(\varphi)=\gamma$, as the identity
+  does. The equations for $\Psi$ follow in the same way.
+\end{proof}
+
+\begin{remark}[The reversal in cells]
+  \label{rem:globe-reversal}
+  For an $(n+1)$-cell $y$ of a model $Y$, the morphism $\yelt y\circ\rho$ names the cell $\yelt y(r)$,
+  which runs from $\tgt(y)$ to $\src(y)$: it is the reversal of $y$ by the operation $r$ of
+  $\Dm{n+1}$. It need not agree with the reversal $\rev y$ computed with composition operations
+  (Definition~\ref{def:ops-composites}), and the proofs below need no composition operations. The
+  morphism $\yelt y\circ\Phi$ names an $(n+2)$-cell from $\yelt y(\rho(r))$, the reversal of the
+  reversal of $y$, to $y$, and $\yelt y\circ\Psi$ one from $y$ to $\yelt y(\rho(r))$.
+\end{remark}
+
+\begin{lemma}[$J_\sigma$-injective morphisms are $J_\tau$-injective]
+  \label{lem:target-inclusion-lifting}
+  \lean{HomotopyHypothesis.Model.inj_targetInclusionFamily_of_inj_sourceInclusionFamily}
+  \leanok
+  \uses{def:has-fillers, def:injective, def:source-inclusion, def:target-inclusion}
+  Let $\gext E$ be a globular extension with fillers (Definition~\ref{def:has-fillers}). Every
+  $\Jsig$-injective morphism of models of $\gext E$ (Definition~\ref{def:injective}) is
+  $\Jtau$-injective.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:globe-reversal, lem:globe-inclusions-globular}
+  \leanok
+  Let $p\colon X\to Y$ be $\Jsig$-injective, $n\ge0$, and $(u,v)$ a square from $\tgtinc n$ to $p$:
+  morphisms of models $u\colon\Dm n\to X$ and $v\colon\Dm{n+1}\to Y$ with $p\circ u=v\circ\tgtinc n$.
+  Let $\rho$ and $\Phi$ be as in Lemma~\ref{lem:globe-reversal}.
+
+  Step~1. Since $v\circ\rho\circ\srcinc n=v\circ\tgtinc n=p\circ u$, the pair $(u,v\circ\rho)$ is a
+  square from $\srcinc n$ to $p$. Let $w_1\colon\Dm{n+1}\to X$ be a lift of it:
+  $w_1\circ\srcinc n=u$ and $p\circ w_1=v\circ\rho$.
+
+  Step~2. Since $p\circ w_1\circ\rho=v\circ\rho\circ\rho=v\circ\Phi\circ\srcinc{n+1}$, the pair
+  $(w_1\circ\rho,v\circ\Phi)$ is a square from $\srcinc{n+1}$ to $p$. Let
+  $w_2\colon\Dm{n+2}\to X$ be a lift of it: $w_2\circ\srcinc{n+1}=w_1\circ\rho$ and
+  $p\circ w_2=v\circ\Phi$.
+
+  Step~3. The morphism $w=w_2\circ\tgtinc{n+1}$ lifts $(u,v)$. By
+  Lemma~\ref{lem:globe-inclusions-globular} and Lemma~\ref{lem:globe-reversal},
+  \[
+    w\circ\tgtinc n=w_2\circ\srcinc{n+1}\circ\tgtinc n=w_1\circ\rho\circ\tgtinc n
+    =w_1\circ\srcinc n=u,\qquad
+    p\circ w=v\circ\Phi\circ\tgtinc{n+1}=v .
+  \]
+
+  In cells (Remark~\ref{rem:globe-reversal}), with $e=u(\modgen n)$ and $y=v(\modgen{n+1})$, so
+  that $\tgt(y)=p(e)$: Step~1 lifts the reversal of $y$, which starts at $p(e)$, to a cell $c'$ that
+  starts at $e$. The reversal of $c'$ ends at $e$ and lies over the reversal of the reversal of
+  $y$. Step~2 lifts the cell from the reversal of the reversal of $y$ to $y$ to a cell that starts
+  at the reversal of $c'$. The target of this lift ends at $e$ and lies over $y$, and $w$ names
+  it.
+\end{proof}
+
+\begin{lemma}[$J_\tau$-injective morphisms are $J_\sigma$-injective]
+  \label{lem:source-inclusion-lifting}
+  \lean{HomotopyHypothesis.Model.inj_sourceInclusionFamily_of_inj_targetInclusionFamily}
+  \leanok
+  \uses{def:has-fillers, def:injective, def:source-inclusion, def:target-inclusion}
+  Let $\gext E$ be a globular extension with fillers (Definition~\ref{def:has-fillers}). Every
+  $\Jtau$-injective morphism of models of $\gext E$ (Definition~\ref{def:injective}) is
+  $\Jsig$-injective.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:globe-reversal, lem:globe-inclusions-globular}
+  \leanok
+  The argument of the preceding proof, with the source and the target inclusions exchanged and
+  $\Psi$ in place of $\Phi$. Let $p\colon X\to Y$ be $\Jtau$-injective, $n\ge0$, and
+  $(u,v)$ a square from $\srcinc n$ to $p$, so $p\circ u=v\circ\srcinc n$. Let $\rho$ and $\Psi$ be
+  as in Lemma~\ref{lem:globe-reversal}.
+
+  Step~1. Since $v\circ\rho\circ\tgtinc n=v\circ\srcinc n=p\circ u$, the pair $(u,v\circ\rho)$ is a
+  square from $\tgtinc n$ to $p$; let $w_1$ be a lift of it: $w_1\circ\tgtinc n=u$ and
+  $p\circ w_1=v\circ\rho$.
+
+  Step~2. Since $p\circ w_1\circ\rho=v\circ\rho\circ\rho=v\circ\Psi\circ\tgtinc{n+1}$, the pair
+  $(w_1\circ\rho,v\circ\Psi)$ is a square from $\tgtinc{n+1}$ to $p$; let $w_2$ be a lift of it:
+  $w_2\circ\tgtinc{n+1}=w_1\circ\rho$ and $p\circ w_2=v\circ\Psi$.
+
+  Step~3. The morphism $w=w_2\circ\srcinc{n+1}$ lifts $(u,v)$. By
+  Lemma~\ref{lem:globe-inclusions-globular} and Lemma~\ref{lem:globe-reversal},
+  \[
+    w\circ\srcinc n=w_2\circ\tgtinc{n+1}\circ\srcinc n=w_1\circ\rho\circ\srcinc n
+    =w_1\circ\tgtinc n=u,\qquad
+    p\circ w=v\circ\Psi\circ\srcinc{n+1}=v .
+  \]
+\end{proof}
+
+\begin{corollary}[The source and the target inclusions generate the same cofibrations]
+  \label{cor:source-target-generation}
+  \lean{HomotopyHypothesis.Model.inj_sourceTarget_iff,
+    HomotopyHypothesis.Model.isCofibration_sourceTarget_iff}
+  \leanok
+  \uses{def:has-fillers, def:injective, def:generated-cofibration, def:source-inclusion,
+    def:target-inclusion, def:family-union}
+  Let $\gext E$ be a globular extension with fillers (Definition~\ref{def:has-fillers}). For the
+  families $\Jsig$, $\Jtau$ and $\Jsig\cup\Jtau$ of morphisms of $\Mod{\gext E}$
+  (Definitions~\ref{def:source-inclusion}, \ref{def:target-inclusion} and~\ref{def:family-union}),
+  \begin{enumerate}
+    \item[(1)] $\Inj\Jsig=\Inj\Jtau=\Inj{\Jsig\cup\Jtau}$ (Definition~\ref{def:injective});
+    \item[(2)] $\Cof\Jsig=\Cof\Jtau=\Cof{\Jsig\cup\Jtau}$
+      (Definition~\ref{def:generated-cofibration}).
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \uses{lem:target-inclusion-lifting, lem:source-inclusion-lifting, lem:injective-union,
+    thm:model-small-object, lem:functorial-cell-factorizations, thm:small-object-argument,
+    lem:model-attachments, lem:model-small, cor:cofibration-eq-llp}
+  \leanok
+  (1) Lemmas~\ref{lem:target-inclusion-lifting} and~\ref{lem:source-inclusion-lifting} give
+  $\Inj\Jsig=\Inj\Jtau$, and then Lemma~\ref{lem:injective-union} gives
+  $\Inj{\Jsig\cup\Jtau}=\Inj\Jsig\cap\Inj\Jtau=\Inj\Jsig$.
+
+  (2) Each of the three families has cell factorizations (Definition~\ref{def:cell-factorizations}).
+  For $\Jsig$ this is Theorem~\ref{thm:model-small-object} with
+  Lemma~\ref{lem:functorial-cell-factorizations}. For $\Jtau$ and $\Jsig\cup\Jtau$ it is the small
+  object argument (Theorem~\ref{thm:small-object-argument}): both families have attachments
+  (Lemma~\ref{lem:model-attachments}), their cell chains have colimits
+  (Lemma~\ref{lem:model-small}(3)), and the sources of their members are globe models, small
+  relative to their cell chains (Lemma~\ref{lem:model-small}(1)). So, for each family $A$ of the
+  three, $\Cof A=\Llp{\Inj A}$ (Corollary~\ref{cor:cofibration-eq-llp}). The three classes
+  $\Llp{\Inj A}$ are equal, since the three classes $\Inj A$ are equal by~(1).
+\end{proof}

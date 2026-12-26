@@ -1,0 +1,270 @@
+\section{Formal coherences}
+\label{sec:aracoherators-generators}
+
+This section defines the formal coherences of a presented extension along a morphism of presented
+extensions, and it shows that they inherit the dimension property. It proves that the generators of
+the standard Ara coherator $\stdcoh$ satisfy $\dim U\le m+1$ for their arity table $U$ and dimension
+$m$, and that, over a globular completion, every admissible pair of a representable
+$\trepin{\stdcoh}U$ is filled by a generator. So $\stdcoh$ is an Ara coherator.
+
+For $k\ge0$ we write $(\sigma_k,\gamma_k)\colon\stdstage k\to\stdstage{k+1}$ for the step of the
+stages and $(d_k,\gamma^\infty_k)\colon\stdstage k\to\stdcoh$ for the leg of the colimit
+(Definitions~\ref{def:std-ara-stages} and~\ref{def:std-ara-coherator}). For a cell $z$ of
+$\trepin{\stdstage k}U$ the cells $\sigma_k(z)$ of $\trepin{\stdstage{k+1}}U$ and $d_k(z)$ of
+$\trepin{\stdcoh}U$ are its images (Definition~\ref{def:repcell-image}). For an admissible pair $Q$
+of $\stdstage k$ (Definition~\ref{def:admissible-pair}(2)) we write $X_Q$ for the generator of
+$\stdstage{k+1}$ adjoined for $Q$ (Definition~\ref{def:std-ara-stages}).
+
+\subsection{Formal coherences of an extension, and the dimension property}
+
+\begin{definition}[Formal coherences of an extension]
+  \label{def:formal-coherences-of-extension}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.FormalGen,
+    HomotopyHypothesis.Globular.AraCoherator.IsOverFormal}
+  \leanok
+  \uses{def:presented-extension, def:presented-hom, def:subterm, def:model}
+  Let $\Theta$ be a globular extension, $\gext A$ and $\gext E$ presented extensions over $\Theta$,
+  and $(\upsilon,\gamma)\colon\gext A\to\gext E$ a morphism of presented extensions.
+  \begin{enumerate}
+    \item[(1)] Let $T$ be a table and $n\ge0$. A generator $X'\in\pgenof{\gext E}Tn$ is a
+      \emph{formal coherence of $\gext E$} along $(\upsilon,\gamma)$ if
+      \[
+        X'=\gamma(X)\qquad\text{for some }X\in\pgenof{\gext A}Tn .
+      \]
+      The formal coherences of $\gext E$ form the set of generators $\operatorname{im}\gamma$ of
+      $\gext E$ (Definition~\ref{def:subterm}(3)).
+    \item[(2)] Let $Y$ be a model of $\gext E$. A cell $x$ of $Y$ is \emph{over the formal
+      coherences} if it is over $\operatorname{im}\gamma$ (Definition~\ref{def:subterm}(3)), that
+      is, if $X\in\operatorname{im}\gamma$ for every occurrence $(X,f)$ of $x$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[The morphism is part of the data]
+  \label{rem:formal-coherences-of-extension}
+  The set $\operatorname{im}\gamma$ depends on the morphism $(\upsilon,\gamma)$, which the later
+  sections fix once and for all. For the identity of $\gext A$
+  (Definition~\ref{def:presented-hom}(2)) every generator of $\gext A$ is a formal coherence, and
+  every cell of every model of $\gext A$ is over the formal coherences. No condition is placed on
+  the generators of $\gext E$ outside $\operatorname{im}\gamma$. In the formalization a set of
+  generators is a predicate on the generators of each arity table and dimension, and the
+  predicate of~(1) asserts the existence of a generator $X$ of $\gext A$ of the same arity table
+  and dimension with $\gamma(X)=X'$.
+\end{remark}
+
+\begin{lemma}[The generators of the standard Ara coherator have the dimension property]
+  \label{lem:std-ara-dimension-property}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.arityTable_dim_le,
+    HomotopyHypothesis.Globular.AraCoherator.hasDimensionProperty}
+  \leanok
+  \uses{def:std-ara-coherator, def:table-dim, def:generator-dimension-property}
+  Let $\Theta$ be a globular extension and $\stdcoh$ the standard Ara coherator over $\Theta$.
+  \begin{enumerate}
+    \item[(a)] For every table $U$, every $m\ge0$ and every generator
+      $X\in\pgenof{\stdcoh}Um$,
+      \[
+        \dim U\le m+1 .
+      \]
+    \item[(b)] The set of all generators of $\stdcoh$ has the dimension property
+      (Definition~\ref{def:generator-dimension-property}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:std-ara-stage-generators, def:admissible-pair}
+  (a) By Lemma~\ref{lem:std-ara-stage-generators}(b), there are $k\ge0$ and an admissible pair
+  $Q$ of $\stdstage k$ with
+  \[
+    X=\gamma^\infty_{k+1}(X_Q),
+  \]
+  and the table of $Q$ is $U$ and its cells are $m$-cells, since $X_Q$ has the arity table and the
+  dimension of $X$. The pair $Q$ is admissible (Definition~\ref{def:admissible-pair}), which
+  contains the inequality $\dim U\le m+1$.
+
+  (b) This is~(a) read through Definition~\ref{def:generator-dimension-property}.
+
+  No step uses a globular completion.
+\end{proof}
+
+\begin{lemma}[The formal coherences have the dimension property]
+  \label{lem:formal-dimension-property}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.hasDimensionProperty_formal}
+  \leanok
+  \uses{def:presented-extension, def:presented-hom, def:generator-dimension-property,
+    def:formal-coherences-of-extension}
+  Let $\Theta$ be a globular extension, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property, $\gext E$ a presented extension
+  over $\Theta$ and $(\upsilon,\gamma)\colon\gext A\to\gext E$ a morphism of presented extensions.
+  Then the set $\operatorname{im}\gamma$ of the formal coherences of $\gext E$ along
+  $(\upsilon,\gamma)$ (Definition~\ref{def:formal-coherences-of-extension}) has the dimension
+  property.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:dimension-property-image}
+  The set $\operatorname{im}\gamma$ is the image $\gamma(H)$ of the set $H$ of all generators of
+  $\gext A$, which has the dimension property by hypothesis. So the claim is
+  Lemma~\ref{lem:dimension-property-image} applied to $H$.
+\end{proof}
+
+\begin{remark}[The other generators of an extension]
+  \label{rem:formal-dimension-property}
+  Lemma~\ref{lem:formal-dimension-property} concerns only the formal coherences of $\gext E$, and
+  it asserts nothing about the other generators of $\gext E$. Its hypothesis is condition~(i) of an
+  Ara coherator (Definition~\ref{def:ara-coherator}), and it holds for $\gext A=\stdcoh$ by
+  Lemma~\ref{lem:std-ara-dimension-property}(b).
+\end{remark}
+
+The dimension property bounds the dimensions of subterms. The bound is used for the truncation of
+representables in Section~\ref{sec:aracoherators-truncation}.
+
+\begin{lemma}[Subterms of cells over generators with the dimension property]
+  \label{lem:subterms-low-dimension}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.dim_le_of_isSubterm}
+  \leanok
+  \uses{def:presented-extension, def:model, def:subterm, def:generator-dimension-property}
+  Let $\Theta$ be a globular extension, $\gext E$ a presented extension over $\Theta$, $H$ a set of
+  generators of $\gext E$ with the dimension property, and $Y$ a model of $\gext E$. Let $k\ge0$
+  and let $x$ be a $k$-cell of $Y$ over $H$. Then every subterm of $x$ has dimension at most $k$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-cell-dim, def:generated-cell}
+  The subterm relation is the least relation with the two properties of
+  Definition~\ref{def:subterm}(1), so we argue by induction on it: we show that the cells of
+  dimension at most $k$ include $x$ and are closed under the rule~(ii) of that definition. The
+  first point holds because $x$ is a $k$-cell.
+
+  For the rule~(ii), let $T$ be a table, $n\ge0$, $X\in\pgenof{\gext E}Tn$ and
+  $f\colon\trep T\to Y$ a morphism of models such that $\gcell Xf$ is a subterm of $x$ of dimension
+  at most $k$, and let $e$ be a $k'$-cell of $\gs T$. The pair $(X,f)$ is an occurrence of $x$, so
+  $X\in H$ because $x$ is over $H$. The member $f(e)$ is a $k'$-cell, and $\gcell Xf$ is an
+  $(n+1)$-cell (Definition~\ref{def:generated-cell}). Lemma~\ref{lem:table-cell-dim}, the dimension
+  property of $H$ and the induction hypothesis give
+  \[
+    k'\le\dim T\le n+1\le k .
+  \]
+  No step uses a globular completion.
+\end{proof}
+
+\subsection{The standard Ara coherator is an Ara coherator}
+
+\begin{theorem}[Admissible pairs of the standard Ara coherator are filled by generators]
+  \label{thm:std-ara-fills}
+  \lean{HomotopyHypothesis.AraCoherator.exists_fills,
+    HomotopyHypothesis.Globular.AraCoherator.exists_fills}
+  \leanok
+  \uses{def:completion, def:std-ara-coherator, def:admissible-pair, def:table-representable}
+  Let $\Theta$ be a globular completion, $\stdcoh$ the standard Ara coherator over $\Theta$, $U$ a
+  table, $m\ge0$ and $(y,y')$ an admissible pair of $m$-cells of $\trepin{\stdcoh}U$. Then there
+  is a generator $X\in\pgenof{\stdcoh}Um$ with
+  \[
+    \src(\outp X)=y\qquad\text{and}\qquad\tgt(\outp X)=y'.
+  \]
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{cor:colimit-cells-stage, lem:std-ara-stage-generators, lem:presented-colimit-steps,
+    lem:chosen-chain-cocone, thm:presented-colimit, lem:repcell-image-compose,
+    lem:repcell-image-faces, def:chosen-chain-colimit, def:presented-hom}
+  The legs $(d_k,\gamma^\infty_k)$ are morphisms of presented extensions by
+  Theorem~\ref{thm:presented-colimit}(b), and the chosen colimit cocone of the stages is a
+  colimit cocone (Lemma~\ref{lem:chosen-chain-cocone}), so the results on colimits of chains of
+  cellular morphisms apply to it.
+
+  Step 1: faces of outputs along the legs. For every morphism of globular extensions $\tau$ and
+  every cell $z$ of a representable, the image $\tau(z)$ satisfies
+  $\src(\tau(z))=\tau(\src(z))$ and $\tgt(\tau(z))=\tau(\tgt(z))$
+  (Lemma~\ref{lem:repcell-image-faces}(a)). For a generator
+  $X_0\in\pgenof{\stdstage k}Um$ the output equation of the morphism of presented extensions
+  $(d_k,\gamma^\infty_k)$ (Definition~\ref{def:presented-hom}) is
+  $\outp{\gamma^\infty_k(X_0)}=d_k(\outp{X_0})$, and therefore
+  \[
+    \src\bigl(\outp{\gamma^\infty_k(X_0)}\bigr)=d_k\bigl(\src(\outp{X_0})\bigr),\qquad
+    \tgt\bigl(\outp{\gamma^\infty_k(X_0)}\bigr)=d_k\bigl(\tgt(\outp{X_0})\bigr).
+  \]
+  Let $Q$ be an admissible pair of $\stdstage k$ with cells $z$, $z'$. By
+  Lemma~\ref{lem:std-ara-stage-generators}(a) the output of $X_Q$ has source $\sigma_k(z)$ and
+  target $\sigma_k(z')$. Since $d_{k+1}\circ\sigma_k=d_k$
+  (Lemma~\ref{lem:presented-colimit-steps}), Lemma~\ref{lem:repcell-image-compose}(b)
+  gives $d_{k+1}(\sigma_k(z))=d_k(z)$. With the display at $k+1$ this yields
+  \[
+    \src\bigl(\outp{\gamma^\infty_{k+1}(X_Q)}\bigr)=d_k(z),\qquad
+    \tgt\bigl(\outp{\gamma^\infty_{k+1}(X_Q)}\bigr)=d_k(z').
+  \]
+
+  Step 2: the pair comes from a stage. The steps $(\sigma_k,\gamma_k)$ are cellular morphisms of
+  presented extensions, and $\stdcoh$ is the colimit of the stages along a colimit cocone
+  (Definition~\ref{def:chosen-chain-colimit}). Since $\Theta$ is a globular completion,
+  Corollary~\ref{cor:colimit-cells-stage}(b) gives $k\ge0$ and parallel $m$-cells $z$, $z'$ of
+  $\trepin{\stdstage k}U$ with $y=d_k(z)$ and $y'=d_k(z')$. This is the only use of the
+  completion.
+
+  Step 3: the generator. The quadruple $Q=(U,m,z,z')$ is an admissible pair of $\stdstage k$: the
+  cells are parallel by Step~2, and $\dim U\le m+1$ because $(y,y')$ is admissible. The generator
+  $X=\gamma^\infty_{k+1}(X_Q)$ lies in $\pgenof{\stdcoh}Um$, and by Step~1 its output has source
+  $d_k(z)=y$ and target $d_k(z')=y'$.
+\end{proof}
+
+\begin{theorem}[The standard Ara coherator is an Ara coherator]
+  \label{thm:std-ara-is-ara}
+  \lean{HomotopyHypothesis.AraCoherator.isAraCoherator,
+    HomotopyHypothesis.Globular.AraCoherator.isAraCoherator}
+  \leanok
+  \uses{def:completion, def:std-ara-coherator, def:ara-coherator}
+  Let $\Theta$ be a globular completion. The standard Ara coherator $\stdcoh$ over $\Theta$ is an
+  Ara coherator over $\Theta$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:std-ara-dimension-property, thm:std-ara-fills, def:filler}
+  Condition~(i) of Definition~\ref{def:ara-coherator} is
+  Lemma~\ref{lem:std-ara-dimension-property}(b). For condition~(ii), let $(y,y')$ be an
+  admissible pair of $m$-cells of $\trepin{\stdcoh}U$. Theorem~\ref{thm:std-ara-fills} gives a
+  generator $X$ whose output has source $y$ and target $y'$, so $\outp X$ is a filler of the pair
+  (Definition~\ref{def:filler}).
+\end{proof}
+
+\begin{definition}[The formal coherence of an admissible pair]
+  \label{def:formal-coherence}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.formalCoherence,
+    HomotopyHypothesis.Globular.AraCoherator.formalCoherence_spec}
+  \leanok
+  \uses{def:completion, def:std-ara-coherator, def:admissible-pair, def:table-representable}
+  Let $\Theta$ be a globular completion, $\stdcoh$ the standard Ara coherator over $\Theta$, $U$ a
+  table, $m\ge0$ and $(y,y')$ an admissible pair of $m$-cells of $\trepin{\stdcoh}U$. The
+  \emph{formal coherence} of $(y,y')$ is a generator
+  \[
+    \fcoh Uy{y'}\in\pgenof{\stdcoh}Um ,
+  \]
+  chosen once and for all among the generators whose output satisfies
+  \[
+    \src\bigl(\outp{\fcoh Uy{y'}}\bigr)=y\qquad\text{and}\qquad\tgt\bigl(\outp{\fcoh Uy{y'}}\bigr)=y'.
+  \]
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:std-ara-fills}
+  Generators with the two displayed properties exist by Theorem~\ref{thm:std-ara-fills}, and the
+  axiom of choice selects one.
+\end{proof}
+
+\begin{remark}[Formal coherences are chosen]
+  \label{rem:formal-coherence}
+  An admissible pair of a representable $\trepin{\stdcoh}U$ is filled by the generators adjoined at
+  all the stages after one that carries it. Let $(y,y')=(d_k(z),d_k(z'))$ as in Step~2 of the proof
+  of Theorem~\ref{thm:std-ara-fills}. For every $k'\ge k$ the images of $(z,z')$ in $\stdstage{k'}$
+  form an admissible pair of $\stdstage{k'}$, and by Step~1 of that proof the generator adjoined at
+  stage $k'+1$ for it fills $(y,y')$; the formalization does not state this. The formal coherence is
+  a generator filling $(y,y')$ chosen by the axiom of choice from Theorem~\ref{thm:std-ara-fills},
+  and the two displayed equations are proved separately. No result of the chapter depends on the
+  choice, except through the formal contraction, whose values are the outputs of the chosen formal
+  coherences (Definition~\ref{def:formal-contraction}). A formal coherence of $(y,y')$ is a formal
+  coherence of $\stdcoh$ along its identity in the sense of
+  Definition~\ref{def:formal-coherences-of-extension}, namely one that fills $(y,y')$.
+\end{remark}

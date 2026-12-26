@@ -1,0 +1,195 @@
+% Lean: HomotopyHypothesis/Models/Limits.lean, DirectedColimit.lean and DirectedCells.lean;
+% headline in Models/Main.lean.
+% Hypothesis ledger: blueprint/ledger/models-limits-and-colimits.md.
+\section{Limits and directed colimits of models}
+\label{sec:models-limits}
+
+Throughout this section $\gext E$ is a globular extension, and
+$\modincl \colon \Mod{\gext E} \to \Psh{\gext E}$ is the inclusion of the full subcategory of models
+(Definitions~\ref{def:model-cat} and~\ref{def:full-subcategory-inclusion}). For a functor $F$
+out of the category $\dircat{I}$ of a directed set and $i \le j$, $F(i \le j)$ is the image of the
+morphism $i \to j$, as in Section~\ref{sec:presheaf-colimits}. A model is a presheaf
+that sends the finite cocone data $\modtabdata{\gext E}$ of the table cocones to limits of sets
+(Lemmas~\ref{lem:model-iff-sends-to-limits} and~\ref{lem:chosen-cocone-data-finite}). Limits of
+presheaves are computed objectwise (Theorem~\ref{thm:presheaf-limits}), and limits commute with
+limits, so the vertex of a limit cone of presheaves of a diagram of models is a model; hence the
+category of models is complete (Theorem~\ref{thm:model-limits}), with a terminal model
+(Definition~\ref{def:terminal-model} and Lemma~\ref{lem:terminal-model-terminal}). Over a directed
+set, finite limits of sets commute with colimits, and the conditions of
+Theorem~\ref{thm:directed-colimit-sends-to-limits} hold at every stage of a diagram of models: the
+colimit in presheaves of a diagram of models over a directed set is a model, and every colimit in
+models of such a diagram is one in presheaves (Theorem~\ref{thm:model-directed-colimit}). Its
+cells are then elements of a colimit of presheaves, and its boundary data come from a stage and are
+identified at a later stage when their images agree (Lemma~\ref{lem:model-directed-cells}).
+Colimits of chains of models (Section~\ref{sec:models-chains}) are the case of the directed set
+$\mathbb N$. Arbitrary colimits of models need the reflection, and are treated in
+Section~\ref{sec:models-colimits}.
+
+\begin{definition}[The terminal model]
+  \label{def:terminal-model}
+  \lean{HomotopyHypothesis.Model.terminalModel}
+  \leanok
+  \uses{def:model-cat}
+  Let $\gext E$ be a globular extension. The \emph{terminal model} $\modterm$ is the presheaf on
+  $\gext E$ with one element at every object and the identity restriction maps, regarded as a
+  model of $\gext E$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:model-iff-sends-to-limits, def:sends-cocone-data-to-limits}
+  \leanok
+  The presheaf is a model by Lemma~\ref{lem:model-iff-sends-to-limits}: every compatible family
+  over a table diagram has exactly one amalgamation, the element at the vertex, so the presheaf
+  sends every cocone to a limit (Definition~\ref{def:sends-cocone-data-to-limits}).
+\end{proof}
+
+\begin{lemma}[The terminal model is terminal]
+  \label{lem:terminal-model-terminal}
+  \lean{HomotopyHypothesis.Model.terminalModel_isTerminal}
+  \leanok
+  \uses{def:terminal-model, def:terminal-object}
+  Let $\gext E$ be a globular extension. The terminal model $\modterm$ is a terminal object of
+  $\Mod{\gext E}$ (Definition~\ref{def:terminal-object}).
+\end{lemma}
+
+\begin{proof}
+  \uses{def:terminal-model, def:model-cat, lem:presheaf-hom-ext}
+  \leanok
+  For a model $Y$, the maps $Y(b) \to \modterm(b)$ to the one-element sets form a morphism of
+  presheaves, hence of models (Definitions~\ref{def:terminal-model} and~\ref{def:model-cat}), and
+  any two morphisms $Y \to \modterm$ have the same components, so they are equal by
+  Lemma~\ref{lem:presheaf-hom-ext}.
+\end{proof}
+
+\begin{theorem}[Limits of models]
+  \label{thm:model-limits}
+  \lean{HomotopyHypothesis.Model.isModel_of_isLimit, HomotopyHypothesis.Model.modelCat_isComplete}
+  \leanok
+  \uses{def:model-cat, def:full-subcategory-inclusion, def:limit, def:model,
+    def:complete-cocomplete}
+  Let $\gext E$ be a globular extension.
+  \begin{enumerate}
+    \item[(1)] Let $F \colon K \to \Mod{\gext E}$ be a functor from a small category $K$, and $c$ a
+      limit cone over $\modincl \circ F$ in $\Psh{\gext E}$ with vertex $P$. Then $P$ is a model
+      of $\gext E$.
+    \item[(2)] The category $\Mod{\gext E}$ is complete.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:model-iff-sends-to-limits, lem:cocone-data-fill, thm:presheaf-limits,
+    lem:fullsub-limit, def:presheaf-hom, def:cone}
+  \leanok
+  (1) By Lemma~\ref{lem:model-iff-sends-to-limits} it suffices to show that $P$ sends every table
+  cocone $\thzCh{\gext E}T$, with vertex $\thzSum{\gext E}T$, to a limit. Let
+  $s \in \Compat{P}{\incl \circ \diag T}$. For every object $k$ of $K$, the images $c_k(s_v)$ form
+  a compatible family in the model $F(k)$, by the naturality of $c_k$
+  (Definition~\ref{def:presheaf-hom}); let $a_k \in F(k)(\thzSum{\gext E}T)$ be its amalgamation
+  (Lemma~\ref{lem:cocone-data-fill}). For a morphism $\varphi \colon k \to k'$ of $K$, the element
+  $F(\varphi)(a_k)$ restricts along the legs of the table cocone to
+  $F(\varphi)(c_k(s_v)) = c_{k'}(s_v)$, by the naturality of $F(\varphi)$ and the cone condition
+  of Definition~\ref{def:cone}; so $F(\varphi)(a_k) = a_{k'}$ by the uniqueness part of
+  Lemma~\ref{lem:cocone-data-fill}. By part~(2) of Theorem~\ref{thm:presheaf-limits} there is
+  exactly one $y \in P(\thzSum{\gext E}T)$ with $c_k(y) = a_k$ for every $k$. The restriction of
+  $y$ along a leg of the table cocone and the corresponding entry of $s$ have the same image
+  $c_k(s_v)$ under every $c_k$, so they are equal, by the uniqueness in part~(2) of
+  Theorem~\ref{thm:presheaf-limits} at that object; thus $y$ is an amalgamation of $s$. If $y'$ is
+  another, then $c_k(y')$ is an amalgamation of the family $c_k(s_v)$ in $F(k)$, so
+  $c_k(y') = a_k$ for every $k$, and $y' = y$.
+
+  (2) Let $F \colon K \to \Mod{\gext E}$ be a functor from a small category. By part~(1) of
+  Theorem~\ref{thm:presheaf-limits}, $\modincl \circ F$ has a limit cone in $\Psh{\gext E}$; its
+  vertex is a model by part~(1), and the cone is then a limit cone of $F$ in $\Mod{\gext E}$ by
+  Lemma~\ref{lem:fullsub-limit}.
+\end{proof}
+
+\begin{theorem}[Colimits of models over a directed set]
+  \label{thm:model-directed-colimit}
+  \lean{HomotopyHypothesis.Model.isModel_of_isColimit_directed,
+    HomotopyHypothesis.Model.isColimit_presheaf_of_isColimit_directed}
+  \leanok
+  \uses{def:model-cat, def:full-subcategory-inclusion, def:directed-order, def:colimit, def:model,
+    def:presheaf-category}
+  Let $\gext E$ be a globular extension and $I$ a directed set.
+  \begin{enumerate}
+    \item[(1)] Let $F \colon \dircat{I} \to \Psh{\gext E}$ be a functor such that $F(i)$ is a model
+      for every $i \in I$, and $c$ a colimit cocone under $F$ with vertex $P$. Then $P$ is a model.
+    \item[(2)] Let $F \colon \dircat{I} \to \Mod{\gext E}$ be a functor and $d$ a colimit cocone
+      under $F$ in $\Mod{\gext E}$ with vertex $Z$. Then the cocone under $\modincl \circ F$ with
+      vertex $Z$ and legs $d_i$ is a colimit cocone in $\Psh{\gext E}$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:model-iff-sends-to-limits, lem:chosen-cocone-data-finite,
+    thm:directed-colimit-sends-to-limits, lem:cocone-data-fill, lem:sends-to-limit-ext,
+    thm:presheaf-colimits, lem:fullsub-colimit, lem:colimit-unique, lem:colimit-push}
+  \leanok
+  (1) By Lemma~\ref{lem:model-iff-sends-to-limits} it suffices that $P$ sends the cocone data
+  $\modtabdata{\gext E}$ to limits, and these are finite
+  (Lemma~\ref{lem:chosen-cocone-data-finite}). Theorem~\ref{thm:directed-colimit-sends-to-limits}
+  applies with $j = i$ in both conditions, since $F(i \le i) = \id$ and $F(i)$ sends
+  $\modtabdata{\gext E}$ to limits (Lemma~\ref{lem:model-iff-sends-to-limits}). For (fill), a
+  family over $\modtabdata{\gext E}$ in $F(i)$ has its amalgamation in $F(i)$, which restricts to
+  the family (Lemma~\ref{lem:cocone-data-fill}). For (identify), two elements of $F(i)$ at the
+  vertex of a table cocone with equal restrictions along its legs are equal
+  (Lemma~\ref{lem:sends-to-limit-ext}).
+
+  (2) By part~(1) of Theorem~\ref{thm:presheaf-colimits}, $\modincl \circ F$ has a colimit cocone
+  $c$ in $\Psh{\gext E}$, with vertex $P$ say. Its vertex is a model by part~(1), so $c$, with
+  vertex $P$ regarded as a model, is a colimit cocone of $F$ in $\Mod{\gext E}$
+  (Lemma~\ref{lem:fullsub-colimit}). By Lemma~\ref{lem:colimit-unique} there is an isomorphism of
+  models $e \colon P \iso Z$ with $e \circ c_i = d_i$ for every $i$; it is an isomorphism of
+  presheaves, and the cocone of the claim is the cocone $c$ pushed along $e$, a colimit cocone in
+  $\Psh{\gext E}$ by Lemma~\ref{lem:colimit-push}.
+\end{proof}
+
+\begin{lemma}[Boundary data in colimits of models over a directed set]
+  \label{lem:model-directed-cells}
+  \lean{HomotopyHypothesis.Model.exists_directed_stage_bdry,
+    HomotopyHypothesis.Model.directed_bdry_eq_eventually}
+  \leanok
+  \uses{def:model-cat, def:directed-order, def:colimit, def:presheaf-bdry, def:presheaf-bdry-map}
+  Let $\gext E$ be a globular extension, $I$ a directed set,
+  $F \colon \dircat{I} \to \Mod{\gext E}$ a functor and $d$ a colimit cocone under $F$ in
+  $\Mod{\gext E}$ with vertex $Z$.
+  \begin{enumerate}
+    \item[(1)] For every $k \ge 0$ and every boundary datum $\beta \in \Bd Zk$ there are $i \in I$
+      and $\beta' \in \Bd{F(i)}k$ with $d_i(\beta') = \beta$.
+    \item[(2)] Let $i \in I$, $k \ge 0$ and $\beta_1, \beta_2 \in \Bd{F(i)}k$ with
+      $d_i(\beta_1) = d_i(\beta_2)$. Then there is $j \in I$ with $i \le j$ and
+      $F(i \le j)(\beta_1) = F(i \le j)(\beta_2)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:model-directed-colimit, lem:presheaf-directed-system, lem:presheaf-directed-finite,
+    def:presheaf-bdry-map, def:presheaf-parallel, def:presheaf-cell-face, lem:finite-set-subsets,
+    lem:finite-set-small, lem:finite-set-unions}
+  \leanok
+  By part~(2) of Theorem~\ref{thm:model-directed-colimit}, $d$ is a colimit cocone in
+  $\Psh{\gext E}$ of the diagram of the underlying presheaves. Both parts are proved by cases on
+  $k$. If $k = 0$, there is one boundary datum, and any $i$, or $j = i$, will do
+  (Definition~\ref{def:presheaf-bdry-map}). Let $k = m+1$, so that a boundary datum of dimension
+  $k$ is a parallel pair, a family of two $m$-cells indexed by the labels $\sigmaf$ and $\tauf$.
+  The set $\{\sigmaf, \tauf\}$ is finite, as the union of two one-point sets
+  (Lemmas~\ref{lem:finite-set-small}, \ref{lem:finite-set-unions}
+  and~\ref{lem:finite-set-subsets}).
+
+  (1) Let $\beta = (b_\sigmaf, b_\tauf)$. If $m = 0$, any two $0$-cells are parallel
+  (Definition~\ref{def:presheaf-parallel}), and Lemma~\ref{lem:presheaf-directed-finite}(1) gives a
+  stage $i$ and $0$-cells $y_\sigmaf, y_\tauf$ of $F(i)$ with $d_i(y_\varepsilon) = b_\varepsilon$.
+  If $m = l+1$, the pair is parallel when its two members have the same $\varepsilon$-face
+  (Definition~\ref{def:presheaf-cell-face}) for $\varepsilon \in \{\sigmaf, \tauf\}$: two equations
+  between restrictions of the members. Lemma~\ref{lem:presheaf-directed-system} gives a stage $i$
+  and $m$-cells $y_\sigmaf, y_\tauf$ of $F(i)$ with $d_i(y_\varepsilon) = b_\varepsilon$ that
+  satisfy the two equations, that is, a parallel pair. In both cases
+  $\beta' = (y_\sigmaf, y_\tauf)$ satisfies $d_i(\beta') = \beta$
+  (Definition~\ref{def:presheaf-bdry-map}).
+
+  (2) The image of a parallel pair is the pair of the images
+  (Definition~\ref{def:presheaf-bdry-map}), so $d_i(\beta_1) = d_i(\beta_2)$ is two equations
+  between images of $m$-cells of $F(i)$, one for each label. By
+  Lemma~\ref{lem:presheaf-directed-finite}(2) they hold after $F(i \le j)$ for one $j \ge i$, and
+  two parallel pairs with the same members are equal.
+\end{proof}

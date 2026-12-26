@@ -1,0 +1,178 @@
+% Chapter "Complexes over a presented extension": opening prose. The sections follow in
+% representables.tex, basechange.tex, complexes.tex, presented.tex, constructions.tex,
+% normalform.tex, subterms.tex, membership.tex and enlarging.tex.
+
+This chapter studies the models of a globular extension that is presented over a globular
+completion, in the form in which the later chapters use them. The paragraph \emph{What is not
+standard} below records the choices of definition that a reader might not expect.
+
+The chapter uses the following notions of the earlier chapters. From Chapter~\ref{ch:globular} it
+uses globular extensions, their morphisms and globular completions
+(Definitions~\ref{def:globular-extension}, \ref{def:globular-functor} and~\ref{def:completion}).
+From the same chapter it uses tables, their diagrams and their globular sets
+(Definitions~\ref{def:table}, \ref{def:table-diagram} and~\ref{def:table-globular-set}), the
+main disks $\mdisk i$ of a table, the families over a table in a globular set, and the morphism of
+globular sets $\famgs x$ named by a family $x$ (Definitions~\ref{def:table-main-disk},
+\ref{def:table-family} and~\ref{def:table-family-map}). It also uses the chosen cocones
+$\thzCh{\gext E}T$ with vertices $\thzSum{\gext E}T$ (Definition~\ref{def:chosen-cocone}), globular
+sum structures (Definition~\ref{def:globular-sum-structure}), images of colimit cocones under
+morphisms of globular extensions (Lemma~\ref{lem:image-cocone}), and the colimits of chains of
+globular extensions (Theorem~\ref{thm:chain-ext-colimit}). On the side of models it uses representable
+models (Definition~\ref{def:representable-model}) and their underlying globular sets
+(Definition~\ref{def:underlying-globular-set}). It uses the map $\tblcell c$ from the globular set
+of a table to the representable model on the vertex of a cocone $c$
+(Definition~\ref{def:table-cell-hom}), and the freeness of that model on the globular set when $c$ is
+a colimit cocone (Theorem~\ref{thm:representable-free}). It uses restriction of models and free
+models along a morphism of globular extensions (Definitions~\ref{def:restrict-model}
+and~\ref{def:free-model}), presentations of morphisms of models as relative cell complexes
+(Definition~\ref{def:rel-cell-complex}), their closed sets of indices with the submodels on them
+(Definitions~\ref{def:closed-index-set} and~\ref{def:submodel-on}), and supports
+(Definition~\ref{def:support}). On the side of extensions it
+uses presentations of morphisms as relative cellular morphisms and their generators
+(Definitions~\ref{def:rel-cellular} and~\ref{def:presentation-generators}), filler data and the
+chosen filling extension of a family of parallel pairs (Definitions~\ref{def:filler-data}
+and~\ref{def:chosen-filling}), the normal form of cells and its rank
+(Theorems~\ref{thm:normal-form} and~\ref{thm:normal-form-rank}), and composites of presentations
+along a chain (Corollary~\ref{cor:transfinite-composite}). From Chapter~\ref{ch:coherators} it uses
+the binary globular sums with their extensions and the faces of a cell in every dimension
+(Definitions~\ref{def:pair-sum}, \ref{def:pair-sum-extend} and~\ref{def:iterated-face}), and from
+Chapter~\ref{ch:tablecells} the markings of a table (Definition~\ref{def:table-marking}).
+
+Throughout, $T$ is a table of width $k$, with long labels $a_i=T(\zlong i)$ for $i\le k$. In this
+chapter a \emph{globular sum} of $T$ in a globular extension $\gext E$ is a colimit cocone under
+$\incl\circ\diag T$. Its vertex is then a globular sum of $T$ in the sense of
+Definition~\ref{def:globular-sum}. The letter $\Theta$ denotes a globular extension, and the
+statements that need $\Theta$ to be a globular completion say so.
+
+\paragraph{What the chapter proves.}
+The first two sections concern one table $T$. Its representable over $\gext E$ is the representable
+model
+\[
+  \trepin{\gext E}T=\yon\bigl(\thzSum{\gext E}T\bigr)
+\]
+on the vertex of the chosen cocone. Its generating cells are the images of the cells of $\gs T$
+under $\tblcell{\thzCh{\gext E}T}$. A morphism of models from $\trepin{\gext E}T$ to a model $Y$ is
+the same as a family over $T$ in the underlying globular set of $Y$, and the morphism of models
+named by a family $y$ is written $\fm y$. A morphism of globular extensions $\sigma\colon\gext E\to\gext E'$
+induces a comparison morphism
+$\repcmp\sigma T\colon\trepin{\gext E}T\to\psres\sigma{\trepin{\gext E'}T}$. It exhibits
+$\trepin{\gext E'}T$ as the free model of $\gext E'$ on $\trepin{\gext E}T$ along $\sigma$. The
+image $\sigma(z)$ of a cell $z$ of $\trepin{\gext E}T$ is the cell $\repcmp\sigma T(z)$, read as a
+cell of $\trepin{\gext E'}T$; images commute with faces, send main disks to main disks and are
+functorial in $\sigma$. A model has fillers when for every parallel pair $(c,c')$ of its
+$n$-cells it has an $(n+1)$-cell from $c$ to $c'$, and the representable models of a globular extension with fillers have fillers
+(Lemma~\ref{lem:representable-fillers}). A tabular globular extension has fillers as soon as the
+parallel pairs of cells of its representables have fillers
+(Lemma~\ref{lem:fillers-of-representables}).
+
+Section~\ref{sec:presentedcomplexes-complexes} defines a complex over $\gext E$ relative to a model
+$X$ as a model together with a morphism of models from $X$ and a presentation of that morphism as
+a relative cell complex; a complex is a complex relative to the empty model. A pair relative to $X$
+is a complex relative to $X$ with a closed set of indices, and a pair of complexes is a pair
+relative to the empty model. The representable $\trepin{\gext E}T$ is a complex that attaches its
+generating cells in the order of their dimensions. The free model of a complex relative to $X$
+along a morphism of globular extensions is a complex relative to a free model of $X$, with the
+same indices.
+
+A presented extension over $\Theta$ (Section~\ref{sec:presentedcomplexes-presented}) is a globular
+extension $\gext E$ with a morphism $\lambda\colon\Theta\to\gext E$, for every table $T$ and every
+$n\ge0$ a set $\pgen Tn$ of generators, and for every generator $X\in\pgen Tn$ an $(n+1)$-cell
+$\outp X$ of $\trepin{\gext E}T$, its output. These data satisfy one condition. Some presentation of
+$\lambda$ as a relative cellular morphism has generators in bijection with the generators $X$, by a
+bijection that keeps the dimensions. The
+filler of the generator that corresponds to $X$ lies at $\lambda(Z)$ for the vertex $Z$ of a globular
+sum $s$ of $T$ in $\Theta$, and the comparison of $\cimg\lambda s$ with the chosen cocone
+$\thzCh{\gext E}T$ carries this filler to $\outp X$. Morphisms of presented extensions keep the
+generators, their arity tables and their outputs.
+Section~\ref{sec:presentedcomplexes-constructions} constructs presented extensions by adjoining the
+fillers of given pairs of cells in one step, and by passing to the colimit of a chain of such steps.
+It then makes each construction from one choice made once: the extension adjoining one filler for
+each pair of a family of pairs of parallel cells of representables, and the colimit of a chain of
+cellular morphisms along a chosen colimit cocone.
+
+For a generator $X\in\pgen Tn$ and a morphism of models $f\colon\trepin{\gext E}T\to Y$, the
+generated cell
+\[
+  \gcell Xf=f(\outp X)
+\]
+is an $(n+1)$-cell of $Y$. The main result of Section~\ref{sec:presentedcomplexes-normalform} is a
+normal form. Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ and
+$Q$ a presentation of a morphism of models $i\colon X\to Y$ of $\gext E$ as a relative cell
+complex. Every cell of $Y$ is exactly one of an old cell $i(x)$ for a unique cell $x$ of $X$, the
+attached cell of a unique index, or a generated cell $\gcell Wu$ for a unique generator $W$ and a
+unique morphism $u$ that does not factor through $i$. The cells of $Y$ carry a rank that vanishes
+exactly on the old cells, under which the source and the target of every attached or generated
+cell of positive dimension are smaller than the cell; for a generated cell $\gcell Wu$, the values
+of $u$ at the generating cells of the representable are smaller than $\gcell Wu$ as well. The
+normal form of a cell is its preimage under the value map of $Q$
+(Definition~\ref{def:relative-normal-form-map}). For a complex there is no old cell and no
+morphism factors through the base, and every cell is either the attached cell of a unique index or
+a generated cell $\gcell Wf$ for a unique pair $(W,f)$, and not both
+(Theorem~\ref{thm:presented-normal-form}). Where the letter $X$ names a model, generators are
+written $W$; in Sections~\ref{sec:presentedcomplexes-subterms} and~\ref{sec:presentedcomplexes-membership},
+where $X$ names generators, the base model is written $B$.
+
+The last three sections derive from the normal form the facts that the later chapters use, again
+for a presented extension over a globular completion $\Theta$. The subterms of a cell are the cell
+itself and, recursively, the values of $f$ at the generating cells of the representable, for every generated cell $\gcell Xf$ among its subterms. A cell lies in the
+submodel on a closed set $S$ of indices if and only if every index whose attached cell is a subterm
+of the cell lies in $S$. Let $\sigma$ be a morphism of presented extensions from $\gext E$ to
+$\gext E'$. The unit of the free model along $\sigma$ of a complex over $\gext E$ is injective on
+cells, it preserves and reflects membership in the submodels on closed sets of indices, and its
+image consists of the cells $z'$ such that, for every generated cell $\gcell{X'}f$ that is a
+subterm of $z'$, the generator $X'$ is the image of a generator of $\gext E$. For a pair $(Z,A)$
+relative to a model (Definition~\ref{def:complex-pair}) and a generated cell $\gcell Xf$ of $Z$
+outside the submodel $\subon ZA$ on $A$, the preimage of $\subon ZA$ under $f$ misses a cell of
+$\gs T$, so it is a marking of $T$ (Definition~\ref{def:table-marking}).
+
+\paragraph{The route.}
+The chapter does not prove a new normal form. The normal form of the earlier chapters
+(Theorems~\ref{thm:normal-form} and~\ref{thm:normal-form-rank}) describes a cell as the restriction
+$\modres{\genfill g}w$ of an element $w$ along the cell $\genfill g$ of a generator $g$. Two bridges carry it to
+the form above. The first is the Yoneda lemma together with the comparison of two globular sums of
+one table. The element $w$ is a morphism of models out of the representable model on the vertex of
+a globular sum of $T$, and the comparison identifies that model with $\trepin{\gext E}T$, so that
+$\modres{\genfill g}w$ becomes a generated cell $\gcell Xf$. The second bridge is the composite of
+presentations along a chain (Corollary~\ref{cor:transfinite-composite}). Applied to a chain of
+morphisms of globular extensions whose steps are presented by given outputs, it presents the
+composite and keeps track of its generators. This gives the defining condition of the presented
+extensions constructed in Section~\ref{sec:presentedcomplexes-constructions}. Membership in a
+submodel on a closed set of indices is decided by supports: a generated cell has the support of the
+element of which the first bridge makes it a restriction (Theorem~\ref{thm:support-generated}),
+and the freeness of representables (Theorem~\ref{thm:representable-free}) gives the converse. The results of
+Section~\ref{sec:presentedcomplexes-enlarging} combine the free models of complexes of
+Section~\ref{sec:presentedcomplexes-complexes} with an induction on the rank.
+
+\paragraph{What is not standard.}
+First, a presented extension carries its generators, their arity tables and their outputs as data,
+and the presentation of its morphism from $\Theta$ only as a property: some presentation matches
+the data. Later chapters therefore name generators explicitly, as elements of disjoint unions, and
+never through a bijection chosen inside a proof. The arity table of a generator is part of the data
+and is never recovered from the arity. Second, the generators are indexed by their arity table and
+their dimension, so a morphism of presented extensions keeps both by definition. Third, the globular
+sum structures on the arities are taken in $\Theta$, not in $\gext E$. The arities of a composite of
+presentations are objects of $\Theta$, and a structure on an object of an intermediate extension
+need not come from $\Theta$. For this reason a pair of parallel cells of a representable is adjoined
+at the image under the morphism from $\Theta$ of an object of $\Theta$ with a given structure.
+Fourth, the extensions constructed here are colimits of chains of length $\omega$ whose steps
+adjoin fillers, not towers of transfinite length, and a construction that needs a longer chain
+nests such colimits. Fifth, a complex carries its presentation as data, and a
+subcomplex is given by a closed set of indices (Definition~\ref{def:closed-index-set}) rather than
+by a set of attached cells. Over a cellular globular extension distinct indices have distinct
+attached cells, so the two descriptions determine each other. A complex relative to a model $X$
+carries its base map from $X$ as well, and pairs are defined relative to an arbitrary model, a pair
+of complexes being the case of the empty model. Statements about pairs are made for pairs relative
+to an arbitrary model, except the comparisons along morphisms of presented extensions
+(Sections~\ref{sec:presentedcomplexes-enlarging}, \ref{sec:relcylinders-persistence}
+and~\ref{sec:verticalext-below}), which are stated for pairs of complexes. Sixth, the subterms of a cell are
+neither its terms in the sense of Definition~\ref{def:cell-term} nor its support in the sense of
+Definition~\ref{def:support}. The subterms of a generated cell $\gcell Xf$ include the values of $f$
+at all the generating cells of $\trepin{\gext E}T$, not only at the images of the main disks. Seventh, the
+presentation of a representable as a complex and the rank of the cells of a relative cell complex
+are chosen once from existence statements, and no result depends on the choice beyond the stated
+properties.
+Finally, several results of the first three sections hold for arbitrary models and globular
+extensions, and they are stated here so that the earlier chapters stay unchanged. For instance, for
+a table of width one, the description of the morphisms out of a representable by families is
+Definition~\ref{def:pair-element} and Lemma~\ref{lem:pair-element}, read through the Yoneda
+lemma.

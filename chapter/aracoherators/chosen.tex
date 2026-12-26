@@ -1,0 +1,527 @@
+% Section "Chosen fillers, and Ara coherators are coherators" of the chapter "Ara coherators".
+% Lean: HomotopyHypothesis/AraCoherator/ChosenFillers.lean, ChosenPersist.lean,
+% DoubleReversal.lean. Hypothesis ledger: blueprint/ledger/aracoherators-chosen.md.
+\section{Chosen fillers, and Ara coherators are coherators}
+\label{sec:aracoherators-chosen}
+
+This section fixes a presented extension $\gext A$ with an admissible contraction $\chi$ and a
+morphism of presented extensions $(\upsilon,\gamma)\colon\gext A\to\gext E$, and it assigns to
+every pair of $m$-cells of a representable $\trepin{\gext E}U$ an $(m+1)$-cell, its chosen filler.
+When $\Theta$ is a globular completion and the generators of $\gext A$ have the dimension property,
+the chosen filler of a parallel pair over the formal coherences fills the pair. Along the identity
+of $\gext A$ this fills every parallel pair of every representable of $\gext A$, and every Ara
+coherator over a globular completion is a coherator.
+
+Throughout the section, $\Theta$ is a globular extension, $\gext A$ and $\gext E$ are presented
+extensions over $\Theta$, $\chi$ is an admissible contraction of the globular extension of
+$\gext A$ (Definition~\ref{def:admissible-contraction}), and
+$(\upsilon,\gamma)\colon\gext A\to\gext E$ is a morphism of presented extensions
+(Definition~\ref{def:presented-hom}); every statement repeats these hypotheses and says where
+$\Theta$ is a globular completion. A cell of a model of $\gext E$ is over
+the formal coherences when it is over the set $\operatorname{im}\gamma$ of the generators
+$\gamma(X)$ of $\gext E$ (Definition~\ref{def:formal-coherences-of-extension}). For a cell $z$ of a
+representable $\trepin{\gext A}T$ we write $\upsilon(z)$ for its image in $\trepin{\gext E}T$
+(Definition~\ref{def:repcell-image}). For a table $U$ and $m\ge0$, the truncation morphism
+$\truncmor{m+1}\colon\trepin{\gext E}{\srctrunc U{m+1}}\to\trepin{\gext E}U$ is that of
+Definition~\ref{def:truncation-morphism}, for the globular extension of $\gext E$.
+
+\subsection{The chosen filler of a pair}
+
+\begin{definition}[Chosen fillers]
+  \label{def:chosen-filler}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.chosenFiller,
+    HomotopyHypothesis.Globular.AraCoherator.chosenFillerOf}
+  \leanok
+  \uses{def:presented-extension, def:presented-hom, def:admissible-contraction, def:admissible-pair,
+    def:table-truncate, def:truncation-morphism, def:repcell-image, def:extension-ops,
+    def:ops-identity-cells, def:table-representable}
+  Let $\Theta$ be a globular extension, $\gext A$ a presented extension over $\Theta$, $\chi$ an
+  admissible contraction of $\gext A$, $\gext E$ a presented extension over $\Theta$,
+  $(\upsilon,\gamma)\colon\gext A\to\gext E$ a morphism of presented extensions, $U$ a table,
+  $m\ge0$ and $V=\srctrunc U{m+1}$. For an admissible pair $(c_0,c'_0)$ of $m$-cells of
+  $\trepin{\gext A}V$, the \emph{value at $(c_0,c'_0)$} is the $(m+1)$-cell
+  \[
+    \truncmor{m+1}\Bigl(\upsilon\bigl(\chi_V(c_0,c'_0)\bigr)\Bigr)
+  \]
+  of $\trepin{\gext E}U$. Let $c$ and $c'$ be $m$-cells of $\trepin{\gext E}U$. The \emph{chosen
+  filler} $\chfill U{c}{c'}$ of $(c,c')$ is the $(m+1)$-cell of $\trepin{\gext E}U$ defined by two
+  cases.
+  \begin{enumerate}
+    \item[(1)] If there is an admissible pair $(c_0,c'_0)$ of $m$-cells of $\trepin{\gext A}V$ with
+      \[
+        \truncmor{m+1}\bigl(\upsilon(c_0)\bigr)=c
+        \qquad\text{and}\qquad
+        \truncmor{m+1}\bigl(\upsilon(c'_0)\bigr)=c' ,
+      \]
+      one such pair is chosen, and $\chfill U{c}{c'}$ is the value at it.
+    \item[(2)] Otherwise $\chfill U{c}{c'}=\idcell c$, the identity cell of $c$ for the operations
+      $\extops\upsilon$ of $\gext E$ (Definitions~\ref{def:extension-ops}
+      and~\ref{def:ops-identity-cells}).
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[Case (2), and the choice of the pair]
+  \label{rem:chosen-filler-encoding}
+  The chosen filler is defined for every pair of $m$-cells. Later chapters define cells by
+  recursions whose steps are chosen fillers, and such a recursion is then an ordinary recursion;
+  the hypotheses of Lemma~\ref{lem:chosen-filler} are verified for the cells it produces
+  afterwards. Case~(2) occurs in particular when $c$ and $c'$ are not parallel
+  (Lemma~\ref{lem:chosen-filler-lifts}(b)), and no other result of the blueprint concerns it. The
+  pair in case~(1) is chosen by the axiom of choice. When $\Theta$ is a globular completion there is at
+  most one such pair (Lemma~\ref{lem:truncated-formal-pairs}(b)), so the choice does not matter,
+  and Lemma~\ref{lem:chosen-filler-lifts}(a) reads the chosen filler at any such pair.
+\end{remark}
+
+\begin{remark}[Chosen fillers depend on the morphism]
+  \label{rem:chosen-filler-morphism}
+  The chosen filler depends on the admissible contraction $\chi$ and on the fixed morphism
+  $(\upsilon,\gamma)$. When two morphisms out of $\gext A$ occur in one statement, the text says
+  along which of them each chosen filler is formed.
+\end{remark}
+
+\begin{lemma}[Chosen fillers read at given pairs]
+  \label{lem:chosen-filler-lifts}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.chosenFiller_of,
+    HomotopyHypothesis.Globular.AraCoherator.chosenFiller_of_not_parallel}
+  \leanok
+  \uses{def:chosen-filler, def:completion, def:admissible-pair, def:parallel-pair,
+    def:extension-ops, def:ops-identity-cells}
+  Let $\Theta$ be a globular extension, $\gext A$ a presented extension over $\Theta$, $\chi$ an
+  admissible contraction of $\gext A$, $\gext E$ a presented extension over $\Theta$,
+  $(\upsilon,\gamma)\colon\gext A\to\gext E$ a morphism of presented extensions, $U$ a table,
+  $m\ge0$ and $V=\srctrunc U{m+1}$.
+  \begin{enumerate}
+    \item[(a)] Suppose that $\Theta$ is a globular completion. Let $(c_0,c'_0)$ be an admissible
+      pair of $m$-cells of $\trepin{\gext A}V$, and let
+      \[
+        c=\truncmor{m+1}\bigl(\upsilon(c_0)\bigr)
+        \qquad\text{and}\qquad
+        c'=\truncmor{m+1}\bigl(\upsilon(c'_0)\bigr).
+      \]
+      Then
+      \[
+        \chfill U{c}{c'}=\truncmor{m+1}\Bigl(\upsilon\bigl(\chi_V(c_0,c'_0)\bigr)\Bigr).
+      \]
+    \item[(b)] Let $c$ and $c'$ be $m$-cells of $\trepin{\gext E}U$ that are not parallel. Then
+      $\chfill U{c}{c'}=\idcell c$, the identity cell for the operations $\extops\upsilon$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:truncated-formal-pairs, lem:repcell-image-faces, lem:presheaf-map-parallel}
+  (a) The pair $(c_0,c'_0)$ shows that $(c,c')$ falls under case~(1) of
+  Definition~\ref{def:chosen-filler}. The definition chose an admissible pair $(d_0,d'_0)$ with
+  $\truncmor{m+1}(\upsilon(d_0))=c$ and $\truncmor{m+1}(\upsilon(d'_0))=c'$. The cells $c_0$ and
+  $d_0$ have the same image $c$, so $c_0=d_0$ by Lemma~\ref{lem:truncated-formal-pairs}(b), and
+  likewise $c'_0=d'_0$. The value of $\chi$ at a pair depends only on its two cells, so both sides
+  are the value at $(c_0,c'_0)$.
+
+  (b) Suppose that an admissible pair $(c_0,c'_0)$ of $\trepin{\gext A}V$ has the images $c$ and
+  $c'$. Its cells are parallel, their images under $\upsilon$ are parallel
+  (Lemma~\ref{lem:repcell-image-faces}(b)), and the truncation morphism, a morphism of models,
+  keeps parallel pairs (Lemma~\ref{lem:presheaf-map-parallel}); so $c$ and $c'$ would be parallel.
+  Hence case~(2) of Definition~\ref{def:chosen-filler} applies.
+\end{proof}
+
+\begin{lemma}[Chosen fillers fill]
+  \label{lem:chosen-filler}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.chosenFiller_src,
+    HomotopyHypothesis.Globular.AraCoherator.chosenFiller_tgt,
+    HomotopyHypothesis.Globular.AraCoherator.isOverFormal_chosenFiller}
+  \leanok
+  \uses{def:chosen-filler, def:completion, def:generator-dimension-property, def:parallel-pair,
+    def:formal-coherences-of-extension, def:table-representable}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$,
+  $(\upsilon,\gamma)\colon\gext A\to\gext E$ a morphism of presented extensions, $U$ a table,
+  $m\ge0$, and $c$, $c'$ parallel $m$-cells of $\trepin{\gext E}U$, both over
+  $\operatorname{im}\gamma$.
+  \begin{enumerate}
+    \item[(a)] The chosen filler fills $(c,c')$:
+      \[
+        \src\bigl(\chfill U{c}{c'}\bigr)=c
+        \qquad\text{and}\qquad
+        \tgt\bigl(\chfill U{c}{c'}\bigr)=c' .
+      \]
+    \item[(b)] The chosen filler $\chfill U{c}{c'}$ is over $\operatorname{im}\gamma$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:truncated-formal-pairs, lem:table-truncate-dim, lem:presheaf-map-src-tgt,
+    lem:repcell-image-faces, lem:faces-over-image, lem:truncation-over}
+  Put $V=\srctrunc U{m+1}$.
+
+  Step 1: an admissible pair with the images $c$ and $c'$. Lemma~\ref{lem:truncated-formal-pairs}(a),
+  which uses the dimension property, gives $m$-cells $c_0$ and $c'_0$ of $\trepin{\gext A}V$ with
+  $\truncmor{m+1}(\upsilon(c_0))=c$ and $\truncmor{m+1}(\upsilon(c'_0))=c'$. They are parallel by
+  Lemma~\ref{lem:truncated-formal-pairs}(c), since $c$ and $c'$ are, and $\dim V\le m+1$ by
+  Lemma~\ref{lem:table-truncate-dim}, so $(c_0,c'_0)$ is admissible. So case~(1) of
+  Definition~\ref{def:chosen-filler} applies, and $\chfill U{c}{c'}=\truncmor{m+1}(\upsilon(w))$
+  with $w=\chi_V(d_0,d'_0)$ for the admissible pair $(d_0,d'_0)$ chosen there, whose images are
+  $c$ and $c'$.
+
+  (a) The filler $w$ has source $d_0$ and target $d'_0$ (Definition~\ref{def:admissible-contraction}).
+  Images along $\upsilon$ commute with sources and targets
+  (Lemma~\ref{lem:repcell-image-faces}(a)), and so does the truncation morphism, a morphism of
+  models (Lemma~\ref{lem:presheaf-map-src-tgt}). Hence the source of the chosen filler is
+  $\truncmor{m+1}(\upsilon(d_0))=c$ and its target is $\truncmor{m+1}(\upsilon(d'_0))=c'$.
+
+  (b) The cell $\upsilon(w)$ of $\trepin{\gext E}V$ is over $\operatorname{im}\gamma$ by
+  Lemma~\ref{lem:faces-over-image}(a), and the truncation morphism $\truncmor{m+1}$ sends cells
+  over $\operatorname{im}\gamma$ to cells over $\operatorname{im}\gamma$
+  (Lemma~\ref{lem:truncation-over}).
+\end{proof}
+
+\begin{lemma}[Chosen fillers of admissible pairs]
+  \label{lem:chosen-filler-low}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.chosenFiller_of_dim_le}
+  \leanok
+  \uses{def:chosen-filler, def:completion, def:admissible-pair, def:repcell-image,
+    def:table-representable}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$, $\chi$ an
+  admissible contraction of $\gext A$, $\gext E$ a presented extension over $\Theta$,
+  $(\upsilon,\gamma)\colon\gext A\to\gext E$ a morphism of presented extensions, $m\ge0$, $U$ a
+  table and $(c_0,c'_0)$ an admissible pair of $m$-cells of $\trepin{\gext A}U$. Then
+  \[
+    \chfill U{\upsilon(c_0)}{\upsilon(c'_0)}=\upsilon\bigl(\chi_U(c_0,c'_0)\bigr).
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-truncate-low, lem:table-dim, lem:truncation-morphism-cells, lem:table-cell-leg,
+    thm:table-representable-families, lem:chosen-cocone-colimit, lem:table-truncate-dim,
+    lem:chosen-filler-lifts}
+  Put $V=\srctrunc U{m+1}$. The admissibility of $(c_0,c'_0)$ contains $\dim U\le m+1$.
+
+  Step 1: the truncation morphism $\truncmor{m+1}$ is the identity. Since $\dim U\le m+1$,
+  Lemma~\ref{lem:table-truncate-low} shows that the kept positions of $U$ at $m+1$ satisfy
+  $\keptpos e=e$ for every position $e$ of $U$, and that $V=U$. The long label $a_e$ of $U$ at $e$
+  satisfies $a_e\le\dim U\le m+1$ (Lemma~\ref{lem:table-dim}(c)), so its truncated label
+  $\min(a_e,m+1)$ is $a_e$, and the term of the truncation family of $U$ at $e$ is the main disk
+  $\mdisk e$ itself (Definition~\ref{def:table-trunc-family}). Hence $\truncmor{m+1}$ sends the
+  main disk of $\trepin{\gext E}V$ at $e$ to the generating cell of $\mdisk e$
+  (Lemma~\ref{lem:truncation-morphism-cells}(b)), which is the main disk of $\trepin{\gext E}U$
+  at $e$ (Lemma~\ref{lem:table-cell-leg}). The identity morphism does the same, and the chosen
+  cocone of $U$ is a colimit cocone (Lemma~\ref{lem:chosen-cocone-colimit}), so $\truncmor{m+1}$
+  is the identity by Theorem~\ref{thm:table-representable-families}(c).
+
+  Step 2: the pair over $V$. Read $c_0$ and $c'_0$ as cells of $\trepin{\gext A}V$, which is
+  possible since $V=U$. By Step 1, $\truncmor{m+1}(\upsilon(c_0))=\upsilon(c_0)$ and
+  $\truncmor{m+1}(\upsilon(c'_0))=\upsilon(c'_0)$, and the pair $(c_0,c'_0)$ of
+  $\trepin{\gext A}V$ is admissible, since $\dim V\le m+1$ (Lemma~\ref{lem:table-truncate-dim}).
+
+  Step 3. By Step 2, Lemma~\ref{lem:chosen-filler-lifts}(a) for $c_0$ and $c'_0$ gives the chosen
+  filler $\truncmor{m+1}(\upsilon(\chi_V(c_0,c'_0)))$. By Step 1 and $V=U$, this is
+  $\upsilon(\chi_U(c_0,c'_0))$.
+
+  In the formalization the equation $V=U$ is an equation between tables, and it identifies the
+  cells of $\trepin{\gext A}V$ with those of $\trepin{\gext A}U$ only through a transport. The
+  formalized proof compares cells over the two tables by equalities along $V=U$, each proved by
+  substituting $U$ for $V$. Step 1 is stated there for an arbitrary table $V$ equal to $U$ and a
+  morphism $\trepin{\gext E}V\to\trepin{\gext E}U$ that sends the main disk at each position to
+  the main disk at the same position.
+\end{proof}
+
+\begin{remark}[The identity of $\gext A$]
+  \label{rem:chosen-filler-identity}
+  For $\gext E=\gext A$ and the identity morphism $(\id,\id)$, the image $\upsilon(z)$ of a cell
+  $z$ is $z$ itself (Lemma~\ref{lem:repcell-image-compose}(a)). In this case
+  Lemma~\ref{lem:chosen-filler-low} says that the chosen filler of an admissible pair $(y,y')$ of
+  $\trepin{\gext A}U$ is $\chi_U(y,y')$. Each operation $w$ of $\opsof\chi$ is the value of $\chi$
+  at the pair it fills (Definitions~\ref{def:ops-of-contraction-whiskers}
+  and~\ref{def:ops-of-contraction}), so $w$ is the chosen filler $\chfill U{\src w}{\tgt w}$ along
+  the identity. The formalization does not state these two consequences separately.
+\end{remark}
+
+\subsection{Chosen fillers along a morphism, and Ara coherators are coherators}
+
+\begin{lemma}[Chosen fillers along morphisms of extensions]
+  \label{lem:chosen-filler-persist}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.isOverFormal_repCompareCell,
+    HomotopyHypothesis.AraCoherator.chosenFiller_persist,
+    HomotopyHypothesis.Globular.AraCoherator.chosenFiller_persist}
+  \leanok
+  \uses{def:chosen-filler, def:completion, def:presented-extension, def:presented-hom,
+    def:generator-dimension-property, def:admissible-contraction, def:repcell-image,
+    def:parallel-pair, def:formal-coherences-of-extension, def:table-representable}
+  Let $\Theta$ be a globular completion, $\gext A$, $\gext E$ and $\gext E'$ presented extensions
+  over $\Theta$, and $(\upsilon,\gamma)\colon\gext A\to\gext E$ and
+  $(\sigma,\gamma')\colon\gext E\to\gext E'$ morphisms of presented extensions, with composite
+  $(\sigma\circ\upsilon,\gamma'\circ\gamma)\colon\gext A\to\gext E'$. Let $U$ be a table and
+  $m\ge0$.
+  \begin{enumerate}
+    \item[(a)] For every $m$-cell $c$ of $\trepin{\gext E}U$ over $\operatorname{im}\gamma$, the
+      cell $\sigma(c)$ of $\trepin{\gext E'}U$ is over $\operatorname{im}(\gamma'\circ\gamma)$.
+    \item[(b)] Suppose that the set of all generators of $\gext A$ has the dimension property, and
+      let $\chi$ be an admissible contraction of $\gext A$. For all parallel $m$-cells $c$, $c'$ of
+      $\trepin{\gext E}U$, both over $\operatorname{im}\gamma$,
+      \[
+        \sigma\bigl(\chfill U{c}{c'}\bigr)=\chfill U{\sigma(c)}{\sigma(c')},
+      \]
+      where both chosen fillers are formed with $\chi$, the one on the left along
+      $(\upsilon,\gamma)$ and the one on the right along
+      $(\sigma\circ\upsilon,\gamma'\circ\gamma)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:subterms-injective, def:representable-complex, lem:representable-complex-cells,
+    cor:representable-complex-index, thm:representable-comparison-free, lem:cell-to-restrict-inv,
+    lem:representable-image, lem:cell-of-restrict-map, lem:truncation-morphism-cells,
+    thm:table-representable-families, lem:chosen-cocone-colimit, lem:table-cell-leg,
+    lem:repcell-image-compose, lem:truncated-formal-pairs, lem:table-truncate-dim,
+    lem:chosen-filler-lifts}
+  (a) Apply Theorem~\ref{thm:subterms-injective}(a) to $(\sigma,\gamma')$, to the representable
+  complexes of $U$ over $\gext E$ and over $\gext E'$ (Definition~\ref{def:representable-complex}),
+  and to the comparison morphism $\repcmp\sigma U$, with $H'=\operatorname{im}(\gamma'\circ\gamma)$.
+  The attached cells of these complexes are the generating cells
+  (Lemma~\ref{lem:representable-complex-cells}), and $\repcmp\sigma U$ sends the generating cell of each cell
+  $e$ of $\gs U$ over $\gext E$ to the generating cell of $e$ over $\gext E'$, read in the
+  restriction (Theorem~\ref{thm:representable-comparison-free}(a) and
+  Lemma~\ref{lem:cell-to-restrict-inv}). That cell is the attached cell at the index of $e$
+  (Corollary~\ref{cor:representable-complex-index}(3)), so the hypothesis of the theorem holds.
+  The set $\gamma'^{-1}H'$ contains $\operatorname{im}\gamma$, since
+  $\gamma'(\gamma(X))\in H'$ for every generator $X$ of $\gext A$. A cell over
+  $\operatorname{im}\gamma$ is therefore over $\gamma'^{-1}H'$, and its image $\sigma(c)$ is
+  over $H'$.
+
+  (b) Put $V=\srctrunc U{m+1}$, and write $\truncmor{m+1}$ and $\truncmor{m+1}'$ for the
+  truncation morphisms of $\gext E$ and of $\gext E'$.
+
+  Step 1: the image along $\sigma$ commutes with truncation, that is,
+  $\sigma(\truncmor{m+1}(z))=\truncmor{m+1}'(\sigma(z))$ for every cell $z$ of
+  $\trepin{\gext E}V$. By the defining equation of the image $\repimg\sigma{\truncmor{m+1}}$
+  (Definition~\ref{def:representable-image}), read back in $\trepin{\gext E'}U$ with
+  Lemma~\ref{lem:cell-of-restrict-map}, the left side is
+  $\repimg\sigma{\truncmor{m+1}}(\sigma(z))$. The morphisms $\repimg\sigma{\truncmor{m+1}}$ and
+  $\truncmor{m+1}'$ agree on the main disk of $\trepin{\gext E'}V$ at each position $e$, which is
+  the generating cell of $\mdisk e$ (Lemma~\ref{lem:table-cell-leg}). Indeed, by
+  Lemma~\ref{lem:representable-image}(a) the first sends it to the image under $\sigma$ of
+  $\truncmor{m+1}$ of the main disk of $\trepin{\gext E}V$ at $e$. By
+  Lemma~\ref{lem:truncation-morphism-cells}(b) that cell is the generating cell over $\gext E$ of
+  the term $x_e$ of the truncation family of $U$ at $m+1$
+  (Definition~\ref{def:table-trunc-family}), and its image under $\sigma$ is the generating cell
+  of $x_e$ over $\gext E'$ (Theorem~\ref{thm:representable-comparison-free}(a)). The second
+  morphism sends the main disk at $e$ to the same cell, by
+  Lemma~\ref{lem:truncation-morphism-cells}(b) for $\gext E'$. The chosen cocone of $V$ is a colimit
+  cocone (Lemma~\ref{lem:chosen-cocone-colimit}), so the two morphisms are equal by
+  Theorem~\ref{thm:table-representable-families}(c). Images along a composite are composite
+  images, $(\sigma\circ\upsilon)(z)=\sigma(\upsilon(z))$ (Lemma~\ref{lem:repcell-image-compose}(b)),
+  so for every cell $z$ of $\trepin{\gext A}V$
+  \[
+    \sigma\Bigl(\truncmor{m+1}\bigl(\upsilon(z)\bigr)\Bigr)
+      =\truncmor{m+1}'\bigl((\sigma\circ\upsilon)(z)\bigr).
+  \]
+
+  Step 2: an admissible pair. Lemma~\ref{lem:truncated-formal-pairs}(a), which uses the dimension
+  property, gives $m$-cells $c_0$, $c'_0$ of $\trepin{\gext A}V$ with
+  $\truncmor{m+1}(\upsilon(c_0))=c$ and $\truncmor{m+1}(\upsilon(c'_0))=c'$. They are parallel by
+  Lemma~\ref{lem:truncated-formal-pairs}(c), and $\dim V\le m+1$
+  (Lemma~\ref{lem:table-truncate-dim}), so the pair $(c_0,c'_0)$ is admissible. By Step~1,
+  $\sigma(c)=\truncmor{m+1}'((\sigma\circ\upsilon)(c_0))$ and
+  $\sigma(c')=\truncmor{m+1}'((\sigma\circ\upsilon)(c'_0))$.
+
+  Step 3. Lemma~\ref{lem:chosen-filler-lifts}(a), for $(\upsilon,\gamma)$ and for the composite
+  morphism, at the pair $(c_0,c'_0)$, gives
+  \[
+    \chfill U{c}{c'}=\truncmor{m+1}\Bigl(\upsilon\bigl(\chi_V(c_0,c'_0)\bigr)\Bigr),\qquad
+    \chfill U{\sigma(c)}{\sigma(c')}
+      =\truncmor{m+1}'\Bigl((\sigma\circ\upsilon)\bigl(\chi_V(c_0,c'_0)\bigr)\Bigr),
+  \]
+  and the display of Step~1 for $z=\chi_V(c_0,c'_0)$ carries the image under $\sigma$ of the first
+  cell to the second.
+\end{proof}
+
+\begin{remark}[Chosen fillers along equal morphisms]
+  \label{rem:chosen-filler-persist}
+  The proof above lifts the cells once, to $\trepin{\gext A}V$, and transports only the result.
+  Since chosen fillers depend on the morphism out of $\gext A$, a later chapter that meets two
+  composites into the same presented extension first proves them equal. In the formalization, two
+  morphisms of presented extensions with the same morphism of globular extensions and the same
+  maps of generators are equal, and chosen fillers along equal morphisms are equal.
+\end{remark}
+
+\begin{theorem}[Ara coherators are coherators]
+  \label{thm:ara-is-coherator}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.chosenFiller_isFiller,
+    HomotopyHypothesis.AraCoherator.isCoherator,
+    HomotopyHypothesis.Globular.PresentedExt.IsAraCoherator.isCoherator}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:generator-dimension-property,
+    def:admissible-contraction, def:chosen-filler, def:parallel-pair, def:filler,
+    def:table-representable, def:ara-coherator, def:coherator}
+  Let $\Theta$ be a globular completion.
+  \begin{enumerate}
+    \item[(a)] Let $\gext A$ be a presented extension over $\Theta$ such that the set of all
+      generators of $\gext A$ has the dimension property, $\chi$ an admissible contraction of
+      $\gext A$, $U$ a table, $m\ge0$, and $c$, $c'$ parallel $m$-cells of $\trepin{\gext A}U$.
+      The chosen filler $\chfill U{c}{c'}$, formed with $\chi$ along the identity morphism of
+      $\gext A$, fills the parallel pair $(c,c')$ of $\gext A$ at $\thzSum{\gext A}U$.
+    \item[(b)] Every Ara coherator $\gext A$ over $\Theta$ is a coherator: its globular extension
+      is cellular and has fillers (Definition~\ref{def:coherator}).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:chosen-filler, lem:admissible-contraction-exists, lem:presented-cellular,
+    thm:completion-tabular, cor:tabular-of-rel-cellular, lem:fillers-of-representables}
+  (a) For the identity morphism $(\id,\id)$ of $\gext A$ (Definition~\ref{def:presented-hom}(2)),
+  the set $\operatorname{im}\id$ consists of all the generators of $\gext A$, and every cell of
+  every model of $\gext A$ is over the set of all generators (Definition~\ref{def:subterm}(3)). So
+  the hypotheses of Lemma~\ref{lem:chosen-filler} hold for every parallel pair $(c,c')$, and
+  part~(a) of that lemma says that the chosen filler fills $(c,c')$.
+
+  (b) By condition~(ii) of Definition~\ref{def:ara-coherator} and
+  Lemma~\ref{lem:admissible-contraction-exists}, $\gext A$ has an admissible contraction $\chi$.
+  The globular extension of $\gext A$ is cellular by Lemma~\ref{lem:presented-cellular}(3), since
+  $\Theta$ is a globular completion. It is tabular: the base of $\gext A$ is a relative cellular
+  morphism (Lemma~\ref{lem:presented-cellular}(1)), $\Theta$ is tabular
+  (Theorem~\ref{thm:completion-tabular}), and Corollary~\ref{cor:tabular-of-rel-cellular} carries
+  tabularity along the base. By condition~(i) of Definition~\ref{def:ara-coherator}, part~(a)
+  applies to $\chi$ and fills every parallel pair of every representable of $\gext A$, so
+  $\gext A$ has fillers by Lemma~\ref{lem:fillers-of-representables}. Hence $\gext A$ is a
+  coherator (Definition~\ref{def:coherator}).
+\end{proof}
+
+\begin{remark}[Where the conditions of an Ara coherator are used]
+  \label{rem:ara-is-coherator}
+  Condition~(i) enters through the truncation of representables: it gives the dimension property
+  of the formal coherences along the identity, which are all the generators, and
+  Theorem~\ref{thm:truncation-models} then lifts every parallel pair of a representable
+  $\trepin{\gext A}U$ to an admissible pair of $\trepin{\gext A}{\srctrunc U{m+1}}$. Condition~(ii)
+  fills that admissible pair, and the truncation morphism carries the filler back to $U$. The
+  proof chooses an admissible contraction once; the property of being a coherator does not depend
+  on the choice.
+\end{remark}
+
+\subsection{The double reversal filler}
+
+\begin{definition}[Double reversal fillers]
+  \label{def:double-reversal-filler}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.doubleReversalFiller,
+    HomotopyHypothesis.Globular.AraCoherator.genericDisk}
+  \leanok
+  \uses{def:presented-extension, def:presented-hom, def:admissible-contraction, def:model-cat,
+    def:point-table, def:table-representable, def:family-morphism, def:extension-ops,
+    def:ops-composites, def:chosen-filler}
+  Let $\Theta$ be a globular extension, $\gext A$ a presented extension over $\Theta$, $\chi$ an
+  admissible contraction of $\gext A$, $\gext E$ a presented extension over $\Theta$,
+  $(\upsilon,\gamma)\colon\gext A\to\gext E$ a morphism of presented extensions, $Y$ a model of
+  $\gext E$, $j\ge0$ and $x$ a $(j+1)$-cell of $Y$. Let $d$ be the main disk of
+  $\trepin{\gext E}{\pt{j+1}}$ at its only position $0$, the \emph{generic disk}, and let
+  $\fm x\colon\trepin{\gext E}{\pt{j+1}}\to Y$ be the morphism of models named by $x$
+  (Definition~\ref{def:family-morphism}). Reversals are those of the operations $\extops\upsilon$.
+  The \emph{double reversal filler} of $x$ is the $(j+2)$-cell
+  \[
+    \dblrev x=\fm x\Bigl(\chfill{\pt{j+1}}{d}{\rev{\rev d}}\Bigr)
+  \]
+  of $Y$, with the chosen filler formed with $\chi$ along $(\upsilon,\gamma)$.
+\end{definition}
+
+\begin{lemma}[The double reversal filler]
+  \label{lem:double-reversal-filler}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.doubleReversalFiller_src,
+    HomotopyHypothesis.Globular.AraCoherator.doubleReversalFiller_tgt,
+    HomotopyHypothesis.Globular.AraCoherator.doubleReversalFiller_map}
+  \leanok
+  \uses{def:double-reversal-filler, def:completion, def:presented-extension, def:presented-hom,
+    def:generator-dimension-property, def:admissible-contraction, def:model-cat,
+    def:extension-ops, def:ops-composites}
+  Let $\Theta$ be a globular extension, $\gext A$ a presented extension over $\Theta$, $\chi$ an
+  admissible contraction of $\gext A$, $\gext E$ a presented extension over $\Theta$,
+  $(\upsilon,\gamma)\colon\gext A\to\gext E$ a morphism of presented extensions, $Y$ a model of
+  $\gext E$, $j\ge0$ and $x$ a $(j+1)$-cell of $Y$. Reversals are those of the operations
+  $\extops\upsilon$, and double reversal fillers are formed with $\chi$ along $(\upsilon,\gamma)$.
+  \begin{enumerate}
+    \item[(a)] Suppose that $\Theta$ is a globular completion and that the set of all generators
+      of $\gext A$ has the dimension property. Then the double reversal filler goes from $x$ to its
+      double reversal:
+      \[
+        \src\bigl(\dblrev x\bigr)=x
+        \qquad\text{and}\qquad
+        \tgt\bigl(\dblrev x\bigr)=\rev{\rev x}.
+      \]
+    \item[(b)] For every model $Y'$ of $\gext E$ and every morphism of models $g\colon Y\to Y'$,
+      \[
+        g\bigl(\dblrev x\bigr)=\dblrev{g(x)} .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:ops-reversal-faces, lem:table-cell-leg, cor:representable-complex-index,
+    cor:subterm-over, lem:extension-ops-images, lem:image-over, lem:faces-over-image,
+    lem:point-table-cells, lem:globe-laws, lem:globe-top-face-factor, lem:family-morphism-point,
+    lem:chosen-filler, lem:presheaf-map-src-tgt, lem:ops-composites-natural}
+  Write $d$ for the generic disk, as in Definition~\ref{def:double-reversal-filler}. Part~(a)
+  applies Lemma~\ref{lem:chosen-filler} to the pair $(d,\rev{\rev d})$, and the first three steps
+  check its hypotheses.
+
+  Step 1: the pair is parallel. By Lemma~\ref{lem:ops-reversal-faces},
+  $\src(\rev{\rev d})=\tgt(\rev d)=\src(d)$ and $\tgt(\rev{\rev d})=\src(\rev d)=\tgt(d)$.
+
+  Step 2: the restrictions of $d$ are over $\operatorname{im}\gamma$. Let $g\colon\D k\to\D{j+1}$
+  be a morphism of globes, and let $\thzcl{\zlong 0}g$ be the corresponding $k$-cell of
+  $\gs{\pt{j+1}}$. Its generating cell is the restriction $\modres gd$: the cell
+  $\thzcl{\zlong 0}g$ is the restriction along $g$ of the main disk
+  $\pdisk{j+1}=\thzcl{\zlong 0}{\id_{j+1}}$, since $\id_{j+1}\circ g=g$
+  (Lemma~\ref{lem:globe-laws}), the generating cells commute with restriction, and the generating
+  cell of the main disk is $d$ (Lemma~\ref{lem:table-cell-leg}). So $\modres gd$ is the attached
+  cell of the representable complex of $\pt{j+1}$ at the index of $\thzcl{\zlong 0}g$
+  (Corollary~\ref{cor:representable-complex-index}(3)), and attached cells are over every set of
+  generators (Corollary~\ref{cor:subterm-over}(b)). The case $g=\id$ shows that $d$ is over
+  $\operatorname{im}\gamma$.
+
+  Step 3: the cell $\rev{\rev d}$ is over $\operatorname{im}\gamma$. We first show that, for a
+  $(j+1)$-cell $z$ of $\trepin{\gext E}{\pt{j+1}}$ whose restrictions $\modres gz$ along all
+  morphisms of globes $g\colon\D k\to\D{j+1}$ are over $\operatorname{im}\gamma$, the reversal
+  $\rev z$ is over $\operatorname{im}\gamma$. By Lemma~\ref{lem:extension-ops-images}(c),
+  $\rev z=\fm z(\upsilon(\revop j))$, where $\revop j$ is the reversal operation of $\opsof\chi$.
+  The cell $\upsilon(\revop j)$ is over $\operatorname{im}\gamma$
+  (Lemma~\ref{lem:faces-over-image}(a)). Every cell of $\gs{\pt{j+1}}$ is $\thzcl{\zlong 0}g$ for a
+  morphism of globes $g$ (Lemma~\ref{lem:point-table-cells}); as in Step~2 its generating cell is
+  $\modres gd$, and $\fm z$ sends it to $\modres gz$, because $\fm z$ commutes with restriction and
+  sends $d$ to $z$ (Lemma~\ref{lem:family-morphism-point}(a)). So Lemma~\ref{lem:image-over},
+  applied to the representable complex of $\pt{j+1}$ and the morphism $\fm z$, shows that
+  $\rev z$ is over $\operatorname{im}\gamma$.
+
+  The claim applies to $z=d$ by Step 2, so $\rev d$ is over $\operatorname{im}\gamma$. It also
+  applies to $z=\rev d$. Indeed, let $g\colon\D k\to\D{j+1}$. By
+  Lemma~\ref{lem:globe-top-face-factor}, either $g$ is the identity, and $\modres g{\rev d}=\rev d$
+  is over $\operatorname{im}\gamma$, or $g=\varepsilon_{j,j+1}\circ g'$ for a label $\varepsilon$
+  and a morphism of globes $g'$. In the second case
+  $\modres g{\rev d}=\modres{g'}{(\modres{\varepsilon_{j,j+1}}{\rev d})}$, and by
+  Lemma~\ref{lem:ops-reversal-faces}(1) the face $\modres{\varepsilon_{j,j+1}}{\rev d}$ is the face
+  of $d$ with the other label. So $\modres g{\rev d}$ is a restriction of $d$, which is over
+  $\operatorname{im}\gamma$ by Step 2. Hence $\rev{\rev d}$ is over $\operatorname{im}\gamma$.
+
+  Step 4: part (a). By Lemma~\ref{lem:chosen-filler}(a), which uses the completion and the
+  dimension property, the chosen filler of $(d,\rev{\rev d})$ has source $d$ and target
+  $\rev{\rev d}$. The morphism $\fm x$ commutes with sources and targets
+  (Lemma~\ref{lem:presheaf-map-src-tgt}), sends $d$ to $x$
+  (Lemma~\ref{lem:family-morphism-point}(a)) and preserves reversals
+  (Lemma~\ref{lem:ops-composites-natural}). So $\src(\dblrev x)=\fm x(d)=x$ and
+  $\tgt(\dblrev x)=\fm x(\rev{\rev d})=\rev{\rev x}$.
+
+  Step 5: part (b). By Lemma~\ref{lem:family-morphism-point}(b) the composite
+  $g\circ\fm x$ equals $\fm{g(\fm x(d))}$, and $\fm x(d)=x$ by part (a) of that lemma, so
+  $g\circ\fm x=\fm{g(x)}$. Evaluating both sides at the chosen filler gives
+  $g(\dblrev x)=\dblrev{g(x)}$. This part uses neither the completion nor the dimension property.
+\end{proof}
+
+\begin{remark}[One pair for all double reversal fillers]
+  \label{rem:double-reversal-filler}
+  Every double reversal filler is the image of the single cell
+  $\chfill{\pt{j+1}}{d}{\rev{\rev d}}$ of $\trepin{\gext E}{\pt{j+1}}$ under the morphism of models
+  named by $x$. For this reason the pair $(d,\rev{\rev d})$ is checked once, in Steps 1 to 3 of the
+  proof of Lemma~\ref{lem:double-reversal-filler}, and no hypothesis on $x$ or on $Y$ is needed.
+\end{remark}

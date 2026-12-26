@@ -1,0 +1,208 @@
+% Lean: HomotopyHypothesis/BallLifting/Operations.lean.
+% Hypothesis ledger: blueprint/ledger/balllifting-operations.md.
+\section{Operations}
+\label{sec:balllifting-operations}
+
+This section adds to ball shapes three kinds of structure: degeneracies $\sbl{n+1}\to\sbl n$,
+the concatenation of cells and their reversal. It proves the closure properties of the class
+$\Wsh\bshapes$ that use them, each from the part it needs: either half of the condition of
+Definition~\ref{def:ball-lifting} suffices, by reversal; the $\Ish\bshapes$-injective morphisms
+and the isomorphisms lie in $\Wsh\bshapes$, by the degeneracies; $\Wsh\bshapes$ is closed under
+composites, by concatenation; and if $g\circ f$ and $g$ lie in $\Wsh\bshapes$, so does $f$, by
+reversal.
+
+\begin{definition}[Degeneracies]
+  \label{def:ball-degeneracies}
+  \lean{HomotopyHypothesis.CategoryTheory.BallDegeneracies}
+  \leanok
+  \uses{def:ball-shapes}
+  Let $\bshapes$ be ball shapes in $\cat M$. \emph{Degeneracies} on $\bshapes$ are morphisms
+  $\sdeg n\colon\sbl{n+1}\to\sbl n$ for $n\ge0$ with
+  \[
+    \sdeg n\circ\ssrc n=\id_{\sbl n},\qquad \sdeg n\circ\stgt n=\id_{\sbl n}.
+  \]
+\end{definition}
+
+\begin{definition}[Concatenation of cells]
+  \label{def:ball-concatenation}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes.HasConcatenation}
+  \leanok
+  \uses{def:ball-shapes, def:ball-cell}
+  Ball shapes $\bshapes$ in $\cat M$ \emph{have concatenation of cells} if for every object $Z$ of
+  $\cat M$, every $n\ge0$ and all morphisms $c,c',c''\colon\sbl n\to Z$ such that there are a cell
+  from $c$ to $c'$ and a cell from $c'$ to $c''$ (Definition~\ref{def:ball-cell}), there is a cell
+  from $c$ to $c''$.
+\end{definition}
+
+\begin{definition}[Reversal of cells]
+  \label{def:ball-reversal}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes.HasReversal}
+  \leanok
+  \uses{def:ball-shapes, def:ball-cell}
+  Ball shapes $\bshapes$ in $\cat M$ \emph{have reversal of cells} if for every object $Z$ of
+  $\cat M$, every $n\ge0$ and all morphisms $c,c'\colon\sbl n\to Z$ such that there is a cell from
+  $c$ to $c'$ (Definition~\ref{def:ball-cell}), there is a cell from $c'$ to $c$.
+\end{definition}
+
+\begin{definition}[Operations on ball shapes]
+  \label{def:ball-operations}
+  \lean{HomotopyHypothesis.CategoryTheory.BallOperations}
+  \leanok
+  \uses{def:ball-degeneracies, def:ball-concatenation, def:ball-reversal}
+  Let $\bshapes$ be ball shapes in $\cat M$ that have concatenation of cells and reversal of cells
+  (Definitions~\ref{def:ball-concatenation} and~\ref{def:ball-reversal}). \emph{Operations} on
+  $\bshapes$ are degeneracies $\sdeg n$ on $\bshapes$ (Definition~\ref{def:ball-degeneracies}).
+  Ball shapes \emph{with operations} are ball shapes with concatenation and reversal of cells
+  together with degeneracies.
+\end{definition}
+
+\begin{remark}
+  \label{rem:ball-operations}
+  Every instance in this blueprint has all three parts: the ball shapes of models
+  (Definition~\ref{def:model-ball-operations}) get them from composition operations. The lemmas of
+  this chapter assume only the part their proofs use, so that, for example, the statement on
+  morphisms to a terminal object (Lemma~\ref{lem:ball-lifting-fibrant}) visibly needs degeneracies
+  alone. Concatenation and reversal are properties, existence statements about cells, while
+  degeneracies are data.
+\end{remark}
+
+\begin{lemma}[Identity cells]
+  \label{lem:ball-identity-cell}
+  \lean{HomotopyHypothesis.CategoryTheory.BallDegeneracies.isCellFromTo_degen}
+  \leanok
+  \uses{def:ball-degeneracies, def:ball-cell}
+  Let $\bshapes$ be ball shapes in $\cat M$ with degeneracies $\sdeg n$. For every morphism
+  $c\colon\sbl n\to Z$, the morphism $c\circ\sdeg n$ is a cell from $c$ to $c$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:ball-degeneracies}
+  \leanok
+  $c\circ\sdeg n\circ\ssrc n=c$ and $c\circ\sdeg n\circ\stgt n=c$, by the two equations of
+  Definition~\ref{def:ball-degeneracies}.
+\end{proof}
+
+\begin{lemma}[Either half of the condition suffices]
+  \label{lem:ball-lifting-one-side}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes.hasBallLifting_of_cells_to_image,
+    HomotopyHypothesis.CategoryTheory.BallShapes.hasBallLifting_of_cells_from_image}
+  \leanok
+  \uses{def:ball-lifting, def:ball-lifting-halves, def:ball-reversal}
+  Let $\bshapes$ be ball shapes in $\cat M$ with reversal of cells
+  (Definition~\ref{def:ball-reversal}), and $f\colon X\to Y$ a morphism of $\cat M$.
+  \begin{enumerate}
+    \item[(1)] If $f$ lies in $\Wshto\bshapes$ (Definition~\ref{def:ball-lifting-halves}), then $f$
+      lies in $\Wsh\bshapes$.
+    \item[(2)] If $f$ lies in $\Wshfrom\bshapes$, then $f$ lies in $\Wsh\bshapes$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:ball-reversal}
+  \leanok
+  In (1) the missing cell, from $f\circ a$ to $b$, is given by reversal
+  (Definition~\ref{def:ball-reversal}) from the cell from $b$ to $f\circ a$; in (2) reversal
+  gives the cell from $b$ to $f\circ a$.
+\end{proof}
+
+\begin{lemma}[Injective morphisms have homotopy lifting]
+  \label{lem:ball-lifting-injective}
+  \lean{HomotopyHypothesis.CategoryTheory.BallDegeneracies.hasBallLifting_of_inj}
+  \leanok
+  \uses{def:ball-lifting, def:ball-degeneracies, def:ball-families, def:injective}
+  Let $\bshapes$ be ball shapes in $\cat M$ with degeneracies. Every $\Ish\bshapes$-injective
+  morphism of $\cat M$ (Definition~\ref{def:injective}) lies in $\Wsh\bshapes$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-identity-cell}
+  \leanok
+  Let $f\colon X\to Y$ be $\Ish\bshapes$-injective and $(u,b)$ a lifting problem for $f$. The
+  square $(u,b)$ from $\sbd n$ to $f$ has a lift $a\colon\sbl n\to X$, with $a\circ\sbd n=u$ and
+  $f\circ a=b$. The identity cell $b\circ\sdeg n$ (Lemma~\ref{lem:ball-identity-cell}) is a cell
+  from $b$ to $f\circ a$ and a cell from $f\circ a$ to $b$.
+\end{proof}
+
+\begin{lemma}[Isomorphisms and identities have homotopy lifting]
+  \label{lem:ball-lifting-identity}
+  \lean{HomotopyHypothesis.CategoryTheory.BallDegeneracies.hasBallLifting_iso,
+    HomotopyHypothesis.CategoryTheory.BallDegeneracies.hasBallLifting_id}
+  \leanok
+  \uses{def:ball-lifting, def:ball-degeneracies, def:iso}
+  Let $\bshapes$ be ball shapes in $\cat M$ with degeneracies. Every isomorphism $e\colon X\to Y$ of
+  $\cat M$ (Definition~\ref{def:iso}) lies in $\Wsh\bshapes$; in particular $\id_X$ lies in
+  $\Wsh\bshapes$ for every object $X$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:lifting-iso, lem:ball-lifting-injective, def:iso-ops}
+  \leanok
+  Every morphism has the left lifting property against an isomorphism
+  (Lemma~\ref{lem:lifting-iso}), so $e$ is $\Ish\bshapes$-injective, and
+  Lemma~\ref{lem:ball-lifting-injective} applies. The identity $\id_X$ is the forward morphism of
+  the identity isomorphism of $X$ (Definition~\ref{def:iso-ops}).
+\end{proof}
+
+\begin{lemma}[Composites]
+  \label{lem:ball-lifting-comp}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes.hasBallLifting_comp}
+  \leanok
+  \uses{def:ball-lifting, def:ball-concatenation}
+  Let $\bshapes$ be ball shapes in $\cat M$ with concatenation of cells
+  (Definition~\ref{def:ball-concatenation}), and $f\colon X\to Y$ and
+  $g\colon Y\to Z$ morphisms of $\cat M$ in $\Wsh\bshapes$. Then $g\circ f$ lies in $\Wsh\bshapes$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-cell-comp, def:ball-concatenation}
+  \leanok
+  Let $(u,b)$ be a lifting problem for $g\circ f$, with $u\colon\ssp n\to X$ and
+  $b\colon\sbl n\to Z$.
+
+  Step 1. The pair $(f\circ u,b)$ is a lifting problem for $g$. A solution gives
+  $a_1\colon\sbl n\to Y$ with $a_1\circ\sbd n=f\circ u$, a cell $H_1$ from $b$ to $g\circ a_1$ and a
+  cell $H_1'$ from $g\circ a_1$ to $b$.
+
+  Step 2. The pair $(u,a_1)$ is a lifting problem for $f$. A solution gives $a\colon\sbl n\to X$
+  with $a\circ\sbd n=u$, a cell $H_2$ from $a_1$ to $f\circ a$ and a cell $H_2'$ from $f\circ a$ to
+  $a_1$.
+
+  Step 3. By Lemma~\ref{lem:ball-cell-comp}, $g\circ H_2$ is a cell from $g\circ a_1$ to
+  $g\circ f\circ a$, and $g\circ H_2'$ a cell from $g\circ f\circ a$ to $g\circ a_1$. Concatenation
+  (Definition~\ref{def:ball-concatenation}) of $H_1$ with $g\circ H_2$, and of $g\circ H_2'$ with
+  $H_1'$, gives a cell from $b$ to $(g\circ f)\circ a$ and a cell from $(g\circ f)\circ a$ to $b$.
+\end{proof}
+
+\begin{lemma}[Cancellation on the left]
+  \label{lem:ball-lifting-cancel-left}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes.hasBallLifting_cancel_left}
+  \leanok
+  \uses{def:ball-lifting, def:ball-reversal}
+  Let $\bshapes$ be ball shapes in $\cat M$ with reversal of cells, and $f\colon X\to Y$ and
+  $g\colon Y\to Z$ morphisms of $\cat M$ such that $g\circ f$ and $g$ lie in $\Wsh\bshapes$. Then
+  $f$ lies in $\Wsh\bshapes$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-lifting-one-side, def:ball-shapes}
+  \leanok
+  By Lemma~\ref{lem:ball-lifting-one-side}(1) it suffices that $f$ lies in $\Wshto\bshapes$: for a
+  lifting problem $(u,b)$ for $f$, we find $a\colon\sbl n\to X$ with $a\circ\sbd n=u$ and a cell
+  from $b$ to $f\circ a$.
+
+  Step 1. Since $g\circ b\circ\sbd n=g\circ f\circ u$, the pair $(u,g\circ b)$ is a lifting
+  problem for $g\circ f$. A solution gives $a$ with $a\circ\sbd n=u$ and a cell $H$ from $g\circ b$
+  to $g\circ f\circ a$.
+
+  Step 2. Since $b\circ\sbd n=f\circ u=f\circ a\circ\sbd n$, condition (3) of
+  Definition~\ref{def:ball-shapes} gives $v\colon\ssp{n+1}\to Y$ with $v\circ\shemis n=b$ and
+  $v\circ\shemit n=f\circ a$. The morphisms $g\circ v$ and $H\circ\sbd{n+1}$ out of $\ssp{n+1}$
+  are equal: both give $g\circ b$ after $\shemis n$ and $g\circ f\circ a$ after $\shemit n$, by
+  condition (1) and the choice of $H$, and the morphism of condition (3) with these composites is
+  unique.
+
+  Step 3. So $(v,H)$ is a lifting problem for $g$ in dimension $n+1$. A solution gives
+  $K\colon\sbl{n+1}\to Y$ with $K\circ\sbd{n+1}=v$. By condition (1),
+  $K\circ\ssrc n=K\circ\sbd{n+1}\circ\shemis n=v\circ\shemis n=b$ and likewise
+  $K\circ\stgt n=f\circ a$: $K$ is a cell from $b$ to $f\circ a$.
+\end{proof}

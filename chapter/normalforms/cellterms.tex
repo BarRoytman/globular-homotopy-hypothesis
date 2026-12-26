@@ -1,0 +1,409 @@
+% Lean: HomotopyHypothesis/NormalForm/{CellTermsDefs,CellTerms,CellTermsUnique}.lean.
+\section{Terms of the cells of a relative cell complex}
+\label{sec:normal-form-cell-terms}
+
+Throughout this section the notation of Section~\ref{sec:normal-form-cells} is in force:
+$\Theta$ and $\gext D$ are globular extensions, $F\colon\Theta\to\gext D$ is a morphism of
+globular extensions with a presentation $P$ as a relative cellular morphism, whose generators $g$
+have arities $\arity g$, numbers $\gendim g$ and cells
+$\genfill g\in\Cells{\gext D}{\gendim g+1}{F(\arity g)}$, and $Q$ is a presentation of a morphism
+$i\colon X\to Y$ of models of $\gext D$ as a relative cell complex, with index set $\modidx Q$
+and attached cells $\modcellof Qs$, $s\in\modidx Q$. In addition, $(T_g,c^g)_g$ is a family of
+globular sum structures, one on the arity $\arity g$ of each generator $g$ of the tower of $P$
+(Definition~\ref{def:globular-sum-structure}): $T_g$ is a table of width $m_g$, and the legs
+$c^g_v$, for the vertices $v$ of the zigzag graph $\ZigGr{m_g}$, are $T_g(v)$-cells of $\Theta$
+at $\arity g$ that form a colimit cocone under $\incl\circ\diag{T_g}$ with vertex $\arity g$.
+Each result says whether it assumes $\Theta$ to be a globular completion.
+
+The section describes the cells of $Y$ by terms over a signature in the sense of
+Section~\ref{sec:terms}. A term of $Q$ is an old leaf $\sigleaf x$ for a cell $x$ of $X$, an
+attached leaf $\sigleaf s$ for an index $s\in\modidx Q$, or a node $\signode g{t_j}{j\le m_g}$
+of a generator $g$ and terms $t_j$, one for each long vertex $\zlong j$ of $\ZigGr{m_g}$. The
+leaves have the values $i(x)$ and $\modcellof Qs$, and the node has the value
+$\modres{\genfill g}w$ whenever its children have as values the long components
+$\modres{F(c^g_{\zlong j})}w$ of an element $w\in Y(F(\arity g))$
+(Definition~\ref{def:cell-term}). A term is reduced if it is a leaf, or a node whose children are
+reduced and not all old leaves (Definition~\ref{def:reduced-term}). Every term has at most one
+value, and over a globular completion every cell of $Y$ is the value of exactly one reduced term
+(Theorem~\ref{thm:cell-terms}). Every term has a finite height, and over a completion a reduced
+term with the value $y$ has height at most $\rho(y)$ for every function $\rho$ on the cells of
+$Y$ that is larger on each generated cell $\modres{\genfill g}w$, with $w$ not in the image of
+$i$, than on the long components of $w$ (Theorem~\ref{thm:cell-terms-height}); the ranks of
+Theorem~\ref{thm:normal-form-rank} are such functions (Remark~\ref{rem:cell-terms-height}).
+
+The results are corollaries of the normal form of cells. That a term has at most one value needs
+no completion: the long components of an element determine it, because the model $Y$ sends the
+colimit cocone $\cimg F{c^g}$ to a limit (Lemmas~\ref{lem:image-cocone}
+and~\ref{lem:element-ext-long}). That every cell is the value of a reduced term is an induction on
+cells (Lemma~\ref{lem:cell-induction}), which runs on the ranks. At a generated cell
+$\modres{\genfill g}w$, with $w$ not in the image of $i$, the node of reduced terms of the long
+components of $w$ is reduced: the image of $i$ is a submodel of $Y$, so it does not contain all
+the long components of $w$ (Lemma~\ref{lem:amalgamation-closed-long}). Uniqueness is an induction
+on terms. A reduced term has an old value only if it is an old leaf, so the element $w$ of a
+reduced node is not in the image of $i$ (Lemma~\ref{lem:reduced-term-old}), and the injectivity
+of the normal-form map of cells (Theorem~\ref{thm:normal-form}) recovers the kind of a reduced
+term, and its datum, from its value.
+
+Three points are not standard. First, a node has one child for each long vertex of the zigzag
+graph of $T_g$, not one for each vertex: the restriction of $w$ along a short leg
+$c^g_{\zshort j}$ is a face of its restriction along the long leg $c^g_{\zlong j}$
+(Lemma~\ref{lem:cocone-short-leg}), so children at the short vertices would repeat faces of the
+other children (Remark~\ref{rem:cell-term-long}). Second, the one-to-one correspondence between
+the reduced terms that have a value and the cells of $Y$ is stated in two parts, that every term
+has at most one value and that every cell is the value of exactly one reduced term, and not as the
+bijectivity of a map as in Theorem~\ref{thm:normal-form}. The value is a relation, because a map
+would have to choose the element $w$ of every node (Remark~\ref{rem:cell-terms-two-parts}).
+Third, the globular sum structures are a parameter of the terms. None is chosen once and for all;
+over a completion a family of them exists (Remark~\ref{rem:globular-sum-structure}), and every
+statement holds for every family. The terms of this section are unrelated to the terms of
+Section~\ref{sec:filling-exists}, which name the morphisms of a filling extension.
+
+\begin{definition}[Terms of a relative cell complex, and their values]
+  \label{def:cell-term}
+  \lean{HomotopyHypothesis.Model.CellTerm, HomotopyHypothesis.Model.CellTerm.HasValue}
+  \leanok
+  \uses{def:rel-cellular, def:presentation-generators, def:tower-generator,
+    def:globular-sum-structure, def:image-cell, def:rel-cell-complex, def:presentation-index,
+    def:presheaf-cell, def:sig-term}
+  Let $\Theta$ and $\gext D$ be globular extensions, $F\colon\Theta\to\gext D$ a morphism of
+  globular extensions with a presentation $P$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}), whose generators $g$ have arities $\arity g$, numbers
+  $\gendim g$ and cells $\genfill g\in\Cells{\gext D}{\gendim g+1}{F(\arity g)}$
+  (Definition~\ref{def:presentation-generators}), $(T_g,c^g)_g$ a family of globular sum
+  structures, one on the arity $\arity g$ of each generator $g$ of the tower of $P$
+  (Definition~\ref{def:globular-sum-structure}), with $m_g=\width(T_g)$, and $Q$ a presentation
+  of a morphism $i\colon X\to Y$ of models of $\gext D$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}), with index set $\modidx Q$ and attached cells
+  $\modcellof Qs$ (Definition~\ref{def:presentation-index}).
+  \begin{enumerate}
+    \item[(1)] For a generator $g$ and an element $w\in Y(F(\arity g))$, the \emph{long
+      components} of $w$ are the cells $\modres{F(c^g_{\zlong j})}w$ of $Y$, for $j\le m_g$,
+      where $F(c^g_{\zlong j})\in\Cells{\gext D}{T_g(\zlong j)}{F(\arity g)}$ is the image of the
+      leg $c^g_{\zlong j}$ at the long vertex $\zlong j$ of $\ZigGr{m_g}$
+      (Definitions~\ref{def:zigzag} and~\ref{def:image-cell}); the long component at $\zlong j$
+      is a $T_g(\zlong j)$-cell.
+    \item[(2)] The \emph{terms of $Q$} are the elements of
+      $\sigterms{\modcells X\sqcup\modidx Q}V$, the terms with leaves in
+      $\modcells X\sqcup\modidx Q$ over the signature $V=(\{0,\dots,m_g\})_g$ indexed by the
+      generators $g$ of the tower of $P$ (Definitions~\ref{def:presheaf-cell}
+      and~\ref{def:sig-term}). They are of three kinds: the
+      \emph{old leaves} $\sigleaf x$, for $k\ge0$ and a $k$-cell $x$ of $X$, where $\sigleaf x$
+      is the leaf of $(k,x)\in\modcells X$; the \emph{attached leaves} $\sigleaf s$, for
+      $s\in\modidx Q$; and the nodes $\signode g{t_j}{j\le m_g}$, with one child $t_j$ for each
+      long vertex $\zlong j$ of $\ZigGr{m_g}$.
+    \item[(3)] The relation \emph{$t$ has the value $y$}, between the terms $t$ of $Q$ and the
+      cells $y\in\modcells Y$ of $Y$ of all dimensions, is the least relation with the following
+      three properties.
+      \begin{enumerate}
+        \item[(a)] For every $k\ge0$ and every $k$-cell $x$ of $X$, the old leaf $\sigleaf x$
+          has the value $(k,i(x))$.
+        \item[(b)] For every $s\in\modidx Q$, the attached leaf $\sigleaf s$ has the value
+          $\modcellof Qs$.
+        \item[(c)] For every generator $g$ of the tower of $P$, every family $(t_j)_{j\le m_g}$
+          of terms of $Q$ and every $w\in Y(F(\arity g))$: if $t_j$ has the value
+          $(T_g(\zlong j),\modres{F(c^g_{\zlong j})}w)$ for every $j\le m_g$, then the node
+          $\signode g{t_j}{j\le m_g}$ has the value $(\gendim g+1,\modres{\genfill g}w)$.
+      \end{enumerate}
+  \end{enumerate}
+  For a $k$-cell $y$ of $Y$, we say that $t$ has the value $y$ when $t$ has the value $(k,y)$.
+\end{definition}
+
+\begin{remark}[Children at the long vertices]
+  \label{rem:cell-term-long}
+  A node of a generator $g$ has one child for each long vertex of $\ZigGr{m_g}$, and none for
+  the short vertices. Let $w\in Y(F(\arity g))$. The image $\cimg F{c^g}$ of the cocone of
+  $(T_g,c^g)$ is a colimit cocone with vertex $F(\arity g)$ and legs $F(c^g_v)$
+  (Lemma~\ref{lem:image-cocone}), and the model $Y$ sends it to a limit
+  (Definition~\ref{def:model}), so $w$ is determined by its components $\modres{F(c^g_v)}w$ at
+  all the vertices $v$ of $\ZigGr{m_g}$ (Lemma~\ref{lem:sends-to-limit-ext}). For $j<m_g$, the leg
+  of $\cimg F{c^g}$ at the short vertex $\zshort j$ is
+  $F(c^g_{\zlong j})\circ\incl(\sigmaf_{T_g(\zshort j),T_g(\zlong j)})$
+  (Lemma~\ref{lem:cocone-short-leg}), so the component of $w$ at $\zshort j$ is a face of its long
+  component at $\zlong j$. Hence the long components alone determine $w$
+  (Lemma~\ref{lem:element-ext-long}), and a sub-presheaf of $Y$ closed under amalgamation contains
+  $w$ as soon as it contains the long components of $w$
+  (Lemma~\ref{lem:amalgamation-closed-long}). The proof of Theorem~\ref{thm:cell-terms} uses the
+  first fact in part~(1) and the second in the existence half of part~(2), and children at the
+  short vertices would be terms for faces of the other children. For instance, if $T_g$ has width
+  $1$, with $T_g(\zlong 0)=T_g(\zlong 1)=1$ and $T_g(\zshort 0)=0$, so that $\arity g$ is a
+  globular sum of two $1$-cells glued along a $0$-cell, a node of $g$ has two children, terms for
+  the two $1$-cells, and none for the $0$-cell they share. The terms depend on the family of
+  structures: if $\arity g$ is a globe $\incl(\D n)$ and $(T_g,c^g)$ is the point table $\pt n$
+  with the width-zero cocone, whose leg is the identity (Definition~\ref{def:zero-cocone}; it is
+  a colimit cocone by Lemma~\ref{lem:point-colimit}), a node of $g$ has a single child, a term
+  for $w$ itself.
+\end{remark}
+
+\begin{definition}[Reduced terms]
+  \label{def:reduced-term}
+  \lean{HomotopyHypothesis.Model.CellTerm.Reduced, HomotopyHypothesis.Model.CellTerm.IsOldLeaf}
+  \leanok
+  \uses{def:rel-cellular, def:presentation-generators, def:tower-generator,
+    def:globular-sum-structure, def:rel-cell-complex, def:presheaf-cell, def:cell-term}
+  Let $\Theta$ and $\gext D$ be globular extensions, $F\colon\Theta\to\gext D$ a morphism of
+  globular extensions with a presentation $P$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}), with generators $g$
+  (Definition~\ref{def:presentation-generators}),
+  $(T_g,c^g)_g$ a family of globular sum structures, one on the arity of each generator $g$ of the
+  tower of $P$ (Definition~\ref{def:globular-sum-structure}), with $m_g=\width(T_g)$, and $Q$ a
+  presentation of a morphism $i\colon X\to Y$ of models of $\gext D$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}). A term $t$ of $Q$ (Definition~\ref{def:cell-term}) is
+  an \emph{old leaf} if $t=\sigleaf x$ for some $k\ge0$ and some $k$-cell $x$ of $X$. The set of
+  \emph{reduced} terms of $Q$ is the least set of terms of $Q$ with the following two properties.
+  \begin{enumerate}
+    \item[(1)] Every leaf $\sigleaf l$, for $l\in\modcells X\sqcup\modidx Q$, is reduced.
+    \item[(2)] For every generator $g$ of the tower of $P$ and every family $(t_j)_{j\le m_g}$ of
+      terms of $Q$: if $t_j$ is reduced for every $j\le m_g$, and $t_{j_0}$ is not an old leaf for
+      some $j_0\le m_g$, then the node $\signode g{t_j}{j\le m_g}$ is reduced.
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Old values of reduced terms]
+  \label{lem:reduced-term-old}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.cellTerm_isOldLeaf,
+    HomotopyHypothesis.Globular.IsCompletion.cellTerm_node_not_old}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:presentation-generators, def:tower-generator,
+    def:globular-sum-structure, def:image-cell, def:rel-cell-complex, def:presheaf-cell,
+    def:cell-term, def:reduced-term}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}),
+  $F\colon\Theta\to\gext D$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism (Definition~\ref{def:rel-cellular}), whose generators $g$ have
+  arities $\arity g$ and cells $\genfill g$ (Definition~\ref{def:presentation-generators}),
+  $(T_g,c^g)_g$ a family of globular sum structures, one on the arity $\arity g$ of each generator
+  $g$ of the tower of $P$ (Definition~\ref{def:globular-sum-structure}), with $m_g=\width(T_g)$,
+  and $Q$ a presentation of a morphism $i\colon X\to Y$ of models of $\gext D$ as a relative cell
+  complex (Definition~\ref{def:rel-cell-complex}).
+  \begin{enumerate}
+    \item[(1)] Let $t$ be a reduced term of $Q$ (Definition~\ref{def:reduced-term}) and $y$ a
+      cell of $Y$ such that $t$ has the value $y$ (Definition~\ref{def:cell-term}) and
+      $y=(k,i(x))$ for some $k\ge0$ and some $k$-cell $x$ of $X$. Then $t$ is an old leaf.
+    \item[(2)] Let $g$ be a generator of the tower of $P$, $(t_j)_{j\le m_g}$ a family of terms
+      of $Q$ such that the node $\signode g{t_j}{j\le m_g}$ is reduced, and $w\in Y(F(\arity g))$
+      such that $t_j$ has the value $\modres{F(c^g_{\zlong j})}w$ for every $j\le m_g$. Then $w$
+      is not $i(x)$ for any $x\in X(F(\arity g))$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:normal-form, def:normal-cell-map, def:presheaf-hom, def:sig-term, def:cell-term,
+    def:reduced-term}
+  \leanok
+  Write $\ncmap PQ$ for the normal-form map of cells (Definition~\ref{def:normal-cell-map}); it is
+  injective, since $\Theta$ is a globular completion (Theorem~\ref{thm:normal-form}). The
+  relation of Definition~\ref{def:cell-term} is the least one with properties~(a)--(c), so each
+  value of a term comes from the property for its kind; likewise a reduced node comes from
+  property~(2) of Definition~\ref{def:reduced-term}.
+
+  (1) By induction on $t$ (Definition~\ref{def:sig-term}), for every cell $y$. If $t$ is an old
+  leaf, there is nothing to prove. If $t=\sigleaf s$ is an attached leaf, then
+  $y=\modcellof Qs=\ncmap PQ(s)$ by property~(b), while $y=(k,i(x))=\ncmap PQ(k,x)$; the index
+  $s$ and the cell $(k,x)$ lie in different summands of the domain of $\ncmap PQ$, which
+  contradicts its injectivity. Let
+  $t=\signode g{t_j}{j\le m_g}$ be a reduced node. By property~(c), $y=(\gendim g+1,
+  \modres{\genfill g}w)$ for some $w\in Y(F(\arity g))$ such that $t_j$ has the value
+  $\modres{F(c^g_{\zlong j})}w$ for every $j$. As $t$ is reduced, every $t_j$ is reduced and some
+  $t_{j_0}$ is not an old leaf. If $w=i(x')$ for some $x'\in X(F(\arity g))$, then by the
+  naturality of $i$ (Definition~\ref{def:presheaf-hom}) the value of $t_{j_0}$ would be the old
+  cell $\modres{F(c^g_{\zlong{j_0}})}{i(x')}=i\bigl(\modres{F(c^g_{\zlong{j_0}})}{x'}\bigr)$, and
+  $t_{j_0}$ would be an old leaf by the induction hypothesis. So $w$ is not in the image of $i$,
+  the pair $(g,w)$ lies in the third summand of the domain of $\ncmap PQ$, and
+  $y=\ncmap PQ(g,w)$. Since also $y=\ncmap PQ(k,x)$, this contradicts the injectivity of
+  $\ncmap PQ$. So only the case of an old leaf occurs.
+
+  (2) Some child $t_{j_0}$ is reduced and not an old leaf. If $w=i(x)$, then, as in~(1), $t_{j_0}$
+  has the old value $i\bigl(\modres{F(c^g_{\zlong{j_0}})}x\bigr)$, and $t_{j_0}$ is an old leaf
+  by~(1), which is not the case.
+\end{proof}
+
+\begin{theorem}[Terms of the cells of a relative cell complex]
+  \label{thm:cell-terms}
+  \lean{HomotopyHypothesis.Model.CellTerm.value_unique,
+    HomotopyHypothesis.Globular.IsCompletion.exists_unique_reduced_cellTerm}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:presentation-generators, def:tower-generator,
+    def:globular-sum-structure, def:rel-cell-complex, def:presheaf-cell, def:cell-term,
+    def:reduced-term}
+  Let $\Theta$ and $\gext D$ be globular extensions, $F\colon\Theta\to\gext D$ a morphism of
+  globular extensions with a presentation $P$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}), whose generators $g$ have arities $\arity g$, numbers
+  $\gendim g$ and cells $\genfill g$ (Definition~\ref{def:presentation-generators}),
+  $(T_g,c^g)_g$ a family of globular sum structures, one on the arity $\arity g$ of each generator
+  $g$ of the tower of $P$ (Definition~\ref{def:globular-sum-structure}), and $Q$ a presentation
+  of a morphism $i\colon X\to Y$ of models of $\gext D$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}).
+  \begin{enumerate}
+    \item[(1)] Every term of $Q$ has at most one value: if a term $t$ of $Q$ has the value $y$ and
+      the value $y'$ (Definition~\ref{def:cell-term}), for cells $y,y'\in\modcells Y$, then
+      $y=y'$.
+    \item[(2)] If $\Theta$ is a globular completion (Definition~\ref{def:completion}), every cell
+      $y$ of $Y$, of any dimension, is the value of exactly one reduced term of $Q$
+      (Definition~\ref{def:reduced-term}): some reduced term $t$ of $Q$ has the value $y$, and
+      every reduced term of $Q$ with the value $y$ equals $t$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:image-cocone, def:image-cocone, def:model, lem:element-ext-long, def:cellular,
+    def:cellular-over, def:is-rel-cellular, cor:complex-injective, lem:submodel-image,
+    lem:cell-induction, lem:amalgamation-closed-long, thm:normal-form, def:normal-cell-map,
+    lem:reduced-term-old, def:sig-term, def:globular-sum-structure, def:cell-term,
+    def:reduced-term}
+  \leanok
+  As in the proof of Lemma~\ref{lem:reduced-term-old}, each value of a term comes from the
+  property of Definition~\ref{def:cell-term} for its kind, and a reduced node comes from
+  property~(2) of Definition~\ref{def:reduced-term}. For every generator $g$, the cocone of
+  $(T_g,c^g)$ is a colimit cocone (Definition~\ref{def:globular-sum-structure}), so its image
+  $\cimg F{c^g}$, with vertex $F(\arity g)$ and legs $F(c^g_v)$
+  (Definition~\ref{def:image-cocone}), is a colimit cocone under $\incl\circ\diag{T_g}$ in
+  $\gext D$ (Lemma~\ref{lem:image-cocone}).
+
+  (1) By induction on $t$ (Definition~\ref{def:sig-term}), for all $y$ and $y'$. If $t=\sigleaf x$
+  is an old leaf, both values are $(k,i(x))$, by property~(a); if $t=\sigleaf s$ is an attached
+  leaf, both are $\modcellof Qs$, by property~(b). Let $t=\signode g{t_j}{j\le m_g}$. By
+  property~(c), $y=(\gendim g+1,\modres{\genfill g}w)$ and
+  $y'=(\gendim g+1,\modres{\genfill g}{w'})$ for elements $w,w'\in Y(F(\arity g))$ such that
+  $t_j$ has the values $\modres{F(c^g_{\zlong j})}w$ and $\modres{F(c^g_{\zlong j})}{w'}$ for
+  every $j\le m_g$. By the induction hypothesis these are equal for every $j$. The model $Y$
+  sends the colimit cocone $\cimg F{c^g}$ to a limit (Definition~\ref{def:model}), so $w=w'$ by
+  Lemma~\ref{lem:element-ext-long}, and $y=y'$. No completion is used.
+
+  (2), existence. Since $\Theta$ is a globular completion and $P$ presents $F$ as a relative
+  cellular morphism, $\gext D$ is cellular (Definitions~\ref{def:is-rel-cellular},
+  \ref{def:cellular-over} and~\ref{def:cellular}). So $i$ is injective at every object of
+  $\gext D$ (Corollary~\ref{cor:complex-injective}), in particular on cells, and its image
+  $\img i$ is a submodel of $Y$ (Lemma~\ref{lem:submodel-image}). We apply induction on cells
+  (Lemma~\ref{lem:cell-induction}) to the property ``$y$ is the value of a reduced term of $Q$''.
+  An old cell $(k,i(x))$ is the value of the old leaf $\sigleaf x$, and an attached cell
+  $\modcellof Qs$ is the value of the attached leaf $\sigleaf s$; leaves are reduced, and the
+  hypotheses on the source and the target of an attached cell are not used. Let $g$ be a
+  generator and $w\in Y(F(\arity g))$ an element that is not $i(x)$ for any
+  $x\in X(F(\arity g))$, and suppose that every cell $\modres{F(u)}w$, for $u$ a cell of $\Theta$
+  at $\arity g$, is the value of a reduced term. For every $j\le m_g$, choose a reduced term $t_j$
+  with the value $\modres{F(c^g_{\zlong j})}w$, the case $u=c^g_{\zlong j}$; the formalization
+  makes this choice by the axiom of choice. By property~(c), the node $\signode g{t_j}{j\le m_g}$
+  has the value $\modres{\genfill g}w$. It is reduced if some $t_j$ is not an old leaf. By
+  Lemma~\ref{lem:amalgamation-closed-long}, applied to the sub-presheaf $\img i$, which is closed
+  under amalgamation in $Y$, and to the colimit cocone $\cimg F{c^g}$, the element $w$ would lie
+  in $\img i$ if all its long components did. So for some $j_0\le m_g$ the long component
+  $\modres{F(c^g_{\zlong{j_0}})}w$ is not in $\img i$. An old leaf $\sigleaf x$, for a $k$-cell
+  $x$ of $X$, has only the value $(k,i(x))$, so $t_{j_0}$ is not an old leaf. The hypotheses on the
+  source and the target of $\modres{\genfill g}w$, and on the cells $\modres{F(u)}w$ for the cells
+  $u$ that are not long legs, are not used.
+
+  (2), uniqueness. By induction on $t$: for every reduced term $t'$ and every cell $y$, if $t$ is
+  reduced and $t$ and $t'$ both have the value $y$, then $t=t'$. The value of a reduced term is
+  $\ncmap PQ$ of its datum (Definition~\ref{def:normal-cell-map}): of the cell $(k,x)$ for an old
+  leaf $\sigleaf x$, of the index $s$ for an attached leaf $\sigleaf s$, and of the pair $(g,w)$
+  for a node $\signode g{t_j}{j\le m_g}$ whose value comes from $w$ by property~(c); this pair
+  lies in the third summand of the domain of $\ncmap PQ$, since $w$ is not in the image of $i$ by
+  Lemma~\ref{lem:reduced-term-old}(2). The map $\ncmap PQ$ is injective
+  (Theorem~\ref{thm:normal-form}), so $t$ and $t'$ are of the same kind and have the same datum.
+  Two leaves with the same datum are equal. Two nodes $\signode g{t_j}{j\le m_g}$ and
+  $\signode g{t'_j}{j\le m_g}$ with the same pair $(g,w)$ have reduced children, and $t_j$ and
+  $t'_j$ both have the value $\modres{F(c^g_{\zlong j})}w$, so $t_j=t'_j$ by the induction
+  hypothesis, for every $j\le m_g$; hence the two nodes are equal
+  (Definition~\ref{def:sig-term}). The formalization proves the existence and the uniqueness
+  separately and assembles them into part~(2).
+\end{proof}
+
+\begin{remark}[A one-to-one correspondence in two parts]
+  \label{rem:cell-terms-two-parts}
+  Over a completion, Theorem~\ref{thm:cell-terms} says that the relation ``$t$ has the value
+  $y$'', restricted to the reduced terms of $Q$ that have a value, is the graph of a bijection
+  onto $\modcells Y$: part~(1) makes the value of a term well defined, and part~(2) says that the
+  resulting map from these reduced terms to $\modcells Y$ is injective and surjective. The other
+  results of the chapter that state ``exactly one, with unique data'' state the bijectivity of a
+  map (Theorems~\ref{thm:normal-form} and~\ref{thm:cellular-morphisms}). Here the formalization
+  defines no map, since the value is a relation. A function on terms would have to choose, at a
+  node whose children have values, an element $w\in Y(F(\arity g))$ with these values as long
+  components, by the axiom of choice and behind a case split on whether such an element exists;
+  the relation transcribes properties~(a)--(c) of Definition~\ref{def:cell-term} with no choice.
+
+  Part~(2) concerns reduced terms. Over a completion, let $\signode g{t_j}{j\le m_g}$ be a node
+  whose children are old leaves with the long components of an element $w\in Y(F(\arity g))$ as
+  values. The image of $i$ is a submodel of $Y$ (Corollary~\ref{cor:complex-injective} and
+  Lemma~\ref{lem:submodel-image}, as in the proof of Theorem~\ref{thm:cell-terms}), so $w=i(x)$
+  for some $x\in X(F(\arity g))$ (Lemma~\ref{lem:amalgamation-closed-long}), and the value
+  $\modres{\genfill g}w=i(\modres{\genfill g}x)$ of the node is also the value of the old leaf
+  $\sigleaf{\modres{\genfill g}x}$. Such a node is not reduced.
+\end{remark}
+
+\begin{theorem}[Heights of the terms of cells]
+  \label{thm:cell-terms-height}
+  \lean{HomotopyHypothesis.Model.CellTerm.exists_heightLE,
+    HomotopyHypothesis.Globular.IsCompletion.cellTerm_heightLE_of_hasValue}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:presentation-generators, def:tower-generator,
+    def:globular-sum-structure, def:image-cell, def:rel-cell-complex, def:presheaf-cell,
+    def:cell-term, def:reduced-term, def:term-height}
+  Let $\Theta$ and $\gext D$ be globular extensions, $F\colon\Theta\to\gext D$ a morphism of
+  globular extensions with a presentation $P$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}), whose generators $g$ have arities $\arity g$, numbers
+  $\gendim g$ and cells $\genfill g$ (Definition~\ref{def:presentation-generators}),
+  $(T_g,c^g)_g$ a family of globular sum structures, one on the arity $\arity g$ of each generator
+  $g$ of the tower of $P$ (Definition~\ref{def:globular-sum-structure}), with $m_g=\width(T_g)$,
+  and $Q$ a presentation of a morphism $i\colon X\to Y$ of models of $\gext D$ as a relative cell
+  complex (Definition~\ref{def:rel-cell-complex}).
+  \begin{enumerate}
+    \item[(1)] For every term $t$ of $Q$ (Definition~\ref{def:cell-term}) there is a natural
+      number $n$ such that $t$ has height at most $n$ (Definition~\ref{def:term-height}).
+    \item[(2)] Suppose that $\Theta$ is a globular completion (Definition~\ref{def:completion}),
+      and let $\rho\colon\modcells Y\to\mathbb N$ be a function, written $\rho(y)$ for a cell $y$
+      of $Y$ of any dimension, such that
+      \[
+        \rho\bigl(\modres{F(c^g_{\zlong j})}w\bigr)<\rho\bigl(\modres{\genfill g}w\bigr)
+      \]
+      for every generator $g$ of the tower of $P$, every $w\in Y(F(\arity g))$ that is not $i(x)$
+      for any $x\in X(F(\arity g))$, and every $j\le m_g$. Then for every cell $y$ of $Y$, every
+      reduced term of $Q$ (Definition~\ref{def:reduced-term}) with the value $y$ has height at
+      most $\rho(y)$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:term-height-finite, def:finite-set, def:zigzag-bound, lem:zigzag-bound,
+    lem:reduced-term-old, lem:term-height-mono, def:term-height, def:cell-term,
+    def:reduced-term}
+  \leanok
+  (1) The terms of $Q$ are the terms over the signature $V=(\{0,\dots,m_g\})_g$
+  (Definition~\ref{def:cell-term}), and each set $\{0,\dots,m_g\}$ is finite
+  (Definition~\ref{def:finite-set}): a family $(n_j)_{j\le m_g}$ of natural numbers is bounded by
+  its sum $\zbound{m_g+1}{n_0,\dots,n_{m_g}}$ (Definition~\ref{def:zigzag-bound} and
+  Lemma~\ref{lem:zigzag-bound}(i)). Lemma~\ref{lem:term-height-finite} gives the claim. No
+  completion is used.
+
+  (2) By induction on $t$, for every cell $y$. A leaf has height at most $\rho(y)$, by
+  property~(1) of Definition~\ref{def:term-height}. Let $t=\signode g{t_j}{j\le m_g}$ be a
+  reduced node with the value $y$. The relation of Definition~\ref{def:cell-term} is the least
+  one with its properties~(a)--(c), so by property~(c) $y=(\gendim g+1,\modres{\genfill g}w)$ for
+  some $w\in Y(F(\arity g))$ such that $t_j$ has the value $\modres{F(c^g_{\zlong j})}w$ for
+  every $j\le m_g$; and every $t_j$ is reduced (Definition~\ref{def:reduced-term}). By
+  Lemma~\ref{lem:reduced-term-old}(2), $w$ is not $i(x)$ for any $x$, so the hypothesis on $\rho$
+  gives $\rho(\modres{F(c^g_{\zlong j})}w)<\rho(y)$ for every $j\le m_g$. The long row contains
+  the vertex $\zlong 0$, so $\rho(y)>0$, that is, $\rho(y)=m+1$ for a natural number $m$. By the
+  induction hypothesis, each $t_j$ has height at most $\rho(\modres{F(c^g_{\zlong j})}w)\le m$,
+  hence at most $m$ (Lemma~\ref{lem:term-height-mono}). So $t$ has height at most $m+1=\rho(y)$,
+  by property~(2) of Definition~\ref{def:term-height}.
+\end{proof}
+
+\begin{remark}[Heights and ranks]
+  \label{rem:cell-terms-height}
+  Every rank $\rho$ of Theorem~\ref{thm:normal-form-rank} satisfies the hypothesis of
+  part~(2) of Theorem~\ref{thm:cell-terms-height}: its property~(b)(3), applied to the
+  $T_g(\zlong j)$-cell $u=c^g_{\zlong j}$ of $\Theta$ at $\arity g$, gives
+  $\rho(\modres{F(c^g_{\zlong j})}w)<\rho(\modres{\genfill g}w)$ for every $w$ that is not in the
+  image of $i$. So does the stage rank for every presentation $Q'$ as in
+  Lemma~\ref{lem:normal-form-stage-rank}, by its part~(3). Over a completion, the reduced term of a
+  cell $y$ therefore has height at most $\rho(y)$ for every such $\rho$. The formalization does
+  not state this consequence, and the theorem keeps only the hypothesis its proof uses.
+
+  The finiteness of part~(1) does not come from the ranks. Every term is finite, whatever its
+  value, because every node has finitely many children (Lemma~\ref{lem:term-height-finite} and
+  Remark~\ref{rem:term-height-finite}). The ranks are what makes every cell the value of a term:
+  the existence half of Theorem~\ref{thm:cell-terms}(2) is an induction on cells, which runs on
+  the ranks (Lemma~\ref{lem:cell-induction}). The heights of terms do not form a rank in the sense
+  of Theorem~\ref{thm:normal-form-rank}: an attached leaf $\sigleaf s$ has height at most $0$,
+  whatever the dimension of its value $\modcellof Qs$, whereas a rank is positive on the attached
+  cells and larger on an attached cell of positive dimension than on its source and its target.
+\end{remark}

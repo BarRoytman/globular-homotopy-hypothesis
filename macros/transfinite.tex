@@ -1,0 +1,50 @@
+% Macros added for the chapter "Towers and complexes of ordinal length".
+% Each macro is the notation fixed in the section named in its comment; the notation subsection
+% of the conventions chapter for this chapter lists it. The chapter writes towers of length I, of
+% globular extensions and of models alike, in bold with \celltower (macros/cellular.tex), the set
+% of generators of a tower of length I with \towerGens (macros/cellular.tex), and the index set
+% and the attached cells of a presentation of length I with \modidx and \modcellof
+% (macros/models.tex), as for towers and presentations indexed by the natural numbers; the
+% stages of a chain of models are written with \modstage (macros/models.tex). The well-ordered
+% set of the stages of length I, its base, the index in N and the predecessor of a stage of
+% length N, and the chain of length N of a chain are \stageset, \stagebase, \natidx, \natpred
+% and \chainnat (macros/wellorders.tex).
+
+% Towers of length I (Section "Towers of length I"): a generator adjoined at t, or a cell
+% attached at t in a tower of models (Section "Relative cell complexes of length I"), has a source
+% stage below t, at which its parallel pair, or its boundary datum, lies.
+\newcommand{\tsrc}[1]{\operatorname{src}(#1)}          % \tsrc{t,j}, \tsrc{g}: the source stage of the generator j adjoined at t, of the generator g; also of a cell attached at t
+
+% Towers and presentations of length N (Sections "Towers of length I" and "Relative cell
+% complexes of length I"): the tower of length N of a cellular tower T, and the presentation of
+% length N of a presentation P indexed by the natural numbers, of a morphism of globular
+% extensions or of a morphism of models. The argument is braced so that bold arguments work.
+\newcommand{\natlen}[1]{{#1}^{\mathbb{N}}}              % \natlen{\celltower{T}}, \natlen{P}: the tower, the presentation, of length N of T, of P
+
+% The stage of a generator (Section "The rounds"): a generator g = (t, j) of a tower of length I is
+% adjoined at t, and a cell g = (t, a) of a presentation of length I of a morphism of models is
+% attached at t; \tstage names this element t of I, as \tsrc names the source stage.
+\newcommand{\tstage}[1]{\operatorname{st}(#1)}         % \tstage{g}: the element t of I at which the generator g = (t, j) is adjoined, or the cell g = (t, a) attached
+
+% The levels (Section "The rounds"): the stages of length I and one more level, the top, above
+% all of them; the superscript adds \triangleright, a new largest element, to the
+% \triangleleft of \stageset (macros/wellorders.tex), the new least element.
+\newcommand{\levels}[1]{{#1}^{\triangleleft\triangleright}} % \levels{I}: the set of the levels of length I, the stages of length I and the top \lvtop
+\newcommand{\lvtop}{\top}                              % \lvtop: the top level, above every stage; the level of the target of a presentation of length I
+
+% The rounds of a presentation P of length I (Section "The rounds"): for a round S, the generators
+% of P (for models, the cells of P) adjoined before S, and those new at S whose stage lies at or
+% below a level u. The models of the rounds of a presentation of a morphism of models are written
+% with \modstage (macros/models.tex), \modstage{B}{u,n} for round n at the level u.
+\newcommand{\radj}[1]{\operatorname{Adj}(#1)}          % \radj{S}: the set of the generators of P, or of the cells of P, adjoined before the round S
+\newcommand{\rnew}[2]{N_{#2}(#1)}                      % \rnew{S}{u}: the set of the generators (cells) g of P new at the round S with \tstage{g} \le u
+
+% Chains of length I as diagrams (Section "Transfinite composites"): a chain (X_s, x_{s,t}) of
+% length I in a category C, a diagram over the directed set of its stages, whose category is
+% \dircat{\stageset{I}} (macros/extcolimits.tex). \tchdiag and \tchundiag render as \chdiag and
+% \chundiag (macros/extcolimits.tex), the same passages for a chain indexed by the natural numbers;
+% the argument, a chain of length I or a cocone under one, shows which is meant. The refined chain
+% of the proofs of that section is written with its objects E^s_n and X^{(s,n)} and its morphisms
+% b_{q,q'}, with no macro.
+\newcommand{\tchdiag}[1]{\operatorname{dg}(#1)}        % \tchdiag{X_s,x_{s,t}}: the diagram \dircat{\stageset{I}} -> C of the chain, s |-> X_s, (s <= t) |-> x_{s,t}; \tchdiag{\gamma}: the cocone under it with the vertex and the legs of a cocone \gamma under the chain
+\newcommand{\tchundiag}[1]{\operatorname{ch}(#1)}      % \tchundiag{\delta}: the cocone under the chain of length I with the vertex and the legs of a cocone \delta under \tchdiag{X_s,x_{s,t}}

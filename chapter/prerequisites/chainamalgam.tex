@@ -1,0 +1,295 @@
+% Lean: HomotopyHypothesis/Prerequisites/DirectedAmalgam.lean and ChainAmalgam.lean.
+% Hypothesis ledger: blueprint/ledger/prerequisites-presheaf-chains.md.
+\section{Amalgamations in colimits over a directed set}
+\label{sec:chain-amalgam}
+
+Throughout this section $\cat C$ is a small category, $I$ a directed set,
+$F \colon \dircat{I} \to \Psh{\cat C}$ a functor, written $F(i \le j)$ at the
+morphism $i \to j$ as in Section~\ref{sec:presheaf-colimits}, and $c$ a
+colimit cocone under $F$ with vertex $P$. As in
+Section~\ref{sec:presheaf-chains}, elements of presheaves are not written with
+the letter $x$ when $x$ names the steps of a chain.
+
+The section gives two conditions on the diagram under which $P$ sends finite
+cocone data to limits (Theorem~\ref{thm:directed-colimit-sends-to-limits}):
+the diagram eventually fills compatible families, and it eventually identifies
+two elements with equal restrictions. The existence of amalgamations
+(Lemma~\ref{lem:directed-colimit-amalgam-exists}) and their uniqueness
+(Lemma~\ref{lem:directed-colimit-amalgam-unique}) are proved separately, each
+for finitely many morphisms into one object rather than for a cocone. Both
+proofs rest on finiteness: finitely many elements of $P$, and finitely many
+equations between images of elements of one stage, are taken at one stage
+(Lemma~\ref{lem:presheaf-directed-finite}). A compatible family over a
+diagram indexed by the free category on a finite graph is a finite family of
+elements with one equation for every edge, so it comes from such a family at
+one stage (Lemma~\ref{lem:presheaf-directed-system}), where it is a compatible
+family (Lemma~\ref{lem:compatible-of-edges}) to which the conditions apply.
+Two cases are used. For a chain of presheaves, the later stage is the next one, and the conditions concern the steps
+(Lemmas~\ref{lem:chain-colimit-amalgam-exists}
+and~\ref{lem:chain-colimit-amalgam-unique} and
+Theorem~\ref{thm:chain-colimit-sends-to-limits}). For a diagram of models,
+the later stage is the same one (Theorem~\ref{thm:model-directed-colimit}).
+
+\begin{lemma}[Amalgamations exist in a colimit over a directed set]
+  \label{lem:directed-colimit-amalgam-exists}
+  \lean{HomotopyHypothesis.CategoryTheory.IsColimit.exists_presheaf_amalgam}
+  \leanok
+  \uses{def:directed-order, def:colimit, def:presheaf-category, def:finite-graph,
+    def:free-category, def:compatible-family}
+  Let $\cat C$ be a small category, $I$ a directed set,
+  $F \colon \dircat{I} \to \Psh{\cat C}$ a functor and $c$ a colimit cocone
+  under $F$ with vertex $P$. Let $G$ be a finite graph,
+  $D \colon \Free{G} \to \cat C$ a functor, $Q$ an object of $\cat C$, and
+  $\ell_v \colon D(v) \to Q$ a morphism of $\cat C$ for every vertex $v$ of
+  $G$. Suppose that for every $i \in I$ and every $t \in \Compat{F(i)}{D}$
+  there are $j \in I$ with $i \le j$ and $y \in F(j)(Q)$ with
+  $\modres{\ell_v}{y} = F(i \le j)(t_v)$ for every vertex $v$ of $G$. Then for
+  every $s \in \Compat{P}{D}$ there is $z \in P(Q)$ with
+  $\modres{\ell_v}{z} = s_v$ for every vertex $v$ of $G$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:finite-graph, lem:presheaf-directed-system, lem:compatible-of-edges, def:cocone}
+  \leanok
+  Let $s \in \Compat{P}{D}$. The proof has two steps; the first uses the finiteness of $G$
+  (Definition~\ref{def:finite-graph}).
+
+  Step~1: a compatible family at one stage. For an edge $e \colon a \to b$ of $G$, write
+  $\bar e = \pcons{e}{\pnil{b}}$ for the path of length one along $e$. The family $s$ satisfies
+  $\modres{D(\bar e)}{s_b} = \modres{\id_{D(a)}}{s_a}$ for every edge $e \colon a \to b$. The sets
+  of vertices and of edges of $G$ are finite, so Lemma~\ref{lem:presheaf-directed-system} gives
+  $N \in I$ and elements $t_v \in F(N)(D(v))$ with $c_N(t_v) = s_v$ for every vertex $v$ and
+  $\modres{D(\bar e)}{t_b} = t_a$ for every edge $e \colon a \to b$. Hence
+  $t \in \Compat{F(N)}{D}$ by Lemma~\ref{lem:compatible-of-edges}.
+
+  Step~2: the diagram fills it at a later stage. The hypothesis at $N$, applied to $t$, gives
+  $j \ge N$ and $y \in F(j)(Q)$ with $\modres{\ell_v}{y} = F(N \le j)(t_v)$ for every vertex $v$.
+  Put $z = c_j(y)$. For every vertex $v$,
+  \[
+    \modres{\ell_v}{z} = c_j(\modres{\ell_v}{y}) = c_j(F(N \le j)(t_v)) = c_N(t_v) = s_v,
+  \]
+  by the naturality of $c_j$ and the cocone condition of Definition~\ref{def:cocone}.
+\end{proof}
+
+\begin{lemma}[Amalgamations in a colimit over a directed set are unique]
+  \label{lem:directed-colimit-amalgam-unique}
+  \lean{HomotopyHypothesis.CategoryTheory.IsColimit.presheaf_amalgam_unique}
+  \leanok
+  \uses{def:directed-order, def:colimit, def:presheaf-category, def:finite-set}
+  Let $\cat C$ be a small category, $I$ a directed set,
+  $F \colon \dircat{I} \to \Psh{\cat C}$ a functor and $c$ a colimit cocone
+  under $F$ with vertex $P$. Let $V$ be a finite set, $Q$ an object of
+  $\cat C$, and, for every $v \in V$, $b_v$ an object of $\cat C$ and
+  $\ell_v \colon b_v \to Q$ a morphism of $\cat C$. Suppose that for every
+  $i \in I$ and all $y, y' \in F(i)(Q)$ with
+  $\modres{\ell_v}{y} = \modres{\ell_v}{y'}$ for every $v \in V$ there is
+  $j \ge i$ with $F(i \le j)(y) = F(i \le j)(y')$. Then all
+  $z, z' \in P(Q)$ with $\modres{\ell_v}{z} = \modres{\ell_v}{z'}$ for every
+  $v \in V$ are equal.
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:presheaf-colimits, def:directed-order, def:cocone, def:presheaf-hom,
+    lem:presheaf-directed-finite}
+  \leanok
+  Let $z, z' \in P(Q)$ with $\modres{\ell_v}{z} = \modres{\ell_v}{z'}$ for
+  every $v \in V$. The proof has four steps; the second uses the finiteness of
+  $V$.
+
+  Step~1: both elements come from one stage. By part~(3) of
+  Theorem~\ref{thm:presheaf-colimits}, $z = c_n(u)$ and $z' = c_{n'}(u')$ for
+  some $n, n' \in I$, $u \in F(n)(Q)$ and $u' \in F(n')(Q)$. Let $m$ be an
+  upper bound of $n$ and $n'$ (Definition~\ref{def:directed-order}),
+  $w = F(n \le m)(u)$ and $w' = F(n' \le m)(u')$. Then $z = c_m(w)$ and
+  $z' = c_m(w')$, by the cocone condition of Definition~\ref{def:cocone}.
+
+  Step~2: the restrictions agree at one later stage. For every $v \in V$, the
+  naturality of $c_m$ (Definition~\ref{def:presheaf-hom}) and the hypothesis
+  on $z$ and $z'$ give
+  $c_m(\modres{\ell_v}{w}) = \modres{\ell_v}{z} = \modres{\ell_v}{z'}
+  = c_m(\modres{\ell_v}{w'})$. The set $V$ is finite, so by part~(2) of
+  Lemma~\ref{lem:presheaf-directed-finite} there is $N \ge m$ with
+  $F(m \le N)(\modres{\ell_v}{w}) = F(m \le N)(\modres{\ell_v}{w'})$ for every
+  $v \in V$.
+
+  Step~3: the diagram identifies the two representatives. Put
+  $t = F(m \le N)(w)$ and $t' = F(m \le N)(w')$. By the naturality of
+  $F(m \le N)$, Step~2 says that $\modres{\ell_v}{t} = \modres{\ell_v}{t'}$
+  for every $v \in V$, and the hypothesis at $N$ gives $j \ge N$ with
+  $F(N \le j)(t) = F(N \le j)(t')$.
+
+  Step~4: back to $z$ and $z'$. By the cocone condition,
+  \[
+    z = c_m(w) = c_N(t) = c_j(F(N \le j)(t)) = c_j(F(N \le j)(t'))
+      = c_N(t') = c_m(w') = z'.
+  \]
+\end{proof}
+
+\begin{theorem}[When a colimit over a directed set sends cocone data to limits]
+  \label{thm:directed-colimit-sends-to-limits}
+  \lean{HomotopyHypothesis.CategoryTheory.IsColimit.presheaf_sendsAllToLimits}
+  \leanok
+  \uses{def:directed-order, def:colimit, def:presheaf-category, def:cocone-data-family,
+    def:finite-cocone-data, def:sends-cocone-data-to-limits}
+  Let $\cat C$ be a small category, $I$ a directed set,
+  $F \colon \dircat{I} \to \Psh{\cat C}$ a functor, $c$ a colimit cocone under
+  $F$ with vertex $P$, and $\Phi = (G_k, D_k, c_k)_{k \in K}$ finite cocone
+  data in $\cat C$. Suppose that the diagram satisfies the following two
+  conditions.
+  \begin{enumerate}
+    \item[(fill)] For every $i \in I$ and every family $(k, s)$ over $\Phi$ in
+      $F(i)$, there are $j \ge i$ and $y \in F(j)(\cvert{c_k})$ with
+      $\modres{c_k(v)}{y} = F(i \le j)(s_v)$ for every vertex $v$ of $G_k$.
+    \item[(identify)] For every $i \in I$, every $k \in K$ and all
+      $y, y' \in F(i)(\cvert{c_k})$ with
+      $\modres{c_k(v)}{y} = \modres{c_k(v)}{y'}$ for every vertex $v$ of $G_k$,
+      there is $j \ge i$ with $F(i \le j)(y) = F(i \le j)(y')$.
+  \end{enumerate}
+  Then $P$ sends $\Phi$ to limits.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:finite-graph, lem:directed-colimit-amalgam-exists,
+    lem:directed-colimit-amalgam-unique}
+  \leanok
+  Let $k \in K$ and $s \in \Compat{P}{D_k}$. An element
+  $z \in P(\cvert{c_k})$ with $\modres{c_k(v)}{z} = s_v$ for every vertex $v$
+  of $G_k$ is to be found and shown to be the only one. The graph $G_k$ is
+  finite, since $\Phi$ is, and so is its set of vertices
+  (Definition~\ref{def:finite-graph}).
+
+  Existence: Lemma~\ref{lem:directed-colimit-amalgam-exists}, applied to the
+  graph $G_k$, the functor $D_k$, the object $\cvert{c_k}$ and the legs
+  $\ell_v = c_k(v)$, gives $z$. Its hypothesis is condition (fill) for the
+  families $(k, t)$ with $t \in \Compat{F(i)}{D_k}$.
+
+  Uniqueness: let $z' \in P(\cvert{c_k})$ also satisfy
+  $\modres{c_k(v)}{z'} = s_v$ for every vertex $v$.
+  Lemma~\ref{lem:directed-colimit-amalgam-unique}, applied to the set of
+  vertices of $G_k$, the objects $b_v = D_k(v)$ and the legs
+  $\ell_v = c_k(v)$, gives $z' = z$. Its hypothesis is condition (identify) at
+  the index $k$.
+\end{proof}
+
+For the rest of the section, $X_0 \xrightarrow{x_0} X_1 \xrightarrow{x_1} \cdots$
+is a chain of presheaves on $\cat C$, given by its objects and its steps
+(Remark~\ref{rem:chain-unbundled}), with objectwise colimit $\chcolim{X}$, legs
+$\chleg{n} \colon X_n \to \chcolim{X}$, and composites
+$\chcomp{x}{n}{m} \colon X_n \to X_m$ for $n \le m$
+(Definitions~\ref{def:presheaf-chain-colimit} and~\ref{def:chain-composite}).
+The legs form a colimit cocone under the diagram of the chain over the directed
+set $\mathbb N$, which sends $n \le n+1$ to $\chcomp{x}{n}{n+1} = x_n$
+(Lemmas~\ref{lem:presheaf-chain-colimit-diagram} and~\ref{lem:chain-composite}),
+and the three statements above are read for it with the later stage $n+1$.
+
+\begin{lemma}[Amalgamations exist in the colimit of a chain]
+  \label{lem:chain-colimit-amalgam-exists}
+  \lean{HomotopyHypothesis.CategoryTheory.exists_chainColim_amalgam}
+  \leanok
+  \uses{def:presheaf-chain-colimit, def:finite-graph, def:free-category, def:compatible-family}
+  Let $\cat C$ be a small category, and let
+  $X_0 \xrightarrow{x_0} X_1 \xrightarrow{x_1} \cdots$ be a chain of presheaves
+  on $\cat C$, that is, presheaves $X_n$ on $\cat C$ and morphisms of
+  presheaves $x_n \colon X_n \to X_{n+1}$ for $n \in \mathbb{N}$, with objectwise
+  colimit $\chcolim{X}$ (Definition~\ref{def:presheaf-chain-colimit}). Let $G$ be a finite
+  graph, $D \colon \Free{G} \to \cat C$ a functor, $Q$ an object of $\cat C$,
+  and $\ell_v \colon D(v) \to Q$ a morphism of $\cat C$ for every vertex $v$
+  of $G$. Suppose that for every natural number $n$ and every
+  $t \in \Compat{X_n}{D}$ there is $y \in X_{n+1}(Q)$ with
+  $\modres{\ell_v}{y} = x_n(t_v)$ for every vertex $v$ of $G$. Then for every
+  $s \in \Compat{\chcolim{X}}{D}$ there is $z \in \chcolim{X}(Q)$ with
+  $\modres{\ell_v}{z} = s_v$ for every vertex $v$ of $G$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:directed-colimit-amalgam-exists, lem:presheaf-chain-colimit-diagram,
+    lem:chain-composite}
+  \leanok
+  Lemma~\ref{lem:directed-colimit-amalgam-exists} for the colimit cocone of
+  Lemma~\ref{lem:presheaf-chain-colimit-diagram}, with $j = n+1$; its
+  hypothesis at $n$ is the present one, since
+  $\chcomp{x}{n}{n+1} = x_n$ (Lemma~\ref{lem:chain-composite}).
+\end{proof}
+
+\begin{lemma}[Amalgamations in the colimit of a chain are unique]
+  \label{lem:chain-colimit-amalgam-unique}
+  \lean{HomotopyHypothesis.CategoryTheory.chainColim_amalgam_unique}
+  \leanok
+  \uses{def:presheaf-chain-colimit, def:finite-set}
+  Let $\cat C$ be a small category, and let
+  $X_0 \xrightarrow{x_0} X_1 \xrightarrow{x_1} \cdots$ be a chain of presheaves
+  on $\cat C$, that is, presheaves $X_n$ on $\cat C$ and morphisms of
+  presheaves $x_n \colon X_n \to X_{n+1}$ for $n \in \mathbb{N}$, with objectwise
+  colimit $\chcolim{X}$ (Definition~\ref{def:presheaf-chain-colimit}). Let $V$ be a finite set,
+  $Q$ an object of $\cat C$, and, for every $v \in V$, $b_v$ an object of
+  $\cat C$ and $\ell_v \colon b_v \to Q$ a morphism of $\cat C$. Suppose that
+  for every natural number $n$ and all $y, y' \in X_n(Q)$ with
+  $\modres{\ell_v}{y} = \modres{\ell_v}{y'}$ for every $v \in V$, we have
+  $x_n(y) = x_n(y')$. Then all $z, z' \in \chcolim{X}(Q)$ with
+  $\modres{\ell_v}{z} = \modres{\ell_v}{z'}$ for every $v \in V$ are equal.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:directed-colimit-amalgam-unique, lem:presheaf-chain-colimit-diagram,
+    lem:chain-composite}
+  \leanok
+  Lemma~\ref{lem:directed-colimit-amalgam-unique} for the colimit cocone of
+  Lemma~\ref{lem:presheaf-chain-colimit-diagram}, with $j = n+1$, since
+  $\chcomp{x}{n}{n+1} = x_n$ (Lemma~\ref{lem:chain-composite}).
+\end{proof}
+
+\begin{theorem}[When the colimit of a chain sends cocone data to limits]
+  \label{thm:chain-colimit-sends-to-limits}
+  \lean{HomotopyHypothesis.CategoryTheory.sendsAllToLimits_chainColim_of}
+  \leanok
+  \uses{def:presheaf-chain-colimit, def:cocone-data-family, def:finite-cocone-data, def:sends-cocone-data-to-limits}
+  Let $\cat C$ be a small category, let
+  $X_0 \xrightarrow{x_0} X_1 \xrightarrow{x_1} \cdots$ be a chain of presheaves
+  on $\cat C$, that is, presheaves $X_n$ on $\cat C$ and morphisms of
+  presheaves $x_n \colon X_n \to X_{n+1}$ for $n \in \mathbb{N}$, with objectwise
+  colimit $\chcolim{X}$ (Definition~\ref{def:presheaf-chain-colimit}), and let
+  $\Phi = (G_i, D_i, c_i)_{i \in I}$ be finite cocone data in $\cat C$. Suppose
+  that the steps satisfy the following two conditions.
+  \begin{enumerate}
+    \item[(fill)] For every natural number $n$ and every family $(i, s)$ over
+      $\Phi$ in $X_n$, there is $y \in X_{n+1}(\cvert{c_i})$ with
+      $\modres{c_i(v)}{y} = x_n(s_v)$ for every vertex $v$ of $G_i$.
+    \item[(identify)] For every natural number $n$, every $i \in I$ and all
+      $y, y' \in X_n(\cvert{c_i})$ with
+      $\modres{c_i(v)}{y} = \modres{c_i(v)}{y'}$ for every vertex $v$ of $G_i$,
+      we have $x_n(y) = x_n(y')$.
+  \end{enumerate}
+  Then $\chcolim{X}$ sends $\Phi$ to limits.
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:directed-colimit-sends-to-limits, lem:presheaf-chain-colimit-diagram,
+    lem:chain-composite}
+  \leanok
+  Theorem~\ref{thm:directed-colimit-sends-to-limits} for the colimit cocone of
+  Lemma~\ref{lem:presheaf-chain-colimit-diagram}, with $j = n+1$ in both
+  conditions, since $\chcomp{x}{n}{n+1} = x_n$
+  (Lemma~\ref{lem:chain-composite}).
+\end{proof}
+
+\begin{remark}
+  \label{rem:chain-amalgam-stages}
+  If every stage $F(i)$ sends $\Phi$ to limits, both conditions of
+  Theorem~\ref{thm:directed-colimit-sends-to-limits} hold with $j = i$: the
+  amalgamation $\cdfill{F(i)}{p}$ of a family $p = (k, s)$ over $\Phi$ in $F(i)$
+  restricts along $c_k(v)$ to $s_v$ (part~1 of Lemma~\ref{lem:cocone-data-fill}),
+  and two elements of $F(i)(\cvert{c_k})$ with equal restrictions along the legs
+  of $c_k$ are already equal (Lemma~\ref{lem:sends-to-limit-ext}). This is how
+  Theorem~\ref{thm:model-directed-colimit} applies
+  Theorem~\ref{thm:directed-colimit-sends-to-limits} to diagrams of models. The
+  conditions of Theorem~\ref{thm:chain-colimit-sends-to-limits} concern the
+  steps rather than the stages because the stages of the tower of
+  Section~\ref{sec:cocone-data-reflection} need not send $\Phi$ to limits;
+  there the formal fillers give (fill) and the second kind of generator of the
+  step gives (identify) (Theorem~\ref{thm:refl-sends-to-limits}).
+
+  The morphisms $\ell_v$ of Lemmas~\ref{lem:directed-colimit-amalgam-exists}
+  and~\ref{lem:directed-colimit-amalgam-unique} need not form a cocone, and the
+  second lemma involves no diagram: the proofs use the morphisms $\ell_v$
+  and no cocone equation.
+\end{remark}

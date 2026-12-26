@@ -1,0 +1,85 @@
+% Chapter "Tables and their cells": opening prose. The sections follow in runs.tex, chains.tex,
+% truncation.tex, operations.tex and markings.tex.
+
+This chapter studies the globular set $\gs T$ of a table $T$ further: it sorts the cells of $\gs T$
+by the intervals of positions they come from, compares $\gs T$ with the globular set of a table of
+smaller dimension, builds new tables from $T$, and studies the sub-presheaves of $\gs T$. It uses
+from the earlier chapters the zigzag graphs, tables and point tables
+(Definitions~\ref{def:zigzag}, \ref{def:table} and~\ref{def:point-table}), the category $\Glob$
+of globes with its faces $\varepsilon_{n,m}\colon\D n\to\D m$ (Definitions~\ref{def:globe-category}
+and~\ref{def:globe-face}), the fact that every morphism of globes is an identity or a face
+(Lemma~\ref{lem:globe-hom}), globular sets and their morphisms (Definitions~\ref{def:globular-set}
+and~\ref{def:presheaf-hom}), sub-presheaves (Definition~\ref{def:sub-presheaf}), the cells
+$\thzcl Xy$ of a table and its globular set $\gs T$ (Definitions~\ref{def:table-reps},
+\ref{def:table-cells} and~\ref{def:table-globular-set}), and the counts, searches and listings of
+natural numbers (Section~\ref{sec:tablecells-counting}). From the sections of
+Chapter~\ref{ch:globular} on the cells of tables it uses the labels of $T$ read at every natural
+number and the dimension $\dim T$ (Section~\ref{sec:tablecells-labels}), the faces of a cell of a
+globular set, the main disks $\mdisk i=\thzcl{\zlong i}{\id_{a_i}}$ of $T$ and the families over $T$
+(Section~\ref{sec:tablecells-disks}), and the slots $\slotcell x$ of the cells of $\gs T$, which
+decide when two cells are equal (Section~\ref{sec:tablecells-slots}). No globular extension and no
+model occurs in the chapter.
+
+Throughout, $T$ is a table of width $k$. Its long labels are $a_i=T(\zlong i)$ for $i\le k$, and its
+short labels are $b_j=T(\zshort j)$ for $j<k$, so that $b_j<a_j$ and $b_j<a_{j+1}$. The numbers
+$i\le k$ are the positions of $T$, read in the order of Remark~\ref{rem:table-convention}. For a
+globular set $W$ and $n\ge0$ we write $W_n=W(\D n)$ for its set of $n$-cells, and $\modres fx$ for
+the restriction of $x\in W_n$ along a morphism of globes $f\colon\D m\to\D n$.
+
+\paragraph{What the chapter proves.}
+Sections~\ref{sec:tablecells-runs} and~\ref{sec:tablecells-chains} sort the $n$-cells of $\gs T$
+by the intervals of positions they come from. For a level $n$, the positions $i$ with $a_i\ge n$
+fall into maximal intervals, the $n$-runs, inside which every short label is at least $n$. The
+$n$-chain of an interval of positions is the set of $n$-cells that have a representative
+$(\zlong i,y)$ with $i$ in the interval. Every $n$-cell lies in the $n$-chain of exactly one
+$n$-run. A run whose main disks all have dimension greater than $n$ is thick. The $n$-chain of a
+thick run is listed explicitly, starting from the target of its first main disk in dimension $n$
+and ending at the source of its last one in that dimension, together with $(n+1)$-cells that join
+consecutive members of the list.
+
+The last three sections concern operations on tables and sets of cells.
+Section~\ref{sec:tablecells-truncation} defines the source truncation $\srctrunc Uq$ of a table $U$
+at a level $q$, a table of dimension at most $q$, and the truncation map
+$\truncmap q\colon\gs{\srctrunc Uq}\to\gs U$. This map is injective in every dimension, and
+every cell of $\gs U$ of dimension less than $q$ is in its image.
+Section~\ref{sec:tablecells-operations} defines two operations: raising by one the long labels at a
+set $R$ of positions, which gives the table $\raisetab TR$, and inserting, in front of each
+position $p$, a given number of pairs of labels $d+1$ and $d$. It describes the families over the
+resulting tables. Section~\ref{sec:tablecells-markings} concerns markings of $T$. A marking $S$ is a
+sub-presheaf of $\gs T$ that is not all of $\gs T$, and its marks are the cells of $\gs T$ not in
+$S$. The least mark dimension $\leastdim S$ is the least dimension of a mark. The enlarged set
+$\enlarged S$, the union of $S$ and the marks of dimension $\leastdim S$, is again a sub-presheaf
+of $\gs T$.
+
+\paragraph{The route.}
+Two tools prove the equations between cells of $\gs T$. The first is the gluing relation of
+representatives. For $c<b_j$, the sources in dimension $c$ of $\mdisk j$ and of $\mdisk{j+1}$ are
+equal, and so are their targets, and iterating this along an interval of positions identifies
+faces of main disks that lie far apart. The second is the criterion of
+Theorem~\ref{thm:table-cells-equal}: an equation is proved by computing the slots of its two sides.
+No normal form for the cells of $\gs T$ is used. Equations between cells of an arbitrary globular
+set $W$, such as the gluing equations of the families of Section~\ref{sec:tablecells-operations},
+follow from equations given as hypotheses and from one further observation. If a face of dimension
+$d$ of one cell of $W$ equals a face of dimension $d$ of another, then the two cells have the same
+faces in every dimension less than $d$ (Lemma~\ref{lem:gs-glued-lower-faces}). Existence statements
+about cells start from a representative at a long vertex, which every cell of $\gs T$ has
+(Lemma~\ref{lem:table-cell-main-disk}).
+
+\paragraph{What is not standard.}
+First, the word chain has two meanings in the blueprint. The $n$-chain of an interval of positions
+is a set of $n$-cells of $\gs T$, unrelated to the chains of Definition~\ref{def:chain}. Second,
+every number and every list of numbers that the chapter defines is given by an explicit
+definition. Six numbers are defined by the counts, searches and listings of
+Section~\ref{sec:tablecells-counting}: the end of a run, the first positions of the pieces into
+which the short labels equal to $n$ cut a run, the kept positions of a source truncation, the
+block index of a number after an insertion of disks, the least mark dimension, and the indices of
+the lowest marks along a chain. The one exception is the first position of the run containing a
+given cell. The formalization extracts it with the axiom of choice from the statement that some run
+contains the cell (Lemma~\ref{lem:table-run-cells}(a)); by part~(b) of that lemma its value is
+determined. In the formalization the lists, such as the kept positions and the cells of a listed
+chain, are total functions of a natural number. Their values outside the ranges of the definitions
+are recorded in Remarks~\ref{rem:table-kept-positions-list} and~\ref{rem:table-chain-cells-total};
+no statement of the blueprint uses them. Third, the operations of
+Section~\ref{sec:tablecells-operations} are generic. They take an arbitrary set of positions, an
+arbitrary level and arbitrary numbers of inserted pairs, subject only to the conditions of
+Definition~\ref{def:table-insert-data}, and the chapter makes no particular choice of them.

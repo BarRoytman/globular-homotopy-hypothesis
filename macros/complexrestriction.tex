@@ -1,0 +1,40 @@
+% Macros added for the chapter "Restriction of cell complexes".
+% Each macro is the notation fixed in the section named in its comment; the notation section
+% of the conventions chapter lists them, in the subsection for this chapter. The chapter also
+% uses \psres (macros/prerequisites2.tex), \pbd (macros/globular.tex), \arity, \gendim,
+% \genfill, \gensys, \towerGens, \chupto, \chuptoinv (macros/cellular.tex), \chcomp
+% (macros/prerequisites.tex), the cell and presentation macros of macros/models.tex
+% (\modcell, \modbdry, \modres, \modstage, \modidx, \modcellof, \modpush) and the macros of
+% macros/restriction.tex (\fillops, \ops, \opsmod, \modeliso, \yoncmp, \freelift).
+
+% The operation tower (Section "The operation tower"): for filler data K over a morphism
+% F : C -> C' and an operation base B = (Z, O, o, L), the stages Z^{(m)} of the operation
+% tower, its operations on the stages and on the colimit Z^{(\infty)}, and, when F adjoins
+% exactly the fillers of K, the operation model Op(B) with its isomorphism, unit and extra
+% cells.
+\newcommand{\opstage}[2]{{#1}^{(#2)}}                  % \opstage{Z}{m}: the m-th stage Z^{(m)} of the operation tower
+\newcommand{\opsat}[2]{o^{(#1)}_{#2}}                  % \opsat{m}{j}: the operation o^{(m)}_j of the pair p_j on the stage m, with values in stage m+1; \opsat{\infty}{j} on the colimit
+\newcommand{\opmodel}[1]{\mathrm{Op}(#1)}              % \opmodel{B}: the operation model of the operation base B, a model of C'
+\newcommand{\opiso}[1]{e_{#1}}                         % \opiso{B}: its isomorphism F^* Op(B) -> Z^{(\infty)}
+\newcommand{\opunit}[1]{\eta_{#1}}                     % \opunit{B}: its unit Z -> F^* Op(B)
+\newcommand{\opextra}[1]{\bar c_{#1}}                  % \opextra{a}: the extra cell of the index a of L, a cell of F^* Op(B)
+
+% One filling step (Section "One filling step"): the operation bases of a model X of C'
+% with cell data L, and of a model X of C.
+\newcommand{\resbase}[2]{B^{\mathrm{res}}_{#1,#2}}     % \resbase{X}{L}: the restriction base of X and L, with base F^* X
+\newcommand{\resincl}[2]{\operatorname{inc}_{#1,#2}}   % \resincl{X}{L}: the inclusion X -> Op(B^res_{X,L}), whose restriction is the unit
+\newcommand{\freebase}[1]{B^{\mathrm{free}}_{#1}}      % \freebase{X}: the free base of X, with nothing old and no extra cells
+
+% Restricting complexes (Section "Restricting complexes"): for a morphism G : C -> D with a
+% generator system \Gamma, the index sets of the restriction theorems.
+\newcommand{\genidx}[2]{\mathrm{N}_{#1}(#2)}           % \genidx{\Gamma}{i}: for i : X -> Y, the pairs (g, w) with w in Y(G(a_g)) not in the image of i
+\newcommand{\genelts}[2]{\mathrm{E}_{#1}(#2)}          % \genelts{\Gamma}{Z}: for a model Z of D, all pairs (g, w) with w in Z(G(a_g))
+\newcommand{\residx}[2]{\mathrm{R}_{#1}(#2)}           % \residx{\Gamma}{Q}: the restriction index set of a presentation Q
+\newcommand{\attidx}[3]{\mathrm{R}_{#1}(#2,#3)}        % \attidx{\Gamma}{i}{L}: the index set of the restriction of an attachment i along cell data L
+\newcommand{\gencomp}[3]{#2\circ_{#3}#1}               % \gencomp{\Gamma_1}{\Gamma_2}{\pi}: the composite generator system of G_2 o G_1, through the section \pi
+
+% Towers (Section "Towers"): for a cellular tower with steps F_l, the generator system of the
+% composite of its first l steps, and the free tower of a model of the bottom.
+\newcommand{\gensysupto}[1]{\Gamma_{<#1}}              % \gensysupto{\ell}: the generator system of the composite F_{<l} of the first l steps
+\newcommand{\genupto}[1]{\operatorname{gen}_{#1}}      % \genupto{\ell}: the map from its generators to the generators of the tower
+\newcommand{\freest}[2]{{#1}^{\langle #2\rangle}}      % \freest{X}{\ell}: the l-th stage of the free tower of a model X of the bottom

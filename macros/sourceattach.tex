@@ -1,0 +1,19 @@
+% Macros added for the chapter "Attaching cells along their sources" (ch:sourceattach). Each macro is the
+% notation fixed in the section named in its comment.
+
+% Attaching cells along their sources (Section "Attaching cells along their sources").
+\newcommand{\sdsingle}[1]{\langle #1\rangle^{\mathrm{s}}} % \sdsingle{x}: the source data with one member, the cell x (the superscript s tells it from the morphism \yelt{x} naming x)
+\newcommand{\salift}[3]{\langle #2,#3\rangle^{\mathrm{s}}_{#1}} % \salift{i}{g}{z}: the morphism out of the attachment i along sources given by the morphism g and the cells z
+\newcommand{\srcinc}[1]{j_{#1}}                          % \srcinc{n}: the source inclusion D^n -> D^{n+1}
+\newcommand{\Jsig}{J_{\sigma}}                           % the family of the source inclusions j_n, n >= 0
+
+% Two attachments of cells (Section "Two attachments of cells").
+\newcommand{\sdbd}[1]{\partial #1}                       % \sdbd{K}: the cell data of the boundaries of the sources of K
+\newcommand{\sdpairs}[3]{#1[#2,#3]}                      % \sdpairs{K}{i_0}{t}: the cell data of the parallel pairs (i_0(s_a), t_a)
+\newcommand{\twopres}[2]{\mathrm{Q}(#1;#2)}             % \twopres{i}{i_0}: the two-step presentation of the attachment i along sources, through the attachment i_0 of the targets
+
+% The canonical retraction (Section "The canonical retraction").
+\newcommand{\canret}[1]{r_{#1}}                          % \canret{i}: the canonical retraction X' -> X of the attachment i along sources
+
+% Free models (Section "Free models").
+\newcommand{\sdread}[1]{\overline{#1}}                   % \sdread{K}: source data of a restriction sigma^*Y read in Y

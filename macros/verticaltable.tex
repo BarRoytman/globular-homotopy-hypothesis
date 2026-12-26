@@ -1,0 +1,49 @@
+% Macros added for the chapter "Fillers through the vertical table" (ch:verticaltable).
+% Each macro is the notation fixed in the section named in its comment. Throughout the chapter T is a
+% table, S a marking of T, d = \leastdim{S}, and \relcyl{S} the chosen relative cylinder of S, with
+% datum (\beta,\theta,\mu); \pends{S} is its partial ends (relcylinders.tex). No macro needs a
+% renderer-specific form: each expands to plain TeX that MathJax renders. The name \vtop is a TeX
+% primitive, so the top of the vertical table is \vtp.
+
+% The vertical table (Section "The vertical table").
+\newcommand{\lowpos}[1]{\operatorname{low}(#1)}      % \lowpos{S}: the set of the positions j of T whose main disk \mdisk{j} is a lowest mark of S
+\newcommand{\vcount}[2]{N_{#1}(#2)}                 % \vcount{S}{p}: the number of lowest marks of the chain of the thick d-run that starts at the position p, and 0 if no thick d-run starts at p
+\newcommand{\vdata}[1]{\nu_{#1}}                    % \vdata{S}: the insertion data for \raisetab{T}{\lowpos{S}} with level d and numbers \vcount{S}{p}
+\newcommand{\vtab}[1]{U_{#1}}                       % \vtab{S}: the vertical table of S, \insdisks{\raisetab{T}{\lowpos{S}}}{\vdata{S}}; written U when S is fixed
+\newcommand{\vdisk}[1]{\hat{#1}}                    % \vdisk{u}: the vertical disk of the lowest mark u, a (d+1)-cell of \gs{\vtab{S}}
+\newcommand{\vbot}{\beta_{U}}                       % \vbot: the bottom of the vertical table, a map of globular sets \gs{T} -> \gs{\vtab{S}} and the morphism of models \trep{T} -> \trep{\vtab{S}} it names
+
+% The top and the folding map (Section "The top and the folding map").
+\newcommand{\vtp}{\theta_{U}}                       % \vtp: the top of the vertical table, a morphism of models \trep{T} -> \trep{\vtab{S}}
+\newcommand{\chpathstart}[1]{\Pi_{#1}}              % \chpathstart{l}: the extended chain path of the chain cell c_l, the chain path \chpath{l}{0} for l >= 1 and the identity cell of c_0 for l = 0
+\newcommand{\chdisk}[1]{\hat{D}_{#1}}              % \chdisk{i}: the disk of a chain at i, the inserted disk \newdisk{p}{i} for i < \vcount{S}{p} and the identity cell of \vbot(c_0) otherwise
+\newcommand{\chretv}[1]{\hat{\Lambda}_{#1}}         % \chretv{i}: the return path along a chain in \trep{\vtab{S}}, from the target of the i-th vertical disk of the chain to \vbot(c_0)
+\newcommand{\rpath}[1]{\hat{G}_{#1}}                % \rpath{u}: the return path of the lowest mark u, a (d+1)-cell of \trep{\vtab{S}} from the source of \vdisk{u} to \vbot(u)
+\newcommand{\chret}[1]{\Lambda_{#1}}                % \chret{i}: the return path along a chain in \relcyl{S}, the image of \chretv{i} under the folding map
+\newcommand{\rpathcyl}[1]{G_{#1}}                   % \rpathcyl{u}: the return path of u in the relative cylinder, \vfold(\rpath{u}), a (d+1)-cell of \relcyl{S}
+\newcommand{\vfold}{\lambda}                        % \vfold: the folding map \trep{\vtab{S}} -> \relcyl{S}
+\newcommand{\foldcell}[1]{\Xi_{#1}}               % \foldcell{i}: for a thick d-run [p,q], the cell of \relcyl{S} that the folding map assigns to the inserted disk \newdisk{p}{i}
+
+% The unfolding map and the vertical homotopy (Section "The unfolding map and the vertical homotopy").
+\newcommand{\vgam}[1]{\gamma_{#1}}                  % \vgam{v}: the middle cell at the mark v of the vertical datum (\vbot,\vtp,\gamma), a cell of \trep{\vtab{S}}
+\newcommand{\vunfold}{\Gamma}                       % \vunfold: the unfolding map \relcyl{S} -> \trep{\vtab{S}}, the lift of the vertical datum
+\newcommand{\vhtpy}{\Psi}                           % \vhtpy: the vertical homotopy \vfold \circ \vunfold : \relcyl{S} -> \relcyl{S}
+
+% Squares of cells (Section "Squares of cells").
+\newcommand{\cansrctwo}{C_{2}}                     % \cansrctwo: the cancellation source (D_0 \whcomp{n} D_1) \whcomp{n} \rev{D_1} in the representable of the table (n+1,n,n+1)
+\newcommand{\cansrcthree}{C_{3}}                   % \cansrcthree: the cancellation source in the representable of the table (n+1,n,n+1,n,n+1), cancelling D_2 and then D_1
+\newcommand{\cancelcell}[2]{\operatorname{cancel}(#1,#2)}          % \cancelcell{c}{g}: the cancellation cell from (c \whcomp{n} g) \whcomp{n} \rev{g} to c
+\newcommand{\cancelcellthree}[3]{\operatorname{cancel}(#1,#2,#3)}  % \cancelcellthree{c}{b}{a}: the cancellation cell from ((((c \whcomp{n} b) \whcomp{n} a) \whcomp{n} \rev{a}) \whcomp{n} \rev{b}) to c
+\newcommand{\fourthside}[3]{\operatorname{side}(#1,#2,#3)}         % \fourthside{c}{b}{a}: the fourth side (c \whcomp{n} b) \whcomp{n} \rev{a} of the square with sides a : A => B, b : A => P, c : P => Q
+\newcommand{\sqcancel}[3]{\operatorname{cancel}_{\square}(#1,#2,#3)} % \sqcancel{c}{b}{a}: the cancellation cell of the square, from the composite of the fourth side, a and \rev{b} back to c
+
+% The straightening and the completing homotopies (Sections "Elementary expansions and the
+% straightening homotopy" and "The completing homotopy").
+\newcommand{\shtpy}{\Omega}                         % \shtpy: the straightening homotopy, a cylinder datum for the pair (\relcyl{S},\pends{S}) in \relcyl{S} with bottom \vhtpy and top the identity
+\newcommand{\chtpy}{\Upsilon}                       % \chtpy: the completing homotopy \relcyl{\enlarged{S}} -> \relcyl{S}, the morphism \cylmor{\theta} of the datum pulled back from \shtpy along \theta
+\newcommand{\vconj}[1]{x_{#1}}                      % \vconj{v}: the conjugated vertical cell at the mark v, the conjugate of \vhtpy(\mu_v) along \mu_v by the values of \shtpy
+\newcommand{\vcorr}[1]{M_{#1}}                      % \vcorr{v}: the correction at the mark v, the value of \shtpy at the source of \mu_v (left out when that source lies in the partial ends)
+
+% The filler through the vertical table (Section "The vertical pair and the filler through the
+% vertical table").
+\newcommand{\fthrough}[4]{F_{#1}(#2,#3;#4)}         % \fthrough{\Phi}{X}{S}{w}: the filler of the marked generator (X,S) through the cell w of \trep{\vtab{S}}, relative to the filler set \Phi

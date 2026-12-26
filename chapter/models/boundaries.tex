@@ -1,0 +1,146 @@
+\section{Globes and boundaries as models}
+\label{sec:models-boundaries}
+
+Throughout this section $\gext E$ is a globular extension, and the notation of
+Sections~\ref{sec:presheaves}, \ref{sec:presheaf-cells}
+and~\ref{sec:models-models} is in force.
+
+The $n$-globe model represents $n$-cells: by the Yoneda bijection, the
+morphisms of presheaves from it to a presheaf $X$ on $\gext E$ correspond to
+the $n$-cells of $X$, through the value at the generic $n$-cell. A boundary
+model of dimension $n$ represents, in the same way, the boundary data of
+dimension $n$ in models. It is defined by this universal property, not
+constructed, and its boundary inclusion into the $n$-globe model is the
+morphism that carries its universal boundary datum to the boundary of the
+generic $n$-cell. Boundary models exist in every dimension
+(Theorem~\ref{thm:boundary-model-exists}).
+
+\begin{definition}[Generic cell]
+  \label{def:globe-cell}
+  \lean{HomotopyHypothesis.Model.globeCell}
+  \leanok
+  \uses{def:globe-model, def:presheaf-cell}
+  For $n\ge0$, the \emph{generic $n$-cell} is the $n$-cell
+  $\modgen n=\id_{\incl(\D n)}$ of the $n$-globe model $\Dm n$, an element of
+  $\modcell{(\Dm n)}n=\Hom_{\gext E}(\incl(\D n),\incl(\D n))$.
+\end{definition}
+
+\begin{definition}[Cells named by morphisms out of a globe model]
+  \label{def:globe-model-maps}
+  \lean{HomotopyHypothesis.Model.cellOfHom, HomotopyHypothesis.Model.homOfCell}
+  \leanok
+  \uses{def:globe-cell, def:yoneda-maps, def:presheaf-hom, def:presheaf-cell}
+  Let $X$ be a presheaf on $\gext E$ and $n\ge0$, and write $\Dm n$ also for
+  the underlying presheaf $\yon(\incl(\D n))$ of the $n$-globe model. The
+  $n$-cell \emph{named by} a morphism of presheaves
+  $g\colon\Dm n\to X$ is $\yev g=g(\modgen n)\in\modcell Xn$. The morphism
+  \emph{naming} an $n$-cell $x$ of $X$ is the morphism of presheaves
+  $\yelt x\colon\Dm n\to X$ given by $\yelt x(f)=\modres fx$ for every object
+  $b$ of $\gext E$ and every $f\in\Dm n(b)=\Hom_{\gext E}(b,\incl(\D n))$.
+  These are the maps of Definition~\ref{def:yoneda-maps} for the object
+  $\incl(\D n)$, since $\modgen n$ is the identity of $\incl(\D n)$.
+\end{definition}
+
+\begin{lemma}[The $n$-globe model represents $n$-cells]
+  \label{lem:globe-model-represents}
+  \lean{HomotopyHypothesis.Model.cellOfHom_homOfCell,
+    HomotopyHypothesis.Model.homOfCell_cellOfHom,
+    HomotopyHypothesis.Model.homOfCell_globeCell}
+  \leanok
+  \uses{def:globe-model-maps, def:presheaf-category}
+  Let $X$ be a presheaf on $\gext E$ and $n\ge0$. For every
+  $x\in\modcell Xn$, the morphism naming $x$ carries the generic cell to $x$:
+  $\yev{\yelt x}=\yelt x(\modgen n)=x$. For every morphism of presheaves
+  $g\colon\Dm n\to X$, the morphism naming the cell $g(\modgen n)$ is $g$:
+  $\yelt{\yev g}=g$. Thus $g\mapsto g(\modgen n)$ is a bijection from
+  $\Hom_{\Psh{\gext E}}(\Dm n,X)$ to $\modcell Xn$, with inverse
+  $x\mapsto\yelt x$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:yoneda}
+  \leanok
+  These are the two equations of the Yoneda bijection
+  (Lemma~\ref{lem:yoneda}) for the object $\incl(\D n)$. First,
+  $\yelt x(\id_{\incl(\D n)})=\modres{\id}x=x$ by the identity law of $X$.
+  Second, for $f\colon b\to\incl(\D n)$, the morphism naming $g(\modgen n)$
+  sends $f$ to
+  \[
+    \modres f{\bigl(g(\id_{\incl(\D n)})\bigr)}
+      =g\bigl(\modres f{\id_{\incl(\D n)}}\bigr)
+      =g(\id_{\incl(\D n)}\circ f)=g(f),
+  \]
+  by naturality of $g$ and because restriction in $\yon(\incl(\D n))$ is
+  precomposition.
+\end{proof}
+
+\begin{definition}[Boundary model]
+  \label{def:boundary-model}
+  \lean{HomotopyHypothesis.Model.IsBoundaryModel}
+  \leanok
+  \uses{def:presheaf-bdry, def:presheaf-bdry-map, def:model-cat}
+  Let $n\ge0$, let $S$ be a model of $\gext E$, and let $u\in\Bd Sn$. The pair
+  $(S,u)$ is a \emph{boundary model of dimension $n$} if for every model $Y$
+  of $\gext E$ and every $\beta\in\Bd Yn$ there is exactly one morphism of
+  models $g\colon S\to Y$ with $g(u)=\beta$. The datum $u$ is then called the
+  \emph{universal boundary datum} of the boundary model $(S,u)$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:model-boundary-model}
+  For a model $Y$ of $\gext E$ the morphisms of models $\Dm n\to Y$ are the
+  morphisms of presheaves between them (Definition~\ref{def:model-cat}), so by
+  Lemma~\ref{lem:globe-model-represents} the map $g\mapsto g(\modgen n)$ is a
+  bijection from $\Hom_{\Mod{\gext E}}(\Dm n,Y)$ to $\modcell Yn$. A boundary
+  model $(S,u)$ of dimension $n$ represents boundary data of dimension $n$ in
+  the same way: $g\mapsto g(u)$ is a bijection from
+  $\Hom_{\Mod{\gext E}}(S,Y)$ to $\Bd Yn$. Since $\Bd Y0$ is a one-point set
+  for every model $Y$, the pair $(S,\modbdzero)$ is a boundary model of
+  dimension $0$ exactly when $S$ is an initial object of $\Mod{\gext E}$, as
+  the empty model is (Remark~\ref{rem:empty-model-initial}). The
+  formalization uses the ``if'' direction for the empty model, in dimension
+  $0$ of Theorem~\ref{thm:boundary-model-exists}, and proves the ``only if''
+  direction for every boundary model of dimension $0$
+  (Lemma~\ref{lem:boundary-model-initial}, in Chapter~\ref{ch:weakequiv}). That theorem gives boundary models
+  in every dimension; they are constructed by recursion on the dimension, from
+  the empty model by attaching two cells at each step
+  (Definition~\ref{def:boundary-model-construction}).
+\end{remark}
+
+\begin{definition}[Boundary inclusion]
+  \label{def:boundary-inclusion}
+  \lean{HomotopyHypothesis.Model.bdryIncl}
+  \leanok
+  \uses{def:boundary-model, def:globe-cell, def:presheaf-bdry-of}
+  Let $(S,u)$ be a boundary model of dimension $n$. Its \emph{boundary
+  inclusion} is the morphism $j\colon S\to\Dm n$ given by the universal
+  property of $(S,u)$ for the model $\Dm n$ and the boundary
+  $\modbdry\modgen n$ of the generic $n$-cell: the unique morphism with
+  $j(u)=\modbdry\modgen n$.
+\end{definition}
+
+\begin{lemma}[The boundary inclusion on the universal boundary datum]
+  \label{lem:boundary-inclusion-bdry}
+  \lean{HomotopyHypothesis.Model.bdryIncl_bdry}
+  \leanok
+  \uses{def:boundary-inclusion}
+  Let $(S,u)$ be a boundary model of dimension $n$, with boundary inclusion
+  $j\colon S\to\Dm n$. Then $j(u)=\modbdry\modgen n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:boundary-model}
+  \leanok
+  The morphism $j$ is the one provided by the existence clause of the
+  universal property of $(S,u)$ (Definition~\ref{def:boundary-model}) for the
+  boundary datum $\modbdry\modgen n$, and that clause is this equation.
+\end{proof}
+
+\begin{remark}
+  \label{rem:model-boundary-inclusion}
+  For $n=m+1$, restriction in $\Dm n=\yon(\incl(\D n))$ is precomposition,
+  so the boundary of the generic cell is the pair of faces of the globe,
+  $\modbdry\modgen n=(\incl(\sigmaf_{m,n}),\incl(\tauf_{m,n}))$. The boundary
+  inclusion therefore carries the universal boundary datum $u$ to the pair of
+  faces of $\incl(\D n)$.
+\end{remark}

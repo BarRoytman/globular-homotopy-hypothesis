@@ -1,0 +1,168 @@
+% Lean: HomotopyHypothesis/Composites/Compose.lean, ComposeChain.lean, Main.lean.
+\section{Composites}
+\label{sec:composites}
+
+This section proves that the composite of two relative cellular morphisms is relative cellular
+(Theorem~\ref{thm:rel-cellular-comp}), and that for a chain of globular extensions whose steps are
+relative cellular, the leg out of the first object of a colimit cocone is relative cellular
+(Theorem~\ref{thm:rel-cellular-chain}). Both proofs build a double chain of presentations whose
+rows are obtained by inserting one step after another, the $m$-th above a threshold that grows
+with $m$: the filling steps of a presentation of the second morphism
+(Theorem~\ref{thm:insert-filling}) in the proof of Theorem~\ref{thm:insert-rel-cellular}, and the
+relative cellular steps of the chain (Theorem~\ref{thm:insert-rel-cellular}) in the proof of
+Theorem~\ref{thm:rel-cellular-chain}. The comparison between the rows $m$ and $m+1$ is then an
+isomorphism on the diagonal, and the diagonal presentation of
+Section~\ref{sec:diagonal-presentations} presents the composite.
+Theorem~\ref{thm:insert-rel-cellular}, from which Theorem~\ref{thm:rel-cellular-comp} follows,
+carries out the construction for one relative cellular morphism and records the comparisons with
+the given presentation.
+
+\begin{theorem}[Inserting a relative cellular morphism above a threshold]
+  \label{thm:insert-rel-cellular}
+  \lean{HomotopyHypothesis.Globular.RelCellular.exists_insert_rel}
+  \leanok
+  \uses{def:rel-cellular, def:is-rel-cellular, def:ext-cat, def:iso}
+  Let $F\colon\gext A\to\gext B$ be a morphism of globular extensions and $P$ a presentation of
+  $F$ as a relative cellular morphism, with stages $\gext P_n$, steps $p_n$ and legs $\pi_n$. Let
+  $G\colon\gext B\to\gext C$ be a relative cellular morphism of globular extensions and $k$ a
+  natural number. Then there are a presentation $R$ of $G\circ F$ as a relative cellular
+  morphism, with stages $\gext R_n$, steps $r_n$ and legs $\rho_n$, and morphisms of globular
+  extensions $\theta_n\colon\gext P_n\to\gext R_n$, $n\in\mathbb N$, such that
+  \begin{enumerate}
+    \item[(1)] $\theta_{n+1}\circ p_n=r_n\circ\theta_n$ for every $n$;
+    \item[(2)] $\rho_n\circ\theta_n=G\circ\pi_n$ for every $n$; and
+    \item[(3)] $\theta_n$ is an isomorphism of $\Ext$ for every $n\le k$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:insert-filling, lem:chain-colimit-unbundled, lem:diagonal-presentation,
+    def:diagonal-presentation, def:diagonal-comparison, lem:diagonal-comparison,
+    def:is-rel-cellular, def:rel-cellular, def:tower-composite}
+  \leanok
+  Let $Q$ be a presentation of $G$ (Definition~\ref{def:is-rel-cellular}), with stages
+  $\gext Q_m$, so that $\gext Q_0=\gext B$, steps $G_m\colon\gext Q_m\to\gext Q_{m+1}$ adjoining
+  exactly the fillers of filler data $K^Q_m\in\Fill(G_m)$, and legs $\mu_m\colon\gext Q_m\to\gext C$,
+  so that $\mu_0=G$.
+
+  Step 1: the rows. By recursion on $m$, choose presentations $P_m$ of the morphisms
+  $\chupto Gm\circ F\colon\gext A\to\gext Q_m$, where $\chupto Gm$ is the composite of the first
+  $m$ steps of $Q$ (Definition~\ref{def:tower-composite}), with stages $(\gext P_m)_n$, steps
+  $p^m_n$ and legs $\pi^m_n$, together with morphisms
+  $\theta^m_n\colon(\gext P_m)_n\to(\gext P_{m+1})_n$. Put $P_0=P$, a presentation of
+  $\chupto G0\circ F=F$. Given $P_m$, Theorem~\ref{thm:insert-filling}, applied to $P_m$, to the
+  step $G_m$, which adjoins exactly the fillers of $K^Q_m$, and to the threshold $m+k$, gives a
+  presentation $P_{m+1}$ of $G_m\circ\chupto Gm\circ F=\chupto G{m+1}\circ F$ and morphisms
+  $\theta^m_n$ with $\theta^m_{n+1}\circ p^m_n=p^{m+1}_n\circ\theta^m_n$ and
+  $\pi^{m+1}_n\circ\theta^m_n=G_m\circ\pi^m_n$ for every $n$, such that $\theta^m_n$ is an
+  isomorphism of $\Ext$ for every $n\le m+k$. In particular $\theta^n_n$ is an isomorphism $e_n$
+  for every $n$.
+
+  Step 2: the diagonal. The legs $\mu_m$ of $Q$ are a colimit cocone of the chain
+  $(\gext Q_m,G_m)_m$ given by its stages and steps (Lemma~\ref{lem:chain-colimit-unbundled}).
+  So Lemma~\ref{lem:diagonal-presentation} applies to the presentations $P_m$, with
+  $\gext B_m=\gext Q_m$, $f_m=\chupto Gm\circ F$, the morphisms $\theta^m_n$, the isomorphisms
+  $e_n$, $g_m=G_m$ and $\zeta_m=\mu_m$. Since $\zeta_0\circ f_0=\mu_0\circ F=G\circ F$, the
+  diagonal presentation of $G\circ F$ (Definition~\ref{def:diagonal-presentation}) is a
+  presentation $R$ of $G\circ F$, with stages $\gext R_n=(\gext P_n)_n$, steps
+  $r_n=p^{n+1}_n\circ e_n$ and legs $\rho_n=\mu_n\circ\pi^n_n$.
+
+  Step 3: the comparisons. Let $\theta_n\colon\gext P_n\to\gext R_n$ be the composite
+  $\theta^{n-1}_n\circ\cdots\circ\theta^0_n$ down column $n$, the comparison of the first row with
+  the diagonal (Definition~\ref{def:diagonal-comparison}). Part~(1) of
+  Lemma~\ref{lem:diagonal-comparison} gives~(1), since the $\theta^m_n$
+  commute with the steps and $\theta^n_n=e_n$. Part~(2), with $g_m=G_m$ and $\zeta_m=\mu_m$, which
+  satisfy $\mu_{m+1}\circ G_m=\mu_m$, gives
+  $\rho_n\circ\theta_n=(\mu_n\circ\pi^n_n)\circ\theta_n=\mu_0\circ\pi^0_n=G\circ\pi_n$, which
+  is~(2). For~(3), let $n\le k$; then $n\le k\le m+k$ for every $m$, so $\theta^m_n$ is an
+  isomorphism for every $m<n$, and $\theta_n$ is an isomorphism by part~(3).
+
+  The formalization builds the rows with the insertion construction of
+  Section~\ref{sec:insertion} itself, rather than with a choice from
+  Theorem~\ref{thm:insert-filling}, and uses of it only the properties stated in that theorem.
+\end{proof}
+
+\begin{theorem}[Composites of relative cellular morphisms]
+  \label{thm:rel-cellular-comp}
+  \lean{HomotopyHypothesis.Globular.isRelativeCellular_comp,
+    HomotopyHypothesis.Globular.IsRelativeCellular.comp}
+  \leanok
+  \uses{def:is-rel-cellular, def:ext-cat}
+  Let $F\colon\gext A\to\gext B$ and $G\colon\gext B\to\gext C$ be relative cellular morphisms of
+  globular extensions. Then $G\circ F$ is relative cellular.
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:insert-rel-cellular, def:is-rel-cellular}
+  \leanok
+  Let $P$ be a presentation of $F$ (Definition~\ref{def:is-rel-cellular}).
+  Theorem~\ref{thm:insert-rel-cellular}, applied to $P$, to $G$ and to any threshold, gives a
+  presentation of $G\circ F$. The formalization takes the presentation built in the proof of
+  Theorem~\ref{thm:insert-rel-cellular}, with threshold $0$.
+\end{proof}
+
+\begin{theorem}[Colimits of chains of relative cellular morphisms]
+  \label{thm:rel-cellular-chain}
+  \lean{HomotopyHypothesis.Globular.isRelativeCellular_leg_zero}
+  \leanok
+  \uses{def:chain, def:chain-colimit, def:ext-cat, def:is-rel-cellular}
+  Let $\chain{\gext E}$ be a chain in $\Ext$ starting at a globular extension $\gext E$, with
+  objects $\gext E_m$ and steps $F_m\colon\gext E_m\to\gext E_{m+1}$, such that every step $F_m$
+  is relative cellular, and let $\lambda$ be a colimit cocone under $\chain{\gext E}$ in $\Ext$
+  with vertex $\gext L$. Then the leg $\lambda_0\colon\gext E\to\gext L$ is relative cellular.
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:insert-rel-cellular, def:id-rel-cellular, lem:chain-colimit-unbundled,
+    lem:diagonal-presentation, def:diagonal-presentation, def:tower-composite,
+    def:is-rel-cellular, def:rel-cellular}
+  \leanok
+  Step 1: the rows. By recursion on $m$, choose presentations $P_m$ of the composites
+  $\chupto Fm\colon\gext E\to\gext E_m$ of the first $m$ steps
+  (Definition~\ref{def:tower-composite}), with stages $(\gext P_m)_n$, steps $p^m_n$ and legs
+  $\pi^m_n$, together with morphisms $\theta^m_n\colon(\gext P_m)_n\to(\gext P_{m+1})_n$. Let
+  $P_0$ be the presentation of $\chupto F0=\id_{\gext E}$ by the constant tower
+  (Definition~\ref{def:id-rel-cellular}). Given $P_m$, Theorem~\ref{thm:insert-rel-cellular},
+  applied to $P_m$, to the relative cellular step $F_m$ and to the threshold $m$, gives a
+  presentation $P_{m+1}$ of $F_m\circ\chupto Fm=\chupto F{m+1}$ and morphisms $\theta^m_n$ with
+  $\theta^m_{n+1}\circ p^m_n=p^{m+1}_n\circ\theta^m_n$ and
+  $\pi^{m+1}_n\circ\theta^m_n=F_m\circ\pi^m_n$ for every $n$, such that $\theta^m_n$ is an
+  isomorphism of $\Ext$ for every $n\le m$. In particular $\theta^n_n$ is an isomorphism $e_n$
+  for every $n$.
+
+  Step 2: the diagonal. The legs $\lambda_m$ are a colimit cocone of the chain
+  $(\gext E_m,F_m)_m$ given by its stages and steps (Lemma~\ref{lem:chain-colimit-unbundled}). So
+  Lemma~\ref{lem:diagonal-presentation} applies to the presentations $P_m$, with
+  $\gext B_m=\gext E_m$, $f_m=\chupto Fm$, the morphisms $\theta^m_n$, the isomorphisms $e_n$,
+  $g_m=F_m$ and $\zeta_m=\lambda_m$. Since $\zeta_0\circ f_0=\lambda_0\circ\id_{\gext E}=\lambda_0$,
+  the diagonal presentation (Definition~\ref{def:diagonal-presentation}) presents $\lambda_0$,
+  which is therefore relative cellular (Definition~\ref{def:is-rel-cellular}).
+
+  The formalization takes the rows and the comparisons from the construction that proves
+  Theorem~\ref{thm:insert-rel-cellular}, with the properties stated there.
+\end{proof}
+
+\begin{corollary}[Cellular targets]
+  \label{cor:cellular-target}
+  \lean{HomotopyHypothesis.Globular.isCellularOver_of_isRelativeCellular,
+    HomotopyHypothesis.Globular.IsCellularOver.of_isRelativeCellular,
+    HomotopyHypothesis.Globular.IsCellular.of_isRelativeCellular}
+  \leanok
+  \uses{def:cellular-over, def:cellular, def:is-rel-cellular}
+  Let $F\colon\gext C\to\gext D$ be a relative cellular morphism of globular extensions.
+  \begin{enumerate}
+    \item[(1)] If $\gext C$ is cellular over a globular extension $\Theta$, then $\gext D$ is
+      cellular over $\Theta$.
+    \item[(2)] If $\gext C$ is cellular, then $\gext D$ is cellular.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \uses{thm:rel-cellular-comp, def:cellular-over, def:cellular}
+  \leanok
+  (1) By Definition~\ref{def:cellular-over}, $\Theta$ is a globular completion and there is a
+  relative cellular morphism $G\colon\Theta\to\gext C$. Then $F\circ G\colon\Theta\to\gext D$ is
+  relative cellular by Theorem~\ref{thm:rel-cellular-comp}, so $\gext D$ is cellular over
+  $\Theta$. (2) By Definition~\ref{def:cellular}, $\gext C$ is cellular over some globular
+  extension $\Theta$; by~(1) so is $\gext D$, which is therefore cellular.
+\end{proof}

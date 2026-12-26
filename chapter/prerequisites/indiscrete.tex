@@ -1,0 +1,76 @@
+\section{Indiscrete categories}
+\label{sec:indiscrete}
+
+The indiscrete category on a set has exactly one morphism between any two of
+its objects. Every cocone in it is a colimit, and a functor into it is
+determined by its function on objects. Chapter~\ref{ch:globular} makes these
+categories into globular extensions (Section~\ref{sec:indiscrete-ext}).
+
+\begin{definition}[Indiscrete category]
+  \label{def:indiscrete-category}
+  \lean{HomotopyHypothesis.CategoryTheory.indiscreteCat}
+  \leanok
+  \uses{def:small-category}
+  Let $A$ be a set. The \emph{indiscrete category} $\Indcat{A}$ on $A$ is the
+  small category whose objects are the elements of $A$ and which has exactly
+  one morphism $a \to b$ for all $a, b \in A$. Its identities and composites
+  are the unique morphisms with the required source and target.
+\end{definition}
+
+\begin{proof}
+  \uses{def:category}
+  \leanok
+  The laws of Definition~\ref{def:category} are equations between morphisms
+  with the same source and the same target, and between any two objects of
+  $\Indcat{A}$ there is only one morphism.
+\end{proof}
+
+\begin{lemma}[Every cocone in an indiscrete category is a colimit]
+  \label{lem:indiscrete-colimit}
+  \lean{HomotopyHypothesis.CategoryTheory.indiscreteCat_isColimit}
+  \leanok
+  \uses{def:indiscrete-category, def:cocone, def:colimit}
+  Let $A$ be a set, $J$ a small category and $F \colon J \to \Indcat{A}$ a
+  functor. Then every cocone under $F$ is a colimit.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:indiscrete-category, def:colimit}
+  \leanok
+  Let $c$ and $d$ be cocones under $F$, with vertices $P$ and $Q$, and let
+  $m \colon P \to Q$ be the unique morphism
+  (Definition~\ref{def:indiscrete-category}). For every object $j$ of $J$ the
+  morphisms $m \circ c_j$ and $d_j$ both run from $F(j)$ to $Q$, so they are
+  equal, and every morphism $P \to Q$ is $m$. Hence $c$ has the universal
+  property of Definition~\ref{def:colimit}.
+\end{proof}
+
+\begin{lemma}[Functors into an indiscrete category are determined by their values on objects]
+  \label{lem:indiscrete-functor-ext}
+  \lean{HomotopyHypothesis.CategoryTheory.indiscreteCat_functor_ext}
+  \leanok
+  \uses{def:indiscrete-category, def:functor}
+  Let $A$ be a set, $J$ a small category, and $F, G \colon J \to \Indcat{A}$
+  functors with $F(j) = G(j)$ for every object $j$ of $J$. Then $F = G$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:functor-ext, def:indiscrete-category}
+  \leanok
+  The functors agree on objects by hypothesis. For a morphism
+  $f \colon i \to j$ of $J$, the morphisms $F(f)$ and $G(f)$ both run from
+  $F(i) = G(i)$ to $F(j) = G(j)$, and there is only one such morphism
+  (Definition~\ref{def:indiscrete-category}), so $F(f) = G(f)$. Hence
+  $F = G$ by Lemma~\ref{lem:functor-ext}.
+\end{proof}
+
+\begin{remark}
+  \label{rem:indiscrete-encoding}
+  In the formalization every set of morphisms of $\Indcat{A}$ is one and the
+  same one-point set, whatever the source and the target. The identities,
+  the composites and the laws of a category then hold by definition, and in
+  Lemma~\ref{lem:indiscrete-functor-ext} the morphisms $F(f)$ and $G(f)$ are
+  members of the same set before the values of $F$ and $G$ on objects are
+  identified, so the comparison of morphisms that Lemma~\ref{lem:functor-ext}
+  asks for (Remark~\ref{rem:functor-ext}) holds without a transport.
+\end{remark}

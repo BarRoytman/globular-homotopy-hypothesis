@@ -1,0 +1,375 @@
+\section{Attaching cells}
+\label{sec:models-attaching}
+
+Throughout this section $\gext E$ is a globular extension, and the notation of
+Sections~\ref{sec:presheaves}, \ref{sec:presheaf-cells}
+and~\ref{sec:models-models} is in force. The cells, boundaries and boundary
+data of a model are those of its underlying presheaf, and the images of
+boundary data under a morphism of models are its images as a morphism of
+presheaves (Remark~\ref{rem:presheaf-cells-on-models}).
+
+Cells are attached to a model along cell data, a family of boundary data in
+the model. The attachment is defined by a universal property among models: a
+morphism of models out of it is the same as a morphism of models out of the
+base together with a filler of the image of each boundary datum. Two
+attachments of cells to the same model along the same cell data are
+isomorphic by exactly one isomorphism compatible with the morphisms from the
+model and with the attached cells (Lemma~\ref{lem:attachment-unique}), and an
+attachment exists for every model and all cell data on it
+(Theorem~\ref{thm:attachment-exists}). The definition
+needs no boundary models; Remark~\ref{rem:model-attachment-pushout} relates it
+to the usual pushout of boundary inclusions.
+
+The section ends with the operations on cell data that later constructions use:
+images under a morphism of presheaves, sums, and the empty cell data, which the
+identity of a model attaches (Lemma~\ref{lem:attachment-empty}). It also names
+the morphism out of an attachment given by a morphism and fillers
+(Definition~\ref{def:attachment-lift}), and defines when attaching cells to
+models is injective at an object (Definition~\ref{def:attach-injective}).
+Finally, a morphism of models that is bijective at every object is an
+isomorphism (Definition~\ref{def:model-iso-of-bijective}), and an attachment
+followed by an isomorphism of its target is again an attachment
+(Lemma~\ref{lem:attachment-comp-iso}).
+
+\begin{definition}[Cell data]
+  \label{def:cell-data}
+  \lean{HomotopyHypothesis.Model.CellData}
+  \leanok
+  \uses{def:presheaf, def:presheaf-bdry}
+  Let $X$ be a presheaf on $\gext E$. \emph{Cell data} $K$ on $X$ consist of a
+  set $A$, a dimension $\dim a\ge0$ for every $a\in A$, and a boundary datum
+  $\beta_a\in\Bd X{\dim a}$ for every $a\in A$.
+\end{definition}
+
+Cell data on a model of $\gext E$ (Definition~\ref{def:model}) are cell data on
+its underlying presheaf.
+
+\begin{definition}[Attaching cells]
+  \label{def:is-attachment}
+  \lean{HomotopyHypothesis.Model.IsAttachment}
+  \leanok
+  \uses{def:cell-data, def:presheaf-cell, def:presheaf-bdry-of,
+    def:presheaf-bdry-map, def:model-cat}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$, let $K$ be cell
+  data on $X$ with set $A$, dimensions $\dim a$ and boundary data $\beta_a$,
+  and let $c=(c_a)_{a\in A}$ be a family of cells $c_a\in\modcell{X'}{\dim a}$.
+  The morphism $i$ \emph{attaches the cells $c$ to $X$ along $K$} if the
+  following two conditions hold.
+  \begin{enumerate}
+    \item[(1)] For every $a\in A$, $\modbdry c_a=i(\beta_a)$.
+    \item[(2)] For every model $Y$ of $\gext E$, every morphism of models
+      $g\colon X\to Y$ and every family $(z_a)_{a\in A}$ of cells
+      $z_a\in\modcell Y{\dim a}$ with $\modbdry z_a=g(\beta_a)$ for every
+      $a\in A$, there is exactly one morphism of models $g'\colon X'\to Y$
+      with $g'\circ i=g$ and $g'(c_a)=z_a$ for every $a\in A$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}
+  \label{rem:model-attachment-pushout}
+  Recall that a filler of a boundary datum $\beta$ is a cell $z$ with
+  $\modbdry z=\beta$ (Remark~\ref{rem:presheaf-bdry}). Condition~(1) says that
+  each attached cell $c_a$ fills the image $i(\beta_a)$, and condition~(2) says
+  that a morphism out of $X'$ is the same as a morphism $g$ out of $X$
+  together with a filler of $g(\beta_a)$ in the target for every $a\in A$.
+
+  Boundary models exist in every dimension
+  (Theorem~\ref{thm:boundary-model-exists}), and with them the target of an
+  attachment is a colimit of a diagram of spans, the usual pushout of a
+  coproduct of boundary inclusions. For every $a\in A$ let $(S_a,u_a)$ be a boundary model
+  of dimension $\dim a$ (Definition~\ref{def:boundary-model}), with boundary
+  inclusion $j_a\colon S_a\to\Dm{\dim a}$
+  (Definition~\ref{def:boundary-inclusion}), and let $h_a\colon S_a\to X$ be
+  the morphism with $h_a(u_a)=\beta_a$. A morphism $\Dm{\dim a}\to Y$ is the
+  same as a $(\dim a)$-cell $z$ of $Y$
+  (Lemma~\ref{lem:globe-model-represents}), and two morphisms out of $S_a$
+  are equal exactly when they carry $u_a$ to the same boundary datum; so the
+  morphism naming $z$, composed with $j_a$, equals $g\circ h_a$ exactly when
+  $\modbdry z=g(\beta_a)$ (Lemmas~\ref{lem:boundary-inclusion-bdry},
+  \ref{lem:presheaf-bdry-of-map} and~\ref{lem:presheaf-bdry-map-comp}). Hence
+  conditions~(1) and~(2) say that $X'$, with $i$ and the morphisms
+  $\Dm{\dim a}\to X'$ naming the cells $c_a$, is a colimit of the diagram
+  formed by $X$, the globe models $\Dm{\dim a}$ and the spans made of
+  $h_a\colon S_a\to X$ and $j_a\colon S_a\to\Dm{\dim a}$. For the boundary
+  models of Definition~\ref{def:boundary-model-construction} this
+  identification is formalized in Chapter~\ref{ch:lifting}: there it says that
+  $i$ attaches cells of the family of the boundary inclusions along the
+  morphisms $h_a$ (Lemma~\ref{lem:attachment-is-family-attachment}). The
+  category $\Mod{\gext E}$ has all colimits
+  (Theorem~\ref{thm:model-colimits}), so the coproducts $\coprod_a S_a$ and
+  $\coprod_a\Dm{\dim a}$ exist, and a colimit of this diagram is the same as a
+  pushout of the coproduct $\coprod_a j_a$ of the boundary inclusions along
+  the morphism $\coprod_a S_a\to X$ induced by the $h_a$. This last
+  identification, which needs coproducts, is not stated in this blueprint.
+\end{remark}
+
+\begin{lemma}[Morphisms out of an attachment]
+  \label{lem:attachment-hom-ext}
+  \lean{HomotopyHypothesis.Model.IsAttachment.hom_ext}
+  \leanok
+  \uses{def:is-attachment}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$ that attaches the
+  cells $(c_a)_{a\in A}$ to $X$ along cell data $K$ on $X$. Let $Y$ be a model
+  of $\gext E$ and $g_1,g_2\colon X'\to Y$ morphisms of models with
+  $g_1\circ i=g_2\circ i$ and $g_1(c_a)=g_2(c_a)$ for every $a\in A$. Then
+  $g_1=g_2$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:is-attachment, def:model-cat, lem:presheaf-bdry-of-map,
+    lem:presheaf-bdry-map-comp}
+  \leanok
+  Write $\beta_a$ for the boundary data of $K$, and put $g=g_1\circ i$ and
+  $z_a=g_1(c_a)$. First, $z_a$ has boundary $g(\beta_a)$: by
+  Lemma~\ref{lem:presheaf-bdry-of-map} and condition~(1) of
+  Definition~\ref{def:is-attachment},
+  \[
+    \modbdry z_a=g_1(\modbdry c_a)
+      =g_1(i(\beta_a))
+      =(g_1\circ i)(\beta_a),
+  \]
+  the last equality by Lemma~\ref{lem:presheaf-bdry-map-comp}, since the
+  composite of two morphisms of models is their composite as morphisms of
+  presheaves (Definition~\ref{def:model-cat}). Next, condition~(2) applied to
+  $g$ and $(z_a)_{a\in A}$ gives a morphism $g'\colon X'\to Y$ that is the
+  only one with $g'\circ i=g$ and $g'(c_a)=z_a$ for every $a\in A$. Finally,
+  $g_1$ has these two properties by the choice of $g$ and $z_a$, and $g_2$ has
+  them by the hypotheses; hence $g_1=g'=g_2$.
+\end{proof}
+
+\begin{lemma}[Attachments are unique up to unique isomorphism]
+  \label{lem:attachment-unique}
+  \lean{HomotopyHypothesis.Model.IsAttachment.exists_iso}
+  \leanok
+  \uses{def:is-attachment, def:iso, def:model-cat}
+  Let $X$ be a model of $\gext E$ and $K$ cell data on $X$ with set $A$. Let
+  $i_1\colon X\to X_1$ be a morphism of models that attaches the cells
+  $(c_{1,a})_{a\in A}$ to $X$ along $K$, and let $i_2\colon X\to X_2$ be a
+  morphism of models that attaches the cells $(c_{2,a})_{a\in A}$ to $X$ along
+  $K$. Then there is exactly one isomorphism $e\colon X_1\iso X_2$ in
+  $\Mod{\gext E}$ with $e\circ i_1=i_2$ and $e(c_{1,a})=c_{2,a}$ for every
+  $a\in A$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:is-attachment, lem:attachment-hom-ext, lem:iso-ext}
+  \leanok
+  Write $\beta_a$ for the boundary data of $K$. First, the comparison
+  morphisms. By condition~(1) of Definition~\ref{def:is-attachment} for
+  $i_2$, each $c_{2,a}$ has boundary $i_2(\beta_a)$, so condition~(2) for
+  $i_1$, applied to the model $X_2$, the morphism $i_2$ and the cells
+  $c_{2,a}$, gives a morphism $u\colon X_1\to X_2$ with $u\circ i_1=i_2$ and
+  $u(c_{1,a})=c_{2,a}$ for every $a$, and $u$ is the only morphism with these
+  properties. In the same way condition~(2) for $i_2$ gives
+  $v\colon X_2\to X_1$ with $v\circ i_2=i_1$ and $v(c_{2,a})=c_{1,a}$ for
+  every $a$.
+
+  Next, the two composites are identities. Since
+  $(v\circ u)\circ i_1=v\circ i_2=i_1=\id_{X_1}\circ i_1$ and
+  $v(u(c_{1,a}))=v(c_{2,a})=c_{1,a}$ for every $a$,
+  Lemma~\ref{lem:attachment-hom-ext} for $i_1$ gives $v\circ u=\id_{X_1}$. In
+  the same way Lemma~\ref{lem:attachment-hom-ext} for $i_2$ gives
+  $u\circ v=\id_{X_2}$. So $u$ and $v$ are the forward and the inverse
+  morphism of an isomorphism $e\colon X_1\iso X_2$, which has the two required
+  properties.
+
+  Finally, uniqueness. If $e'\colon X_1\iso X_2$ is an isomorphism with
+  $e'\circ i_1=i_2$ and $e'(c_{1,a})=c_{2,a}$ for every $a$, its forward
+  morphism has the two properties that determine $u$, so it equals $u$, and
+  $e'=e$ by Lemma~\ref{lem:iso-ext}.
+\end{proof}
+
+\begin{definition}[Images and sums of cell data]
+  \label{def:cell-data-operations}
+  \lean{HomotopyHypothesis.Model.CellData.map,
+    HomotopyHypothesis.Model.CellData.sum,
+    HomotopyHypothesis.Model.CellData.sigma}
+  \leanok
+  \uses{def:cell-data, def:presheaf-hom, def:presheaf-bdry-map}
+  Let $X$ and $Y$ be presheaves on $\gext E$.
+  \begin{enumerate}
+    \item[(1)] Let $K$ be cell data on $X$, with set $A$, dimensions $\dim a$
+      and boundary data $\beta_a$, and let $g\colon X\to Y$ be a morphism of
+      presheaves. The \emph{image} $g(K)$ of $K$ under $g$ is the cell data on
+      $Y$ with set $A$, dimensions $\dim a$ and boundary data
+      $g(\beta_a)\in\Bd Y{\dim a}$.
+    \item[(2)] Let $K$ and $L$ be cell data on $X$, with sets $A$ and $B$.
+      Their \emph{sum} $K\sqcup L$ is the cell data on $X$ with set the
+      disjoint union $A\sqcup B$, whose dimension and boundary datum at
+      $a\in A$ are those of $K$, and at $b\in B$ those of $L$.
+    \item[(3)] Let $I$ be a set and $(K_i)_{i\in I}$ a family of cell data on
+      $X$, where $K_i$ has set $A_i$, dimensions $\dim_i a$ and boundary data
+      $\beta_{i,a}$. Their \emph{sum} $\bigsqcup_{i\in I}K_i$ is the cell data
+      on $X$ whose set consists of the pairs $(i,a)$ of $i\in I$ and $a\in A_i$,
+      with dimension $\dim_i a$ and boundary datum $\beta_{i,a}$ at $(i,a)$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[The empty cell data, and cells for a sum]
+  \label{def:cell-data-empty-sum-cells}
+  \lean{HomotopyHypothesis.Model.CellData.empty,
+    HomotopyHypothesis.Model.CellData.sumCell}
+  \leanok
+  \uses{def:cell-data, def:cell-data-operations, def:presheaf-cell}
+  Let $X$ be a presheaf on $\gext E$.
+  \begin{enumerate}
+    \item[(1)] The \emph{empty cell data} on $X$ are the cell data on $X$ with
+      the empty set.
+    \item[(2)] Let $K$ and $L$ be cell data on $X$, with sets $A$ and $B$ and
+      dimensions $\dim a$ and $\dim b$, let $Y$ be a presheaf on $\gext E$, and
+      let $z=(z_a)_{a\in A}$ and $z'=(z'_b)_{b\in B}$ be families of cells
+      $z_a\in\modcell Y{\dim a}$ and $z'_b\in\modcell Y{\dim b}$. The family
+      $z\sqcup z'$ of cells of $Y$ for the sum $K\sqcup L$ is $z_a$ at
+      $a\in A$ and $z'_b$ at $b\in B$.
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[The identity attaches no cells]
+  \label{lem:attachment-empty}
+  \lean{HomotopyHypothesis.Model.isAttachment_id_empty}
+  \leanok
+  \uses{def:is-attachment, def:cell-data-empty-sum-cells, def:model-cat}
+  Let $X$ be a model of $\gext E$. The identity $\id_X$ attaches the empty
+  family of cells to $X$ along the empty cell data on $X$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:is-attachment, def:model-cat}
+  \leanok
+  Condition~(1) of Definition~\ref{def:is-attachment} asks nothing, since the
+  set of indices is empty. For condition~(2), let $Y$ be a model of $\gext E$
+  and $g\colon X\to Y$ a morphism of models; there are no fillers to
+  prescribe. The morphism $g$ satisfies $g\circ\id_X=g$, and every morphism of
+  models $g''\colon X\to Y$ with $g''\circ\id_X=g$ is $g$, by the identity law
+  of $\Mod{\gext E}$ (Definition~\ref{def:model-cat}).
+\end{proof}
+
+\begin{definition}[The morphism out of an attachment given by a morphism and fillers]
+  \label{def:attachment-lift}
+  \lean{HomotopyHypothesis.Model.IsAttachment.lift}
+  \leanok
+  \uses{def:is-attachment, def:model-cat, def:presheaf-cell,
+    def:presheaf-bdry-of, def:presheaf-bdry-map}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$ that attaches the
+  cells $(c_a)_{a\in A}$ to $X$ along cell data $K$ on $X$, with dimensions
+  $\dim a$ and boundary data $\beta_a$. Let $Y$ be a model of $\gext E$,
+  $g\colon X\to Y$ a morphism of models and $z=(z_a)_{a\in A}$ a family of
+  cells $z_a\in\modcell Y{\dim a}$ with $\modbdry z_a=g(\beta_a)$ for every
+  $a\in A$. The morphism of models $\modattlift igz\colon X'\to Y$ is the
+  morphism $g'$ of condition~(2) of Definition~\ref{def:is-attachment} for $Y$,
+  $g$ and $z$: the only morphism of models $g'\colon X'\to Y$ with
+  $g'\circ i=g$ and $g'(c_a)=z_a$ for every $a\in A$.
+\end{definition}
+
+\begin{lemma}[The morphism out of an attachment extends the given data]
+  \label{lem:attachment-lift}
+  \lean{HomotopyHypothesis.Model.IsAttachment.lift_comp,
+    HomotopyHypothesis.Model.IsAttachment.lift_cell}
+  \leanok
+  \uses{def:attachment-lift, def:is-attachment, def:presheaf-cell,
+    def:presheaf-bdry-of, def:presheaf-bdry-map}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$ that attaches the
+  cells $(c_a)_{a\in A}$ to $X$ along cell data $K$ on $X$, with dimensions
+  $\dim a$ and boundary data $\beta_a$, let $Y$ be a model of $\gext E$,
+  $g\colon X\to Y$ a morphism of models and $z=(z_a)_{a\in A}$ a family of
+  cells $z_a\in\modcell Y{\dim a}$ with $\modbdry z_a=g(\beta_a)$ for every
+  $a\in A$. Then $\modattlift igz\circ i=g$, and $\modattlift igz(c_a)=z_a$
+  for every $a\in A$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:attachment-lift, def:is-attachment}
+  \leanok
+  The morphism $\modattlift igz$ is the morphism given by condition~(2) of
+  Definition~\ref{def:is-attachment} (Definition~\ref{def:attachment-lift}),
+  and the two equations are the two properties that condition asserts of it.
+\end{proof}
+
+\begin{definition}[Attaching cells is injective at an object]
+  \label{def:attach-injective}
+  \lean{HomotopyHypothesis.Model.AttachInjectiveAt,
+    HomotopyHypothesis.Model.AttachInjectiveAtGlobes}
+  \leanok
+  \uses{def:is-attachment, def:cell-data, def:model-cat, def:presheaf-cell,
+    def:receives-globe}
+  Let $b$ be an object of $\gext E$. \emph{Attaching cells to models of
+  $\gext E$ is injective at $b$} if the following holds for all models $X$ and
+  $X'$ of $\gext E$, every morphism of models $i\colon X\to X'$, all cell data
+  $K$ on $X$, with set $A$ and dimensions $\dim a$, and every family of cells
+  $c_a\in\modcell{X'}{\dim a}$, $a\in A$: if $i$ attaches the cells
+  $(c_a)_{a\in A}$ to $X$ along $K$, then the map $i\colon X(b)\to X'(b)$ is
+  injective. \emph{Attaching cells to models of $\gext E$ is injective at the
+  objects receiving a globe} if it is injective at every object of $\gext E$
+  that receives a globe (Definition~\ref{def:receives-globe}).
+\end{definition}
+
+\begin{remark}
+  \label{rem:attach-injective}
+  By Lemma~\ref{lem:complex-injective-invariant}, injectivity at an object
+  passes from attachments to relative cell complexes. Over a globular
+  completion, attaching cells to models is injective at every object
+  (Theorem~\ref{thm:completion-attach-injective}), and so in particular at the
+  objects receiving a globe
+  (Corollary~\ref{cor:completion-attach-injective-globes}). Injectivity at the
+  objects receiving a globe is the hypothesis on the source of the restriction
+  theorem for relative cellular morphisms in
+  Chapter~\ref{ch:complex-restriction}.
+\end{remark}
+
+\begin{definition}[The isomorphism of a bijective morphism of models]
+  \label{def:model-iso-of-bijective}
+  \lean{HomotopyHypothesis.Model.isoOfBijective}
+  \leanok
+  \uses{def:model-cat, def:iso, def:presheaf-iso-of-bijective}
+  Let $f\colon X\to Y$ be a morphism of models of $\gext E$ such that the map
+  $f\colon X(b)\to Y(b)$ is injective and surjective for every object $b$ of
+  $\gext E$. The isomorphism of presheaves $f\colon X\iso Y$ of
+  Definition~\ref{def:presheaf-iso-of-bijective}, with inverse morphism
+  $f^{-1}$, is an isomorphism $f\colon X\iso Y$ in $\Mod{\gext E}$
+  (Definitions~\ref{def:iso} and~\ref{def:model-cat}), whose forward morphism
+  is $f$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:presheaf-iso-of-bijective, def:model-cat}
+  The category $\Mod{\gext E}$ is a full subcategory of $\Psh{\gext E}$
+  (Definition~\ref{def:model-cat}), so the morphism of presheaves $f^{-1}$ is a
+  morphism of models, and the composites $f^{-1}\circ f$ and $f\circ f^{-1}$,
+  taken in $\Mod{\gext E}$, are the composites in $\Psh{\gext E}$, which are
+  identities by Definition~\ref{def:presheaf-iso-of-bijective}.
+\end{proof}
+
+\begin{lemma}[Attachments followed by an isomorphism of the target]
+  \label{lem:attachment-comp-iso}
+  \lean{HomotopyHypothesis.Model.IsAttachment.comp_iso}
+  \leanok
+  \uses{def:is-attachment, def:iso, def:model-cat}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$ that attaches the
+  cells $(c_a)_{a\in A}$ to $X$ along cell data $K$ on $X$, and let
+  $e\colon X'\iso X''$ be an isomorphism in $\Mod{\gext E}$. Then $e\circ i$
+  attaches the cells $(e(c_a))_{a\in A}$ to $X$ along $K$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:is-attachment, def:iso, lem:presheaf-bdry-of-map,
+    lem:presheaf-bdry-map-comp, lem:presheaf-hom-ext}
+  Write $\beta_a$ for the boundary data of $K$ and check the two conditions of
+  Definition~\ref{def:is-attachment}. First, the boundaries:
+  $\modbdry e(c_a)=e(\modbdry c_a)=e(i(\beta_a))=(e\circ i)(\beta_a)$, by
+  Lemma~\ref{lem:presheaf-bdry-of-map}, condition~(1) for $i$ and
+  Lemma~\ref{lem:presheaf-bdry-map-comp}. Next, existence. Let $Y$ be a model
+  of $\gext E$, $g\colon X\to Y$ a morphism of models and $(z_a)_{a\in A}$
+  cells of $Y$ with $\modbdry z_a=g(\beta_a)$. Condition~(2) for $i$ gives a
+  morphism $g'\colon X'\to Y$ with $g'\circ i=g$ and $g'(c_a)=z_a$. Since
+  $e^{-1}\circ e=\id_{X'}$ (Definition~\ref{def:iso}), the morphism
+  $g'\circ e^{-1}\colon X''\to Y$ satisfies
+  $(g'\circ e^{-1})\circ(e\circ i)=g'\circ i=g$ and
+  $(g'\circ e^{-1})(e(c_a))=g'(c_a)=z_a$. Finally, uniqueness. If
+  $g''\colon X''\to Y$ satisfies $g''\circ(e\circ i)=g$ and $g''(e(c_a))=z_a$
+  for every $a$, then $g''\circ e$ has the two properties that determine $g'$,
+  so $g''\circ e=g'$. Since $e\circ e^{-1}=\id_{X''}$, every element $y$ of
+  $X''$ satisfies $g''(y)=g''(e(e^{-1}(y)))=g'(e^{-1}(y))$, so
+  $g''=g'\circ e^{-1}$ by Lemma~\ref{lem:presheaf-hom-ext}.
+\end{proof}

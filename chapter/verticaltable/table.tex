@@ -1,0 +1,564 @@
+% Section "The vertical table" of the chapter "Fillers through the vertical table".
+% Lean: HomotopyHypothesis/VerticalTable/Table.lean, HomotopyHypothesis/VerticalTable/Disks.lean,
+% HomotopyHypothesis/VerticalTable/VerticalDiskFaces.lean,
+% and the readings of a lowest mark in HomotopyHypothesis/VerticalTable/Top.lean.
+
+\section{The vertical table}
+\label{sec:verticaltable-table}
+
+This section constructs, from a marking $S$ of a table $T$, a second table $\vtab S$, the vertical
+table, together with a $(d+1)$-cell $\vdisk u$ of $\gs{\vtab S}$ for every lowest mark $u$ and a
+morphism $\vbot$ from $\gs T$ to $\gs{\vtab S}$, the bottom. The bottom places a copy of $T$ inside
+$\vtab S$. The source of $\vdisk u$ is joined to the bottom copy $\vbot(u)$ of $u$ by a
+$(d+1)$-cell of the representable of $\vtab S$, its return path, which is an identity cell when $u$
+is a main disk. In
+Section~\ref{sec:verticaltable-folding} the target of $\vdisk u$ becomes the top copy of $u$, and the
+folding map sends $\vdisk u$ to the middle cell $\mu_u$ of the relative cylinder, composed with the
+image of the return path. The section is combinatorics of tables, except for the morphism of
+representables that the bottom names.
+
+Throughout the section, $S$ is a marking of a table $T$ of width $k$, with long labels $a_i$
+($i\le k$) and short labels $b_j$ ($j<k$), and $d=\leastdim S$. Recall that a lowest mark of $S$ is
+a mark of dimension $d$ (Definition~\ref{def:marking-least-dim}).
+
+\subsection{The table}
+
+The vertical table is obtained from $T$ in two steps, with the two operations of
+Section~\ref{sec:tablecells-operations}. The first step raises the long label of every main disk
+that is a lowest mark. The second step inserts pairs of labels in front of the first position of
+every thick $d$-run, one pair for each lowest mark in the chain of that run. The data of the two
+steps come first.
+
+\begin{definition}[The data of the vertical table]
+  \label{def:vertical-table-data}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.lowestPositions,
+    HomotopyHypothesis.Globular.Table.Marking.raisedTable,
+    HomotopyHypothesis.Globular.Table.Marking.IsChainStart,
+    HomotopyHypothesis.Globular.Table.Marking.verticalCount}
+  \leanok
+  \uses{def:table-marking, def:marking-least-dim, def:table-main-disk, def:table-raise,
+    def:table-run-end, def:table-thick-run, def:marking-chain-lowest}
+  Let $S$ be a marking of a table $T$ of width $k$, and let $d=\leastdim S$.
+  \begin{enumerate}
+    \item[(1)] The set $\lowpos S$ consists of the positions $j\le k$ such that the main disk
+      $\mdisk j$ is a lowest mark of $S$.
+    \item[(2)] The \emph{raised table} of $S$ is the table $\raisetab T{\lowpos S}$
+      (Definition~\ref{def:table-raise}).
+    \item[(3)] A natural number $p$ \emph{starts a thick $d$-run} if the interval
+      $[p,\runend dp]$ is a thick $d$-run of $T$.
+    \item[(4)] For every natural number $p$, the number $\vcount Sp$ is the number of lowest marks
+      of the chain of the thick $d$-run $[p,\runend dp]$ (Definition~\ref{def:marking-chain-lowest})
+      if $p$ starts a thick $d$-run, and
+      \[
+        \vcount Sp=0\qquad\text{if $p$ does not start a thick $d$-run.}
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[The vertical table]
+  \label{def:vertical-table}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.verticalData,
+    HomotopyHypothesis.Globular.Table.Marking.verticalTable}
+  \leanok
+  \uses{def:vertical-table-data, def:table-insert-data, def:table-insert-disks}
+  Let $S$ be a marking of a table $T$, and let $d=\leastdim S$.
+  \begin{enumerate}
+    \item[(1)] The insertion data $\vdata S$ for the raised table $\raisetab T{\lowpos S}$ consist
+      of the level $d$ and the numbers $\vcount Sp$, for the natural numbers $p$
+      (Definitions~\ref{def:vertical-table-data} and~\ref{def:table-insert-data}).
+    \item[(2)] The \emph{vertical table} of $S$ is the table
+      \[
+        \vtab S=\insdisks{\raisetab T{\lowpos S}}{\vdata S}.
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-thick-run, def:table-raise, lem:table-run-ends}
+  We check that $\vdata S$ satisfies the two conditions of insertion data for
+  $\raisetab T{\lowpos S}$ (Definition~\ref{def:table-insert-data}~(1)). Let $k$ be the width of
+  $T$, and write $\hat a_p$ for the long label of $\raisetab T{\lowpos S}$ at a position $p\le k$.
+  Its short labels are the $b_j$ (Definition~\ref{def:table-raise}). Let $p\le k$ be a position
+  with $\vcount Sp>0$. Then $p$ starts a thick $d$-run, because otherwise $\vcount Sp=0$. The
+  position $p$ lies in the thick $d$-run $[p,\runend dp]$, so $d<a_p$ by
+  Definition~\ref{def:table-thick-run}, and $a_p\le\hat a_p$ by Definition~\ref{def:table-raise}.
+  This is the first condition. If moreover $p\ge1$, then Lemma~\ref{lem:table-run-ends}~(b),
+  applied to the $d$-run $[p,\runend dp]$, gives $b_{p-1}<d$, which is the second condition.
+\end{proof}
+
+Write $\hat a_j$ for the long label of $\raisetab T{\lowpos S}$ at a position $j\le k$. If
+$j\in\lowpos S$, then $\mdisk j$ is a lowest mark, so $a_j=d$ and $\hat a_j=d+1$; otherwise
+$\hat a_j=a_j$. By Definition~\ref{def:table-insert-labels}, the labels of $\vtab S$ read from left
+to right around a position $p$ of $T$ are
+\[
+  \dots,\ b_{p-1},\ \underbrace{d+1,\ d,\ \dots,\ d+1,\ d}_{\vcount Sp\text{ pairs}},\ \hat a_p,\
+  b_p,\ \dots
+\]
+The two steps act at different positions. A position $p$ with $\vcount Sp>0$ has $a_p>d$, by the
+proof above, so $p\notin\lowpos S$. The old and inserted disks of $\vtab S$
+(Definition~\ref{def:table-old-new-disks}) are taken for the insertion data $\vdata S$: the old disk
+$\olddisk j$ is an $\hat a_j$-cell of $\gs{\vtab S}$ for $j\le k$, and the inserted disk
+$\newdisk pi$ is a $(d+1)$-cell for $p\le k$ and $i<\vcount Sp$.
+
+\begin{remark}[The insertion data]
+  \label{rem:vertical-table}
+  By Lemma~\ref{lem:table-run-end}~(b), every $d$-run $[p,q]$ satisfies $q=\runend dp$. So a
+  natural number $p$ starts a thick $d$-run if and only if it is the first position of some thick
+  $d$-run, and then $\vcount Sp$ counts the lowest marks among the chain cells of that run. The
+  numbers $\vcount Sp$ with $p>k$ are $0$, since a $d$-run lies in $\{0,\dots,k\}$, and they do not
+  affect $\vtab S$. In the formalization the set $\lowpos S$ is a predicate on the natural numbers.
+  Raising a table needs a decision of membership (Remark~\ref{rem:table-raise}), and this predicate
+  is decided by classical logic, as is the case distinction that defines $\vcount Sp$.
+\end{remark}
+
+\begin{lemma}[The dimension of the vertical table]
+  \label{lem:vertical-table-dim}
+  \lean{HomotopyHypothesis.VerticalTableFillers.dim_verticalTable_le}
+  \leanok
+  \uses{def:vertical-table, def:table-dim}
+  Let $S$ be a marking of a table $T$. Then
+  \[
+    \dim\vtab S\le\dim T+1.
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-insert-disks-dim, lem:table-raise-dim, lem:marking-least-dim-bound}
+  Let $d=\leastdim S$. Part~(a) of Lemma~\ref{lem:table-insert-disks-dim} gives
+  $\dim\vtab S\le\max(\dim\raisetab T{\lowpos S},d+1)$. Lemma~\ref{lem:table-raise-dim} gives
+  $\dim\raisetab T{\lowpos S}\le\dim T+1$, and $d\le\dim T$ by
+  Lemma~\ref{lem:marking-least-dim-bound}, so that $d+1\le\dim T+1$.
+\end{proof}
+
+\subsection{Vertical disks and the bottom}
+
+Each lowest mark $u$ of $S$ is of one of two kinds. The first position $\runstart u$ of the
+$d$-run of $u$ (Definition~\ref{def:table-cell-run}) either starts a thick $d$-run, and then $u$ is
+one of the chain cells of that run, or it does not, and then $u$ is a main disk of $T$. The vertical
+disk of $u$ is an inserted disk in the first case and the raised main disk in the second.
+
+\begin{definition}[Vertical disks]
+  \label{def:vertical-disk}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.lowIndex,
+    HomotopyHypothesis.Globular.Table.Marking.verticalDisk}
+  \leanok
+  \uses{def:vertical-table-data, def:vertical-table, def:table-cell-run, def:table-chain-cells,
+    def:marking-least-dim, def:table-old-new-disks}
+  Let $S$ be a marking of a table $T$, let $d=\leastdim S$, let $u$ be a lowest mark of $S$, and
+  let $p=\runstart u$.
+  \begin{enumerate}
+    \item[(1)] Suppose that $p$ starts a thick $d$-run. Let $c_0,\dots,c_r$ be the chain cells of
+      the thick $d$-run $[p,\runend dp]$, and let the \emph{lowest index} $i$ of $u$ be the number
+      of indices $l<\chainidx u$ such that $c_l$ is a lowest mark of $S$. The \emph{vertical disk}
+      of $u$ is the inserted disk
+      \[
+        \vdisk u=\newdisk pi .
+      \]
+    \item[(2)] Suppose that $p$ does not start a thick $d$-run. Then $p\in\lowpos S$, and the
+      \emph{vertical disk} of $u$ is the old disk
+      \[
+        \vdisk u=\olddisk p .
+      \]
+  \end{enumerate}
+  In both cases $\vdisk u$ is a $(d+1)$-cell of $\gs{\vtab S}$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-cell-run, lem:table-chain-list, lem:marking-chain-lowest,
+    lem:table-run-thick-or-disk, lem:table-main-disk-restrict, lem:marking-main-disk}
+  By Lemma~\ref{lem:table-cell-run}~(a), the interval $[p,\runend dp]$ is a $d$-run whose
+  $d$-chain contains $u$; in particular $p\le k$. We treat the two cases.
+
+  (1) By Lemma~\ref{lem:table-chain-list}~(b), $l=\chainidx u$ satisfies $l\le r$ and $c_l=u$.
+  So $c_l$ is a lowest mark of the chain, and by Lemma~\ref{lem:marking-chain-lowest}~(c) the
+  number $i$ of lowest marks $c_{l'}$ with $l'<l$ is less than the number of lowest marks of the
+  chain, which is $\vcount Sp$ (Definition~\ref{def:vertical-table-data}~(4)). So the inserted disk
+  $\newdisk pi$ is defined, and it is a $(d+1)$-cell by Definition~\ref{def:table-old-new-disks}.
+
+  (2) The $d$-run $[p,\runend dp]$ is not thick, so Lemma~\ref{lem:table-run-thick-or-disk} gives
+  $\runend dp=p$ and $a_p=d$. The cell $u$ then lies in the $d$-chain of $[p,p]$, so
+  $u=\thzcl{\zlong p}y$ for a morphism $y\colon\D d\to\D{a_p}$ of $\Glob$
+  (Definition~\ref{def:table-run-chain}), and $u=\modres y{\mdisk p}$ by
+  Lemma~\ref{lem:table-main-disk-restrict}. Since $u$ is a mark, the main disk $\mdisk p$ is a mark
+  by Lemma~\ref{lem:marking-main-disk}~(a). It has dimension $a_p=d$, so it is a lowest mark, and
+  $p\in\lowpos S$. Hence $\hat a_p=d+1$, and the old disk $\olddisk p$, an $\hat a_p$-cell by
+  Definition~\ref{def:table-old-new-disks}, is a $(d+1)$-cell.
+\end{proof}
+
+\begin{remark}[The two cases of the vertical disk]
+  \label{rem:vertical-disk}
+  In case~(2), $p\in\lowpos S$ and $a_p=d$, so $u$ is the main disk $\mdisk p$ itself and
+  $\vdisk u$ is that disk raised by one dimension. In case~(1), Lemma~\ref{lem:vertical-disk}~(c)
+  below lists the vertical disks of the lowest marks of one chain: in chain order they are the
+  inserted disks $\newdisk p0,\newdisk p1,\dots$, which stand in front of the old position of $p$
+  from right to left (Remark~\ref{rem:table-insert-disks-positions}). In the formalization the
+  case distinction is decided by classical logic. The lowest index $i$ of case~(1) is defined for
+  every lowest mark, as $0$ in case~(2). In case~(2) the old disk is an $\hat a_p$-cell, and
+  $\hat a_p=d+1$ holds only by the computation above, not by definition. The formalization
+  therefore takes for $\vdisk u$ the restriction of $\olddisk p$ along the morphism
+  $\srcmap{d+1}{\hat a_p}$ of Definition~\ref{def:globe-source-or-id}, which is the identity of
+  $\D{d+1}$ (Lemma~\ref{lem:globe-source-or-id}). This gives a $(d+1)$-cell without identifying the
+  sets of $\hat a_p$-cells and of $(d+1)$-cells, as in Remark~\ref{rem:table-old-new-disks}.
+\end{remark}
+
+The later constructions take a lowest mark in its own dimension $k$, which equals $d$. The vertical
+disk is defined for $d$-cells, and the following readings pass between the two dimensions.
+
+\begin{definition}[Lowest marks read in the least mark dimension]
+  \label{def:lowest-readings}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.lowestPoint,
+    HomotopyHypothesis.Globular.Table.Marking.lowestTarget}
+  \leanok
+  \uses{def:table-marking, def:marking-least-dim, def:globe-source-or-id, def:table-globular-set,
+    def:vertical-disk, def:gs-faces}
+  Let $S$ be a marking of a table $T$, let $d=\leastdim S$, and let $k$ be a natural number with
+  $k=d$.
+  \begin{enumerate}
+    \item[(1)] For a $k$-cell $c$ of $\gs T$, the \emph{reading of $c$ in dimension $d$} is the
+      $d$-cell $c^{\flat}=\modres{\srcmap dk}c$ of $\gs T$
+      (Definition~\ref{def:globe-source-or-id}).
+    \item[(2)] For a $k$-cell $c$ of $\gs T$ that is a mark of $S$, the \emph{lowest target} of
+      $c$ is the $k$-cell
+      \[
+        \modres{\srcmap kd}{\tgt\bigl(\vdisk{c^{\flat}}\bigr)}
+      \]
+      of $\gs{\vtab S}$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:globe-source-or-id}
+  Since $k=d$, the morphisms $\srcmap dk$ and $\srcmap kd$ are identities
+  (Lemma~\ref{lem:globe-source-or-id}). So $c^{\flat}=c$, and in~(2) the cell $c^{\flat}$ is a mark
+  of dimension $d$, a lowest mark, whose vertical disk is defined.
+\end{proof}
+
+\begin{remark}[Why the readings are needed]
+  \label{rem:lowest-readings}
+  By the proof above, the reading of $c$ is $c$ itself and its lowest target is $\tgt(\vdisk c)$.
+  The readings are needed in the formalization, in which an equation $k=d$ between natural numbers
+  does not identify the set of $k$-cells with the set of $d$-cells. The top, the middle cells of the
+  vertical datum, the folding map and the straightening homotopy take a lowest mark given as a
+  $k$-cell, and they reach its vertical disk and its return path through these readings.
+\end{remark}
+
+The bottom of the vertical table is the morphism of globular sets named by the old disks. They form
+a family over
+the raised table, and lowering it along $\lowpos S$ gives a family over $T$.
+
+\begin{definition}[The bottom of the vertical table]
+  \label{def:vertical-bottom}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.bottomMap,
+    HomotopyHypothesis.Globular.VerticalTable.bottom}
+  \leanok
+  \uses{def:vertical-table, def:table-old-new-disks, def:table-lower-family, def:table-family-map,
+    def:globular-extension, def:table-representable, def:free-on}
+  Let $S$ be a marking of a table $T$ of width $k$, and let $\bar m=(\olddisk0,\dots,\olddisk k)$
+  be the tuple of old disks of $\vtab S$.
+  \begin{enumerate}
+    \item[(1)] The \emph{bottom} of the vertical table is the morphism of globular sets
+      \[
+        \vbot=\famgs{\lowerfam{\bar m}}\colon\gs T\to\gs{\vtab S}
+      \]
+      named by the lowered family $\lowerfam{\bar m}$ of $\bar m$ along $\lowpos S$, whose entries
+      are
+      \[
+        \lowerfam{\bar m}_j=
+        \begin{cases}
+          \olddisk j & \text{if } j\notin\lowpos S,\\
+          \src(\olddisk j) & \text{if } j\in\lowpos S,
+        \end{cases}
+        \qquad(j\le k).
+      \]
+    \item[(2)] Let $\gext E$ be a globular extension, and let $c=\thzCh{\gext E}T$ and
+      $c'=\thzCh{\gext E}{\vtab S}$ be the chosen cocones of $T$ and of $\vtab S$. The
+      \emph{bottom} $\vbot\colon\trepin{\gext E}T\to\trepin{\gext E}{\vtab S}$ is the morphism
+      of models $\gslift\varphi$ that the freeness of $\trepin{\gext E}T$ on $\gs T$ through
+      $\tblcell c$ assigns to the morphism of globular sets
+      \[
+        \varphi=\tblcell{c'}\circ\vbot\colon\gs T\to\psres\incl{\trepin{\gext E}{\vtab S}},
+      \]
+      with $\vbot$ the bottom of~(1).
+  \end{enumerate}
+  The notation does not distinguish the morphism of models of~(2) from the morphism of globular
+  sets of~(1).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-insert-disks-glue, lem:table-raise-lower, lem:table-representable-free}
+  (1) By Lemma~\ref{lem:table-insert-disks-glue}~(a), the tuple $\bar m$ is a family over
+  $\raisetab T{\lowpos S}$ in $\gs{\vtab S}$, and by Lemma~\ref{lem:table-raise-lower}~(b) its
+  lowered family $\lowerfam{\bar m}$ is a family over $T$, so it names a morphism of globular sets
+  (Definition~\ref{def:table-family-map}). Its entry at $j$ is the restriction of $\olddisk j$
+  along $\srcmap{a_j}{\hat a_j}$ (Definition~\ref{def:table-lower-family}), which is the source
+  face $\sigmaf_{d,d+1}$ if $j\in\lowpos S$, since then $a_j=d$ and $\hat a_j=d+1$, and the
+  identity otherwise.
+
+  (2) By Lemma~\ref{lem:table-representable-free}, $\trepin{\gext E}T$ is free on $\gs T$ through
+  $\tblcell c$, so the morphism $\gslift\varphi$ of Definition~\ref{def:free-on} exists.
+\end{proof}
+
+By Lemma~\ref{lem:table-family-hom}~(a), the bottom sends each main disk of $T$ to the
+corresponding entry of the lowered family: $\vbot(\mdisk j)=\olddisk j$ if $\mdisk j$ is not a
+lowest mark, and $\vbot(\mdisk j)=\src(\olddisk j)$ if it is. The bottom needs no operations and no
+completion of the globular extension, so it is defined over every globular extension; the chapter
+uses it over $\gext E$ and, when comparing along a morphism of presented extensions, over a second
+one.
+
+\begin{lemma}[The bottom on generating cells]
+  \label{lem:vertical-bottom-generating}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.bottom_tableGen}
+  \leanok
+  \uses{def:vertical-bottom, def:table-representable}
+  Let $\gext E$ be a globular extension, $S$ a marking of a table $T$, and $c=\thzCh{\gext E}T$
+  and $c'=\thzCh{\gext E}{\vtab S}$ the chosen cocones of $T$ and of $\vtab S$. For every $n\ge0$
+  and every $n$-cell $e$ of $\gs T$,
+  \[
+    \vbot\bigl(\tblcell c(e)\bigr)=\tblcell{c'}\bigl(\vbot(e)\bigr).
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:free-on-lift, lem:table-representable-free}
+  The representable $\trepin{\gext E}T$ is free on $\gs T$ through $\tblcell c$
+  (Lemma~\ref{lem:table-representable-free}). Part~(1) of Lemma~\ref{lem:free-on-lift}, applied to
+  the morphism of globular sets $\tblcell{c'}\circ\vbot$, says that
+  $\gslift{\tblcell{c'}\circ\vbot}$ sends $\tblcell c(e)$ to $\tblcell{c'}(\vbot(e))$.
+\end{proof}
+
+With the convention of the chapter that a cell of $\gs T$ is read in $\trep T$ as its generating
+cell, Lemma~\ref{lem:vertical-bottom-generating} says that the two meanings of $\vbot(e)$ agree for
+every cell $e$ of $\gs T$.
+
+The source of the vertical disk of a lowest mark in case~(2) of Definition~\ref{def:vertical-disk}
+is the bottom copy of the mark.
+
+\begin{lemma}[The source of a vertical disk outside a thick run]
+  \label{lem:vertical-disk-source}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.verticalDisk_source_of_not_isChainStart}
+  \leanok
+  \uses{def:vertical-disk, def:vertical-bottom, def:vertical-table, def:table-cell-run,
+    def:vertical-table-data, def:gs-faces}
+  Let $S$ be a marking of a table $T$, let $d=\leastdim S$, and let $u$ be a lowest mark of $S$
+  such that $\runstart u$ does not start a thick $d$-run. Then
+  \[
+    \src(\vdisk u)=\vbot(u).
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-cell-run, lem:table-run-thick-or-disk, lem:table-main-disk-restrict,
+    lem:marking-main-disk, lem:globe-hom, lem:globe-laws, lem:globe-comp-face,
+    lem:globe-source-or-id}
+  Let $p=\runstart u$. By case~(2) of Definition~\ref{def:vertical-disk}, $\vdisk u$ is the
+  restriction of $\olddisk p$ along $\srcmap{d+1}{\hat a_p}$ (Remark~\ref{rem:vertical-disk}). As in
+  the proof of that definition, $u$ lies in the $d$-chain of the $d$-run $[p,\runend dp]$
+  (Lemma~\ref{lem:table-cell-run}~(a)), which is not thick, so $a_p=d$ and $u=\thzcl{\zlong p}y$ for
+  a morphism $y\colon\D d\to\D{a_p}$ (Lemma~\ref{lem:table-run-thick-or-disk}); and $p\in\lowpos S$
+  (Lemmas~\ref{lem:table-main-disk-restrict} and~\ref{lem:marking-main-disk}~(a)), so
+  $\hat a_p=d+1$. By Definitions~\ref{def:vertical-bottom}
+  and~\ref{def:table-family-map}, $\vbot(u)$ is the restriction of $\olddisk p$ along
+  $\srcmap{a_p}{\hat a_p}\circ y$, and $\src(\vdisk u)$ is its restriction along
+  $\srcmap{d+1}{\hat a_p}\circ\sigmaf_{d,d+1}$. Both morphisms are the source face
+  $\sigmaf_{d,\hat a_p}$. The morphism $y$ is the identity of $\D d$ (Lemma~\ref{lem:globe-hom}(1)),
+  so the first is $\srcmap d{\hat a_p}$ (Lemma~\ref{lem:globe-laws}), which is
+  $\sigmaf_{d,\hat a_p}$ because $d<d+1\le\hat a_p$ (Lemma~\ref{lem:globe-source-or-id}). The
+  second is $\sigmaf_{d,\hat a_p}$ by Lemma~\ref{lem:globe-comp-face}.
+\end{proof}
+
+The next lemma compares the faces of a vertical disk with the bottom copy of its lowest mark, and
+lists the vertical disks of the lowest marks of one chain.
+
+\begin{lemma}[Vertical disks and the bottom]
+  \label{lem:vertical-disk}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.gsFace_verticalDisk_below,
+    HomotopyHypothesis.Globular.Table.Marking.verticalDisk_source_of_disk,
+    HomotopyHypothesis.Globular.Table.Marking.verticalDisk_chain}
+  \leanok
+  \uses{def:vertical-disk, def:vertical-bottom, def:gs-faces, def:table-main-disk,
+    def:table-thick-run, def:table-chain-cells, def:marking-chain-lowest, def:vertical-table,
+    def:table-old-new-disks}
+  Let $S$ be a marking of a table $T$ of width $k$, and let $d=\leastdim S$.
+  \begin{enumerate}
+    \item[(a)] Let $u$ be a lowest mark of $S$. For every $c<d$ and every label
+      $\varepsilon\in\{\sigmaf,\tauf\}$,
+      \[
+        \modres{\varepsilon_{c,d+1}}{\vdisk u}=\vbot\bigl(\modres{\varepsilon_{c,d}}u\bigr).
+      \]
+    \item[(b)] Let $u$ be a lowest mark of $S$, and let $j\le k$ be a position such that $u$ is
+      the main disk $\mdisk j$. Then
+      \[
+        \src(\vdisk u)=\vbot(u).
+      \]
+    \item[(c)] Let $p$ and $q$ be natural numbers such that $[p,q]$ is a thick $d$-run of $T$,
+      with chain cells $c_0,\dots,c_r$, and let $N$ and $l_1,l_2,\dots$ be the number and the
+      indices of the lowest marks of its chain. Then $p\le k$, and for every $i$ with
+      $1\le i\le N$ we have $i-1<\vcount Sp$ and
+      \[
+        \vdisk{c_{l_i}}=\newdisk p{i-1}.
+      \]
+  \end{enumerate}
+\end{lemma}
+
+In~(c) the cell $c_{l_i}$ is a lowest mark by Lemma~\ref{lem:marking-chain-lowest}~(a), so its
+vertical disk is defined, and the bound $i-1<\vcount Sp$ is the condition under which the inserted
+disk $\newdisk p{i-1}$ is defined.
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-cell-run, lem:table-insert-disks-lower-faces, lem:table-raise-lower,
+    lem:table-family-hom, lem:table-run-faces, lem:table-run-thick-or-disk,
+    lem:table-main-disk-restrict, lem:marking-main-disk, lem:globe-comp-face,
+    lem:table-run-ends, lem:table-disk-chain, lem:vertical-disk-source, lem:table-run-end,
+    lem:table-chain-list, lem:marking-chain-lowest}
+  (a) We split into the two cases of Definition~\ref{def:vertical-disk}, with $p=\runstart u$.
+  By Lemma~\ref{lem:table-cell-run}~(a), $u$ lies in the $d$-chain of the $d$-run
+  $[p,\runend dp]$.
+
+  In case~(1), $\vdisk u=\newdisk pi$. By Lemma~\ref{lem:table-insert-disks-lower-faces} and
+  part~(a) of Lemma~\ref{lem:table-raise-lower},
+  \[
+    \modres{\varepsilon_{c,d+1}}{\newdisk pi}=\modres{\varepsilon_{c,\hat a_p}}{\olddisk p}
+    =\modres{\varepsilon_{c,a_p}}{\lowerfam{\bar m}_p}.
+  \]
+  The entry $\lowerfam{\bar m}_p$ is $\vbot(\mdisk p)$ by Lemma~\ref{lem:table-family-hom}~(a),
+  and $\vbot$ commutes with restrictions, so the right-hand side is
+  $\vbot(\modres{\varepsilon_{c,a_p}}{\mdisk p})$. Finally
+  $\modres{\varepsilon_{c,a_p}}{\mdisk p}=\modres{\varepsilon_{c,d}}u$ by
+  Lemma~\ref{lem:table-run-faces}~(b), applied to the $d$-linked interval $[p,\runend dp]$ and
+  the cell $u$ of its $d$-chain.
+
+  In case~(2), the proof of Definition~\ref{def:vertical-disk}, through
+  Lemmas~\ref{lem:table-run-thick-or-disk}, \ref{lem:table-main-disk-restrict}
+  and~\ref{lem:marking-main-disk}~(a), gives $a_p=d$, $p\in\lowpos S$ and $u=\thzcl{\zlong p}y$ for a
+  morphism $y\colon\D d\to\D{a_p}$, and $\vdisk u=\olddisk p$. By the
+  restriction of $\gs T$ (Definition~\ref{def:table-globular-set}),
+  $\modres{\varepsilon_{c,d}}u=\thzcl{\zlong p}{y\circ\varepsilon_{c,d}}$, and
+  $y\circ\varepsilon_{c,d}=\varepsilon_{c,a_p}$ by Lemma~\ref{lem:globe-comp-face}. By
+  Definition~\ref{def:table-family-map}, the bottom sends this cell to the restriction of
+  $\lowerfam{\bar m}_p$ along $\varepsilon_{c,a_p}$, which is the restriction of $\olddisk p$ along
+  $\varepsilon_{c,\hat a_p}$ by Lemma~\ref{lem:table-raise-lower}~(a). The left-hand side is the
+  same restriction of $\olddisk p$, since $\hat a_p=d+1$.
+
+  (b) Since $u=\mdisk j$ has dimension $d$, we have $a_j=d$. The interval $[j,j]$ is a $d$-run by
+  Lemma~\ref{lem:table-run-ends}~(a): it is $d$-linked, and the short labels $b_{j-1}$ and $b_j$
+  next to $j$ are less than $a_j=d$ by the edge conditions of Definition~\ref{def:table}. Its
+  $d$-chain contains $\mdisk j$ by Lemma~\ref{lem:table-disk-chain}, so $\runstart u=j$ by
+  Lemma~\ref{lem:table-cell-run}~(b). The $d$-run $[j,j]$ contains the position $j$ with $a_j=d$,
+  so it is not thick (Definition~\ref{def:table-thick-run}). Lemma~\ref{lem:vertical-disk-source}
+  gives $\src(\vdisk u)=\vbot(u)$.
+
+  (c) By Lemma~\ref{lem:table-run-end}~(b), $q=\runend dp$, so $p$ starts a thick $d$-run and
+  $\vcount Sp=N$ (Definition~\ref{def:vertical-table-data}~(4)). The interval $[p,q]$ is a $d$-run, so
+  $p\le q\le k$. Let $1\le i\le N$ and $u=c_{l_i}$. By Lemma~\ref{lem:marking-chain-lowest}~(a),
+  $l_i\le r$ and $u$ is a lowest mark. By Lemma~\ref{lem:table-chain-list}~(a), $u$ lies in the
+  $d$-chain of $[p,q]$, so $\runstart u=p$ by Lemma~\ref{lem:table-cell-run}~(b), and $\vdisk u$
+  is given by case~(1) of Definition~\ref{def:vertical-disk}. By
+  Lemma~\ref{lem:table-chain-list}~(c), $\chainidx u=l_i$. It remains to show that exactly $i-1$
+  indices $l<l_i$ have $c_l\in\lowmarks S$. Let $i'$ be the number of these indices. By
+  Lemma~\ref{lem:marking-chain-lowest}~(c), applied to $l=l_i$, we have $i'<N$ and
+  $l_{i'+1}=l_i$. The indices $l_1<l_2<\dots<l_{N+1}$ increase strictly by
+  Lemma~\ref{lem:marking-chain-lowest}~(b), and $i'+1$ and $i$ both lie between $1$ and $N$, so
+  $i'+1=i$. Hence $\vdisk u=\newdisk p{i-1}$, and $i-1<N=\vcount Sp$. The formalization obtains the
+  number $i-1$ directly from the recursion that defines the indices $l_i$, by the count in the
+  proof of Lemma~\ref{lem:marking-chain-lowest}.
+\end{proof}
+
+\begin{remark}[The vertical disks along a chain]
+  \label{rem:vertical-disk-path}
+  Under the hypotheses of part~(c) of Lemma~\ref{lem:vertical-disk}, suppose that $N\ge1$, and
+  write $u_i=c_{l_i}$ for $1\le i\le N$. Parts~(b) and~(c) of
+  Lemma~\ref{lem:table-insert-disks-glue}, read through part~(c) of
+  Lemma~\ref{lem:vertical-disk}, give
+  \[
+    \src(\vdisk{u_1})=\tgt_d(\olddisk p),\qquad
+    \src(\vdisk{u_{i+1}})=\tgt(\vdisk{u_i})\quad(1\le i<N).
+  \]
+  Moreover $\tgt_d(\olddisk p)=\vbot(c_0)$. Indeed, $c_0=\tgt_d(\mdisk p)$ by
+  Lemma~\ref{lem:table-chain-ends}; the position $p$ is not in $\lowpos S$, because $a_p>d$, so
+  $\vbot(\mdisk p)=\olddisk p$; and $\vbot$ commutes with faces. So the vertical disks of the
+  lowest marks of one chain form a path of $(d+1)$-cells of $\gs{\vtab S}$,
+  \[
+    \vdisk{u_1}\colon\vbot(c_0)\Rightarrow\tgt(\vdisk{u_1}),\qquad
+    \vdisk{u_{i+1}}\colon\tgt(\vdisk{u_i})\Rightarrow\tgt(\vdisk{u_{i+1}})\quad(1\le i<N).
+  \]
+  The vertical disk of $u$ starts at $\vbot(u)$ when $u$ is a main disk, by part~(b) of
+  Lemma~\ref{lem:vertical-disk}, and when $u=c_0$, in which case $u=u_1$. In the other cases the
+  return path of Section~\ref{sec:verticaltable-folding} joins the source of $\vdisk u$ to
+  $\vbot(u)$. It is formed from the reversals of the vertical disks that precede $\vdisk u$ in the
+  chain and from the reversal of the image under $\vbot$ of the chain path from $u$ to $c_0$.
+\end{remark}
+
+\begin{remark}[The vertical disks in the formalization]
+  \label{rem:vertical-disk-encoding}
+  Part~(a) of Lemma~\ref{lem:vertical-disk} says that $\vdisk u$, and hence its source and its
+  target, have the faces of $\vbot(u)$ in every dimension less than $d$. In part~(b) the
+  formalization states the hypothesis ``$u$ is the main disk $\mdisk j$'' as an equation between
+  pairs of a dimension and a cell, because $u$ lies in $\gs T_d$ and $\mdisk j$ in $\gs T_{a_j}$,
+  which are the same set only through the equation $a_j=d$
+  (Remark~\ref{rem:table-cell-main-disk}). In part~(c) it numbers the lowest marks of the chain
+  from $0$ (Remark~\ref{rem:marking-chain-lowest}), so that its $i$-th lowest mark is $c_{l_{i+1}}$
+  for $0\le i<N$, and the inequalities $p\le k$ and $i<\vcount Sp$, which the inserted disk
+  $\newdisk pi$ needs in order to be defined, are part of its conclusion.
+\end{remark}
+
+\begin{remark}[An example]
+  \label{rem:vertical-table-example}
+  Let $T=\pt 2$ be the point table of dimension $2$, of width $0$ with the long label $a_0=2$, and
+  let $S$ be the marking of $T$ whose cells are the two $0$-cells $\src_0(\mdisk0)$ and
+  $\tgt_0(\mdisk0)$. The globular set $\gs T$ has five cells (Remark~\ref{rem:table-marking-example}).
+  The marks are therefore $\mdisk0$, $\src_1(\mdisk0)$ and $\tgt_1(\mdisk0)$, and $d=1$; the
+  lowest marks are $\src_1(\mdisk0)$ and
+  $\tgt_1(\mdisk0)$. The set $\lowpos S$ is empty. The only $1$-run of $T$ is $[0,0]$, which is
+  thick. Its $1$-chain consists of the two lowest marks, so its chain cells are
+  $c_0=\tgt_1(\mdisk0)$ and $c_1=\src_1(\mdisk0)$ (Lemma~\ref{lem:table-chain-ends} and
+  Remark~\ref{rem:table-chain-list}). So $\vcount S0=2$, and the vertical table has the labels
+  \[
+    \vtab S=(2,1,2,1,2).
+  \]
+  Its main disks are, from left to right, $\newdisk01=\vdisk{c_1}$, $\newdisk00=\vdisk{c_0}$ and
+  $\olddisk0=\vbot(\mdisk0)$, and by Remark~\ref{rem:vertical-disk-path}
+  \[
+    \vdisk{c_0}\colon\tgt_1(\olddisk0)\Rightarrow\tgt(\vdisk{c_0}),\qquad
+    \vdisk{c_1}\colon\tgt(\vdisk{c_0})\Rightarrow\tgt(\vdisk{c_1}).
+  \]
+  The bottom copy of $c_1$ is $\vbot(c_1)=\src_1(\olddisk0)$, and the return path of $c_1$
+  (Section~\ref{sec:verticaltable-folding}) joins the source $\tgt(\vdisk{c_0})$ of $\vdisk{c_1}$
+  to it.
+\end{remark}
+
+The last definition of the section names the hypothesis of the enlarged marking
+(Definition~\ref{def:marking-enlarged-marking}); it is used from
+Section~\ref{sec:verticaltable-completing} on.
+
+\begin{definition}[Higher marks]
+  \label{def:higher-mark}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.IsHigherMark,
+    HomotopyHypothesis.Globular.Table.Marking.HasHigherMark}
+  \leanok
+  \uses{def:table-marking, def:marking-least-dim}
+  Let $S$ be a marking of a table $T$.
+  \begin{enumerate}
+    \item[(1)] Let $n\ge0$. An $n$-cell $x$ of $\gs T$ is a \emph{higher mark} of $S$ if $x$ is a
+      mark of $S$ and $n>\leastdim S$.
+    \item[(2)] The marking $S$ \emph{has a higher mark} if some cell of $\gs T$ is a higher mark of
+      $S$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[Lowest and higher marks]
+  \label{rem:higher-mark}
+  By Lemma~\ref{lem:marking-least-dim}~(b), every mark of $S$ has dimension at least
+  $\leastdim S$, so every mark is a lowest mark or a higher mark. If $S$ has a higher mark, then the
+  enlarged set $\enlarged S$ is a marking (Definition~\ref{def:marking-enlarged-marking}), and its
+  least mark dimension is greater than $\leastdim S$ (Lemma~\ref{lem:marking-enlarged-proper}~(b)).
+  If $S$ has no higher mark, then every mark of $S$ is a lowest mark, and every cell of $\gs T$
+  lies in $\enlarged S$ (Lemma~\ref{lem:marking-enlarged-full}~(a)).
+\end{remark}

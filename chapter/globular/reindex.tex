@@ -1,0 +1,305 @@
+% Lean: HomotopyHypothesis/Globular/Reindex.lean, ReindexReflect.lean.
+\section{Re-indexing}
+\label{sec:reindexing}
+
+A globular extension $\gext{D}$ can be re-indexed along a map $o$ from a set
+$X$ to its objects: the new extension has the elements of $X$ as objects and
+the morphisms of $\gext{D}$ between their images as morphisms, and its
+comparison to $\gext{D}$ is $o$ on objects and the identity on morphisms. The
+image of a morphism $F \colon \gext{E} \to \gext{E}'$ is the re-indexing of
+$\gext{E}'$ along the map of $F$ on objects, through which $F$ factors as a
+morphism bijective on objects followed by the comparison. The section proves
+that the comparison reflects colimits, two-cells and fillers, and that it is
+an isomorphism up to two-cells when it has a right inverse up to two-cells.
+
+The re-indexing and the image are constructions. They are developed in this
+section, and outside it they are used only in the proof of
+Theorem~\ref{thm:weak-strict}, which uses the image, through the statements of
+this section; no statement outside the section mentions them.
+
+\begin{definition}[The re-indexed category]
+  \label{def:reindex-cat}
+  \lean{HomotopyHypothesis.Globular.reindexCat, HomotopyHypothesis.Globular.reindexIncl, HomotopyHypothesis.Globular.reindexFunctor}
+  \leanok
+  \uses{def:globular-extension, def:small-category, def:functor, def:transport}
+  Let $\gext{D}$ be a globular extension, $X$ a set and $o$ a map from $X$ to
+  the objects of $\gext{D}$. The \emph{re-indexed category}
+  $\reidx{o}{\gext{D}}$ is the small category whose objects are the elements
+  of $X$, whose morphisms $x \to y$ are the morphisms $o(x) \to o(y)$ of
+  $\gext{D}$, and whose identities and composition are those of $\gext{D}$.
+  Its \emph{comparison} is the functor $P \colon \reidx{o}{\gext{D}} \to
+  \gext{D}$ that is $o$ on objects and the identity on morphisms. For a map
+  $\incl_X \colon \mathbb{N} \to X$ with $o(\incl_X(n)) = \incl(\D{n})$ for
+  every $n$, its \emph{functor from the globes} sends $\D{n}$ to $\incl_X(n)$
+  and a morphism $g \colon \D{n} \to \D{m}$ of $\Glob$ to the morphism
+  $\incl(g)$ of $\gext{D}$, read through the equations
+  $o(\incl_X(n)) = \incl(\D{n})$ and $o(\incl_X(m)) = \incl(\D{m})$.
+\end{definition}
+
+\begin{definition}[Re-indexed cocones]
+  \label{def:reindex-cocone}
+  \lean{HomotopyHypothesis.Globular.reindexCocone}
+  \leanok
+  \uses{def:reindex-cat, def:table-diagram, def:cocone, def:iso, def:transport}
+  Let $\gext{D}$ be a globular extension, $X$ a set, $o$ a map from $X$ to the
+  objects of $\gext{D}$, and $\incl_X \colon \mathbb{N} \to X$ a map with
+  $o(\incl_X(n)) = \incl(\D{n})$ for every $n$; give the re-indexed category
+  $\reidx{o}{\gext{D}}$ the functor $\incl_X$ from the globes. Let $T$ be a
+  table, $c$ a cocone under $\incl \circ \diag{T}$ in $\gext{D}$, $x \in X$ and
+  $e$ an isomorphism of $\gext{D}$ from the vertex of $c$ to $o(x)$. The
+  \emph{re-indexed cocone} of $c$ along $e$ is the cocone under
+  $\incl_X \circ \diag{T}$ in $\reidx{o}{\gext{D}}$ with vertex $x$ and legs
+  $e \circ c_Y$, read through the equations
+  $o(\incl_X(T(Y))) = \incl(\D{T(Y)})$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:cocone, def:reindex-cat}
+  For a path $p$ from $Y$ to $Y'$ in the zigzag graph of $T$, the morphism
+  $\incl_X(\diag{T}(p))$ of $\reidx{o}{\gext{D}}$ is $\incl(\diag{T}(p))$ read
+  through the equations of $Y$ and $Y'$ (Definition~\ref{def:reindex-cat}). In
+  the cocone condition (Definition~\ref{def:cocone}) the transport morphisms of
+  the equation at $Y'$ cancel, and the condition becomes
+  $e \circ c_{Y'} \circ \incl(\diag{T}(p)) = e \circ c_Y$, which is the cocone
+  condition of $c$ composed with $e$.
+\end{proof}
+
+\begin{lemma}[Colimits in a re-indexed category]
+  \label{lem:reindex-ext}
+  \lean{HomotopyHypothesis.Globular.reindexCocone_isColimit, HomotopyHypothesis.Globular.reindex_isColimit_of_map}
+  \leanok
+  \uses{def:reindex-cat, def:reindex-cocone, def:small-category, def:cocone, def:colimit,
+    def:table-diagram, def:iso}
+  Let $\gext{D}$ be a globular extension, $X$ a set, $o$ a map from $X$ to the
+  objects of $\gext{D}$, and $P$ the comparison of the re-indexed category
+  $\reidx{o}{\gext{D}}$.
+  \begin{enumerate}
+    \item[(1)] For a small category $J$, a functor
+      $K \colon J \to \reidx{o}{\gext{D}}$ and a cocone $c$ under $K$, if
+      $\mapc{P}{c}$ is a colimit cocone in $\gext{D}$, then $c$ is a colimit
+      cocone.
+    \item[(2)] Let $\incl_X \colon \mathbb{N} \to X$ be a map with
+      $o(\incl_X(n)) = \incl(\D{n})$ for every $n$, and give
+      $\reidx{o}{\gext{D}}$ the functor $\incl_X$ from the globes. For a table
+      $T$, a colimit cocone $c$ under $\incl \circ \diag{T}$ in $\gext{D}$, an
+      element $x \in X$ and an isomorphism $e$ from the vertex of $c$ to $o(x)$,
+      the re-indexed cocone of $c$ along $e$
+      (Definition~\ref{def:reindex-cocone}) is a colimit cocone.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:colimit-of-nat-iso, def:colimit, def:cocone}
+  Part~(1). Since $P$ is the identity on morphisms, a cocone under $K$ and a
+  cocone under $P \circ K$ with a vertex of the form $o(x)$ are the same data,
+  and so are the morphisms between them (Definitions~\ref{def:cocone}
+  and~\ref{def:colimit}); the universal property of $\mapc{P}{c}$ is that of
+  $c$. Part~(2). The image under $P$ of the re-indexed cocone is $c$ moved along
+  $e$ and along the natural isomorphism whose components are the transport
+  morphisms of the equations $\incl(\D{T(Y)}) = o(\incl_X(T(Y)))$; it is a
+  colimit by Lemma~\ref{lem:colimit-of-nat-iso}, and part~(1) applies.
+\end{proof}
+
+\begin{definition}[Re-indexing]
+  \label{def:reindex}
+  \lean{HomotopyHypothesis.Globular.reindexExt, HomotopyHypothesis.Globular.reindexGlobular}
+  \leanok
+  \uses{def:reindex-cat, def:globular-extension, def:globular-functor, def:table-diagram, def:colimit, def:iso}
+  Let $\gext{D}$ be a globular extension, $X$ a set, $o$ a map from $X$ to the
+  objects of $\gext{D}$ and $\incl_X \colon \mathbb{N} \to X$ a map with
+  $o(\incl_X(n)) = \incl(\D{n})$ for every $n$, such that for every table $T$
+  there are an element $x \in X$ and a colimit cocone under
+  $\incl \circ \diag{T}$ in $\gext{D}$ whose vertex is isomorphic to $o(x)$.
+  The \emph{re-indexing} $\reidx{o}{\gext{D}}$ is the globular extension
+  formed by the re-indexed category $\reidx{o}{\gext{D}}$ and its functor
+  $\incl_X$ from the globes, and its \emph{comparison} is the morphism of
+  globular extensions $P \colon \reidx{o}{\gext{D}} \to \gext{D}$ whose
+  underlying functor is the comparison of Definition~\ref{def:reindex-cat}.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:reindex-ext, lem:colimit-of-nat-iso, lem:colimit-map-of-map, def:reindex-cat, def:globular-functor}
+  For a table $T$, the cocone of Lemma~\ref{lem:reindex-ext}(2) at an element
+  $x$ given by the hypothesis is a colimit cocone under
+  $\incl_X \circ \diag{T}$, so $\reidx{o}{\gext{D}}$ is a globular extension.
+  The comparison commutes with the functors from the globes, by the equations
+  $o(\incl_X(n)) = \incl(\D{n})$ (Remark~\ref{rem:transport}). It carries
+  the colimit cocone of Lemma~\ref{lem:reindex-ext}(2) to a colimit cocone:
+  the image is the colimit cocone $c$ moved along $e$ and along the transport
+  morphisms of the globes (Lemma~\ref{lem:colimit-of-nat-iso}). Hence it
+  carries every colimit cocone under $\incl_X \circ \diag{T}$ to a colimit
+  cocone (Lemma~\ref{lem:colimit-map-of-map}), and it is a morphism of
+  globular extensions (Definition~\ref{def:globular-functor}).
+\end{proof}
+
+\begin{lemma}[The comparison reflects two-cells]
+  \label{lem:reindex-reflects-two-cells}
+  \lean{HomotopyHypothesis.Globular.TwoCell.ofReindex, HomotopyHypothesis.Globular.Joined.of_reindex}
+  \leanok
+  \uses{def:reindex, def:two-cell, def:joined, def:ext-cat}
+  Let $\reidx{o}{\gext{D}}$ be a re-indexing of a globular extension
+  $\gext{D}$, with comparison $P$, and let
+  $A, B \colon \gext{Y} \to \reidx{o}{\gext{D}}$ be morphisms of globular
+  extensions.
+  \begin{enumerate}
+    \item[(1)] For every two-cell $\alpha \colon P \circ A \natto P \circ B$,
+      the components of $\alpha$ form a two-cell $A \natto B$.
+    \item[(2)] If $P \circ A \joined P \circ B$, then $A \joined B$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:image-cell-composite, def:reindex, def:two-cell, def:joined}
+  Part~(1). The morphisms $A(y) \to B(y)$ of $\reidx{o}{\gext{D}}$ are the
+  morphisms $o(A(y)) \to o(B(y))$ of $\gext{D}$, composed as in $\gext{D}$, and
+  $P$ is the identity on morphisms; so the components of $\alpha$ and their
+  inverses are inverse isomorphisms of $\reidx{o}{\gext{D}}$, natural because
+  $\alpha$ is. For a cell $z$ of $\gext{Y}$, the image of $z$ under $P \circ A$
+  is $P(A(z))$ (Lemma~\ref{lem:image-cell-composite}), and the image of a cell
+  under $P$ is the cell itself, read through the equation
+  $o(\incl_X(n)) = \incl(\D{n})$; with this transport morphism cancelled, the
+  condition of $\alpha$ at $z$ is the condition at $z$ of a two-cell
+  $A \natto B$ (Definition~\ref{def:two-cell}). Part~(2) follows from
+  part~(1).
+\end{proof}
+
+\begin{lemma}[The comparison reflects fillers]
+  \label{lem:reindex-reflects-fillers}
+  \lean{HomotopyHypothesis.Globular.Filler.ofReindex, HomotopyHypothesis.Globular.Filler.ofReindex_map}
+  \leanok
+  \uses{def:reindex, def:filler, def:image-pair, def:image-cell, def:parallel-pair, def:transport}
+  Let $\reidx{o}{\gext{D}}$ be a re-indexing of a globular extension
+  $\gext{D}$, with comparison $P$, let $q$ be a parallel pair of
+  $\reidx{o}{\gext{D}}$ of dimension $n$, and let $\varphi$ be a filler of the
+  parallel pair $P(q)$ of $\gext{D}$. Then $\varphi$, read through the
+  equation $o(\incl_X(n+1)) = \incl(\D{n+1})$, is a filler $\psi$ of $q$, and
+  $P(\psi) = \varphi$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:reindex, def:filler, def:image-pair, def:image-cell}
+  Let $q$ be at the object $x$. An $(n+1)$-cell of $\reidx{o}{\gext{D}}$ at
+  $x$ is a morphism $o(\incl_X(n+1)) \to o(x)$ of $\gext{D}$, and $\varphi$,
+  read through the equation, is one; call it $\psi$. Its source and target are
+  formed with the faces of $\reidx{o}{\gext{D}}$, which are those of
+  $\gext{D}$ read through the equations $o(\incl_X(m)) = \incl(\D{m})$
+  (Definition~\ref{def:reindex-cat}). With these transport morphisms
+  cancelled, they are the source and target of $\varphi$, which are the image
+  cells under $P$ of the cells of $q$ (Definitions~\ref{def:image-pair}
+  and~\ref{def:filler}); so $\psi$ fills $q$. The image cell $P(\psi)$ is
+  $\psi$ read back through the same equation, which is $\varphi$, since the
+  two transport morphisms cancel.
+\end{proof}
+
+\begin{lemma}[A comparison with a right inverse up to two-cells]
+  \label{lem:reindex-iso}
+  \lean{HomotopyHypothesis.Globular.reindex_iso_of_rightInverse}
+  \leanok
+  \uses{def:reindex, def:joined, def:ext-cat}
+  Let $\reidx{o}{\gext{D}}$ be a re-indexing of a globular extension
+  $\gext{D}$, with comparison $P$, and let
+  $Q \colon \gext{D} \to \reidx{o}{\gext{D}}$ be a morphism of globular
+  extensions with $P \circ Q \joined \id_{\gext{D}}$. Then
+  $Q \circ P \joined \id_{\reidx{o}{\gext{D}}}$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:joined-comp, lem:reindex-reflects-two-cells, def:joined}
+  The composite $P \circ (Q \circ P)$ is $(P \circ Q) \circ P$, which is joined
+  to $\id_{\gext{D}} \circ P = P \circ \id_{\reidx{o}{\gext{D}}}$
+  (Lemma~\ref{lem:joined-comp}, with $P \joined P$). Since $P$ reflects
+  two-cells (Lemma~\ref{lem:reindex-reflects-two-cells}(2)),
+  $Q \circ P \joined \id_{\reidx{o}{\gext{D}}}$.
+\end{proof}
+
+By Lemma~\ref{lem:reindex-iso}, $\cls{P}$ is an isomorphism of $\ExtUp$, with
+inverse $\cls{Q}$ (Definition~\ref{def:ext-up-to}).
+
+\begin{definition}[Image of a morphism]
+  \label{def:image-factorization}
+  \lean{HomotopyHypothesis.Globular.imageExt, HomotopyHypothesis.Globular.imageIncl, HomotopyHypothesis.Globular.imageComparison}
+  \leanok
+  \uses{def:reindex, def:globular-functor}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions.
+  The \emph{image} $\imgExt{F}$ of $F$ is the re-indexing of $\gext{E}'$ along
+  the map $a \mapsto F(a)$ from the set of objects of $\gext{E}$, with the map
+  $n \mapsto \incl(\D{n})$ from $\mathbb{N}$ to the objects of $\gext{E}$:
+  its objects are the
+  objects of $\gext{E}$, and its morphisms $a \to b$ are the morphisms
+  $F(a) \to F(b)$ of $\gext{E}'$. Its comparison
+  $P \colon \imgExt{F} \to \gext{E}'$ is $F$ on objects and the identity on
+  morphisms, and its \emph{factor} $I \colon \gext{E} \to \imgExt{F}$ is the
+  morphism of globular extensions that is the identity on objects and $F$ on
+  morphisms.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:reindex, lem:image-cocone, lem:reindex-ext, def:globular-functor}
+  The conditions of Definition~\ref{def:reindex}: $F(\incl(\D{n})) =
+  \incl'(\D{n})$, for the functor $\incl'$ of $\gext{E}'$ from the globes, by
+  condition~(1) of Definition~\ref{def:globular-functor};
+  and for a table $T$, the image under $F$ of a colimit cocone under
+  $\incl \circ \diag{T}$ in $\gext{E}$ is a colimit cocone in $\gext{E}'$
+  (Lemma~\ref{lem:image-cocone}) whose vertex is $F$ of an object. The factor
+  $I$ commutes with the functors from the globes because $F$ does. It carries
+  a colimit cocone $c$ under a table diagram to a colimit cocone, because the
+  image of $\mapc{I}{c}$ under $P$ is $\mapc{F}{c}$, a colimit by
+  condition~(2) of Definition~\ref{def:globular-functor}, and $P$ reflects
+  colimits (Lemma~\ref{lem:reindex-ext}(1)).
+\end{proof}
+
+\begin{lemma}[The image factorization]
+  \label{lem:image-factor}
+  \lean{HomotopyHypothesis.Globular.imageComparison_comp_imageIncl, HomotopyHypothesis.Globular.imageIncl_obj_injective, HomotopyHypothesis.Globular.imageIncl_obj_surjective}
+  \leanok
+  \uses{def:image-factorization, def:ext-cat}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions,
+  with image $\imgExt{F}$, comparison $P$ and factor $I$.
+  \begin{enumerate}
+    \item[(1)] $P \circ I = F$.
+    \item[(2)] $I$ is injective on objects.
+    \item[(3)] $I$ is surjective on objects.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:image-factorization}
+  By Definition~\ref{def:image-factorization}: $P \circ I$ is $F$ on objects
+  and on morphisms, and $I$ is the identity on objects.
+\end{proof}
+
+\begin{lemma}[The comparison of the image]
+  \label{lem:image-comparison}
+  \lean{HomotopyHypothesis.Globular.imageComparison_reflectsFillers, HomotopyHypothesis.Globular.imageComparison_iso_of_rightInverse}
+  \leanok
+  \uses{def:image-factorization, def:filler, def:image-pair, def:image-filler, def:joined,
+    def:ext-cat}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions,
+  with image $\imgExt{F}$ and comparison $P$.
+  \begin{enumerate}
+    \item[(1)] For every parallel pair $q$ of $\imgExt{F}$ and every filler
+      $\varphi$ of the parallel pair $P(q)$ of $\gext{E}'$, there is a filler
+      $\psi$ of $q$ whose image $P(\psi)$ (Definition~\ref{def:image-filler}) is
+      $\varphi$.
+    \item[(2)] For every morphism $Q \colon \gext{E}' \to \imgExt{F}$ of
+      globular extensions with $P \circ Q \joined \id_{\gext{E}'}$,
+      $Q \circ P \joined \id_{\imgExt{F}}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:reindex-reflects-fillers, lem:reindex-iso, def:image-factorization}
+  The image $\imgExt{F}$ is a re-indexing of $\gext{E}'$, with comparison $P$
+  (Definition~\ref{def:image-factorization}). For this re-indexing, part~(1)
+  is Lemma~\ref{lem:reindex-reflects-fillers}, and part~(2) is
+  Lemma~\ref{lem:reindex-iso}.
+\end{proof}

@@ -1,0 +1,1142 @@
+% Lean: HomotopyHypothesis/Globular/ExtColimObjects.lean, ExtColimCommonStage.lean,
+% ExtColimCategory.lean, ExtColimUniversal.lean, ExtColimNormal.lean, ExtColimTables.lean,
+% ExtColimit.lean and ExtColimChain.lean.
+\section{Colimits of diagrams of globular extensions}
+\label{sec:ext-colimits}
+
+This section proves that every diagram of globular extensions over a directed set has a colimit
+cocone in $\Ext$ (Theorem~\ref{thm:ext-colimit-exists}), and that a cocone under such a diagram is
+a colimit in $\Ext$ if and only if its underlying functors form a colimit of the underlying
+categories (Theorem~\ref{thm:ext-colimit-underlying}): for every small category $\cat D$, every
+family of functors from the stages to $\cat D$ that is compatible with the morphisms of the
+diagram factors through the legs by exactly one functor out of the vertex
+(Definition~\ref{def:underlying-colimit}). A chain in $\Ext$ is a diagram over the directed set
+$\mathbb N$ (Definition~\ref{def:chain-diagram}), and for chains the two theorems give the
+statement of Remark~\ref{rem:union-lemma} (Theorem~\ref{thm:chain-ext-colimit}).
+
+A diagram $\gext E\colon\dircat I\to\Ext$ of globular extensions over a directed set $I$
+(Definition~\ref{def:directed-order}) has the \emph{stages} $\gext E_i=\gext E(i)$, for $i\in I$,
+and the morphisms of globular extensions $F_{ij}=\gext E(i\to j)\colon\gext E_i\to\gext E_j$, for
+$i\le j$. Since $\gext E$ is a functor, $F_{ii}=\id_{\gext E_i}$ and $F_{jk}\circ F_{ij}=F_{ik}$
+for $i\le j\le k$. For an object $x$, a morphism $f$ and an arrow triple $t$ of $\gext E_i$
+(Definition~\ref{def:arrow-triple}), $F_{ij}(x)$, $F_{ij}(f)$ and $\armap{(F_{ij})}(t)$ are their
+images under the underlying functor of $F_{ij}$, and $\incl_{\gext E_i}$ is the functor from the
+globes of $\gext E_i$. For maps $p_{ij}\colon X_i\to X_j$, $i\le j$, as in
+Definition~\ref{def:directed-agree}, two pairs $(i,x)$ and $(j,y)$ \emph{agree at} $k$ if
+$i\le k$, $j\le k$ and $p_{ik}(x)=p_{jk}(y)$; they agree at a later stage when they agree at some
+$k\in I$.
+
+The first part of the section constructs the colimit $\ecolim$ of the underlying categories of
+the stages. Its objects are the classes $\eclass{i}{x}$ of the pairs of an index $i$ and an object
+$x$ of $\gext E_i$, two pairs being identified when they agree at a later stage
+(Definition~\ref{def:directed-agree}), and its morphisms are classes, under the same
+identification, of pairs of an index and an arrow triple of the stage at that index
+(Definitions~\ref{def:ext-colim-objects} and~\ref{def:ext-colim-category}). Two morphisms of
+$\ecolim$ that can be composed are presented by two morphisms of one stage that can be composed
+there, and their composite is the class of the composite at that stage
+(Lemma~\ref{lem:ext-colim-common-stage}). The legs $\ecleg{i}\colon\gext E_i\to\ecolim$ have the
+universal property of a colimit with respect to functors into small categories
+(Lemma~\ref{lem:ext-colim-universal}), and they carry colimit cocones under table diagrams to
+colimit cocones (Lemma~\ref{lem:ext-colim-leg-tables}). For the second fact, a table has finitely
+many vertices, so the universal property of the image of a colimit cocone involves finitely many
+morphisms of $\ecolim$ and finitely many equations between them at a time. All of them come from
+one stage (Lemmas~\ref{lem:ext-colim-normal-form}, \ref{lem:ext-colim-stage-hom}
+and~\ref{lem:directed-eventually}), where the image of the colimit cocone under the morphisms of
+the diagram is a colimit cocone. So $\ecolim$ is a globular extension, and the legs form a cocone
+in $\Ext$ (Definitions~\ref{def:ext-colim-extension} and~\ref{def:ext-colim-cocone}). The second
+part shows, without the construction, that a cocone in $\Ext$ whose underlying functors form a
+colimit of the underlying categories is a colimit in $\Ext$
+(Lemma~\ref{lem:ext-colimit-of-underlying}). Applied to the cocone of the legs, this gives the
+existence of colimits; with the uniqueness of colimits it gives the converse. The third part
+passes from diagrams over $\mathbb N$ to chains.
+
+Three points are not standard. First, the index sets are directed sets, with at most one morphism
+between two indices, not filtered categories. Second, no category of small categories is formed:
+the universal property with respect to small categories is stated for each small category
+$\cat D$ separately (Remark~\ref{rem:underlying-colimit}). Third, the construction is local to this
+section: outside it only Theorems~\ref{thm:ext-colimit-exists}, \ref{thm:ext-colimit-underlying}
+and~\ref{thm:chain-ext-colimit} are to be used, and they state universal properties
+(Remark~\ref{rem:ext-colim-local}).
+
+\subsection{The colimit of the underlying categories}
+
+In the definitions and lemmas of this subsection, $I$ is a directed set and $\gext E$ a diagram of
+globular extensions over $I$, with stages $\gext E_i$ and morphisms $F_{ij}$; each statement
+repeats these hypotheses.
+
+\begin{definition}[Object classes and arrow classes]
+  \label{def:ext-colim-objects}
+  \lean{HomotopyHypothesis.Globular.ExtColim.Obj, HomotopyHypothesis.Globular.ExtColim.Arr,
+    HomotopyHypothesis.Globular.ExtColim.objOf, HomotopyHypothesis.Globular.ExtColim.arrOfT,
+    HomotopyHypothesis.Globular.ExtColim.arrOf}
+  \leanok
+  \uses{def:directed-order, def:ext-cat, def:globular-functor, def:directed-agree-equiv,
+    def:arrow-triple}
+  Let $I$ be a directed set and $\gext E$ a diagram of globular extensions over $I$
+  (Definition~\ref{def:directed-order}), with stages $\gext E_i$ and morphisms
+  $F_{ij}\colon\gext E_i\to\gext E_j$ for $i\le j$.
+  \begin{enumerate}
+    \item[(1)] The set $\ecobj$ of \emph{object classes} of $\gext E$ is the quotient of
+      $\coprod_{i\in I}\Ob\gext E_i$ by the equivalence relation of agreement
+      (Definition~\ref{def:directed-agree-equiv}) for the maps $\Ob\gext E_i\to\Ob\gext E_j$,
+      $x\mapsto F_{ij}(x)$, for $i\le j$. The class of $(i,x)$ is written $\eclass{i}{x}$, so that
+      $\eclass{i}{x}=\eclass{j}{y}$ exactly when $F_{ik}(x)=F_{jk}(y)$ for some $k\in I$ with
+      $i\le k$ and $j\le k$.
+    \item[(2)] The set $\ecarr$ of \emph{arrow classes} of $\gext E$ is the quotient of
+      $\coprod_{i\in I}\Ar{\gext E_i}$ by the equivalence relation of agreement for the maps
+      $\armap{(F_{ij})}\colon\Ar{\gext E_i}\to\Ar{\gext E_j}$, for $i\le j$. The class of $(i,t)$
+      is written $\eclass{i}{t}$, so that $\eclass{i}{t}=\eclass{j}{t'}$ exactly when
+      $\armap{(F_{ik})}(t)=\armap{(F_{jk})}(t')$ for some $k\in I$ with $i\le k$ and $j\le k$. For
+      a morphism $f\colon a\to b$ of $\gext E_i$, $\eclass{i}{f}$ denotes
+      $\eclass{i}{(a,b,f)}$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:directed-agree-equiv, def:functor, def:arrow-triple, def:small-category}
+  \leanok
+  The equivalence relations are defined: Definition~\ref{def:directed-agree-equiv} requires the
+  maps to satisfy $p_{jk}\circ p_{ij}=p_{ik}$ for $i\le j\le k$. Since $\gext E$ is a functor
+  (Definition~\ref{def:functor}), $F_{jk}\circ F_{ij}=F_{ik}$, so $F_{jk}(F_{ij}(x))=F_{ik}(x)$ for
+  every object $x$ of $\gext E_i$, and, entry by entry,
+  $\armap{(F_{jk})}(\armap{(F_{ij})}(t))=\armap{(F_{ik})}(t)$ for every arrow triple $t$ of
+  $\gext E_i$ (Definition~\ref{def:arrow-triple}). The quotients are sets, since $I$ is a set and
+  the objects and the arrow triples of each small category $\gext E_i$ form sets
+  (Definition~\ref{def:small-category}).
+\end{proof}
+
+\begin{definition}[Source and target of an arrow class]
+  \label{def:ext-colim-endpoints}
+  \lean{HomotopyHypothesis.Globular.ExtColim.src, HomotopyHypothesis.Globular.ExtColim.tgt}
+  \leanok
+  \uses{def:ext-colim-objects, def:directed-order, def:ext-cat}
+  Let $I$ be a directed set and $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$. The \emph{source} and the \emph{target} of arrow classes are
+  the maps $\ecsrc,\ectgt\colon\ecarr\to\ecobj$ with $\ecsrc(\eclass{i}{f})=\eclass{i}{a}$ and
+  $\ectgt(\eclass{i}{f})=\eclass{i}{b}$ for every $i\in I$ and every morphism $f\colon a\to b$ of
+  $\gext E_i$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:ext-colim-objects, def:arrow-triple}
+  \leanok
+  The maps are well defined. If $(i,(a,b,f))$ and $(j,(a',b',f'))$ agree at $k$, then
+  \[
+    (F_{ik}(a),F_{ik}(b),F_{ik}(f))=(F_{jk}(a'),F_{jk}(b'),F_{jk}(f'))
+  \]
+  (Definition~\ref{def:arrow-triple}). The first entries give $F_{ik}(a)=F_{jk}(a')$, so
+  $\eclass{i}{a}=\eclass{j}{a'}$, and the second entries give $\eclass{i}{b}=\eclass{j}{b'}$
+  (Definition~\ref{def:ext-colim-objects}).
+\end{proof}
+
+\begin{lemma}[The law of the classes]
+  \label{lem:ext-colim-push}
+  \lean{HomotopyHypothesis.Globular.ExtColim.objOf_push,
+    HomotopyHypothesis.Globular.ExtColim.arrOfT_push}
+  \leanok
+  \uses{def:ext-colim-objects, def:arrow-triple, def:directed-order, def:ext-cat}
+  Let $I$ be a directed set, $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$, and $i,j\in I$ with $i\le j$. Then
+  $\eclass{j}{F_{ij}(x)}=\eclass{i}{x}$ for every object $x$ of $\gext E_i$, and
+  $\eclass{j}{\armap{(F_{ij})}(t)}=\eclass{i}{t}$ for every arrow triple $t$ of $\gext E_i$; in
+  particular $\eclass{j}{F_{ij}(f)}=\eclass{i}{f}$ for every morphism $f$ of $\gext E_i$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:ext-colim-objects, def:arrow-triple, def:functor}
+  \leanok
+  Since $\gext E$ is a functor (Definition~\ref{def:functor}), $F_{jj}$ is the identity, so
+  $F_{jj}(F_{ij}(x))=F_{ij}(x)$: the pairs $(j,F_{ij}(x))$ and $(i,x)$ agree at $j$, and
+  $\eclass{j}{F_{ij}(x)}=\eclass{i}{x}$ (Definition~\ref{def:ext-colim-objects}). In the same way
+  $\armap{(F_{jj})}(\armap{(F_{ij})}(t))=\armap{(F_{ij})}(t)$, so
+  $\eclass{j}{\armap{(F_{ij})}(t)}=\eclass{i}{t}$. For a morphism $f\colon a\to b$ of
+  $\gext E_i$, the class $\eclass{j}{F_{ij}(f)}$ is that of the triple
+  $(F_{ij}(a),F_{ij}(b),F_{ij}(f))=\armap{(F_{ij})}(a,b,f)$ (Definitions~\ref{def:ext-colim-objects}
+  and~\ref{def:arrow-triple}), so the case $t=(a,b,f)$ gives
+  $\eclass{j}{F_{ij}(f)}=\eclass{i}{f}$.
+\end{proof}
+
+\begin{definition}[Composing arrow classes]
+  \label{def:ext-colim-composes}
+  \lean{HomotopyHypothesis.Globular.ExtColim.IsComp}
+  \leanok
+  \uses{def:ext-colim-objects, def:directed-order, def:ext-cat}
+  Let $I$ be a directed set and $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$, and let $\alpha,\beta,\gamma\in\ecarr$. The arrow class
+  $\gamma$ \emph{composes} $\alpha$ \emph{then} $\beta$ if there are $k\in I$ and morphisms
+  $f\colon a\to b$ and $g\colon b\to c$ of $\gext E_k$ with $\alpha=\eclass{k}{f}$,
+  $\beta=\eclass{k}{g}$ and $\gamma=\eclass{k}{g\circ f}$.
+\end{definition}
+
+\begin{lemma}[Presentations at a common stage]
+  \label{lem:ext-colim-common-stage}
+  \lean{HomotopyHypothesis.Globular.ExtColim.exists_common,
+    HomotopyHypothesis.Globular.ExtColim.exists_common₃,
+    HomotopyHypothesis.Globular.ExtColim.isComp_unique}
+  \leanok
+  \uses{def:ext-colim-objects, def:ext-colim-endpoints, def:ext-colim-composes, def:directed-order,
+    def:ext-cat}
+  Let $I$ be a directed set and $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$.
+  \begin{enumerate}
+    \item[(1)] Let $\alpha,\beta\in\ecarr$ with $\ectgt(\alpha)=\ecsrc(\beta)$. Then there are
+      $k\in I$ and morphisms $f\colon a\to b$ and $g\colon b\to c$ of $\gext E_k$ with
+      $\alpha=\eclass{k}{f}$ and $\beta=\eclass{k}{g}$.
+    \item[(2)] Let $\alpha,\beta,\gamma\in\ecarr$ with $\ectgt(\alpha)=\ecsrc(\beta)$ and
+      $\ectgt(\beta)=\ecsrc(\gamma)$. Then there are $k\in I$ and morphisms $f\colon a\to b$,
+      $g\colon b\to c$ and $h\colon c\to d$ of $\gext E_k$ with $\alpha=\eclass{k}{f}$,
+      $\beta=\eclass{k}{g}$ and $\gamma=\eclass{k}{h}$.
+    \item[(3)] Let $\alpha,\beta,\gamma,\gamma'\in\ecarr$ such that $\gamma$ and $\gamma'$ both
+      compose $\alpha$ then $\beta$ (Definition~\ref{def:ext-colim-composes}). Then
+      $\gamma=\gamma'$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:arrow-triple, lem:ext-colim-push, def:ext-colim-objects, def:ext-colim-endpoints,
+    def:ext-colim-composes, def:directed-order, def:arrow-triple, def:functor}
+  \leanok
+  (1) Choose representatives: $\alpha=\eclass{i}{f_0}$ for a morphism $f_0\colon a_0\to b_0$ of
+  $\gext E_i$, and $\beta=\eclass{j}{g_0}$ for a morphism $g_0\colon b_1\to c_1$ of $\gext E_j$.
+  The hypothesis says $\eclass{i}{b_0}=\eclass{j}{b_1}$ (Definition~\ref{def:ext-colim-endpoints}),
+  so $F_{ik}(b_0)=F_{jk}(b_1)$ for some $k$ with $i\le k$ and $j\le k$
+  (Definition~\ref{def:ext-colim-objects}). By Lemma~\ref{lem:ext-colim-push},
+  $\alpha=\eclass{k}{F_{ik}(f_0)}$ and $\beta=\eclass{k}{F_{jk}(g_0)}$, and the target
+  $F_{ik}(b_0)$ of $F_{ik}(f_0)$ is the source $F_{jk}(b_1)$ of $F_{jk}(g_0)$. In the
+  formalization these two objects are equal only through an equation, which is eliminated by
+  substitution after the objects have been replaced by variables.
+
+  (2) Part~(1) for $\alpha$ and $\beta$ gives $k_1\in I$ and morphisms $f_1\colon a_1\to b_1$ and
+  $g_1\colon b_1\to c_1$ of $\gext E_{k_1}$ with $\alpha=\eclass{k_1}{f_1}$ and
+  $\beta=\eclass{k_1}{g_1}$; for $\beta$ and $\gamma$ it gives $k_2\in I$ and morphisms
+  $g_2\colon b_2\to c_2$ and $h_2\colon c_2\to d_2$ of $\gext E_{k_2}$ with
+  $\beta=\eclass{k_2}{g_2}$ and $\gamma=\eclass{k_2}{h_2}$. Since
+  $\eclass{k_1}{g_1}=\eclass{k_2}{g_2}$, the triples $\armap{(F_{k_1m})}(b_1,c_1,g_1)$ and
+  $\armap{(F_{k_2m})}(b_2,c_2,g_2)$ are equal for some $m$ with $k_1\le m$ and $k_2\le m$, and
+  their second entries give $F_{k_1m}(c_1)=F_{k_2m}(c_2)$. So the morphisms $F_{k_1m}(f_1)$,
+  $F_{k_1m}(g_1)$ and $F_{k_2m}(h_2)$ of $\gext E_m$ can be composed in this order, after a
+  substitution as in~(1), and by Lemma~\ref{lem:ext-colim-push} they present $\alpha$, $\beta$
+  and $\gamma$.
+
+  (3) By Definition~\ref{def:ext-colim-composes} there are $k\in I$ and morphisms
+  $f\colon a\to b$ and $g\colon b\to c$ of $\gext E_k$ with $\alpha=\eclass{k}{f}$,
+  $\beta=\eclass{k}{g}$ and $\gamma=\eclass{k}{g\circ f}$, and there are $k'\in I$ and morphisms
+  $f'\colon a'\to b'$ and $g'\colon b'\to c'$ of $\gext E_{k'}$ with $\alpha=\eclass{k'}{f'}$,
+  $\beta=\eclass{k'}{g'}$ and $\gamma'=\eclass{k'}{g'\circ f'}$. So
+  $\eclass{k}{f}=\eclass{k'}{f'}$ and $\eclass{k}{g}=\eclass{k'}{g'}$, and it remains to show
+  $\eclass{k}{g\circ f}=\eclass{k'}{g'\circ f'}$. Let the pairs $(k,(a,b,f))$ and
+  $(k',(a',b',f'))$ agree at $m_1$, the pairs $(k,(b,c,g))$
+  and $(k',(b',c',g'))$ at $m_2$, and let $m$ be an upper bound of $m_1$ and $m_2$
+  (Definition~\ref{def:directed-order}). Applying $\armap{(F_{m_1m})}$ to the first agreement and
+  using $F_{m_1m}\circ F_{km_1}=F_{km}$ and $F_{m_1m}\circ F_{k'm_1}=F_{k'm}$, and doing the same
+  with the second, gives
+  \[
+    \armap{(F_{km})}(a,b,f)=\armap{(F_{k'm})}(a',b',f')
+    \qquad\text{and}\qquad
+    \armap{(F_{km})}(b,c,g)=\armap{(F_{k'm})}(b',c',g').
+  \]
+  By Lemma~\ref{lem:arrow-triple}(1),
+  \[
+    (F_{km}(a),F_{km}(c),F_{km}(g)\circ F_{km}(f))
+    =(F_{k'm}(a'),F_{k'm}(c'),F_{k'm}(g')\circ F_{k'm}(f')),
+  \]
+  and since $F_{km}$ and $F_{k'm}$ preserve composites (Definition~\ref{def:functor}) this says
+  $\armap{(F_{km})}(a,c,g\circ f)=\armap{(F_{k'm})}(a',c',g'\circ f')$. By
+  Lemma~\ref{lem:ext-colim-push},
+  \[
+    \eclass{k}{g\circ f}=\eclass{m}{F_{km}(g\circ f)}=\eclass{m}{F_{k'm}(g'\circ f')}
+    =\eclass{k'}{g'\circ f'}.
+  \]
+\end{proof}
+
+\begin{definition}[The colimit category]
+  \label{def:ext-colim-category}
+  \lean{HomotopyHypothesis.Globular.ExtColim.Hom, HomotopyHypothesis.Globular.ExtColim.compHom,
+    HomotopyHypothesis.Globular.ExtColim.idHom, HomotopyHypothesis.Globular.ExtColim.cat}
+  \leanok
+  \uses{def:ext-colim-objects, def:ext-colim-endpoints, def:ext-colim-composes,
+    def:small-category, def:directed-order, def:ext-cat}
+  Let $I$ be a directed set and $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$. The \emph{colimit category} $\ecolim$ of $\gext E$ is the small
+  category with the following objects, morphisms, composites and identities.
+  \begin{enumerate}
+    \item[(1)] Its objects are the object classes: $\Ob\ecolim=\ecobj$.
+    \item[(2)] Its morphisms $q\to q'$ are the arrow classes $\alpha$ with $\ecsrc(\alpha)=q$ and
+      $\ectgt(\alpha)=q'$.
+    \item[(3)] The composite $\beta\circ\alpha$ of morphisms $\alpha\colon q\to q'$ and
+      $\beta\colon q'\to q''$ is the arrow class that composes $\alpha$ then $\beta$
+      (Definition~\ref{def:ext-colim-composes}).
+    \item[(4)] The identity of an object $q$ is $\eclass{i}{\id_x}$, for any $i\in I$ and any
+      object $x$ of $\gext E_i$ with $\eclass{i}{x}=q$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:ext-colim-common-stage, lem:ext-colim-push, def:ext-colim-objects,
+    def:ext-colim-endpoints, def:category, def:small-category, def:functor}
+  \leanok
+  Composites. Since $\ectgt(\alpha)=q'=\ecsrc(\beta)$, Lemma~\ref{lem:ext-colim-common-stage}(1)
+  gives $k\in I$ and morphisms $f\colon a\to b$ and $g\colon b\to c$ of $\gext E_k$ with
+  $\alpha=\eclass{k}{f}$ and $\beta=\eclass{k}{g}$, so the arrow class $\eclass{k}{g\circ f}$
+  composes $\alpha$ then $\beta$; by Lemma~\ref{lem:ext-colim-common-stage}(3), any two arrow
+  classes that compose $\alpha$ then $\beta$ are equal. The source of $\eclass{k}{g\circ f}$ is
+  $\eclass{k}{a}=\ecsrc(\alpha)=q$ and its target is $\eclass{k}{c}=\ectgt(\beta)=q''$
+  (Definition~\ref{def:ext-colim-endpoints}).
+
+  Identities. If $\eclass{i}{x}=\eclass{j}{y}$, then $F_{im}(x)=F_{jm}(y)$ for some $m$ with
+  $i\le m$ and $j\le m$ (Definition~\ref{def:ext-colim-objects}). Since $F_{im}$ and $F_{jm}$
+  preserve identities (Definition~\ref{def:functor}),
+  \[
+    \armap{(F_{im})}(x,x,\id_x)=(F_{im}(x),F_{im}(x),\id_{F_{im}(x)})
+    =\armap{(F_{jm})}(y,y,\id_y),
+  \]
+  so $\eclass{i}{\id_x}=\eclass{m}{F_{im}(\id_x)}=\eclass{m}{F_{jm}(\id_y)}=\eclass{j}{\id_y}$,
+  where the first and the last equations hold by Lemma~\ref{lem:ext-colim-push}. So the identity
+  of $q$ does
+  not depend on the representative, and its source and target are $\eclass{i}{x}=q$.
+
+  Laws (Definition~\ref{def:category}). Let $\alpha\colon q\to q'$, and choose a morphism
+  $f\colon a\to b$ of a stage $\gext E_k$ with $\alpha=\eclass{k}{f}$. Then
+  $\eclass{k}{b}=\ectgt(\alpha)=q'$, so $\id_{q'}=\eclass{k}{\id_b}$, and
+  $\eclass{k}{\id_b\circ f}=\eclass{k}{f}$ composes $\alpha$ then $\id_{q'}$; so
+  $\id_{q'}\circ\alpha=\alpha$. In the same way $\alpha\circ\id_q=\alpha$. For morphisms
+  $\alpha\colon q_0\to q_1$, $\beta\colon q_1\to q_2$ and $\gamma\colon q_2\to q_3$,
+  Lemma~\ref{lem:ext-colim-common-stage}(2) gives morphisms $f\colon a\to b$, $g\colon b\to c$ and
+  $h\colon c\to d$ of one stage $\gext E_k$ with $\alpha=\eclass{k}{f}$, $\beta=\eclass{k}{g}$ and
+  $\gamma=\eclass{k}{h}$. Then $\beta\circ\alpha=\eclass{k}{g\circ f}$ and
+  $\gamma\circ\beta=\eclass{k}{h\circ g}$, and both $(\gamma\circ\beta)\circ\alpha$ and
+  $\gamma\circ(\beta\circ\alpha)$ are $\eclass{k}{h\circ g\circ f}$, by associativity in
+  $\gext E_k$.
+
+  Size. The objects form the set $\ecobj$, and the morphisms $q\to q'$ a subset of the set $\ecarr$
+  (Definition~\ref{def:ext-colim-objects}), so $\ecolim$ is a small category
+  (Definition~\ref{def:small-category}).
+
+  In the formalization the composite is chosen, by the axiom of choice, among the arrow classes
+  that compose $\alpha$ then $\beta$, and the identity of $q$ is formed with a representative of
+  $q$ chosen once. By Lemma~\ref{lem:ext-colim-common-stage}(3) and by the independence of the
+  representative shown above, the choices do not matter.
+\end{proof}
+
+\begin{definition}[The legs]
+  \label{def:ext-colim-leg}
+  \lean{HomotopyHypothesis.Globular.ExtColim.leg}
+  \leanok
+  \uses{def:ext-colim-category, def:functor, def:directed-order, def:ext-cat}
+  Let $I$ be a directed set, $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$, and $i\in I$. The \emph{leg} at $i$ is the functor
+  $\ecleg{i}\colon\gext E_i\to\ecolim$ with $\ecleg{i}(x)=\eclass{i}{x}$ for every object $x$ and
+  $\ecleg{i}(f)=\eclass{i}{f}$ for every morphism $f$ of $\gext E_i$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:ext-colim-endpoints, def:ext-colim-category, def:functor}
+  \leanok
+  For a morphism $f\colon a\to b$ of $\gext E_i$, the arrow class $\eclass{i}{f}$ has source
+  $\eclass{i}{a}$ and target $\eclass{i}{b}$ (Definition~\ref{def:ext-colim-endpoints}), so it is a
+  morphism $\ecleg{i}(a)\to\ecleg{i}(b)$. The map is a functor (Definition~\ref{def:functor}): the
+  identity of $\eclass{i}{x}$ is $\eclass{i}{\id_x}$, by
+  Definition~\ref{def:ext-colim-category}(4) with the representative $(i,x)$, and for morphisms
+  $f\colon a\to b$ and $g\colon b\to c$ of $\gext E_i$ the arrow class $\eclass{i}{g\circ f}$
+  composes $\eclass{i}{f}$ then $\eclass{i}{g}$ at the stage $i$ itself, so
+  $\eclass{i}{g}\circ\eclass{i}{f}=\eclass{i}{g\circ f}$ by
+  Definition~\ref{def:ext-colim-category}(3).
+\end{proof}
+
+\begin{lemma}[The legs form a cocone]
+  \label{lem:ext-colim-leg-cocone}
+  \lean{HomotopyHypothesis.Globular.ExtColim.leg_comp_transition}
+  \leanok
+  \uses{def:ext-colim-leg, def:directed-order, def:ext-cat, def:globular-functor}
+  Let $I$ be a directed set, $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$, and $i,j\in I$ with $i\le j$. Then
+  $\ecleg{j}\circ F_{ij}=\ecleg{i}$, as functors $\gext E_i\to\ecolim$, where $F_{ij}$ stands for
+  its underlying functor.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:functor-ext, lem:ext-colim-push, def:ext-colim-leg, def:ext-colim-category}
+  \leanok
+  On objects, $\ecleg{j}(F_{ij}(x))=\eclass{j}{F_{ij}(x)}=\eclass{i}{x}=\ecleg{i}(x)$ by
+  Lemma~\ref{lem:ext-colim-push}. For a morphism $f\colon x\to y$ of $\gext E_i$, the same lemma
+  gives $\eclass{j}{F_{ij}(f)}=\eclass{i}{f}$, so $\ecleg{j}(F_{ij}(f))$ and
+  $\ecleg{i}(f)$ have equal sources, equal targets and equal arrow classes, and they are equal,
+  since a morphism of $\ecolim$ is its arrow class (Definition~\ref{def:ext-colim-category}).
+  Lemma~\ref{lem:functor-ext} gives the equation of functors. In the formalization the two
+  morphisms lie in hom-sets that are equal only through the equations of their endpoints, and
+  they are compared as in Remark~\ref{rem:functor-ext}.
+\end{proof}
+
+\begin{lemma}[Objects and morphisms of the colimit category come from stages]
+  \label{lem:ext-colim-stages}
+  \lean{HomotopyHypothesis.Globular.ExtColim.exists_leg_obj,
+    HomotopyHypothesis.Globular.ExtColim.exists_leg_arrowT}
+  \leanok
+  \uses{def:ext-colim-leg, def:ext-colim-category, def:arrow-triple, def:directed-order,
+    def:ext-cat}
+  Let $I$ be a directed set and $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$.
+  \begin{enumerate}
+    \item[(1)] For every object $q$ of $\ecolim$ there are $k\in I$ and an object $a$ of
+      $\gext E_k$ with $\ecleg{k}(a)=q$.
+    \item[(2)] For every morphism $\alpha\colon q\to q'$ of $\ecolim$ there are $k\in I$ and a
+      morphism $f\colon a\to b$ of $\gext E_k$ with $(q,q',\alpha)=\armap{(\ecleg{k})}(a,b,f)$ in
+      $\Ar{\ecolim}$, that is, with $\ecleg{k}(a)=q$, $\ecleg{k}(b)=q'$ and
+      $\ecleg{k}(f)=\alpha$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:ext-colim-leg, def:ext-colim-category, def:ext-colim-endpoints, def:arrow-triple}
+  \leanok
+  (1) Take a representative $(k,a)$ of the object class $q$; then $\ecleg{k}(a)=\eclass{k}{a}=q$
+  (Definition~\ref{def:ext-colim-leg}).
+
+  (2) Take a representative $(k,(a,b,f))$ of the arrow class $\alpha$. Since $\alpha$ is a
+  morphism $q\to q'$, its source $\eclass{k}{a}$ is $q$ and its target $\eclass{k}{b}$ is $q'$
+  (Definitions~\ref{def:ext-colim-category} and~\ref{def:ext-colim-endpoints}). Once these two
+  equations are substituted, $(q,q',\alpha)$ and
+  $\armap{(\ecleg{k})}(a,b,f)=(\eclass{k}{a},\eclass{k}{b},\eclass{k}{f})$ are the same triple
+  (Definitions~\ref{def:arrow-triple} and~\ref{def:ext-colim-leg}). The single equation of triples
+  contains the three equations of the statement, the third of which is meaningful once the first
+  two hold (Remark~\ref{rem:arrow-triples}).
+\end{proof}
+
+\begin{lemma}[The universal property among small categories]
+  \label{lem:ext-colim-universal}
+  \lean{HomotopyHypothesis.Globular.ExtColim.exists_unique_desc}
+  \leanok
+  \uses{def:ext-colim-leg, def:small-category, def:functor, def:directed-order, def:ext-cat,
+    def:globular-functor}
+  Let $I$ be a directed set, $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$, $\cat D$ a small category, and $\mu_i\colon\gext E_i\to\cat D$
+  a functor for every $i\in I$, such that $\mu_j\circ F_{ij}=\mu_i$ for all $i,j\in I$ with
+  $i\le j$, where $F_{ij}$ stands for its underlying functor. Then there is exactly one functor
+  $u\colon\ecolim\to\cat D$ with $u\circ\ecleg{i}=\mu_i$ for every $i\in I$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ext-colim-common-stage, lem:ext-colim-stages, lem:arrow-triple-functor-ext,
+    lem:functor-ext, def:ext-colim-objects, def:ext-colim-endpoints, def:ext-colim-category,
+    def:ext-colim-leg, def:arrow-triple}
+  \leanok
+  Existence. Step~1, objects: $u(\eclass{i}{x})=\mu_i(x)$. This is well defined: if
+  $F_{ik}(x)=F_{jk}(y)$, then $\mu_i(x)=\mu_k(F_{ik}(x))=\mu_k(F_{jk}(y))=\mu_j(y)$, by the
+  hypothesis at $i\le k$ and at $j\le k$ (Definition~\ref{def:ext-colim-objects}).
+
+  Step~2, arrow classes: the map $\ecarr\to\Ar{\cat D}$, $\eclass{i}{t}\mapsto\armap{(\mu_i)}(t)$,
+  is well defined in the same way. For an arrow class $\alpha$, the first and the second entries
+  of the triple assigned to it are $u(\ecsrc(\alpha))$ and $u(\ectgt(\alpha))$
+  (Definitions~\ref{def:arrow-triple} and~\ref{def:ext-colim-endpoints}).
+
+  Step~3, morphisms: for a morphism $\alpha\colon q\to q'$, $u(\alpha)\colon u(q)\to u(q')$ is the
+  morphism of the triple assigned to $\alpha$, read through these two equations
+  (Remark~\ref{rem:transport}).
+
+  Step~4, functoriality. The identity of $\eclass{k}{x}$ is $\eclass{k}{\id_x}$
+  (Definition~\ref{def:ext-colim-category}(4)), and $u$ sends it to $\mu_k(\id_x)$, an identity.
+  For morphisms $\alpha\colon q\to q'$ and $\beta\colon q'\to q''$,
+  Lemma~\ref{lem:ext-colim-common-stage}(1) gives morphisms $f\colon a\to b$ and $g\colon b\to c$
+  of one stage $\gext E_k$ with $\alpha=\eclass{k}{f}$ and $\beta=\eclass{k}{g}$, and then
+  $\beta\circ\alpha=\eclass{k}{g\circ f}$ (Definition~\ref{def:ext-colim-category}(3)). The
+  functor $u$ sends $\alpha$, $\beta$ and $\beta\circ\alpha$ to $\mu_k(f)$, $\mu_k(g)$ and
+  $\mu_k(g\circ f)=\mu_k(g)\circ\mu_k(f)$, read through the equations $\mu_k(a)=u(q)$,
+  $\mu_k(b)=u(q')$ and $\mu_k(c)=u(q'')$, and transport commutes with composition
+  (Remark~\ref{rem:transport}).
+
+  Step~5, $u\circ\ecleg{i}=\mu_i$: on objects by Step~1, and on a morphism $f$ of $\gext E_i$
+  because $u(\eclass{i}{f})$ is $\mu_i(f)$ read through equations that hold by definition, which
+  is $\mu_i(f)$ itself; Lemma~\ref{lem:functor-ext} gives the equation of functors.
+
+  Uniqueness. Let $u'\colon\ecolim\to\cat D$ be a functor with $u'\circ\ecleg{k}=\mu_k$ for every
+  $k\in I$. For a morphism $\alpha\colon q\to q'$ of $\ecolim$,
+  Lemma~\ref{lem:ext-colim-stages}(2) gives $k\in I$ and a morphism $f\colon a\to b$ of
+  $\gext E_k$ with $(q,q',\alpha)=\armap{(\ecleg{k})}(a,b,f)$; hence
+  $\armap{u'}(q,q',\alpha)=\armap{(u'\circ\ecleg{k})}(a,b,f)=\armap{(\mu_k)}(a,b,f)$, and in the
+  same way $\armap{u}(q,q',\alpha)=\armap{(\mu_k)}(a,b,f)$. So $u'$ and $u$ agree on all arrow
+  triples of $\ecolim$, and $u'=u$ by Lemma~\ref{lem:arrow-triple-functor-ext}. This half
+  compares arrow triples, and no transport morphism enters it.
+\end{proof}
+
+Morphisms of $\ecolim$ between given objects are formed from morphisms of the stages as follows.
+The equations between the endpoints are hypotheses, so no transport morphism enters
+(Remark~\ref{rem:ext-colim-local}); when $q$ and $q'$ are $\ecleg{k}(a)$ and $\ecleg{k}(b)$, the
+morphism is $\ecleg{k}(f)$ (Lemma~\ref{lem:ext-colim-stage-hom-leg}(1)).
+
+\begin{definition}[Morphisms given by morphisms of stages]
+  \label{def:ext-colim-stage-hom}
+  \lean{HomotopyHypothesis.Globular.ExtColim.stageHom}
+  \leanok
+  \uses{def:ext-colim-category, def:ext-colim-leg, def:directed-order, def:ext-cat}
+  Let $I$ be a directed set, $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$, $k\in I$, $f\colon a\to b$ a morphism of $\gext E_k$, and
+  $q$ and $q'$ objects of $\ecolim$ with $\ecleg{k}(a)=q$ and $\ecleg{k}(b)=q'$. The
+  \emph{morphism given by $f$} is the morphism $\ehom{f}\colon q\to q'$ of $\ecolim$ whose arrow
+  class is $\eclass{k}{f}$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:ext-colim-endpoints, def:ext-colim-leg, def:ext-colim-category}
+  \leanok
+  The arrow class $\eclass{k}{f}$ is a morphism $q\to q'$
+  (Definition~\ref{def:ext-colim-category}(2)): its source is
+  $\eclass{k}{a}=\ecleg{k}(a)=q$ and its target is $\eclass{k}{b}=q'$
+  (Definitions~\ref{def:ext-colim-endpoints} and~\ref{def:ext-colim-leg}).
+\end{proof}
+
+\begin{lemma}[Morphisms given by morphisms of stages, through the leg and along equations]
+  \label{lem:ext-colim-stage-hom-leg}
+  \lean{HomotopyHypothesis.Globular.ExtColim.leg_map_eq_stageHom,
+    HomotopyHypothesis.Globular.ExtColim.stageHom_conj}
+  \leanok
+  \uses{def:ext-colim-stage-hom, def:ext-colim-leg, def:ext-colim-category, def:directed-order,
+    def:ext-cat, def:transport}
+  Let $I$ be a directed set, $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$, $k\in I$, and $f\colon a\to b$ a morphism of $\gext E_k$.
+  \begin{enumerate}
+    \item[(1)] For $q=\ecleg{k}(a)$ and $q'=\ecleg{k}(b)$, the morphism
+      $\ehom{f}\colon\ecleg{k}(a)\to\ecleg{k}(b)$ is $\ecleg{k}(f)$.
+    \item[(2)] Let $q$ and $q'$ be objects of $\ecolim$ with $\ecleg{k}(a)=q$ and
+      $\ecleg{k}(b)=q'$, let $a'$ and $b'$ be objects of $\gext E_k$ with $a=a'$ and $b=b'$, and
+      let $\tilde f\colon a'\to b'$ be $f$ read through these equations
+      (Remark~\ref{rem:transport}). Then $\ehom{\tilde f}=\ehom{f}$, where $\ehom{\tilde f}$ is
+      formed with the equations $\ecleg{k}(a')=q$ and $\ecleg{k}(b')=q'$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:ext-colim-leg, def:ext-colim-stage-hom, def:ext-colim-category}
+  \leanok
+  (1) Both morphisms have the arrow class $\eclass{k}{f}$ (Definitions~\ref{def:ext-colim-leg}
+  and~\ref{def:ext-colim-stage-hom}), and a morphism of $\ecolim$ is its arrow class
+  (Definition~\ref{def:ext-colim-category}).
+
+  (2) By case analysis on the two equations it suffices to treat the case in which both hold by
+  reflexivity, and there $\tilde f=f$ (Remark~\ref{rem:transport}). On paper there is nothing to
+  prove.
+\end{proof}
+
+\begin{lemma}[Rules for the morphisms given by morphisms of stages]
+  \label{lem:ext-colim-stage-hom}
+  \lean{HomotopyHypothesis.Globular.ExtColim.stageHom_push,
+    HomotopyHypothesis.Globular.ExtColim.stageHom_comp,
+    HomotopyHypothesis.Globular.ExtColim.stageHom_eq_eventually}
+  \leanok
+  \uses{def:ext-colim-stage-hom, def:ext-colim-leg, def:ext-colim-category, def:directed-order,
+    def:ext-cat}
+  Let $I$ be a directed set, $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$, $k\in I$, $f\colon a\to b$ a morphism of $\gext E_k$, and
+  $q$ and $q'$ objects of $\ecolim$ with $\ecleg{k}(a)=q$ and $\ecleg{k}(b)=q'$.
+  \begin{enumerate}
+    \item[(1)] For every $k'\in I$ with $k\le k'$, $\ehom{f}=\ehom{F_{kk'}(f)}$, where
+      $\ehom{F_{kk'}(f)}\colon q\to q'$ is formed with the equations
+      $\ecleg{k'}(F_{kk'}(a))=q$ and $\ecleg{k'}(F_{kk'}(b))=q'$.
+    \item[(2)] For every morphism $g\colon b\to c$ of $\gext E_k$ and every object $q''$ of
+      $\ecolim$ with $\ecleg{k}(c)=q''$, $\ehom{g}\circ\ehom{f}=\ehom{g\circ f}$.
+    \item[(3)] For every morphism $f'\colon a\to b$ of $\gext E_k$ with $\ehom{f}=\ehom{f'}$, there
+      is $n\in I$ such that $F_{kM}(f)=F_{kM}(f')$ for every $M\in I$ with $n\le M$ and $k\le M$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ext-colim-push, lem:arrow-triple, def:ext-colim-objects, def:ext-colim-category,
+    def:ext-colim-stage-hom}
+  \leanok
+  (1) By Lemma~\ref{lem:ext-colim-push}, $\eclass{k'}{F_{kk'}(f)}=\eclass{k}{f}$,
+  $\eclass{k'}{F_{kk'}(a)}=\eclass{k}{a}=q$ and $\eclass{k'}{F_{kk'}(b)}=\eclass{k}{b}=q'$. So the
+  two morphisms $q\to q'$ have the same arrow class (Definition~\ref{def:ext-colim-stage-hom}),
+  and they are equal, since a morphism of $\ecolim$ is its arrow class
+  (Definition~\ref{def:ext-colim-category}).
+
+  (2) The arrow class $\eclass{k}{g\circ f}$ composes $\eclass{k}{f}$ then $\eclass{k}{g}$ at the
+  stage $k$, so it is the arrow class of $\ehom{g}\circ\ehom{f}$
+  (Definition~\ref{def:ext-colim-category}(3)).
+
+  (3) The equation gives $\eclass{k}{f}=\eclass{k}{f'}$, so
+  $\armap{(F_{kn})}(a,b,f)=\armap{(F_{kn})}(a,b,f')$ for some $n$ with $k\le n$
+  (Definition~\ref{def:ext-colim-objects}). For $M$ with $n\le M$ and $k\le M$, applying
+  $\armap{(F_{nM})}$ and using $F_{nM}\circ F_{kn}=F_{kM}$ gives
+  $\armap{(F_{kM})}(a,b,f)=\armap{(F_{kM})}(a,b,f')$, an equation between arrow triples with the
+  same first entry $F_{kM}(a)$ and the same second entry $F_{kM}(b)$. So $F_{kM}(f)=F_{kM}(f')$ by
+  Lemma~\ref{lem:arrow-triple}(2).
+\end{proof}
+
+\begin{lemma}[Normal forms of morphisms of the colimit category]
+  \label{lem:ext-colim-normal-form}
+  \lean{HomotopyHypothesis.Globular.ExtColim.exists_stageHom,
+    HomotopyHypothesis.Globular.ExtColim.exists_normal}
+  \leanok
+  \uses{def:ext-colim-stage-hom, def:ext-colim-leg, def:ext-colim-category, def:directed-order,
+    def:ext-cat}
+  Let $I$ be a directed set and $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$.
+  \begin{enumerate}
+    \item[(1)] For every morphism $\alpha\colon q\to q'$ of $\ecolim$ there are $k\in I$ and a
+      morphism $f\colon a\to b$ of $\gext E_k$ with $\ecleg{k}(a)=q$, $\ecleg{k}(b)=q'$ and
+      $\alpha=\ehom{f}$.
+    \item[(2)] Let $i,i'\in I$, $x$ an object of $\gext E_i$, $y$ an object of $\gext E_{i'}$, and
+      $\alpha\colon q\to q'$ a morphism of $\ecolim$ with $\ecleg{i}(x)=q$ and
+      $\ecleg{i'}(y)=q'$. Then there is $k\in I$ such that for every $M\in I$ with $k\le M$,
+      $i\le M$ and $i'\le M$ there is a morphism $f\colon F_{iM}(x)\to F_{i'M}(y)$ of
+      $\gext E_M$ with $\alpha=\ehom{f}$, where $\ehom{f}$ is formed with the equations
+      $\ecleg{M}(F_{iM}(x))=q$ and $\ecleg{M}(F_{i'M}(y))=q'$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ext-colim-stage-hom, lem:ext-colim-stage-hom-leg, def:ext-colim-stage-hom,
+    def:ext-colim-objects, def:ext-colim-endpoints, def:ext-colim-category, def:directed-order}
+  \leanok
+  (1) Take a representative $(k,(a,b,f))$ of the arrow class of $\alpha$. Its source
+  $\eclass{k}{a}$ is $q$ and its target $\eclass{k}{b}$ is $q'$
+  (Definitions~\ref{def:ext-colim-category} and~\ref{def:ext-colim-endpoints}), and $\alpha$ is the
+  morphism $q\to q'$ with arrow class $\eclass{k}{f}$, which is $\ehom{f}$
+  (Definition~\ref{def:ext-colim-stage-hom}).
+
+  (2) Step~1, a presentation of $\alpha$ and the stages at which its endpoints meet $x$ and $y$. By
+  part~(1), $\alpha=\ehom{f_0}$ for a morphism $f_0\colon a\to b$ of a stage $\gext E_{k_0}$ with
+  $\ecleg{k_0}(a)=q$ and $\ecleg{k_0}(b)=q'$. Then $\eclass{k_0}{a}=q=\eclass{i}{x}$, so
+  $F_{k_0m_1}(a)=F_{im_1}(x)$ for some $m_1$ with $k_0\le m_1$ and $i\le m_1$, and in the same way
+  $F_{k_0m_2}(b)=F_{i'm_2}(y)$ for some $m_2$ with $k_0\le m_2$ and $i'\le m_2$
+  (Definition~\ref{def:ext-colim-objects}). Let $k$ be an upper bound of $m_1$ and $m_2$
+  (Definition~\ref{def:directed-order}).
+
+  Step~2, the endpoints at a later stage. Let $M\in I$ with $k\le M$, $i\le M$ and $i'\le M$.
+  Applying $F_{m_1M}$ to the first equation and using the composition law gives
+  $F_{k_0M}(a)=F_{iM}(x)$, and in the same way $F_{k_0M}(b)=F_{i'M}(y)$.
+
+  Step~3, the normal form. Let $f\colon F_{iM}(x)\to F_{i'M}(y)$ be $F_{k_0M}(f_0)$ read through
+  these two equations. Then $\alpha=\ehom{f_0}=\ehom{F_{k_0M}(f_0)}=\ehom{f}$, by
+  Lemma~\ref{lem:ext-colim-stage-hom}(1) for the second equation and
+  Lemma~\ref{lem:ext-colim-stage-hom-leg}(2) for the third.
+\end{proof}
+
+\begin{lemma}[The legs carry colimits of table diagrams to colimits]
+  \label{lem:ext-colim-leg-tables}
+  \lean{HomotopyHypothesis.Globular.ExtColim.leg_isColimit}
+  \leanok
+  \uses{def:ext-colim-leg, def:globular-extension, def:table, def:table-diagram, def:cocone,
+    def:colimit, def:directed-order, def:ext-cat}
+  Let $I$ be a directed set, $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$, $i\in I$, $T$ a table, and $c$ a colimit cocone under
+  $\incl_{\gext E_i}\circ\diag{T}$ in $\gext E_i$, where $\incl_{\gext E_i}$ is the functor from
+  the globes of $\gext E_i$. Then the image $\mapc{\ecleg{i}}{c}$ of $c$ under the leg
+  $\ecleg{i}$ is a colimit cocone under $\ecleg{i}\circ\incl_{\gext E_i}\circ\diag{T}$ in
+  $\ecolim$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ext-colim-stages, lem:ext-colim-normal-form, lem:ext-colim-stage-hom,
+    lem:ext-colim-stage-hom-leg, lem:directed-eventually, lem:hom-ext-long, lem:cocone-glue,
+    lem:cocone-of-long, lem:cocone-short-leg, lem:colimit-desc, def:ext-colim-stage-hom,
+    def:globular-functor, def:ext-cat, def:directed-order, def:cocone, def:colimit}
+  \leanok
+  Let $w=\width(T)$, let $P$ be the vertex of $c$ and $c_X$ its leg at a vertex $X$ of
+  $\ZigGr{w}$, and let $d$ be a cocone under $\ecleg{i}\circ\incl_{\gext E_i}\circ\diag{T}$ with
+  vertex $Z$ and legs $d_X$. By Lemma~\ref{lem:ext-colim-stages}(1), $Z=\ecleg{k}(z)$ for some
+  $k\in I$ and some object $z$ of $\gext E_k$. Both halves of the proof bring finitely many
+  morphisms of $\ecolim$, and finitely many equations between them, to one stage, by
+  Lemmas~\ref{lem:ext-colim-normal-form}(2), \ref{lem:ext-colim-stage-hom}(3)
+  and~\ref{lem:directed-eventually}, and conclude there from the universal property of an image
+  of $c$, which is a colimit cocone because morphisms of globular extensions carry colimit cocones
+  under table diagrams to colimit cocones (Definition~\ref{def:globular-functor}(2)).
+
+  Uniqueness: two morphisms $m,m'\colon\ecleg{i}(P)\to Z$ with
+  $m\circ\ecleg{i}(c_{\zlong{v}})=m'\circ\ecleg{i}(c_{\zlong{v}})$ for every $v\le w$ are equal.
+
+  Step~1, one stage for $m$ and $m'$. Lemma~\ref{lem:ext-colim-normal-form}(2), applied to $m$
+  and to $m'$ with the objects $P$ of $\gext E_i$ and $z$ of $\gext E_k$, and upper bounds of the
+  two indices it gives and of $i$ and $k$ (Definition~\ref{def:directed-order}), give $K\in I$ with
+  $i\le K$ and $k\le K$ and morphisms $f_1,f_2\colon F_{iK}(P)\to F_{kK}(z)$ of $\gext E_K$ with
+  $m=\ehom{f_1}$ and $m'=\ehom{f_2}$.
+
+  Step~2, the equations at the long vertices. For $v\le w$,
+  $\ecleg{i}(c_{\zlong{v}})=\ehom{F_{iK}(c_{\zlong{v}})}$ by
+  Lemmas~\ref{lem:ext-colim-stage-hom-leg}(1) and~\ref{lem:ext-colim-stage-hom}(1), so by
+  Lemma~\ref{lem:ext-colim-stage-hom}(2) the hypothesis at $v$ reads
+  \[
+    \ehom{f_1\circ F_{iK}(c_{\zlong{v}})}=\ehom{f_2\circ F_{iK}(c_{\zlong{v}})},
+  \]
+  and Lemma~\ref{lem:ext-colim-stage-hom}(3) gives $n_v\in I$ with
+  $F_{KM}(f_1\circ F_{iK}(c_{\zlong{v}}))=F_{KM}(f_2\circ F_{iK}(c_{\zlong{v}}))$ for every $M$ with
+  $n_v\le M$ and $K\le M$.
+
+  Step~3, one stage for all of them. By Lemma~\ref{lem:directed-eventually}, applied to these
+  $w+1$ properties of $M$, one $n\in I$ serves for every $v\le w$; let $K'$ be an upper bound of
+  $n$ and $K$.
+
+  Step~4, the colimit at $K'$. The image of $c$ under the composite morphism $F_{KK'}\circ F_{iK}$
+  (Definition~\ref{def:ext-cat}) is a colimit cocone under
+  $(F_{KK'}\circ F_{iK})\circ\incl_{\gext E_i}\circ\diag{T}$
+  (Definition~\ref{def:globular-functor}(2)). By Step~3 and the functoriality of $F_{KK'}$, the
+  morphisms $F_{KK'}(f_1)$ and $F_{KK'}(f_2)$ agree after its legs at the long vertices, so
+  $F_{KK'}(f_1)=F_{KK'}(f_2)$ by Lemma~\ref{lem:hom-ext-long}, applied to the functor
+  $(F_{KK'}\circ F_{iK})\circ\incl_{\gext E_i}\colon\Glob\to\gext E_{K'}$.
+
+  Step~5. By Lemma~\ref{lem:ext-colim-stage-hom}(1),
+  $m=\ehom{f_1}=\ehom{F_{KK'}(f_1)}=\ehom{F_{KK'}(f_2)}=\ehom{f_2}=m'$.
+
+  Existence: a morphism $m\colon\ecleg{i}(P)\to Z$ with $m\circ\ecleg{i}(c_X)=d_X$ for every vertex
+  $X$.
+
+  Step~1, the long legs of $d$ at one stage. For $v\le w$, put
+  $x_v=\incl_{\gext E_i}(\D{T(\zlong{v})})$, so that $d_{\zlong{v}}$ is a morphism
+  $\ecleg{i}(x_v)\to Z$. Lemma~\ref{lem:ext-colim-normal-form}(2), applied to $d_{\zlong{v}}$ with
+  the objects $x_v$ of $\gext E_i$ and $z$ of $\gext E_k$, gives an index past which
+  $d_{\zlong{v}}$ has a normal form. By Lemma~\ref{lem:directed-eventually} and upper bounds there
+  is $M\in I$ with $i\le M$ and $k\le M$ and, for every $v\le w$, a morphism
+  $g_v\colon F_{iM}(x_v)\to F_{kM}(z)$ of $\gext E_M$ with $d_{\zlong{v}}=\ehom{g_v}$.
+
+  Step~2, the gluing equations at one stage. For $j<w$, write $\varphi_j$ and $\psi_j$ for the
+  faces $\sigmaf_{T(\zshort{j}),T(\zlong{j})}$ and $\tauf_{T(\zshort{j}),T(\zlong{j+1})}$. The
+  gluing equation of $d$ at $j$ (Lemma~\ref{lem:cocone-glue}, for the functor
+  $\ecleg{i}\circ\incl_{\gext E_i}$),
+  \[
+    d_{\zlong{j}}\circ\ecleg{i}(\incl_{\gext E_i}(\varphi_j))
+    =d_{\zlong{j+1}}\circ\ecleg{i}(\incl_{\gext E_i}(\psi_j)),
+  \]
+  reads
+  \[
+    \ehom{g_j\circ F_{iM}(\incl_{\gext E_i}(\varphi_j))}
+    =\ehom{g_{j+1}\circ F_{iM}(\incl_{\gext E_i}(\psi_j))}
+  \]
+  by Lemma~\ref{lem:ext-colim-stage-hom-leg}(1) and Lemma~\ref{lem:ext-colim-stage-hom}(1)
+  and~(2). By Lemma~\ref{lem:ext-colim-stage-hom}(3) and Lemma~\ref{lem:directed-eventually} there
+  is $M'\in I$ with $M\le M'$ such that these $w$ equations hold after applying $F_{MM'}$.
+
+  Step~3, the mediating morphism at $M'$. Let $H=F_{MM'}\circ F_{iM}$, a morphism of globular
+  extensions $\gext E_i\to\gext E_{M'}$ (Definition~\ref{def:ext-cat}). The image $\mapc{H}{c}$ is a
+  colimit cocone under $H\circ\incl_{\gext E_i}\circ\diag{T}$
+  (Definition~\ref{def:globular-functor}(2)). By Step~2 and the functoriality of $F_{MM'}$, the
+  morphisms $G_v=F_{MM'}(g_v)$, for $v\le w$, satisfy the gluing equations of
+  Lemma~\ref{lem:cocone-of-long} for the functor $H\circ\incl_{\gext E_i}$, so they are the legs
+  at the long vertices of a cocone $e$ under $H\circ\incl_{\gext E_i}\circ\diag{T}$ with vertex
+  $F_{MM'}(F_{kM}(z))$. Let $h=\desc{\mapc{H}{c}}{e}$ (Definition~\ref{def:colimit}).
+
+  Step~4, the long vertices. Let $m=\ehom{h}\colon\ecleg{i}(P)\to Z$, formed with the equations
+  $\ecleg{M'}(H(P))=\ecleg{i}(P)$ and $\ecleg{M'}(F_{MM'}(F_{kM}(z)))=Z$. For $v\le w$,
+  \[
+    m\circ\ecleg{i}(c_{\zlong{v}})=\ehom{h\circ H(c_{\zlong{v}})}=\ehom{G_v}=\ehom{g_v}
+    =d_{\zlong{v}}:
+  \]
+  the first equation holds by Lemma~\ref{lem:ext-colim-stage-hom-leg}(1) and
+  Lemma~\ref{lem:ext-colim-stage-hom}(1) and~(2), the second because
+  $h\circ H(c_{\zlong{v}})=G_v$ (Lemma~\ref{lem:colimit-desc}), the third by
+  Lemma~\ref{lem:ext-colim-stage-hom}(1), and the fourth by Step~1.
+
+  Step~5, the short vertices. For $j<w$, Lemma~\ref{lem:cocone-short-leg} gives
+  $c_{\zshort{j}}=c_{\zlong{j}}\circ\incl_{\gext E_i}(\varphi_j)$ and
+  $d_{\zshort{j}}=d_{\zlong{j}}\circ\ecleg{i}(\incl_{\gext E_i}(\varphi_j))$, so by Step~4
+  \[
+    m\circ\ecleg{i}(c_{\zshort{j}})
+    =m\circ\ecleg{i}(c_{\zlong{j}})\circ\ecleg{i}(\incl_{\gext E_i}(\varphi_j))
+    =d_{\zlong{j}}\circ\ecleg{i}(\incl_{\gext E_i}(\varphi_j))=d_{\zshort{j}}.
+  \]
+
+  Finally, every morphism $m'$ with $m'\circ\ecleg{i}(c_X)=d_X$ for every vertex $X$ agrees with
+  $m$ after the legs at the long vertices, so $m'=m$ by the uniqueness half; this is the
+  universal property of $\mapc{\ecleg{i}}{c}$ (Definition~\ref{def:colimit}).
+\end{proof}
+
+\begin{definition}[The colimit category as a globular extension]
+  \label{def:ext-colim-extension}
+  \lean{HomotopyHypothesis.Globular.ExtColim.extension}
+  \leanok
+  \uses{def:ext-colim-category, def:ext-colim-leg, def:globular-extension, def:directed-order,
+    def:ext-cat}
+  Let $I$ be a directed set, $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$, and $i_0$ the element of $I$ chosen, by the axiom of choice,
+  from the nonemptiness of $I$ (Definition~\ref{def:directed-order}). The globular extension
+  $\ecolim$ consists of the colimit category $\ecolim$ and the functor
+  $\incl_{\ecolim}=\ecleg{i_0}\circ\incl_{\gext E_{i_0}}\colon\Glob\to\ecolim$, where
+  $\incl_{\gext E_{i_0}}$ is the functor from the globes of $\gext E_{i_0}$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:ext-colim-leg-tables, def:globular-extension}
+  \leanok
+  It is a globular extension (Definition~\ref{def:globular-extension}). For a table $T$, the
+  globular extension $\gext E_{i_0}$ has a colimit cocone $c$ under
+  $\incl_{\gext E_{i_0}}\circ\diag{T}$, and its image $\mapc{\ecleg{i_0}}{c}$ is a colimit cocone
+  under $\ecleg{i_0}\circ\incl_{\gext E_{i_0}}\circ\diag{T}=\incl_{\ecolim}\circ\diag{T}$ by
+  Lemma~\ref{lem:ext-colim-leg-tables}.
+\end{proof}
+
+\begin{lemma}[The legs commute with the functors from the globes]
+  \label{lem:ext-colim-leg-globes}
+  \lean{HomotopyHypothesis.Globular.ExtColim.leg_incl}
+  \leanok
+  \uses{def:ext-colim-extension, def:ext-colim-leg, def:directed-order, def:ext-cat}
+  Let $I$ be a directed set, $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$, and $\incl_{\ecolim}$ the functor from the globes of the
+  globular extension $\ecolim$ (Definition~\ref{def:ext-colim-extension}). Then
+  $\ecleg{i}\circ\incl_{\gext E_i}=\incl_{\ecolim}$ for every $i\in I$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ext-colim-leg-cocone, def:globular-functor, def:directed-order,
+    def:ext-colim-extension}
+  \leanok
+  Let $i_0$ be the chosen element of $I$, so that $\incl_{\ecolim}=\ecleg{i_0}\circ
+  \incl_{\gext E_{i_0}}$ (Definition~\ref{def:ext-colim-extension}), and let $k$ be an upper bound
+  of $i$ and $i_0$ (Definition~\ref{def:directed-order}). By
+  Lemma~\ref{lem:ext-colim-leg-cocone} and condition~(1) of Definition~\ref{def:globular-functor}
+  for $F_{ik}$,
+  \[
+    \ecleg{i}\circ\incl_{\gext E_i}=\ecleg{k}\circ F_{ik}\circ\incl_{\gext E_i}
+    =\ecleg{k}\circ\incl_{\gext E_k},
+  \]
+  and in the same way $\ecleg{i_0}\circ\incl_{\gext E_{i_0}}=\ecleg{k}\circ\incl_{\gext E_k}$.
+\end{proof}
+
+In particular the globular extension $\ecolim$ does not depend on the choice of $i_0$: its
+functor from the globes is $\ecleg{i}\circ\incl_{\gext E_i}$ for every $i\in I$.
+
+\begin{definition}[The cocone of the legs]
+  \label{def:ext-colim-cocone}
+  \lean{HomotopyHypothesis.Globular.ExtColim.legExt, HomotopyHypothesis.Globular.ExtColim.cocone}
+  \leanok
+  \uses{def:ext-colim-extension, def:ext-colim-leg, def:globular-functor, def:cocone,
+    def:directed-order, def:ext-cat}
+  Let $I$ be a directed set and $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}$. For $i\in I$, the leg $\ecleg{i}$ is a morphism of globular
+  extensions $\gext E_i\to\ecolim$, also written $\ecleg{i}$. The \emph{cocone of the legs}
+  $\eclegs$ is the cocone under $\gext E$ in $\Ext$ with vertex $\ecolim$ and legs $\ecleg{i}$, for
+  $i\in I$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:ext-colim-leg-globes, lem:ext-colim-leg-tables, lem:ext-colim-leg-cocone,
+    def:globular-functor, def:cocone}
+  \leanok
+  The leg $\ecleg{i}$ is a morphism of globular extensions (Definition~\ref{def:globular-functor}):
+  condition~(1) is Lemma~\ref{lem:ext-colim-leg-globes}, and condition~(2) is
+  Lemma~\ref{lem:ext-colim-leg-tables}. The legs form a cocone under $\gext E$
+  (Definition~\ref{def:cocone}): for $i\le j$, the equation $\ecleg{j}\circ F_{ij}=\ecleg{i}$
+  holds for the underlying functors by Lemma~\ref{lem:ext-colim-leg-cocone}, and a morphism of
+  globular extensions is determined by its underlying functor
+  (Remark~\ref{rem:strict-morphisms}).
+\end{proof}
+
+\begin{remark}[The construction is local]
+  \label{rem:ext-colim-local}
+  The construction of Definitions~\ref{def:ext-colim-objects} to~\ref{def:ext-colim-cocone} is
+  local to this section, as the filling extensions are local to
+  Section~\ref{sec:filling-exists}. Outside this section only
+  Theorems~\ref{thm:ext-colimit-exists}, \ref{thm:ext-colimit-underlying}
+  and~\ref{thm:chain-ext-colimit} are to be used, and their statements do not mention the
+  construction: a colimit of a diagram of globular extensions is any colimit cocone in $\Ext$,
+  described by Theorem~\ref{thm:ext-colimit-underlying}, and not the cocone $\eclegs$.
+
+  The construction is the usual description of a directed colimit of small categories: its
+  objects and its morphisms are the directed colimits of the sets of objects and of morphisms of
+  the stages, formed as quotients of disjoint unions. A morphism is recorded as a class of arrow
+  triples (Remark~\ref{rem:arrow-triples}), so that the morphisms of all the stages, together with
+  their sources and targets, lie in the one set $\coprod_{i\in I}\Ar{\gext E_i}$. A morphism
+  $F_{ij}$ may identify objects. So two morphisms of $\ecolim$ that can be composed need not have
+  representatives that can be composed at their own stages, and their composite is defined as the
+  class of the composite at a common stage (Definition~\ref{def:ext-colim-category}). The
+  formalization makes three choices by the axiom of choice: the composite, among the arrow classes
+  that compose two given ones; the representative of an object class from which its identity is
+  formed; and the element $i_0$ through whose leg $\ecolim$ receives the globes. None of them
+  affects the result (Definition~\ref{def:ext-colim-category} and
+  Lemma~\ref{lem:ext-colim-leg-globes}). The element $i_0$ exists because a directed set is
+  nonempty; without an element the colimit category would be empty and would receive no functor
+  from $\Glob$. Finally, the morphism $\ehom{f}\colon q\to q'$ of
+  Definition~\ref{def:ext-colim-stage-hom} takes the equations $\ecleg{k}(a)=q$ and
+  $\ecleg{k}(b)=q'$ as hypotheses. It is formed without transporting $f$, and it is compared with
+  other morphisms through its arrow class; on paper it is $\ecleg{k}(f)$
+  (Lemma~\ref{lem:ext-colim-stage-hom-leg}(1)). So Lemma~\ref{lem:ext-colim-normal-form}(1) and
+  Lemma~\ref{lem:ext-colim-stages}(2) state, on paper, the same fact: every morphism
+  $\alpha\colon q\to q'$ of $\ecolim$ is $\ecleg{k}(f)$ for a morphism $f\colon a\to b$ of a stage
+  $\gext E_k$ with $\ecleg{k}(a)=q$ and $\ecleg{k}(b)=q'$. The formalization keeps both: the
+  first, with $\alpha=\ehom{f}$, serves the comparisons of arrow classes in
+  Lemmas~\ref{lem:ext-colim-normal-form}(2) and~\ref{lem:ext-colim-leg-tables}, and the second,
+  an equation of arrow triples, serves the uniqueness half of
+  Lemma~\ref{lem:ext-colim-universal}.
+\end{remark}
+
+\subsection{Colimits in the category of globular extensions}
+
+The results of this subsection state universal properties. The construction above enters only
+the proofs of Theorems~\ref{thm:ext-colimit-exists} and~\ref{thm:ext-colimit-underlying}.
+
+\begin{definition}[Underlying functors that form a colimit of the underlying categories]
+  \label{def:underlying-colimit}
+  \lean{HomotopyHypothesis.Globular.IsUnderlyingColimit}
+  \leanok
+  \uses{def:directed-order, def:ext-cat, def:cocone, def:globular-functor, def:small-category,
+    def:functor}
+  Let $I$ be a directed set, $\gext E$ a diagram of globular extensions over $I$, with stages
+  $\gext E_i$ and morphisms $F_{ij}\colon\gext E_i\to\gext E_j$ for $i\le j$, and $\lambda$ a cocone
+  under $\gext E$ in $\Ext$ (Definition~\ref{def:cocone}) with vertex $\gext L$ and legs
+  $\lambda_i\colon\gext E_i\to\gext L$. The underlying functors of $\lambda$ \emph{form a colimit
+  of the underlying categories} if for every small category $\cat D$ and all functors
+  $\mu_i\colon\gext E_i\to\cat D$, one for each $i\in I$, with $\mu_j\circ F_{ij}=\mu_i$ for all
+  $i,j\in I$ with $i\le j$, there is exactly one functor $u\colon\gext L\to\cat D$ with
+  $u\circ\lambda_i=\mu_i$ for every $i\in I$. Here $F_{ij}$ and $\lambda_i$ stand for their
+  underlying functors.
+\end{definition}
+
+\begin{remark}[Colimits of the underlying categories]
+  \label{rem:underlying-colimit}
+  The condition of Definition~\ref{def:underlying-colimit} says that the underlying functors of
+  $\lambda$ form a colimit cocone, in the category of small categories and functors, under the
+  diagram of the underlying categories of the stages. That category is not formed: the condition
+  quantifies over all small categories $\cat D$ and all families of functors into them, and it
+  compares functors by equality. It concerns the underlying categories and functors only: $\cat D$
+  need not be a globular extension, and the functors $\mu_i$ need not be morphisms of globular
+  extensions. Being a colimit in $\Ext$, by contrast, asks for mediating morphisms only towards
+  cocones in $\Ext$, and by itself it says nothing about the underlying categories (compare
+  Remark~\ref{rem:rel-cellular-top}). Lemma~\ref{lem:ext-colimit-of-underlying} shows that the
+  condition implies being a colimit in $\Ext$, for every cocone and without the construction of
+  this section; the converse, Theorem~\ref{thm:ext-colimit-underlying}, is proved through the
+  construction.
+\end{remark}
+
+\begin{lemma}[A cocone whose underlying functors form a colimit is a colimit]
+  \label{lem:ext-colimit-of-underlying}
+  \lean{HomotopyHypothesis.Globular.isColimit_of_isUnderlyingColimit}
+  \leanok
+  \uses{def:underlying-colimit, def:colimit, def:cocone, def:directed-order, def:ext-cat}
+  Let $I$ be a directed set, $\gext E$ a diagram of globular extensions over $I$, and $\lambda$ a
+  cocone under $\gext E$ in $\Ext$ whose underlying functors form a colimit of the underlying
+  categories (Definition~\ref{def:underlying-colimit}). Then $\lambda$ is a colimit cocone in
+  $\Ext$ (Definition~\ref{def:colimit}).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:colimit-map-of-map, def:underlying-colimit, def:globular-functor,
+    def:globular-extension, def:colimit, def:cocone, def:directed-order}
+  \leanok
+  Let $\gext L$ be the vertex of $\lambda$, with legs $\lambda_i$, and let $\mu$ be a cocone under
+  $\gext E$ in $\Ext$ with vertex $\gext W$ and legs $\mu_i$. Step~1. The cocone condition
+  $\mu_j\circ F_{ij}=\mu_i$ (Definition~\ref{def:cocone}) holds for the underlying functors, so
+  Definition~\ref{def:underlying-colimit}, applied to the small category $\gext W$ and the
+  underlying functors of the $\mu_i$, gives exactly one functor $u\colon\gext L\to\gext W$ with
+  $u\circ\lambda_i=\mu_i$ for every $i$. Fix an element $i_0$ of $I$, which exists because $I$
+  is nonempty (Definition~\ref{def:directed-order}); the formalization takes the element chosen
+  from the nonemptiness of $I$.
+
+  Step~2, globes. By condition~(1) of Definition~\ref{def:globular-functor} for $\lambda_{i_0}$
+  and for $\mu_{i_0}$,
+  $u\circ\incl_{\gext L}=u\circ\lambda_{i_0}\circ\incl_{\gext E_{i_0}}
+  =\mu_{i_0}\circ\incl_{\gext E_{i_0}}=\incl_{\gext W}$.
+
+  Step~3, tables. Let $T$ be a table, and $c_0$ a colimit cocone under
+  $\incl_{\gext E_{i_0}}\circ\diag{T}$ (Definition~\ref{def:globular-extension}). By condition~(2)
+  of Definition~\ref{def:globular-functor} for $\lambda_{i_0}$, the image
+  $\mapc{\lambda_{i_0}}{c_0}$ is a colimit cocone under
+  $\lambda_{i_0}\circ\incl_{\gext E_{i_0}}\circ\diag{T}=\incl_{\gext L}\circ\diag{T}$, and $u$
+  carries it to $\mapc{\mu_{i_0}}{c_0}$, a colimit cocone by condition~(2) for $\mu_{i_0}$. By
+  Lemma~\ref{lem:colimit-map-of-map}, $u$ carries every colimit cocone under
+  $\incl_{\gext L}\circ\diag{T}$ to a colimit cocone. In the formalization the functor
+  $\incl_{\gext L}$ is first replaced by $\lambda_{i_0}\circ\incl_{\gext E_{i_0}}$, by
+  substitution along condition~(1) for $\lambda_{i_0}$.
+
+  Step~4. So $u$ is the underlying functor of a morphism of globular extensions
+  $m\colon\gext L\to\gext W$ with $m\circ\lambda_i=\mu_i$ for every $i$. If
+  $m'\colon\gext L\to\gext W$ is a morphism with $m'\circ\lambda_i=\mu_i$ for every $i$, its
+  underlying functor satisfies the same equations, so it is $u$ by the uniqueness in
+  Definition~\ref{def:underlying-colimit}, and $m'=m$, since a morphism of globular extensions is
+  determined by its underlying functor (Remark~\ref{rem:strict-morphisms}). This is the universal
+  property of Definition~\ref{def:colimit} at $\mu$.
+\end{proof}
+
+\begin{theorem}[Colimits of diagrams of globular extensions exist]
+  \label{thm:ext-colimit-exists}
+  \lean{HomotopyHypothesis.Globular.exists_isColimit_extCat}
+  \leanok
+  \uses{def:directed-order, def:ext-cat, def:cocone, def:colimit}
+  Let $I$ be a directed set and $\gext E$ a diagram of globular extensions over $I$. Then there is
+  a colimit cocone under $\gext E$ in $\Ext$.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:ext-colim-universal, lem:ext-colimit-of-underlying, def:ext-colim-cocone,
+    def:underlying-colimit}
+  \leanok
+  The cocone of the legs $\eclegs$, with vertex $\ecolim$ (Definition~\ref{def:ext-colim-cocone}),
+  is one. Its underlying functors form a colimit of the underlying categories: the underlying
+  functor of its leg at $i$ is the leg $\ecleg{i}$, and the condition of
+  Definition~\ref{def:underlying-colimit} for $\eclegs$ is Lemma~\ref{lem:ext-colim-universal}. So
+  $\eclegs$ is a colimit cocone in $\Ext$ by Lemma~\ref{lem:ext-colimit-of-underlying}.
+\end{proof}
+
+\begin{theorem}[Colimits in $\Ext$ are characterized by the underlying categories]
+  \label{thm:ext-colimit-underlying}
+  \lean{HomotopyHypothesis.Globular.isColimit_iff_isUnderlyingColimit}
+  \leanok
+  \uses{def:underlying-colimit, def:colimit, def:cocone, def:directed-order, def:ext-cat}
+  Let $I$ be a directed set, $\gext E$ a diagram of globular extensions over $I$, and $\lambda$ a
+  cocone under $\gext E$ in $\Ext$. Then $\lambda$ is a colimit cocone in $\Ext$ if and only if
+  its underlying functors form a colimit of the underlying categories
+  (Definition~\ref{def:underlying-colimit}).
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:ext-colimit-of-underlying, lem:ext-colim-universal, lem:colimit-unique,
+    def:ext-colim-cocone, def:underlying-colimit, def:iso}
+  \leanok
+  If the underlying functors of $\lambda$ form a colimit of the underlying categories, $\lambda$
+  is a colimit cocone by Lemma~\ref{lem:ext-colimit-of-underlying}.
+
+  Conversely, let $\lambda$ be a colimit cocone, with vertex $\gext L$ and legs $\lambda_i$.
+  Step~1. The cocone of the legs $\eclegs$ (Definition~\ref{def:ext-colim-cocone}) is a colimit
+  cocone in $\Ext$, by Lemmas~\ref{lem:ext-colim-universal}
+  and~\ref{lem:ext-colimit-of-underlying}. By Lemma~\ref{lem:colimit-unique} there is an
+  isomorphism $e\colon\ecolim\iso\gext L$ in $\Ext$ (Definition~\ref{def:iso}) with
+  $e\circ\ecleg{i}=\lambda_i$ for every $i\in I$. Read on underlying functors, these equations and
+  $e^{-1}\circ e=\id$ and $e\circ e^{-1}=\id$ give
+  $e^{-1}\circ\lambda_i=e^{-1}\circ e\circ\ecleg{i}=\ecleg{i}$.
+
+  Step~2. Let $\cat D$ and $\mu_i$ be as in Definition~\ref{def:underlying-colimit}, and let
+  $u_\infty\colon\ecolim\to\cat D$ be the functor of Lemma~\ref{lem:ext-colim-universal}, with
+  $u_\infty\circ\ecleg{i}=\mu_i$ for every $i$. The functor $u_\infty\circ e^{-1}$ satisfies
+  $u_\infty\circ e^{-1}\circ\lambda_i=u_\infty\circ\ecleg{i}=\mu_i$. If $u'\colon\gext L\to\cat D$
+  satisfies $u'\circ\lambda_i=\mu_i$ for every $i$, then
+  $(u'\circ e)\circ\ecleg{i}=u'\circ\lambda_i=\mu_i$ for every $i$, so $u'\circ e=u_\infty$ by the
+  uniqueness in Lemma~\ref{lem:ext-colim-universal}, and
+  $u'=u'\circ e\circ e^{-1}=u_\infty\circ e^{-1}$.
+\end{proof}
+
+\subsection{Chains of globular extensions}
+
+A chain in $\Ext$ is a diagram over the directed set $\mathbb N$, through its diagram
+(Definition~\ref{def:chain-diagram}), and a cocone under the chain is a colimit exactly when the
+corresponding cocone under its diagram is (Lemma~\ref{lem:chain-diagram-colimit}). The condition
+on the underlying functors is also stated for chains directly, with the compatibility asked of the
+steps only, as in Remark~\ref{rem:union-lemma}.
+
+\begin{lemma}[Functors compatible with the steps are compatible with their composites]
+  \label{lem:chain-functors-composite}
+  \lean{HomotopyHypothesis.Globular.functor_comp_chainUp}
+  \leanok
+  \uses{def:chain, def:ext-cat, def:chain-composite, def:small-category, def:functor,
+    def:globular-functor}
+  Let $\chain{\gext E}$ be a chain in $\Ext$ starting at a globular extension $\gext E$, with
+  objects $\gext E_n$ and steps $F_n\colon\gext E_n\to\gext E_{n+1}$, let $\cat D$ be a small
+  category, and let $\mu_n\colon\gext E_n\to\cat D$, for $n\in\mathbb N$, be functors with
+  $\mu_{n+1}\circ F_n=\mu_n$ for every $n$. Then $\mu_m\circ\chcomp{F}{n}{m}=\mu_n$ for all
+  natural numbers $n\le m$, where $\chcomp{F}{n}{m}\colon\gext E_n\to\gext E_m$ is the composite of
+  the steps from $n$ to $m$ (Definition~\ref{def:chain-composite}), and $F_n$ and
+  $\chcomp{F}{n}{m}$ stand for their underlying functors.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:climb-unique, lem:chain-composite-climb, def:climb, def:chain-composite, def:ext-cat}
+  \leanok
+  First, for every natural number $k$ and every climb $p$ from $n$ to $k$
+  (Definition~\ref{def:climb}), $\mu_k\circ\chalong{F}{p}=\mu_n$, by induction on $p$; the
+  underlying functor of a composite in $\Ext$ is the composite of the underlying functors
+  (Definition~\ref{def:ext-cat}). For the empty climb from $n$ to $n$,
+  $\chalong{F}{p}=\id_{\gext E_n}$ (Definition~\ref{def:chain-composite}). For a climb $p$ from
+  $n$ to $k$, $\chalong{F}{\climbstep{p}}=F_k\circ\chalong{F}{p}$, so the hypothesis at $k$ and
+  the induction hypothesis give
+  $\mu_{k+1}\circ\chalong{F}{\climbstep{p}}=(\mu_{k+1}\circ F_k)\circ\chalong{F}{p}
+  =\mu_k\circ\chalong{F}{p}=\mu_n$. Then, for $n\le m$, there is a climb $p$ from $n$ to $m$
+  (Lemma~\ref{lem:climb-unique}), and $\chcomp{F}{n}{m}=\chalong{F}{p}$
+  (Lemma~\ref{lem:chain-composite-climb}(ii)).
+\end{proof}
+
+\begin{definition}[Underlying functors that form a colimit, for a chain]
+  \label{def:chain-underlying-colimit}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.IsUnderlyingColimit}
+  \leanok
+  \uses{def:chain, def:chain-cocone, def:ext-cat, def:globular-functor, def:small-category,
+    def:functor}
+  Let $\chain{\gext E}$ be a chain in $\Ext$ starting at a globular extension $\gext E$, with
+  objects $\gext E_n$ and steps $F_n\colon\gext E_n\to\gext E_{n+1}$, let $\gext L$ be a globular
+  extension, and let $\lambda$ be a cocone under $\chain{\gext E}$ with vertex $\gext L$ and legs
+  $\lambda_n$ (Definition~\ref{def:chain-cocone}). The underlying functors of $\lambda$
+  \emph{form a colimit of the underlying categories} if for every small category $\cat D$ and all
+  functors $\mu_n\colon\gext E_n\to\cat D$, for $n\in\mathbb N$, with $\mu_{n+1}\circ F_n=\mu_n$ for
+  every $n$, there is exactly one functor $u\colon\gext L\to\cat D$ with $u\circ\lambda_n=\mu_n$ for
+  every $n$. Here $F_n$ and $\lambda_n$ stand for their underlying functors.
+\end{definition}
+
+\begin{lemma}[The two forms of the condition agree]
+  \label{lem:chain-underlying-colimit}
+  \lean{HomotopyHypothesis.Globular.isUnderlyingColimit_chain_iff}
+  \leanok
+  \uses{def:chain-underlying-colimit, def:underlying-colimit, def:chain-diagram}
+  Let $\chain{\gext E}$ be a chain in $\Ext$ starting at a globular extension $\gext E$, let
+  $\gext L$ be a globular extension, and let $\lambda$ be a cocone under $\chain{\gext E}$ with
+  vertex $\gext L$. Then the underlying functors of $\lambda$ form a colimit of the underlying
+  categories in the sense of Definition~\ref{def:chain-underlying-colimit} if and only if the
+  underlying functors of the cocone $\chdiag{\lambda}$ under the diagram $\chdiag{\chain{\gext E}}$
+  over the directed set $\mathbb N$ (Definition~\ref{def:chain-diagram}) form a colimit of the
+  underlying categories in the sense of Definition~\ref{def:underlying-colimit}.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-functors-composite, lem:chain-composite, def:chain-diagram,
+    def:chain-underlying-colimit, def:underlying-colimit}
+  \leanok
+  The cocones $\lambda$ and $\chdiag{\lambda}$ have the same vertex and the same legs
+  (Definition~\ref{def:chain-diagram}), so the two conditions ask the same of the functor $u$.
+  They differ in the families of functors $\mu_n\colon\gext E_n\to\cat D$ they range over: the
+  chain form asks $\mu_{n+1}\circ F_n=\mu_n$ for every $n$, and the diagram form asks
+  $\mu_m\circ\chcomp{F}{n}{m}=\mu_n$ for all $n\le m$, since $\chdiag{\chain{\gext E}}$ sends
+  $n\to m$ to $\chcomp{F}{n}{m}$. A family of the second kind is of the first kind, since
+  $\chcomp{F}{n}{n+1}=F_n$ (Lemma~\ref{lem:chain-composite}), and a family of the first kind is of
+  the second kind by Lemma~\ref{lem:chain-functors-composite}. So if the chain form holds, it
+  applies to every family of the second kind and gives the diagram form, and if the diagram form
+  holds, it applies to every family of the first kind and gives the chain form.
+\end{proof}
+
+\begin{theorem}[The colimit of a chain of globular extensions]
+  \label{thm:chain-ext-colimit}
+  \lean{HomotopyHypothesis.Globular.exists_chain_colimit_extCat}
+  \leanok
+  \uses{def:chain, def:chain-cocone, def:chain-colimit, def:ext-cat, def:chain-underlying-colimit}
+  Let $\chain{\gext E}$ be a chain in $\Ext$ starting at a globular extension $\gext E$, with
+  objects $\gext E_n$ and steps $F_n\colon\gext E_n\to\gext E_{n+1}$.
+  \begin{enumerate}
+    \item[(1)] The chain $\chain{\gext E}$ has a colimit cocone in $\Ext$: there are a globular
+      extension $\gext L$ and a cocone under $\chain{\gext E}$ with vertex $\gext L$ that is a
+      colimit (Definition~\ref{def:chain-colimit}).
+    \item[(2)] For every globular extension $\gext L$, a cocone $\lambda$ under $\chain{\gext E}$
+      in $\Ext$ with vertex $\gext L$ is a colimit if and only if its underlying functors form a
+      colimit of the underlying categories (Definition~\ref{def:chain-underlying-colimit}).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:ext-colimit-exists, thm:ext-colimit-underlying, lem:chain-diagram-colimit,
+    lem:chain-underlying-colimit, def:chain-diagram, def:underlying-colimit,
+    def:chain-underlying-colimit}
+  \leanok
+  (1) Theorem~\ref{thm:ext-colimit-exists}, applied to the directed set $\mathbb N$ and to the
+  diagram $\chdiag{\chain{\gext E}}$ of the chain (Definition~\ref{def:chain-diagram}), gives a
+  colimit cocone $\delta$ under $\chdiag{\chain{\gext E}}$, with vertex $\gext L$ say. The cocone
+  $\chundiag{\delta}$ under $\chain{\gext E}$ has vertex $\gext L$ and the legs of $\delta$, so the
+  cocone $\chdiag{\chundiag{\delta}}$ has the vertex and the legs of $\delta$ and is $\delta$, a
+  colimit cocone. By Lemma~\ref{lem:chain-diagram-colimit}, $\chundiag{\delta}$ is a colimit of
+  $\chain{\gext E}$.
+
+  (2) By Lemma~\ref{lem:chain-diagram-colimit}, $\lambda$ is a colimit of $\chain{\gext E}$ exactly
+  when $\chdiag{\lambda}$ is a colimit cocone under $\chdiag{\chain{\gext E}}$; by
+  Theorem~\ref{thm:ext-colimit-underlying} for the directed set $\mathbb N$, exactly when the
+  underlying functors of $\chdiag{\lambda}$ form a colimit of the underlying categories
+  (Definition~\ref{def:underlying-colimit}); and by Lemma~\ref{lem:chain-underlying-colimit},
+  exactly when those of $\lambda$ do, in the sense of
+  Definition~\ref{def:chain-underlying-colimit}.
+\end{proof}
+
+\begin{remark}[Colimits of chains and the chapter on composites]
+  \label{rem:chain-ext-colimit}
+  Theorem~\ref{thm:chain-ext-colimit} is the statement of Remark~\ref{rem:union-lemma}. The
+  condition on the underlying functors is defined in both forms, for a cocone under a diagram over
+  a directed set (Definition~\ref{def:underlying-colimit}) and for a cocone under a chain
+  (Definition~\ref{def:chain-underlying-colimit}), and Lemma~\ref{lem:chain-underlying-colimit}
+  shows that each implies the other for corresponding cocones. The induction on climbs in the
+  proof of Lemma~\ref{lem:chain-functors-composite} repeats the one in the proof of
+  Lemma~\ref{lem:chain-steps-cocone-composite}, of which Lemma~\ref{lem:chain-cocone-composite} is
+  an instance. That lemma does not apply, because the functors $\mu_n$ take values in a small
+  category $\cat D$, which is not an object of a category containing the stages, no category of
+  small categories being formed. The results of Chapter~\ref{ch:composites} on chains take a colimit cocone as given
+  (Theorem~\ref{thm:rel-cellular-chain}), and the finite-stage lemmas of
+  Section~\ref{sec:union-stages} are proved from the gluing of models along a tower, not from
+  Theorem~\ref{thm:chain-ext-colimit}.
+\end{remark}

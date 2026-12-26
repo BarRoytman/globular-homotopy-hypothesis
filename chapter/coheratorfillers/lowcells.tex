@@ -1,0 +1,214 @@
+% Section "Low cells and occurrences in a relative cylinder" of the chapter "Relative cylinders
+% over Ara coherators". Lean: HomotopyHypothesis/CoheratorFillers/LowCells.lean (lem:low-cells),
+% HomotopyHypothesis/CoheratorFillers/Occurrences.lean (def:coherator-ops, lem:occurrence-precedes).
+% The key \mkeyat{n}{S} of a marking in dimension n is defined in order.tex (def:marked-key (1)).
+\section{Low cells and occurrences in a relative cylinder}
+\label{sec:coheratorfillers-lowcells}
+
+This section shows that a cell of a relative cylinder $\relcyl S$ of dimension at most
+$\leastdim S$ lies in the partial ends if it is over a set of generators with the dimension
+property. Over a presented extension $\gext A$ whose generators have the dimension property, with
+an admissible contraction $\chi$, it deduces the following. Let $X$ be a generator of $\gext A$ of
+dimension $n$, and let $\gcell Wf$ be a generated cell of $\relcyl S$ outside the partial ends,
+with $W$ of dimension $n'\le n$. Then the marked generator $(W,\tpre f{\subon{\relcyl S}{\pends S}})$
+has a smaller key than $(X,S)$.
+
+Let $T$ be a table and $S$ a marking of $T$. Every attached cell of a relative cylinder of $S$
+whose index lies outside the partial ends $\pends S$ has dimension at least $\leastdim S+1$, by
+Lemma~\ref{lem:partial-ends-attached}(1). Lemma~\ref{lem:low-cells} extends this bound from the
+attached cells to every cell that is over a set of generators with the dimension property.
+Definition~\ref{def:coherator-ops} fixes the composition operations on $\gext A$ that the chapter
+uses. Lemma~\ref{lem:occurrence-precedes} bounds the dimensions of the attached cells of a relative
+cylinder and, over $\gext A$, turns Lemma~\ref{lem:low-cells} into a comparison of keys.
+Section~\ref{sec:coheratorfillers-earlier} applies it to the occurrences outside the partial ends
+of the cells that the filler of $\gext A$ reads.
+
+\begin{lemma}[Low cells lie in the partial ends]
+  \label{lem:low-cells}
+  \lean{HomotopyHypothesis.Model.RelCylinder.mem_partialEnds_of_isOver,
+    HomotopyHypothesis.Model.RelCylinder.leastDim_lt_leastDim_preimage}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations,
+    def:generator-dimension-property, def:subterm, def:table-marking, def:marking-least-dim,
+    def:chosen-relative-cylinder, def:partial-ends, def:table-representable, def:model-cat,
+    def:table-preimage, def:submodel-on, def:table-globular-set}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $\cops$
+  composition operations on $\gext E$, and $H$ a set of generators of $\gext E$ with the dimension
+  property (Definition~\ref{def:generator-dimension-property}). Let $T$ be a table, $S$ a marking
+  of $T$, and $\relcyl S$ the relative cylinder of $S$ over $\gext E$ and $\cops$
+  (Definition~\ref{def:chosen-relative-cylinder}), with partial ends $\pends S$
+  (Definition~\ref{def:partial-ends}).
+  \begin{enumerate}
+    \item[(a)] Let $k$ be a natural number with $k\le\leastdim S$, and let $z$ be a $k$-cell of
+      $\relcyl S$ that is over $H$ (Definition~\ref{def:subterm}). Then $z$ lies in the partial
+      ends of $\relcyl S$.
+    \item[(b)] Let $T'$ be a table and $f\colon\trep{T'}\to\relcyl S$ a morphism of models such
+      that the cell $f(e)$ is over $H$ for every cell $e$ of $\gs{T'}$. Let $S'$ be a marking of
+      $T'$ that contains the preimage $\tpre f{\subon{\relcyl S}{\pends S}}$
+      (Definition~\ref{def:table-preimage}): every cell $e$ of $\gs{T'}$ such that $f(e)$ lies in
+      the partial ends of $\relcyl S$ lies in $S'$. Then
+      \[
+        \leastdim{S'}\ge\leastdim S+1 .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:presented-cellular, thm:membership, lem:subterms-low-dimension,
+    lem:partial-ends-attached, lem:marking-least-dim}
+  (a) The extension $\gext E$ is cellular by Lemma~\ref{lem:presented-cellular}(3), so
+  $(\relcyl S,\pends S)$ is a pair of complexes. Let $Q$ be the presentation of $\relcyl S$, with
+  attached cells $z_a$. By Theorem~\ref{thm:membership}(1), which needs $\Theta$ to be a globular
+  completion, it suffices to show that every attached subterm $a$ of $z$ lies in $\pends S$. We
+  argue by contradiction. Let $a$ be an attached subterm of $z$ with $a\notin\pends S$. The cell
+  $z_a$ is a subterm of the $k$-cell $z$, which is over $H$, and $H$ has the dimension property.
+  So Lemma~\ref{lem:subterms-low-dimension} gives $\dim z_a\le k$. Since $a\notin\pends S$,
+  Lemma~\ref{lem:partial-ends-attached}(1) gives $\dim z_a\ge\leastdim S+1$. The hypothesis
+  $k\le\leastdim S$ now gives
+  \[
+    \leastdim S+1\le\dim z_a\le k\le\leastdim S ,
+  \]
+  a contradiction.
+
+  (b) By Lemma~\ref{lem:marking-least-dim}(c), applied with $m=\leastdim S+1$, it suffices to show
+  that every cell of $\gs{T'}$ of dimension less than $\leastdim S+1$ lies in $S'$. Let $e$ be a
+  $k$-cell of $\gs{T'}$ with $k\le\leastdim S$. The cell $f(e)$ is a $k$-cell of $\relcyl S$, and
+  it is over $H$ by the hypothesis on $f$. By~(a), $f(e)$ lies in the partial ends of $\relcyl S$,
+  so $e$ lies in the preimage $\tpre f{\subon{\relcyl S}{\pends S}}$, hence in $S'$.
+\end{proof}
+
+\begin{remark}[The generality of Lemma~\ref{lem:low-cells}]
+  \label{rem:low-cells-generality}
+  This chapter applies Lemma~\ref{lem:low-cells} with $\gext E=\gext A$, a presented extension
+  whose generators have the dimension property, and with $H$ the set of all generators of
+  $\gext A$. This set has the dimension property by hypothesis, and every cell of every model of
+  $\gext A$ is over it, so the hypothesis on $f$ in part~(b) then holds for every morphism $f$. The
+  lemma is stated for every presented extension over $\Theta$ and every set of generators with the
+  dimension property so that it also applies to a presented extension $\gext E$ with a morphism of
+  presented extensions $(\upsilon,\gamma)\colon\gext A\to\gext E$, with $H$ the set
+  $\operatorname{im}\gamma$ of the formal coherences of $\gext E$ along $(\upsilon,\gamma)$
+  (Definition~\ref{def:formal-coherences-of-extension}). This set has the dimension property by
+  Lemma~\ref{lem:formal-dimension-property} when the generators of $\gext A$ have it.
+\end{remark}
+
+\begin{remark}[The marking in part~(b)]
+  \label{rem:low-cells-marking}
+  The preimage $\tpre f{\subon{\relcyl S}{\pends S}}$ is a sub-presheaf of $\gs{T'}$. It is a
+  marking of $T'$ if and only if some cell $e$ of $\gs{T'}$ has $f(e)$ outside the partial ends. The
+  formalization therefore takes in part~(b) a marking $S'$ together with the statement that it
+  contains the preimage, rather than asserting that the preimage is a marking. For the
+  morphism $f$ of a generated cell $\gcell Wf$ that lies outside the partial ends, the preimage is
+  the marking of $\gcell Wf$ relative to the partial ends (Definition~\ref{def:preimage-marking}),
+  and $S'$ is this marking.
+\end{remark}
+
+The composites, reversals and identity cells in the models of a presented extension $\gext A$
+with an admissible contraction $\chi$ are taken, in this chapter, from the following composition
+operations.
+
+\begin{definition}[The operations of a presented extension with an admissible contraction]
+  \label{def:coherator-ops}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.coheratorOps}
+  \leanok
+  \uses{def:presented-extension, def:presented-hom, def:admissible-contraction,
+    def:extension-ops}
+  Let $\Theta$ be a globular extension, $\gext A$ a presented extension over $\Theta$ and $\chi$ an
+  admissible contraction of $\gext A$ (Definition~\ref{def:admissible-contraction}). The
+  \emph{operations of $\gext A$} are the operations of $\gext A$ along its identity morphism of
+  presented extensions (Definitions~\ref{def:presented-hom} and~\ref{def:extension-ops}),
+  \[
+    \extops{\id}=\opsimg{\id}{\opsof\chi},
+  \]
+  composition operations on $\gext A$.
+\end{definition}
+
+\begin{remark}[Why the operations along the identity]
+  \label{rem:coherator-ops}
+  By Lemma~\ref{lem:extension-ops-functorial}(a), $\extops{\id}$ is the operations $\opsof\chi$
+  generated by $\chi$ (Definition~\ref{def:ops-of-contraction}). The chapter uses $\extops{\id}$
+  rather than $\opsof\chi$ because the constructions of Chapter~\ref{ch:verticaltable} are stated
+  for the operations $\extops\upsilon$ of an extension along a morphism out of $\gext A$, and are
+  applied here with the identity of $\gext A$. In the formalization $\extops{\id}$ and
+  $\opsof\chi$ are equal by that lemma, not by definition, so the statements of the chapter are
+  formulated with $\extops{\id}$.
+\end{remark}
+
+\begin{lemma}[Attached cells of a relative cylinder, and occurrences over $\gext A$]
+  \label{lem:occurrence-precedes}
+  \lean{HomotopyHypothesis.Model.RelCylinder.dim_cellOf_le,
+    HomotopyHypothesis.Model.RelCylinder.dim_face_cellOf_le,
+    HomotopyHypothesis.Globular.AraCoherator.keyLt_preimageMarking}
+  \leanok
+  \uses{def:globular-extension, def:composition-operations, def:table-marking, def:table-dim,
+    def:marking-relative-cylinder, def:presentation-index, def:completion,
+    def:presented-extension, def:generator-dimension-property, def:admissible-contraction,
+    def:coherator-ops, def:chosen-relative-cylinder, def:partial-ends, def:generated-cell,
+    def:table-representable, def:model-cat, def:preimage-marking, def:marked-key}
+  \begin{enumerate}
+    \item[(a)] Let $\gext E$ be a globular extension with composition operations $\cops$, $T$ a
+      table, $S$ a marking of $T$, and $R$ a relative cylinder of $S$ over $\gext E$ and $\cops$
+      (Definition~\ref{def:marking-relative-cylinder}), with presentation $Q$. For every index $a$
+      of $Q$, the attached cell $\modcellof Qa$ (Definition~\ref{def:presentation-index}) has
+      dimension at most $\dim T+1$, and every natural number $i$ smaller than the dimension of
+      $\modcellof Qa$ satisfies
+      \[
+        i\le\dim T .
+      \]
+    \item[(b)] Let $\Theta$ be a globular completion, $\gext A$ a presented extension over
+      $\Theta$ such that the set of all generators of $\gext A$ has the dimension property
+      (Definition~\ref{def:generator-dimension-property}), and $\chi$ an admissible contraction of
+      $\gext A$. Let $T$ be a table, $S$ a marking of $T$, $n$ a natural number, and $\relcyl S$
+      the relative cylinder of $S$ over $\gext A$ and the operations $\extops{\id}$ of $\gext A$
+      (Definition~\ref{def:coherator-ops}). Let $T'$ be a table, $n'\le n$ a natural number,
+      $W\in\pgenof{\gext A}{T'}{n'}$ a generator, and $f\colon\trep{T'}\to\relcyl S$ a morphism of
+      models such that the generated cell $\gcell Wf$ does not lie in the partial ends of
+      $\relcyl S$. Let $S'=\tpre f{\subon{\relcyl S}{\pends S}}$ be the marking of $\gcell Wf$
+      relative to the partial ends (Definition~\ref{def:preimage-marking}). Then the key of $S'$ in
+      dimension $n'$ is smaller than the key of $S$ in dimension $n$
+      (Definition~\ref{def:marked-key}):
+      \[
+        \mkeyat{n'}{S'}<\mkeyat nS .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:relative-cylinder-cells, lem:table-cell-dim, lem:low-cells,
+    lem:marking-least-dim-bound, lem:coherator-key-order}
+  (a) We distinguish the three kinds of cylinder cells. By
+  Lemma~\ref{lem:relative-cylinder-cells}(2), the index $a$ is the index $\cylidx c$ of a cylinder
+  cell $c$ of $S$. By Lemma~\ref{lem:relative-cylinder-cells}(1), the attached cell
+  $\modcellof Qa$ is the cell of the datum $(\beta,\theta,\mu)$ of $R$ at $c$, with the dimension
+  of Definition~\ref{def:marking-cylinder-cells}. If $c$ is the cylinder cell $\beta e$ for a
+  $k$-cell $e$ of $\gs T$, or the cylinder cell $\theta v$ for a mark $v$ of $S$ of dimension $k$,
+  this dimension is $k$. If $c$ is the cylinder cell $\mu_v$ for a mark $v$ of dimension $k$, it is
+  $k+1$. In each case $k\le\dim T$ by
+  Lemma~\ref{lem:table-cell-dim}, so the dimension is at most $\dim T+1$, and every natural number
+  smaller than it is at most $\dim T$.
+
+  (b) We distinguish the cases $n'<n$ and $n'=n$. If $n'<n$, then
+  $\mkeyat{n'}{S'}<\mkeyat nS$ by Lemma~\ref{lem:coherator-key-order}(a). Let $n'=n$, and let $H$
+  be the set of all generators of $\gext A$. It has the dimension property by hypothesis, and every
+  cell of every model of $\gext A$ is over $H$. Lemma~\ref{lem:low-cells}(b), applied with
+  $\gext E=\gext A$, $\cops=\extops{\id}$, this set $H$, the morphism $f$ and the marking $S'$,
+  whose cells are those of the preimage by Definition~\ref{def:preimage-marking}, gives
+  \[
+    \leastdim S<\leastdim S+1\le\leastdim{S'} .
+  \]
+  The hypothesis that $\Theta$ is a globular completion is used here, through
+  Lemma~\ref{lem:low-cells}. Moreover $\leastdim{S'}\le\dim T'\le n+1$ by
+  Lemma~\ref{lem:marking-least-dim-bound} and the dimension property of the generator
+  $W\in\pgenof{\gext A}{T'}n$. So Lemma~\ref{lem:coherator-key-order}(b), applied to the markings
+  $S'$ and $S$ and the number $n$, gives $\mkeyat n{S'}<\mkeyat nS$. The
+  hypothesis that $\gcell Wf$ lies outside the partial ends is used only to make the preimage a
+  marking. The admissible contraction $\chi$ enters only through the operations $\extops{\id}$
+  over which $\relcyl S$ is formed.
+\end{proof}
+
+For a generator $X\in\pgenof{\gext A}Tn$, part~(b) says that the marked generator $(W,S')$ has a
+smaller key than $(X,S)$ (Remark~\ref{rem:marked-key-coherator}). By part~(a), every proper face
+of an attached cell of a relative cylinder of a marking of a table $T$ has dimension at most
+$\dim T$. This bound holds whether or not the face is itself an attached cell, and
+Section~\ref{sec:coheratorfillers-earlier} uses nothing more about these faces.

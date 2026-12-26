@@ -1,0 +1,151 @@
+% Lean: HomotopyHypothesis/BallLifting/Chains.lean and HomotopyHypothesis/BallLifting/Complexes.lean;
+% Lemmas lem:ball-lifting-chain and lem:ball-lifting-cell-complex are restated in
+% HomotopyHypothesis/BallLifting/Main.lean.
+% Hypothesis ledger: blueprint/ledger/balllifting-chains.md.
+\section{Cocones of chains}
+\label{sec:balllifting-chains}
+
+This section proves that homotopy lifting for balls passes to the vertex of a cocone of a chain
+indexed by the natural numbers, when the spheres and the balls are small and the spheres separated
+for the legs (Definitions~\ref{def:small-for-cocone} and~\ref{def:separated-for-cocone}): every
+morphism from a sphere or a ball to the vertex factors through a stage, and two morphisms from a
+sphere that agree in the vertex agree at a later stage. It then deduces that the relative cell
+complexes of the family $\Jsh\bshapes$ lie in $\Wsh\bshapes$ when the attachments of
+$\Jsh\bshapes$-cells do, and that the $\Jsh\bshapes$-cofibrations do when the relative cell
+complexes do.
+
+Chains are given by their stages and steps: objects $X_i$ and morphisms $x_i\colon X_i\to X_{i+1}$
+of $\cat M$ for $i\in\mathbb N$. For $m\le l$, $\chcomp xml\colon X_m\to X_l$ is the composite of
+the steps from $m$ to $l$ (Definition~\ref{def:chain-composite}), with $\chcomp xmm=\id_{X_m}$,
+$\chcomp xm{m+1}=x_m$ and $\chcomp xlr\circ\chcomp xml=\chcomp xmr$ for $m\le l\le r$
+(Lemma~\ref{lem:chain-composite}). Morphisms $\lambda_i\colon X_i\to V$ with
+$\lambda_{i+1}\circ x_i=\lambda_i$ for every $i$ are \emph{legs} of a cocone of the chain with
+vertex $V$; they satisfy $\lambda_l\circ\chcomp xml=\lambda_m$
+(Lemma~\ref{lem:chain-steps-cocone-composite}). The cocones of this section are not assumed to be
+colimits. Morphisms $f_i\colon X_i\to Y_i$ with $f_{i+1}\circ x_i=y_i\circ f_i$ commute with the
+composites of the steps (Lemma~\ref{lem:chain-map-composite}).
+
+\begin{lemma}[Morphisms of chains]
+  \label{lem:ball-lifting-chain-map}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes.hasBallLifting_of_chain_map}
+  \leanok
+  \uses{def:ball-lifting, def:small-for-cocone, def:separated-for-cocone}
+  Let $\bshapes$ be ball shapes in $\cat M$. Let $(X_i,x_i)_i$ and $(Y_i,y_i)_i$ be chains in
+  $\cat M$ given by their stages and steps, and $\lambda_i\colon X_i\to X'$ and
+  $\mu_i\colon Y_i\to Y'$ morphisms with $\lambda_{i+1}\circ x_i=\lambda_i$ and
+  $\mu_{i+1}\circ y_i=\mu_i$ for every $i$. Let $f_i\colon X_i\to Y_i$ be morphisms in
+  $\Wsh\bshapes$ with $f_{i+1}\circ x_i=y_i\circ f_i$, and $g\colon X'\to Y'$ a morphism with
+  $g\circ\lambda_i=\mu_i\circ f_i$ for every $i$. Suppose that for every $n\ge0$ the sphere
+  $\ssp n$ is small for $(\lambda_i)_i$, the ball $\sbl n$ is small for $(\mu_i)_i$, and the
+  sphere $\ssp n$ is separated for $(\mu_i)_i$. Then $g$ lies in $\Wsh\bshapes$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-steps-cocone-composite, lem:chain-map-composite, lem:ball-cell-comp}
+  \leanok
+  Let $(u,b)$ be a lifting problem for $g$, with $u\colon\ssp n\to X'$ and $b\colon\sbl n\to Y'$.
+
+  Step 1: a common stage. By smallness, $u=\lambda_k\circ u_0$ and $b=\mu_l\circ b_0$ for some $k$,
+  $l$, $u_0\colon\ssp n\to X_k$ and $b_0\colon\sbl n\to Y_l$. Let $m=k+l$,
+  $u_1=\chcomp xkm\circ u_0$ and $b_1=\chcomp ylm\circ b_0$. Then $\lambda_m\circ u_1=u$ and
+  $\mu_m\circ b_1=b$ (Lemma~\ref{lem:chain-steps-cocone-composite}).
+
+  Step 2: separation. The morphisms $b_1\circ\sbd n$ and $f_m\circ u_1$ from $\ssp n$ to $Y_m$
+  satisfy
+  \[
+    \mu_m\circ b_1\circ\sbd n=b\circ\sbd n=g\circ u=g\circ\lambda_m\circ u_1
+    =\mu_m\circ f_m\circ u_1 .
+  \]
+  Separation gives $M\ge m$ with $\chcomp ymM\circ b_1\circ\sbd n=\chcomp ymM\circ f_m\circ u_1$,
+  which is $f_M\circ\chcomp xmM\circ u_1$ by Lemma~\ref{lem:chain-map-composite}.
+
+  Step 3: the solution. So $(\chcomp xmM\circ u_1,\chcomp ymM\circ b_1)$ is a lifting problem for
+  $f_M$, and a solution gives $a\colon\sbl n\to X_M$ with $a\circ\sbd n=\chcomp xmM\circ u_1$ and
+  cells between $\chcomp ymM\circ b_1$ and $f_M\circ a$ in both directions. The morphism
+  $\lambda_M\circ a$ satisfies $\lambda_M\circ a\circ\sbd n=\lambda_m\circ u_1=u$
+  (Lemma~\ref{lem:chain-steps-cocone-composite}). By Lemma~\ref{lem:ball-cell-comp}, $\mu_M$ carries
+  the two cells to cells between $\mu_M\circ\chcomp ymM\circ b_1=\mu_m\circ b_1=b$ and
+  $\mu_M\circ f_M\circ a=g\circ\lambda_M\circ a$, in both directions.
+\end{proof}
+
+\begin{lemma}[The first leg of a cocone of a chain]
+  \label{lem:ball-lifting-chain}
+  \lean{HomotopyHypothesis.BallLifting.hasBallLifting_chain_leg_zero}
+  \leanok
+  \uses{def:ball-lifting, def:ball-degeneracies, def:ball-concatenation, def:small-for-cocone,
+    def:separated-for-cocone}
+  Let $\bshapes$ be ball shapes in $\cat M$ with degeneracies and concatenation of cells
+  (Definitions~\ref{def:ball-degeneracies} and~\ref{def:ball-concatenation}). Let $(X_i,x_i)_i$ be a chain in
+  $\cat M$ given by its stages and steps whose steps $x_i$ lie in $\Wsh\bshapes$, and
+  $\lambda_i\colon X_i\to V$ morphisms with $\lambda_{i+1}\circ x_i=\lambda_i$ for every $i$.
+  Suppose that for every $n\ge0$ the ball $\sbl n$ is small for $(\lambda_i)_i$ and the sphere
+  $\ssp n$ is separated for $(\lambda_i)_i$. Then $\lambda_0\colon X_0\to V$ lies in
+  $\Wsh\bshapes$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-composite, lem:ball-lifting-identity, lem:ball-lifting-comp,
+    lem:chain-steps-cocone-composite, lem:ball-lifting-chain-map}
+  \leanok
+  Step 1. The composites $\chcomp x0i$ lie in $\Wsh\bshapes$, by induction on $i$:
+  $\chcomp x00=\id_{X_0}$ (Lemmas~\ref{lem:chain-composite} and~\ref{lem:ball-lifting-identity}) and
+  $\chcomp x0{i+1}=x_i\circ\chcomp x0i$ (Lemmas~\ref{lem:chain-composite}
+  and~\ref{lem:ball-lifting-comp}).
+
+  Step 2. Apply Lemma~\ref{lem:ball-lifting-chain-map} to the chain with stages $X_0$ and steps
+  $\id_{X_0}$, with the legs $\id_{X_0}$, the chain $(X_i,x_i)_i$ with the legs $\lambda_i$, the
+  morphisms $f_i=\chcomp x0i$ and $g=\lambda_0$. The equations
+  $\chcomp x0{i+1}\circ\id_{X_0}=x_i\circ\chcomp x0i$ and
+  $\lambda_0\circ\id_{X_0}=\lambda_i\circ\chcomp x0i$ hold by Lemmas~\ref{lem:chain-composite}
+  and~\ref{lem:chain-steps-cocone-composite}. Every sphere is small for the legs $\id_{X_0}$,
+  through the stage $0$.
+\end{proof}
+
+\begin{lemma}[Relative cell complexes of the source inclusions]
+  \label{lem:ball-lifting-cell-complex}
+  \lean{HomotopyHypothesis.BallLifting.hasBallLifting_of_isCellComplex,
+    HomotopyHypothesis.BallLifting.hasBallLifting_of_isCofibration}
+  \leanok
+  \uses{def:ball-lifting, def:ball-degeneracies, def:ball-concatenation, def:ball-families,
+    def:family-attachment, def:small-relative, def:separated-relative, def:family-cell-complex,
+    def:generated-cofibration}
+  Let $\bshapes$ be ball shapes in $\cat M$.
+  \begin{enumerate}
+    \item[(1)] Suppose that $\bshapes$ has degeneracies and concatenation of cells, that every
+      morphism of $\cat M$ that attaches $\Jsh\bshapes$-cells (Definition~\ref{def:family-attachment})
+      lies in $\Wsh\bshapes$, and that for every $n\ge0$ the ball $\sbl n$ is small relative to
+      $\Jsh\bshapes$-cell chains (Definition~\ref{def:small-relative}) and the sphere $\ssp n$ is
+      separated relative to $\Jsh\bshapes$-cell chains (Definition~\ref{def:separated-relative}).
+      Then every relative $\Jsh\bshapes$-cell complex (Definition~\ref{def:family-cell-complex})
+      lies in $\Wsh\bshapes$.
+    \item[(2)] Suppose that every relative $\Jsh\bshapes$-cell complex lies in $\Wsh\bshapes$. Then
+      every $\Jsh\bshapes$-cofibration (Definition~\ref{def:generated-cofibration}) lies in
+      $\Wsh\bshapes$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-lifting-chain, lem:retract-under-arrow, lem:ball-lifting-retract}
+  \leanok
+  (1) A relative $\Jsh\bshapes$-cell complex $f$ is the first leg $\gamma_0$ of a colimit cocone
+  $\gamma$ of a $\Jsh\bshapes$-cell chain. Its steps attach $\Jsh\bshapes$-cells, so they lie in
+  $\Wsh\bshapes$ by hypothesis; the legs of $\gamma$ satisfy the cocone equations, the balls are
+  small and the spheres separated for them by hypothesis, so Lemma~\ref{lem:ball-lifting-chain}
+  applies.
+
+  (2) A $\Jsh\bshapes$-cofibration is a retract under its source of a relative $\Jsh\bshapes$-cell
+  complex, hence a retract of it (Lemma~\ref{lem:retract-under-arrow}); the relative cell complex
+  lies in $\Wsh\bshapes$ by hypothesis, and so does its retract, by
+  Lemma~\ref{lem:ball-lifting-retract}.
+\end{proof}
+
+\begin{remark}
+  \label{rem:ball-lifting-cell-complex}
+  Part~(2) takes the conclusion of part~(1) as its hypothesis, so that a family of ball shapes for
+  which the relative $\Jsh\bshapes$-cell complexes are known to lie in $\Wsh\bshapes$ by another
+  route need not pass through single attachments. The recognition theorem for ball shapes
+  (Theorem~\ref{thm:ball-recognition}) has the same hypothesis. For models of a coherator it is
+  Theorem~J (Theorem~\ref{thm:jsigma}), whose proof passes from single attachments to relative
+  cell complexes through the instance of Lemma~\ref{lem:ball-lifting-chain} for models
+  (Lemma~\ref{lem:weq-chain}); part~(1) is the same passage for arbitrary ball shapes.
+\end{remark}

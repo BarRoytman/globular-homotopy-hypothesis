@@ -1,0 +1,684 @@
+\section{Generated cells and the normal form}
+\label{sec:presentedcomplexes-normalform}
+
+% Lean: HomotopyHypothesis/PresentedComplexes/{Generated,FactorBase,NormalForm,RelNormalForm,RelRank,CellNormalForm}.lean.
+% Hypothesis ledger: blueprint/ledger/presentedcomplexes-normalform.md.
+
+This section defines the generated cells $\gcell Xf$ of a presented extension and describes the
+cells of a relative cell complex $i\colon X\to Y$ over a presented extension, for an arbitrary
+model $X$. Every cell of $Y$ is exactly one old cell $i(x)$, one attached cell, or one generated
+cell $\gcell Wu$ with $u$ not factoring through $i$, and the cells of $Y$ carry a rank that
+vanishes exactly on the old cells and decreases from a cell to the cells it is built from
+(Theorem~\ref{thm:relative-normal-form}). This is the one normal form of the library. When $X$ is
+the empty model there are no old cells, every morphism $u$ fails to factor through $i$, and the
+description is the normal form of the cells of a complex (Theorem~\ref{thm:presented-normal-form}).
+
+Throughout the section, $\Theta$ is a globular extension and $\gext E$ is a presented extension
+over $\Theta$ (Definition~\ref{def:presented-extension}), with base $\lambda\colon\Theta\to\gext E$.
+Models of $\gext E$ are the models of its underlying globular extension, and for a table $T$ we
+write $\trep T$ for the representable $\trepin{\gext E}T$ (Definition~\ref{def:table-representable}).
+For a morphism of models $u\colon\trep T\to Y$ and a cell $e$ of $\gs T$, the cell $u(e)$ of $Y$
+is the image under $u$ of the generating cell of $e$ (Definition~\ref{def:table-representable}). For a
+model $Y$, the set $\modcells Y$ consists of the pairs $(m,y)$ of a number $m\ge0$ and an $m$-cell $y$
+of $Y$, and we write $\rho(y)$ for the value of a function $\rho$ on $\modcells Y$ at $(m,y)$. The
+\emph{base} of a morphism of models $i\colon X\to Y$ is its image $\img i$
+(Definition~\ref{def:sub-presheaf-preimage}), the sub-presheaf of $Y$ of the elements $i(x)$; for
+a presentation $Q$ of $i$ as a relative cell complex (Definition~\ref{def:rel-cell-complex}) we
+write $z_a$ for the attached cell of an index $a\in\modidx Q$, so that $\modcellof Qa=(k,z_a)$ for a
+$k\ge0$ (Definition~\ref{def:presentation-index}). Where the letter $X$ names a model, generators
+are written $W\in\pgen Tn$, with outputs $\outp W$.
+
+\subsection{Generated cells}
+
+\begin{definition}[Generated cells]
+  \label{def:generated-cell}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.generated,
+    HomotopyHypothesis.Globular.PresentedExt.generated_def}
+  \leanok
+  \uses{def:presented-extension, def:table-representable, def:model-cat, def:presheaf-cell}
+  Let $\Theta$ be a globular extension and $\gext E$ a presented extension over $\Theta$. Let $T$
+  be a table, $n\ge0$, $X\in\pgen Tn$ a generator of arity table $T$ and dimension $n$, and $Y$ a
+  model of $\gext E$. For a morphism of models $f\colon\trep T\to Y$, the \emph{generated cell}
+  of $X$ and $f$ is the $(n+1)$-cell
+  \[
+    \gcell Xf=f(\outp X)
+  \]
+  of $Y$, the image under $f$ of the output $\outp X$ of $X$. The \emph{members} of $\gcell Xf$
+  are the cells $f(e)$ of $Y$, for the cells $e$ of $\gs T$ of all dimensions.
+\end{definition}
+
+\begin{remark}[Two meanings of generated cells]
+  \label{rem:generated-cell-terms}
+  The chapter on normal forms also uses the phrase \emph{generated cell}, for the restriction
+  $\modres{\genfill g}w$ of an element $w$ along the cell $\genfill g$ of a generator $g$ of a
+  presentation (Definition~\ref{def:normal-cell-map}). In this chapter the phrase always means a
+  cell $\gcell Xf$ of Definition~\ref{def:generated-cell}. Lemma~\ref{lem:generated-bridge} shows
+  that the two notions describe the same cells of a model: the cell $\modres{\genfill g}w$ is a
+  cell $\gcell Xf$ for the generator $X$ that corresponds to $g$ and a morphism $f$ obtained from
+  $w$ by the Yoneda lemma. The members of
+  $\gcell Xf$ are indexed by the cells of $\gs T$ of all dimensions, so they include cells of
+  dimension larger than $n+1$ whenever a long label of $T$ exceeds $n+1$.
+\end{remark}
+
+\begin{lemma}[Generated cells under morphisms]
+  \label{lem:generated-cell-natural}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.app_generated,
+    HomotopyHypothesis.Globular.PresentedExt.generated_id}
+  \leanok
+  \uses{def:generated-cell, def:presented-extension, def:table-representable, def:model-cat}
+  Let $\Theta$ be a globular extension, $\gext E$ a presented extension over $\Theta$, $T$ a
+  table, $n\ge0$ and $X\in\pgen Tn$.
+  \begin{enumerate}
+    \item[(a)] For models $Y$ and $Y'$ of $\gext E$ and morphisms of models $f\colon\trep T\to Y$
+      and $p\colon Y\to Y'$,
+      \[
+        p\bigl(\gcell Xf\bigr)=\gcell X{p\circ f}.
+      \]
+    \item[(b)] The output of $X$ is the generated cell of $X$ and the identity of $\trep T$:
+      \[
+        \outp X=\gcell X{\id_{\trep T}}.
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:generated-cell, def:model-cat}
+  Both parts unfold Definition~\ref{def:generated-cell}. For~(a), composition of morphisms of
+  models is composition of morphisms of presheaves (Definition~\ref{def:model-cat}), whose
+  components are the composites of the components, so
+  $\gcell X{p\circ f}=(p\circ f)(\outp X)=p(f(\outp X))=p(\gcell Xf)$. For~(b), the identity
+  of $\trep T$ fixes $\outp X$. In the formalization both equations hold by definition.
+\end{proof}
+
+\begin{remark}[Members under morphisms]
+  \label{rem:generated-cell-members}
+  In the situation of Lemma~\ref{lem:generated-cell-natural}, the members of $\gcell X{p\circ f}$
+  are the cells $(p\circ f)(e)=p(f(e))$, the images under $p$ of the members of $\gcell Xf$, and
+  the members of $\gcell X{\id_{\trep T}}$ are the generating cells of $\trep T$. Faces of
+  members are members. Indeed, the map $\tblcell{\thzCh{\gext E}T}$ from $\gs T$ to the
+  underlying globular set of $\trep T$ is a morphism of globular sets
+  (Definition~\ref{def:table-cell-hom}), and $f$ commutes with sources and targets. So for every
+  cell $e$ of $\gs T$ of positive dimension
+  \[
+    \src(f(e))=f(\src(e)),\qquad\tgt(f(e))=f(\tgt(e)).
+  \]
+  These identities are not separate statements of the formalization; they are the naturality of
+  the two maps.
+\end{remark}
+
+\begin{lemma}[Generated cells along a morphism of presented extensions]
+  \label{lem:hom-output}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.Hom.generated_restrict}
+  \leanok
+  \uses{def:presented-hom, def:generated-cell, def:representable-comparison,
+    def:table-representable, def:restrict-model, def:cell-to-restrict}
+  Let $\Theta$ be a globular extension, $\gext E$ and $\gext E'$ presented extensions over
+  $\Theta$, and $(\sigma,\gamma)\colon\gext E\to\gext E'$ a morphism of presented extensions
+  (Definition~\ref{def:presented-hom}). Let $T$ be a table, $n\ge0$ and $X\in\pgen Tn$ a
+  generator of $\gext E$. Let $Y$ be a model of $\gext E'$ and $f'\colon\trepin{\gext E'}T\to Y$ a
+  morphism of models of $\gext E'$, and let
+  \[
+    f=\psres\sigma{f'}\circ\repcmp\sigma T\colon\trepin{\gext E}T\to\psres\sigma Y,
+  \]
+  a morphism of models of $\gext E$. Then
+  \[
+    \gcell Xf=\gcell{\gamma(X)}{f'}
+  \]
+  as $(n+1)$-cells of $\psres\sigma Y$, where the generated cell on the left is formed in
+  $\gext E$, and the generated cell on the right, an $(n+1)$-cell of $Y$ formed in $\gext E'$, is
+  read as a cell of $\psres\sigma Y$ (Definition~\ref{def:cell-to-restrict}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:cell-of-restrict-map, lem:cell-to-restrict-inv, def:presented-hom,
+    def:generated-cell}
+  Let $x=\repcmp\sigma T(\outp X)$, an $(n+1)$-cell of $\psres\sigma{\trepin{\gext E'}T}$. By
+  Definition~\ref{def:generated-cell} the left side is $\gcell Xf=(\psres\sigma{f'})(x)$. First,
+  the output condition on morphisms of presented extensions
+  (Definition~\ref{def:presented-hom}) says that $x$, read as a cell of $\trepin{\gext E'}T$, is
+  the output $\outp{\gamma(X)}$. Next, Lemma~\ref{lem:cell-of-restrict-map}, applied to $f'$ and
+  $x$, says that $(\psres\sigma{f'})(x)$, read as a cell of $Y$, is $f'$ applied to $x$ read in
+  $\trepin{\gext E'}T$, that is, $f'(\outp{\gamma(X)})=\gcell{\gamma(X)}{f'}$. Finally, reading a cell
+  of $\psres\sigma Y$ as a cell of $Y$ and back returns it
+  (Lemma~\ref{lem:cell-to-restrict-inv}), so $(\psres\sigma{f'})(x)$ is $\gcell{\gamma(X)}{f'}$
+  read in $\psres\sigma Y$.
+\end{proof}
+
+\begin{remark}[The morphism $f$ of Lemma~\ref{lem:hom-output}]
+  \label{rem:hom-output}
+  By Theorem~\ref{thm:representable-comparison-free}, the morphisms of models
+  $f\colon\trepin{\gext E}T\to\psres\sigma Y$ of $\gext E$ are exactly the composites
+  $\psres\sigma{f'}\circ\repcmp\sigma T$, each for exactly one $f'$, and $f$ and $f'$ take the
+  same values on the cells of $\gs T$. Lemma~\ref{lem:hom-output} therefore says that a generated
+  cell of $\gext E$ in the restriction of a model of $\gext E'$ is the generated cell of the
+  corresponding generator of $\gext E'$ and the morphism with the same values on $\gs T$.
+\end{remark}
+
+\subsection{Factoring through the base}
+
+\begin{definition}[Morphisms that factor through a morphism]
+  \label{def:factors-through}
+  \lean{HomotopyHypothesis.Model.FactorsThrough}
+  \leanok
+  \uses{def:model-cat}
+  Let $\gext D$ be a globular extension, and let $i\colon X\to Y$ and $u\colon M\to Y$ be morphisms
+  of models of $\gext D$ (Definition~\ref{def:model-cat}). The morphism $u$ \emph{factors through}
+  $i$ if $u=i\circ v$ for some morphism of models $v\colon M\to X$.
+\end{definition}
+
+\begin{lemma}[Morphisms that factor through the base]
+  \label{lem:factor-through-base}
+  \lean{HomotopyHypothesis.Model.factors_iff_members_mem_range}
+  \leanok
+  \uses{def:factors-through, def:model-cat, def:presheaf-cell, def:table-representable,
+    def:table-globular-set, def:sub-presheaf-preimage}
+  Let $\gext D$ be a globular extension and $i\colon X\to Y$ a morphism of models of $\gext D$
+  such that, for every $m\ge0$, the map $x\mapsto i(x)$ from the $m$-cells of $X$ to the $m$-cells
+  of $Y$ is injective (Definition~\ref{def:presheaf-cell}). Let $T$ be a table and
+  $u\colon\trepin{\gext D}T\to Y$ a morphism of models. Then $u$ factors through $i$
+  (Definition~\ref{def:factors-through}) if and only if $u(e)\in\img i$
+  (Definition~\ref{def:sub-presheaf-preimage}) for every $k\ge0$ and every $k$-cell $e$ of $\gs T$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:table-representable-free, lem:free-on-lift}
+  \leanok
+  If $u=i\circ v$, then $u(e)=i(v(e))$ lies in $\img i$ for every cell $e$ of $\gs T$.
+
+  Conversely, suppose that $u(e)\in\img i$ for every cell $e$ of $\gs T$. Step 1. For an
+  $m$-cell $e$ of $\gs T$, let $x_e$ be the $m$-cell of $X$ with $i(x_e)=u(e)$; it is unique since
+  $i$ is injective on $m$-cells. The family $e\mapsto x_e$ commutes with restriction along every
+  morphism of globes $f$, because
+  \[
+    i(x_{\modres fe})=u(\modres fe)=\modres f{u(e)}=\modres f{i(x_e)}=i(\modres f{x_e})
+  \]
+  by the naturality of the generating cells, of $u$ and of $i$, and $i$ is injective on cells. So
+  it is a morphism of globular sets $\varphi\colon\gs T\to\psres\incl X$. Step 2. The
+  representable $\trepin{\gext D}T$ is free on $\gs T$ through its generating cells
+  (Lemma~\ref{lem:table-representable-free}), so there is a morphism of models
+  $v=\gslift\varphi\colon\trepin{\gext D}T\to X$ with $v(e)=x_e$ for every cell $e$ of $\gs T$
+  (Lemma~\ref{lem:free-on-lift}(1)). The morphisms $i\circ v$ and $u$ take the same value
+  $i(x_e)=u(e)$ at the generating cell of every cell $e$ of $\gs T$, so they are equal by
+  Lemma~\ref{lem:free-on-lift}(3). The injectivity of $i$ is used only in this half.
+\end{proof}
+
+\subsection{The bridge to the normal form of the base}
+
+The normal form of Theorems~\ref{thm:normal-form} and~\ref{thm:normal-form-rank} describes a cell
+as the restriction $\modres{\genfill r}w$ of an element $w$ along the cell $\genfill r$ of a
+generator $r$ of a presentation of $\lambda$. The following lemma reads these cells as generated
+cells.
+
+\begin{lemma}[Generated cells and the generators of a presentation of the base]
+  \label{lem:generated-bridge}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.exists_generated_eq_restrict}
+  \leanok
+  \uses{def:presented-extension, def:rel-cellular, def:presentation-generators,
+    def:globular-sum-structure, def:image-cocone, def:chosen-cocone, def:globular-sum-comparison,
+    def:table-representable, def:generated-cell, def:model-cat, def:image-cell, def:presheaf-cell}
+  Let $\Theta$ be a globular extension, $\gext E$ a presented extension over $\Theta$ with base
+  $\lambda\colon\Theta\to\gext E$ (Definition~\ref{def:presented-extension}), $Y$ a model of
+  $\gext E$, and $R$ a presentation of $\lambda$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}). Let $r$ be a generator of $R$, with arity $\arity r$,
+  dimension $\gendim r$ and cell $\genfill r\in\Cells{\gext E}{\gendim r+1}{\lambda(\arity r)}$
+  (Definition~\ref{def:presentation-generators}), let $(T,s)$ be a globular sum structure on
+  $\arity r$ (Definition~\ref{def:globular-sum-structure}), and let $X\in\pgen Tn$ be a generator
+  with $\gendim r=n$ and
+  \[
+    \sumcmp{\cimg\lambda s}{\thzCh{\gext E}T}\bigl(\genfill r\bigr)=\outp X
+  \]
+  (Definitions~\ref{def:image-cocone}, \ref{def:chosen-cocone}
+  and~\ref{def:globular-sum-comparison}). Then there is a bijection $f\mapsto w_f$ from the
+  morphisms of models $f\colon\trep T\to Y$ onto $Y(\lambda(\arity r))$ such that, for every $f$,
+  \[
+    \gcell Xf=\modres{\genfill r}{w_f},
+  \]
+  and, for every $k\ge0$ and every $k$-cell $e$ of $\gs T$, the member $f(e)$ is
+  $\modres{\lambda(c)}{w_f}$ for some $k$-cell $c$ of $\Theta$ at $\arity r$
+  (Definition~\ref{def:image-cell}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:yoneda, cor:yoneda-ext, lem:image-cocone, lem:chosen-cocone-colimit,
+    lem:globular-sum-comparison, lem:table-cell-map-image, lem:image-cell-composite,
+    def:yoneda-maps}
+  The image cocone $\cimg\lambda s$ is a colimit cocone with vertex $\lambda(\arity r)$
+  (Lemma~\ref{lem:image-cocone}), and so is the chosen cocone $\thzCh{\gext E}T$
+  (Lemma~\ref{lem:chosen-cocone-colimit}). By Lemma~\ref{lem:globular-sum-comparison}(b) the
+  comparisons $\zeta=\sumcmp{\cimg\lambda s}{\thzCh{\gext E}T}$ and
+  $\zeta'=\sumcmp{\thzCh{\gext E}T}{\cimg\lambda s}$ are mutually inverse isomorphisms between
+  $\yon(\lambda(\arity r))$ and $\trep T$.
+
+  Step 1, the bijection. Let $w_f\in Y(\lambda(\arity r))$ be the element that names
+  $f\circ\zeta\colon\yon(\lambda(\arity r))\to Y$ (Definition~\ref{def:yoneda-maps}), so that
+  $f(\zeta(v))=\modres v{w_f}$ for every cell $v$ of $\yon(\lambda(\arity r))$
+  (Lemma~\ref{lem:yoneda}). The map $f\mapsto w_f$ is surjective: for $w\in Y(\lambda(\arity r))$
+  the morphism $f=\yelt w\circ\zeta'$ has $f\circ\zeta=\yelt w$, which names $w$
+  (Lemma~\ref{lem:yoneda}). It is injective: if $w_f=w_{f'}$, then $f\circ\zeta=f'\circ\zeta$
+  (Corollary~\ref{cor:yoneda-ext}), and composing with $\zeta'$ gives $f=f'$.
+
+  Step 2, the generated cell. Since $\outp X=\zeta(\genfill r)$,
+  \[
+    \gcell Xf=f(\outp X)=f\bigl(\zeta(\genfill r)\bigr)=\modres{\genfill r}{w_f}.
+  \]
+
+  Step 3, the members. Let $e$ be a $k$-cell of $\gs T$. The comparison $\zeta$ sends the cell
+  $\tblcell{\cimg\lambda s}(e)$ to the generating cell $\tblcell{\thzCh{\gext E}T}(e)$
+  (Lemma~\ref{lem:globular-sum-comparison}(a)), and $\tblcell{\cimg\lambda s}(e)$ is the image
+  $\lambda(c)$ of the $k$-cell $c=\tblcell s(e)$ of $\Theta$ at $\arity r$
+  (Lemma~\ref{lem:table-cell-map-image}). In the formalization the presentation is over
+  $\id_\Theta$, so the cell obtained is the image of $c$ under $\lambda\circ\id_\Theta$, which is
+  $\lambda(c)$ by Lemma~\ref{lem:image-cell-composite}. So
+  $f(e)=f(\zeta(\lambda(c)))=\modres{\lambda(c)}{w_f}$.
+\end{proof}
+
+\subsection{The normal form relative to the base}
+
+\begin{definition}[The value map relative to the base]
+  \label{def:relative-normal-form-map}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.RelGenIdx,
+    HomotopyHypothesis.Globular.PresentedExt.relNfMap}
+  \leanok
+  \uses{def:presented-extension, def:rel-cell-complex, def:presentation-index,
+    def:generated-cell, def:table-representable, def:model-cat, def:presheaf-cell,
+    def:factors-through}
+  Let $\Theta$ be a globular extension, $\gext E$ a presented extension over $\Theta$
+  (Definition~\ref{def:presented-extension}) and $Q$ a presentation of a morphism of models
+  $i\colon X\to Y$ of $\gext E$ as a relative cell complex (Definition~\ref{def:rel-cell-complex}),
+  with index set $\modidx Q$ (Definition~\ref{def:presentation-index}).
+  \begin{enumerate}
+    \item[(1)] The set $\relgenidx i$ consists of the quadruples $(T,n,W,u)$ of a table $T$, a
+      number $n\ge0$, a generator $W\in\pgen Tn$ and a morphism of models $u\colon\trep T\to Y$
+      that does not factor through $i$ (Definition~\ref{def:factors-through}).
+    \item[(2)] The \emph{value map of $Q$ relative to the base} is the map
+      \[
+        \relval Q\colon\modcells X\sqcup\modidx Q\sqcup\relgenidx i\longrightarrow\modcells Y
+      \]
+      defined by
+      \[
+        \relval Q(k,x)=\bigl(k,i(x)\bigr),\qquad\relval Q(a)=\modcellof Qa,\qquad
+        \relval Q(T,n,W,u)=\bigl(n+1,\gcell Wu\bigr)
+      \]
+      for a $k$-cell $x$ of $X$, an index $a\in\modidx Q$ and a quadruple
+      $(T,n,W,u)\in\relgenidx i$, where $\gcell Wu$ is the generated cell
+      (Definition~\ref{def:generated-cell}).
+  \end{enumerate}
+  The values on the three summands are the \emph{old cells}, the \emph{attached cells} and the
+  \emph{generated cells} of $Y$ relative to the base.
+\end{definition}
+
+\begin{theorem}[The normal form relative to the base]
+  \label{thm:relative-normal-form}
+  \lean{HomotopyHypothesis.PresentedComplexes.relNfMap_bijective,
+    HomotopyHypothesis.PresentedComplexes.exists_relRank}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:rel-cell-complex, def:presentation-index,
+    def:generated-cell, def:table-representable, def:table-globular-set, def:model-cat,
+    def:presheaf-cell, def:relative-normal-form-map, def:factors-through}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}), $\gext E$ a presented
+  extension over $\Theta$ (Definition~\ref{def:presented-extension}) and $Q$ a presentation of a
+  morphism of models $i\colon X\to Y$ of $\gext E$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}), with attached cells $z_a$, $a\in\modidx Q$.
+  \begin{enumerate}
+    \item[(a)] The map $\relval Q$ (Definition~\ref{def:relative-normal-form-map}) is injective
+      and surjective. That is, for every $k\ge0$, every $k$-cell $y$ of $Y$ is exactly one of the
+      following: $i(x)$ for a unique $k$-cell $x$ of $X$; the attached cell $z_a$ of a unique
+      index $a\in\modidx Q$; or a generated cell $\gcell Wu$ for a unique table $T$, a unique
+      $n\ge0$, a unique generator $W\in\pgen Tn$ and a unique morphism of models
+      $u\colon\trep T\to Y$ that does not factor through $i$.
+    \item[(b)] There is a function $\rho\colon\modcells Y\to\mathbb N$, written $\relrank y$ for a
+      cell $y$ of $Y$ of any dimension, with the following three properties.
+      \begin{enumerate}
+        \item[(1)] For every $k\ge0$ and every $k$-cell $y$ of $Y$, $\relrank y=0$ if and only if
+          $y=i(x)$ for some $k$-cell $x$ of $X$.
+        \item[(2)] For every index $a\in\modidx Q$, every $m\ge0$ and every $(m+1)$-cell $y$ of
+          $Y$ with $\modcellof Qa=(m+1,y)$,
+          \[
+            \relrank{\src(y)}<\relrank y\quad\text{and}\quad\relrank{\tgt(y)}<\relrank y.
+          \]
+        \item[(3)] For every table $T$, every $n\ge0$, every generator $W\in\pgen Tn$ and every
+          morphism of models $u\colon\trep T\to Y$ that does not factor through $i$,
+          \[
+            \relrank{u(e)}<\relrank{\gcell Wu}\quad\text{for every }k\ge0\text{ and every
+            }k\text{-cell }e\text{ of }\gs T,
+          \]
+          \[
+            \relrank{\src(\gcell Wu)}<\relrank{\gcell Wu}\quad\text{and}\quad
+            \relrank{\tgt(\gcell Wu)}<\relrank{\gcell Wu}.
+          \]
+      \end{enumerate}
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{def:presented-extension, def:outputs-present, def:normal-cell-map,
+    lem:generated-bridge, lem:presented-cellular, cor:complex-injective,
+    lem:factor-through-base, lem:generated-cell-natural, thm:normal-form, thm:normal-form-rank}
+  \leanok
+  The proof reads Theorems~\ref{thm:normal-form} and~\ref{thm:normal-form-rank}, which hold for
+  relative cell complexes over an arbitrary model, through the bridge of
+  Lemma~\ref{lem:generated-bridge}.
+
+  First, a presentation of $\lambda$. By Definition~\ref{def:presented-extension} the outputs of
+  $\gext E$ present $\lambda$ (Definition~\ref{def:outputs-present}): there are a presentation $R$
+  of $\lambda$ as a relative cellular morphism, whose generators $r$ have arities $\arity r$,
+  numbers $\gendim r$ and cells $\genfill r$, and a bijection $\epsilon$ from the generators of $R$
+  onto the disjoint union of the sets $\pgen Tn$, such that for every generator $r$ with
+  $\epsilon(r)\in\pgen Tn$ we have $\gendim r=n$ and the output of $\epsilon(r)$ is the image of
+  $\genfill r$ under the comparison of a globular sum structure $(T,s_r)$ on $\arity r$. The
+  morphism $i$ is injective on cells: $\gext E$ is cellular
+  (Lemma~\ref{lem:presented-cellular}(3)), so Corollary~\ref{cor:complex-injective} applies to $Q$.
+
+  Step 1, the bridge. Let $r$ be a generator of $R$ with $\epsilon(r)=W\in\pgen Tn$.
+  Lemma~\ref{lem:generated-bridge}, applied to $Y$, $r$ and the structure $(T,s_r)$, gives a
+  bijection $f\mapsto w_f$ from the morphisms of models $\trep T\to Y$ onto
+  $Y(\lambda(\arity r))$ with
+  \[
+    \gcell Wf=\modres{\genfill r}{w_f},
+  \]
+  and such that every member $f(e)$, for a $k$-cell $e$ of $\gs T$, is $\modres{\lambda(c)}{w_f}$
+  for a $k$-cell $c$ of $\Theta$ at $\arity r$.
+
+  Step 2: a morphism $f\colon\trep T\to Y$ factors through $i$ if and only if $w_f=i(x)$ for some
+  $x\in X(\lambda(\arity r))$. If $w_f=i(x)$, then every member
+  $f(e)=\modres{\lambda(c)}{i(x)}=i(\modres{\lambda(c)}x)$ lies in $\img i$, so $f$ factors through
+  $i$ by Lemma~\ref{lem:factor-through-base}. Conversely, let $f=i\circ v$, so that
+  $\gcell Wf=i(\gcell Wv)$ by Lemma~\ref{lem:generated-cell-natural}(a). If $w_f$ were not in the
+  image of $i$, the pair $(r,w_f)$ would be a generated index of the normal-form map
+  $\ncmap RQ$ (Definition~\ref{def:normal-cell-map}), and $\ncmap RQ$ would send it and the old
+  cell $\gcell Wv$ of $X$ to the same cell $(n+1,\gcell Wf)$, which the injectivity in
+  Theorem~\ref{thm:normal-form} excludes.
+
+  Step 3, part~(a). The map $\ncmap RQ$ is injective and surjective by
+  Theorem~\ref{thm:normal-form}. Let $(T,n,W,u)\in\relgenidx i$ and let $r$ be the generator with
+  $\epsilon(r)=W$. By Step~2, $w_u$ is not in the image of $i$, so $(r,w_u)$ is a generated index
+  of $\ncmap RQ$, and $\relval Q(T,n,W,u)=\ncmap RQ(r,w_u)$ by Step~1. Old cells and attached cells
+  have the same image under $\relval Q$ and under $\ncmap RQ$. So two elements with the same image
+  under $\relval Q$ give elements with the same image under $\ncmap RQ$: they are of the same kind
+  and, for generated cells, have the same generator $r$, hence the same $(T,n,W)$, and the same
+  $w_u$, hence the same $u$, since $f\mapsto w_f$ is injective. For surjectivity, a cell of $Y$ is
+  $\ncmap RQ$ of an old cell, of an index, or of a generated index $(r,w)$ with $w$ not in the
+  image of $i$. In the last case $w=w_u$ for a morphism $u$, which does not factor through $i$ by
+  Step~2, and the cell is $\relval Q(T,n,\epsilon(r),u)$.
+
+  Step 4, part~(b). Let $\rho$ be a rank given by Theorem~\ref{thm:normal-form-rank}(b) for $R$
+  and $Q$. Properties~(1) and~(2) are properties~(1) and~(2) there. For~(3), let $u$ not factor
+  through $i$ and let $r$ be the generator with $\epsilon(r)=W$. By Step~2, $w_u$ is not in the
+  image of $i$, and by Step~1, $\gcell Wu=\modres{\genfill r}{w_u}$ and every member $u(e)$ is
+  $\modres{\lambda(c)}{w_u}$. Property~(3) of Theorem~\ref{thm:normal-form-rank}(b) gives the three
+  inequalities.
+\end{proof}
+
+\begin{remark}[The generated cells relative to the base]
+  \label{rem:relative-normal-form}
+  The generated cells $\gcell Wu$ with $u=i\circ v$ are excluded from the third kind of
+  Theorem~\ref{thm:relative-normal-form}(a): such a cell is the old cell $i(\gcell Wv)$
+  (Lemma~\ref{lem:generated-cell-natural}(a)). The morphism $i$ is injective on cells
+  (Corollary~\ref{cor:complex-injective}), so a morphism $u\colon\trep T\to Y$ that does not
+  factor through $i$ has a member $u(e)$ outside $\img i$ by Lemma~\ref{lem:factor-through-base}.
+  When $X$ is the empty model there is no old cell and no morphism $u$ factors through $i$, and
+  the theorem becomes the normal form of the cells of a complex
+  (Theorem~\ref{thm:presented-normal-form}). The bridge of Step~1 holds in every model, and only
+  Step~2 involves $i$. The formalization proves part~(a) by comparing two elements of the source
+  of $\relval Q$ case by case, rather than through a map between the source of $\relval Q$ and
+  that of $\ncmap RQ$.
+\end{remark}
+
+\subsection{The chosen normal form, the rank and induction on cells}
+
+\begin{definition}[The normal form of a cell relative to the base]
+  \label{def:relative-cell-normal-form}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.relNfOf}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:rel-cell-complex, def:presheaf-cell,
+    def:relative-normal-form-map}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ and $Q$ a
+  presentation of a morphism of models $i\colon X\to Y$ of $\gext E$ as a relative cell complex.
+  The \emph{normal form} of a cell $y$ of $Y$ relative to the base is its preimage under the value
+  map $\relval Q$ (Definition~\ref{def:relative-normal-form-map}): a cell $x$ of $X$ with
+  $y=i(x)$, an index $a\in\modidx Q$ with $y=z_a$, or a quadruple $(T,n,W,u)\in\relgenidx i$ with
+  $y=\gcell Wu$.
+\end{definition}
+
+\begin{proof}
+  \uses{thm:relative-normal-form}
+  \leanok
+  The map $\relval Q$ is a bijection (Theorem~\ref{thm:relative-normal-form}(a)), so $y$ has
+  exactly one preimage. The formalization chooses it by the axiom of choice from the surjectivity
+  of $\relval Q$, and the injectivity shows that the normal form of $\relval Q(c)$ is $c$ for every
+  element $c$ of the source of $\relval Q$.
+\end{proof}
+
+\begin{definition}[The rank relative to the base]
+  \label{def:relative-rank}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.relRank,
+    HomotopyHypothesis.Globular.PresentedExt.relRank_spec}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:rel-cell-complex, def:presentation-index,
+    def:generated-cell, def:table-representable, def:table-globular-set, def:model-cat,
+    def:presheaf-cell, def:factors-through}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ and $Q$ a
+  presentation of a morphism of models $i\colon X\to Y$ of $\gext E$ as a relative cell complex,
+  with attached cells $z_a$, $a\in\modidx Q$. The \emph{rank} of $Q$ relative to the base is a
+  function $\modcells Y\to\mathbb N$, written $y\mapsto\relrank y$, fixed once for every such $Q$,
+  with the three properties of Theorem~\ref{thm:relative-normal-form}(b): it vanishes exactly at
+  the cells $i(x)$; it decreases from an attached cell $z_a$ of positive dimension to its source
+  and its target; and it decreases from a generated cell $\gcell Wu$, with $u$ not factoring
+  through $i$, to its members $u(e)$, its source and its target.
+\end{definition}
+
+\begin{proof}
+  \uses{thm:relative-normal-form}
+  \leanok
+  Functions with the three properties exist by Theorem~\ref{thm:relative-normal-form}(b). The rank
+  is one of them, chosen by the axiom of choice.
+\end{proof}
+
+\begin{lemma}[Induction on cells over the base]
+  \label{lem:relative-cell-induction}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.rel_cell_induction}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:rel-cell-complex, def:presentation-index,
+    def:generated-cell, def:table-representable, def:table-globular-set, def:model-cat,
+    def:presheaf-cell, def:factors-through}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $Q$ a
+  presentation of a morphism of models $i\colon X\to Y$ of $\gext E$ as a relative cell complex,
+  with attached cells $z_a$, $a\in\modidx Q$, and $\mathcal P$ a property of the elements of
+  $\modcells Y$; for an $m$-cell $y$ of $Y$ we write $\mathcal P(y)$ for $\mathcal P(m,y)$.
+  Suppose that:
+  \begin{enumerate}
+    \item[(1)] $\mathcal P(i(x))$ holds for every $k\ge0$ and every $k$-cell $x$ of $X$;
+    \item[(2)] for every index $a\in\modidx Q$: if $\mathcal P(\src(y))$ and $\mathcal P(\tgt(y))$
+      hold for every $m\ge0$ and every $(m+1)$-cell $y$ of $Y$ with $\modcellof Qa=(m+1,y)$, then
+      $\mathcal P$ holds at $\modcellof Qa$;
+    \item[(3)] for every table $T$, every $n\ge0$, every generator $W\in\pgen Tn$ and every
+      morphism of models $u\colon\trep T\to Y$ that does not factor through $i$: if
+      $\mathcal P(u(e))$ holds for every $k\ge0$ and every $k$-cell $e$ of $\gs T$, and
+      $\mathcal P(\src(\gcell Wu))$ and $\mathcal P(\tgt(\gcell Wu))$ hold, then
+      $\mathcal P(\gcell Wu)$ holds.
+  \end{enumerate}
+  Then $\mathcal P$ holds at every element of $\modcells Y$.
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:relative-normal-form, def:relative-rank}
+  \leanok
+  Let $\rho$ be the rank of $Q$ relative to the base (Definition~\ref{def:relative-rank}). We
+  show by induction on $N\ge0$ that $\mathcal P$ holds at every cell $y$ with $\relrank y<N$;
+  every cell $y$ satisfies $\relrank y<\relrank y+1$. For $N=0$ there is no such cell. Let
+  $\relrank y<N+1$. By the surjectivity in Theorem~\ref{thm:relative-normal-form}(a), the cell $y$
+  is an old cell $i(x)$, an attached cell $z_a$ or a generated cell $\gcell Wu$ with $u$ not
+  factoring through $i$. In the first case hypothesis~(1) gives $\mathcal P(y)$. In the second
+  case the source and the target of $z_a$, when $z_a$ has positive dimension, have rank less than
+  $\relrank y\le N$, so $\mathcal P$ holds at them by the induction hypothesis, and
+  hypothesis~(2) applies. In the third case the members of $\gcell Wu$, its source and its target
+  have rank less than $\relrank y\le N$, and hypothesis~(3) applies.
+\end{proof}
+
+\begin{remark}[Recursion on the rank]
+  \label{rem:relative-rank}
+  Hypothesis~(1) of Lemma~\ref{lem:relative-cell-induction} asks for $\mathcal P(i(x))$ outright:
+  the old cells have rank $0$, and nothing is assumed of their faces. The rank relative to the
+  base is not unique, and no result of this chapter or of the later chapters depends on the choice
+  beyond the three properties of Definition~\ref{def:relative-rank}. It is fixed once so that later
+  statements can speak of \emph{the} rank. The proof of Theorem~\ref{thm:normal-form-rank} defines
+  a rank as the first stage at which a cell appears in a presentation of the restriction of $Y$
+  along $\lambda$. It is distinct from the stage rank $\modrank Py$ of a presentation $P$
+  (Definition~\ref{def:stage-rank}). In the formalization, definitions are not given by
+  well-founded recursion, so a construction by recursion on the rank is carried out either as an
+  induction on the rank, when it proves a property, or as a recursion on a natural number that
+  bounds the rank, reading each cell through its normal form
+  (Definition~\ref{def:relative-cell-normal-form}).
+\end{remark}
+
+\begin{lemma}[Faces of cells outside the base have smaller rank]
+  \label{lem:relative-rank-faces}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.relRank_src_tgt_lt,
+    HomotopyHypothesis.Globular.PresentedExt.relRank_cellFace_lt}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:rel-cell-complex, def:relative-rank,
+    def:iterated-face, def:sub-presheaf-preimage, def:presheaf-cell}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ and $Q$ a
+  presentation of a morphism of models $i\colon X\to Y$ of $\gext E$ as a relative cell complex, with
+  rank $y\mapsto\relrank y$ relative to the base (Definition~\ref{def:relative-rank}).
+  \begin{enumerate}
+    \item[(a)] For every $m\ge0$ and every $(m+1)$-cell $y$ of $Y$ outside $\img i$,
+      $\relrank{\src(y)}<\relrank y$ and $\relrank{\tgt(y)}<\relrank y$.
+    \item[(b)] For every $k\ge0$, every $k$-cell $y$ of $Y$ outside $\img i$ and every $j<k$,
+      $\relrank{\src_j(y)}<\relrank y$ and $\relrank{\tgt_j(y)}<\relrank y$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:relative-normal-form, def:relative-rank, lem:iterated-face-face}
+  \leanok
+  (a) By Theorem~\ref{thm:relative-normal-form}(a) the cell $y$ is an old cell $i(x)$, an attached
+  cell $z_a$ or a generated cell $\gcell Wu$ with $u$ not factoring through $i$. The first case is
+  excluded because $y\notin\img i$. In the second case the rank decreases from $z_a$ to its source
+  and target, and in the third from $\gcell Wu$ to its source and target
+  (Definition~\ref{def:relative-rank}).
+
+  (b) We induct on $k$. For $k=0$ there is no $j<k$. Let $k=m+1$ and $j\le m$. If $j=m$, the faces
+  are $\src(y)$ and $\tgt(y)$, and~(a) applies. If $j<m$, the face of $y$ in dimension $j$ with a
+  given label is the face of $\src(y)$ in dimension $j$ with the same label
+  (Lemma~\ref{lem:iterated-face-face}). If $\src(y)$ lies in $\img i$, so does this face, since
+  $\img i$ is a sub-presheaf; its rank is then $0$, while $\relrank y>0$ because $y\notin\img i$
+  (Definition~\ref{def:relative-rank}). Otherwise the induction hypothesis at $\src(y)$ and~(a) give
+  $\relrank{\src_j(\src(y))}<\relrank{\src(y)}<\relrank y$, and likewise for $\tgt_j$.
+\end{proof}
+
+\subsection{Complexes}
+
+For a complex, the base is the empty model, and the normal form relative to the base becomes the
+following description of the cells.
+
+\begin{definition}[The value map of a complex]
+  \label{def:presented-normal-form-map}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.nfMap}
+  \leanok
+  \uses{def:presented-extension, def:presented-complex, def:presentation-index,
+    def:generated-cell, def:table-representable, def:model-cat}
+  Let $\Theta$ be a globular extension, $\gext E$ a presented extension over $\Theta$, and $Z$ a
+  complex over $\gext E$ with presentation $Q$ (Definition~\ref{def:presented-complex}). The
+  \emph{value map} of $Z$ is the map
+  \[
+    \cxval Z\colon\modidx Q\ \sqcup\coprod_{T,\,n}\pgen Tn\times\Hom_{\Mod{\gext E}}(\trep T,Z)
+      \longrightarrow\modcells Z,
+  \]
+  where the coproduct runs over all tables $T$ and all $n\ge0$, defined by
+  \[
+    \cxval Z(a)=\modcellof Qa,\qquad\cxval Z(T,n,X,f)=\bigl(n+1,\gcell Xf\bigr)
+  \]
+  for an index $a\in\modidx Q$, and for a table $T$, a number $n\ge0$, a generator
+  $X\in\pgen Tn$ and a morphism of models $f\colon\trep T\to Z$.
+\end{definition}
+
+\begin{theorem}[Normal form of cells]
+  \label{thm:presented-normal-form}
+  \lean{HomotopyHypothesis.PresentedComplexes.nfMap_bijective,
+    HomotopyHypothesis.Globular.PresentedExt.nfMap_bijective}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-complex,
+    def:presentation-index, def:presented-normal-form-map, def:presheaf-cell}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}), $\gext E$ a presented
+  extension over $\Theta$, and $Z$ a complex over $\gext E$ with presentation $Q$. Then the value map
+  $\cxval Z$ (Definition~\ref{def:presented-normal-form-map}) is injective and surjective. That is,
+  every cell of $Z$ is exactly one of the following: the attached cell $z_a$ of a unique index
+  $a\in\modidx Q$; or a generated cell $\gcell Xf$ for a unique table $T$, a unique $n\ge0$, a unique
+  generator $X\in\pgen Tn$ and a unique morphism of models $f\colon\trep T\to Z$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:relative-normal-form, def:relative-normal-form-map, def:factors-through,
+    def:table-representable}
+  Let $i\colon\modempty\to Z$ be the base map of $Z$, so that $Q$ is a presentation of $i$, and
+  apply Theorem~\ref{thm:relative-normal-form}(a) to $Q$. The empty model has no cell, so $Z$ has
+  no old cell. No morphism of models $u\colon\trep T\to Z$ factors through $i$
+  (Definition~\ref{def:factors-through}): a morphism $v\colon\trep T\to\modempty$ would send the
+  identity of the vertex of the chosen globular sum of $T$, an element of $\trep T$
+  (Definition~\ref{def:table-representable}), to an element of the empty model. So the source of
+  the value map $\relval Q$ (Definition~\ref{def:relative-normal-form-map}) is $\modidx Q$ together
+  with all the quadruples $(T,n,X,u)$, on which $\relval Q$ agrees with $\cxval Z$; hence $\cxval Z$
+  is injective and surjective.
+\end{proof}
+
+\begin{remark}[Reading the normal form]
+  \label{rem:presented-normal-form}
+  Theorem~\ref{thm:presented-normal-form} is the case of the empty model of
+  Theorem~\ref{thm:relative-normal-form}, which reads Theorem~\ref{thm:normal-form} through the
+  bridge of Lemma~\ref{lem:generated-bridge}. The rank of a complex is its rank relative to the
+  base (Definition~\ref{def:relative-rank}), which vanishes at no cell. The generators are indexed
+  by their arity table and their dimension, so the uniqueness of the generator $X$ in
+  Theorem~\ref{thm:presented-normal-form} includes the uniqueness of $T$ and of $n$, although
+  $n$ is already determined by the dimension $n+1$ of $\gcell Xf$. The source of $\gcell Xf$ is
+  $f(\src(\outp X))$, and $\src(\outp X)$ need not be a generating cell of $\trep T$, so the source
+  of a generated cell need not be one of its members; for this reason the rank asks separately
+  that the source and the target of a generated cell be smaller.
+\end{remark}
+
+\begin{lemma}[Induction on cells]
+  \label{lem:presented-cell-induction}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.cell_induction}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-complex,
+    def:presentation-index, def:generated-cell, def:table-globular-set,
+    def:presheaf-cell}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $Z$ a
+  complex over $\gext E$ with presentation $Q$, and $\mathcal P$ a property of the elements of
+  $\modcells Z$; for an $m$-cell $y$ of $Z$ we write $\mathcal P(y)$ for $\mathcal P(m,y)$.
+  Suppose that:
+  \begin{enumerate}
+    \item[(1)] for every index $a\in\modidx Q$: if $\mathcal P(\src(y))$ and $\mathcal P(\tgt(y))$
+      hold for every $m\ge0$ and every $(m+1)$-cell $y$ of $Z$ with $\modcellof Qa=(m+1,y)$, then
+      $\mathcal P$ holds at $\modcellof Qa$;
+    \item[(2)] for every table $T$, every $n\ge0$, every generator $X\in\pgen Tn$ and every
+      morphism of models $f\colon\trep T\to Z$: if $\mathcal P(f(e))$ holds for every $k\ge0$ and
+      every $k$-cell $e$ of $\gs T$, and $\mathcal P(\src(\gcell Xf))$ and
+      $\mathcal P(\tgt(\gcell Xf))$ hold, then $\mathcal P(\gcell Xf)$ holds.
+  \end{enumerate}
+  Then $\mathcal P$ holds at every element of $\modcells Z$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:relative-cell-induction}
+  Apply Lemma~\ref{lem:relative-cell-induction} to $Q$, a presentation of the base map
+  $\modempty\to Z$. Its hypothesis~(1), on the old cells, is vacuous, since the empty model has no
+  cell. Its hypothesis~(2) is hypothesis~(1) here, and its hypothesis~(3), for the morphisms $f$
+  that do not factor through $\modempty\to Z$, follows from hypothesis~(2) here.
+\end{proof}
+
+
+\begin{remark}[Attached cells of dimension $0$]
+  \label{rem:presented-cell-induction}
+  For an index $a$ whose attached cell has dimension $0$, there is no $(m+1)$-cell $y$ with
+  $\modcellof Qa=(m+1,y)$, so the premise of hypothesis~(1) of
+  Lemma~\ref{lem:presented-cell-induction} holds vacuously and the hypothesis asks for
+  $\mathcal P(\modcellof Qa)$ outright. The formalization phrases hypothesis~(1) through the
+  equation $\modcellof Qa=(m+1,y)$ because an attached cell is stored together with its
+  dimension, and its source and target exist only in positive dimension.
+\end{remark}

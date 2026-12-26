@@ -1,0 +1,360 @@
+% Section "The completing homotopy" of the chapter "Fillers through the vertical table".
+% Lean: HomotopyHypothesis/VerticalTable/Completing.lean.
+
+\section{The completing homotopy}
+\label{sec:verticaltable-completing}
+
+This section defines the completing homotopy $\chtpy\colon\relcyl{\enlarged S}\to\relcyl S$, a
+homotopy from $\vfold\circ\vtp$ to $\theta$ fixing the enlarged marking, and computes the images
+of the middle cells of $\relcyl{\enlarged S}$ under it and its values; it begins with the value of a
+homotopy fixing a marking at the output of a generator.
+
+\subsection{The value of a homotopy at an output}
+
+Chapter~\ref{ch:relcylinders} defines the values of a morphism of models out of a cylinder of a
+pair (Definition~\ref{def:pair-cylinder}). The completing homotopy is a morphism out
+of a relative cylinder of a marking, and its values are defined in the same way, with the datum of
+the relative cylinder read as a datum for a pair (Definition~\ref{def:canonical-cells}).
+
+\begin{definition}[Values of a morphism out of a relative cylinder]
+  \label{def:homotopy-values}
+  \lean{HomotopyHypothesis.Globular.FillerSet.homotopyValue}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:chosen-relative-cylinder, def:canonical-cells, def:pair-cylinder-datum, def:pair-values}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $\cops$
+  composition operations on its globular extension, $\Phi$ a filler set on $\gext E$ for $\cops$,
+  $T$ a table, $S'$ a marking of $T$, $Y$ a model of $\gext E$, and $H\colon\relcyl{S'}\to Y$ a
+  morphism of models, where $\relcyl{S'}$ is the chosen relative cylinder of $S'$ over
+  $(\gext E,\cops)$. Let $\pairdat{\relcyl{S'}}$ be the datum of $\relcyl{S'}$ as a cylinder datum
+  for the pair $(\trep T,\tidx{S'})$ (Definition~\ref{def:canonical-cells}), and
+  $\dimg H{\pairdat{\relcyl{S'}}}$ its image under $H$ (Definition~\ref{def:pair-cylinder-datum}).
+  The \emph{value} of $H$ at a cell $y$ of $\trep T$, relative to $\Phi$, is the value of this image
+  at $y$ (Definition~\ref{def:pair-values}),
+  \[
+    \dval Hy=\dval{\dimg H{\pairdat{\relcyl{S'}}}}y,
+  \]
+  when it is defined. We write $\dvals H$ for the completion of the values of $H$, the family
+  $\dvals{\dimg H{\pairdat{\relcyl{S'}}}}$ of Definition~\ref{def:pair-values}(2).
+\end{definition}
+
+The bottom and the top of $\dimg H{\pairdat{\relcyl{S'}}}$ are $H\circ\beta$ and $H\circ\theta$, where
+$(\beta,\theta,\mu)$ is the datum of $\relcyl{S'}$. So, when $H$ is a homotopy from $f_0$ to $f_1$
+fixing $S'$ (Definition~\ref{def:homotopy-fixing-marking}), the datum whose values are the values
+of $H$ has bottom $f_0$ and top $f_1$. For the identity of $\relcyl{S'}$, which is a homotopy from
+$\beta$ to $\theta$ fixing $S'$, the image is $\pairdat{\relcyl{S'}}$ itself, and its values are
+the canonical cells $\cancell{S'}y$.
+
+\begin{lemma}[The value of a homotopy at an output]
+  \label{lem:value-at-output}
+  \lean{HomotopyHypothesis.Globular.FillerSet.value_output_map,
+    HomotopyHypothesis.Globular.FillerSet.isCompatibleAtFaces_output_map}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:chosen-relative-cylinder, def:canonical-cells, def:homotopy-values, def:pair-compatible,
+    def:consistent-filler-set}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $\cops$
+  composition operations on its globular extension and $\Phi$ a filler set on $\gext E$ for
+  $\cops$. Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$ a generator with output $\outp X$, $S'$ a
+  marking of $T$, and $x$ an $(n+2)$-cell of the chosen relative cylinder $\relcyl{S'}$ over
+  $(\gext E,\cops)$ such that $\Phi$ is defined at $(X,S')$ and $\Phi(X,S')=x$. Let $Y$ be a model
+  of $\gext E$ and $H\colon\relcyl{S'}\to Y$ a morphism of models. Values and compatibility are
+  relative to $\Phi$.
+  \begin{enumerate}
+    \item[(a)] The value of $H$ at $\outp X$ is defined, and
+      \[
+        \dval H{\outp X}=H(x).
+      \]
+    \item[(b)] If $\Phi$ is consistent, then the datum $\dimg H{\pairdat{\relcyl{S'}}}$ is compatible
+      at $\outp X$ and its faces (Definition~\ref{def:pair-compatible}(1)).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:canonical-cell-output, lem:values-natural}
+  (a) By Lemma~\ref{lem:canonical-cell-output}(c), the canonical cell $\cancell{S'}{\outp X}$, which
+  is the value of $\pairdat{\relcyl{S'}}$ at $\outp X$, is defined and equals $x$.
+  Lemma~\ref{lem:values-natural}(a), applied to the datum $\pairdat{\relcyl{S'}}$ and the morphism
+  $H$, shows that the value of $\dimg H{\pairdat{\relcyl{S'}}}$ at $\outp X$ is defined and equals
+  $H(x)$. Part~(a) does not use consistency.
+
+  (b) We show that $\pairdat{\relcyl{S'}}$ is compatible at $\outp X$ and its faces. Then
+  Lemma~\ref{lem:values-natural}(b) carries this compatibility to the image under $H$. Since $\Phi$
+  is consistent and defined at $(X,S')$, the cell $x$ is a filler of $(X,S')$ relative to $\Phi$
+  (Definitions~\ref{def:consistent-filler-set} and~\ref{def:filler-relative}); this is the only use
+  of consistency. Condition~(i) of a filler says that $\pairdat{\relcyl{S'}}$ is compatible at every
+  proper face of $\outp X$ outside $\tgensub{S'}$, and in particular the canonical cells are
+  compatible with $\pairdat{\relcyl{S'}}$ there. At $\outp X$ itself, compatibility asks that the
+  canonical cell be defined and run from the conjugate of $\beta(\outp X)$ by the completed
+  canonical cells, which is the canonical conjugate $\canconj{S'}{\outp X}$, to $\theta(\outp X)$
+  (Definition~\ref{def:family-compatible-at}). The canonical cell is $x$, as in~(a), and
+  condition~(ii) of a filler is the equation
+  \[
+    x\colon\canconj{S'}{\outp X}\Rightarrow\theta(\outp X).
+  \]
+\end{proof}
+
+\begin{remark}[The source and the target of the value at an output]
+  \label{rem:value-at-output}
+  Suppose that $\Phi$ is consistent and that $H$ is a homotopy from $f_0$ to $f_1$ fixing $S'$. By
+  Definition~\ref{def:family-compatible-at}, part~(b) of Lemma~\ref{lem:value-at-output} contains
+  the statement
+  \[
+    \dval H{\outp X}\colon\cnj{f_0(\outp X)}{\dvals H}{\outp X}{n+1}\Rightarrow f_1(\outp X),
+  \]
+  where the conjugate of $f_0(\outp X)$ is formed along $\outp X$, relative to $\tgensub{S'}$, with
+  the values of $H$ at the proper faces of $\outp X$ outside $\tgensub{S'}$. For the identity of
+  $\relcyl{S'}$ this is condition~(ii) of Definition~\ref{def:filler-relative}.
+\end{remark}
+
+\subsection{The completing homotopy}
+
+For the rest of the section the conventions of the chapter are in force. In particular,
+$\gext A$ is a presented extension over $\Theta$ such that the set of all generators of $\gext A$
+has the dimension property, $\chi$ is an admissible contraction of $\gext A$, $\upsilon$ is the
+morphism of globular extensions of a morphism of presented extensions from $\gext A$ to $\gext E$,
+the relative cylinders are taken over $(\gext E,\extops\upsilon)$, and
+$\relcyl S$ has the datum $(\beta,\theta,\mu)$. Suppose that $S$ has a higher mark
+(Definition~\ref{def:higher-mark}), with $d=\leastdim S$. Then the enlarged set $\enlarged S$ is a
+marking of $T$, the enlarged marking
+(Definition~\ref{def:marking-enlarged-marking}), and its marks are the marks of $S$ of dimension
+greater than $d$ (Lemma~\ref{lem:marking-enlarged-proper}(a)). We write
+$(\beta^{\enlarged S},\theta^{\enlarged S},\mu^{\enlarged S})$ for the datum of its chosen relative
+cylinder $\relcyl{\enlarged S}$, so that $\mu^{\enlarged S}_v$ is the middle cell of
+$\relcyl{\enlarged S}$ at a mark $v$ of $\enlarged S$.
+
+\begin{definition}[The completing homotopy]
+  \label{def:completing-homotopy}
+  \lean{HomotopyHypothesis.Globular.FillerSet.completingHomotopy}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:admissible-contraction,
+    def:generator-dimension-property, def:presented-hom, def:extension-ops, def:filler-set,
+    def:consistent-filler-set, def:chosen-relative-cylinder, def:partial-ends,
+    def:defined-at-faces, def:marking-enlarged-marking, def:straightening, def:pair-compatible,
+    def:higher-mark}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, and $\Phi$ a filler set on
+  $\gext E$ for $\extops\upsilon$. Let $T$ be a table and $S$
+  a marking of $T$, let $(\beta,\theta,\mu)$ be the datum of $\relcyl S$, and let $\shtpy$ be the
+  straightening homotopy of $S$ (Definition~\ref{def:straightening}), a cylinder datum for the pair
+  $(\relcyl S,\pends S)$ in $\relcyl S$ with bottom the vertical homotopy $\vhtpy$ and top the
+  identity of $\relcyl S$. Suppose that $\Phi$ is consistent, that $\Phi$ is defined at the faces of
+  the pair $(\relcyl S,\pends S)$ (Definition~\ref{def:defined-at-faces}), and that $S$ has a
+  higher mark (Definition~\ref{def:higher-mark}). The \emph{completing homotopy} of $S$ is the
+  morphism of models
+  \[
+    \chtpy=\cylmor\theta\colon\relcyl{\enlarged S}\to\relcyl S
+  \]
+  of Definition~\ref{def:pair-compatible}(3), formed with the datum $\shtpy$, the morphism
+  $\theta\colon\trep T\to\relcyl S$ and the enlarged marking $\enlarged S$. It is the lift out of
+  $\relcyl{\enlarged S}$ of the datum pulled back from $\shtpy$ along $\theta$ with the values of
+  $\shtpy$ (Definition~\ref{def:datum-pullback}),
+  \[
+    \dpull\theta\shtpy=\bigl(\vhtpy\circ\theta,\ \theta,\ v\mapsto\dval\shtpy{\theta(v)}\bigr),
+  \]
+  whose middle cell at a mark $v$ of $\enlarged S$ is the value of $\shtpy$ at $\theta(v)$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:partial-ends-generators, lem:marking-enlarged-proper, lem:partial-ends,
+    prop:straightening, lem:relative-cylinder-cells}
+  Definition~\ref{def:pair-compatible}(3) applies under two conditions, which we check in turn.
+
+  First, a cell $e$ of $\gs T$ must lie in $\enlarged S$ exactly when $\theta(e)$ lies in the
+  subcomplex of $\relcyl S$ on the partial ends. This is Lemma~\ref{lem:partial-ends-generators}.
+
+  Second, $\shtpy$ must be compatible at $\theta(v)$ and its faces for every mark $v$ of
+  $\enlarged S$. Such a $v$ is a mark of $S$ of dimension greater than $\leastdim S$
+  (Lemma~\ref{lem:marking-enlarged-proper}(a)), so the index $\cylidx{\theta v}$ lies outside
+  $\pends S$ (Lemma~\ref{lem:partial-ends}(b)). Because $\Phi$ is consistent and defined at the
+  faces of $(\relcyl S,\pends S)$, the datum $\shtpy$ is compatible
+  (Proposition~\ref{prop:straightening}), that is, compatible at the attached cell of every index
+  outside the partial ends and at its faces. The attached cell of $\cylidx{\theta v}$ is $\theta(v)$
+  (Lemma~\ref{lem:relative-cylinder-cells}(1)). This is where the two hypotheses on $\Phi$ are used.
+\end{proof}
+
+\begin{remark}[Hypotheses of the definition]
+  \label{rem:completing-homotopy}
+  The completing homotopy is defined only under the hypotheses of
+  Definition~\ref{def:completing-homotopy}. A lift out of $\relcyl{\enlarged S}$ exists only for a
+  cylinder datum for $\enlarged S$, whose middle cells are compatible
+  (Definition~\ref{def:marking-cylinder-datum}), and the compatibility of $\shtpy$ at the cells
+  $\theta(v)$ is Proposition~\ref{prop:straightening}, which needs a consistent filler set defined
+  at the faces of the pair. The straightening homotopy and the filler through a cell of the vertical
+  table (Definition~\ref{def:filler-through}) are defined without hypotheses. The filler does not
+  use $\chtpy$: it uses the values $\dval\shtpy{\theta(y)}$ of the straightening homotopy, which
+  part~(c) of Lemma~\ref{lem:completing-homotopy} identifies with the values of $\chtpy$.
+
+  The cylinder of the pair $(\relcyl S,\pends S)$ is not constructed, so the completing homotopy is
+  not a composite through it: it is the lift of the pulled-back datum. The image of a middle cell
+  under the completing homotopy (Lemma~\ref{lem:completing-homotopy}(b)) is an equation of the
+  recursion that defines $\shtpy$ (Lemma~\ref{lem:straightening-components}), and the proof of
+  Lemma~\ref{lem:completing-homotopy}(c) uses values of cylinder data where canonical cells of a
+  cylinder of the pair would otherwise appear.
+\end{remark}
+
+\begin{lemma}[The completing homotopy]
+  \label{lem:completing-homotopy}
+  \lean{HomotopyHypothesis.VerticalTableFillers.completingHomotopy_bot_top,
+    HomotopyHypothesis.Globular.FillerSet.completingHomotopy_mid,
+    HomotopyHypothesis.Globular.FillerSet.value_completingHomotopy}
+  \leanok
+  \uses{def:completing-homotopy, def:homotopy-fixing-marking, def:homotopy-values,
+    def:vertical-top, def:folding-map, def:vertical-datum, def:straightening, def:square,
+    def:pair-values, def:canonical-cells, def:marking-enlarged-marking, def:higher-mark}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, and $\Phi$ a consistent filler
+  set on $\gext E$ for $\extops\upsilon$. Let $T$ be a
+  table and $S$ a marking of $T$ such that $\Phi$ is defined at the faces of the pair
+  $(\relcyl S,\pends S)$ and $S$ has a higher mark (Definition~\ref{def:higher-mark}). Let
+  $(\beta,\theta,\mu)$ be the datum of $\relcyl S$ and
+  $(\beta^{\enlarged S},\theta^{\enlarged S},\mu^{\enlarged S})$ that of $\relcyl{\enlarged S}$. Let
+  $\vtp$ be the top of the vertical table, $\vfold$ the folding map, $\vhtpy$ the vertical homotopy,
+  $\shtpy$ the straightening homotopy and $\chtpy$ the completing homotopy of $S$. Values are
+  relative to $\Phi$.
+  \begin{enumerate}
+    \item[(a)] The completing homotopy is a homotopy from $\vfold\circ\vtp$ to $\theta$ fixing the
+      enlarged marking $\enlarged S$ (Definition~\ref{def:homotopy-fixing-marking}):
+      \[
+        \chtpy\circ\beta^{\enlarged S}=\vfold\circ\vtp\qquad\text{and}\qquad
+        \chtpy\circ\theta^{\enlarged S}=\theta .
+      \]
+    \item[(b)] Let $k\ge0$ and let $v$ be a mark of $\enlarged S$ of dimension $k$. Let
+      \[
+        \vconj v=\cnj{\vhtpy(\mu_v)}{\dvals\shtpy}{\mu_v}{k}
+      \]
+      be the conjugated vertical cell at $v$, and let the correction $\vcorr v$ at $v$ be the value
+      $\dval\shtpy{\src\mu_v}$ when it is defined, and absent otherwise. Then $\chtpy$ sends the
+      middle cell $\mu^{\enlarged S}_v$ of $\relcyl{\enlarged S}$ at $v$ to the fourth side of the
+      square formed by $\mu_v$, $\vcorr v$ and $\vconj v$ (Definition~\ref{def:square}):
+      \[
+        \chtpy\bigl(\mu^{\enlarged S}_v\bigr)=\fourthside{\mu_v}{\vcorr v}{\vconj v}.
+      \]
+    \item[(c)] Let $k\ge0$, let $y$ be a $k$-cell of $\trep T$, and let $m$ be a $(k+1)$-cell of
+      $\relcyl{\enlarged S}$ such that the canonical cell $\cancell{\enlarged S}y$ of
+      $\relcyl{\enlarged S}$ at $y$ is defined and equals $m$. Then the value of $\chtpy$ at $y$ and
+      the value of $\shtpy$ at $\theta(y)$ are defined, and
+      \[
+        \dval\chtpy y=\chtpy(m)=\dval\shtpy{\theta(y)}.
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:marking-relative-cylinder, lem:vertical-homotopy, lem:marking-enlarged-proper,
+    lem:straightening-components, lem:values-natural, lem:values-pullback,
+    lem:partial-ends-generators, prop:straightening}
+  By Definition~\ref{def:completing-homotopy}, $\chtpy$ is the lift of the datum
+  $\dpull\theta\shtpy$, so it carries the datum of $\relcyl{\enlarged S}$ to $\dpull\theta\shtpy$
+  (Lemma~\ref{lem:marking-relative-cylinder}(1)):
+  \[
+    \chtpy\circ\beta^{\enlarged S}=\vhtpy\circ\theta,\qquad
+    \chtpy\circ\theta^{\enlarged S}=\theta,\qquad
+    \chtpy\bigl(\mu^{\enlarged S}_v\bigr)=\dval\shtpy{\theta(v)}
+  \]
+  for every mark $v$ of $\enlarged S$. The bottom $\vhtpy\circ\theta$ comes from the bottom $\vhtpy$
+  of $\shtpy$, and the top $\theta$ from its top, the identity.
+
+  (a) The vertical homotopy satisfies $\vhtpy\circ\theta=\vfold\circ\vtp$
+  (Lemma~\ref{lem:vertical-homotopy}(b)). The bottom and the top of $\relcyl{\enlarged S}$ agree on
+  the cells of $\enlarged S$ (Definition~\ref{def:marking-cylinder-datum}), so $\vfold\circ\vtp$ and
+  $\theta$ agree there, and $\chtpy$ is a homotopy between them fixing $\enlarged S$ in the sense of
+  Definition~\ref{def:homotopy-fixing-marking}.
+
+  (b) The mark $v$ of $\enlarged S$ is a mark of $S$ of dimension $k>\leastdim S$
+  (Lemma~\ref{lem:marking-enlarged-proper}(a)). For such a mark,
+  Lemma~\ref{lem:straightening-components}(b) computes the value of $\shtpy$ at $\theta(v)$, the
+  component of $\shtpy$ at the attached cell $\theta(v)$:
+  \[
+    \dval\shtpy{\theta(v)}=\fourthside{\mu_v}{\vcorr v}{\vconj v},
+  \]
+  with the correction absent where the value at $\src\mu_v$ is undefined. With the third equation
+  displayed above this is~(b).
+
+  (c) The value of $\chtpy$ at $y$ is the value at $y$ of the image under $\chtpy$ of the datum of
+  $\relcyl{\enlarged S}$ (Definition~\ref{def:homotopy-values}). The canonical cell $m$ is the value
+  of that datum itself, so Lemma~\ref{lem:values-natural}(a) gives $\dval\chtpy y=\chtpy(m)$. For
+  the second equation we apply Lemma~\ref{lem:values-pullback}(a) to the pair
+  $(\relcyl S,\pends S)$, the datum $\shtpy$, the morphism $\theta$ and the marking $\enlarged S$.
+  Its hypotheses are the two conditions checked in the proof of
+  Definition~\ref{def:completing-homotopy}, by Lemma~\ref{lem:partial-ends-generators} and
+  Proposition~\ref{prop:straightening}, and the morphism $\cylmor\theta$ it names is $\chtpy$. It
+  gives $\dval\shtpy{\theta(y)}=\chtpy(m)$.
+\end{proof}
+
+\begin{remark}[The square at a mark of the enlarged marking]
+  \label{rem:completing-square}
+  Part~(b) of Lemma~\ref{lem:completing-homotopy} is the first of the two readings of the square
+  lemma (Lemma~\ref{lem:square}) described in the introduction to this chapter and in
+  Remark~\ref{rem:square-readings}. Let $v$ be a mark
+  of $\enlarged S$ of dimension $k$, under the hypotheses of the lemma, and suppose first that
+  $\src\mu_v$ lies outside the partial ends. The square has the corners
+  \[
+    A=\cnjf{\vhtpy(\src\mu_v)}{\dvals\shtpy},\qquad B=\cnjf{\vhtpy(\theta(v))}{\dvals\shtpy},\qquad
+    P=\src\mu_v,\qquad Q=\theta(v),
+  \]
+  where the first two are the conjugates of $\vhtpy(\src\mu_v)$ along $\src\mu_v$ and of
+  $\vhtpy(\theta(v))$ along $\theta(v)$ by the values of $\shtpy$, and it has the sides
+  \[
+    \begin{array}{ccc}
+      \src\mu_v & \overset{\mu_v}{\Longrightarrow} & \theta(v)\\[2pt]
+      {\scriptstyle \vcorr v}\,\Big\Uparrow & & \Big\Uparrow\,{\scriptstyle \chtpy(\mu^{\enlarged
+      S}_v)}\\[2pt]
+      A & \overset{\vconj v}{\Longrightarrow} & B
+    \end{array}
+  \]
+  The endpoints come from the compatibility of $\shtpy$ (Proposition~\ref{prop:straightening}).
+  The cell $\mu_v$ is attached outside the partial ends (Lemma~\ref{lem:partial-ends}(b)), so
+  $\shtpy$ is compatible at the proper faces of $\mu_v$ that lie outside the partial ends. At the
+  face $\src\mu_v$ this
+  means that the correction is defined and runs from $A$ to $\src\mu_v$, the top of $\shtpy$ being
+  the identity. At the faces of $\mu_v$ below dimension $k$ it allows
+  Lemma~\ref{lem:conjugate-faces}(b), which gives $\vconj v\colon A\Rightarrow B$. The fourth side
+  then runs from $B$ to $\theta(v)$ by Lemma~\ref{lem:square}(a). These are the source and the
+  target that the compatibility of $\shtpy$ at $\theta(v)$ requires. When $\src\mu_v$ lies in the
+  partial ends, the value of $\shtpy$ there is
+  undefined (Lemma~\ref{lem:pair-values-unfold}(a)), the correction is absent, and $A=\src\mu_v$,
+  because $\vhtpy$ fixes the cells of the partial ends (Lemma~\ref{lem:vertical-homotopy}(c)) and a
+  conjugate along a cell of the subcomplex is the cell itself (Lemma~\ref{lem:conjugate-in-sub}).
+
+  In this reading the side $\mu_v$ is given: it is the value at $v$ of the identity of $\relcyl S$,
+  the homotopy from $\beta$ to $\theta$ fixing $S$ whose values are the canonical cells
+  (Lemma~\ref{lem:canonical-cell-output}(a)). The sides $\vconj v$ and $\vcorr v$ are given by the
+  recursion on the dimension that defines $\shtpy$. The fourth side is formed, and by
+  Lemma~\ref{lem:completing-homotopy}(b) it is the image under the completing homotopy of the
+  middle cell of $\relcyl{\enlarged S}$ at $v$.
+\end{remark}
+
+\begin{remark}[The value of the completing homotopy at an output]
+  \label{rem:completing-output}
+  Under the hypotheses of Lemma~\ref{lem:completing-homotopy}, let $n\ge0$, let $X\in\pgen Tn$, and
+  suppose that $\Phi$ is defined at $(X,\enlarged S)$, with $\Phi(X,\enlarged S)=x$. The canonical
+  cell of $\relcyl{\enlarged S}$ at $\outp X$ is $x$ (Lemma~\ref{lem:canonical-cell-output}(c)), so
+  part~(c) of Lemma~\ref{lem:completing-homotopy} gives
+  \[
+    \dval\chtpy{\outp X}=\chtpy(x)=\dval\shtpy{\theta(\outp X)} .
+  \]
+  Lemma~\ref{lem:value-at-output}(b), applied to $H=\chtpy$, together with part~(a) of
+  Lemma~\ref{lem:completing-homotopy}, gives the source and the target of this cell:
+  \[
+    \chtpy(x)\colon\cnj{\vfold(\vtp(\outp X))}{\dvals\chtpy}{\outp X}{n+1}\Rightarrow\theta(\outp X).
+  \]
+  This cell is the side $c$ of the second reading of the square, at the output $\outp X$
+  (Definition~\ref{def:filler-through}). There it is given, as the image under $\chtpy$ of the
+  filler $x$ of $X$ at the enlarged marking, which precedes $(X,S)$ in the recursion on markings
+  because
+  $\leastdim{\enlarged S}\ge\leastdim S+1$ (Lemma~\ref{lem:marking-enlarged-proper}(b)). The
+  fourth side that is formed there is the filler of $(X,S)$. Remark~\ref{rem:square-recursion}
+  compares the two readings.
+\end{remark}

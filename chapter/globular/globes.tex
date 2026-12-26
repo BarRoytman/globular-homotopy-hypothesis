@@ -1,0 +1,390 @@
+\section{The category of globes}
+\label{sec:globes}
+
+The category of globes $\Glob$ has one object $\D{n}$, the $n$-globe, for each
+natural number $n$. Its hom-sets and its composition are defined by recursion on
+the dimensions, so that shifting both dimensions by one is an equality of
+hom-sets and commutes with composition by definition; the lemmas of this section
+are proved by induction on the lower dimension, or by case analysis from lemmas
+so proved. Lemmas~\ref{lem:globe-hom}
+and~\ref{lem:globe-face-kind} recover the usual description of the morphisms of
+$\Glob$, and Lemma~\ref{lem:globe-comp-face} is the closed form of the
+coglobular relations (Remark~\ref{rem:globe-description}).
+Lemmas~\ref{lem:globe-hom-descend}--\ref{lem:globe-top-face-cancel} describe
+the morphisms into a globe $\D{k+1}$ through its two top faces: none comes from
+a higher globe, each one other than the identity is a top face
+$\sigmaf_{k,k+1}$ or $\tauf_{k,k+1}$ composed with a morphism into $\D{k}$, and
+that morphism is unique.
+
+\begin{definition}[Morphisms of globes]
+  \label{def:globe-morphisms}
+  \lean{HomotopyHypothesis.Globular.Globe.Face, HomotopyHypothesis.Globular.Globe.Hom}
+  \leanok
+  Let $\{\sigmaf, \tauf\}$ be a set with two elements, the \emph{labels}
+  $\sigmaf$ (source) and $\tauf$ (target). A natural number $n$ is also written
+  $\D{n}$ and called the \emph{$n$-globe}. For natural numbers $n$ and $m$ the
+  set $\Hom_{\Glob}(\D{n}, \D{m})$ of \emph{morphisms of globes} from $\D{n}$ to
+  $\D{m}$ is defined by recursion on $n$ and $m$:
+  \[
+    \Hom_{\Glob}(\D{0}, \D{0}) = \{\ast\}, \qquad
+    \Hom_{\Glob}(\D{0}, \D{m+1}) = \{\sigmaf, \tauf\},
+  \]
+  \[
+    \Hom_{\Glob}(\D{n+1}, \D{0}) = \emptyset, \qquad
+    \Hom_{\Glob}(\D{n+1}, \D{m+1}) = \Hom_{\Glob}(\D{n}, \D{m}).
+  \]
+  An element $f$ of $\Hom_{\Glob}(\D{n}, \D{m})$ is written
+  $f \colon \D{n} \to \D{m}$.
+\end{definition}
+
+\begin{definition}[Identities and composition of globes]
+  \label{def:globe-composition}
+  \lean{HomotopyHypothesis.Globular.Globe.id, HomotopyHypothesis.Globular.Globe.comp}
+  \leanok
+  \uses{def:globe-morphisms}
+  The \emph{identity} $\id_n \in \Hom_{\Glob}(\D{n}, \D{n})$ is defined by
+  recursion on $n$: $\id_0 = \ast$ and $\id_{n+1} = \id_n$. The
+  \emph{composite} $g \circ f \in \Hom_{\Glob}(\D{n}, \D{k})$ of
+  $f \in \Hom_{\Glob}(\D{n}, \D{m})$ and $g \in \Hom_{\Glob}(\D{m}, \D{k})$ is
+  defined by recursion on $n$, $m$ and $k$:
+  \begin{enumerate}
+    \item[(1)] if $n = m = 0$, then $g \circ f = g$;
+    \item[(2)] if $n = 0$ and $m, k \geq 1$, then $f$ is a label and
+      $g \circ f = f$, as an element of
+      $\Hom_{\Glob}(\D{0}, \D{k}) = \{\sigmaf, \tauf\}$;
+    \item[(3)] if $n, m, k \geq 1$, then $g \circ f$ is the composite of
+      $f \in \Hom_{\Glob}(\D{n-1}, \D{m-1})$ and
+      $g \in \Hom_{\Glob}(\D{m-1}, \D{k-1})$.
+  \end{enumerate}
+  In the remaining cases one of the two hom-sets is empty.
+\end{definition}
+
+\begin{lemma}[Unit and associativity laws]
+  \label{lem:globe-laws}
+  \lean{HomotopyHypothesis.Globular.Globe.id_comp, HomotopyHypothesis.Globular.Globe.comp_id, HomotopyHypothesis.Globular.Globe.assoc}
+  \leanok
+  \uses{def:globe-morphisms, def:globe-composition}
+  For all natural numbers $n, m, k, l$ and all morphisms of globes
+  $f \colon \D{n} \to \D{m}$, $g \colon \D{m} \to \D{k}$ and
+  $h \colon \D{k} \to \D{l}$,
+  \[
+    \id_m \circ f = f, \qquad f \circ \id_n = f, \qquad
+    (h \circ g) \circ f = h \circ (g \circ f).
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:globe-morphisms, def:globe-composition}
+  Each of the three laws is proved by induction on $n$, with case distinctions
+  on the other dimensions that follow the clauses of
+  Definition~\ref{def:globe-composition}.
+
+  Let $n = 0$. If $m = 0$, then $f = \id_0$, because
+  $\Hom_{\Glob}(\D{0}, \D{0})$ has one element, and by clause~(1) a composite
+  $u \circ v$ with $v \in \Hom_{\Glob}(\D{0}, \D{0})$ is $u$. Hence
+  $\id_0 \circ f = \id_0 = f$, $f \circ \id_0 = f$ and
+  $(h \circ g) \circ f = h \circ g = h \circ (g \circ f)$. If $m \geq 1$, then
+  $f$ is a label. Clause~(2) gives $\id_m \circ f = f$, and clause~(1) gives
+  $f \circ \id_0 = f$. For associativity, $k$ and $l$ are positive, since
+  $\Hom_{\Glob}(\D{m}, \D{0})$ and $\Hom_{\Glob}(\D{k}, \D{0})$ are empty for
+  $m, k \geq 1$ (Definition~\ref{def:globe-morphisms}); then clause~(2) gives
+  $g \circ f = f$, and both $(h \circ g) \circ f$ and $h \circ (g \circ f)$ are
+  $f$.
+
+  For the inductive step, let the source be $\D{n+1}$. If one of the targets
+  $m$, $k$, $l$ is $0$, the hom-set containing $f$, $g$ or $h$ is empty.
+  Otherwise the three morphisms, the identity morphisms and every composite
+  occurring in the laws are computed one dimension lower, by
+  $\id_{n+1} = \id_n$ and clause~(3), and there the induction hypothesis
+  applies.
+\end{proof}
+
+\begin{definition}[The category of globes]
+  \label{def:globe-category}
+  \lean{HomotopyHypothesis.Globular.Globe.category}
+  \leanok
+  \uses{def:small-category, def:globe-morphisms, def:globe-composition}
+  The \emph{category of globes} $\Glob$ is the small category whose objects are
+  the natural numbers, the object $n$ being the $n$-globe $\D{n}$, whose
+  hom-sets are the sets $\Hom_{\Glob}(\D{n}, \D{m})$ of
+  Definition~\ref{def:globe-morphisms}, and whose identities and composition
+  are those of Definition~\ref{def:globe-composition}.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:globe-laws}
+  The unit and associativity laws of a category are
+  Lemma~\ref{lem:globe-laws}.
+\end{proof}
+
+\begin{definition}[Faces]
+  \label{def:globe-face}
+  \lean{HomotopyHypothesis.Globular.Globe.face}
+  \leanok
+  \uses{def:globe-morphisms}
+  Let $n < m$ be natural numbers and $\varepsilon \in \{\sigmaf, \tauf\}$ a label.
+  The \emph{face} $\varepsilon_{n,m} \colon \D{n} \to \D{m}$ with label
+  $\varepsilon$ is defined by recursion on $n$: $\varepsilon_{0,m}$ is the label
+  $\varepsilon$, as an element of
+  $\Hom_{\Glob}(\D{0}, \D{m}) = \{\sigmaf, \tauf\}$ (here $m \geq 1$), and
+  $\varepsilon_{n+1,m+1} = \varepsilon_{n,m}$, as an element of
+  $\Hom_{\Glob}(\D{n+1}, \D{m+1}) = \Hom_{\Glob}(\D{n}, \D{m})$. The faces
+  $\sigmaf_{n,m}$ and $\tauf_{n,m}$ are the \emph{source face} and the
+  \emph{target face}.
+\end{definition}
+
+\begin{lemma}[Composites with a face]
+  \label{lem:globe-comp-face}
+  \lean{HomotopyHypothesis.Globular.Globe.comp_face}
+  \leanok
+  \uses{def:globe-morphisms, def:globe-composition, def:globe-face}
+  Let $n$, $m$, $k$ be natural numbers with $n < m$ and $n < k$, let
+  $a \colon \D{m} \to \D{k}$ be a morphism of globes and
+  $\varepsilon \in \{\sigmaf, \tauf\}$. Then
+  $a \circ \varepsilon_{n,m} = \varepsilon_{n,k}$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:globe-composition, def:globe-face}
+  Induction on $n$. For $n = 0$ the dimensions $m$ and $k$ are positive,
+  $\varepsilon_{0,m}$ is the label $\varepsilon$, and clause~(2) of
+  Definition~\ref{def:globe-composition} gives $a \circ \varepsilon = \varepsilon$,
+  which is $\varepsilon_{0,k}$. For the inductive step $n + 1 < m$, $n + 1 < k$,
+  both $m$ and $k$ are positive; the composite (clause~(3) of
+  Definition~\ref{def:globe-composition}) and the faces $\varepsilon_{n+1,m}$
+  and $\varepsilon_{n+1,k}$ (Definition~\ref{def:globe-face}) are all computed
+  one dimension lower, where the induction hypothesis applies.
+\end{proof}
+
+\begin{definition}[Classification of a morphism of globes]
+  \label{def:globe-kind}
+  \lean{HomotopyHypothesis.Globular.Globe.Classify, HomotopyHypothesis.Globular.Globe.classify,
+    HomotopyHypothesis.Globular.Globe.Classify.succ, HomotopyHypothesis.Globular.Globe.Classify.label}
+  \leanok
+  \uses{def:globe-morphisms}
+  For natural numbers $n$ and $m$, let $\Kind{n}{m}$ be the set consisting of
+  the symbol $\kid{n}$ if $n = m$, and of the two symbols $\kface{\sigmaf}$ and
+  $\kface{\tauf}$ if $n < m$; it is empty if $n > m$. The
+  \emph{classification} $\kind{f} \in \Kind{n}{m}$ of a morphism of globes
+  $f \colon \D{n} \to \D{m}$ is defined by recursion on $n$ and $m$:
+  $\kind{\ast} = \kid{0}$ for the element $\ast$ of
+  $\Hom_{\Glob}(\D{0}, \D{0})$; for a label $f \in \Hom_{\Glob}(\D{0}, \D{m+1})$,
+  $\kind{f} = \kface{f}$; and for
+  $f \in \Hom_{\Glob}(\D{n+1}, \D{m+1}) = \Hom_{\Glob}(\D{n}, \D{m})$, the
+  classification $\kind{f}$ is $\kid{n+1}$ if the classification of $f$ as a
+  morphism $\D{n} \to \D{m}$ is $\kid{n}$, and it is $\kface{\varepsilon}$ if
+  that classification is $\kface{\varepsilon}$. For a symbol $s \in \Kind{n}{m}$
+  and a label $d \in \{\sigmaf, \tauf\}$, the \emph{label of $s$ with default
+  $d$} is $\varepsilon$ if $s = \kface{\varepsilon}$, and $d$ if $s = \kid{n}$.
+\end{definition}
+
+\begin{lemma}[Endomorphisms and faces]
+  \label{lem:globe-hom}
+  \lean{HomotopyHypothesis.Globular.Globe.eq_id, HomotopyHypothesis.Globular.Globe.eq_face}
+  \leanok
+  \uses{def:globe-morphisms, def:globe-composition, def:globe-face, def:globe-kind}
+  \begin{enumerate}
+    \item[(1)] For every natural number $n$, every morphism of globes
+      $f \colon \D{n} \to \D{n}$ is $\id_n$.
+    \item[(2)] Let $n < m$, let $f \colon \D{n} \to \D{m}$ be a morphism of
+      globes and $\varepsilon \in \{\sigmaf, \tauf\}$. If
+      $\kind{f} = \kface{\varepsilon}$, then $f = \varepsilon_{n,m}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:globe-morphisms, def:globe-composition, def:globe-face, def:globe-kind}
+  Both parts are inductions on $n$.
+
+  (1) The set $\Hom_{\Glob}(\D{0}, \D{0})$ has one element, and
+  $\Hom_{\Glob}(\D{n+1}, \D{n+1}) = \Hom_{\Glob}(\D{n}, \D{n})$ with
+  $\id_{n+1} = \id_n$ (Definitions~\ref{def:globe-morphisms}
+  and~\ref{def:globe-composition}).
+
+  (2) For $n = 0$ the morphism $f$ is a label and $\kind{f} = \kface{f}$
+  (Definition~\ref{def:globe-kind}), so the hypothesis gives $f = \varepsilon$,
+  which is $\varepsilon_{0,m}$ (Definition~\ref{def:globe-face}). For the
+  inductive step let $n + 1 < m + 1$, so that $f$ is also a morphism
+  $\D{n} \to \D{m}$. Its classification as such is not $\kid{n}$, since that
+  would make $\kind{f} = \kid{n+1}$; so it is $\kface{\varepsilon'}$ for a
+  label $\varepsilon'$, whence $\kind{f} = \kface{\varepsilon'}$ and
+  $\varepsilon' = \varepsilon$. The induction hypothesis gives
+  $f = \varepsilon_{n,m}$, which is $\varepsilon_{n+1,m+1}$.
+\end{proof}
+
+\begin{lemma}[The classification of a face]
+  \label{lem:globe-face-kind}
+  \lean{HomotopyHypothesis.Globular.Globe.classify_face}
+  \leanok
+  \uses{def:globe-face, def:globe-kind}
+  Let $n < m$ and $\varepsilon \in \{\sigmaf, \tauf\}$. Then
+  $\kind{\varepsilon_{n,m}} = \kface{\varepsilon}$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:globe-face, def:globe-kind}
+  Induction on $n$. For $n = 0$ the face $\varepsilon_{0,m}$ is the label
+  $\varepsilon$ (Definition~\ref{def:globe-face}), whose classification is
+  $\kface{\varepsilon}$ (Definition~\ref{def:globe-kind}). For the inductive
+  step, $\varepsilon_{n+1,m+1} = \varepsilon_{n,m}$, whose classification as a
+  morphism $\D{n} \to \D{m}$ is $\kface{\varepsilon}$ by the induction
+  hypothesis; the last clause of Definition~\ref{def:globe-kind} keeps it.
+\end{proof}
+
+\begin{lemma}[No morphisms to a lower globe]
+  \label{lem:globe-hom-descend}
+  \lean{HomotopyHypothesis.Globular.Globe.hom_elim_of_lt}
+  \leanok
+  \uses{def:globe-morphisms}
+  Let $m$ and $n$ be natural numbers with $n < m$. There is no morphism
+  $\D{m} \to \D{n}$ of $\Glob$: the set $\Hom_{\Glob}(\D{m}, \D{n})$ is empty.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:globe-morphisms}
+  Induction on $n$, for every $m > n$. If $n = 0$, then $m = m' + 1$ for a
+  natural number $m'$, and $\Hom_{\Glob}(\D{m'+1}, \D{0}) = \emptyset$ by
+  Definition~\ref{def:globe-morphisms}. If $n = n' + 1$, then $m > n' + 1$, so
+  $m = m' + 1$ with $n' < m'$, and
+  $\Hom_{\Glob}(\D{m'+1}, \D{n'+1}) = \Hom_{\Glob}(\D{m'}, \D{n'})$ by
+  Definition~\ref{def:globe-morphisms}, which is empty by the induction
+  hypothesis.
+\end{proof}
+
+\begin{lemma}[A face determines its label]
+  \label{lem:globe-face-label}
+  \lean{HomotopyHypothesis.Globular.Globe.face_inj}
+  \leanok
+  \uses{def:globe-face}
+  Let $m < n$ be natural numbers and
+  $\varepsilon, \varepsilon' \in \{\sigmaf, \tauf\}$ labels. If
+  $\varepsilon_{m,n} = \varepsilon'_{m,n}$, then $\varepsilon = \varepsilon'$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:globe-kind, lem:globe-face-kind}
+  Equal morphisms of globes have equal classifications
+  (Definition~\ref{def:globe-kind}). By Lemma~\ref{lem:globe-face-kind} the
+  classifications of $\varepsilon_{m,n}$ and of $\varepsilon'_{m,n}$ are
+  $\kface{\varepsilon}$ and $\kface{\varepsilon'}$, and these two symbols are
+  equal only if $\varepsilon = \varepsilon'$.
+\end{proof}
+
+\begin{lemma}[Morphisms into a globe factor through its top faces]
+  \label{lem:globe-top-face-factor}
+  \lean{HomotopyHypothesis.Globular.Globe.eq_id_or_face_comp}
+  \leanok
+  \uses{def:globe-morphisms, def:globe-composition, def:globe-face}
+  Let $m$ and $k$ be natural numbers and $f \colon \D{m} \to \D{k+1}$ a
+  morphism of globes. Then either $m = k + 1$ and $f = \id_{k+1}$, or there
+  are a label $\varepsilon \in \{\sigmaf, \tauf\}$ and a morphism of globes
+  $g \colon \D{m} \to \D{k}$ with $f = \varepsilon_{k,k+1} \circ g$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:globe-kind, lem:globe-hom, lem:globe-comp-face, lem:globe-laws,
+    lem:globe-hom-descend}
+  Case split on whether $m < k + 1$.
+
+  Let $m < k + 1$. The classification of $f$ lies in
+  $\Kind{m}{k+1} = \{\kface{\sigmaf}, \kface{\tauf}\}$
+  (Definition~\ref{def:globe-kind}); let it be $\kface{\varepsilon}$. Then
+  $f = \varepsilon_{m,k+1}$ by Lemma~\ref{lem:globe-hom}(2). If $m < k$,
+  Lemma~\ref{lem:globe-comp-face}, applied to the morphism
+  $\varepsilon_{k,k+1} \colon \D{k} \to \D{k+1}$ and the face
+  $\varepsilon_{m,k}$, gives
+  $\varepsilon_{k,k+1} \circ \varepsilon_{m,k} = \varepsilon_{m,k+1}$, so
+  $g = \varepsilon_{m,k}$ is a factorization. If $m = k$, then
+  $f = \varepsilon_{k,k+1} = \varepsilon_{k,k+1} \circ \id_k$ by the right unit
+  law of Lemma~\ref{lem:globe-laws}, so $g = \id_k$ is one.
+
+  Let $m \geq k + 1$. The case $m > k + 1$ is impossible by
+  Lemma~\ref{lem:globe-hom-descend}, so $m = k + 1$, and $f = \id_{k+1}$ by
+  Lemma~\ref{lem:globe-hom}(1).
+\end{proof}
+
+\begin{lemma}[Cancelling a top face]
+  \label{lem:globe-top-face-cancel}
+  \lean{HomotopyHypothesis.Globular.Globe.face_comp_cancel}
+  \leanok
+  \uses{def:globe-morphisms, def:globe-composition, def:globe-face}
+  Let $m$ and $k$ be natural numbers,
+  $\varepsilon, \varepsilon' \in \{\sigmaf, \tauf\}$ labels and
+  $g, g' \colon \D{m} \to \D{k}$ morphisms of globes with
+  $\varepsilon_{k,k+1} \circ g = \varepsilon'_{k,k+1} \circ g'$. Then $g = g'$,
+  and $\varepsilon = \varepsilon'$ or $m < k$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:globe-kind, lem:globe-hom, lem:globe-comp-face, lem:globe-face-label,
+    lem:globe-laws, lem:globe-hom-descend}
+  Case split on whether $m < k$.
+
+  Let $m < k$. The classifications of $g$ and $g'$ lie in
+  $\Kind{m}{k} = \{\kface{\sigmaf}, \kface{\tauf}\}$
+  (Definition~\ref{def:globe-kind}), so $g = \delta_{m,k}$ and
+  $g' = \delta'_{m,k}$ for labels $\delta$ and $\delta'$, by
+  Lemma~\ref{lem:globe-hom}(2). By Lemma~\ref{lem:globe-comp-face} the two sides
+  of the hypothesis are the faces $\delta_{m,k+1}$ and $\delta'_{m,k+1}$,
+  whatever $\varepsilon$ and $\varepsilon'$ are. So $\delta = \delta'$ by
+  Lemma~\ref{lem:globe-face-label}, and $g = g'$. The second conclusion holds
+  because $m < k$; in this case $\varepsilon$ and $\varepsilon'$ need not be
+  equal.
+
+  Let $m \geq k$. The case $m > k$ is impossible by
+  Lemma~\ref{lem:globe-hom-descend}, so $m = k$, and $g = g' = \id_k$ by
+  Lemma~\ref{lem:globe-hom}(1). By the right unit law of
+  Lemma~\ref{lem:globe-laws} the hypothesis then reads
+  $\varepsilon_{k,k+1} = \varepsilon'_{k,k+1}$, and $\varepsilon = \varepsilon'$
+  by Lemma~\ref{lem:globe-face-label}.
+\end{proof}
+
+\begin{remark}
+  \label{rem:globe-description}
+  Lemmas~\ref{lem:globe-hom} and~\ref{lem:globe-face-kind} give the usual
+  description of $\Glob$. For $n > m$ there are no morphisms
+  $\D{n} \to \D{m}$ (Lemma~\ref{lem:globe-hom-descend}): the recursion ends at
+  $\Hom_{\Glob}(\D{n-m}, \D{0}) = \emptyset$. The only endomorphism of $\D{n}$
+  is $\id_n$. For $n < m$
+  the classification of a morphism $f \colon \D{n} \to \D{m}$ lies in
+  $\Kind{n}{m} = \{\kface{\sigmaf}, \kface{\tauf}\}$, so $f$ is
+  $\sigmaf_{n,m}$ or $\tauf_{n,m}$ by Lemma~\ref{lem:globe-hom}, and these two
+  faces are distinct because their classifications differ
+  (Lemmas~\ref{lem:globe-face-kind} and~\ref{lem:globe-face-label}).
+
+  Lemma~\ref{lem:globe-comp-face} with $m = n+1$, $k = n+2$ and
+  $a \in \{\sigmaf_{n+1,n+2}, \tauf_{n+1,n+2}\}$ gives the coglobular relations
+  \[
+    \sigmaf_{n+1,n+2} \circ \sigmaf_{n,n+1} = \tauf_{n+1,n+2} \circ \sigmaf_{n,n+1},
+    \qquad
+    \sigmaf_{n+1,n+2} \circ \tauf_{n,n+1} = \tauf_{n+1,n+2} \circ \tauf_{n,n+1},
+  \]
+  the common values being $\sigmaf_{n,n+2}$ and $\tauf_{n,n+2}$. Its hypothesis
+  $n < k$ follows from $n < m$, because $\Hom_{\Glob}(\D{m}, \D{k})$ is empty
+  unless $m \leq k$; it is stated because $\varepsilon_{n,k}$ is defined only
+  for $n < k$.
+\end{remark}
+
+\begin{remark}
+  \label{rem:globe-encoding}
+  The recursive definition makes the shift of both dimensions by one an
+  equality of hom-sets,
+  \[
+    \Hom_{\Glob}(\D{n+1}, \D{m+1}) = \Hom_{\Glob}(\D{n}, \D{m}),
+  \]
+  and the shift commutes with identities, composition and faces by definition;
+  the inductions of this section run on that shift. In exchange, the description of
+  Remark~\ref{rem:globe-description} is a theorem rather than the definition.
+  The classification of Definition~\ref{def:globe-kind} is the device that
+  states it: it records, by a recursion of the same shape as that of the
+  hom-sets, which of the cases a morphism belongs to and which label it carries.
+\end{remark}

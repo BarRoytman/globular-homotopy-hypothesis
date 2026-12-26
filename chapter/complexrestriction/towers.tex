@@ -1,0 +1,1281 @@
+% Lean: HomotopyHypothesis/ComplexRestriction/{GeneratorsUpTo,FiniteTower,TowerRestrict,
+% TowerCounting,TowerFree,TowerFreeIndex,TowerFreeCells,TowerFreeInjective,TowerFreeComplex,
+% TowerAttachLevel,TowerAttach,TowerAttachGlue,TowerAttachLift,TowerAttachUniversal,
+% TowerAttachElements,TowerAttachReindex,TowerAttachInjective,TowerAttachSurjective,
+% TowerComplex,Tower}.lean.
+\section{Towers}
+\label{sec:restriction-towers}
+
+This section proves the restriction theorems along a relative cellular morphism
+$F\colon\gext C\to\gext D$ with a presentation $P=(\celltower T,\lambda)$, under the hypothesis
+that attaching cells to models of $\gext C$ is injective at the objects receiving a globe. The
+notation of the conventions chapter is in force: the tower has chain
+$\gext C=\gext C_0\to\gext C_1\to\cdots$, steps $F_\ell\colon\gext C_\ell\to\gext C_{\ell+1}$,
+legs $\lambda_\ell\colon\gext C_\ell\to\gext D$, composites $\chupto F\ell$ of the first $\ell$
+steps and their inverses on objects $\chuptoinv F\ell$ (Definition~\ref{def:object-sections}).
+The filler data of step $\ell$ are $K_\ell=(I_\ell,p_\ell,h_\ell)$, with pairs $p_{\ell,j}$ at the
+objects $S_{\ell,j}$ of $\gext C_\ell$; a generator $g=(k,j)$ of the tower has the pair
+$p_g=p_{k,j}$ at $S_g=S_{k,j}$, and, in the generator system $\gensys P$ of the presentation
+(Definition~\ref{def:presentation-generators}), the arity $\arity g$ and the cell
+$\genfill g=\lambda_{k+1}(h_{k,j})$ at $F(\arity g)$.
+
+The section has four parts. Along the composites $\chupto F\ell$, restriction of relative cell
+complexes follows from the filling steps by composition
+(Section~\ref{sec:restriction-towers-finite}). Along the whole tower, a model of $\gext D$ is
+built as the gluing of a lax system of models of the stages (Section~\ref{sec:models-glue}), and
+a lax system whose maps carry presentations restricts to a relative cell complex of models of
+$\gext C$ (Section~\ref{sec:restriction-towers-lax}). The free model on a model $X$ of
+$\gext C$ is the gluing of the tower of operation models of free bases
+(Section~\ref{sec:restriction-towers-free}), and the attachment of cells to a model $X$ of
+$\gext D$ is the gluing of a tower of operation models whose given values come from $X$
+(Section~\ref{sec:restriction-towers-attach}); in both cases the cells of the restriction are
+counted level by level, at the arities of the generators, which receive globes.
+
+\subsection{Finite towers}
+\label{sec:restriction-towers-finite}
+
+\begin{definition}[The generators of the first steps of a cellular tower]
+  \label{def:finite-tower-generators}
+  \lean{HomotopyHypothesis.Globular.CellularTower.genUpTo,
+    HomotopyHypothesis.Globular.CellularTower.genUpToSucc,
+    HomotopyHypothesis.Globular.CellularTower.genUpToEquiv}
+  \leanok
+  \uses{def:cellular-tower, def:tower-composite, def:object-sections, def:generator-system,
+    def:composite-generators, def:tower-generator}
+  Let $\celltower T$ be a cellular tower from a globular extension $\gext C$, with chain
+  $\gext C=\gext C_0\to\gext C_1\to\cdots$, steps $F_\ell$, filler data $K_\ell$ and inverses on
+  objects $\chuptoinv F\ell$ of the composites $\chupto F\ell$ of its first steps
+  (Definition~\ref{def:object-sections}).
+  \begin{enumerate}
+    \item[(1)] The generator system $\gensysupto\ell$ of the composite
+      $\chupto F\ell\colon\gext C\to\gext C_\ell$ is defined by recursion on $\ell$:
+      $\gensysupto 0$ has no generators, and
+      $\gensysupto{\ell+1}=\gencomp{\gensysupto\ell}{\gensys{K_\ell}}{\chuptoinv F\ell}$ is the
+      composite generator system (Definition~\ref{def:composite-generators}) of $\gensysupto\ell$
+      and the generator system $\gensys{K_\ell}$ of the filler data $K_\ell$, through
+      $\chuptoinv F\ell$, a generator system for $F_\ell\circ\chupto F\ell=\chupto F{\ell+1}$.
+    \item[(2)] The map $\genupto\ell\colon\towerGens{\gensysupto\ell}\to\towerGens{\celltower T}$
+      is defined by recursion on $\ell$: at $\ell+1$, a generator of $\gensysupto\ell$ is sent by
+      $\genupto\ell$, and the generator $j\in I_\ell$ of $\gensys{K_\ell}$ to the generator
+      $(\ell,j)$ of the tower.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:object-sections, def:tower-composite}
+  \leanok
+  The composite generator system of~(1) is defined, since
+  $\chupto F\ell(\chuptoinv F\ell(d))=d$ for every object $d$ of $\gext C_\ell$
+  (Definition~\ref{def:object-sections}), and it is a generator system for
+  $F_\ell\circ\chupto F\ell$, which is $\chupto F{\ell+1}$ by definition
+  (Definition~\ref{def:tower-composite}).
+\end{proof}
+
+\begin{lemma}[The generators of the first steps are the generators of lower level]
+  \label{lem:finite-tower-generators}
+  \lean{HomotopyHypothesis.Globular.CellularTower.genUpToEquiv_level,
+    HomotopyHypothesis.Globular.CellularTower.genUpToEquiv_injective,
+    HomotopyHypothesis.Globular.CellularTower.genUpToEquiv_surjective}
+  \leanok
+  \uses{def:finite-tower-generators, def:tower-generator, def:cellular-tower, def:tower-composite}
+  Let $\celltower T$ be a cellular tower from a globular extension $\gext C$ and $\ell\ge0$.
+  \begin{enumerate}
+    \item[(1)] For every generator $g$ of $\gensysupto\ell$, the level of $\genupto\ell(g)$ is
+      less than $\ell$.
+    \item[(2)] The map $\genupto\ell$ is injective.
+    \item[(3)] Every generator of $\celltower T$ of level less than $\ell$ is $\genupto\ell(g)$
+      for a generator $g$ of $\gensysupto\ell$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:finite-tower-generators}
+  \leanok
+  Induction on $\ell$; for $\ell=0$ there are no generators of either kind. At $\ell+1$:
+  (1) a generator of $\gensysupto\ell$ has level less than $\ell$ by induction, and $(\ell,j)$
+  has level $\ell$. (2) Two generators of $\gensysupto\ell$ are told apart by induction, two
+  generators of $\gensys{K_\ell}$ by their index, and a generator of $\gensysupto\ell$, of level
+  less than $\ell$, is not a generator $(\ell,j)$, by~(1). (3) A generator $(k,j)$ with
+  $k<\ell+1$ has $k<\ell$, and comes from $\gensysupto\ell$ by induction, or $k=\ell$, and is
+  the image of $j$.
+\end{proof}
+
+\begin{lemma}[Arities and cells of the generators of the first steps]
+  \label{lem:finite-tower-generator-fillers}
+  \lean{HomotopyHypothesis.Globular.CellularTower.genUpToEquiv_arity,
+    HomotopyHypothesis.Globular.RelCellular.genUpTo_fill}
+  \leanok
+  \uses{def:finite-tower-generators, def:tower-generator, def:object-sections, def:rel-cellular,
+    def:presentation-generators, def:image-cell, def:cellular-tower, def:tower-composite}
+  \begin{enumerate}
+    \item[(1)] Let $\celltower T$ be a cellular tower from a globular extension $\gext C$, with
+      inverses on objects $\chuptoinv Fk$, and $\ell\ge0$. For every generator $g$ of
+      $\gensysupto\ell$ with $\genupto\ell(g)=(k,j)$, the arity of $g$ in $\gensysupto\ell$ is
+      $\chuptoinv Fk(S_{k,j})$.
+    \item[(2)] Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions and
+      $P=(\celltower T,\lambda)$ a presentation of $F$ as a relative cellular morphism, with
+      generator system $\gensys P$ (Definition~\ref{def:presentation-generators}). For every
+      $\ell\ge0$ and every generator $g$ of $\gensysupto\ell$, with $g'=\genupto\ell(g)$, the
+      number of $g$ in $\gensysupto\ell$ equals the number $\gendim{g'}$ of $g'$ in $\gensys P$,
+      the object $\lambda_\ell(\chupto F\ell(\arity g))$ equals $F(\arity{g'})$, and along these
+      two equations the image $\lambda_\ell(\genfill g)$ of the cell of $g$ in $\gensysupto\ell$
+      is the cell $\genfill{g'}$ of $g'$ in $\gensys P$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:finite-tower-generators, lem:image-cell-composite, def:rel-cellular,
+    def:chain-cocone, lem:presentation-generator-arity, def:composite-generators,
+    lem:cell-postcomp}
+  \leanok
+  Both parts by induction on $\ell$. (1) A generator of $\gensysupto\ell$ keeps its arity in
+  $\gensysupto{\ell+1}$, and the generator $j$ of $\gensys{K_\ell}$ has the arity
+  $\chuptoinv F\ell(S_{\ell,j})$ by Definition~\ref{def:composite-generators}(2). (2) For a
+  generator of $\gensysupto\ell$, its cell in $\gensysupto{\ell+1}$ is $F_\ell(\genfill g)$
+  (Definition~\ref{def:composite-generators}(1)), and
+  $\lambda_{\ell+1}(F_\ell(\genfill g))=\lambda_\ell(\genfill g)$ by
+  Lemma~\ref{lem:image-cell-composite} and the cocone equation
+  $\lambda_{\ell+1}\circ F_\ell=\lambda_\ell$ (Definitions~\ref{def:rel-cellular}
+  and~\ref{def:chain-cocone}), which reduces the claim to the induction hypothesis. For the
+  generator $j$ of $\gensys{K_\ell}$, its cell in $\gensysupto{\ell+1}$ is the filler
+  $h_{\ell,j}$ composed with a transport morphism, and the image of a composite cell is the
+  composite of the images (Lemma~\ref{lem:cell-postcomp}); so both cells are the image
+  $\lambda_{\ell+1}(h_{\ell,j})$ of the filler, moved along two equations between the same objects
+  (Definitions~\ref{def:composite-generators} and~\ref{def:presentation-generators},
+  Lemma~\ref{lem:presentation-generator-arity}(1)), so they agree. In the formalization the
+  dimensions and the objects are equal only by a proof, so the equation is stated between
+  triples of a dimension, an object and a cell (Remark~\ref{rem:transport}).
+\end{proof}
+
+\begin{theorem}[Restriction along the finite composites of a cellular tower]
+  \label{thm:restriction-finite-tower}
+  \lean{HomotopyHypothesis.Globular.CellularTower.restrictsComplexes_upTo,
+    HomotopyHypothesis.Globular.CellularTower.attachInjective_upTo}
+  \leanok
+  \uses{def:attach-injective, def:cellular-tower, def:tower-composite,
+    def:finite-tower-generators, def:restricts-complexes}
+  Let $\gext C$ be a globular extension such that attaching cells to models of $\gext C$ is
+  injective at the objects receiving a globe (Definition~\ref{def:attach-injective}), and let
+  $\celltower T$ be a cellular tower from $\gext C$, with chain
+  $\gext C=\gext C_0\to\gext C_1\to\cdots$. Then for every $\ell\ge0$:
+  \begin{enumerate}
+    \item[(1)] the composite $\chupto F\ell\colon\gext C\to\gext C_\ell$ restricts relative cell
+      complexes with $\gensysupto\ell$ (Definition~\ref{def:restricts-complexes});
+    \item[(2)] attaching cells to models of $\gext C_\ell$ is injective at the objects receiving
+      a globe.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:cell-to-restrict-comp, def:in-stage, lem:receives-globe-image,
+    thm:restriction-filling, thm:restriction-compose, def:object-sections,
+    lem:invariant-propagates, lem:filling-bijective, thm:receives-globe, def:cellular-tower}
+  \leanok
+  Induction on $\ell$.
+
+  For $\ell=0$, $\chupto F0$ is the identity and $\gensysupto0$ has no generators. A presentation
+  $Q$ of $i$ is a presentation of its restriction along the identity, with the same indices and
+  the same cells (Lemma~\ref{lem:cell-to-restrict-comp}(1)); the cell of an index $(n,a)$ with
+  dependency $(b,x)$ is attached at step $n$, and $\lambda^Q_n(x)$ lies in stage $n$ of $Q$
+  (Definition~\ref{def:in-stage}). Part~(2) is the hypothesis.
+
+  For $\ell+1$: the objects $S_{\ell,j}$ of the pairs of $K_\ell$ receive globes
+  (Lemma~\ref{lem:receives-globe-image}(1)), so attaching cells to models of $\gext C_\ell$ is
+  injective there, by~(2) for $\ell$. The step $F_\ell$ adjoins exactly the fillers of $K_\ell$
+  (Definition~\ref{def:cellular-tower}), so it restricts attachments and relative cell complexes
+  with $\gensys{K_\ell}$ (Theorem~\ref{thm:restriction-filling}). Part~(1) for $\ell+1$ follows
+  from~(1) for $\ell$ by Theorem~\ref{thm:restriction-compose}, with the section
+  $\chuptoinv F\ell$ (Definition~\ref{def:object-sections}). Part~(2) for $\ell+1$ follows from
+  Lemma~\ref{lem:invariant-propagates} applied to $F_\ell$: every object of $\gext C_{\ell+1}$
+  that receives a globe is $F_\ell(b)$ for an object $b$ of $\gext C_\ell$
+  (Lemma~\ref{lem:filling-bijective}), which receives a globe
+  (Theorem~\ref{thm:receives-globe}(1)), and the restriction along $F_\ell$ of every attachment
+  is a relative cell complex (Theorem~\ref{thm:restriction-filling}(1)).
+\end{proof}
+
+\begin{corollary}[Attaching cells is injective at the objects of the pairs of every step]
+  \label{cor:tower-step-injective}
+  \lean{HomotopyHypothesis.Globular.CellularTower.stepInjective}
+  \leanok
+  \uses{def:attach-injective, def:cellular-tower}
+  Let $\gext C$ be a globular extension such that attaching cells to models of $\gext C$ is
+  injective at the objects receiving a globe, and let $\celltower T$ be a cellular tower from
+  $\gext C$, with stages $\gext C_\ell$ and filler data $K_\ell=(I_\ell,p_\ell,h_\ell)$, where
+  $p_{\ell,j}$ is at $S_{\ell,j}$. Then for every $\ell\ge0$ and every $j\in I_\ell$, attaching
+  cells to models of $\gext C_\ell$ is injective at $S_{\ell,j}$.
+\end{corollary}
+
+\begin{proof}
+  \uses{lem:receives-globe-image, thm:restriction-finite-tower}
+  \leanok
+  The object $S_{\ell,j}$ receives a globe (Lemma~\ref{lem:receives-globe-image}(1)), and
+  Theorem~\ref{thm:restriction-finite-tower}(2) applies.
+\end{proof}
+
+\begin{lemma}[The arities receive globes]
+  \label{lem:generator-arity-receives-globe}
+  \lean{HomotopyHypothesis.Globular.RelCellular.genArity_receivesGlobe,
+    HomotopyHypothesis.Globular.RelCellular.objSect_pair_receivesGlobe}
+  \leanok
+  \uses{def:rel-cellular, def:presentation-generators, def:receives-globe,
+    def:object-sections, def:tower-generator}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions and
+  $P=(\celltower T,\lambda)$ a presentation of $F$ as a relative cellular morphism, with filler
+  data $K_k=(I_k,p_k,h_k)$, where $p_{k,j}$ is at $S_{k,j}$.
+  \begin{enumerate}
+    \item[(1)] For every generator $g$ of $\celltower T$, the arity $\arity g$ receives a globe
+      (Definition~\ref{def:receives-globe}).
+    \item[(2)] For every $k\ge0$ and every $j\in I_k$, the object $\chuptoinv Fk(S_{k,j})$ of
+      $\gext C$ receives a globe.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:receives-globe-image, lem:presentation-generator-arity, thm:receives-globe}
+  \leanok
+  (1) Let $g=(k,j)$. The object $S_g$ receives a globe (Lemma~\ref{lem:receives-globe-image}(1)),
+  hence so does its image $\lambda_{k+1}(F_k(S_g))$ (Lemma~\ref{lem:receives-globe-image}(2)),
+  which is $F(\arity g)$ (Lemma~\ref{lem:presentation-generator-arity}(1)). Since $F$ is
+  relative cellular, $\arity g$ receives a globe (Theorem~\ref{thm:receives-globe}(2)).
+  (2) By Lemma~\ref{lem:presentation-generator-arity}(2), $\chuptoinv Fk(S_{k,j})$ is the arity
+  of the generator $(k,j)$, so~(1) applies.
+\end{proof}
+
+\subsection{Restricting a lax system to the bottom}
+\label{sec:restriction-towers-lax}
+
+The restriction theorems for a whole tower rename the index set of a presentation and move a
+presentation along an isomorphism of its target.
+
+\begin{lemma}[Moving a presentation together with its named cells]
+  \label{lem:attaches-exactly-transport}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.AttachesExactly.reindex,
+    HomotopyHypothesis.Model.RelCellComplex.AttachesExactly.pushIso}
+  \leanok
+  \uses{def:attaches-exactly, def:presentation-push, def:presheaf-cell, def:iso}
+  Let $\gext E$ be a globular extension and $Q$ a presentation of a morphism $i\colon X\to X'$
+  of models of $\gext E$ as a relative cell complex that attaches exactly cells
+  $\sigma_s\in\modcells{X'}$, $s\in S$, with stage clauses $R_s$
+  (Definition~\ref{def:attaches-exactly}).
+  \begin{enumerate}
+    \item[(1)] Let $\varphi\colon S\to S'$ be a bijection, and let $\sigma'_{s'}\in\modcells{X'}$
+      and properties $R'_{s'}$ of natural numbers, for $s'\in S'$, satisfy
+      $\sigma'_{\varphi(s)}=\sigma_s$ for every $s\in S$, and $R'_{\varphi(s)}(n)$ whenever
+      $R_s(n)$. Then $Q$ attaches exactly the cells $\sigma'_{s'}$, $s'\in S'$, with the stage
+      clauses $R'_{s'}$.
+    \item[(2)] Let $e\colon X'\iso X''$ be an isomorphism of models, and let
+      $\sigma'_s\in\modcells{X''}$ and properties $R'_s$, for $s\in S$, satisfy
+      $\sigma'_s=e(\sigma_s)$ for every $s$, and $R'_s(n)$ whenever $R_s(n)$. Then the
+      presentation $\modpush eQ$ of $e\circ i$ (Definition~\ref{def:presentation-push}) attaches
+      exactly the cells $\sigma'_s$, $s\in S$, with the stage clauses $R'_s$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:attaches-exactly, def:presentation-push, lem:presentation-push}
+  \leanok
+  (1) If $f\colon\modidx Q\to S$ is the bijection of Definition~\ref{def:attaches-exactly},
+  then $\varphi\circ f$ is a bijection onto $S'$ with the required properties. (2) The
+  presentation $\modpush eQ$ has the index set of $Q$
+  (Definition~\ref{def:presentation-push}), and its attached cells are the images under $e$ of
+  those of $Q$ (Lemma~\ref{lem:presentation-push}(1)), so the bijection of $Q$ serves. A third
+  transport, along an equation of morphisms $i=i'$, holds by definition and has no node.
+\end{proof}
+
+\begin{definition}[The tower index set of a lax system of presentations]
+  \label{def:tower-index}
+  \lean{HomotopyHypothesis.Model.LaxSystem.towerIdx,
+    HomotopyHypothesis.Model.LaxSystem.towerIdxCell,
+    HomotopyHypothesis.Model.LaxSystem.towerIdxStage}
+  \leanok
+  \uses{def:rel-cellular, def:lax-system, def:rel-cell-complex, def:finite-tower-generators,
+    def:restriction-index, def:cell-dependencies, def:lax-compatible-family, def:in-stage,
+    def:tower-composite, def:restrict-model}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a presentation
+  $P=(\celltower T,\lambda)$ as a relative cellular morphism, with chain $(\gext C_\ell)_\ell$,
+  steps $F_\ell$ and composites $\chupto F\ell$. Let $(\modstage X\ell,i_\ell)_\ell$ be a lax
+  system along this chain (Definition~\ref{def:lax-system}), and for every $\ell$ let $Q_\ell$
+  be a presentation of $i_\ell\colon\modstage X\ell\to\psres{F_\ell}{\modstage X{\ell+1}}$ as a
+  relative cell complex of models of $\gext C_\ell$.
+  \begin{enumerate}
+    \item[(1)] The \emph{tower index set} is the set of the pairs $(\ell,s)$ of a level
+      $\ell\ge0$ and an index $s\in\residx{\gensysupto\ell}{Q_\ell}$ of the restriction of $Q_\ell$
+      along $\chupto F\ell$ (Definitions~\ref{def:finite-tower-generators}
+      and~\ref{def:restriction-index}).
+    \item[(2)] Let $Z$ be a model of $\gext D$ and $v_\ell\colon\modstage X\ell\to
+      \psres{\lambda_\ell}Z$, $\ell\ge0$, morphisms of models of $\gext C_\ell$. The \emph{cell}
+      of $(\ell,s)$ is the cell $\sigma_s$ of $\psres{\chupto F\ell}{(\psres{F_\ell}{\modstage
+      X{\ell+1}})}=\psres{\chupto F{\ell+1}}{\modstage X{\ell+1}}$
+      (Definition~\ref{def:restriction-index}(2)), carried into $\psres FZ$ by the restriction
+      $\psres{\chupto F{\ell+1}}{v_{\ell+1}}$ of $v_{\ell+1}$ to the bottom
+      (Definition~\ref{def:lax-compatible-family}), with its dimension.
+    \item[(3)] Let moreover $\delta_\ell$ be dependencies for $Q_\ell$ through $\chupto F\ell$
+      (Definition~\ref{def:cell-dependencies}), for every $\ell$, and let $R$ be a presentation of
+      $\psres{\chupto F0}{v_0}\colon\modstage X0\to\psres FZ$ as a relative cell complex. The
+      \emph{stage clause} of $(\ell,s)$ at $m$ is the following. For $s=(n,a)$ an index of
+      $Q_\ell$ with $\delta_\ell(n,a)=(b,x)$: the element
+      $\psres{\chupto F{\ell+1}}{v_{\ell+1}}(\lambda^{Q_\ell}_n(x))$ of $(\psres FZ)(b)$ lies in
+      stage $m$ of $R$ (Definition~\ref{def:in-stage}); if $(n,a)$ has no dependency, the clause
+      holds for every $m$. For $s=(g,w)$: the element $\psres{\chupto F{\ell+1}}{v_{\ell+1}}(w)$
+      lies in stage $m$ of $R$.
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Restricting a lax system of relative cell complexes to the bottom]
+  \label{thm:restriction-lax-system}
+  \lean{HomotopyHypothesis.Model.LaxSystem.restrictLeg_relCellComplex}
+  \leanok
+  \uses{def:rel-cellular, def:tower-composite, def:finite-tower-generators,
+    def:restricts-complexes, def:lax-system, def:rel-cell-complex, def:cell-dependencies,
+    def:lax-compatible-family, def:chain-colimit-unbundled, def:tower-index, def:attaches-exactly,
+    def:restrict-model}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a presentation
+  $P=(\celltower T,\lambda)$ as a relative cellular morphism, with chain $(\gext C_\ell)_\ell$,
+  steps $F_\ell$ and composites $\chupto F\ell$, such that $\chupto F\ell$ restricts relative cell
+  complexes with $\gensysupto\ell$ for every $\ell$ (Definitions~\ref{def:restricts-complexes}
+  and~\ref{def:finite-tower-generators}). Let $(\modstage X\ell,i_\ell)_\ell$ be a lax system
+  along the chain, and for every $\ell$ let $Q_\ell$ be a presentation of $i_\ell$ as a relative
+  cell complex and $\delta_\ell$ dependencies for $Q_\ell$ through $\chupto F\ell$. Let $Z$ be a
+  model of $\gext D$ and $v_\ell\colon\modstage X\ell\to\psres{\lambda_\ell}Z$ morphisms of
+  models of $\gext C_\ell$ whose restrictions to the bottom
+  $\psres{\chupto F\ell}{v_\ell}\colon\psres{\chupto F\ell}{\modstage X\ell}\to\psres FZ$ form a
+  colimit cocone in $\Mod{\gext C}$ of the restriction of the lax system to the bottom
+  (Definitions~\ref{def:lax-compatible-family} and~\ref{def:chain-colimit-unbundled}). Then
+  $\psres{\chupto F0}{v_0}$ has a presentation $R$ as a relative cell complex of models of
+  $\gext C$ that attaches exactly the cells of the tower index set, with their stage clauses
+  for $(\delta_\ell)_\ell$ and $R$ (Definitions~\ref{def:tower-index}
+  and~\ref{def:attaches-exactly}).
+\end{theorem}
+
+\begin{proof}
+  \uses{def:restricts-complexes, def:restriction-index, def:in-stage,
+    def:element-family-at-most-one, thm:flatten, def:lax-system}
+  \leanok
+  Step 1: each level restricts. By hypothesis, the restriction
+  $j_\ell=\psres{\chupto F\ell}{i_\ell}$ (Definition~\ref{def:lax-system}) has a presentation
+  $T_\ell$ that attaches exactly the cells of $\residx{\gensysupto\ell}{Q_\ell}$ with their stage
+  clauses for $\delta_\ell$ and $T_\ell$ (Definition~\ref{def:restriction-index}).
+
+  Step 2: dependencies for the flattening. Give each cell of $T_\ell$, attached at step $k$, an
+  optional element of the stage $k$ of $T_\ell$
+  (Definition~\ref{def:element-family-at-most-one}): a preimage in that stage of the element its
+  stage clause names (Definition~\ref{def:in-stage}), which is the image
+  $\lambda^{Q_\ell}_n(x)$ of the dependency of a cell of $Q_\ell$, or the element $w$ of a
+  generated cell $(g,w)$; and nothing for a cell of $Q_\ell$ without a dependency.
+
+  Step 3: flatten. The $j_\ell$ are the steps of the chain of which the
+  $\psres{\chupto F\ell}{v_\ell}$ form a colimit cocone, so Theorem~\ref{thm:flatten} composes the
+  $T_\ell$ into one presentation $R$ of $\psres{\chupto F0}{v_0}$, with a bijection of its indices
+  with the indices of all the $T_\ell$, each cell attached at a step whose source stage contains
+  the image in $\psres FZ$ of its optional element. Composed with the bijections of the $T_\ell$
+  onto the $\residx{\gensysupto\ell}{Q_\ell}$, this is a bijection onto the tower index set. The
+  flattened cell of an index of $T_\ell$ is its cell carried by
+  $\psres{\chupto F{\ell+1}}{v_{\ell+1}}$, which is the cell of Definition~\ref{def:tower-index}(2),
+  and the images of the optional elements are the elements named by the stage clauses of
+  Definition~\ref{def:tower-index}(3). The compatibility of the $v_\ell$ is not needed.
+\end{proof}
+
+\begin{remark}[The hypothesis on the composites]
+  \label{rem:restriction-lax-system}
+  By Theorem~\ref{thm:restriction-finite-tower}(1), the hypothesis of
+  Theorem~\ref{thm:restriction-lax-system} on the composites $\chupto F\ell$ holds when attaching
+  cells to models of $\gext C$ is injective at the objects receiving a globe; this is how the
+  theorem is used below. A gluing of the lax system provides the morphisms $v_\ell$
+  (Theorem~\ref{thm:glue-exists}), and then the $v_\ell$ are moreover compatible, which the
+  theorem does not use. In the formalization the restriction $\psres{\chupto F0}{v_0}$ is a
+  morphism into $\psres FZ$ only through the equation $\lambda_0\circ\chupto F0=F$, and the
+  restrictions of the $v_\ell$ are read through the equations
+  $\lambda_\ell\circ\chupto F\ell=F$ (Remark~\ref{rem:glue-transports}).
+\end{remark}
+
+\subsection{The free tower}
+\label{sec:restriction-towers-free}
+
+\begin{definition}[The free tower of a model]
+  \label{def:free-tower}
+  \lean{HomotopyHypothesis.Model.freeStage, HomotopyHypothesis.Model.freeTower,
+    HomotopyHypothesis.Model.freeTowerComplex}
+  \leanok
+  \uses{def:cellular-tower, def:attach-injective, def:free-base, def:operation-model, def:iso-ops,
+    def:operation-model-unit, def:lax-system, def:operation-tower-complex, def:presentation-push,
+    def:operation-tower, def:restrict-model, def:operation-colimit}
+  Let $\celltower T$ be a cellular tower from a globular extension $\gext C$, with chain
+  $(\gext C_\ell)_\ell$, steps $F_\ell$ and filler data $K_\ell=(I_\ell,p_\ell,h_\ell)$, where
+  $p_{\ell,j}$ is at $S_{\ell,j}$, such that attaching cells to models of $\gext C_\ell$ is
+  injective at $S_{\ell,j}$ for every $\ell\ge0$ and every $j\in I_\ell$. Let $X$ be a model of
+  $\gext C$. The \emph{free tower} of $X$ is the lax system $(\freest X\ell,\eta_\ell)_\ell$
+  along the chain of $\celltower T$ (Definition~\ref{def:lax-system}) defined by recursion on
+  $\ell$: $\freest X0=X$; $\freest X{\ell+1}=\opmodel{\freebase{\freest X\ell}}$ is the
+  operation model of the free base of $\freest X\ell$ for $K_\ell$
+  (Definitions~\ref{def:free-base} and~\ref{def:operation-model}), a model of
+  $\gext C_{\ell+1}$; and $\eta_\ell=\opunit{\freebase{\freest X\ell}}\colon\freest X\ell\to
+  \psres{F_\ell}{\freest X{\ell+1}}$ is its unit (Definition~\ref{def:operation-model-unit}). The
+  \emph{presentation} of $\eta_\ell$ is the operation complex of $\freebase{\freest X\ell}$
+  (Definition~\ref{def:operation-tower-complex}) pushed along
+  $\opiso{\freebase{\freest X\ell}}^{-1}$ (Definition~\ref{def:presentation-push}).
+\end{definition}
+
+\begin{proof}
+  \uses{def:cellular-tower, lem:operation-tower-injective, def:operation-model-unit}
+  \leanok
+  The construction is well defined. The step $F_\ell$ adjoins exactly the fillers of $K_\ell$
+  (Definition~\ref{def:cellular-tower}), and the steps of the operation tower of the free base
+  are injective at every $S_{\ell,j}$ (Lemma~\ref{lem:operation-tower-injective}), so the
+  operation model is defined. The pushed presentation presents
+  $\opiso{\freebase{\freest X\ell}}^{-1}\circ\lambda_0$, which is $\eta_\ell$ by
+  Definition~\ref{def:operation-model-unit}.
+\end{proof}
+
+\begin{theorem}[The gluing of the free tower is a free model]
+  \label{thm:free-tower}
+  \lean{HomotopyHypothesis.Model.isFreeModel_glue}
+  \leanok
+  \uses{def:rel-cellular, def:attach-injective, def:free-tower, def:lax-compatible-family,
+    def:chain-colimit-unbundled, def:free-model, def:lax-system, def:restrict-model}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a presentation
+  $P=(\celltower T,\lambda)$ as a relative cellular morphism, where $\celltower T$ has chain
+  $(\gext C_\ell)_\ell$, steps $F_\ell$ and filler data $K_\ell=(I_\ell,p_\ell,h_\ell)$ with
+  $p_{\ell,j}$ at $S_{\ell,j}$, such that attaching cells to models of $\gext C_\ell$ is
+  injective at $S_{\ell,j}$ for every $\ell$ and every $j\in I_\ell$. Let $X$ be a model of
+  $\gext C$, $Z$ a model of $\gext D$, and $v_\ell\colon\freest X\ell\to\psres{\lambda_\ell}Z$ a
+  compatible family of morphisms of models out of the free tower of $X$
+  (Definition~\ref{def:lax-compatible-family}) whose restriction to the bottom is a colimit
+  cocone in $\Mod{\gext C}$ of the restriction of the free tower to the bottom
+  (Definition~\ref{def:chain-colimit-unbundled}). Then
+  $\psres{\chupto F0}{v_0}\colon X\to\psres FZ$ exhibits $Z$ as a free model of $\gext D$ on $X$
+  along $F$ (Definition~\ref{def:free-model}).
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:operation-model-free, def:free-model-lift, lem:free-model-lift,
+    thm:glue-universal, lem:presheaf-restrict-functorial, lem:tower-composite-leg}
+  \leanok
+  Let $W$ be a model of $\gext D$ and $f\colon X\to\psres FW$ a morphism of models.
+
+  First, the family of $f$. Define $f_\ell\colon\freest X\ell\to\psres{\lambda_\ell}W$ by
+  recursion: $f_0=f$, read through $\lambda_0\circ\chupto F0=F$
+  (Lemma~\ref{lem:tower-composite-leg}); and $f_{\ell+1}$ is the
+  factorization through the free model $\eta_\ell$ (Lemma~\ref{lem:operation-model-free} and
+  Definition~\ref{def:free-model-lift}) of $f_\ell$, read through
+  $\psres{F_\ell}{(\psres{\lambda_{\ell+1}}W)}=\psres{\lambda_\ell}W$. By
+  Lemma~\ref{lem:free-model-lift}, $\psres{F_\ell}{f_{\ell+1}}\circ\eta_\ell=f_\ell$, so the family
+  is compatible, and $f_{\ell+1}$ is the only morphism with this property.
+
+  Existence. Theorem~\ref{thm:glue-universal} gives a morphism of models $t\colon Z\to W$ with
+  $\psres{\lambda_\ell}t\circ v_\ell=f_\ell$ for every $\ell$; at $\ell=0$, restricted along
+  $\chupto F0$ and read through the transports (Remark~\ref{rem:restrict-transport-encoding} and
+  Lemma~\ref{lem:presheaf-restrict-functorial}), this is $\psres Ft\circ\psres{\chupto F0}{v_0}=f$.
+
+  Uniqueness. Let $t'\colon Z\to W$ satisfy $\psres F{t'}\circ\psres{\chupto F0}{v_0}=f$. By
+  induction on $\ell$, $\psres{\lambda_\ell}{t'}\circ v_\ell=f_\ell$: at $0$ this is the hypothesis
+  on $t'$; at $\ell+1$, by the compatibility of $v$ at $\ell$,
+  $\psres{F_\ell}{(\psres{\lambda_{\ell+1}}{t'}\circ v_{\ell+1})}\circ\eta_\ell
+  =\psres{\lambda_\ell}{t'}\circ v_\ell=f_\ell$, so
+  $\psres{\lambda_{\ell+1}}{t'}\circ v_{\ell+1}=f_{\ell+1}$ by the uniqueness of the
+  factorization (Lemma~\ref{lem:free-model-lift}). The uniqueness in
+  Theorem~\ref{thm:glue-universal} gives $t'=t$. The compatibility of the $v_\ell$ is used only
+  here.
+\end{proof}
+
+\begin{definition}[The generated elements along an isomorphism of models]
+  \label{def:free-index-iso-map}
+  \lean{HomotopyHypothesis.Model.freeIdxMap}
+  \leanok
+  \uses{def:generator-system, def:free-index, def:iso, def:model-cat}
+  Let $G\colon\gext C\to\gext D$ be a morphism of globular extensions with a generator system
+  $\Gamma$, and $e\colon Z_1\iso Z_2$ an isomorphism of models of $\gext D$. The map
+  $\genelts\Gamma e\colon\genelts\Gamma{Z_1}\to\genelts\Gamma{Z_2}$
+  (Definition~\ref{def:free-index}(1)) is given by
+  \[
+    \genelts\Gamma e(g,w)=(g,e(w)),
+  \]
+  where $e(w)\in Z_2(G(\arity g))$ is the image of $w\in Z_1(G(\arity g))$.
+\end{definition}
+
+\begin{lemma}[The free-unit presentations move between free models]
+  \label{lem:free-unit-transfer}
+  \lean{HomotopyHypothesis.Model.freeIdx_transfer, HomotopyHypothesis.Model.freeIdxMap_bijective}
+  \leanok
+  \uses{def:generator-system, def:free-index, def:free-index-iso-map, def:free-model,
+    def:rel-cell-complex, def:attaches-exactly, def:iso, def:restrict-model}
+  Let $G\colon\gext C\to\gext D$ be a morphism of globular extensions with a generator system
+  $\Gamma$.
+  \begin{enumerate}
+    \item[(1)] Let $Z_1$ and $Z_2$ be models of $\gext D$ and $e\colon Z_1\iso Z_2$ an isomorphism
+      of models. Then the map
+      $\genelts\Gamma e\colon\genelts\Gamma{Z_1}\to\genelts\Gamma{Z_2}$
+      (Definition~\ref{def:free-index-iso-map}) is a bijection.
+    \item[(2)] Let $X$ be a model of $\gext C$, and $\eta_1\colon X\to\psres G{Z_1}$ and
+      $\eta_2\colon X\to\psres G{Z_2}$ morphisms of models that exhibit $Z_1$ and $Z_2$ as free
+      models of $\gext D$ on $X$ along $G$. If $\eta_1$ has a presentation $Q_1$ that attaches
+      exactly the cells of $\genelts\Gamma{Z_1}$ with their stage clauses for $Q_1$
+      (Definition~\ref{def:free-index}), then $\eta_2$ has a presentation $Q_2$ that attaches
+      exactly the cells of $\genelts\Gamma{Z_2}$ with their stage clauses for $Q_2$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:free-model-unique, def:presentation-push, lem:presentation-push,
+    lem:cell-to-restrict-map, def:presheaf-hom, lem:attaches-exactly-transport}
+  \leanok
+  (1) The inverse is $(g,w)\mapsto(g,e^{-1}(w))$. (2) By Lemma~\ref{lem:free-model-unique} there
+  is an isomorphism $e\colon Z_1\iso Z_2$ with $\psres Ge\circ\eta_1=\eta_2$. The presentation
+  $\modpush{(\psres Ge)}{Q_1}$ (Definition~\ref{def:presentation-push}) presents $\eta_2$. The
+  isomorphism $\psres Ge$ carries the cell of $(g,w)$ to the cell of $(g,e(w))$, since
+  $e(\modres{\genfill g}w)=\modres{\genfill g}{(e(w))}$ by naturality
+  (Definition~\ref{def:presheaf-hom}) and Lemma~\ref{lem:cell-to-restrict-map}(1); and if $w$ lies
+  in stage $m$ of $Q_1$, then $e(w)$ lies in stage $m$ of the pushed presentation
+  (Lemma~\ref{lem:presentation-push}(2)). Lemma~\ref{lem:attaches-exactly-transport}(2) and then
+  (1), along the bijection of~(1), give the claim.
+\end{proof}
+
+\begin{theorem}[The units of free models along a relative cellular morphism]
+  \label{thm:free-unit-tower}
+  \lean{HomotopyHypothesis.Globular.RelCellular.freeUnitsComplexes}
+  \leanok
+  \uses{def:attach-injective, def:rel-cellular, def:presentation-generators,
+    def:free-units-complexes}
+  Let $\gext C$ be a globular extension such that attaching cells to models of $\gext C$ is
+  injective at the objects receiving a globe (Definition~\ref{def:attach-injective}), and let
+  $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism (Definition~\ref{def:rel-cellular}). Then the units of free models
+  along $F$ are relative cell complexes with the generator system $\gensys P$ of $P$
+  (Definitions~\ref{def:free-units-complexes} and~\ref{def:presentation-generators}).
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:restriction-finite-tower, cor:tower-step-injective, def:free-tower,
+    thm:glue-exists, thm:free-tower, thm:restriction-lax-system, def:tower-index,
+    lem:presentation-generator-arity, lem:generator-arity-receives-globe,
+    lem:receives-globe-image, lem:complex-injective-invariant,
+    lem:model-chain-steps-injective, lem:model-chain-injective, lem:new-elements,
+    lem:count-from-stage, lem:finite-tower-generators, lem:finite-tower-generator-fillers,
+    def:stage-operations, thm:filling-model-objects, lem:attaches-exactly-transport,
+    lem:free-unit-transfer}
+  \leanok
+  Step 1: the stages. By Theorem~\ref{thm:restriction-finite-tower}(2), attaching cells to
+  models of every stage $\gext C_\ell$ is injective at the objects receiving a globe, in
+  particular at the objects of the pairs of $K_\ell$ (Corollary~\ref{cor:tower-step-injective}).
+  The latter builds the free tower $(\freest X\ell,\eta_\ell)_\ell$ of $X$
+  (Definition~\ref{def:free-tower}); the former is used for counting.
+
+  Step 2: a free model with a presentation. By Theorem~\ref{thm:glue-exists} there are a model
+  $Z_0$ of $\gext D$ and a compatible family $v_\ell\colon\freest X\ell\to\psres{\lambda_\ell}{Z_0}$
+  whose restriction to the bottom is a colimit cocone; by Theorem~\ref{thm:free-tower},
+  $\eta_0=\psres{\chupto F0}{v_0}\colon X\to\psres F{Z_0}$ is a free model on $X$. Give the cell of
+  a pair $(j,w)$ in the presentation of $\eta_\ell$ the dependency $w$, moved along
+  $\chupto F\ell(\chuptoinv F\ell(S_{\ell,j}))=S_{\ell,j}$.
+  Theorem~\ref{thm:restriction-lax-system}, whose hypothesis on the composites is
+  Theorem~\ref{thm:restriction-finite-tower}(1), gives a presentation $R$ of $\eta_0$ that attaches
+  exactly the cells of the tower index set (Definition~\ref{def:tower-index}).
+
+  Step 3: the reindexing. A generator $g=(k,j)$ of the tower has the arity
+  $\arity g=\chuptoinv Fk(S_{k,j})$ (Lemma~\ref{lem:presentation-generator-arity}(2)). Send the
+  cell of a pair $(j,w)$ attached at any step of the presentation of $\eta_k$ to $(g,w')$, with
+  $w'$ the image under $v_{k+1}$ of the image of $w$ in the target
+  $\psres{F_k}{\freest X{k+1}}$ of the presentation, read at
+  $\lambda_{k+1}(F_k(S_{k,j}))=F(\arity g)$; and a generated cell $(g'',w)$ of the restriction of
+  level $\ell$ to $(\genupto\ell(g''),w')$, with $w'$ the image of $w$ under
+  $\psres{\chupto F{\ell+1}}{v_{\ell+1}}$, read at the arity of $\genupto\ell(g'')$
+  (Lemma~\ref{lem:finite-tower-generator-fillers}(1)). This map carries the cells: the cell of a
+  pair $(j,w)$ is an operation value of the operation tower
+  (Definition~\ref{def:stage-operations}), which the isomorphism of the operation model carries
+  to the operation of the fillers at the image of $w$ (Theorem~\ref{thm:filling-model-objects}),
+  and $v_{k+1}$ carries that to $\modres{\genfill g}{w'}$; a generated cell carries over by
+  Lemma~\ref{lem:finite-tower-generator-fillers}(2). It carries the stage clauses, because the
+  dependencies and the elements named by the clauses are the elements $w'$, read at other
+  objects.
+
+  Step 4: the counting. Fix $g=(k,j)$ and read everything at $b=\arity g$, which receives a
+  globe (Lemma~\ref{lem:generator-arity-receives-globe}). At $b$, the step of the restriction of
+  the free tower to the bottom at level $n$ is the unit $\eta_n$ at the object $\chupto Fn(b)$,
+  which receives a globe (Lemma~\ref{lem:receives-globe-image}(2)); the unit is the leg at $0$
+  of the operation complex followed by an isomorphism, hence injective there
+  (Lemma~\ref{lem:complex-injective-invariant}), by Step~1. So the legs
+  $\psres{\chupto F\ell}{v_\ell}$ are injective at $b$
+  (Lemma~\ref{lem:model-chain-steps-injective}); at $\ell=k+1$ this says that $v_{k+1}$ is
+  injective at $F_k(S_{k,j})=\chupto F{k+1}(b)$. Injectivity of the reindexing, for two indices
+  with the same image, which then have the same generator $g$: two pair cells of level $k$ have
+  elements with the same image in the colimit of the operation tower of level $k$, and are equal
+  because its leg at $0$ is injective at $S_{k,j}$ (Lemma~\ref{lem:model-chain-injective}) and its
+  new elements are carried injectively, outside the image of that leg
+  (Lemma~\ref{lem:new-elements}); a pair cell of level $k$ and a generated cell, whose level is
+  greater than $k$ (Lemma~\ref{lem:finite-tower-generators}(1)), never have the same image, since
+  the first element lies in stage $k+1$ of the restriction to the bottom and the second is new at
+  a later stage; and two generated cells are new at the same stage, hence have the same level,
+  generator and element (Lemma~\ref{lem:finite-tower-generators}(2)). Surjectivity: by
+  Lemma~\ref{lem:count-from-stage} from the stage $k+1$, an element $w'\in Z_0(F(b))$ is the image
+  of an element of stage $k+1$, the target of the presentation of $\eta_k$, which by
+  Lemma~\ref{lem:new-elements} for the operation tower of level $k$ comes from stage $0$ (a cell
+  of a pair at step $0$, nothing being given in the free base) or is new at a later stage (a cell
+  of a pair at a later step); or it is new at a stage $k+1+n+1$, and is the element of a generated
+  cell of level $k+1+n$ whose generator $g''$ has $\genupto{k+1+n}(g'')=g$
+  (Lemma~\ref{lem:finite-tower-generators}(3)).
+
+  Step 5: every free model. By Lemma~\ref{lem:attaches-exactly-transport}(1), $R$ attaches exactly
+  the cells of $\genelts{\gensys P}{Z_0}$ with their stage clauses. The given unit $\eta$ is a
+  free model on $X$ as well, so Lemma~\ref{lem:free-unit-transfer}(2) moves the presentation to
+  $\eta$.
+\end{proof}
+
+\subsection{The attachment tower}
+\label{sec:restriction-towers-attach}
+
+In this part $X$ is a model of $\gext D$, and $\tau$ denotes the identifications
+$\psres{F_\ell}{(\psres{\lambda_{\ell+1}}Y)}=\psres{\lambda_\ell}Y$ given by the cocone equations
+$\lambda_{\ell+1}\circ F_\ell=\lambda_\ell$, for models $Y$ of $\gext D$
+(Remark~\ref{rem:glue-transports}). An attachment of cells to $X$ along cell data $L$ is built as
+the gluing of a tower of operation models. Level $0$ is the restriction $\psres{\lambda_0}X$ with
+the cells of $L$ to attach; at each level the elements coming from $X$ carry the operation
+values given by the fillers of $\gext D$, and the operation model adds cells for all the other
+elements.
+
+\begin{definition}[The operations of a step on the restriction of a model]
+  \label{def:attachment-step-operations}
+  \lean{HomotopyHypothesis.Model.legOps}
+  \leanok
+  \uses{def:rel-cellular, def:filler-operations, def:operations, def:operations-of-boundary,
+    def:restrict-model, def:transport}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a presentation
+  $P=(\celltower T,\lambda)$ as a relative cellular morphism, where $\celltower T$ has chain
+  $(\gext C_\ell)_\ell$, steps $F_\ell$ and filler data $K_\ell=(I_\ell,p_\ell,h_\ell)$ with
+  $p_{\ell,j}$ at $S_{\ell,j}$, and let $X$ be a model of $\gext D$ and $\ell\ge0$. The
+  \emph{operations of step $\ell$} on $\psres{\lambda_\ell}X$ are the operations
+  $\theta^{X,\ell}$ for the pairs of $K_\ell$ given by
+  \[
+    \ops{\theta^{X,\ell}}j(x)=\tau\bigl(\ops{\fillops{\psres{\lambda_{\ell+1}}X}}j(\tau^{-1}(x))\bigr)
+      \qquad\text{for }x\in(\psres{\lambda_\ell}X)(S_{\ell,j}):
+  \]
+  the operations of the fillers of $K_\ell$ on $\psres{F_\ell}{(\psres{\lambda_{\ell+1}}X)}$
+  (Definition~\ref{def:filler-operations}), read on $\psres{\lambda_\ell}X$
+  (Definition~\ref{def:operations-of-boundary}).
+\end{definition}
+
+\begin{proof}
+  \uses{lem:operations-boundary, lem:pair-boundary-natural, lem:presheaf-bdry-of-map}
+  \leanok
+  The operations are well defined: the boundary of
+  $\tau(\ops{\fillops{\psres{\lambda_{\ell+1}}X}}j(\tau^{-1}(x)))$ is the image under $\tau$ of the
+  boundary datum of $\tau^{-1}(x)$ at $p_{\ell,j}$, by Lemmas~\ref{lem:operations-boundary},
+  \ref{lem:presheaf-bdry-of-map} and~\ref{lem:pair-boundary-natural}, which is $\pbd{p_{\ell,j}}x$.
+\end{proof}
+
+\begin{definition}[A level of the attachment tower]
+  \label{def:attachment-level}
+  \lean{HomotopyHypothesis.Model.AttachLevel, HomotopyHypothesis.Model.attachBase,
+    HomotopyHypothesis.Model.AttachLevel.opBase}
+  \leanok
+  \uses{def:rel-cellular, def:attachment-step-operations, def:receives-globe, def:cell-data,
+    def:operation-base, def:restrict-model}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a presentation
+  $P=(\celltower T,\lambda)$ as a relative cellular morphism, where $\celltower T$ has chain
+  $(\gext C_\ell)_\ell$ and filler data $K_\ell=(I_\ell,p_\ell,h_\ell)$ with $p_{\ell,j}$ at
+  $S_{\ell,j}$, and let $X$ be a model of $\gext D$ and $\ell\ge0$.
+  \begin{enumerate}
+    \item[(1)] A \emph{level} at $\ell$ is a triple $(X',b,L)$ of a model $X'$ of $\gext C_\ell$, a
+      morphism of models $b\colon\psres{\lambda_\ell}X\to X'$, the \emph{base map}, such that the
+      map $b\colon(\psres{\lambda_\ell}X)(c)\to X'(c)$ is injective for every object $c$ of
+      $\gext C_\ell$ that receives a globe (Definition~\ref{def:receives-globe}), and cell data
+      $L$ on $X'$, the cells to attach at the next step.
+    \item[(2)] For a model $X'$ of $\gext C_\ell$, a morphism of models
+      $b\colon\psres{\lambda_\ell}X\to X'$ and cell data $L$ on $X'$, the \emph{operation base} of
+      $(X',b,L)$ is the operation base for $K_\ell$ with base $X'$, in which the elements carrying
+      a given value are the elements $b(x)$, the given value at $b(x)$ being
+      $b(\ops{\theta^{X,\ell}}j(x))$ for a preimage $x$ chosen once, with $\theta^{X,\ell}$ the
+      operations of step $\ell$ (Definition~\ref{def:attachment-step-operations}), and whose extra
+      cell data are $L$ (Definition~\ref{def:operation-base}). The operation base of a level is
+      that of its triple.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:attachment-step-operations, lem:operations-boundary, lem:pair-boundary-natural,
+    lem:presheaf-bdry-of-map}
+  \leanok
+  The operation base is well defined: the given value at $b(x)$ has the boundary
+  $b(\pbd{p_{\ell,j}}x)=\pbd{p_{\ell,j}}{(b(x))}$, by Lemmas~\ref{lem:operations-boundary},
+  \ref{lem:presheaf-bdry-of-map} and~\ref{lem:pair-boundary-natural}, since
+  $\ops{\theta^{X,\ell}}j(x)$ has the boundary datum $\pbd{p_{\ell,j}}x$
+  (Definition~\ref{def:attachment-step-operations}).
+\end{proof}
+
+\begin{definition}[The next stage of a level]
+  \label{def:attachment-level-next}
+  \lean{HomotopyHypothesis.Model.AttachLevel.nextObj, HomotopyHypothesis.Model.AttachLevel.unit}
+  \leanok
+  \uses{def:rel-cellular, def:attachment-level, def:attach-injective, def:operation-model,
+    def:operation-model-unit, def:restrict-model}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a presentation
+  $P=(\celltower T,\lambda)$ as a relative cellular morphism, where $\celltower T$ has chain
+  $(\gext C_\ell)_\ell$, steps $F_\ell$ and filler data $K_\ell=(I_\ell,p_\ell,h_\ell)$ with
+  $p_{\ell,j}$ at $S_{\ell,j}$, let $X$ be a model of $\gext D$ and $\ell\ge0$, and suppose that
+  attaching cells to models of $\gext C_\ell$ is injective at $S_{\ell,j}$ for every
+  $j\in I_\ell$ (Definition~\ref{def:attach-injective}). Let $(X',b,L)$ be a level at $\ell$, with
+  operation base $B$ (Definition~\ref{def:attachment-level}).
+  \begin{enumerate}
+    \item[(1)] The \emph{next stage} of the level is the operation model $\opmodel B$, a model
+      of $\gext C_{\ell+1}$ (Definition~\ref{def:operation-model}).
+    \item[(2)] Its \emph{unit} is the unit $\opunit B\colon X'\to\psres{F_\ell}{\opmodel B}$ of
+      the operation model (Definition~\ref{def:operation-model-unit}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:operation-tower-injective}
+  \leanok
+  The constructions are well defined: the steps of the operation tower of $B$ are injective at
+  every $S_{\ell,j}$ (Lemma~\ref{lem:operation-tower-injective}), so $\opmodel B$ and
+  $\opunit B$ are defined.
+\end{proof}
+
+\begin{definition}[The next base map of a level]
+  \label{def:attachment-level-next-base}
+  \lean{HomotopyHypothesis.Model.AttachLevel.liftMap,
+    HomotopyHypothesis.Model.AttachLevel.nextBase}
+  \leanok
+  \uses{def:rel-cellular, def:attachment-level, def:attachment-level-next, def:attach-injective,
+    def:restrict-model, def:model-cat, def:transport}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a presentation
+  $P=(\celltower T,\lambda)$ as a relative cellular morphism, where $\celltower T$ has chain
+  $(\gext C_\ell)_\ell$, steps $F_\ell$ and filler data $K_\ell=(I_\ell,p_\ell,h_\ell)$ with
+  $p_{\ell,j}$ at $S_{\ell,j}$, let $X$ be a model of $\gext D$ and $\ell\ge0$, and suppose that
+  attaching cells to models of $\gext C_\ell$ is injective at $S_{\ell,j}$ for every
+  $j\in I_\ell$. Let $(X',b,L)$ be a level at $\ell$, with operation base $B$, next stage
+  $\opmodel B$ and unit $\opunit B$ (Definitions~\ref{def:attachment-level}
+  and~\ref{def:attachment-level-next}).
+  \begin{enumerate}
+    \item[(1)] The \emph{lifted base map} of the level is the composite
+      \[
+        \opunit B\circ b\circ\tau\colon\psres{F_\ell}{(\psres{\lambda_{\ell+1}}X)}\to
+          \psres{F_\ell}{\opmodel B},
+      \]
+      a morphism of models of $\gext C_\ell$, where
+      $\tau\colon\psres{F_\ell}{(\psres{\lambda_{\ell+1}}X)}\to\psres{\lambda_\ell}X$ is the
+      transport morphism (Definition~\ref{def:transport}(1)) in $\Mod{\gext C_\ell}$ of the
+      equation $\psres{F_\ell}{(\psres{\lambda_{\ell+1}}X)}=\psres{\lambda_\ell}X$ given by
+      $\lambda_{\ell+1}\circ F_\ell=\lambda_\ell$.
+    \item[(2)] The \emph{next base map} of the level is the morphism of models
+      $b'\colon\psres{\lambda_{\ell+1}}X\to\opmodel B$ of $\gext C_{\ell+1}$ with
+      $\psres{F_\ell}{b'}=\opunit B\circ b\circ\tau$, chosen once.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:receives-globe-image, lem:operation-model-unit-ops, thm:filling-model-morphisms,
+    def:attachment-level, def:attachment-step-operations}
+  \leanok
+  The next base map is well defined. The lifted base map commutes with the
+  operations of the fillers of $K_\ell$: $\tau$ carries the operations of the fillers on
+  $\psres{F_\ell}{(\psres{\lambda_{\ell+1}}X)}$ to $\theta^{X,\ell}$, by
+  Definition~\ref{def:attachment-step-operations}; $b$ carries $\ops{\theta^{X,\ell}}j(x)$ to
+  the given value at the element $b(x)$, because $S_{\ell,j}$ receives a globe
+  (Lemma~\ref{lem:receives-globe-image}(1)), so $b$ is injective there and the chosen preimage
+  of $b(x)$ is $x$; and $\opunit B$ carries given values to the operations of the fillers on
+  $\psres{F_\ell}{\opmodel B}$ (Lemma~\ref{lem:operation-model-unit-ops}). So
+  Theorem~\ref{thm:filling-model-morphisms} gives a morphism $b'$ with
+  $\psres{F_\ell}{b'}=\opunit B\circ b\circ\tau$, and there is exactly one.
+\end{proof}
+
+\begin{lemma}[The lift equation of the attachment tower]
+  \label{lem:attachment-tower-lift}
+  \lean{HomotopyHypothesis.Model.AttachLevel.liftMap_commutesWithOps,
+    HomotopyHypothesis.Model.AttachLevel.nextBase_spec, HomotopyHypothesis.Model.legOps_natural}
+  \leanok
+  \uses{def:attachment-level, def:operations, def:filler-operations, def:attach-injective,
+    def:restrict-model, def:attachment-level-next, def:attachment-level-next-base, def:rel-cellular,
+    def:attachment-step-operations}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a presentation
+  $P=(\celltower T,\lambda)$ as a relative cellular morphism, with filler data
+  $K_\ell=(I_\ell,p_\ell,h_\ell)$ and $p_{\ell,j}$ at $S_{\ell,j}$, and let $X$ be a model of
+  $\gext D$.
+  \begin{enumerate}
+    \item[(1)] Let $\ell\ge0$ be such that attaching cells to models of $\gext C_\ell$ is injective
+      at $S_{\ell,j}$ for every $j\in I_\ell$, and let $(X',b,L)$ be a level at $\ell$ with
+      operation base $B$, next stage $\opmodel B$, unit $\opunit B$ and next base map $b'$
+      (Definitions~\ref{def:attachment-level}, \ref{def:attachment-level-next}
+      and~\ref{def:attachment-level-next-base}). Then the lifted base map
+      $\opunit B\circ b\circ\tau\colon\psres{F_\ell}{(\psres{\lambda_{\ell+1}}X)}\to
+      \psres{F_\ell}{\opmodel B}$ commutes with the operations of the fillers of $K_\ell$ on
+      $\psres{F_\ell}{(\psres{\lambda_{\ell+1}}X)}$ and on $\psres{F_\ell}{\opmodel B}$
+      (Definition~\ref{def:operations}), and $\psres{F_\ell}{b'}=\opunit B\circ b\circ\tau$.
+    \item[(2)] For every morphism of models $g\colon X\to W$ of $\gext D$ and every $\ell\ge0$,
+      the restriction $\psres{\lambda_\ell}g$ commutes with the operations $\theta^{X,\ell}$ and
+      $\theta^{W,\ell}$ of step $\ell$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:attachment-level, def:attachment-level-next-base, def:attachment-step-operations,
+    lem:receives-globe-image, lem:operation-model-unit-ops, thm:filling-model-morphisms, lem:filling-bijective,
+    lem:restrict-faithful, lem:restrict-commutes-operations}
+  \leanok
+  (1) First, the commutation, at an element $x$ of $(\psres{\lambda_\ell}X)(S_{\ell,j})$. The
+  transport $\tau$ carries the operations of the fillers of $K_\ell$ on
+  $\psres{F_\ell}{(\psres{\lambda_{\ell+1}}X)}$ to the operations $\theta^{X,\ell}$, by
+  Definition~\ref{def:attachment-step-operations}. The base map $b$ carries
+  $\ops{\theta^{X,\ell}}j(x)$ to the given value at $b(x)$: the object $S_{\ell,j}$ receives a globe
+  (Lemma~\ref{lem:receives-globe-image}(1)), so $b$ is injective there, by the definition of a
+  level, and the preimage of $b(x)$ chosen in Definition~\ref{def:attachment-level}(2) is $x$.
+  The unit $\opunit B$ carries the given values to the operations of the fillers on
+  $\psres{F_\ell}{\opmodel B}$ (Lemma~\ref{lem:operation-model-unit-ops}). Next, the equation.
+  By the commutation, Theorem~\ref{thm:filling-model-morphisms} gives a morphism of models whose
+  restriction along $F_\ell$ is $\opunit B\circ b\circ\tau$, and $b'$ is the one chosen in
+  Definition~\ref{def:attachment-level-next-base}(2). It is the only morphism with this property, since
+  $F_\ell$ is surjective on objects (Lemma~\ref{lem:filling-bijective}) and restriction along it
+  is faithful (Lemma~\ref{lem:restrict-faithful}). (2) The transports $\tau$ are natural in the
+  model (Remark~\ref{rem:restrict-transport-encoding}), and
+  $\psres{F_\ell}{(\psres{\lambda_{\ell+1}}g)}$ commutes with the operations of the fillers
+  (Lemma~\ref{lem:restrict-commutes-operations}).
+\end{proof}
+
+\begin{lemma}[The next base map is injective at the objects receiving a globe]
+  \label{lem:attachment-tower-injective}
+  \lean{HomotopyHypothesis.Model.AttachLevel.nextBase_injective}
+  \leanok
+  \uses{def:attachment-level, def:attach-injective, def:receives-globe,
+    def:attachment-level-next-base,
+    def:rel-cellular, def:restrict-model}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a presentation
+  $P=(\celltower T,\lambda)$ as a relative cellular morphism, $X$ a model of $\gext D$, and
+  $\ell\ge0$ such that attaching cells to models of $\gext C_\ell$ is injective at the objects
+  receiving a globe. Let $(X',b,L)$ be a level at $\ell$ (Definition~\ref{def:attachment-level};
+  its next base map is defined, Definition~\ref{def:attachment-level-next-base}, since the objects of
+  the pairs of $K_\ell$ receive globes). Then
+  the next base map $b'$ is injective at every object of $\gext C_{\ell+1}$ that receives a globe.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:receives-globe-image, lem:filling-bijective, thm:receives-globe,
+    lem:attachment-tower-lift, def:operation-tower-complex, lem:complex-injective-invariant,
+    def:operation-model-unit, def:cellular-tower}
+  \leanok
+  The objects $S_{\ell,j}$ of the pairs of $K_\ell$ receive globes
+  (Lemma~\ref{lem:receives-globe-image}(1)), so attaching cells to models of $\gext C_\ell$ is
+  injective at them, and the next stage, the unit and the next base map are defined, and
+  Lemma~\ref{lem:attachment-tower-lift}(1) applies. Let $B$ be the operation base of the level,
+  and $c$ an object of $\gext C_{\ell+1}$ that receives a globe. The step $F_\ell$ adjoins
+  fillers (Definition~\ref{def:cellular-tower}), so $c=F_\ell(c_0)$ for an object $c_0$ of
+  $\gext C_\ell$ (Lemma~\ref{lem:filling-bijective}), which receives a globe
+  (Theorem~\ref{thm:receives-globe}(1)). At $c_0$, the component of $\psres{F_\ell}{b'}$ is that
+  of $b'$ at $c$, and it is $\opunit B\circ b\circ\tau$ (Lemma~\ref{lem:attachment-tower-lift}(1)),
+  a composite of three injective maps: $\tau$ is a bijection; $b$ is injective at $c_0$, by the
+  definition of a level; and $\opunit B=\opiso B^{-1}\circ\lambda_0$
+  (Definition~\ref{def:operation-model-unit}), where $\lambda_0$ is the leg at $0$ of the
+  operation complex of $B$ (Definition~\ref{def:operation-tower-complex}), a relative cell complex
+  of models of $\gext C_\ell$, hence injective at $c_0$
+  (Lemma~\ref{lem:complex-injective-invariant}). The injectivity at all the objects receiving a
+  globe, not only at the objects of the pairs, is what the next level needs: the objects of the
+  pairs of $K_{\ell+1}$ are not images of those of $K_\ell$.
+\end{proof}
+
+\begin{definition}[The levels of the attachment tower]
+  \label{def:attachment-tower-levels}
+  \lean{HomotopyHypothesis.Model.AttachLevel.zero, HomotopyHypothesis.Model.AttachLevel.next,
+    HomotopyHypothesis.Model.attachLevel}
+  \leanok
+  \uses{def:attach-injective, def:rel-cellular, def:cell-data, def:attachment-level,
+    def:attachment-level-next, def:attachment-level-next-base, def:restrict-model,
+    def:cell-data-restrict,
+    def:cell-data-empty-sum-cells}
+  Let $\gext C$ be a globular extension such that attaching cells to models of $\gext C$ is
+  injective at the objects receiving a globe (Definition~\ref{def:attach-injective}),
+  $F\colon\gext C\to\gext D$ a morphism of globular extensions with a presentation
+  $P=(\celltower T,\lambda)$ as a relative cellular morphism, $X$ a model of $\gext D$ and $L$
+  cell data on $X$. The \emph{levels} of the attachment tower of $L$ on $X$ are defined by
+  recursion. Level $0$ is the triple of the model $\psres{\lambda_0}X$, its identity and the
+  restriction $\psres{\lambda_0}L$ of $L$ (Definition~\ref{def:cell-data-restrict}). Level
+  $\ell+1$ is the \emph{next level} of level $\ell$, the triple of its next stage, its next base
+  map (Definitions~\ref{def:attachment-level-next} and~\ref{def:attachment-level-next-base})
+  and the empty cell data
+  (Definition~\ref{def:cell-data-empty-sum-cells}).
+\end{definition}
+
+\begin{proof}
+  \uses{thm:restriction-finite-tower, cor:tower-step-injective, lem:attachment-tower-injective,
+    def:attachment-level, def:attachment-level-next, def:attachment-level-next-base}
+  \leanok
+  The recursion is well defined. By Theorem~\ref{thm:restriction-finite-tower}(2), attaching
+  cells to models of every stage $\gext C_\ell$ is injective at the objects receiving a globe,
+  and in particular at the objects of the pairs of $K_\ell$
+  (Corollary~\ref{cor:tower-step-injective}), so the next stage, the unit and the next base map
+  of every level are defined (Definitions~\ref{def:attachment-level-next}
+  and~\ref{def:attachment-level-next-base}). Level $0$ is a level
+  (Definition~\ref{def:attachment-level}), the identity being injective, and the next level of a
+  level is a level, by Lemma~\ref{lem:attachment-tower-injective}. Carrying the cells to attach
+  inside a level makes the recursion uniform: they are $\psres{\lambda_0}L$ at level $0$, and
+  there is nothing left to attach later.
+\end{proof}
+
+\begin{definition}[The attachment tower]
+  \label{def:attachment-tower}
+  \lean{HomotopyHypothesis.Model.attachTower, HomotopyHypothesis.Model.attachTowerComplex}
+  \leanok
+  \uses{def:attach-injective, def:rel-cellular, def:cell-data, def:attachment-tower-levels, def:iso-ops,
+    def:attachment-level, def:attachment-level-next, def:lax-system, def:operation-tower-complex,
+    def:operation-model, def:presentation-push, def:operation-tower, def:operation-colimit,
+    def:restrict-model}
+  Let $\gext C$ be a globular extension such that attaching cells to models of $\gext C$ is
+  injective at the objects receiving a globe, $F\colon\gext C\to\gext D$ a morphism of globular
+  extensions with a presentation $P=(\celltower T,\lambda)$ as a relative cellular morphism, $X$
+  a model of $\gext D$ and $L$ cell data on $X$.
+  \begin{enumerate}
+    \item[(1)] The \emph{attachment tower} of $L$ on $X$ is the lax system
+      $(\modstage{X'}\ell,x_\ell)_\ell$ along the chain of $\celltower T$
+      (Definition~\ref{def:lax-system}), where $\modstage{X'}\ell$ is the model of level $\ell$
+      (Definition~\ref{def:attachment-tower-levels}) and
+      $x_\ell\colon\modstage{X'}\ell\to\psres{F_\ell}{\modstage{X'}{\ell+1}}$ its unit
+      (Definition~\ref{def:attachment-level-next}); the base map of level $\ell$ is written
+      $b_\ell\colon\psres{\lambda_\ell}X\to\modstage{X'}\ell$.
+    \item[(2)] The \emph{presentation} of $x_\ell$ is the operation complex of the operation base
+      of level $\ell$ (Definitions~\ref{def:attachment-level}
+      and~\ref{def:operation-tower-complex}), pushed along the inverse of the isomorphism of its
+      operation model (Definitions~\ref{def:operation-model}
+      and~\ref{def:presentation-push}).
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[The base map and the cells of a gluing of the attachment tower]
+  \label{def:attachment-tower-glue}
+  \lean{HomotopyHypothesis.Model.glueBase, HomotopyHypothesis.Model.glueCell}
+  \leanok
+  \uses{def:attachment-tower, def:lax-compatible-family, def:operation-model-unit,
+    def:cell-to-restrict, def:rel-cellular, def:lax-system, def:restrict-model,
+    def:attachment-tower-levels, def:attachment-level}
+  In the situation of Definition~\ref{def:attachment-tower}, let $L$ have set $A$ and dimensions
+  $\dim a$, let $Z$ be a model of $\gext D$, and let
+  $v_\ell\colon\modstage{X'}\ell\to\psres{\lambda_\ell}Z$ be morphisms of models of
+  $\gext C_\ell$.
+  \begin{enumerate}
+    \item[(1)] If the family $(v_\ell)_\ell$ is compatible
+      (Definition~\ref{def:lax-compatible-family}), the \emph{glued base map}
+      $b_\infty\colon X\to Z$ is the morphism of models of $\gext D$ with
+      $\psres{\lambda_\ell}{b_\infty}=v_\ell\circ b_\ell$ for every $\ell$, chosen once.
+    \item[(2)] For $a\in A$, the \emph{glued cell} $c_{\infty,a}\in\modcell Z{\dim a}$ is the extra
+      cell $\opextra a$ of the operation model of the operation base of level $0$
+      (Definitions~\ref{def:attachment-level} and~\ref{def:operation-model-unit}), a cell of
+      $\psres{F_0}{\modstage{X'}1}=\psres{\chupto F1}{\modstage{X'}1}$, carried into $\psres FZ$ by
+      $\psres{\chupto F1}{v_1}$ and read as a cell of $Z$ (Definition~\ref{def:cell-to-restrict}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:attachment-tower-lift, cor:tower-step-injective, cor:glue-hom}
+  \leanok
+  The morphism of~(1) exists. The family $(v_\ell\circ b_\ell)_\ell$ satisfies
+  $v_\ell\circ b_\ell=\psres{F_\ell}{(v_{\ell+1}\circ b_{\ell+1})}$, read through $\tau$: by the
+  compatibility, $v_\ell=\psres{F_\ell}{v_{\ell+1}}\circ x_\ell$, and by the lift equation
+  $\psres{F_\ell}{b_{\ell+1}}=x_\ell\circ b_\ell\circ\tau$
+  (Lemma~\ref{lem:attachment-tower-lift}(1), which applies at every level, attaching cells to
+  models of $\gext C_\ell$ being injective at the objects $S_{\ell,j}$ of the pairs of $K_\ell$ by
+  Corollary~\ref{cor:tower-step-injective}). By Corollary~\ref{cor:glue-hom} there is exactly one
+  morphism $b_\infty$ with the stated restrictions.
+\end{proof}
+
+\begin{lemma}[The glued base map and the glued cells]
+  \label{lem:attachment-tower-glue}
+  \lean{HomotopyHypothesis.Model.glueBase_spec,
+    HomotopyHypothesis.Model.attachTower_restrictLeg_zero, HomotopyHypothesis.Model.glueCell_bdry}
+  \leanok
+  \uses{def:attachment-tower-glue, def:lax-compatible-family, def:presheaf-bdry-of,
+    def:presheaf-bdry-map, def:restrict-model, def:rel-cellular, def:tower-composite,
+    def:lax-system, def:attachment-tower, def:attachment-tower-levels, def:transport}
+  In the situation of Definition~\ref{def:attachment-tower-glue}, let the family
+  $(v_\ell)_\ell$ be compatible, and let $L$ have boundary data $\beta_a$. Then
+  \begin{enumerate}
+    \item[(1)] $\psres{\lambda_\ell}{b_\infty}=v_\ell\circ b_\ell$ for every $\ell\ge0$;
+    \item[(2)] $\psres{\chupto F0}{v_0}=\psres F{b_\infty}$, as morphisms
+      $\psres FX\to\psres FZ$, read through $\psres{\chupto F0}{\modstage{X'}0}
+      =\psres{\lambda_0}X=\psres FX$;
+    \item[(3)] $\modbdry c_{\infty,a}=b_\infty(\beta_a)$ for every $a\in A$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:attachment-tower-glue, cor:glue-hom, lem:tower-composite-leg,
+    cor:tower-step-injective, lem:operation-tower-complex, lem:lax-compatible-family-cocone,
+    lem:cell-to-restrict-map, lem:bdry-to-restrict-bdry, lem:presheaf-bdry-of-map,
+    lem:presheaf-bdry-map-comp}
+  \leanok
+  (1) is the property of the morphism chosen in Definition~\ref{def:attachment-tower-glue}, which
+  Corollary~\ref{cor:glue-hom} provides. (2) The base map of level $0$ is the identity, so by~(1)
+  at $0$, $v_0=\psres{\lambda_0}{b_\infty}$; the transports along the equation
+  $\lambda_0\circ\chupto F0=F$ (Lemma~\ref{lem:tower-composite-leg}) are natural
+  (Remark~\ref{rem:restrict-transport-encoding}). (3) Read in $\psres FZ$, the cell
+  $c_{\infty,a}$ is $\psres{\chupto F1}{v_1}(\opextra a)$, for the extra cell $\opextra a$ of the
+  operation model of level $0$, which is defined since attaching cells to models of $\gext C$ is
+  injective at the objects of the pairs of $K_0$ (Corollary~\ref{cor:tower-step-injective}). The
+  extra cell $\opextra a$ is the image of a cell attached at step $0$ of the operation tower along
+  $\beta_a$, read in
+  $\psres{\lambda_0}X$, so its boundary is the image of $\beta_a$ under the unit $x_0$, by
+  Lemma~\ref{lem:operation-tower-complex} and the cocone equation of the operation tower at
+  step $0$. The restricted leg at $1$ after the restriction
+  of $x_0$ is the restricted leg at $0$ (Lemma~\ref{lem:lax-compatible-family-cocone}), which
+  is $\psres F{b_\infty}$ by~(2). So the boundary of $c_{\infty,a}$ in $\psres FZ$ is
+  $(\psres F{b_\infty})(\beta_a)$, by Lemmas~\ref{lem:presheaf-bdry-of-map}
+  and~\ref{lem:presheaf-bdry-map-comp}, which is $b_\infty(\beta_a)$ read in $\psres FZ$
+  (Lemma~\ref{lem:cell-to-restrict-map}(2)), and Lemma~\ref{lem:bdry-to-restrict-bdry}(3) gives
+  the boundary in $Z$.
+\end{proof}
+
+\begin{theorem}[A gluing of the attachment tower is an attachment]
+  \label{thm:attachment-tower}
+  \lean{HomotopyHypothesis.Model.isAttachment_glue}
+  \leanok
+  \uses{def:attach-injective, def:rel-cellular, def:cell-data, def:attachment-tower,
+    def:lax-compatible-family, def:chain-colimit-unbundled, def:attachment-tower-glue,
+    def:is-attachment, def:lax-system, def:restrict-model}
+  Let $\gext C$ be a globular extension such that attaching cells to models of $\gext C$ is
+  injective at the objects receiving a globe, $F\colon\gext C\to\gext D$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $X$ a model of $\gext D$
+  and $L$ cell data on $X$ with set $A$. Let $Z$ be a model of $\gext D$ and
+  $v_\ell\colon\modstage{X'}\ell\to\psres{\lambda_\ell}Z$ a compatible family of morphisms of
+  models out of the attachment tower of $L$ on $X$ whose restriction to the bottom is a colimit
+  cocone in $\Mod{\gext C}$ of the restriction of the attachment tower to the bottom
+  (Definition~\ref{def:chain-colimit-unbundled}). Then the glued base map $b_\infty\colon X\to Z$
+  attaches the glued cells $(c_{\infty,a})_{a\in A}$ to $X$ along $L$
+  (Definitions~\ref{def:attachment-tower-glue} and~\ref{def:is-attachment}).
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:attachment-tower-glue, cor:tower-step-injective, thm:operation-model-universal,
+    lem:attachment-tower-lift, lem:restrict-faithful, lem:filling-bijective, thm:glue-universal,
+    thm:rel-cellular-bijective, lem:cell-to-restrict-inv, def:is-attachment}
+  \leanok
+  The boundaries are Lemma~\ref{lem:attachment-tower-glue}(3). For the universal property, let
+  $g\colon X\to W$ be a morphism of models of $\gext D$ and $y_a\in\modcell W{\dim a}$ cells with
+  $\modbdry y_a=g(\beta_a)$.
+
+  First, a family. Define $f_\ell\colon\modstage{X'}\ell\to\psres{\lambda_\ell}W$ with
+  $f_\ell\circ b_\ell=\psres{\lambda_\ell}g$ by recursion: $f_0=\psres{\lambda_0}g$, since
+  $b_0=\id$; and $f_{\ell+1}$ is the morphism out of the operation model of level $\ell$ given by
+  Theorem~\ref{thm:operation-model-universal} for the base map $\tau^{-1}\circ f_\ell$ and, at
+  level $0$, the fillers $y_a$ read in the restriction. The operation models of all levels are
+  defined, and the theorem applies to them, since attaching cells to models of $\gext C_\ell$ is
+  injective at the objects of the pairs of $K_\ell$ (Corollary~\ref{cor:tower-step-injective}). The
+  base map carries the given values to the operations of the fillers, because the given values are
+  the operations $\theta^{X,\ell}$ read through $b_\ell$, and $\psres{\lambda_\ell}g$ commutes with
+  them (Lemma~\ref{lem:attachment-tower-lift}(2)). The invariant passes to $f_{\ell+1}$: the
+  restrictions of $f_{\ell+1}\circ b_{\ell+1}$ and of $\psres{\lambda_{\ell+1}}g$ along $F_\ell$
+  agree, by the lift equation (Lemma~\ref{lem:attachment-tower-lift}(1)), and restriction along
+  $F_\ell$ is faithful (Lemmas~\ref{lem:filling-bijective} and~\ref{lem:restrict-faithful}). By
+  construction, $\psres{F_\ell}{f_{\ell+1}}\circ x_\ell=\tau^{-1}\circ f_\ell$, so the family is
+  compatible.
+
+  Existence. Theorem~\ref{thm:glue-universal} gives $t\colon Z\to W$ with
+  $\psres{\lambda_\ell}t\circ v_\ell=f_\ell$. Then
+  $\psres{\lambda_0}{(t\circ b_\infty)}=\psres{\lambda_0}t\circ v_0\circ b_0=f_0
+  =\psres{\lambda_0}g$ (Lemma~\ref{lem:attachment-tower-glue}(1)), and $\lambda_0=F$ is surjective
+  on objects (Theorem~\ref{thm:rel-cellular-bijective}), so $t\circ b_\infty=g$
+  (Lemma~\ref{lem:restrict-faithful}). The cell $c_{\infty,a}$ goes to $y_a$ by the clause on the
+  extra cells of level $0$ in Theorem~\ref{thm:operation-model-universal}, the cell $y_a$ read in
+  the restriction and back being $y_a$ (Lemma~\ref{lem:cell-to-restrict-inv}).
+
+  Uniqueness. If $t'$ has both properties, then $\psres{\lambda_\ell}{t'}\circ v_\ell=f_\ell$ for
+  every $\ell$, by induction: at $0$ by $t'\circ b_\infty=g$ and~(1) of
+  Lemma~\ref{lem:attachment-tower-glue}; at $\ell+1$ by the uniqueness clause of
+  Theorem~\ref{thm:operation-model-universal} for level $\ell$, using the compatibility of $v$ at
+  $\ell$, the induction hypothesis, and $t'(c_{\infty,a})=y_a$ at level $0$, read in the
+  restriction (Lemma~\ref{lem:cell-to-restrict-inv}). The uniqueness in
+  Theorem~\ref{thm:glue-universal} gives $t'=t$.
+\end{proof}
+
+\begin{lemma}[Restriction of attachments does not depend on the chosen attachment]
+  \label{lem:restriction-attachment-transfer}
+  \lean{HomotopyHypothesis.Model.attachIdx_transfer}
+  \leanok
+  \uses{def:generator-system, def:cell-data, def:is-attachment, def:attachment-index,
+    def:rel-cell-complex, def:attaches-exactly, def:restrict-model}
+  Let $G\colon\gext C\to\gext D$ be a morphism of globular extensions with a generator system
+  $\Gamma$, $X$ a model of $\gext D$ and $L$ cell data on $X$ with set $A$, and let
+  $i_1\colon X\to X_1$ and $i_2\colon X\to X_2$ be morphisms of models that attach cells
+  $(c_{1,a})_{a\in A}$ and $(c_{2,a})_{a\in A}$ to $X$ along $L$. If $\psres G{i_1}$ has a
+  presentation $Q_1$ that attaches exactly the cells of $\attidx\Gamma{i_1}L$, for the cells
+  $c_{1,a}$, with their stage clauses for $Q_1$ (Definition~\ref{def:attachment-index}), then
+  $\psres G{i_2}$ has a presentation $Q_2$ that attaches exactly the cells of
+  $\attidx\Gamma{i_2}L$, for the cells $c_{2,a}$, with their stage clauses for $Q_2$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:attachment-unique, def:presentation-push, lem:presheaf-restrict-functorial,
+    lem:cell-to-restrict-map, def:presheaf-hom, lem:presentation-push,
+    lem:attaches-exactly-transport}
+  \leanok
+  By Lemma~\ref{lem:attachment-unique} there is an isomorphism $e\colon X_1\iso X_2$ with
+  $e\circ i_1=i_2$ and $e(c_{1,a})=c_{2,a}$ for every $a$. The presentation
+  $\modpush{(\psres Ge)}{Q_1}$ (Definition~\ref{def:presentation-push}) presents
+  $\psres Ge\circ\psres G{i_1}=\psres G{i_2}$ (Lemma~\ref{lem:presheaf-restrict-functorial}). The
+  map $a\mapsto a$, $(g,w)\mapsto(g,e(w))$ is a bijection
+  $\attidx\Gamma{i_1}L\to\attidx\Gamma{i_2}L$, since $e(w)$ is in the image of $i_2$ exactly when
+  $w$ is in the image of $i_1$. The isomorphism $\psres Ge$ carries the cell $c_{1,a}$ to
+  $c_{2,a}$ and the generated cell at $w$ to the generated cell at $e(w)$, by
+  Lemma~\ref{lem:cell-to-restrict-map}(1) and naturality (Definition~\ref{def:presheaf-hom}), and
+  carries the stage clauses (Lemma~\ref{lem:presentation-push}(2)).
+  Lemma~\ref{lem:attaches-exactly-transport} gives the claim.
+\end{proof}
+
+\begin{theorem}[Restriction of attachments along a relative cellular morphism]
+  \label{thm:restriction-tower-attachment}
+  \lean{HomotopyHypothesis.Globular.RelCellular.restrictsAttachments}
+  \leanok
+  \uses{def:attach-injective, def:rel-cellular, def:presentation-generators,
+    def:restricts-attachments}
+  Let $\gext C$ be a globular extension such that attaching cells to models of $\gext C$ is
+  injective at the objects receiving a globe (Definition~\ref{def:attach-injective}), and let
+  $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism (Definition~\ref{def:rel-cellular}). Then $F$ restricts attachments
+  with the generator system $\gensys P$ of $P$ (Definitions~\ref{def:restricts-attachments}
+  and~\ref{def:presentation-generators}): for every morphism of models $i\colon X\to X''$ of
+  $\gext D$ that attaches cells $(c_a)_{a\in A}$ to $X$ along cell data $L$, the restriction
+  $\psres Fi$ has a presentation $Q$ that attaches exactly the cells $c_a$, read in
+  $\psres F{X''}$, and the generated cells $\modres{\genfill g}w$, for the generators $g$ of the
+  tower and the elements $w\in X''(F(\arity g))$ not in the image of $i$, the cell of $(g,w)$ at a
+  step $m$ such that $w$ lies in stage $m$ of $Q$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:rel-cellular, def:attachment-tower, thm:glue-exists, thm:attachment-tower,
+    lem:attachment-tower-glue, lem:tower-composite-leg, thm:restriction-lax-system,
+    thm:restriction-finite-tower, def:tower-index, lem:attachment-tower-lift,
+    lem:presentation-generator-arity, lem:generator-arity-receives-globe, lem:receives-globe-image,
+    lem:complex-injective-invariant, lem:model-chain-steps-injective, lem:new-elements,
+    lem:count-from-stage, lem:finite-tower-generators, lem:finite-tower-generator-fillers,
+    lem:model-chain-injective, def:stage-operations, thm:filling-model-objects,
+    lem:attaches-exactly-transport, lem:restriction-attachment-transfer}
+  \leanok
+  Let $i\colon X\to X''$ attach the cells $c_a$ along $L$, with set $A$. The formalized proof
+  first replaces $F$ by the leg $\lambda_0$ of $P$, which is equal to $F$
+  (Definition~\ref{def:rel-cellular}), so that the restriction of the gluing below is literally a
+  morphism out of $\psres FX$ and no presentation has to be moved along an equation of its
+  source.
+
+  Step 1: the gluing. The attachment tower of $L$ on $X$ (Definition~\ref{def:attachment-tower})
+  glues: Theorem~\ref{thm:glue-exists} gives a model $Z$ of $\gext D$ and a compatible family
+  $v_\ell$ whose restriction to the bottom is a colimit cocone. By
+  Theorem~\ref{thm:attachment-tower}, $b_\infty\colon X\to Z$ attaches the cells $c_{\infty,a}$
+  along $L$, and $\psres{\chupto F0}{v_0}=\psres F{b_\infty}$
+  (Lemma~\ref{lem:attachment-tower-glue}(2)), read through $\lambda_0\circ\chupto F0=F$
+  (Lemma~\ref{lem:tower-composite-leg}), an identity once $F$ is replaced by $\lambda_0$.
+
+  Step 2: a presentation of $\psres F{b_\infty}$. Give the cell of a pair $(j,w)$ in the
+  presentation of $x_k$ the dependency $w$, moved along
+  $\chupto Fk(\chuptoinv Fk(S_{k,j}))=S_{k,j}$, and the cells of $L$ none.
+  Theorem~\ref{thm:restriction-lax-system}, whose hypothesis is
+  Theorem~\ref{thm:restriction-finite-tower}(1), gives a presentation of $\psres F{b_\infty}$ that
+  attaches exactly the cells of the tower index set (Definition~\ref{def:tower-index}).
+
+  Step 3: injectivity at the arities. Let $g=(k,j)$ be a generator, with arity
+  $b=\arity g=\chuptoinv Fk(S_{k,j})$ (Lemma~\ref{lem:presentation-generator-arity}(2)), which
+  receives a globe (Lemma~\ref{lem:generator-arity-receives-globe}). At $b$, the step of the
+  restriction of the attachment tower to the bottom at level $n$ is the unit $x_n$ at
+  $\chupto Fn(b)$, which receives a globe (Lemma~\ref{lem:receives-globe-image}(2)); the unit is
+  the leg at $0$ of an operation complex followed by an isomorphism, hence injective there, since
+  attaching cells to models of $\gext C_n$ is injective at the objects receiving a globe
+  (Theorem~\ref{thm:restriction-finite-tower}(2) and
+  Lemma~\ref{lem:complex-injective-invariant}). So the restricted legs are injective at $b$
+  (Lemma~\ref{lem:model-chain-steps-injective}), and $v_{k+1}$ is injective at
+  $F_k(S_{k,j})=\chupto F{k+1}(b)$.
+
+  Step 4: the reindexing onto $\attidx{\gensys P}{b_\infty}L$. The cells of $L$, attached at level
+  $0$, go to themselves: read in $\psres FZ$, they are the glued cells. The cell of a pair
+  $(j,w)$ of level $k$ goes to $((k,j),w')$, with $w'$ the image under $v_{k+1}$ of the image of
+  $w$ in the target $\psres{F_k}{\modstage{X'}{k+1}}$ of the presentation of $x_k$, read at
+  $F(\arity{(k,j)})$; a generated cell $(g'',w)$ of level $\ell$ goes to
+  $(\genupto\ell(g''),w')$, with $w'$ the image of $w$ under
+  $\psres{\chupto F{\ell+1}}{v_{\ell+1}}$, read at the arity
+  (Lemma~\ref{lem:finite-tower-generator-fillers}(1)). None of these elements $w'$ comes from $X$
+  through $b_\infty$. An element that does is, at every level $\ell$, the image under $v_\ell$ of
+  an element in the image of $b_\ell$ (Lemma~\ref{lem:attachment-tower-glue}(1)), and the image of
+  $b_{\ell+1}$, restricted along $F_\ell$, lies in the image of $x_\ell\circ b_\ell$
+  (Lemma~\ref{lem:attachment-tower-lift}(1)); by the injectivity of Step~3 the element of the
+  cell would then carry a given value of the operation base of level $k$, or be the image of an
+  element of the stage before, whereas the cells of the pairs are attached at the elements
+  without given values and at the new elements of the operation tower, and the generated cells
+  at elements outside the image of the step. The reindexing carries the cells: the cell of a
+  pair $(j,w)$ is an operation value of the operation tower of level $k$
+  (Definition~\ref{def:stage-operations}), which the isomorphism of the operation model carries to
+  the operation of the fillers at the image of $w$ (Theorem~\ref{thm:filling-model-objects}), and
+  $v_{k+1}$ carries that to $\modres{\genfill{(k,j)}}{w'}$; a generated cell carries over by
+  Lemma~\ref{lem:finite-tower-generator-fillers}(2). It carries the stage clauses, through the
+  dependencies.
+
+  Step 5: the counting, at the arity $b$ of a generator $g=(k,j)$. The reindexing is injective:
+  two pair cells of level $k$ with the same image have elements with the same image in the
+  colimit of the operation tower of level $k$, and are equal because its leg at $0$ is injective
+  at $S_{k,j}$ (Lemma~\ref{lem:model-chain-injective}) and its new elements are carried
+  injectively, outside the image of that leg (Lemma~\ref{lem:new-elements}); a pair cell of level
+  $k$ and a generated cell, of a level greater than $k$
+  (Lemma~\ref{lem:finite-tower-generators}(1)), never have the same image, since the first
+  element lies in stage $k+1$ of the restriction to the bottom and the second is new at a later
+  stage; two generated cells with the same image are new at the same stage, hence have the same
+  level, generator and element (Lemma~\ref{lem:finite-tower-generators}(2)). It is surjective: by
+  Lemma~\ref{lem:count-from-stage} from stage $k+1$, an element $w'\in Z(F(b))$ not from $X$ is
+  the image of an element of stage $k+1$, which by Lemma~\ref{lem:new-elements} for the operation
+  tower of level $k$ comes from stage $0$ or is new at a later stage, and in the first case does
+  not carry a given value, since $w'$ is not from $X$; or it is new at a stage $k+1+n+1$, the
+  element of a generated cell of level $k+1+n$ whose generator names $g$
+  (Lemma~\ref{lem:finite-tower-generators}(3)). The indices of $L$ are reached by the cells
+  attached at level $0$.
+
+  Step 6: the given attachment. By Lemma~\ref{lem:attaches-exactly-transport}(1) the presentation
+  attaches exactly the cells of $\attidx{\gensys P}{b_\infty}L$, and
+  Lemma~\ref{lem:restriction-attachment-transfer}, applied to the attachments $b_\infty$ and $i$
+  of $L$, moves it to $\psres Fi$.
+\end{proof}
+
+\begin{theorem}[Restriction of relative cell complexes along a relative cellular morphism]
+  \label{thm:restriction-tower}
+  \lean{HomotopyHypothesis.Globular.RelCellular.restrictsComplexes}
+  \leanok
+  \uses{def:attach-injective, def:rel-cellular, def:presentation-generators,
+    def:restricts-complexes}
+  Let $\gext C$ be a globular extension such that attaching cells to models of $\gext C$ is
+  injective at the objects receiving a globe, and let $F\colon\gext C\to\gext D$ be a morphism
+  of globular extensions with a presentation $P$ as a relative cellular morphism. Then $F$
+  restricts relative cell complexes with the generator system $\gensys P$
+  (Definition~\ref{def:restricts-complexes}).
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:restriction-tower-attachment, lem:generator-arity-receives-globe,
+    lem:restricts-complexes-of-attachments}
+  \leanok
+  By Theorem~\ref{thm:restriction-tower-attachment}, the morphism $F$ restricts attachments
+  with $\gensys P$. Attaching cells to models of $\gext C$ is injective at the arities, which
+  receive globes (Lemma~\ref{lem:generator-arity-receives-globe}(1)). So
+  Lemma~\ref{lem:restricts-complexes-of-attachments} applies.
+\end{proof}
+
+\begin{theorem}[Injectivity of attaching cells along a relative cellular morphism]
+  \label{thm:tower-restriction}
+  \lean{HomotopyHypothesis.Globular.IsRelativeCellular.attachInjectiveAtGlobes}
+  \leanok
+  \uses{def:attach-injective, def:is-rel-cellular}
+  Let $\gext C$ be a globular extension such that attaching cells to models of $\gext C$ is
+  injective at the objects receiving a globe, and let $F\colon\gext C\to\gext D$ be a relative
+  cellular morphism of globular extensions (Definition~\ref{def:is-rel-cellular}). Then attaching
+  cells to models of $\gext D$ is injective at the objects receiving a globe.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:invariant-propagates, thm:rel-cellular-bijective, thm:receives-globe,
+    thm:restriction-tower-attachment}
+  \leanok
+  Let $P$ be a presentation of $F$. Lemma~\ref{lem:invariant-propagates} applies to $F$: every
+  object of $\gext D$ that receives a globe is $F(b)$ for an object $b$ of $\gext C$
+  (Theorem~\ref{thm:rel-cellular-bijective}), which receives a globe
+  (Theorem~\ref{thm:receives-globe}(2)); and the restriction along $F$ of every attachment of
+  models of $\gext D$ is a relative cell complex (Theorem~\ref{thm:restriction-tower-attachment}).
+\end{proof}
+
+\begin{remark}[Injectivity on the cellular path]
+  \label{rem:tower-restriction-tabular}
+  The hypothesis of the theorems of this section concerns only the objects that receive a globe.
+  On the cellular path every extension is tabular: a globular completion is tabular
+  (Theorem~\ref{thm:completion-tabular}), and the target of a relative cellular morphism out of a
+  tabular extension is tabular (Corollary~\ref{cor:tabular-of-rel-cellular}). In a tabular
+  extension every object receives a globe (Lemma~\ref{lem:tabular-receives-globe}), so there the
+  hypothesis is injectivity at every object (Lemma~\ref{lem:cellular-invariant}).
+  Theorem~\ref{thm:tower-restriction} carries injectivity at the objects receiving a globe along
+  every relative cellular morphism, with no assumption of tabularity; injectivity at every object
+  is not shown to pass along relative cellular morphisms in general.
+\end{remark}

@@ -1,0 +1,413 @@
+% Section "The ball cylinders of models" of the chapter "Cylinders of globes and boundaries".
+% Lean: HomotopyHypothesis/GlobeCylinders/BallCylinders.lean, TargetFillers.lean, PrescribedEndCells.lean,
+% PrescribedEnd.lean; the front file Main.lean restates Lemma weq-target-fillers and the theorem.
+% Hypothesis ledger: blueprint/ledger/globecylinders-ballcylinders.md.
+\section{The ball cylinders of models}
+\label{sec:globecylinders-ballcylinders}
+
+This section shows that the cylinders of the globe and boundary models are cylinders on the ball
+shapes of models in the sense of Definition~\ref{def:ball-cylinders}, and that these cylinders have
+prescribed-end lifting (Definition~\ref{def:prescribed-end-lifting}). The first statement collects
+results of the previous sections, condition by condition (Definition~\ref{def:model-ball-cylinders}).
+
+Prescribed-end lifting is not one of the conditions of cylinders, so the results of
+Chapter~\ref{ch:balllifting} that assume nothing but cylinders apply to models before it is proved. By
+one of them, every morphism from a boundary model to the target of a weak equivalence is connected by a
+finite sequence of boundary homotopies, the sphere homotopies of these cylinders, to a morphism that
+factors through the weak equivalence (Lemma~\ref{lem:sphere-chain-of-ball-lifting}). Carrying cells
+back along such a sequence shows that a
+model which receives a weak equivalence from a model with fillers has fillers
+(Lemma~\ref{lem:weq-target-fillers}). In particular the cylinder $\gcyl n$ of a globe has fillers
+(Corollary~\ref{cor:globe-cylinder-fillers}).
+
+The prescribed-end lifting (Theorem~\ref{thm:coherator-prescribed-end-lifting}) lifts two cells along
+source inclusions. In $\gcyl n$, a cell $\pecell n$ runs from the bottom of $\modgen n$ to the
+conjugate of its top by the reversed canonical boundary homotopy, and a cell $\pemid n$ runs, as the
+generic middle cell $\gmid n$ does, from the conjugate of the bottom by the canonical boundary
+homotopy to the top (Definition~\ref{def:prescribed-end-cells} and
+Lemma~\ref{lem:prescribed-end-cells}). Since $\gcyl n$ has fillers, there is a cell $\pefill n$ from
+$\pemid n$ to $\gmid n$. In a lifting problem, the image of $\rev{(\pecell n)}$ is lifted first; the
+free end of its lift is the bottom of the wanted lift, and the image of $\pemid n$ then has a lift
+$\mu$ computed from it. The image of $\pefill n$ is lifted from $\mu$, and the free end of this second
+lift is the middle cell of the wanted lift. Remark~\ref{rem:prescribed-end-retract} reads the same
+argument as a retract of a relative $\Jsig$-cell complex with two attachments.
+
+The statements take $\Theta$, $\gext E$, $\cops$ and $\Phi$ as in
+Section~\ref{sec:globecylinders-extension}; each statement states its hypotheses. As in
+Section~\ref{sec:globecylinders-reversal}, $\gcyl n=\pcyl{\Dm n}\varnothing$ has the datum
+$(\beta_{\Dm n},\theta_{\Dm n},\nu_{\Dm n})$ and the generic middle cell $\gmid n$, and
+$\pcylmap{(\bdinc n)}$ is its canonical boundary homotopy (Definition~\ref{def:globe-cylinder-generic}).
+A morphism of models $g_x=\yelt x$ names a cell $x$ (Definition~\ref{def:globe-model-maps}).
+
+\subsection{The cylinders of models}
+
+\begin{definition}[The cylinders of models]
+  \label{def:model-ball-cylinders}
+  \lean{HomotopyHypothesis.Model.modelBallCylinders}
+  \leanok
+  \uses{def:ball-cylinders, def:model-ball-shapes, def:globe-cylinders, def:complex-cylinders,
+    def:globe-cylinder-generic, def:hemispheres-by-label, def:constant-cells,
+    def:sphere-constant-homotopy, def:globe-collapse}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a consistent filler set on
+  $\gext E$ defined at every marked generator, and $\ccell{}$ a family of constant cells
+  (Definition~\ref{def:constant-cells}). The \emph{cylinders of models} for $\ccell{}$ are the
+  cylinders on the ball shapes of models $\mshapes{\gext E}$ (Definitions~\ref{def:ball-cylinders}
+  and~\ref{def:model-ball-shapes}) with, for every $n\ge0$,
+  \[
+    \cylball n=\pcyl{\Dm n}\varnothing,\qquad\cylsph n=\pcyl{\modbdmodel n}\varnothing,
+  \]
+  \[
+    \cylbend n0=\beta_{\Dm n},\qquad\cylbend n1=\theta_{\Dm n},\qquad
+    \cylsend n0=\beta_{\modbdmodel n},\qquad\cylsend n1=\theta_{\modbdmodel n},
+  \]
+  \[
+    \cylbd n=\pcylmap{(\bdinc n)},\qquad\cylhemis n=\pcylmap{(\bdhemi\sigmaf n)},\qquad
+    \cylhemit n=\pcylmap{(\bdhemi\tauf n)},\qquad\cylproj n=\chom{\modbdmodel n} ,
+  \]
+  and the collapse $\collapse n$ of Definition~\ref{def:globe-collapse} as the collapse. These are the
+  cylinders of Definition~\ref{def:globe-cylinders} with their bottoms and tops, the maps of cylinders
+  along the boundary inclusion and along the hemispheres (Definitions~\ref{def:complex-cylinders}(2)
+  and~\ref{def:hemispheres-by-label}), and the constant homotopy of the boundary
+  (Definition~\ref{def:sphere-constant-homotopy}) as the projection.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-representable-point, lem:complex-cylinder-maps, lem:sphere-cylinder-pushout,
+    lem:globe-collapse, def:globe-extension, lem:globe-homotopy-extension}
+  The spheres, the balls, the boundary inclusions and the hemispheres of $\mshapes{\gext E}$ are
+  $\modbdmodel n$, $\Dm n$, $\bdinc n$, and $\bdhemi\sigmaf n$ and $\bdhemi\tauf n$
+  (Definitions~\ref{def:model-ball-shapes} and~\ref{def:hemispheres-by-label}), and $\Dm n$ is the
+  model of the representable complex of the point table (Lemma~\ref{lem:table-representable-point}),
+  so every morphism above has the domain and codomain that Definition~\ref{def:ball-cylinders} asks
+  for. Condition (1) is Lemma~\ref{lem:complex-cylinder-maps}(a) for the morphisms $\bdinc n$,
+  $\bdhemi\sigmaf n$ and $\bdhemi\tauf n$. Condition (2) is Lemma~\ref{lem:sphere-cylinder-pushout}.
+  Condition (3) is Lemma~\ref{lem:globe-collapse}: its third equation
+  $\collapse n\circ\pcylmap{(\bdinc n)}=\srcinc n\circ\bdinc n\circ\chom{\modbdmodel n}$ is the third
+  equation of condition (3) for these data. For condition (4), let
+  $p\colon\Dm n\to Z$ and $K\colon\pcyl{\modbdmodel n}\varnothing\to Z$ be morphisms of models with
+  $K\circ\beta_{\modbdmodel n}=p\circ\bdinc n$; the homotopy extension $\hext pK$
+  (Definition~\ref{def:globe-extension}) satisfies $\hext pK\circ\beta_{\Dm n}=p$ and
+  $\hext pK\circ\pcylmap{(\bdinc n)}=K$ (Lemma~\ref{lem:globe-homotopy-extension}).
+\end{proof}
+
+\begin{remark}
+  \label{rem:model-ball-cylinders}
+  The family $\ccell{}$ enters the cylinders of models only through the projections and the
+  collapses. The order of this section is not circular. Lemma~\ref{lem:weq-target-fillers} uses the
+  cylinders of models through Lemma~\ref{lem:sphere-chain-of-ball-lifting}, which assumes cylinders
+  and nothing more, and through the reversal cells of Lemma~\ref{lem:reversal-cells}, which come from
+  Lemma~\ref{lem:weq-relative-fillers} for the bottoms $\beta_{\Dm k}$. The prescribed-end lifting of
+  Theorem~\ref{thm:coherator-prescribed-end-lifting} is proved afterwards, with
+  Corollary~\ref{cor:globe-cylinder-fillers}.
+\end{remark}
+
+\subsection{Fillers in the target of a weak equivalence}
+
+\begin{lemma}[Fillers in the target of a weak equivalence]
+  \label{lem:weq-target-fillers}
+  \lean{HomotopyHypothesis.GlobeCylinders.hasCellFillers_of_isWeakEquivalence}
+  \leanok
+  \uses{def:weak-equivalence, def:model-fillers, def:has-fillers, def:left-inverse-cells,
+    def:consistent-filler-set, def:filler-set-defined-everywhere}
+  Let $\Theta$ be a globular completion and $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, such that the globular extension of
+  $\gext E$ has fillers (Definition~\ref{def:has-fillers}) and $\cops$ has left-inverse cells
+  (Definition~\ref{def:left-inverse-cells}). Let $\Phi$ be a consistent filler set on $\gext E$
+  defined at every marked generator (Definitions~\ref{def:consistent-filler-set}
+  and~\ref{def:filler-set-defined-everywhere}), and $i\colon A\to Y$ a weak equivalence of models of
+  $\gext E$ (Definition~\ref{def:weak-equivalence}) such that $A$ has fillers
+  (Definition~\ref{def:model-fillers}). Then $Y$ has fillers.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:constant-homotopy-cells, lem:reversal-cells, def:model-ball-cylinders,
+    lem:weq-is-ball-lifting, lem:presheaf-parallel-bdry, lem:boundary-inclusion-square,
+    lem:ball-lifting-halves, lem:sphere-chain-of-ball-lifting, lem:weq-relative-fillers,
+    lem:boundary-conjugate, lem:backward-transport-cells}
+  Choose a family of constant cells $\ccell{}$ (Lemma~\ref{lem:constant-homotopy-cells}(1)) and a
+  family of reversal cells $(F,R)$ (Lemma~\ref{lem:reversal-cells}(1)); both exist because the
+  globular extension has fillers and $\cops$ has left-inverse cells. Give $\mshapes{\gext E}$ the
+  cylinders of models for $\ccell{}$ (Definition~\ref{def:model-ball-cylinders}). By
+  Lemma~\ref{lem:weq-is-ball-lifting}, $i$ lies in $\Wsh{\mshapes{\gext E}}$. For $n\ge0$ and a
+  morphism of models $v\colon\modbdmodel n\to Y$, say that $Y$ has fillers over $v$ if for all
+  $n$-cells $y$ and $y'$ of $Y$ with $g_y\circ\bdinc n=v=g_{y'}\circ\bdinc n$ there is a cell
+  $y\Rightarrow y'$.
+
+  Step 1 (the start). Let $c$ and $c'$ be parallel $n$-cells of $Y$, and $u=g_c\circ\bdinc n$. Then
+  $\modbdry c=\modbdry{c'}$ (Lemma~\ref{lem:presheaf-parallel-bdry}), so $g_{c'}\circ\bdinc n=u$
+  (Lemma~\ref{lem:boundary-inclusion-square}), and it suffices that $Y$ has fillers over $u$. By
+  Lemma~\ref{lem:sphere-chain-of-ball-lifting}, for $i$, which lies in $\Wshto{\mshapes{\gext E}}$
+  (Lemma~\ref{lem:ball-lifting-halves}), there is a morphism $u'\colon\modbdmodel n\to A$ such that
+  $u$ is connected to $i\circ u'$ by sphere homotopies (Definition~\ref{def:sphere-chain}). For the
+  cylinders of models, a sphere homotopy is a boundary homotopy, a morphism of models
+  $\pcyl{\modbdmodel n}\varnothing\to Y$ (Section~\ref{sec:globecylinders-extension}).
+
+  Step 2 (the end). $Y$ has fillers over $i\circ u'$. An $n$-cell $y$ with $g_y\circ\bdinc n=i\circ u'$
+  has the boundary $i(\delta)$, where $\delta=u'(\modbdu n)$ is a boundary datum of $A$
+  (Lemma~\ref{lem:boundary-inclusion-square}), so Lemma~\ref{lem:weq-relative-fillers}, for $i$, the
+  model $A$ with fillers and $\delta$, gives the cell.
+
+  Step 3 (one step back). Let $K\colon\pcyl{\modbdmodel n}\varnothing\to Y$ be a boundary homotopy
+  such that $Y$ has fillers over its top $K\circ\theta_{\modbdmodel n}$. Then $Y$ has fillers over its
+  bottom. For $y$ and $y'$ with $K\circ\beta_{\modbdmodel n}=g_y\circ\bdinc n=g_{y'}\circ\bdinc n$, the
+  conjugates $\bdconj yK$ and $\bdconj{y'}K$ have the top of $K$ as boundary
+  (Lemma~\ref{lem:boundary-conjugate}(a)), so there is a cell
+  $\varphi\colon\bdconj yK\Rightarrow\bdconj{y'}K$, and its backward transport
+  $\btrans Ky{y'}\varphi$ runs from $y$ to $y'$ (Lemma~\ref{lem:backward-transport-cells}(1)).
+
+  Step 4 (back to the start). If $u$ is connected to $v$ and $Y$ has fillers over $v$, then $Y$ has
+  fillers over $u$. We induct along the two clauses of Definition~\ref{def:sphere-chain}. For clause
+  (1), $v=u$. For clause (2), $u$ is connected to $u_1$ and $v=K\circ\theta_{\modbdmodel n}$ for a
+  boundary homotopy $K$ with $K\circ\beta_{\modbdmodel n}=u_1$; by Step 3, $Y$ has fillers over $u_1$, and the
+  induction hypothesis gives fillers over $u$.
+
+  Steps 1, 2 and 4 give a cell $c\Rightarrow c'$. The induction runs along the relation of
+  Definition~\ref{def:sphere-chain}; there is no induction on $n$, and prescribed-end lifting is not
+  used.
+\end{proof}
+
+\begin{corollary}[The cylinder of a globe has fillers]
+  \label{cor:globe-cylinder-fillers}
+  \lean{HomotopyHypothesis.GlobeCylinders.hasCellFillers_globeCyl}
+  \leanok
+  \uses{def:globe-cylinders, def:model-fillers, def:has-fillers, def:left-inverse-cells,
+    def:consistent-filler-set, def:filler-set-defined-everywhere}
+  Let $\Theta$ be a globular completion and $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, such that the globular extension of
+  $\gext E$ has fillers (Definition~\ref{def:has-fillers}) and $\cops$ has left-inverse cells
+  (Definition~\ref{def:left-inverse-cells}), and let $\Phi$ be a consistent filler set on $\gext E$
+  defined at every marked generator. For every $n\ge0$ the cylinder
+  $\gcyl n=\pcyl{\Dm n}\varnothing$ has fillers (Definition~\ref{def:model-fillers}).
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{lem:weq-target-fillers, lem:cylinder-bottom-source-complex, lem:representable-fillers}
+  The bottom $\beta_{\Dm n}\colon\Dm n\to\gcyl n$ is a weak equivalence
+  (Lemma~\ref{lem:cylinder-bottom-source-complex}(2)), and $\Dm n$ has fillers
+  (Lemma~\ref{lem:representable-fillers}); apply Lemma~\ref{lem:weq-target-fillers} with
+  $i=\beta_{\Dm n}$.
+\end{proof}
+
+\subsection{Prescribed-end lifting}
+
+\begin{definition}[The cells of the prescribed-end lifting]
+  \label{def:prescribed-end-cells}
+  \lean{HomotopyHypothesis.GlobeCylinders.prescribedEndCell,
+    HomotopyHypothesis.GlobeCylinders.prescribedEndMid}
+  \leanok
+  \uses{def:reversal-cells, def:sphere-reversal, def:reversal-cancel-cell,
+    def:reversal-cancel-cell-top, def:boundary-conjugate, def:globe-cylinder-generic,
+    def:ops-composites, def:globe-cylinders}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a consistent filler set on
+  $\gext E$ defined at every marked generator, $(F,R)$ a family of reversal cells
+  (Definition~\ref{def:reversal-cells}), $n\ge0$ and $r=\sphrev n$
+  (Definition~\ref{def:sphere-reversal}). The \emph{cells of the prescribed-end lifting} are the
+  $(n+1)$-cells of $\gcyl n$
+  \[
+    \pecell n=\bdconj{\gmid n}{\pcylmap{(\bdinc n)}\circ r}\whcomp n
+      \cancA{\beta_{\Dm n}(\modgen n)}{\pcylmap{(\bdinc n)}},\qquad
+    \pemid n=\cancB{\theta_{\Dm n}(\modgen n)}{\pcylmap{(\bdinc n)}}\whcomp n
+      \bdconj{\bigl(\rev{(\rev{(\pecell n)})}\bigr)}{\pcylmap{(\bdinc n)}} ,
+  \]
+  with the cancellation cells of Definitions~\ref{def:reversal-cancel-cell}
+  and~\ref{def:reversal-cancel-cell-top} and the composites of $\cops$
+  (Definition~\ref{def:ops-composites}).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:complex-cylinder-maps, lem:globe-model-represents}
+  The cancellation cells are defined. Their hypotheses are $\pcylmap{(\bdinc n)}\circ
+  \beta_{\modbdmodel n}=g_{\beta_{\Dm n}(\modgen n)}\circ\bdinc n$ and $\pcylmap{(\bdinc n)}\circ
+  \theta_{\modbdmodel n}=g_{\theta_{\Dm n}(\modgen n)}\circ\bdinc n$; these hold because
+  $\pcylmap{(\bdinc n)}\circ\beta_{\modbdmodel n}=\beta_{\Dm n}\circ\bdinc n$ and
+  $\pcylmap{(\bdinc n)}\circ\theta_{\modbdmodel n}=\theta_{\Dm n}\circ\bdinc n$
+  (Lemma~\ref{lem:complex-cylinder-maps}(a)), and $\beta_{\Dm n}$ and $\theta_{\Dm n}$ name the cells
+  $\beta_{\Dm n}(\modgen n)$ and $\theta_{\Dm n}(\modgen n)$ (Lemma~\ref{lem:globe-model-represents}).
+  The formal definition takes no hypothesis that the cells composed are composable
+  (Remark~\ref{rem:boundary-conjugate-encoding}); that they are is part of the next lemma.
+\end{proof}
+
+The double reversal in $\pemid n$ is not simplified: in the proof of
+Theorem~\ref{thm:coherator-prescribed-end-lifting}, a lift $e$ of the image of $\rev{(\pecell n)}$
+enters the lifted middle cell through the conjugate of $\rev e$.
+
+\begin{lemma}[The cells of the prescribed-end lifting]
+  \label{lem:prescribed-end-cells}
+  \lean{HomotopyHypothesis.GlobeCylinders.prescribedEndCell_src_tgt,
+    HomotopyHypothesis.GlobeCylinders.prescribedEndMid_src_tgt}
+  \leanok
+  \uses{def:prescribed-end-cells}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $(F,R)$, $n$ and $r$ be as in
+  Definition~\ref{def:prescribed-end-cells}. Then
+  \[
+    \pecell n\colon\beta_{\Dm n}(\modgen n)\Rightarrow
+      \bdconj{(\theta_{\Dm n}(\modgen n))}{\pcylmap{(\bdinc n)}\circ r},\qquad
+    \pemid n\colon\bdconj{(\beta_{\Dm n}(\modgen n))}{\pcylmap{(\bdinc n)}}\Rightarrow
+      \theta_{\Dm n}(\modgen n) .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:generic-middle-cell, lem:boundary-conjugate, lem:reversal-cancel-cell,
+    lem:reversal-cancel-cell-top, lem:ops-reversal-faces, lem:ops-composites-faces}
+  Write $x=\beta_{\Dm n}(\modgen n)$ and $z=\theta_{\Dm n}(\modgen n)$. The generic middle cell runs
+  from $\bdconj x{\pcylmap{(\bdinc n)}}$ to $z$ (Lemma~\ref{lem:generic-middle-cell}), so its conjugate
+  by $\pcylmap{(\bdinc n)}\circ r$ runs from $\bdconj{(\bdconj x{\pcylmap{(\bdinc n)}})}
+  {\pcylmap{(\bdinc n)}\circ r}$ to $\bdconj z{\pcylmap{(\bdinc n)}\circ r}$
+  (Lemma~\ref{lem:boundary-conjugate}(b)). The cancellation cell $\cancA x{\pcylmap{(\bdinc n)}}$ runs
+  from $x$ to the first of these cells (Lemma~\ref{lem:reversal-cancel-cell}(1)), so the composite
+  $\pecell n$ is defined and runs from $x$ to $\bdconj z{\pcylmap{(\bdinc n)}\circ r}$
+  (Lemma~\ref{lem:ops-composites-faces}(1)).
+
+  The double reversal $\rev{(\rev{(\pecell n)})}$ has the source and the target of $\pecell n$
+  (Lemma~\ref{lem:ops-reversal-faces}(1)), so its conjugate by $\pcylmap{(\bdinc n)}$ runs from
+  $\bdconj x{\pcylmap{(\bdinc n)}}$ to $\bdconj{(\bdconj z{\pcylmap{(\bdinc n)}\circ r})}
+  {\pcylmap{(\bdinc n)}}$ (Lemma~\ref{lem:boundary-conjugate}(b)). There the cancellation cell
+  $\cancB z{\pcylmap{(\bdinc n)}}$ starts, and it ends at $z$
+  (Lemma~\ref{lem:reversal-cancel-cell-top}(1)). So the composite $\pemid n$ is defined and runs from
+  $\bdconj x{\pcylmap{(\bdinc n)}}$ to $z$ (Lemma~\ref{lem:ops-composites-faces}(1)).
+\end{proof}
+
+By Lemma~\ref{lem:generic-middle-cell}, the cells $\pemid n$ and $\gmid n$ have the same source and
+the same target. When the globular extension of $\gext E$ has fillers and $\cops$ has left-inverse
+cells, Corollary~\ref{cor:globe-cylinder-fillers} therefore gives an $(n+2)$-cell
+$\pefill n\colon\pemid n\Rightarrow\gmid n$ of $\gcyl n$.
+
+\begin{theorem}[Prescribed-end lifting for the cylinders of models]
+  \label{thm:coherator-prescribed-end-lifting}
+  \lean{HomotopyHypothesis.GlobeCylinders.hasPrescribedEndLifting_modelBallCylinders}
+  \leanok
+  \uses{def:model-ball-cylinders, def:prescribed-end-lifting, def:has-fillers,
+    def:left-inverse-cells}
+  Let $\Theta$ be a globular completion and $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, such that the globular extension of
+  $\gext E$ has fillers (Definition~\ref{def:has-fillers}) and $\cops$ has left-inverse cells
+  (Definition~\ref{def:left-inverse-cells}). Let $\Phi$ be a consistent filler set on $\gext E$
+  defined at every marked generator, and $\ccell{}$ a family of constant cells. Then the cylinders of
+  models for $\ccell{}$ (Definition~\ref{def:model-ball-cylinders}) have prescribed-end lifting
+  (Definition~\ref{def:prescribed-end-lifting}).
+\end{theorem}
+
+The family $\Jsh{\mshapes{\gext E}}$ of Definition~\ref{def:ball-families} is the family $\Jsig$ of the
+source inclusions (Definition~\ref{def:model-ball-shapes}). Read through
+Definition~\ref{def:model-ball-cylinders}, the theorem says: for every $\Jsig$-injective morphism of
+models $q\colon X\to Y$, every $n\ge0$ and all morphisms of models $G\colon\gcyl n\to Y$,
+$K\colon\pcyl{\modbdmodel n}\varnothing\to X$ and $a\colon\Dm n\to X$ with
+\[
+  q\circ K=G\circ\pcylmap{(\bdinc n)},\qquad q\circ a=G\circ\theta_{\Dm n},\qquad
+  K\circ\theta_{\modbdmodel n}=a\circ\bdinc n,
+\]
+there is a morphism of models $G'\colon\gcyl n\to X$ with
+\[
+  q\circ G'=G,\qquad G'\circ\pcylmap{(\bdinc n)}=K,\qquad G'\circ\theta_{\Dm n}=a .
+\]
+The proof shows this form; the family $\ccell{}$ does not enter it.
+
+\begin{proof}
+  \leanok
+  \uses{lem:reversal-cells, lem:prescribed-end-cells, lem:generic-middle-cell,
+    cor:globe-cylinder-fillers, lem:globe-model-represents, lem:sphere-reversal,
+    lem:boundary-conjugate, lem:complex-cylinder-maps, lem:boundary-conjugate-natural,
+    lem:ops-reversal-faces, lem:injective-cells, lem:presheaf-map-src-tgt,
+    lem:presheaf-src-tgt-parallel, lem:presheaf-parallel-bdry, lem:boundary-inclusion-square,
+    lem:reversal-cancel-cell-top, lem:ops-composites-faces, lem:ops-composites-natural,
+    lem:globe-extension-datum, lem:globe-datum-of-homotopy, lem:globe-datum-natural,
+    lem:globe-datum-of-morphism}
+  Choose a family of reversal cells $(F,R)$ (Lemma~\ref{lem:reversal-cells}(1)), let $r=\sphrev n$, and
+  let $\pefill n\colon\pemid n\Rightarrow\gmid n$ be a filler, which exists because $\pemid n$ and
+  $\gmid n$ have the same source and target (Lemmas~\ref{lem:prescribed-end-cells}
+  and~\ref{lem:generic-middle-cell}) and $\gcyl n$ has fillers
+  (Corollary~\ref{cor:globe-cylinder-fillers}). Write $\beta=\beta_{\Dm n}$, $\theta=\theta_{\Dm n}$,
+  $w=a(\modgen n)$ and $L=K\circ r$. The equation $K\circ\theta_{\modbdmodel n}=a\circ\bdinc n$ says
+  that the boundary of $w$ is the top of $K$ (Lemma~\ref{lem:globe-model-represents}). The bottom of
+  $L$ is the top of $K$ and its top is the bottom of $K$ (Lemma~\ref{lem:sphere-reversal}(a)), so
+  $w'=\bdconj wL$ is defined and its boundary is the bottom of $K$
+  (Lemma~\ref{lem:boundary-conjugate}(a)).
+
+  Step 1 (the first lift). By Lemma~\ref{lem:prescribed-end-cells} and
+  Lemma~\ref{lem:ops-reversal-faces}(1), $\rev{(\pecell n)}$ starts at
+  $\bdconj{(\theta(\modgen n))}{\pcylmap{(\bdinc n)}\circ r}$. The bottom of $\pcylmap{(\bdinc n)}\circ r$
+  is the top of $\pcylmap{(\bdinc n)}$, which is the boundary of $\theta(\modgen n)$
+  (Lemmas~\ref{lem:sphere-reversal}(a) and~\ref{lem:complex-cylinder-maps}(a)), so $G$ carries this
+  cell to $\bdconj{(G(\theta(\modgen n)))}{G\circ\pcylmap{(\bdinc n)}\circ r}$
+  (Lemma~\ref{lem:boundary-conjugate-natural}(1)). Since $G\circ\pcylmap{(\bdinc n)}=q\circ K$ and
+  $G(\theta(\modgen n))=q(w)$, this cell is $\bdconj{(q(w))}{q\circ L}=q(w')$, again by
+  Lemma~\ref{lem:boundary-conjugate-natural}(1). So $G(\rev{(\pecell n)})$ starts at $q(w')$, and
+  Lemma~\ref{lem:injective-cells}(2) gives an $(n+1)$-cell $e$ of $X$ with $\src(e)=w'$ and
+  $q(e)=G(\rev{(\pecell n)})$. Let $w_0=\tgt(e)$. Then $q(w_0)=\tgt(G(\rev{(\pecell n)}))=
+  G(\beta(\modgen n))$ (Lemmas~\ref{lem:presheaf-map-src-tgt}, \ref{lem:ops-reversal-faces}(1)
+  and~\ref{lem:prescribed-end-cells}). The cells $w'$ and $w_0$ are parallel
+  (Lemma~\ref{lem:presheaf-src-tgt-parallel}), so the boundary of $w_0$ is the bottom of $K$:
+  $K\circ\beta_{\modbdmodel n}=g_{w_0}\circ\bdinc n$ (Lemmas~\ref{lem:presheaf-parallel-bdry}
+  and~\ref{lem:boundary-inclusion-square}).
+
+  Step 2 (the computed middle cell). Let
+  \[
+    \mu=\cancB wK\whcomp n\bdconj{(\rev e)}K .
+  \]
+  The cell $\rev e$ runs from $w_0$ to $w'$ (Lemma~\ref{lem:ops-reversal-faces}(1)), so its conjugate
+  by $K$ runs from $\bdconj{w_0}K$ to $\bdconj{w'}K=\bdconj{(\bdconj wL)}K$
+  (Lemma~\ref{lem:boundary-conjugate}(b)), where $\cancB wK$ starts; and $\cancB wK$ ends at $w$
+  (Lemma~\ref{lem:reversal-cancel-cell-top}(1)). So $\mu\colon\bdconj{w_0}K\Rightarrow w$
+  (Lemma~\ref{lem:ops-composites-faces}(1)). Morphisms of models preserve composites and reversals
+  (Lemma~\ref{lem:ops-composites-natural}), conjugates (Lemma~\ref{lem:boundary-conjugate-natural}(2),
+  whose hypothesis holds since the source $w_0$ of $\rev e$ has the bottom of $K$ as boundary) and the
+  cancellation cells (Lemma~\ref{lem:reversal-cancel-cell-top}(2)). With $q\circ K=
+  G\circ\pcylmap{(\bdinc n)}$, $q(w)=G(\theta(\modgen n))$ and $q(e)=G(\rev{(\pecell n)})$ this gives
+  \[
+    q(\mu)=\cancB{q(w)}{q\circ K}\whcomp n\bdconj{\bigl(\rev{q(e)}\bigr)}{q\circ K}
+      =G\Bigl(\cancB{\theta(\modgen n)}{\pcylmap{(\bdinc n)}}\whcomp n
+        \bdconj{\bigl(\rev{(\rev{(\pecell n)})}\bigr)}{\pcylmap{(\bdinc n)}}\Bigr)=G(\pemid n) .
+  \]
+
+  Step 3 (the second lift). The $(n+2)$-cell $G(\pefill n)$ starts at $G(\pemid n)=q(\mu)$, so
+  Lemma~\ref{lem:injective-cells}(2) in dimension $n+1$ gives an $(n+2)$-cell $\Psi$ of $X$ with
+  $\src(\Psi)=\mu$ and $q(\Psi)=G(\pefill n)$. Let $m=\tgt(\Psi)$. It is parallel to $\mu$
+  (Lemma~\ref{lem:presheaf-src-tgt-parallel}), so $m\colon\bdconj{w_0}K\Rightarrow w$, and
+  $q(m)=\tgt(G(\pefill n))=G(\gmid n)$ (Lemma~\ref{lem:presheaf-map-src-tgt}).
+
+  Step 4 (the lift). The hypotheses (i) and (ii) of Lemma~\ref{lem:globe-extension-datum}(b) hold
+  for the data $g_{w_0}$, $a$, $K$ and $m$: $K\circ\beta_{\modbdmodel n}=g_{w_0}\circ\bdinc n$ by
+  Step 1, $K\circ\theta_{\modbdmodel n}=a\circ\bdinc n$ by hypothesis, and $m$ runs from
+  $\bdconj{w_0}K$, where $w_0=g_{w_0}(\modgen n)$, to $a(\modgen n)$ by Step 3. So the datum
+  $\gdatum{g_{w_0}}aKm$ is compatible, and its lift $G'$ satisfies $G'\circ\theta=a$ and $G'\circ\pcylmap{(\bdinc n)}=K$
+  (Lemma~\ref{lem:globe-datum-of-homotopy}).
+
+  Step 5 ($G'$ lies over $G$). By Lemma~\ref{lem:globe-datum-natural}, $q\circ G'$ is the lift of
+  $\gdatum{q\circ g_{w_0}}{q\circ a}{q\circ K}{q(m)}$. Here $q\circ g_{w_0}=g_{q(w_0)}=
+  g_{G(\beta(\modgen n))}=
+  G\circ\beta$ (Lemma~\ref{lem:globe-model-represents}), $q\circ a=G\circ\theta$,
+  $q\circ K=G\circ\pcylmap{(\bdinc n)}$ and $q(m)=G(\gmid n)$. These are the data of $G$ of
+  Lemma~\ref{lem:globe-datum-of-morphism}, whose lift is $G$; so $q\circ G'=G$.
+
+  The proof uses the $\Jsig$-injectivity of $q$ twice, in dimensions $n$ and $n+1$, and nothing else
+  about $q$; it uses no induction, and the target inclusions are never lifted against.
+\end{proof}
+
+\begin{remark}
+  \label{rem:prescribed-end-retract}
+  Theorem~\ref{thm:coherator-prescribed-end-lifting} is a lifting property against one morphism.
+  Let $P$, with $a_P\colon\Dm n\to P$ and $K_P\colon\pcyl{\modbdmodel n}\varnothing\to P$, be a pushout
+  of $\bdinc n$ and $\theta_{\modbdmodel n}$ (Theorem~\ref{thm:model-colimits}), and let
+  $\iota\colon P\to\gcyl n$ be the morphism with $\iota\circ a_P=\theta_{\Dm n}$ and
+  $\iota\circ K_P=\pcylmap{(\bdinc n)}$, the inclusion of the top and of the cylinder of the boundary.
+  The theorem says that every $\Jsig$-injective morphism has the right lifting property against
+  $\iota$. The proof above is the following retract argument, read through the morphism $G$. Attach
+  to $P$ an
+  $(n+1)$-cell $e$ along the source datum $\bdconj{(a_P(\modgen n))}{K_P\circ\sphrev n}$, and then an
+  $(n+2)$-cell $f$ along the source datum $\cancB{a_P(\modgen n)}{K_P}\whcomp n\bdconj{(\rev e)}{K_P}$
+  (Definition~\ref{def:attaches-along-sources}); let $P_2$ be the result. Then $\iota$ is a retract
+  under $P$ of the relative $\Jsig$-cell complex $P\to P_2$ (Definition~\ref{def:retract-under}): the
+  section $s\colon\gcyl n\to P_2$ is the lift of $\gdatum{g_{\tgt(e)}}{a_P}{K_P}{\tgt(f)}$, and the
+  retraction $\psi\colon P_2\to\gcyl n$ extends $\iota$ and sends $e$ to $\rev{(\pecell n)}$ and $f$ to
+  $\pefill n$. So $\iota$ is a $\Jsig$-cofibration (Definition~\ref{def:generated-cofibration}), and
+  Lemma~\ref{lem:cofibration-llp} gives the lifting property again. The formalization proves the
+  lifting property directly, as above, and does not construct $P$, $P_2$, $s$ or $\psi$.
+\end{remark}

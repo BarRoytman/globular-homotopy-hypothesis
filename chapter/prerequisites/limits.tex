@@ -1,0 +1,224 @@
+\section{Limits of sets}
+\label{sec:limits}
+
+\begin{definition}[Compatible family]
+  \label{def:compatible-family}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.IsCompatible, HomotopyHypothesis.CategoryTheory.Presheaf.familyOf}
+  \leanok
+  \uses{def:presheaf, def:cocone}
+  Let $\cat C$ be a small category, $J$ a category, $F \colon J \to \cat C$ a
+  functor and $X$ a presheaf on $\cat C$. A family
+  $s = (s_j)_{j \in \Ob J}$ with $s_j \in X(F(j))$ for every object $j$ of
+  $J$ is \emph{compatible} if $X(F(f))(s_j) = s_i$ for every morphism
+  $f \colon i \to j$ of $J$. The collection of compatible families is
+  denoted $\Compat{X}{F}$. For a cocone $c$ under $F$ with vertex $P$ and an
+  element $x \in X(P)$, the \emph{family of restrictions} of $x$ along $c$ is
+  $\restrfam{c}{x} = (X(c_j)(x))_{j \in \Ob J}$.
+\end{definition}
+
+\begin{lemma}[Restrictions along a cocone are compatible]
+  \label{lem:family-compatible}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.familyOf_isCompatible}
+  \leanok
+  \uses{def:compatible-family}
+  Let $\cat C$ be a small category, $F \colon J \to \cat C$ a functor, $X$ a
+  presheaf on $\cat C$, $c$ a cocone under $F$ with vertex $P$, and
+  $x \in X(P)$. Then $\restrfam{c}{x} \in \Compat{X}{F}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf, def:cocone}
+  \leanok
+  For a morphism $f \colon i \to j$ of $J$,
+  \[
+    X(F(f))(X(c_j)(x)) = X(c_j \circ F(f))(x) = X(c_i)(x),
+  \]
+  by the composition law of Definition~\ref{def:presheaf} and then the cocone
+  condition of Definition~\ref{def:cocone}.
+\end{proof}
+
+\begin{lemma}[Over a free category, compatibility along the edges suffices]
+  \label{lem:compatible-of-edges}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.isCompatible_of_edge}
+  \leanok
+  \uses{def:graph, def:free-category, def:compatible-family}
+  Let $G$ be a graph, $\cat C$ a small category, $F \colon \Free{G} \to \cat C$
+  a functor and $X$ a presheaf on $\cat C$. Let $s = (s_v)_{v \in \Verts{G}}$
+  be a family with $s_v \in X(F(v))$ for every vertex $v$ of $G$, such that
+  $X(F(\pcons{e}{\pnil{b}}))(s_b) = s_a$ for all vertices $a$ and $b$ and
+  every edge $e \in \Edges{G}{a}{b}$. Then $s \in \Compat{X}{F}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:graph, def:free-category, def:functor, def:presheaf}
+  \leanok
+  A morphism $f \colon a \to b$ of $\Free{G}$ is a path
+  $f \in \Path{G}{a}{b}$, and $X(F(f))(s_b) = s_a$ is proved by induction on
+  $f$ (Definition~\ref{def:graph}). If $f = \pnil{a}$, it is the identity of
+  $a$ in $\Free{G}$ (Definition~\ref{def:free-category}), so
+  $F(f) = \id_{F(a)}$ (Definition~\ref{def:functor}) and
+  $X(F(f))(s_a) = s_a$ by the identity law of
+  Definition~\ref{def:presheaf}. If $f = \pcons{e}{p}$ with
+  $e \in \Edges{G}{a}{a'}$ and $p \in \Path{G}{a'}{b}$, then the two defining
+  equations of concatenation give $p \circ (\pcons{e}{\pnil{a'}}) =
+  \pcons{e}{(p \circ \pnil{a'})} = \pcons{e}{p}$, so
+  $F(f) = F(p) \circ F(\pcons{e}{\pnil{a'}})$, and the composition law of
+  Definition~\ref{def:presheaf}, the induction hypothesis for $p$ and the
+  hypothesis at the edge $e$ give
+  \[
+    X(F(f))(s_b) = X(F(\pcons{e}{\pnil{a'}}))\bigl(X(F(p))(s_b)\bigr)
+    = X(F(\pcons{e}{\pnil{a'}}))(s_{a'}) = s_a.
+  \]
+\end{proof}
+
+\begin{definition}[Sending a cocone to a limit]
+  \label{def:sends-to-limit}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.SendsToLimit}
+  \leanok
+  \uses{def:compatible-family}
+  Let $\cat C$ be a small category, $F \colon J \to \cat C$ a functor, $X$ a
+  presheaf on $\cat C$, and $c$ a cocone under $F$ with vertex $P$. The
+  presheaf $X$ \emph{sends $c$ to a limit} if for every compatible family
+  $s \in \Compat{X}{F}$ there is exactly one element $x \in X(P)$ with
+  $\restrfam{c}{x} = s$, that is, with $X(c_j)(x) = s_j$ for every object $j$
+  of $J$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:sends-to-limit}
+  By Lemma~\ref{lem:family-compatible}, $x \mapsto \restrfam{c}{x}$ is a map
+  $X(P) \to \Compat{X}{F}$, and $X$ sends $c$ to a limit exactly when this map
+  is bijective. In textbook terms: when $X$, regarded as a functor
+  $\cat C^{\op} \to \Set$, carries the cocone $c$ to a limit cone over the
+  diagram $j \mapsto X(F(j))$. The formalization has no category of sets,
+  and the limits of sets of this section are stated through compatible
+  families, not through the cones of Definition~\ref{def:cone}. Nor does it
+  form $\Compat{X}{F}$ as a set: being compatible is a
+  property of a family, and Definition~\ref{def:sends-to-limit} quantifies
+  over all families that have it. The condition is stated as existence and
+  uniqueness of $x$ for each such family, which is the form of the universal
+  property in Definition~\ref{def:colimit}, rather than as bijectivity of the
+  map $X(P) \to \Compat{X}{F}$, which would require forming that set. The
+  cocone $c$ is arbitrary in Definition~\ref{def:sends-to-limit}; it need not
+  be a colimit. The indexing category $J$ may be at any level, while $\cat C$
+  is small.
+\end{remark}
+
+\begin{lemma}[Sending a cocone to a limit is invariant under isomorphism]
+  \label{lem:sends-to-limit-iso}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.SendsToLimit.of_iso}
+  \leanok
+  \uses{def:sends-to-limit, def:iso}
+  Let $\cat C$ be a small category, $J$ a category, $F \colon J \to \cat C$ a
+  functor, $X$ a presheaf on $\cat C$, and $c$ and $c'$ cocones under $F$ with
+  vertices $P$ and $P'$. Let $e \colon P \iso P'$ be an isomorphism with
+  $e \circ c_j = c'_j$ for every object $j$ of $J$. If $X$ sends $c$ to a
+  limit, then $X$ sends $c'$ to a limit.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:sends-to-limit, def:iso, def:presheaf}
+  \leanok
+  Let $s \in \Compat{X}{F}$, and let $x \in X(P)$ be the element with
+  $X(c_j)(x) = s_j$ for every $j$ (Definition~\ref{def:sends-to-limit}). First,
+  $e^{-1} \circ c'_j = e^{-1} \circ e \circ c_j = c_j$ for every $j$, since
+  $e^{-1} \circ e = \id_P$ (Definition~\ref{def:iso}). Existence: by the
+  composition law of Definition~\ref{def:presheaf},
+  $X(c'_j)(X(e^{-1})(x)) = X(e^{-1} \circ c'_j)(x) = X(c_j)(x) = s_j$, so
+  $X(e^{-1})(x) \in X(P')$ has the required restrictions. Uniqueness: let
+  $x' \in X(P')$ satisfy $X(c'_j)(x') = s_j$ for every $j$. Then
+  $X(c_j)(X(e)(x')) = X(e \circ c_j)(x') = X(c'_j)(x') = s_j$ for every $j$,
+  so $X(e)(x') = x$ by the uniqueness clause for $c$. Since
+  $e \circ e^{-1} = \id_{P'}$, it follows that
+  $x' = X(e \circ e^{-1})(x') = X(e^{-1})(X(e)(x')) = X(e^{-1})(x)$.
+\end{proof}
+
+\begin{definition}[Amalgamation]
+  \label{def:amalgamation}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.SendsToLimit.amalgam}
+  \leanok
+  \uses{def:sends-to-limit, def:compatible-family}
+  Let $\cat C$ be a small category, $J$ a category, $F \colon J \to \cat C$ a
+  functor, $X$ a presheaf on $\cat C$, and $c$ a cocone under $F$ with vertex
+  $P$ such that $X$ sends $c$ to a limit. For a compatible family
+  $s \in \Compat{X}{F}$, the \emph{amalgamation} $\amal{c}{s} \in X(P)$ of $s$
+  along $c$ is the element $x \in X(P)$ with $X(c_j)(x) = s_j$ for every
+  object $j$ of $J$, which exists and is unique by
+  Definition~\ref{def:sends-to-limit}.
+\end{definition}
+
+\begin{lemma}[The amalgamation restricts to the family]
+  \label{lem:amalgamation-leg}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.SendsToLimit.amalgam_leg}
+  \leanok
+  \uses{def:amalgamation}
+  Let $\cat C$ be a small category, $J$ a category, $F \colon J \to \cat C$ a
+  functor, $X$ a presheaf on $\cat C$, $c$ a cocone under $F$ with vertex $P$
+  such that $X$ sends $c$ to a limit, and $s \in \Compat{X}{F}$. Then
+  $X(c_j)(\amal{c}{s}) = s_j$ for every object $j$ of $J$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:amalgamation, def:sends-to-limit}
+  \leanok
+  The element $\amal{c}{s}$ is chosen as a witness of the existence clause of
+  Definition~\ref{def:sends-to-limit} for the family $s$
+  (Definition~\ref{def:amalgamation}), and the equations are the clause that
+  the witness satisfies.
+\end{proof}
+
+\begin{lemma}[Elements at the vertex are determined by their restrictions]
+  \label{lem:sends-to-limit-ext}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.SendsToLimit.ext}
+  \leanok
+  \uses{def:sends-to-limit}
+  Let $\cat C$ be a small category, $J$ a category, $F \colon J \to \cat C$ a
+  functor, $X$ a presheaf on $\cat C$, and $c$ a cocone under $F$ with vertex
+  $P$ such that $X$ sends $c$ to a limit. If $x, x' \in X(P)$ satisfy
+  $X(c_j)(x) = X(c_j)(x')$ for every object $j$ of $J$, then $x = x'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:family-compatible, def:sends-to-limit}
+  \leanok
+  The family of restrictions $\restrfam{c}{x'}$ is compatible by
+  Lemma~\ref{lem:family-compatible}. By Definition~\ref{def:sends-to-limit}
+  exactly one element of $X(P)$ has the restrictions $\restrfam{c}{x'}$
+  along the legs of $c$. Both $x$, by hypothesis, and $x'$ have them, so
+  $x = x'$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:amalgamation-choice}
+  The formalization extracts $\amal{c}{s}$ from the existence clause of
+  Definition~\ref{def:sends-to-limit} by the axiom of choice; by the
+  uniqueness clause, nothing depends on the choice. The two clauses are
+  available separately: Lemma~\ref{lem:amalgamation-leg} is the existence
+  clause for the chosen element, and Lemma~\ref{lem:sends-to-limit-ext} is
+  the uniqueness clause, which mentions no family and says that the maps
+  $X(c_j)$ jointly separate the elements of $X(P)$.
+\end{remark}
+
+\begin{lemma}[Representable presheaves send colimits to limits]
+  \label{lem:yoneda-sends-to-limit}
+  \lean{HomotopyHypothesis.CategoryTheory.yoneda_sendsToLimit}
+  \leanok
+  \uses{def:sends-to-limit, def:representable, def:colimit}
+  Let $\cat C$ be a small category, $F \colon J \to \cat C$ a functor, $c$ a
+  colimit cocone under $F$, and $a$ an object of $\cat C$. Then $\yon(a)$
+  sends $c$ to a limit.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:cocone, def:colimit}
+  \leanok
+  Let $P$ be the vertex of $c$. A compatible family
+  $s \in \Compat{\yon(a)}{F}$ consists of morphisms $s_j \colon F(j) \to a$
+  with $s_j \circ F(f) = s_i$ for every morphism $f \colon i \to j$ of $J$,
+  that is, of the legs of a cocone under $F$ with vertex $a$
+  (Definition~\ref{def:cocone}). For $m \in \yon(a)(P) = \Hom_{\cat C}(P,a)$,
+  the family of restrictions is $\restrfam{c}{m} = (m \circ c_j)_j$. The
+  universal property of $c$ (Definition~\ref{def:colimit}), applied to this
+  cocone, therefore provides exactly one $m$ with $\restrfam{c}{m} = s$; the
+  formalized proof is this application, with no further step.
+\end{proof}

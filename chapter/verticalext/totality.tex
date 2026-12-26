@@ -1,0 +1,486 @@
+% Section "Every marked generator receives a filler" of the chapter "The vertical extension"
+% (ch:verticalext): lem:reads-later, thm:vertical-total, cor:vertical-relative-cylinder-functor,
+% def:vertical-relative-cylinder-functor, prop:vertical-extension-trivial. Lean:
+% HomotopyHypothesis/VerticalExtension/ReadsLater.lean,
+% Totality.lean, Functor.lean and Trivial.lean; the headline results are restated in Main.lean.
+% Hypothesis ledger: blueprint/ledger/verticalext-totality.md.
+
+\section{Every marked generator receives a filler}
+\label{sec:verticalext-totality}
+
+This section proves that the filler set $\vfsall$ of the vertical extension is defined at every
+marked generator of $\vext{\gext M}$, deduces a relative cylinder functor on $\vext{\gext M}$, and
+identifies the vertical extension when the tower of $P$ adjoins no generators.
+
+Throughout the section, $\Theta$ is a globular completion, $\gext A$ is a presented extension over
+$\Theta$ whose generators have the dimension property, $\chi$ is an admissible contraction of
+$\gext A$, $\lambda\colon\Theta\to\gext M$ is a morphism of globular extensions with a
+presentation $P$ as a relative cellular morphism by a cellular tower
+(Definition~\ref{def:rel-cellular}), and $s$ is a family of globular sum structures on the arities
+of the generators of $P$. The stages $(\vstage r,\vfrom r,\vfs r,V_r)$, the steps
+$\vstep r$ and their composites $\vsteps r{r+k}$ are those of
+Definition~\ref{def:vertical-stages}, and $\vleg r\colon\vstage r\to\vext{\gext M}$ are the legs
+of the vertical extension (Definition~\ref{def:vertical-extension}). By
+Lemma~\ref{lem:vertical-legs}(b) and~(c), for all natural numbers $r$ and $k$,
+\[
+  \vleg{r+k}\circ\vsteps r{r+k}=\vleg r\qquad\text{and}\qquad\vleg r\circ\vfrom r=\vfrom\infty .
+\]
+At the stage $r$, relative cylinders $\relcyl S$, canonical cells and canonical conjugates are
+taken over $(\vstage r,\extops{\vfrom r})$ and relative to $\vfs r$, and so are the marked
+generators read at a marked generator (Definition~\ref{def:filler-reads}). The formal coherences of
+$\vstage r$ are taken along $\vfrom r$. Levels are those of Definition~\ref{def:generator-level}. The ancestry of $\vstage r$ over $\gext M$ is $\vanc r$
+(Definition~\ref{def:vertical-ancestry}), and the key of a marked generator $(X,S)$ of $\vstage r$
+is $\vkey{\vanc r}XS$ (Definition~\ref{def:vertical-key}), formed with the levels $\genLevel g$ of
+the generators $g$ of $\gext M$.
+
+The proof that $\vfsall$ is defined everywhere is an induction on keys. Let $(X,S)$ be a marked
+generator of a stage, with $X$ not a formal coherence. The marked generators read at $(X,S)$ have
+smaller keys, so by the induction hypothesis $\vfsall$ is defined at their images in
+$\vext{\gext M}$. They are finitely many, so some later stage has values at the reads of kind~(i)
+of the image of $X$, and the stage after it has a vertical filler there. The reads of kinds~(ii)
+and~(iii) are formed at that stage. A further stage has values at all of them, and the stage after
+that one has a value at the image of $(X,S)$.
+
+\begin{lemma}[Reads at later stages]
+  \label{lem:reads-later}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.exists_stage_faceReads,
+    HomotopyHypothesis.Globular.VerticalExt.exists_stage_reads}
+  \leanok
+  \uses{def:completion, def:generator-dimension-property, def:admissible-contraction,
+    def:vertical-stages, def:vertical-extension, def:vertical-fillers, def:iterated-face,
+    def:table-submodel-pair, def:defined-at-occurrences, def:output-faces-compatible,
+    def:extension-ops, def:chosen-relative-cylinder, def:filler-reads, def:higher-mark,
+    def:marking-enlarged-marking, def:defined-at-reads}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$,
+  $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism by a cellular tower, and $s$ a family of globular sum structures on the
+  arities of the generators of $P$. Let $r\ge0$, let
+  $X\in\pgenof{\vstage r}Tn$ be a generator of $\vstage r$, and let $S$ be a marking of $T$.
+  \begin{enumerate}
+    \item[(a)] Suppose that for every marked generator $(W,S')$ of $\vstage r$ read at $(X,S)$
+      with kind (i) (Definition~\ref{def:filler-reads}(i)) the filler set $\vfsall$ is defined at
+      the marked generator $(\vleg rW,S')$ of $\vext{\gext M}$. Then there are $m\ge0$ and a
+      generator $X'\in\pgenof{\vstage m}Tn$ with $\vleg mX'=\vleg rX$ such that, for every $i\le n$, the filler set $\vfs m$ is defined at the
+      occurrences of $\src_i(\outp{X'})$ and at the occurrences of $\tgt_i(\outp{X'})$ relative to
+      the pair $(\trepin{\vstage m}T,\tidx S)$ (Definition~\ref{def:defined-at-occurrences}). That
+      is, $\vfs m$ is defined at the reads of kind~(i) of $(X',S)$.
+    \item[(b)] Let $\relcyl S$ be the chosen relative cylinder over $(\vstage r,\extops{\vfrom r})$.
+      Suppose that the hypothesis of~(a) holds, and that the following three conditions hold.
+      \begin{enumerate}
+        \item[(1)] The datum of $\relcyl S$ is compatible at the faces of $\outp X$ relative to
+          $\vfs r$ (Definition~\ref{def:output-faces-compatible}).
+        \item[(2)] For every marked generator $(W,S')$ of $\vstage r$ read at $(X,S)$ with kind
+          (ii) relative to $\vfs r$ (Definition~\ref{def:filler-reads}(ii)), the filler set
+          $\vfsall$ is defined at $(\vleg rW,S')$.
+        \item[(3)] If $S$ has a higher mark (Definition~\ref{def:higher-mark}), then $\vfsall$ is
+          defined at $(\vleg rX,\enlarged S)$.
+      \end{enumerate}
+      Then there are $m\ge0$ and a generator $X'\in\pgenof{\vstage m}Tn$ with $\vleg mX'=\vleg rX$
+      such that $\vfs m$ is defined at the reads of $(X',S)$, formed over $\vstage m$ and relative
+      to $\vfs m$ (Definition~\ref{def:defined-at-reads}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:subterms-finite, lem:finite-set-subsets, thm:presented-normal-form,
+    lem:vertical-fillers, lem:vertical-legs, lem:matching-occurrences, lem:persist-canonical}
+  Both parts take three steps: the reads form a finite set, the hypotheses give one stage at which
+  all of them have values, and the reads are carried from the stage $r$ to that stage.
+
+  (a) \emph{Finiteness.} The proper faces of $\outp X$ are the cells $\src_i(\outp X)$ and
+  $\tgt_i(\outp X)$, indexed by the pairs of a number $i\le n$ and a label, a finite set. Each face
+  $y$ has finitely many subterms (Lemma~\ref{lem:subterms-finite}). A generated cell $\gcell Wf$
+  determines the generator $W$ and the morphism $f$ (Theorem~\ref{thm:presented-normal-form}), so
+  the occurrences of $y$ inject into the subterms of $y$, and they form a finite set
+  (Lemma~\ref{lem:finite-set-subsets}(1)).
+
+  \emph{A common stage.} Let $(W,f)$ be one of these occurrences with $\gcell Wf$ outside
+  $\tgensub S$, and $S'=\tpre f{\tgensub S}$. Then $(W,S')$ is read at $(X,S)$ with kind~(i)
+  (Definition~\ref{def:filler-reads}(i)), so by hypothesis $\vfsall$ is defined at $(\vleg rW,S')$. By Lemma~\ref{lem:vertical-fillers}(c) some
+  stage has a generator with the image $\vleg rW$ at which its filler set is defined, and by
+  Lemma~\ref{lem:vertical-fillers}(a) values persist along the steps. As in
+  Remark~\ref{rem:vertical-fillers-later}, there is therefore $k_W$ such that $\vfs{r+k}$ is
+  defined at $(\vsteps r{r+k}W,S')$ for every $k\ge k_W$. For one face $y$, the numbers $k_W$ form a
+  family indexed by the finite set of the occurrences of $y$, so they have an upper bound $k_y$
+  (Definition~\ref{def:finite-set}). The numbers $k_y$ form a family indexed by the finite set of
+  the proper faces, so they have an upper bound $k$. Put $m=r+k$
+  and $X'=\vsteps r{r+k}X$. Then $\vleg mX'=\vleg rX$ by Lemma~\ref{lem:vertical-legs}(b).
+
+  \emph{Transport.} The output of $X'$ is the image of $\outp X$ under the comparison
+  $\repcmp{\vsteps r{r+k}}T$, because $\vsteps r{r+k}$ is a morphism of presented extensions
+  (Definition~\ref{def:presented-hom}), so the proper faces of $\outp{X'}$ are the images of those
+  of $\outp X$. This comparison is a matching of the pair $(\trepin{\vstage r}T,\tidx S)$ with the
+  pair $(\trepin{\vstage m}T,\tidx S)$ (Remark~\ref{rem:matching-instances}). By
+  Lemma~\ref{lem:matching-occurrences}(a), every occurrence $(W',f')$ of an image face with
+  $\gcell{W'}{f'}$ outside $\tgensub S$ comes from an occurrence $(W,f)$ of the face at the stage
+  $r$ outside $\tgensub S$, with $W'=\vsteps r{r+k}W$ and $\tpre{f'}{\tgensub S}=\tpre f{\tgensub
+  S}$. By the choice of $k$, the filler set $\vfs m$ is defined at these marked generators.
+
+  (b) The three steps apply to the reads of kinds~(ii) and~(iii) as well, and the sum of the three bounds
+  is a common bound. For kind~(ii), the reads come from the occurrences of the canonical conjugate
+  $\canconj S{\outp X}$ relative to $\vfs r$ (Definition~\ref{def:filler-reads}(ii)), and the
+  subterms of $\canconj S{\outp X}$ form a finite set by Lemma~\ref{lem:subterms-finite}. The transport uses that the canonical conjugate of
+  $\outp{X'}$ relative to $\vfs m$ is the image of $\canconj S{\outp X}$ under the comparison
+  $\cylcmp{\vsteps r{r+k}}S$ of relative cylinders. This is Lemma~\ref{lem:persist-canonical}(b),
+  applied to $\vfs m$, which extends $\vfs r$ along $\vsteps r{r+k}$
+  (Lemma~\ref{lem:vertical-fillers}(a)). That lemma asks for compatibility at every proper face of
+  $\outp X$ and its faces. Hypothesis~(1) gives it at the faces outside $\tgensub S$, and at a face
+  inside $\tgensub S$ it holds because all faces of that face lie in $\tgensub S$ as well, where
+  there is nothing to check (Definition~\ref{def:pair-compatible}). Hypothesis~(1) is used only
+  here. The comparison
+  $\cylcmp{\vsteps r{r+k}}S$ is a matching of the pairs of partial ends at the two stages
+  (Remark~\ref{rem:matching-instances}), so by Lemma~\ref{lem:matching-occurrences}(a) the
+  occurrences of the canonical conjugate at the stage $m$ outside the partial ends come from
+  occurrences at the stage $r$, with the same preimage markings. For kind~(iii), hypothesis~(3) and
+  Lemma~\ref{lem:vertical-fillers}(c) and~(a) give a bound from which $\vfs{r+k}$ is defined at
+  $(\vsteps r{r+k}X,\enlarged S)$.
+\end{proof}
+
+\begin{remark}[Stages named through the legs]
+  \label{rem:reads-later-legs}
+  The conclusions of Lemma~\ref{lem:reads-later} name a stage $m$ and a generator $X'$ of
+  $\vstage m$ with the same image in $\vext{\gext M}$ as $X$, rather than the generator
+  $\vsteps r{r+k}X$ of the stage $r+k$, although the proof produces the latter. The induction of
+  Theorem~\ref{thm:vertical-total} applies the lemma at a stage that the lemma itself has
+  produced. In the formalization the stages of index $(r+k)+k'$ and of index $r+(k+k')$ agree only
+  after the index is rewritten, and statements through the legs need no such rewriting. The two
+  forms are equivalent, by the argument of Remark~\ref{rem:vertical-fillers-later}.
+\end{remark}
+
+\begin{remark}[Reads at the stages and in the vertical extension]
+  \label{rem:reads-later-stages}
+  The reads are always formed at a stage (Remark~\ref{rem:filler-reads-stage}), and
+  Lemma~\ref{lem:reads-later} connects the stages with $\vext{\gext M}$. Its hypotheses concern
+  $\vfsall$ at the images of the reads at the stage $r$, and its conclusions concern $\vfs m$ at
+  the reads at the stage $m$. That a marked generator reads finitely many marked generators enters
+  the proof as the existence of a common bound for a family of natural numbers indexed by a finite
+  set (Definition~\ref{def:finite-set}).
+\end{remark}
+
+\begin{theorem}[Every marked generator receives a filler]
+  \label{thm:vertical-total}
+  \lean{HomotopyHypothesis.VerticalExtension.fillers_isSome,
+    HomotopyHypothesis.Globular.VerticalExt.fillers_isSome,
+    HomotopyHypothesis.Globular.VerticalExt.exists_verticalFiller}
+  \leanok
+  \uses{def:completion, def:generator-dimension-property, def:admissible-contraction,
+    def:vertical-stages, def:vertical-extension, def:vertical-fillers,
+    def:filler-set-defined-everywhere, def:table-marking, def:formal-coherences-of-extension}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$,
+  $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism by a cellular tower, and $s$ a family of globular sum structures on the
+  arities of the generators of $P$.
+  \begin{enumerate}
+    \item[(a)] The filler set $\vfsall$ of the vertical extension is defined at every marked
+      generator of $\vext{\gext M}$ (Definition~\ref{def:filler-set-defined-everywhere}).
+    \item[(b)] Let $r\ge0$, let $X\in\pgenof{\vstage r}Tn$ be a generator of $\vstage r$ that is not
+      a formal coherence of $\vstage r$, and let $S$ be a marking of $T$. Then there are $m\ge0$
+      and a generator $X'\in\pgenof{\vstage m}Tn$ with $\vleg mX'=\vleg rX$ such that the vertical
+      filler $V_m(X',S)$ is defined.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:vertical-legs, thm:presented-colimit, lem:vertical-ancestry,
+    lem:vertical-key-induction, prop:reads-precede, prop:vertical-bounds, thm:vertical-extension,
+    lem:vertical-fillers, lem:reads-later, lem:filler-reads}
+  We first record two facts about a generator $X$ of $\vstage r$ and a generator $X'$ of
+  $\vstage m$ with $\vleg mX'=\vleg rX$.
+  \begin{enumerate}
+    \item[(F1)] If $X'$ is a formal coherence of $\vstage m$, then $X$ is a formal coherence of
+      $\vstage r$. Indeed, if $X'=\vfrom mX_0$, then
+      \[
+        \vleg rX=\vleg m(\vfrom mX_0)=\vfrom\infty X_0=\vleg r(\vfrom rX_0)
+      \]
+      by Lemma~\ref{lem:vertical-legs}(c), and $X=\vfrom rX_0$ because $\vleg r$ is injective on
+      generators (Theorem~\ref{thm:presented-colimit}(b)).
+    \item[(F2)] For every marking $S$ of the arity table of $X$,
+      $\vkey{\vanc m}{X'}S=\vkey{\vanc r}XS$. Indeed, the key of a marked generator depends only on
+      its ancestor, its generation and its marking, and ancestors and generations are kept along
+      the steps (Lemma~\ref{lem:vertical-ancestry}(b)). The generators $\vsteps r{r+m}X$ and
+      $\vsteps m{m+r}X'$ of the stage of index $r+m$ have the same image under $\vleg{r+m}$
+      (Lemma~\ref{lem:vertical-legs}(b)), so they are equal
+      (Theorem~\ref{thm:presented-colimit}(b)), and both keys equal the key of this generator.
+  \end{enumerate}
+
+  For a triple $q$ of natural numbers, let $C(q)$ be the following claim: for every $r\ge0$, every
+  generator $X$ of $\vstage r$ and every marking $S$ of its arity table with
+  $\vkey{\vanc r}XS=q$,
+  \begin{enumerate}
+    \item[(1)] the filler set $\vfsall$ is defined at $(\vleg rX,S)$, and
+    \item[(2)] if $X$ is not a formal coherence of $\vstage r$, there are $m\ge0$ and a generator
+      $X'$ of $\vstage m$ with $\vleg mX'=\vleg rX$ such that $V_m(X',S)$ is defined.
+  \end{enumerate}
+  We prove $C(q)$ for every $q$ by induction on keys (Lemma~\ref{lem:vertical-key-induction}). Fix
+  $q$, assume $C(q')$ for every $q'\lexlt q$, and let $r$, $X$ and $S$ be as in the claim.
+
+  \emph{Step 1: reads of kind~(i).} Let $m\ge0$ and let $Y$ be a generator of $\vstage m$ that is
+  not a formal coherence, with $\vkey{\vanc m}YS=q$. Every marked generator $(W,S')$ read at
+  $(Y,S)$ of kind~(i) satisfies $\vkey{\vanc m}W{S'}\lexlt q$. This is
+  Proposition~\ref{prop:reads-precede}(a) at the stage $m$. Its hypotheses hold there: $\vanc m$ is
+  exact for $\vfrom m$ (Lemma~\ref{lem:vertical-ancestry}(a)) and has bounded faces
+  (Proposition~\ref{prop:vertical-bounds}(a)). By part~(1) of the induction hypothesis, $\vfsall$
+  is defined at $(\vleg mW,S')$.
+
+  \emph{Step 2: a formal coherence.} Suppose that $X$ is a formal coherence of $\vstage r$. The
+  stage $r$ is sound (Theorem~\ref{thm:vertical-extension}(a)), so $\vfs r$ is defined at $(X,S)$
+  by condition~(ii) of soundness. Then $\vfsall$ is defined at $(\vleg rX,S)$
+  (Lemma~\ref{lem:vertical-fillers}(c)), and part~(2) of the claim is empty. From now on $X$ is not
+  a formal coherence.
+
+  \emph{Step 3: the vertical filler.} By Step~1 at the stage $r$, the hypothesis of
+  Lemma~\ref{lem:reads-later}(a) holds for $(X,S)$. That lemma gives $m_1$ and a generator $X_1$ of
+  $\vstage{m_1}$ with $\vleg{m_1}X_1=\vleg rX$ such that $\vfs{m_1}$ is defined at the reads of
+  kind~(i) of $(X_1,S)$. By~(F1) the generator $X_1$ is not a formal coherence, and by~(F2) the
+  key of $(X_1,S)$ is $q$. The stage $m_1$ is sound (Theorem~\ref{thm:vertical-extension}(a)), so
+  $\vfs{m_1}$ is consistent, and Lemma~\ref{lem:filler-reads}(a) shows that the datum of $\relcyl
+  S$ is compatible at the faces of $\outp{X_1}$ relative to $\vfs{m_1}$. By
+  Lemma~\ref{lem:filler-reads}(b), $V_{m_1+1}$ is defined at $(\vstep{m_1}X_1,S)$. Since
+  $\vleg{m_1+1}(\vstep{m_1}X_1)=\vleg{m_1}X_1=\vleg rX$ by Lemma~\ref{lem:vertical-legs}(b), this
+  proves part~(2) of the claim, with $m=m_1+1$.
+
+  \emph{Step 4: the value.} The reads of kinds~(ii) and~(iii) of $(X_1,S)$ at the stage $m_1$ have
+  keys smaller than $q$, by Proposition~\ref{prop:reads-precede}(b) and~(c) at the stage $m_1$.
+  Besides the hypotheses of Step~1, these parts use that $\vanc{m_1}$ has bounded tables
+  (Lemma~\ref{lem:vertical-ancestry}(c)), that $\vfs{m_1}$ has formal fillers and bounded
+  fillers (Proposition~\ref{prop:vertical-bounds}(b) and~(c)), and that the generators of $\gext A$
+  have the dimension property. Part~(c) also uses that $X_1$ has an
+  ancestor, which holds because $\vanc{m_1}$ is exact and $X_1$ is not a formal coherence. By
+  part~(1) of the induction hypothesis at the stage $m_1$, the filler set $\vfsall$ is defined at
+  the images of these reads. Together with Step~1 at the stage $m_1$ and the compatibility found in
+  Step~3, this is the hypothesis of Lemma~\ref{lem:reads-later}(b) for $(X_1,S)$. That lemma gives
+  $m_2$ and a generator $X_2$ of $\vstage{m_2}$ with $\vleg{m_2}X_2=\vleg{m_1}X_1$ such that
+  $\vfs{m_2}$ is defined at the reads of $(X_2,S)$. By~(F1) the generator $X_2$ is not a formal
+  coherence. The stage $m_2$ is sound, so Lemma~\ref{lem:filler-reads}(c) shows that
+  $\vfs{m_2+1}$ is defined at $(\vstep{m_2}X_2,S)$. This generator has the image $\vleg rX$, so
+  $\vfsall$ is defined at $(\vleg rX,S)$ by Lemma~\ref{lem:vertical-fillers}(c). This proves
+  part~(1) of the claim.
+
+  \emph{Conclusion.} Part~(b) of the theorem is part~(2) of the claim for the key of $(X,S)$. For
+  part~(a), every generator of $\vext{\gext M}$ is $\vleg rX$ for some $r\ge0$ and some generator
+  $X$ of $\vstage r$ (Theorem~\ref{thm:presented-colimit}(c)), and part~(1) of the claim applies.
+\end{proof}
+
+\begin{remark}[The induction is formed at the stages]
+  \label{rem:vertical-total-stages}
+  The order is the lexicographic order of keys, and keys are defined only at the stages, relative
+  to the ancestries $\vanc r$. The facts~(F1) and~(F2) in the proof take the place of a definition
+  of keys on $\vext{\gext M}$. The proof uses two stages, $m_1$ and $m_2$, because the canonical
+  conjugate read in kind~(ii) is formed at a stage and relative to its filler set, and
+  Lemma~\ref{lem:reads-later}(b) carries it to later stages only once the datum of $\relcyl S$ is
+  compatible at the faces of $\outp{X_1}$. The construction assigns no vertical fillers on
+  $\vext{\gext M}$, so part~(b) is stated at the stages, through the legs as in
+  Remark~\ref{rem:reads-later-legs}. In the formalization the claim $C(q)$ is a separate statement,
+  proved by Lemma~\ref{lem:vertical-key-induction}.
+\end{remark}
+
+\begin{definition}[The relative cylinder functor of the vertical extension]
+  \label{def:vertical-relative-cylinder-functor}
+  \lean{HomotopyHypothesis.VerticalExtension.relCylFunctor,
+    HomotopyHypothesis.Globular.VerticalExt.relCylFunctor}
+  \leanok
+  \uses{def:vertical-extension, def:vertical-extension-morphisms, def:vertical-fillers,
+    def:extension-ops, def:chosen-relative-cylinder, def:relative-cylinder-functor,
+    def:filler-set-relative-cylinder-functor}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$,
+  $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism by a cellular tower, and $s$ a family of globular sum structures on the
+  arities of the generators of $P$. The \emph{relative cylinder functor of the vertical
+  extension} is the relative cylinder functor of the filler set $\vfsall$
+  (Definitions~\ref{def:vertical-fillers} and~\ref{def:filler-set-relative-cylinder-functor}), a
+  relative cylinder functor for the family of the chosen relative cylinders $\relcyl{T,S}$ over
+  $\vext{\gext M}$ and $\extops{\vfrom\infty}$ (Definitions~\ref{def:chosen-relative-cylinder}
+  and~\ref{def:relative-cylinder-functor}).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:vertical-extension, thm:vertical-total}
+  Definition~\ref{def:filler-set-relative-cylinder-functor} applies to a consistent filler set
+  that is defined at every marked generator. The filler set $\vfsall$ is consistent by
+  Theorem~\ref{thm:vertical-extension}(b), and it is defined at every marked generator of
+  $\vext{\gext M}$ by Theorem~\ref{thm:vertical-total}(a).
+\end{proof}
+
+\begin{corollary}[A relative cylinder functor on the vertical extension]
+  \label{cor:vertical-relative-cylinder-functor}
+  \lean{HomotopyHypothesis.VerticalExtension.nonempty_pairCylinder,
+    HomotopyHypothesis.Globular.VerticalExt.isCompatibleAtFaces_fillers,
+    HomotopyHypothesis.Globular.VerticalExt.relCylFunctor_def}
+  \leanok
+  \uses{def:completion, def:generator-dimension-property, def:admissible-contraction,
+    def:vertical-extension, def:vertical-fillers, def:complex-pair, def:pair-cylinder,
+    def:pair-cylinder-datum, def:pair-compatible, def:relative-compatible,
+    def:filler-set-relative-cylinder-functor,
+    def:vertical-relative-cylinder-functor}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$,
+  $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism by a cellular tower, and $s$ a family of globular sum structures on the
+  arities of the generators of $P$. Let the vertical extension $\vext{\gext M}$ carry
+  the composition operations $\extops{\vfrom\infty}$, and let $\vfsall$ be its filler set.
+  \begin{enumerate}
+    \item[(a)] Let $B$ be a model of $\vext{\gext M}$. Every pair $(Z,A)$ over $\vext{\gext M}$
+      relative to $B$ has a cylinder relative to $\vfsall$ (Definition~\ref{def:pair-cylinder}).
+      Let moreover $K$ be a model of $\vext{\gext M}$ and $d$ a cylinder datum for $(Z,A)$ in $K$
+      that is compatible at its attached cells relative to $\vfsall$
+      (Definition~\ref{def:relative-compatible}). Then, for every cell $z$ of $Z$, the datum $d$ is
+      compatible relative to $\vfsall$ at $z$ and its faces (Definition~\ref{def:pair-compatible});
+      in particular $d$ is compatible.
+    \item[(b)] The relative cylinder functor of the vertical extension
+      (Definition~\ref{def:vertical-relative-cylinder-functor}) is the relative cylinder functor
+      of the consistent filler set $\vfsall$, which is defined at every marked generator
+      (Definition~\ref{def:filler-set-relative-cylinder-functor}). Its morphism at a morphism of models
+      $w\colon\trep{T'}\to\trep T$ of $\vext{\gext M}$, for markings $S$ of $T$ and $S'$ of $T'$ with
+      $S'=\tpre w{\tgensub S}$, is
+      \[
+        \cylmor w=\rclift{\relcyl{T',S'}}{\bigl(\beta\circ w,\ \theta\circ w,\
+        e\mapsto\cancell S{w(e)}\bigr)}\colon\relcyl{T',S'}\to\relcyl{T,S},
+      \]
+      where $(\beta,\theta,\mu)$ is the datum of $\relcyl{T,S}$ and the canonical cells are
+      relative to $\vfsall$.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{thm:vertical-extension, thm:vertical-total, lem:filler-set-defined-everywhere,
+    prop:relative-cylinder-functor}
+  The proof applies Chapter~\ref{ch:relcylinders} to the presented extension $\vext{\gext M}$, the
+  operations $\extops{\vfrom\infty}$ and the filler set $\vfsall$. The results used there have two
+  hypotheses on the filler set. The filler set $\vfsall$ is consistent by
+  Theorem~\ref{thm:vertical-extension}(b), and it is defined at every marked generator of
+  $\vext{\gext M}$ by Theorem~\ref{thm:vertical-total}(a).
+
+  \emph{Part (a), the cylinder.} Lemma~\ref{lem:filler-set-defined-everywhere}(b), applied to the
+  consistent filler set $\vfsall$, which is defined at every marked generator, gives a cylinder of
+  $(Z,A)$ relative to $\vfsall$.
+
+  \emph{Part (a), compatibility.} Lemma~\ref{lem:filler-set-defined-everywhere}(c), applied to the
+  consistent filler set $\vfsall$, which is defined at every marked generator, and to the datum
+  $d$, which is compatible at its attached cells, gives the compatibility at every cell $z$ of $Z$
+  and its faces.
+
+  \emph{Part (b).} This is Definition~\ref{def:vertical-relative-cylinder-functor}, together with
+  the formula for the morphisms $\cylmor w$ in Proposition~\ref{prop:relative-cylinder-functor}.
+\end{proof}
+
+\begin{remark}[The formal statement]
+  \label{rem:vertical-relative-cylinder-functor-formal}
+  A relative cylinder functor is data, so it is a definition
+  (Definition~\ref{def:vertical-relative-cylinder-functor}), and part~(b) of
+  Corollary~\ref{cor:vertical-relative-cylinder-functor} is an equation, true by definition, that
+  identifies it with the relative cylinder functor of $\vfsall$
+  (Definition~\ref{def:filler-set-relative-cylinder-functor}). The existence of a cylinder in part~(a) is
+  stated as a proposition, whereas Chapter~\ref{ch:coheratorfillers} names a chosen cylinder
+  (Definition~\ref{def:coherator-pair-cylinder}). The compatibility in part~(a) is stated for every cell $z$ of $Z$. For a cell
+  of the subcomplex $\subon ZA$ the condition is empty, because the proper faces of such a cell
+  also lie in $\subon ZA$. The proof is that of
+  Theorem~\ref{thm:coherator-relative-cylinder-functor}, with $\vfsall$ in place of $\cohfillers$.
+\end{remark}
+
+\begin{proposition}[The vertical extension when no generator is adjoined]
+  \label{prop:vertical-extension-trivial}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.fromCoherator_gen_surjective,
+    HomotopyHypothesis.VerticalExtension.fillers_eq_read,
+    HomotopyHypothesis.VerticalExtension.isIso_fromCoherator}
+  \leanok
+  \uses{def:completion, def:generator-dimension-property, def:admissible-contraction,
+    def:vertical-extension, def:vertical-extension-morphisms, def:vertical-fillers,
+    def:coherator-ops, def:coherator-filler-set, def:filler-set-read, def:ext-cat, def:iso}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, and
+  $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism by a cellular tower whose filler data $K_n=(I_n,p_n,h_n)$ satisfy
+  \[
+    I_n=\varnothing\qquad\text{for every }n\ge0 .
+  \]
+  Let $s$ be a family of globular sum structures on the arities of the generators of $P$.
+  \begin{enumerate}
+    \item[(a)] Every generator of $\vext{\gext M}$ is $\vfrom\infty X_0$ for some generator $X_0$
+      of $\gext A$.
+    \item[(b)] The filler set of the vertical extension is the filler set $\cohfillers$ of $\gext A$,
+      for the operations $\extops\id$ of $\gext A$ (Definition~\ref{def:coherator-ops}), read
+      along $\vfrom\infty$ (Definition~\ref{def:filler-set-read}):
+      \[
+        \vfsall=\fsread{\vfrom\infty}{\cohfillers} .
+      \]
+    \item[(c)] There is an isomorphism $\gext A\to\vext{\gext M}$ in the category $\Ext$ of
+      globular extensions whose forward morphism is the morphism of globular extensions underlying
+      $\vfrom\infty$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:extended-coherator, thm:presented-colimit, lem:vertical-legs, thm:vertical-extension,
+    lem:filler-set-read-extends, thm:coherator-filler-set, lem:extended-steps, lem:adjoin-pairs-map,
+    lem:chosen-chain-cocone, lem:chain-colimit-hom-ext}
+  The generators of $\gext M$ correspond to the generators of $P$
+  (Definition~\ref{def:presented-of-relcellular}), which are the pairs $(n,i)$ with $i\in I_n$
+  (Definition~\ref{def:tower-generator}). So $\gext M$ has no generators.
+
+  (a) We show by induction on $r$ that every generator of $\vstage r$ is a formal coherence of
+  $\vstage r$. For $r=0$, the stage is $\cohext{\gext M}$ with $\vfrom0=\cohextleg0$
+  (Definition~\ref{def:vertical-stages}). By Lemma~\ref{lem:extended-coherator}(b), every generator
+  of $\cohext{\gext M}$ is $\cohextleg0(X_0)$ for a generator $X_0$ of $\gext A$ or $\incM g$
+  for a generator $g$ of $\gext M$, and the second case does not occur. For the step, the
+  generators of $\vstage{r+1}$ are the generators $\vstep rW$, for $W$ a generator of $\vstage r$,
+  and one new generator for each marked generator of $\vstage r$ that is due for a vertical filler
+  (Definitions~\ref{def:vertical-step-components} and~\ref{def:adjoin-pairs}(2)). A generator
+  $\vstep rW$ is a
+  formal coherence, because $W=\vfrom rX_0$ by the induction hypothesis and
+  $\vfrom{r+1}=\vstep r\circ\vfrom r$. A due marked generator $(X,S)$ has $X$ not a formal
+  coherence (Definition~\ref{def:vertical-due}), so by the induction hypothesis there is no due
+  marked generator and no new generator. Finally, every generator of $\vext{\gext M}$ is $\vleg rX$
+  for some $r$ and some generator $X$ of $\vstage r$ (Theorem~\ref{thm:presented-colimit}(c)). Then
+  $X=\vfrom rX_0$, and $\vleg rX=\vfrom\infty X_0$ by Lemma~\ref{lem:vertical-legs}(c).
+
+  (b) The filler set $\vfsall$ extends $\cohfillers$ along $\vfrom\infty$
+  (Theorem~\ref{thm:vertical-extension}(b)), and so does $\fsread{\vfrom\infty}{\cohfillers}$
+  (Lemma~\ref{lem:filler-set-read-extends}). The filler set $\cohfillers$ is defined at every
+  marked generator of $\gext A$ (Theorem~\ref{thm:coherator-filler-set}(a)). By~(a), every
+  marked generator of $\vext{\gext M}$ is $(\vfrom\infty X_0,S)$ for a marked generator $(X_0,S)$
+  of $\gext A$, and both filler sets are defined there with the value
+  $\cylcmp{\vfrom\infty}S(\cohfillers(X_0,S))$. Two filler sets that are defined at the same marked
+  generators with the same values are equal (Definition~\ref{def:filler-set}).
+
+  (c) A morphism $F\colon\gext E\to\gext E'$ of globular extensions that adjoins exactly the
+  fillers of filler data with an empty set of indices (Definition~\ref{def:is-filling-by}) is an
+  isomorphism. Indeed, the existence half of the definition, applied to the identity of $\gext E$
+  and the empty family, gives $U\colon\gext E'\to\gext E$ with $U\circ F=\id$. The composite
+  $F\circ U$ and the identity of $\gext E'$ both extend $F$ along $F$, so they are equal by the
+  uniqueness half. Every step $\cohextstep n$ of $\cohext{\gext M}$ adjoins exactly the fillers of
+  filler data indexed by $I_n=\varnothing$ (Lemma~\ref{lem:extended-steps}(a)). Every step
+  $\vstep r$ adjoins exactly the fillers of the filler data of the due vertical pairs
+  (Definition~\ref{def:vertical-step-components} and Lemma~\ref{lem:adjoin-pairs-map}), which are
+  indexed by
+  the empty set by the proof of~(a). So all steps of both chains are isomorphisms.
+
+  Consider one of the two chains, with steps $x_k$, legs $d_k$ of its chosen colimit, which form a
+  colimit cocone (Lemma~\ref{lem:chosen-chain-cocone}), and composite $x_{0,k}$ of the steps from
+  $0$ to $k$. By induction on $k$, each $x_{0,k}$ is an isomorphism and $d_k\circ x_{0,k}=d_0$. The
+  inverses $x_{0,k}^{-1}$ form a cocone under the chain with vertex its first object. Its
+  mediating morphism $u$ satisfies $u\circ d_k=x_{0,k}^{-1}$ for every $k$, so $u\circ d_0=\id$.
+  Moreover $d_0\circ u\circ d_k=d_0\circ x_{0,k}^{-1}=d_k$ for every $k$, so $d_0\circ u=\id$ by
+  Lemma~\ref{lem:chain-colimit-hom-ext}. So the legs $\cohextleg0$ and $\vleg0$ are isomorphisms,
+  and so is their composite $\vleg0\circ\cohextleg0=\vfrom\infty$
+  (Definition~\ref{def:vertical-extension-morphisms}(1)).
+\end{proof}
+
+\begin{remark}[The hypothesis, and the base case]
+  \label{rem:vertical-extension-trivial}
+  In the formalization the hypothesis $I_n=\varnothing$ is stated as a function that assigns to
+  every element of $I_n$ a proof of the false proposition, which holds exactly when $I_n$ is empty.
+  Under this hypothesis $P$ has no generators, so the family $s$ is empty; it remains an argument
+  because the construction takes it. Part~(b) is proved from part~(a) and the extension property
+  of Theorem~\ref{thm:vertical-extension}(b), without following the filler sets along the stages.
+  Together with Theorem~\ref{thm:coherator-relative-cylinder-functor}, the proposition makes
+  Chapter~\ref{ch:coheratorfillers} the case of the present chapter in which the tower adjoins no
+  generators.
+\end{remark}

@@ -1,0 +1,41 @@
+% Macros of the chapter "Cylinders of globes and boundaries" (ch:globecylinders). Every macro gets a row in the notation subsection of this
+% chapter in chapter/conventions.tex.
+
+% Section "The cylinders of the globe and boundary complexes" (sec:globecylinders-cylinders). The global contraction of
+% the standing data keeps the letter kappa; the constant cells are chi, their family eta, their datum bar-chi and the
+% constant homotopy varpi.
+\newcommand{\bdcell}[3]{c^{#1}_{#2,#3}}                  % \bdcell{k}{\varepsilon}{n}: the attached cell e_{k+1,n}(c^k_\varepsilon) of the boundary complex \modbdmodel{n}, for k < n
+\newcommand{\bdlabel}[1]{\mathrm{lb}_{#1}}               % \bdlabel{n}: the positions of the indices of the boundary complex, the bijection from its indices onto the pairs (k, \varepsilon), k < n
+\newcommand{\bdhemi}[2]{h^{#1}_{#2}}                     % \bdhemi{\varepsilon}{n}: the hemisphere D^n -> \modbdmodel{n+1} with label \varepsilon, naming the member c^n_\varepsilon of u_{n+1}
+\newcommand{\ccell}[1]{\chi_{#1}}                        % \ccell{k}: the constant cell in dimension k, a (k+1)-cell of D^k
+\newcommand{\cfam}[1]{\eta_{#1}}                         % \cfam{Y}: the constant family on the cells of the model Y, y |-> g_y(\chi_{\dim y})
+\newcommand{\cdatum}[1]{\bar{\chi}_{#1}}                 % \cdatum{Z}: the constant datum (id_Z, id_Z, (g_{z_a}(\chi_{\dim z_a}))_a) of a complex Z
+\newcommand{\chom}[1]{\varpi_{#1}}                       % \chom{Z}: the constant homotopy Cyl(Z,\varnothing) -> Z of a complex Z closed under faces
+\newcommand{\collapse}[1]{\zeta_{#1}}                    % \collapse{n}: the collapse Cyl(D^n,\varnothing) -> D^{n+1}, the lift of the collapse datum (j_n, k_n, x)
+
+% Section "Homotopy extension and gluing" (sec:globecylinders-extension).
+\newcommand{\bdlift}[1]{\bdinc{#1}^{\flat}}               % \bdlift{n}: the boundary lift of a k-cell of D^n, k < n, to the attached cell c^k_{\varepsilon,n} of \modbdmodel{n}
+\newcommand{\bdfam}[1]{\lambda_{#1}}                     % \bdfam{K}: the family on the cells of D^n below n of the images under K of the canonical cells of Cyl(\modbdmodel{n},\varnothing) at the boundary lifts
+\newcommand{\bdconj}[2]{{#1}^{#2}}                      % \bdconj{x}{K}: the conjugate of the cell x along the generic cell by \bdfam{K}, the conjugate of x by the boundary homotopy K
+\newcommand{\gmid}[1]{\nu_{\modgen{#1}}}                 % \gmid{n}: the generic middle cell of Cyl(D^n,\varnothing), its canonical cell at the generic cell
+\newcommand{\gdatum}[4]{\bar{\Xi}_{#1,#2}(#3,#4)}        % \gdatum{p}{t}{K}{m}: the cylinder datum of D^n with bottom p, top t, boundary homotopy K and middle cell m
+\newcommand{\hextdatum}[2]{\bar{\Xi}_{#1,#2}}             % \hextdatum{p}{K}: the extension datum \gdatum{p}{g_y}{K}{1_y} of p : D^n -> Y and K : Cyl(\modbdmodel{n},\varnothing) -> Y
+\newcommand{\hext}[2]{\Xi_{#1,#2}}                        % \hext{p}{K}: the homotopy extension Cyl(D^n,\varnothing) -> Y, the lift of the extension datum
+
+% Section "Reversal and cancellation" (sec:globecylinders-reversal).
+\newcommand{\gcyl}[1]{C_{#1}}                           % \gcyl{k}: the cylinder Cyl(D^k,\varnothing) of the globe
+\newcommand{\revfill}[1]{F_{#1}}                        % \revfill{k}: the reversal filler in dimension k, a (k+1)-cell of \gcyl{k}
+\newcommand{\revcell}[1]{R_{#1}}                        % \revcell{k}: the reversal cell in dimension k, a (k+1)-cell of \gcyl{k}
+\newcommand{\revfam}[1]{\bar{\nu}_{#1}}                  % \revfam{k}: the family w |-> (g_w)_sharp(R_{dim w}) on the cells of D^k below k
+\newcommand{\revdatum}[1]{\bar{d}_{#1}}                  % \revdatum{Z}: the reversed datum (theta_Z, beta_Z, x) of a complex Z; \revdatum{k} = \revdatum{\Dm k}, the reversed generic datum
+\newcommand{\sphrev}[1]{r^{\partial}_{#1}}               % \sphrev{n}: the reversal of the cylinder Cyl(\modbdmodel{n},\varnothing) of the boundary
+\newcommand{\sphrevdatum}[1]{\bar{d}^{\partial}_{#1}}    % \sphrevdatum{n}: the reversed datum of the boundary complex, the datum of the reversal of its cylinder
+\newcommand{\cancA}[2]{\omega_{#1,#2}}                   % \cancA{x}{K}: the cancellation cell from x to (x^K)^{K o r}
+\newcommand{\cancB}[2]{\omega'_{#1,#2}}                  % \cancB{e}{K}: the cancellation cell from (e^{K o r})^K to e
+\newcommand{\btrans}[4]{{#4}^{\overleftarrow{#1}}_{#2,#3}} % \btrans{K}{e}{e'}{\varphi}: the backward transport of \varphi along K, from e to e'
+
+% Section "The ball cylinders of models" (sec:globecylinders-ballcylinders). The cells of the prescribed-end lifting get
+% letters of their own: D^{-1} would read as a globe model and Phi is the filler set.
+\newcommand{\pecell}[1]{\Lambda_{#1}}                    % \pecell{n}: the (n+1)-cell of \gcyl{n} from the bottom of \modgen{n} to the conjugate of its top by the reversed canonical boundary homotopy
+\newcommand{\pemid}[1]{M_{#1}}                           % \pemid{n}: the (n+1)-cell of \gcyl{n} from the conjugate of the bottom of \modgen{n} by the canonical boundary homotopy to its top
+\newcommand{\pefill}[1]{\Pi_{#1}}                        % \pefill{n}: an (n+2)-cell of \gcyl{n} from \pemid{n} to the generic middle cell \gmid{n}

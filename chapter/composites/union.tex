@@ -1,0 +1,308 @@
+% Lean: HomotopyHypothesis/Composites/UnionStage.lean, UnionPairs.lean.
+\section{Finite stages of a presentation}
+\label{sec:union-stages}
+
+Throughout this section $F\colon\gext A\to\gext B$ is a morphism of globular extensions and
+$P=(\celltower T,\lambda)$ is a presentation of $F$ as a relative cellular morphism
+(Definition~\ref{def:rel-cellular}), with chain $\gext A=\gext A_0\to\gext A_1\to\cdots$, steps
+$F_\ell\colon\gext A_\ell\to\gext A_{\ell+1}$ and legs $\lambda_\ell\colon\gext A_\ell\to\gext B$.
+The objects $\gext A_\ell$ of the chain are the \emph{stages} of $P$. The composites of the steps
+are $\chupto F\ell\colon\gext A\to\gext A_\ell$, of the first $\ell$ steps, and
+$\chcomp F\ell N\colon\gext A_\ell\to\gext A_N$, of the steps from $\ell$ to $N$
+(Definition~\ref{def:tower-composite}). Since $\lambda_\ell\circ\chupto F\ell=F$
+(Lemma~\ref{lem:tower-composite-leg}), $\lambda_\ell(\chupto F\ell(x))=F(x)$ for every object $x$
+of $\gext A$, and the image $\lambda_\ell(f)$ of a morphism
+$f\colon\chupto F\ell(a)\to\chupto F\ell(b)$ of $\gext A_\ell$ is read as a morphism
+$F(a)\to F(b)$ of $\gext B$.
+
+The section shows that the morphisms and the parallel pairs of $\gext B$ come from the finite
+stages of $P$. Every morphism $F(a)\to F(b)$ of $\gext B$ is the image of a morphism of some stage
+(Lemma~\ref{lem:union-stage-hom}); two morphisms of a stage with the same image agree at a later
+stage (Lemma~\ref{lem:union-stage-eq}); and for every $k$, every parallel pair of $\gext B$ is the
+image of a parallel pair of some stage $\ell\ge k$ (Lemma~\ref{lem:union-stage-pair}). These facts
+would follow from the description of the underlying category of $\gext B$ as the colimit of the
+underlying categories of the stages (Theorem~\ref{thm:chain-ext-colimit}), together with a
+description of the finite stages of such a colimit, which Section~\ref{sec:ext-colimits} gives
+only for the colimit it constructs (Remark~\ref{rem:union-lemma}). They are proved instead from
+the gluing of models along the tower (Section~\ref{sec:models-glue}), applied
+to the representable models of the stages at the images of an object $b$ of $\gext A$
+(Definition~\ref{def:yoneda-lax-system} and Lemma~\ref{lem:yoneda-glue}).
+
+\begin{definition}[The lax system of representables]
+  \label{def:yoneda-lax-system}
+  \lean{HomotopyHypothesis.Globular.yonedaLax, HomotopyHypothesis.Globular.yonedaLaxLeg}
+  \leanok
+  \uses{def:rel-cellular, def:lax-system, def:representable-model, def:yoneda-to-restrict,
+    def:restrict-model, def:tower-composite, def:model-cat, def:transport}
+  Let $F\colon\gext A\to\gext B$ be a morphism of globular extensions, $P=(\celltower T,\lambda)$ a
+  presentation of $F$ as a relative cellular morphism, with chain
+  $\gext A=\gext A_0\to\gext A_1\to\cdots$, steps $F_\ell$ and legs $\lambda_\ell$, and $b$ an
+  object of $\gext A$.
+  \begin{enumerate}
+    \item[(1)] The \emph{lax system of representables at $b$} is the lax system along the chain of
+      $\celltower T$ (Definition~\ref{def:lax-system}) whose model at $\ell$ is the representable
+      model $\yon(\chupto F\ell(b))$ of $\gext A_\ell$ and whose morphism at $\ell$ is the
+      comparison
+      $\yoncmp{F_\ell}{\chupto F\ell(b)}\colon\yon(\chupto F\ell(b))\to
+      \psres{F_\ell}{\yon(\chupto F{\ell+1}(b))}$, $g\mapsto F_\ell(g)$
+      (Definition~\ref{def:yoneda-to-restrict}); here
+      $\chupto F{\ell+1}(b)=F_\ell(\chupto F\ell(b))$.
+    \item[(2)] For every $\ell\in\mathbb N$, the morphism of models
+      $w_\ell\colon\yon(\chupto F\ell(b))\to\psres{\lambda_\ell}{\yon(F(b))}$ of $\gext A_\ell$
+      sends a morphism $g\colon x\to\chupto F\ell(b)$ of $\gext A_\ell$ to the morphism
+      $t\circ\lambda_\ell(g)\colon\lambda_\ell(x)\to F(b)$ of $\gext B$, where
+      $t\colon\lambda_\ell(\chupto F\ell(b))\to F(b)$ is the transport morphism of the equation
+      $\lambda_\ell(\chupto F\ell(b))=F(b)$ (Definition~\ref{def:transport}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:tower-composite-leg, def:tower-composite, def:yoneda-to-restrict, def:representable,
+    def:presheaf-hom}
+  \leanok
+  The construction is well defined. In~(1), $\chupto F{\ell+1}=F_\ell\circ\chupto F\ell$ by
+  definition (Definition~\ref{def:tower-composite}), so the target of the comparison
+  (Definition~\ref{def:yoneda-to-restrict}) is the model at $\ell+1$ restricted along $F_\ell$, as
+  a lax system requires. In~(2), $\lambda_\ell(\chupto F\ell(b))=F(b)$ by
+  Lemma~\ref{lem:tower-composite-leg}, read on objects, so $\lambda_\ell(g)$ is an element of
+  $(\psres{\lambda_\ell}{\yon(F(b))})(x)=\Hom_{\gext B}(\lambda_\ell(x),F(b))$ after composition
+  with the transport morphism $t$ of this equation (Remark~\ref{rem:transport}). The maps are
+  natural: for a morphism $h\colon x'\to x$ of
+  $\gext A_\ell$, $t\circ\lambda_\ell(g\circ h)=(t\circ\lambda_\ell(g))\circ\lambda_\ell(h)$, which is the
+  restriction of $t\circ\lambda_\ell(g)$ along $\lambda_\ell(h)$ in $\yon(F(b))$
+  (Definitions~\ref{def:representable} and~\ref{def:presheaf-hom}).
+\end{proof}
+
+\begin{lemma}[The glued model of the representables]
+  \label{lem:yoneda-glue}
+  \lean{HomotopyHypothesis.Globular.exists_glue_yoneda}
+  \leanok
+  \uses{def:yoneda-lax-system, def:lax-system, def:lax-compatible-family,
+    def:chain-colimit-unbundled, def:restrict-model, def:representable-model, def:model-cat,
+    def:rel-cellular, def:tower-composite, def:transport}
+  Let $F\colon\gext A\to\gext B$ be a morphism of globular extensions, $P=(\celltower T,\lambda)$ a
+  presentation of $F$ as a relative cellular morphism, with chain
+  $\gext A=\gext A_0\to\gext A_1\to\cdots$, steps $F_\ell$ and legs $\lambda_\ell$, and $b$ an
+  object of $\gext A$. Then there are a model $X$ of $\gext B$, morphisms of models
+  $v_\ell\colon\yon(\chupto F\ell(b))\to\psres{\lambda_\ell}X$ of $\gext A_\ell$ for
+  $\ell\in\mathbb N$, and a morphism of models $\omega\colon X\to\yon(F(b))$ of $\gext B$ such that
+  \begin{enumerate}
+    \item[(1)] the restriction of the family $(v_\ell)_\ell$ to the bottom
+      (Definition~\ref{def:lax-compatible-family}), formed by the morphisms
+      \[
+        \psres{\chupto F\ell}{v_\ell}\colon\psres{\chupto F\ell}{\yon(\chupto F\ell(b))}\to
+        \psres FX,
+      \]
+      is a colimit cocone in $\Mod{\gext A}$ of the restriction to the bottom of the lax system of
+      representables at $b$ (Definitions~\ref{def:lax-system}
+      and~\ref{def:chain-colimit-unbundled}); and
+    \item[(2)] for every $\ell\in\mathbb N$, every object $a$ of $\gext A$ and every morphism
+      $f\colon\chupto F\ell(a)\to\chupto F\ell(b)$ of $\gext A_\ell$, an element of
+      $(\psres{\chupto F\ell}{\yon(\chupto F\ell(b))})(a)$, the component of $\omega$ at $F(a)$
+      carries $(\psres{\chupto F\ell}{v_\ell})_a(f)$ to the transport of $\lambda_\ell(f)$ along
+      the equations $\lambda_\ell(\chupto F\ell(a))=F(a)$ and $\lambda_\ell(\chupto F\ell(b))=F(b)$
+      (Definition~\ref{def:transport}(2)), a morphism $F(a)\to F(b)$ of $\gext B$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:glue-exists, thm:glue-universal, lem:tower-composite-leg,
+    lem:presheaf-restrict-functorial, def:yoneda-lax-system, def:lax-compatible-family,
+    def:rel-cellular, def:chain-cocone, def:restrict-model}
+  \leanok
+  Step 1: the family $(w_\ell)_\ell$ of Definition~\ref{def:yoneda-lax-system}(2) is compatible
+  (Definition~\ref{def:lax-compatible-family}). For a morphism $g\colon x\to\chupto F\ell(b)$ of
+  $\gext A_\ell$, the comparison at $\ell$ sends $g$ to $F_\ell(g)$, and
+  $\psres{F_\ell}{w_{\ell+1}}$ sends $F_\ell(g)$ to $\lambda_{\ell+1}(F_\ell(g))$, which is
+  $\lambda_\ell(g)=w_\ell(g)$ by the cocone equation $\lambda_{\ell+1}\circ F_\ell=\lambda_\ell$
+  (Definitions~\ref{def:rel-cellular} and~\ref{def:chain-cocone}). In the formalization the two
+  sides are compared through the transports along this equation and along
+  $\lambda_\ell\circ\chupto F\ell=F$ (Lemma~\ref{lem:tower-composite-leg} and
+  Remark~\ref{rem:glue-transports}).
+
+  Step 2: the gluing. Theorem~\ref{thm:glue-exists}(2), applied to the lax system of
+  representables at $b$, gives a model $X$ of $\gext B$ and a compatible family of morphisms of
+  models $v_\ell\colon\yon(\chupto F\ell(b))\to\psres{\lambda_\ell}X$ whose restriction to the
+  bottom is a colimit cocone in $\Mod{\gext A}$ of the restriction of the lax system to the bottom:
+  this is~(1). Theorem~\ref{thm:glue-universal}, applied to the model $\yon(F(b))$ and to the
+  compatible family $(w_\ell)_\ell$ of Step~1, gives a morphism of models
+  $\omega\colon X\to\yon(F(b))$ with $\psres{\lambda_\ell}\omega\circ v_\ell=w_\ell$ for every
+  $\ell$.
+
+  Step 3: part~(2). Restriction along $\chupto F\ell$ preserves composites
+  (Lemma~\ref{lem:presheaf-restrict-functorial}), so the equation of Step~2 restricts to
+  $\psres F\omega\circ\psres{\chupto F\ell}{v_\ell}=\psres{\chupto F\ell}{w_\ell}$, and at the
+  object $a$ the right-hand side sends $f$ to $\lambda_\ell(f)$, read through the equations
+  $\lambda_\ell(\chupto F\ell(x))=F(x)$ for $x=a,b$.
+\end{proof}
+
+\begin{lemma}[Morphisms of the target come from stages]
+  \label{lem:union-stage-hom}
+  \lean{HomotopyHypothesis.Globular.RelCellular.exists_stage_hom}
+  \leanok
+  \uses{def:rel-cellular, def:tower-composite, def:globular-functor, def:transport}
+  Let $F\colon\gext A\to\gext B$ be a morphism of globular extensions and $P=(\celltower T,\lambda)$
+  a presentation of $F$ as a relative cellular morphism, with chain
+  $\gext A=\gext A_0\to\gext A_1\to\cdots$, steps $F_\ell$ and legs $\lambda_\ell$. Let $a$ and $b$
+  be objects of $\gext A$ and $u\colon F(a)\to F(b)$ a morphism of $\gext B$. Then there are a
+  natural number $\ell$ and a morphism $f\colon\chupto F\ell(a)\to\chupto F\ell(b)$ of
+  $\gext A_\ell$ such that the transport of $\lambda_\ell(f)$ along the equations
+  $\lambda_\ell(\chupto F\ell(x))=F(x)$ for $x=a,b$ (Definition~\ref{def:transport}(2)) is $u$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:yoneda-glue, lem:model-chain-steps-elt, def:yoneda-lax-system, def:presheaf-hom,
+    def:representable}
+  \leanok
+  Let $X$, $v_\ell$ and $\omega$ be as in Lemma~\ref{lem:yoneda-glue} for the object $b$, and let
+  $x_0=(\psres{\chupto F0}{v_0})_b(\id_b)$, an element of $X(F(b))$; here $\gext A_0=\gext A$ and
+  $\chupto F0=\id_{\gext A}$. By Lemma~\ref{lem:yoneda-glue}(2) at $\ell=0$,
+  $\omega(x_0)=\lambda_0(\id_b)=\id_{F(b)}$. First, the restriction $X(u)(x_0)\in X(F(a))$ of
+  $x_0$ along $u$ comes from a stage: by Lemma~\ref{lem:model-chain-steps-elt}, applied to the
+  colimit cocone of Lemma~\ref{lem:yoneda-glue}(1) at the object $a$, there are $\ell$ and an
+  element $f$ of $\yon(\chupto F\ell(b))(\chupto F\ell(a))$, that is, a morphism
+  $f\colon\chupto F\ell(a)\to\chupto F\ell(b)$ of $\gext A_\ell$, with
+  $(\psres{\chupto F\ell}{v_\ell})_a(f)=X(u)(x_0)$. Then, by Lemma~\ref{lem:yoneda-glue}(2), the
+  naturality of $\omega$ (Definition~\ref{def:presheaf-hom}) and the restriction in $\yon(F(b))$
+  by precomposition (Definition~\ref{def:representable}),
+  \[
+    \lambda_\ell(f)=\omega\bigl((\psres{\chupto F\ell}{v_\ell})_a(f)\bigr)
+      =\omega(X(u)(x_0))=\omega(x_0)\circ u=u.
+  \]
+\end{proof}
+
+\begin{lemma}[Morphisms with the same image agree at a later stage]
+  \label{lem:union-stage-eq}
+  \lean{HomotopyHypothesis.Globular.RelCellular.stage_hom_eq_eventually',
+    HomotopyHypothesis.Globular.RelCellular.stage_hom_eq_eventually}
+  \leanok
+  \uses{def:rel-cellular, def:tower-composite, def:globular-functor}
+  Let $F\colon\gext A\to\gext B$ be a morphism of globular extensions and $P=(\celltower T,\lambda)$
+  a presentation of $F$ as a relative cellular morphism, with chain
+  $\gext A=\gext A_0\to\gext A_1\to\cdots$, steps $F_\ell$ and legs $\lambda_\ell$. Let $\ell$ be a
+  natural number, $x$ and $y$ objects of $\gext A_\ell$, and $f,f'\colon x\to y$ morphisms of
+  $\gext A_\ell$ with $\lambda_\ell(f)=\lambda_\ell(f')$. Then there is a natural number $N\ge\ell$
+  with $\chcomp F\ell N(f)=\chcomp F\ell N(f')$.
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:glue-exists, lem:model-chain-steps-eventually, lem:tower-composite-laws,
+    lem:climb-unique, lem:tower-composite-bijective, def:yoneda-lax-system, def:presheaf-hom,
+    def:representable, def:chain-composite, def:tower-composite}
+  \leanok
+  First, the case $x=\chupto F\ell(a)$ and $y=\chupto F\ell(b)$ for objects $a$ and $b$ of
+  $\gext A$, which the formalization states separately. Theorem~\ref{thm:glue-exists}(2), applied
+  to the lax system of representables at $b$ (Definition~\ref{def:yoneda-lax-system}), gives a
+  model $X$ of $\gext B$ and morphisms of models
+  $v_s\colon\yon(\chupto Fs(b))\to\psres{\lambda_s}X$, $s\in\mathbb N$, whose restriction to
+  the bottom is a colimit cocone in $\Mod{\gext A}$. A morphism out of a representable model is
+  determined by its value at the identity: a morphism $g\colon x\to y$ is the restriction of
+  $\id_y$ along $g$ in $\yon(y)$ (Definition~\ref{def:representable}), so
+  $v_\ell(g)=X(\lambda_\ell(g))(v_\ell(\id_y))$ by naturality (Definition~\ref{def:presheaf-hom}).
+  Hence $\lambda_\ell(f)=\lambda_\ell(f')$ gives $v_\ell(f)=v_\ell(f')$, and the restricted leg
+  $\psres{\chupto F\ell}{v_\ell}$ takes the same value at $f$ and at $f'$, two elements of the
+  stage $\ell$ of the restriction to the bottom, at the object $a$. By
+  Lemma~\ref{lem:model-chain-steps-eventually} there is $N\ge\ell$ such that the composite of the
+  steps of the restriction from $\ell$ to $N$ takes the same value at $f$ and at $f'$. Each step of the restriction sends a morphism $g$ to $F_s(g)$
+  (Definition~\ref{def:yoneda-lax-system}), so by induction on the climb from $\ell$ to $N$
+  (Definition~\ref{def:chain-composite} and Lemma~\ref{lem:climb-unique}) this composite sends
+  $g\colon\chupto F\ell(a)\to\chupto F\ell(b)$ to $\chcomp F\ell N(g)$, read through the equations
+  $\chcomp F\ell N(\chupto F\ell(z))=\chupto FN(z)$ for $z=a,b$
+  (Lemma~\ref{lem:tower-composite-laws}(1)). So $\chcomp F\ell N(f)=\chcomp F\ell N(f')$.
+
+  Finally, the general case. The function of $\chupto F\ell$ on objects is surjective
+  (Lemma~\ref{lem:tower-composite-bijective}), so $x=\chupto F\ell(a)$ and $y=\chupto F\ell(b)$
+  for some objects $a$ and $b$ of $\gext A$, and the first case applies.
+\end{proof}
+
+\begin{lemma}[Parallel pairs of the target come from late stages]
+  \label{lem:union-stage-pair}
+  \lean{HomotopyHypothesis.Globular.RelCellular.exists_stage_pair}
+  \leanok
+  \uses{def:rel-cellular, def:parallel-pair, def:image-pair}
+  Let $F\colon\gext A\to\gext B$ be a morphism of globular extensions and $P=(\celltower T,\lambda)$
+  a presentation of $F$ as a relative cellular morphism, with chain
+  $\gext A=\gext A_0\to\gext A_1\to\cdots$ and legs $\lambda_\ell$. Let $k$ be a natural number and
+  $q$ a parallel pair of $\gext B$. Then there are a natural number $\ell\ge k$ and a parallel pair
+  $q'$ of $\gext A_\ell$ whose image $\lambda_\ell(q')$ is $q$.
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:rel-cellular-bijective, lem:yoneda-glue, lem:model-chain-steps-elt,
+    lem:chain-steps-cocone-composite, lem:union-stage-eq, lem:image-cell-globe,
+    lem:chain-composite, cor:image-src-tgt, lem:chain-cocone-composite, lem:image-cell-composite,
+    def:parallel-pair, def:image-pair, def:image-cell, def:globular-functor, def:presheaf-hom,
+    def:representable}
+  \leanok
+  Let $q=(c_1,c_2)$ be of dimension $n$ at an object $Y$ of $\gext B$. Since $F$ is surjective on
+  objects (Theorem~\ref{thm:rel-cellular-bijective}), $Y=F(b)$ for an object $b$ of $\gext A$.
+
+  Step 1: the two cells come from a common stage at or above $k$. Write $a$ for the globe
+  $\incl(\D n)$ of $\gext A$. Its image $F(a)$ is the globe $\incl(\D n)$ of $\gext B$
+  (Definition~\ref{def:globular-functor}), so the cells $c_i$ are morphisms $F(a)\to F(b)$ of
+  $\gext B$. Let $X$, $v_\ell$ and $\omega$ be as in Lemma~\ref{lem:yoneda-glue} for $b$, and
+  $x_0=(\psres{\chupto F0}{v_0})_b(\id_b)$, an element of $X(F(b))$. By
+  Lemma~\ref{lem:yoneda-glue}(2) at $\ell=0$, $\omega(x_0)=\lambda_0(\id_b)=\id_{F(b)}$, so the
+  naturality of $\omega$ and the restriction in $\yon(F(b))$ by precomposition give
+  $\omega(X(c_i)(x_0))=\omega(x_0)\circ c_i=c_i$ (Definitions~\ref{def:presheaf-hom}
+  and~\ref{def:representable}). The elements $X(c_i)(x_0)$ of $X(F(a))$ come from stages $m_i$
+  (Lemma~\ref{lem:model-chain-steps-elt}), and therefore, pushed along the steps of the
+  restriction to the bottom, from the stage $\ell=\max(m_1,m_2,k)$
+  (Lemma~\ref{lem:chain-steps-cocone-composite}): there are morphisms
+  $f_i\colon\chupto F\ell(a)\to\chupto F\ell(b)$ of $\gext A_\ell$ with
+  $(\psres{\chupto F\ell}{v_\ell})_a(f_i)=X(c_i)(x_0)$. By Lemma~\ref{lem:yoneda-glue}(2),
+  $\lambda_\ell(f_i)=\omega(X(c_i)(x_0))=c_i$. Since $\chupto F\ell(a)$ is the globe
+  $\incl(\D n)$ of $\gext A_\ell$, the $f_i$ are $n$-cells $c'_i$ of $\gext A_\ell$ at
+  $\chupto F\ell(b)$, and their images are $\lambda_\ell(c'_i)=c_i$
+  (Definition~\ref{def:image-cell}).
+
+  Step 2: dimension $0$. Any two $0$-cells are parallel (Definition~\ref{def:parallel-pair}), so
+  $q'=(c'_1,c'_2)$ is a parallel pair of $\gext A_\ell$ with $\lambda_\ell(q')=q$.
+
+  Step 3: dimension $m+1$. The faces of $\lambda_\ell(c'_i)=c_i$ are the images of the faces of
+  $c'_i$ (Lemma~\ref{lem:image-cell-globe}(2)), and $c_1$ and $c_2$ have the same source and the
+  same target, so $\lambda_\ell(\src(c'_1))=\lambda_\ell(\src(c'_2))$ and
+  $\lambda_\ell(\tgt(c'_1))=\lambda_\ell(\tgt(c'_2))$ as morphisms of $\gext B$.
+  Lemma~\ref{lem:union-stage-eq} gives $N_1,N_2\ge\ell$ with
+  $\chcomp F\ell{N_1}(\src(c'_1))=\chcomp F\ell{N_1}(\src(c'_2))$ and
+  $\chcomp F\ell{N_2}(\tgt(c'_1))=\chcomp F\ell{N_2}(\tgt(c'_2))$. For $N=\max(N_1,N_2)$ both
+  equations hold with $\chcomp F\ell N=\chcomp F{N_i}N\circ\chcomp F\ell{N_i}$ in place of
+  $\chcomp F\ell{N_i}$ (Lemma~\ref{lem:chain-composite}). Put $H=\chcomp F\ell N$. The cells
+  $H(c'_1)$ and $H(c'_2)$ have the same source and the same target
+  (Corollary~\ref{cor:image-src-tgt}), so $q'=(H(c'_1),H(c'_2))$ is a parallel pair of
+  $\gext A_N$, and $N\ge\ell\ge k$. Its image is $q$: $\lambda_N\circ H=\lambda_\ell$
+  (Lemma~\ref{lem:chain-cocone-composite}), so $\lambda_N(H(c'_i))=\lambda_\ell(c'_i)=c_i$ by
+  Lemma~\ref{lem:image-cell-composite}(2).
+
+  In the formalization the cells at $\lambda_\ell(\chupto F\ell(b))$ and at $F(b)$ are compared
+  through the transport morphism of the equation between these objects, and the image pair is
+  compared with $q$ as in Remark~\ref{rem:packaged-cells}.
+\end{proof}
+
+\begin{remark}[The colimit of the underlying categories]
+  \label{rem:union-lemma}
+  The three lemmas above are consequences, for the finite stages of a presentation, of the
+  statement that the colimit of a chain of globular extensions exists and is computed by the
+  colimit of the underlying categories. In full, stated by universal properties, it reads as
+  follows. Let $\chain{\gext E}$ be a chain in $\Ext$ starting at a globular extension $\gext E$,
+  with objects $\gext E_n$ and steps $F_n\colon\gext E_n\to\gext E_{n+1}$. Then $\chain{\gext E}$
+  has a colimit cocone in $\Ext$, and
+  a cocone $\lambda$ under $\chain{\gext E}$ in $\Ext$ with vertex $\gext L$ is a colimit if and
+  only if, for every small category $\cat D$ and all functors $\mu_n\colon\gext E_n\to\cat D$ with
+  $\mu_{n+1}\circ F_n=\mu_n$ for every $n$, there is exactly one functor $u\colon\gext L\to\cat D$
+  with $u\circ\lambda_n=\mu_n$ for every $n$, where $\lambda_n$ and $F_n$ stand for their
+  underlying functors. No category of small categories enters this formulation. The statement is
+  Theorem~\ref{thm:chain-ext-colimit}, proved in Section~\ref{sec:ext-colimits} by constructing the
+  colimit of the underlying categories of a diagram of globular extensions over a directed set.
+
+  The three lemmas above are not derived from Theorem~\ref{thm:chain-ext-colimit}. A derivation
+  would also need a description of the finite stages of an arbitrary colimit cocone in $\Ext$, such
+  as the cocone of a presentation: Section~\ref{sec:ext-colimits} gives one only for the colimit it
+  constructs (Lemmas~\ref{lem:ext-colim-stage-hom}(3) and~\ref{lem:ext-colim-normal-form}), and
+  carrying it to every colimit cocone is not formalized. The lemmas are proved instead from the
+  gluing of models along the tower (Theorems~\ref{thm:glue-exists}
+  and~\ref{thm:glue-universal}). No result of the blueprint uses
+  Theorem~\ref{thm:chain-ext-colimit}: the theorems of Section~\ref{sec:composites} take the
+  colimit cocone of a chain as given (Theorem~\ref{thm:rel-cellular-chain}), and the finite-stage
+  facts that the insertion of Section~\ref{sec:insertion} needs are the lemmas above.
+\end{remark}

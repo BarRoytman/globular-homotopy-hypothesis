@@ -1,0 +1,440 @@
+% Lean: HomotopyHypothesis/RelativeCylinder/SetCylinder.lean (the definitions and the uniqueness
+% lemma), SetCylinderCells.lean, SetCylinderFaces.lean, SetCylinderNatural.lean and
+% SetCylinderSolutions.lean (the steps of the existence proof, without nodes), and
+% SetCylinderExists.lean (the existence theorem).
+\section{Relative cylinders of sub-presheaves}
+\label{sec:relcylinders-setcylinders}
+
+This section defines cylinder data for a sub-presheaf $A$ of a globular set $W$ and the
+relative cylinders of $A\subseteq W$, the models that represent them, and proves that relative
+cylinders exist and are relative cell complexes over a model free on $A$.
+
+Throughout the section, $\gext E$ is a globular extension with composition operations $\cops$
+(Definition~\ref{def:composition-operations}), $W$ is a globular set and $A$ is a sub-presheaf of
+$W$ (Definitions~\ref{def:globular-set} and~\ref{def:sub-presheaf}). For $n\ge0$, $W_n$ is the set of
+$n$-cells of $W$ and $A_n\subseteq W_n$ the set of those that lie in $A$. A morphism of globular
+sets $\beta\colon W\to\psres\incl Y$ into the underlying globular set of a model $Y$
+(Definition~\ref{def:underlying-globular-set}) assigns to every $w\in W_n$ a cell
+$\beta(w)\in\modcell Yn$ and commutes with faces. The conjugates of
+Section~\ref{sec:relcylinders-conjugates} are formed with the composites and reversals of $\cops$.
+
+A cylinder datum $(\beta,\theta,\mu)$ consists of a bottom $\beta$ and a top $\theta$ that agree on
+$A$, and of a middle cell $\mu_w$ over each cell $w$ outside $A$, running from the conjugate of
+$\beta(w)$ by the middle cells over the faces of $w$ to $\theta(w)$
+(Definition~\ref{def:set-cylinder-datum}). Morphisms of models carry cylinder data to cylinder
+data (Definition~\ref{def:set-cylinder-datum-image}), and a relative cylinder is a model with a
+cylinder datum that every cylinder datum is the image of under exactly one morphism
+(Definition~\ref{def:set-relative-cylinder}); two relative cylinders are isomorphic
+(Lemma~\ref{lem:set-relative-cylinder-unique}). The cells $\beta(w)$, $\theta(w)$ and $\mu_w$, for
+$w$ outside $A$, are indexed by the cylinder generators of $A\subseteq W$, each with a dimension
+and a rank (Definition~\ref{def:set-cylinder-generators}). Over a model free on $A$, the cylinder
+generators form a natural system of ranked generators, whose universal solution is a relative
+cylinder; this gives the existence of relative cylinders and their presentation as relative cell
+complexes (Theorem~\ref{thm:set-relative-cylinder-exists}). The construction appears only in the
+proof of that theorem; Remark~\ref{rem:set-cylinder-construction} describes the order in which it
+attaches the cells.
+
+\begin{definition}[Cylinder data for a sub-presheaf]
+  \label{def:set-cylinder-datum}
+  \lean{HomotopyHypothesis.Model.CylDatum}
+  \leanok
+  \uses{def:composition-operations, def:globular-set, def:sub-presheaf, def:model, def:model-cat,
+    def:underlying-globular-set, def:presheaf-hom, def:middle-cells, def:compatible-at}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, $W$ a globular set,
+  $A$ a sub-presheaf of $W$ and $Y$ a model of $\gext E$. A \emph{cylinder datum}
+  $d=(\beta,\theta,\mu)$ for $A\subseteq W$ in $Y$ consists of
+  \begin{enumerate}
+    \item[(1)] two morphisms of globular sets $\beta,\theta\colon W\to\psres\incl Y$, the
+      \emph{bottom} and the \emph{top} of $d$, such that $\beta(w)=\theta(w)$ for every $n\ge0$ and
+      every $w\in A_n$, and
+    \item[(2)] a family $\mu$ of middle cells without bound (Definition~\ref{def:middle-cells}),
+      which assigns to every $n\ge0$ and every $w\in W_n\setminus A_n$ a cell
+      $\mu_w\in\modcell Y{n+1}$, the \emph{middle cell} of $d$ over $w$,
+  \end{enumerate}
+  such that $\mu$ is compatible at every cell of $W$ outside $A$ with the graded maps underlying
+  $\beta$ and $\theta$ (Definition~\ref{def:compatible-at}), that is, for every $n\ge0$ and every
+  $w\in W_n\setminus A_n$,
+  \[
+    \src(\mu_w)=\cnjf{\beta(w)}{\mu},\qquad\tgt(\mu_w)=\theta(w).
+  \]
+  Here $\cnjf{\beta(w)}{\mu}$ is the conjugate of $\beta(w)$ along $w$ by the family $\mu$, formed
+  with the composites and reversals of $\cops$ (Definition~\ref{def:conjugate-along}).
+\end{definition}
+
+\begin{remark}[Reading the definition]
+  \label{rem:set-cylinder-datum}
+  The conjugate $\cnjf{\beta(w)}{\mu}$ reads the family $\mu$ only at the proper faces of $w$ that
+  lie outside $A$ (Lemma~\ref{lem:conjugate-congr}). So the conditions on the middle cells can be
+  read by induction on the dimension: the middle cell over a $0$-cell $w$ runs from $\beta(w)$ to
+  $\theta(w)$, and the source of $\mu_w$ for $w\in W_n\setminus A_n$ is a cell built from
+  $\beta(w)$ and the middle cells over the faces of $w$ of smaller dimension. In the
+  formalization the composites of $\cops$ are total functions
+  (Remark~\ref{rem:ops-composites-encoding}), so the source condition is an equation between cells
+  whatever the composites are. When the conditions hold at every proper face of $w$ outside $A$,
+  the composites that form $\cnjf{\beta(w)}{\mu}$ are composable
+  (Lemma~\ref{lem:conjugate-composable}), and the conjugate is parallel to $\theta(w)$ when
+  $n\ge1$ (Corollary~\ref{cor:conjugate-parallel}). Compatibility in
+  Definition~\ref{def:compatible-at} is stated for graded maps, which need not commute with faces;
+  the bottom and the top of a cylinder datum are morphisms of globular sets, and they enter
+  compatibility through their underlying graded maps.
+\end{remark}
+
+\begin{definition}[Morphisms carrying cylinder data, and images of cylinder data]
+  \label{def:set-cylinder-datum-image}
+  \lean{HomotopyHypothesis.Model.CylDatum.Carries, HomotopyHypothesis.Model.CylDatum.map,
+    HomotopyHypothesis.Model.CylDatum.carries_map}
+  \leanok
+  \uses{def:set-cylinder-datum, def:model-cat, def:underlying-globular-set, def:presheaf-hom}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, $W$ a globular set,
+  $A$ a sub-presheaf of $W$, $Y$ and $Y'$ models of $\gext E$, and $g\colon Y\to Y'$ a morphism
+  of models.
+  \begin{enumerate}
+    \item[(1)] Let $d=(\beta,\theta,\mu)$ be a cylinder datum for $A\subseteq W$ in $Y$ and
+      $d'=(\beta',\theta',\mu')$ one in $Y'$ (Definition~\ref{def:set-cylinder-datum}). The
+      morphism $g$ \emph{carries} $d$ to $d'$ if
+      \[
+        \psres\incl g\circ\beta=\beta',\qquad\psres\incl g\circ\theta=\theta',\qquad
+        g(\mu_w)=\mu'_w\quad\text{for every $n\ge0$ and every $w\in W_n\setminus A_n$.}
+      \]
+    \item[(2)] The \emph{image} of a cylinder datum $d=(\beta,\theta,\mu)$ for $A\subseteq W$ in
+      $Y$ under $g$ is the cylinder datum for $A\subseteq W$ in $Y'$
+      \[
+        \dimg gd=\bigl(\psres\incl g\circ\beta,\ \psres\incl g\circ\theta,\
+          (g(\mu_w))_{w}\bigr),
+      \]
+      whose middle cell over $w\in W_n\setminus A_n$ is $g(\mu_w)$. The morphism $g$ carries $d$
+      to $\dimg gd$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:conjugate-natural, def:set-cylinder-datum, def:presheaf-hom}
+  We check that $\dimg gd$ is a cylinder datum (Definition~\ref{def:set-cylinder-datum}); that $g$
+  carries $d$ to $\dimg gd$ is then the three equations of~(1), which hold by the definition of
+  $\dimg gd$. The composites $\psres\incl g\circ\beta$ and $\psres\incl g\circ\theta$ are morphisms
+  of globular sets, and they agree on $A$ because $\beta$ and $\theta$ do. Let
+  $w\in W_n\setminus A_n$. Since $g$ commutes with faces (Definition~\ref{def:presheaf-hom}),
+  $\tgt(g(\mu_w))=g(\tgt(\mu_w))=g(\theta(w))$ and $\src(g(\mu_w))=g(\cnjf{\beta(w)}{\mu})$. Apply
+  Lemma~\ref{lem:conjugate-natural} with bottom $\beta$ and top $\theta$, which agree on $A$, the
+  $n$-cell $w$, the cell $x=\beta(w)$ of dimension $n$, the family $\mu$, the family $g\circ\mu$,
+  $(g\circ\mu)(v)=g(\mu_v)$, in $Y'$, and all $n$ steps of the conjugate.
+  Its hypotheses hold: the faces of $\beta(w)$ are the cells $\beta$ of the faces of $w$, since
+  $\beta$ is a morphism of globular sets, $\mu$ is compatible at every proper face of $w$
+  outside $A$ by the conditions on $d$, and condition~(iii) holds by the definition of $g\circ\mu$. It gives
+  $g(\cnjf{\beta(w)}{\mu})=\cnjf{g(\beta(w))}{g\circ\mu}$, the conjugate of $g(\beta(w))$ along $w$
+  by the middle cells of $\dimg gd$. This is the source condition of $\dimg gd$ at $w$.
+\end{proof}
+
+\begin{definition}[Relative cylinders of a sub-presheaf]
+  \label{def:set-relative-cylinder}
+  \lean{HomotopyHypothesis.Model.IsRelCylinder}
+  \leanok
+  \uses{def:set-cylinder-datum, def:set-cylinder-datum-image, def:model-cat}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, $W$ a globular set
+  and $A$ a sub-presheaf of $W$. A \emph{relative cylinder} of $A\subseteq W$ is a pair $(Z,d)$ of a
+  model $Z$ of $\gext E$ and a cylinder datum $d$ for $A\subseteq W$ in $Z$
+  (Definition~\ref{def:set-cylinder-datum}) such that for every model $Y$ of $\gext E$ and every
+  cylinder datum $d'$ for $A\subseteq W$ in $Y$ there is exactly one morphism of models
+  $g\colon Z\to Y$ that carries $d$ to $d'$ (Definition~\ref{def:set-cylinder-datum-image}).
+\end{definition}
+
+\begin{remark}[Relative cylinders as a universal property]
+  \label{rem:set-relative-cylinder}
+  A cylinder datum is determined by its bottom, its top and its middle cells, so a morphism of
+  models $g\colon Z\to Y$ carries $d$ to $d'$ exactly when $\dimg gd=d'$. A relative cylinder
+  $(Z,d)$ is therefore a model whose morphisms $g\colon Z\to Y$ correspond, through
+  $g\mapsto\dimg gd$, to the cylinder data in $Y$. The notion depends on the composition
+  operations $\cops$, through the conjugates in the conditions on the middle cells. Being a
+  relative cylinder is a property of the pair $(Z,d)$; no relative cylinder of a sub-presheaf
+  is chosen. Section~\ref{sec:relcylinders-markings} chooses one relative cylinder for each marking
+  of a table.
+\end{remark}
+
+\begin{lemma}[Two relative cylinders are isomorphic]
+  \label{lem:set-relative-cylinder-unique}
+  \lean{HomotopyHypothesis.Model.IsRelCylinder.exists_iso}
+  \leanok
+  \uses{def:set-relative-cylinder, def:set-cylinder-datum-image, def:iso, def:model-cat}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, $W$ a globular set,
+  $A$ a sub-presheaf of $W$, and $(Z,d)$ and $(Z',d')$ relative cylinders of $A\subseteq W$
+  (Definition~\ref{def:set-relative-cylinder}). Then there is an isomorphism of models
+  $e\colon Z\iso Z'$ (Definition~\ref{def:iso}) whose morphism $Z\to Z'$ carries $d$ to $d'$
+  (Definition~\ref{def:set-cylinder-datum-image}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:set-relative-cylinder, def:set-cylinder-datum-image, def:iso}
+  Since $(Z,d)$ is a relative cylinder, there is a morphism of models $g\colon Z\to Z'$ carrying
+  $d$ to $d'$; since $(Z',d')$ is one, there is a morphism $g'\colon Z'\to Z$ carrying $d'$ to $d$
+  (Definition~\ref{def:set-relative-cylinder}). Two observations follow from the equations of
+  Definition~\ref{def:set-cylinder-datum-image}(1). The identity of a model carries every cylinder
+  datum in it to itself. If a morphism carries a datum $d_1$ to $d_2$ and a second morphism
+  carries $d_2$ to $d_3$, their composite carries $d_1$ to $d_3$. So $g'\circ g$ and $\id_Z$ both
+  carry $d$ to $d$, and the uniqueness clause for the relative cylinder $(Z,d)$, applied to the
+  datum $d$ in $Z$ itself, gives $g'\circ g=\id_Z$. In the same way $g\circ g'=\id_{Z'}$. So $g$
+  is the morphism of an isomorphism $e\colon Z\iso Z'$ with inverse $g'$
+  (Definition~\ref{def:iso}).
+\end{proof}
+
+\begin{definition}[The cylinder generators of a sub-presheaf]
+  \label{def:set-cylinder-generators}
+  \lean{HomotopyHypothesis.Model.SetCylCell, HomotopyHypothesis.Model.SetCylCell.rank,
+    HomotopyHypothesis.Model.CylDatum.cellOf}
+  \leanok
+  \uses{def:globular-set, def:sub-presheaf, def:depth, def:set-cylinder-datum, def:presheaf-cell}
+  Let $W$ be a globular set and $A$ a sub-presheaf of $W$. The set $\scgens WA$ of \emph{cylinder
+  generators} of $A\subseteq W$ has three elements $\scbot w$, $\sctop w$ and $\scmid w$ for every
+  $n\ge0$ and every $w\in W_n\setminus A_n$, and no others; these elements are pairwise distinct.
+  The \emph{dimension} $\rgdim c$ and the \emph{rank} $\rgrank c$ of a cylinder generator $c$ are
+  \[
+    \begin{aligned}
+      \rgdim{\scbot w}&=\rgdim{\sctop w}=n, & \rgdim{\scmid w}&=n+1,\\
+      \rgrank{\scbot w}&=\rgrank{\sctop w}=2\gsdepth Aw, & \rgrank{\scmid w}&=2\gsdepth Aw+1,
+    \end{aligned}
+  \]
+  where $\gsdepth Aw$ is the depth of $w$ relative to $A$ (Definition~\ref{def:depth}). Let
+  moreover $\gext E$ be a globular extension with composition operations $\cops$, $Y$ a model of
+  $\gext E$ and $d=(\beta,\theta,\mu)$ a cylinder datum for $A\subseteq W$ in $Y$
+  (Definition~\ref{def:set-cylinder-datum}). The \emph{cell of $d$ at} a cylinder generator $c$ is
+  the cell $d(c)\in\modcells Y$, together with its dimension, given by
+  \[
+    d(\scbot w)=\bigl(n,\beta(w)\bigr),\qquad d(\sctop w)=\bigl(n,\theta(w)\bigr),\qquad
+    d(\scmid w)=\bigl(n+1,\mu_w\bigr).
+  \]
+\end{definition}
+
+\begin{theorem}[Relative cylinders exist and are relative cell complexes]
+  \label{thm:set-relative-cylinder-exists}
+  \lean{HomotopyHypothesis.Model.exists_relCylinder,
+    HomotopyHypothesis.Model.IsRelCylinder.exists_presentation}
+  \leanok
+  \uses{def:composition-operations, def:set-relative-cylinder, def:set-cylinder-datum,
+    def:set-cylinder-generators, def:free-on, def:sub-presheaf-presheaf,
+    def:sub-presheaf-corestrict, def:underlying-globular-set, def:model-cat, def:rel-cell-complex,
+    def:attaches-exactly}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, $W$ a globular set
+  and $A$ a sub-presheaf of $W$.
+  \begin{enumerate}
+    \item[(a)] There are a model $Z$ of $\gext E$ and a cylinder datum $d$ for $A\subseteq W$ in $Z$
+      such that $(Z,d)$ is a relative cylinder of $A\subseteq W$
+      (Definition~\ref{def:set-relative-cylinder}).
+    \item[(b)] Let $(Z,d)$ be a relative cylinder of $A\subseteq W$ with $d=(\beta,\theta,\mu)$.
+      Let $F_A$ be a model of $\gext E$ that is free on $A$, regarded as a globular set
+      (Definition~\ref{def:sub-presheaf-presheaf}), through a morphism of globular sets
+      $\eta_A\colon A\to\psres\incl{F_A}$ (Definition~\ref{def:free-on}). Let $j\colon F_A\to Z$
+      be a morphism of models with $\psres\incl j\circ\eta_A=\beta\circ\iota_A$, where
+      $\iota_A\colon A\to W$ is the inclusion (Definition~\ref{def:sub-presheaf-corestrict}); that
+      is, $j(\eta_A(v))=\beta(v)$ for every $n\ge0$ and every $v\in A_n$. Then $j$ has a presentation as a relative cell complex
+      (Definition~\ref{def:rel-cell-complex}) that attaches exactly the cells $d(c)$,
+      $c\in\scgens WA$, with the stage clauses $R_c$, where $R_c(k)$ holds if and only if
+      $k=\rgrank c$ (Definitions~\ref{def:set-cylinder-generators}
+      and~\ref{def:attaches-exactly}).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:free-on-exists, lem:depth-face, lem:element-sub-least, lem:faces-of-formula,
+    lem:maps-from-faces, lem:pair-or-first, lem:conjugate-faces,
+    lem:conjugate-transport, lem:conjugate-natural, thm:ranked-cells-universal,
+    thm:ranked-cells-presentation, lem:set-relative-cylinder-unique, lem:presheaf-hom-ext,
+    lem:attaches-exactly-transport, def:ranked-cells, def:ranked-cells-solution,
+    def:ranked-cells-natural, def:ranked-cells-universal, def:pair-or-first, def:element-sub,
+    def:sub-presheaf-preimage, def:family-extension, lem:conjugate-family-extension,
+    def:compatible-at, def:presentation-push, def:free-on,
+    def:set-cylinder-generators, def:gs-faces, def:conjugate-along}
+  The cylinder generators form a system of ranked generators over a model with a morphism from
+  $A$ (Step~1). Its solutions below a rank have the expected faces (Step~2), so the system is
+  natural (Step~3), and a solution gives a cylinder datum (Step~4). Over a model free on $A$, a
+  universal solution with its datum is a relative cylinder (Step~5). Parts~(a) and~(b) follow.
+  For a cell $v\in W_{k+1}$ we write $\src(v)$ and $\tgt(v)$ for its source and target, its faces
+  in dimension $k$ (Definition~\ref{def:gs-faces}).
+
+  Step 1: the system. Let $F_A$ be a model of $\gext E$ and $\eta_A\colon A\to\psres\incl{F_A}$ a
+  morphism of globular sets. Let $Y$ be a model of $\gext E$, $f\colon F_A\to Y$ a morphism of
+  models, $N\ge0$, and $y=(y_c)$ a family of cells $y_c\in\modcell Y{\rgdim c}$ indexed by the
+  cylinder generators $c$ with $\rgrank c<N$. A cell $v\in W_k$ is \emph{available below $N$} if
+  $v\in A_k$ or $2\gsdepth Av<N$. For such a cell put
+  \[
+    \beta_{f,y}(v)=\theta_{f,y}(v)=f(\eta_A(v))\ \text{ if }v\in A_k,\qquad
+    \beta_{f,y}(v)=y_{\scbot v},\ \ \theta_{f,y}(v)=y_{\sctop v}\ \text{ if }v\notin A_k.
+  \]
+  Let $w\in W_n$ with $2\gsdepth Aw<N$. Regard the element subfunctor $\eltsub w$ of $w$
+  (Definition~\ref{def:element-sub}) as a globular set, with the sub-presheaf $\eltsub w\cap A$,
+  the preimage of $A$ under the inclusion of $\eltsub w$ into $W$
+  (Definition~\ref{def:sub-presheaf-preimage}). Its cells of dimension $k<n$ are faces of $w$. By
+  Lemma~\ref{lem:depth-face}(3) every cell $u$ of $\eltsub w$ has $\gsdepth Au\le\gsdepth Aw$, so it
+  is available below $N$. By Lemma~\ref{lem:depth-face}(2) a cell $u$ of $\eltsub w$ of dimension
+  $k<n$ outside $A$ has $\gsdepth Au<\gsdepth Aw$, so $\rgrank{\scmid u}=2\gsdepth Au+1<N$. Let
+  $\chi_{f,y}(w)\in\modcell Yn$ be the conjugate of $\beta_{f,y}(w)$ along the $n$-cell $w$ of
+  $\eltsub w$, relative to $\eltsub w\cap A$, by the family of middle cells $u\mapsto y_{\scmid u}$
+  below $n$ (Definition~\ref{def:conjugate-along}). The system $\Sigma$ over $F_A$
+  (Definition~\ref{def:ranked-cells}) has the set of generators $\scgens WA$, with the dimensions
+  and ranks of Definition~\ref{def:set-cylinder-generators}, and the boundary formulas, read at
+  $N=\rgrank g$ for the generator $g$,
+  \[
+    \begin{aligned}
+      \rgbd{\scbot w}(f,y)&=\rgbd{\sctop w}(f,y)=\modbdzero && (w\in W_0\setminus A_0),\\
+      \rgbd{\scbot w}(f,y)&=\parpair\bigl(\beta_{f,y}(\src(w)),\beta_{f,y}(\tgt(w))\bigr)
+        && (w\in W_{n+1}\setminus A_{n+1}),\\
+      \rgbd{\sctop w}(f,y)&=\parpair\bigl(\theta_{f,y}(\src(w)),\theta_{f,y}(\tgt(w))\bigr)
+        && (w\in W_{n+1}\setminus A_{n+1}),\\
+      \rgbd{\scmid w}(f,y)&=\parpair\bigl(\chi_{f,y}(w),\theta_{f,y}(w)\bigr)
+        && (w\in W_n\setminus A_n),
+    \end{aligned}
+  \]
+  where $\parpair$ is the pair of two cells (Definition~\ref{def:pair-or-first}). The cells these
+  formulas read exist: a face of $w$ outside $A$ has smaller depth than $w$
+  (Lemma~\ref{lem:depth-face}(1)), so it is available below $2\gsdepth Aw$, and $w$ is available
+  below $\rgrank{\scmid w}=2\gsdepth Aw+1$.
+
+  Step 2: solutions below a rank. Let $y$ be a solution of $\Sigma$ below $N$ at $f$
+  (Definition~\ref{def:ranked-cells-solution}). (i) Apply Lemma~\ref{lem:faces-of-formula}(2) to
+  the sets of cells available below $N$, which are closed under faces in codimension one by
+  Lemma~\ref{lem:depth-face}(1) and the closure of $A$ under restriction, and to the cells
+  $\beta_{f,y}(v)$. On $A$ these are $f(\eta_A(v))$, and outside $A$ the solution equation at
+  $\scbot v$ is the hypothesis of the lemma. So $\beta_{f,y}$ commutes with faces in codimension
+  one on the available cells, and $\beta_{f,y}(\src(v))\modpar\beta_{f,y}(\tgt(v))$ whenever the
+  two faces of $v$ are available below $N$. By Lemma~\ref{lem:maps-from-faces}(1), $\beta_{f,y}$
+  commutes with faces in all codimensions. The same holds for $\theta_{f,y}$, with the generators
+  $\sctop v$. (ii) For every $w\in W_n$ with $2\gsdepth Aw<N$,
+  $\chi_{f,y}(w)\modpar\theta_{f,y}(w)$. We prove this by strong induction on $n$. For $n=0$ two
+  $0$-cells are parallel. Let $n\ge1$, and let $u$ be a cell of $\eltsub w$ of dimension $k<n$
+  outside $A$. By the induction hypothesis $\chi_{f,y}(u)\modpar\theta_{f,y}(u)$, so the solution
+  equation at $\scmid u$ and Definition~\ref{def:pair-or-first} give
+  $\src(y_{\scmid u})=\chi_{f,y}(u)$ and $\tgt(y_{\scmid u})=\theta_{f,y}(u)$. Let $h$ be the
+  extension of the family $u\mapsto y_{\scmid u}$, given below $n$, by the identity cells of the
+  cells $\beta_{f,y}(u)$ (Definition~\ref{def:family-extension}), a family of middle cells without
+  bound on $\eltsub w$. Conjugates by $h$ along cells of $\eltsub w$, all of dimension at most
+  $n$, are the conjugates by the given family (Lemma~\ref{lem:conjugate-family-extension}).
+  Since $\eltsub u\subseteq\eltsub w$ (Lemma~\ref{lem:element-sub-least}),
+  Lemma~\ref{lem:conjugate-transport} for the inclusion
+  $\eltsub u\to\eltsub w$, which preserves and reflects membership in $A$, identifies
+  $\chi_{f,y}(u)$ with the conjugate of $\beta_{f,y}(u)$ along $u$ formed in $\eltsub w$. So $h$ is
+  compatible with the graded maps $\beta_{f,y}$ and $\theta_{f,y}$ on $\eltsub w$ at every proper
+  face of $w$ outside $A$ (Definition~\ref{def:compatible-at}); these two graded maps agree on
+  $\eltsub w\cap A$. By~(i) the faces of
+  $\beta_{f,y}(w)$ are the cells $\beta_{f,y}$ of the faces of $w$. Lemma~\ref{lem:conjugate-faces}(a),
+  applied to the cell $x=\beta_{f,y}(w)$ of dimension $n$ and to all $n$ steps of the conjugate,
+  shows that the two faces of $\chi_{f,y}(w)$ in dimension $n-1$ are $\theta_{f,y}(\src(w))$ and
+  $\theta_{f,y}(\tgt(w))$. By~(i) these are the source and the
+  target of $\theta_{f,y}(w)$.
+
+  Step 3: naturality. Let $g$ be a generator, $k\colon Y\to Y'$ a morphism of models and $y$ a
+  solution of $\Sigma$ below $\rgrank g$ at $f$; write $k(y)$ for the family $(k(y_c))_c$. Distinguishing
+  whether $v$ lies in $A$, $\beta_{k\circ f,k(y)}(v)=k(\beta_{f,y}(v))$ and
+  $\theta_{k\circ f,k(y)}(v)=k(\theta_{f,y}(v))$. For $g=\scbot w$ or $\sctop w$ with $w$ a
+  $0$-cell, both sides of the naturality equation (Definition~\ref{def:ranked-cells-natural}) are
+  $\modbdzero$. For $g=\scbot w$ with $w\in W_{n+1}\setminus A_{n+1}$, the formula at
+  $(k\circ f,k(y))$ is $\parpair(k(\beta_{f,y}(\src(w))),k(\beta_{f,y}(\tgt(w))))$. The two cells
+  $\beta_{f,y}(\src(w))$ and $\beta_{f,y}(\tgt(w))$ are parallel by Step~2(i), so this is
+  $k(\rgbd{\scbot w}(f,y))$ by Lemma~\ref{lem:pair-or-first}(3). The generators $\sctop w$ are
+  treated in the same way. For $g=\scmid w$, write $\chi_{f,y}(w)$ as the conjugate by the
+  extended family $h$ of Step~2(ii) (Lemma~\ref{lem:conjugate-family-extension}). Apply
+  Lemma~\ref{lem:conjugate-natural} in $\eltsub w$ to $k$, the family $h$ and the family
+  $u\mapsto k(y_{\scmid u})$ in $Y'$, which agrees with $k\circ h$ at the proper faces of $w$
+  outside $A$; its hypotheses~(i) and~(ii) were checked in Step~2(ii). It gives
+  $k(\chi_{f,y}(w))=\chi_{k\circ f,k(y)}(w)$, since $k(\beta_{f,y}(w))=\beta_{k\circ f,k(y)}(w)$. Since $\chi_{f,y}(w)\modpar\theta_{f,y}(w)$ by
+  Step~2(ii), Lemma~\ref{lem:pair-or-first}(3) gives the naturality equation at $\scmid w$. So
+  $\Sigma$ is natural.
+
+  Step 4: the cylinder datum of a solution. Let $y^0$ be a solution of $\Sigma$ at a morphism of models
+  $f_0\colon F_A\to Z$. Its restriction to the generators of rank less than $N$ is a solution below
+  $N$ for every $N$, and every cell of $W$ is available below some $N$. Put
+  $\beta^0(v)=f_0(\eta_A(v))$ for $v\in A$ and $\beta^0(v)=y^0_{\scbot v}$ otherwise, define
+  $\theta^0$ in the same way with the generators $\sctop v$, and put $\mu^0_w=y^0_{\scmid w}$. By
+  Step~2(i) and Lemma~\ref{lem:maps-from-faces}(2), $\beta^0$ and $\theta^0$ are morphisms of
+  globular sets $W\to\psres\incl Z$; they agree on $A$. Let $w\in W_n\setminus A_n$. The solution
+  equation at $\scmid w$ says that the boundary of $\mu^0_w$ is
+  $\parpair(\chi(w),\theta^0(w))$, with $\chi(w)$ formed from $y^0$ as in Step~1. By Step~2(ii)
+  the pair is parallel, so $\src(\mu^0_w)=\chi(w)$ and $\tgt(\mu^0_w)=\theta^0(w)$.
+  Lemma~\ref{lem:conjugate-transport} for the inclusion $\eltsub w\to W$ identifies $\chi(w)$ with
+  the conjugate $\cnjf{\beta^0(w)}{\mu^0}$ formed in $W$. So
+  $d^0=(\beta^0,\theta^0,\mu^0)$ is a cylinder datum for $A\subseteq W$ in $Z$. By construction
+  $d^0(c)=(\rgdim c,y^0_c)$ for every cylinder generator $c$.
+
+  Step 5: a universal solution is a relative cylinder. Suppose that $F_A$ is free on $A$ through
+  $\eta_A$, and let $(Z,f_0,y^0)$ be a universal solution of $\Sigma$
+  (Definition~\ref{def:ranked-cells-universal}), with the datum $d^0$ of Step~4. Let $Y$ be a
+  model and $d=(\beta,\theta,\mu)$ a cylinder datum for $A\subseteq W$ in $Y$. Freeness gives a
+  morphism of models $f\colon F_A\to Y$ with $f(\eta_A(v))=\beta(v)$ for every cell $v$ of $A$
+  (Definition~\ref{def:free-on}). The family $y$ with $y_{\scbot w}=\beta(w)$,
+  $y_{\sctop w}=\theta(w)$ and $y_{\scmid w}=\mu_w$ is a solution of $\Sigma$ at $f$. Indeed
+  $\beta_{f,y}=\beta$ and $\theta_{f,y}=\theta$, using that $\beta$ and $\theta$ agree on $A$; the
+  boundary of a cell is the pair of its source and target (Lemma~\ref{lem:pair-or-first}(2));
+  $\beta$ and $\theta$ commute with faces; and $\cnjf{\beta(w)}{\mu}=\chi_{f,y}(w)$ by
+  Lemma~\ref{lem:conjugate-transport}. The universal property gives exactly one morphism of models
+  $g\colon Z\to Y$ with $g\circ f_0=f$ and $g(y^0_c)=y_c$ for every $c$. This morphism carries
+  $d^0$ to $d$: on a cell $v$ of $A$, $g(\beta^0(v))=f(\eta_A(v))=\beta(v)$, and
+  $g(\theta^0(v))=\theta(v)$ since $\beta(v)=\theta(v)$; outside $A$ the equations are
+  $g(y^0_c)=y_c$. Conversely, let $g'\colon Z\to Y$ carry $d^0$ to $d$. Then
+  $g'(f_0(\eta_A(v)))=g'(\beta^0(v))=\beta(v)$ for every cell $v$ of $A$, so the two morphisms of
+  globular sets $A\to\psres\incl Y$ given by $g'\circ f_0$ and by $f$ agree at every cell, hence are
+  equal (Lemma~\ref{lem:presheaf-hom-ext}), and $g'\circ f_0=f$ by the uniqueness in
+  Definition~\ref{def:free-on}; and $g'(y^0_c)=y_c$ for every $c$, since $g'$
+  carries $d^0$ to $d$. So $g'=g$.
+
+  Proof of~(a). By Theorem~\ref{thm:free-on-exists} there is a model $F_A$ free on $A$ through
+  some $\eta_A$. The system $\Sigma$ over it is natural (Step~3), so it has a universal solution
+  $(Z,f_0,y^0)$ by Theorem~\ref{thm:ranked-cells-universal}, and $(Z,d^0)$ is a relative cylinder
+  by Step~5.
+
+  Proof of~(b). Let $(Z_0,f_0,y^0)$ be a universal solution of the system $\Sigma$ over the given
+  $F_A$ and $\eta_A$ (Theorem~\ref{thm:ranked-cells-universal} and Step~3). By Step~5,
+  $(Z_0,d^0)$ is a relative cylinder, so Lemma~\ref{lem:set-relative-cylinder-unique} gives an
+  isomorphism of models $e\colon Z_0\iso Z$ carrying $d^0$ to $d$. For every cell $v$ of $A$,
+  $e(f_0(\eta_A(v)))=e(\beta^0(v))=\beta(v)=j(\eta_A(v))$. So the morphisms of globular sets
+  $A\to\psres\incl Z$ given by $e\circ f_0\circ\eta_A$ and by $j\circ\eta_A$ agree at every cell,
+  hence are equal (Lemma~\ref{lem:presheaf-hom-ext}), and the uniqueness in
+  Definition~\ref{def:free-on} gives $e\circ f_0=j$. By Theorem~\ref{thm:ranked-cells-presentation}, $f_0$
+  has a presentation $P_0$ that attaches exactly the cells $(\rgdim c,y^0_c)=d^0(c)$,
+  $c\in\scgens WA$, with the stage clauses $R_c$. Since $e$ carries $d^0$ to $d$,
+  $e(d^0(c))=d(c)$ for every $c$. By Lemma~\ref{lem:attaches-exactly-transport}(2), the
+  presentation $\modpush e{P_0}$ of $e\circ f_0$ (Definition~\ref{def:presentation-push}) attaches
+  exactly the cells $d(c)$ with the stage clauses $R_c$. Since $e\circ f_0=j$, it is a
+  presentation of $j$.
+\end{proof}
+
+\begin{remark}[The order in which the cells are attached]
+  \label{rem:set-cylinder-construction}
+  By Theorem~\ref{thm:set-relative-cylinder-exists}(b) and Remark~\ref{rem:attaches-exactly}, the
+  presentation of $j\colon F_A\to Z$ attaches each of the cells $\beta(w)$, $\theta(w)$ and
+  $\mu_w$, for $w$ outside $A$, exactly once, and no other cell. It attaches $\beta(w)$ and
+  $\theta(w)$ at step $2\gsdepth Aw$ and $\mu_w$ at step $2\gsdepth Aw+1$. For example, let
+  $n\ge1$ and let $w\in W_n\setminus A_n$ have its source and target in $A$. Then $w$ has depth
+  $0$, and all its proper faces lie in $A$. In the presentation built in the proof, its bottom and
+  top cells are both attached at step $0$, along the pair of the generating cells
+  $\eta_A(\src(w))$ and $\eta_A(\tgt(w))$ of $F_A$. Its middle cell is attached at step $1$,
+  along the pair formed by the bottom and the top cell over $w$, since the conjugate
+  $\cnjf{\beta(w)}{\mu}$ has no factor and equals $\beta(w)$.
+  In general a face $u$ of $w$ outside $A$ has smaller depth than $w$
+  (Lemma~\ref{lem:depth-face}), so the cells $\beta(u)$, $\theta(u)$ and $\mu_u$ are attached
+  before $\beta(w)$ and $\theta(w)$. The cell $\mu_w$ is attached along the pair formed by
+  $\cnjf{\beta(w)}{\mu}$ and $\theta(w)$, which reads $\beta(w)$, $\theta(w)$ and the middle cells
+  over the proper faces of $w$. The standard presentation of a model free on $W$ relative to a
+  model free on $A$ attaches the generating cell of $w$ at step $\gsdepth Aw$
+  (Theorem~\ref{thm:free-on-relative-complex}); here the bottom and top cells over $w$ come at step
+  $2\gsdepth Aw$, so that the middle cells over the cells of depth $\gsdepth Aw$ fit in at the odd
+  step between.
+
+  Three features of the system of Step~1 of the proof are forced by the requirement that a
+  boundary formula return a boundary datum at every family of cells
+  (Definition~\ref{def:ranked-cells}). The formulas are written with the pair $\parpair$ of two
+  cells, which replaces a pair that is not parallel (Remark~\ref{rem:pair-or-first}). The
+  conjugate in the formula of $\scmid w$ is formed with the total composites of the formalization.
+  And it is formed in the element subfunctor $\eltsub w$ rather than in $W$, because the family
+  provides middle cells only for the generators of rank less than $\rgrank{\scmid w}$, while a
+  conjugate in $W$ takes a family over all cells of $W$ outside $A$. At solutions below the rank,
+  Step~2 shows that the pairs are parallel, and Lemma~\ref{lem:conjugate-transport} identifies the
+  conjugate in $\eltsub w$ with the conjugate in $W$. The extension by identity cells in Step~2
+  (Definition~\ref{def:family-extension}) is there only because Lemmas~\ref{lem:conjugate-faces}
+  and~\ref{lem:conjugate-natural} are stated for families of middle cells without bound; the
+  conjugates along $w$ and its faces do not read the added cells
+  (Lemma~\ref{lem:conjugate-family-extension}).
+
+  Section~\ref{sec:relcylinders-markings} obtains the relative cylinder of a marking $S$ of a table
+  $T$ from the relative cylinder of $S\subseteq\gs T$, composing the presentation of the model free
+  on $S$ with the presentation of Theorem~\ref{thm:set-relative-cylinder-exists}(b).
+\end{remark}

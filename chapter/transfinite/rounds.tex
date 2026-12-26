@@ -1,0 +1,1603 @@
+% Lean: HomotopyHypothesis/Transfinite/Levels.lean, ExtLevels.lean, ExtRounds.lean,
+% ExtRoundsLaws.lean, ExtRoundsColimit.lean, ExtStage.lean, ModelLevels.lean, ModelRounds.lean,
+% ModelRoundsLaws.lean, ModelColimit.lean and ModelStage.lean.
+\section{The rounds}
+\label{sec:transfinite-rounds}
+
+This section builds the rounds of a presentation of length $I$ of a morphism of globular
+extensions, and of a presentation of length $I$ of a morphism of models, from which
+Section~\ref{sec:omega-suffices} obtains a presentation indexed by the natural numbers. The
+construction is local to that section: the later sections and chapters use only the theorems
+proved there (Remark~\ref{rem:rounds-local}).
+
+Let $P$ be a presentation of length $I$ of a morphism $F\colon\gext C\to\gext D$ of globular
+extensions. Its levels are the stages of length $I$ and one more level $\lvtop$, the top, above all
+of them (Definition~\ref{def:levels}). The globular extension of $P$ at a stage is the stage of
+$P$, the one at the top is $\gext D$, and the morphisms from the stages to the top are the legs of
+$P$ (Definition~\ref{def:levels-chain-ext}). So the target is treated as one more stage, and at
+the top the colimit property of the cocone of $P$ takes the place that the freeness of a stage
+takes at the stages. A round of $P$ consists of a globular extension at every level, compatible
+morphisms between the levels and to the globular extensions of $P$ at the levels, and the set of
+the generators adjoined before it; round $0$ is $\gext C$ at every level
+(Definition~\ref{def:rounds-ext}). A generator $g$ is new at a round if it was not adjoined before
+it and its pair $p_g$ is the image of a parallel pair $q_g$ of the round at the level of the source
+stage of $g$ (Definition~\ref{def:rounds-ext-new}). The next round adjoins, at every level $u$ and
+for every generator $g$ new at the round whose stage lies at or below $u$, a filler of the image of
+$q_g$ at $u$ (Definitions~\ref{def:rounds-ext-step}, \ref{def:rounds-ext-next-maps}
+and~\ref{def:rounds-ext-next}). The rounds $S_n$, $n\in\mathbb N$, are defined by recursion on $n$
+alone, every round at all the levels at once.
+
+That at every stage the rounds have the stage as their colimit is a proposition, proved by
+well-founded induction on the stages (Lemma~\ref{lem:rounds-ext-colimit-stage}). At an element $a$
+of $I$, a cocone under the rounds at $a$ gives a cocone below $a$ through the colimits at the
+earlier stages, and the freeness of the stage $\gext E_a$ gives its factorization
+(Lemma~\ref{lem:rounds-ext-colimit-succ}); at the top the same argument, with the colimit property
+of $P$, shows that the rounds have $\gext D$ as their colimit
+(Lemma~\ref{lem:rounds-ext-colimit-top}). A generator is new at one round at most
+(Lemma~\ref{lem:rounds-ext-new-unique}), and at some round, since its pair comes from a round at its
+source stage (Lemmas~\ref{lem:rounds-ext-new-of-colimit} and~\ref{lem:rounds-ext-new-every}). The
+second half of the section does the same for a presentation of length $I$ of a morphism of models,
+with attachments of cells along boundary data in place of filling extensions; there the boundary
+datum of a cell comes from a round at its source stage by Lemma~\ref{lem:model-chain-steps-bdry},
+and the rounds at the top have the target as their colimit
+(Lemma~\ref{lem:rounds-model-colimit-top}).
+
+The filling extensions and the attachments of the rounds are chosen once, from
+Theorems~\ref{thm:filling-exists} and~\ref{thm:attachment-exists}, and so are the transitions and
+the morphisms to the levels of every next round, from the universal properties of its steps. Only
+these universal properties are used, together with the freeness of the stages of $P$ and the
+colimit property of its cocone; nothing is assumed of $\gext C$, nor of the globular extension
+whose models are considered.
+
+\subsection{The levels}
+
+Throughout the section $I$ is a well-ordered set (Definition~\ref{def:well-order}) and
+$\stageset I$ is the well-ordered set of the stages of length $I$, the elements of $I$ and the base
+$\stagebase$ below them (Definition~\ref{def:stage-order}).
+
+\begin{definition}[The levels of length $I$]
+  \label{def:levels}
+  \lean{HomotopyHypothesis.CategoryTheory.Level, HomotopyHypothesis.CategoryTheory.Level.le}
+  \leanok
+  \uses{def:well-order, def:stage-order}
+  Let $I$ be a well-ordered set. The \emph{levels of length $I$} are the elements of the set
+  $\levels I$ that consists of the stages of length $I$ (Definition~\ref{def:stage-order}) and one
+  new element $\lvtop$, the \emph{top}. The relation $\le$ on $\levels I$ is defined as follows:
+  for stages $s$ and $s'$, $s\le s'$ holds if $s\le s'$ in $\stageset I$, that is, if $s<s'$ or
+  $s=s'$; $u\le\lvtop$ holds for every level $u$; and $\lvtop\le s$ holds for no stage $s$.
+\end{definition}
+
+\begin{lemma}[The order of the levels]
+  \label{lem:levels-order}
+  \lean{HomotopyHypothesis.CategoryTheory.Level.le_refl,
+    HomotopyHypothesis.CategoryTheory.Level.le_trans,
+    HomotopyHypothesis.CategoryTheory.Level.base_le}
+  \leanok
+  \uses{def:levels}
+  Let $I$ be a well-ordered set.
+  \begin{enumerate}
+    \item[(1)] $u\le u$ for every level $u\in\levels I$.
+    \item[(2)] For levels $u,u',u''\in\levels I$ with $u\le u'$ and $u'\le u''$, $u\le u''$.
+    \item[(3)] $\stagebase\le u$ for every level $u\in\levels I$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:levels, def:stage-order, def:well-order}
+  \leanok
+  By cases on the levels (Definition~\ref{def:levels}). (1) A stage $s$ satisfies $s=s$, and
+  $\lvtop\le\lvtop$ by definition. (2) If $u''=\lvtop$, there is nothing to prove. Otherwise $u''$
+  is a stage, so $u'$ is a stage, since the top lies at or below no stage, and then $u$ is a stage
+  too. For stages, $s\le s'$ and $s'\le s''$ give $s\le s''$: if one of the two relations is an
+  equation, substitute it; otherwise $s<s'<s''$, and $s<s''$ by the transitivity of the order of
+  $\stageset I$ (Definitions~\ref{def:stage-order} and~\ref{def:well-order}). (3) The base lies
+  below every element of $I$ (Definition~\ref{def:stage-order}) and at or below itself, and every
+  level lies at or below the top.
+\end{proof}
+
+\begin{remark}[The levels in the construction]
+  \label{rem:levels}
+  The order of Definition~\ref{def:levels} extends the order of the stages by a new largest
+  element. Besides its defining clauses (every level lies at or below the top, the top lies at or
+  below no stage, and on the stages the relation is the order of $\stageset I$), only the three
+  properties of Lemma~\ref{lem:levels-order} are used, and no induction runs along the levels: the
+  rounds are defined by recursion on $n\in\mathbb N$, at all the levels
+  at once, and their colimit property is proved first at the stages, by well-founded induction on
+  $\stageset I$, and then at the top. In the formalization the top is added to the stages as a
+  separate case, not as the largest element of a well-ordered set containing $I$. A stage $s$ is
+  itself a level, so that an object defined on the levels by cases is, at the level of $s$, the
+  object of a chain of length $I$ at $s$ by definition, with no identification to transport.
+\end{remark}
+
+\subsection{The rounds of a presentation of a morphism of globular extensions}
+
+In this subsection and the next, $F\colon\gext C\to\gext D$ is a morphism of globular extensions and
+$P=(\celltower T,\lambda)$ a presentation of length $I$ of $F$ as a relative cellular morphism
+(Definition~\ref{def:transfinite-rel-cellular}), with chain $(\gext E_s,F_{s,s'})$, where
+$\gext E_{\stagebase}=\gext C$, and legs $\lambda_s\colon\gext E_s\to\gext D$, so that
+$\lambda_{\stagebase}=F$. A generator $g=(t,j)\in\towerGens{\celltower T}$ is adjoined at
+$\tstage g=t\in I$; its source stage is $\tsrc g<\tstage g$, its pair $p_g$ is a parallel pair of
+$\gext E_{\tsrc g}$, and its filler $h_g$ is a filler of the parallel pair
+$F_{\tsrc g,\tstage g}(p_g)$ of $\gext E_{\tstage g}$
+(Definition~\ref{def:transfinite-tower-generator}). Since $\tsrc g<\tstage g$, every level $u$ with
+$\tstage g\le u$ satisfies $\tsrc g\le u$ (Lemma~\ref{lem:levels-order}(2)).
+
+\begin{definition}[The globular extensions and morphisms of a presentation at its levels]
+  \label{def:levels-chain-ext}
+  \lean{HomotopyHypothesis.Globular.levObj, HomotopyHypothesis.Globular.levMap}
+  \leanok
+  \uses{def:levels, def:transfinite-rel-cellular, def:transfinite-chain, def:ext-cat}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set and
+  $P=(\celltower T,\lambda)$ a presentation of length $I$ of $F$ as a relative cellular morphism
+  (Definition~\ref{def:transfinite-rel-cellular}), with chain $(\gext E_s,F_{s,s'})$ and legs
+  $\lambda_s\colon\gext E_s\to\gext D$.
+  \begin{enumerate}
+    \item[(1)] The \emph{globular extension of $P$ at a level} $u\in\levels I$
+      (Definition~\ref{def:levels}) is $\gext E_u$: the stage $\gext E_s$ of the chain at the level
+      of a stage $s$, and $\gext E_{\lvtop}=\gext D$ at the top.
+    \item[(2)] For levels $u\le u'$, the \emph{morphism of $P$ from $u$ to $u'$} is the morphism of
+      globular extensions $F_{u,u'}\colon\gext E_u\to\gext E_{u'}$ given by the morphism $F_{s,s'}$
+      of the chain if $u=s$ and $u'=s'$ are stages, by the leg $\lambda_s$ if $u=s$ is a stage and
+      $u'=\lvtop$, and by the identity of $\gext D$ if $u=u'=\lvtop$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:levels}
+  \leanok
+  The three cases of~(2) are all the pairs of levels $u\le u'$: the top lies at or below no stage
+  (Definition~\ref{def:levels}), so $u=\lvtop$ forces $u'=\lvtop$.
+\end{proof}
+
+\begin{lemma}[The morphisms between the levels compose]
+  \label{lem:levels-chain-ext}
+  \lean{HomotopyHypothesis.Globular.levMap_refl, HomotopyHypothesis.Globular.levMap_comp}
+  \leanok
+  \uses{def:levels-chain-ext, def:levels}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set and
+  $P$ a presentation of length $I$ of $F$ as a relative cellular morphism, with the notation of
+  Definition~\ref{def:levels-chain-ext}.
+  \begin{enumerate}
+    \item[(1)] $F_{u,u}=\id_{\gext E_u}$ for every level $u$.
+    \item[(2)] $F_{u',u''}\circ F_{u,u'}=F_{u,u''}$ for all levels $u\le u'\le u''$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:levels-chain-ext, def:levels, def:transfinite-chain, def:transfinite-chain-cocone,
+    def:ext-cat}
+  \leanok
+  By cases on the levels. (1) At a stage $s$, $F_{s,s}=\id$ by condition~(1) of
+  Definition~\ref{def:transfinite-chain}; at the top, by Definition~\ref{def:levels-chain-ext}.
+  (2) If $u$, $u'$ and $u''$ are stages, this is condition~(2) of
+  Definition~\ref{def:transfinite-chain}. If $u=s$ and $u'=s'$ are stages and $u''=\lvtop$, it is
+  the cocone equation $\lambda_{s'}\circ F_{s,s'}=\lambda_s$
+  (Definition~\ref{def:transfinite-chain-cocone}). If $u'=\lvtop$, then $u''=\lvtop$ and
+  $F_{\lvtop,\lvtop}$ is the identity of $\gext D$, so both sides are $F_{u,\lvtop}$, by the
+  identity law of $\Ext$ (Definition~\ref{def:ext-cat}). No other case occurs, since the top lies
+  at or below no stage (Definition~\ref{def:levels}).
+\end{proof}
+
+\begin{definition}[Rounds; round $0$]
+  \label{def:rounds-ext}
+  \lean{HomotopyHypothesis.Globular.Round, HomotopyHypothesis.Globular.Round.zero}
+  \leanok
+  \uses{def:levels-chain-ext, def:levels, def:transfinite-tower-generator, def:globular-functor,
+    def:ext-cat}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set and
+  $P=(\celltower T,\lambda)$ a presentation of length $I$ of $F$ as a relative cellular morphism,
+  with the notation of Definition~\ref{def:levels-chain-ext}.
+  \begin{enumerate}
+    \item[(1)] A \emph{round} $S$ of $P$ consists of
+      \begin{enumerate}
+        \item[(i)] a globular extension $\gext B^u$ for every level $u\in\levels I$;
+        \item[(ii)] a morphism of globular extensions $t^{u,u'}\colon\gext B^u\to\gext B^{u'}$ for
+          all levels $u\le u'$, the \emph{transition} from $u$ to $u'$, such that $t^{u,u}=\id$
+          for every level $u$ and $t^{u',u''}\circ t^{u,u'}=t^{u,u''}$ for all levels
+          $u\le u'\le u''$;
+        \item[(iii)] a morphism of globular extensions $\pi^u\colon\gext B^u\to\gext E_u$ for every
+          level $u$, such that $\pi^{u'}\circ t^{u,u'}=F_{u,u'}\circ\pi^u$ for all levels
+          $u\le u'$; and
+        \item[(iv)] a set $\radj S\subseteq\towerGens{\celltower T}$, whose members are the
+          generators \emph{adjoined before $S$}.
+      \end{enumerate}
+    \item[(2)] \emph{Round $0$} is the round of $P$ with $\gext B^u=\gext C$ and
+      $\pi^u=F_{\stagebase,u}\colon\gext C\to\gext E_u$ for every level $u$, with $t^{u,u'}=\id_{\gext C}$
+      for all levels $u\le u'$, and with no generator adjoined before it.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:levels-order, lem:levels-chain-ext, def:transfinite-chain}
+  \leanok
+  Round $0$ is a round. The base lies at or below every level (Lemma~\ref{lem:levels-order}(3)),
+  so $F_{\stagebase,u}$ is defined, and its source is $\gext E_{\stagebase}=\gext C$
+  (Definition~\ref{def:transfinite-chain}). The transitions are identities, so condition~(ii) holds,
+  and condition~(iii) reads $F_{\stagebase,u'}=F_{u,u'}\circ F_{\stagebase,u}$, which is
+  Lemma~\ref{lem:levels-chain-ext}(2).
+\end{proof}
+
+\begin{definition}[Generators new at a round]
+  \label{def:rounds-ext-new}
+  \lean{HomotopyHypothesis.Globular.Round.New, HomotopyHypothesis.Globular.Round.q,
+    HomotopyHypothesis.Globular.Round.Index}
+  \leanok
+  \uses{def:rounds-ext, def:transfinite-tower-generator, def:parallel-pair, def:image-pair,
+    def:levels}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set,
+  $P=(\celltower T,\lambda)$ a presentation of length $I$ of $F$ as a relative cellular morphism
+  and $S$ a round of $P$, with the notation of Definition~\ref{def:rounds-ext}. For a generator
+  $g=(t,j)\in\towerGens{\celltower T}$, let $\tstage g=t$.
+  \begin{enumerate}
+    \item[(1)] A generator $g\in\towerGens{\celltower T}$ is \emph{new at $S$} if
+      $g\notin\radj S$ and $p_g=\pi^{\tsrc g}(q)$ for some parallel pair $q$ of the globular
+      extension $\gext B^{\tsrc g}$ of $S$ at the level of the source stage of $g$.
+    \item[(2)] For a generator $g$ new at $S$, $q_g$ is a parallel pair of $\gext B^{\tsrc g}$ with
+      $\pi^{\tsrc g}(q_g)=p_g$, chosen; such pairs exist by~(1).
+    \item[(3)] For a level $u$, $\rnew Su$ is the set of the generators $g$ new at $S$ with
+      $\tstage g\le u$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[Pairs are lifted at the source stage]
+  \label{rem:rounds-source}
+  The pair $q_g$ of Definition~\ref{def:rounds-ext-new} lies over $p_g$ at the level of the source
+  stage of $g$: the equation $\pi^{\tsrc g}(q_g)=p_g$ holds in $\gext E_{\tsrc g}$, where $p_g$ is
+  given, and not only after the leg $\lambda_{\tsrc g}=F_{\tsrc g,\lvtop}$ into the target. The
+  morphisms $\pi^u_+$ of the next round use this equation in $\gext E_{\tsrc g}$, mapped to
+  $\gext E_u$ by $F_{\tsrc g,u}$ (proof of Definition~\ref{def:rounds-ext-next-maps}(2)). The same
+  holds for models, with boundary data in place of parallel pairs
+  (Definition~\ref{def:rounds-model-new}).
+\end{remark}
+
+\begin{definition}[The step of a round at a level]
+  \label{def:rounds-ext-step}
+  \lean{HomotopyHypothesis.Globular.Round.pairs, HomotopyHypothesis.Globular.Round.nextB,
+    HomotopyHypothesis.Globular.Round.ι, HomotopyHypothesis.Globular.Round.φ,
+    HomotopyHypothesis.Globular.Round.K}
+  \leanok
+  \uses{def:rounds-ext-new, def:rounds-ext, def:chosen-filling, def:filler-data, def:image-pair,
+    def:filler, def:levels}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set, $P$ a
+  presentation of length $I$ of $F$ as a relative cellular morphism, $S$ a round of $P$, with the
+  notation of Definitions~\ref{def:rounds-ext} and~\ref{def:rounds-ext-new}, and $u$ a level.
+  Every $g\in\rnew Su$ satisfies $\tsrc g\le u$, and the \emph{pair of $g$ at $u$} is the parallel
+  pair $t^{\tsrc g,u}(q_g)$ of $\gext B^u$. The \emph{step} of $S$ at $u$ is the chosen filling
+  extension of the family of these pairs, $g\in\rnew Su$ (Definition~\ref{def:chosen-filling}): the
+  morphism of globular extensions $b^u\colon\gext B^u\to\gext B^u_+$ and the fillers
+  $\varphi^u_g$ of the parallel pairs $b^u(t^{\tsrc g,u}(q_g))$ of $\gext B^u_+$, $g\in\rnew Su$,
+  chosen with it, so that $b^u$ adjoins exactly the fillers of the filler data
+  \[
+    K_u(S)=\Bigl(\rnew Su,\ \bigl(t^{\tsrc g,u}(q_g)\bigr)_{g\in\rnew Su},\
+      (\varphi^u_g)_{g\in\rnew Su}\Bigr)\in\Fill(b^u)
+  \]
+  (Definitions~\ref{def:filler-data} and~\ref{def:is-filling-by}).
+\end{definition}
+
+\begin{proof}
+  \uses{lem:levels-order, def:transfinite-tower}
+  \leanok
+  For $g\in\rnew Su$, $\tsrc g<\tstage g$ (Definition~\ref{def:transfinite-tower}) and
+  $\tstage g\le u$, so $\tsrc g\le u$ by Lemma~\ref{lem:levels-order}(2), and the transition
+  $t^{\tsrc g,u}$ is defined.
+\end{proof}
+
+\begin{definition}[A filler carried along an equation of parallel pairs]
+  \label{def:filler-along-pair-equation}
+  \lean{HomotopyHypothesis.Globular.Filler.ofPairEq}
+  \leanok
+  \uses{def:parallel-pair, def:filler}
+  Let $\gext E$ be a globular extension, $p$ and $p'$ parallel pairs of $\gext E$ with $p=p'$, and
+  $\varphi$ a filler of $p$. The filler of $p'$ \emph{carried along} the equation $p=p'$ is
+  $\varphi$, read as a filler of $p'$.
+\end{definition}
+
+\begin{definition}[The transitions and the morphisms to the levels of the next round]
+  \label{def:rounds-ext-next-maps}
+  \lean{HomotopyHypothesis.Globular.Round.raise, HomotopyHypothesis.Globular.Round.kT,
+    HomotopyHypothesis.Globular.Round.nextT, HomotopyHypothesis.Globular.Round.kPi,
+    HomotopyHypothesis.Globular.Round.nextPi}
+  \leanok
+  \uses{def:rounds-ext-step, def:rounds-ext-new, def:rounds-ext, def:levels-chain-ext,
+    def:extends, def:filler-family, def:image-filler, def:filler-along-pair-equation,
+    def:filler-composite-image}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set, $P$ a
+  presentation of length $I$ of $F$ as a relative cellular morphism, $S$ a round of $P$, with the
+  notation of Definitions~\ref{def:levels-chain-ext}, \ref{def:rounds-ext}, \ref{def:rounds-ext-new}
+  and~\ref{def:rounds-ext-step}, and $u\le u'$ levels. Every $g\in\rnew Su$ lies in $\rnew S{u'}$.
+  \begin{enumerate}
+    \item[(1)] The family $\kappa^{u,u'}$ of fillers for $K_u(S)$ along $b^{u'}\circ t^{u,u'}$
+      (Definition~\ref{def:filler-family}) has at $g\in\rnew Su$ the filler $\varphi^{u'}_g$ of
+      $b^{u'}(t^{\tsrc g,u'}(q_g))$, carried along the equation of parallel pairs
+      $b^{u'}(t^{\tsrc g,u'}(q_g))=b^{u'}(t^{u,u'}(t^{\tsrc g,u}(q_g)))$
+      (Definition~\ref{def:filler-along-pair-equation}) and read as a filler of the image of
+      $t^{\tsrc g,u}(q_g)$ under $b^{u'}\circ t^{u,u'}$
+      (Definition~\ref{def:filler-composite-image}). The \emph{transition of the next round} from
+      $u$ to $u'$ is a morphism of globular extensions
+      $t^{u,u'}_+\colon\gext B^u_+\to\gext B^{u'}_+$, chosen, that extends $b^{u'}\circ t^{u,u'}$
+      along $b^u$, carrying the fillers of $K_u(S)$ to $\kappa^{u,u'}$
+      (Definition~\ref{def:extends}): $t^{u,u'}_+\circ b^u=b^{u'}\circ t^{u,u'}$ and
+      $t^{u,u'}_+(\varphi^u_g)=\varphi^{u'}_g$ for every $g\in\rnew Su$.
+    \item[(2)] The family $\kappa^u$ of fillers for $K_u(S)$ along $\pi^u$ has at $g\in\rnew Su$
+      the image $F_{\tstage g,u}(h_g)$ of the filler of $g$ (Definition~\ref{def:image-filler}),
+      a filler of $F_{\tstage g,u}(F_{\tsrc g,\tstage g}(p_g))$, carried along the equation of
+      parallel pairs $F_{\tstage g,u}(F_{\tsrc g,\tstage g}(p_g))=\pi^u(t^{\tsrc g,u}(q_g))$. The
+      \emph{morphism of the next round to the level $u$} is a morphism of globular extensions
+      $\pi^u_+\colon\gext B^u_+\to\gext E_u$, chosen, that extends $\pi^u$ along $b^u$, carrying the
+      fillers of $K_u(S)$ to $\kappa^u$: $\pi^u_+\circ b^u=\pi^u$ and
+      $\pi^u_+(\varphi^u_g)=F_{\tstage g,u}(h_g)$ for every $g\in\rnew Su$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:levels-order, lem:image-cell-composite, lem:image-filler, lem:levels-chain-ext,
+    def:rounds-ext, def:rounds-ext-new, def:rounds-ext-step, def:filler-family,
+    def:is-filling-by}
+  \leanok
+  A generator $g\in\rnew Su$ satisfies $\tstage g\le u\le u'$, so it lies in $\rnew S{u'}$ by
+  Lemma~\ref{lem:levels-order}(2). The two equations of parallel pairs used in~(1) and~(2) hold,
+  as follows, so $\kappa^{u,u'}$ and $\kappa^u$ are families of fillers for $K_u(S)$; then
+  condition~(i) of Definition~\ref{def:is-filling-by}, for the step $b^u$, which adjoins
+  exactly the fillers of $K_u(S)$ (Definition~\ref{def:rounds-ext-step}), gives the two
+  morphisms.
+
+  For~(1), $\varphi^{u'}_g$ is a filler of $b^{u'}(t^{\tsrc g,u'}(q_g))$, and
+  $t^{\tsrc g,u'}(q_g)=t^{u,u'}(t^{\tsrc g,u}(q_g))$ by the equation
+  $t^{u,u'}\circ t^{\tsrc g,u}=t^{\tsrc g,u'}$ (Definition~\ref{def:rounds-ext}(1)(ii)) and
+  Lemma~\ref{lem:image-cell-composite}(2). So $\varphi^{u'}_g$ is a filler of the image of the pair
+  $t^{\tsrc g,u}(q_g)$ of $g$ at $u$ under $b^{u'}\circ t^{u,u'}$, again by
+  Lemma~\ref{lem:image-cell-composite}(2).
+
+  For~(2), $F_{\tstage g,u}(h_g)$ is a filler of $F_{\tstage g,u}(F_{\tsrc g,\tstage g}(p_g))$
+  (Lemma~\ref{lem:image-filler}), and
+  \[
+    F_{\tstage g,u}\bigl(F_{\tsrc g,\tstage g}(p_g)\bigr)=F_{\tsrc g,u}(p_g)
+      =F_{\tsrc g,u}\bigl(\pi^{\tsrc g}(q_g)\bigr)=\pi^u\bigl(t^{\tsrc g,u}(q_g)\bigr):
+  \]
+  the first equation by Lemma~\ref{lem:levels-chain-ext}(2) and
+  Lemma~\ref{lem:image-cell-composite}(2), the second by the choice of $q_g$
+  (Definition~\ref{def:rounds-ext-new}(2)), and the third by the equation
+  $\pi^u\circ t^{\tsrc g,u}=F_{\tsrc g,u}\circ\pi^{\tsrc g}$ (Definition~\ref{def:rounds-ext}(1)(iii))
+  and Lemma~\ref{lem:image-cell-composite}(2).
+
+  In the formalization the fillers are carried along these equations of parallel pairs, with their
+  cells unchanged (Remark~\ref{rem:filler-moves}), and the conditions on fillers are equations of
+  packaged cells (Remark~\ref{rem:extends-packaged}).
+\end{proof}
+
+\begin{lemma}[The laws of the next round]
+  \label{lem:rounds-ext-next-laws}
+  \lean{HomotopyHypothesis.Globular.Round.nextT_refl,
+    HomotopyHypothesis.Globular.Round.nextT_comp,
+    HomotopyHypothesis.Globular.Round.nextPi_nat}
+  \leanok
+  \uses{def:rounds-ext-next-maps, def:rounds-ext, def:levels-chain-ext}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set, $P$ a
+  presentation of length $I$ of $F$ as a relative cellular morphism and $S$ a round of $P$, with
+  the notation of Definitions~\ref{def:levels-chain-ext}, \ref{def:rounds-ext}
+  and~\ref{def:rounds-ext-next-maps}.
+  \begin{enumerate}
+    \item[(1)] $t^{u,u}_+=\id$ for every level $u$.
+    \item[(2)] $t^{u',u''}_+\circ t^{u,u'}_+=t^{u,u''}_+$ for all levels $u\le u'\le u''$.
+    \item[(3)] $\pi^{u'}_+\circ t^{u,u'}_+=F_{u,u'}\circ\pi^u_+$ for all levels $u\le u'$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:extends-image-fillers, lem:levels-chain-ext, lem:image-cell-composite,
+    def:rounds-ext-next-maps, def:rounds-ext-step, def:rounds-ext, def:is-filling-by,
+    def:extends}
+  \leanok
+  Each equation is between two morphisms out of $\gext B^u_+$ that extend the same morphism along
+  the step $b^u$, carrying every $\varphi^u_g$, $g\in\rnew Su$, to the same filler
+  (Definition~\ref{def:extends}). Since $b^u$ adjoins exactly the fillers of $K_u(S)$
+  (Definition~\ref{def:rounds-ext-step}), condition~(ii) of Definition~\ref{def:is-filling-by}
+  gives the equation.
+
+  (1) Since $t^{u,u}=\id$ (Definition~\ref{def:rounds-ext}(1)(ii)), the transition $t^{u,u}_+$
+  extends $b^u\circ t^{u,u}=b^u$ along $b^u$, carrying $\varphi^u_g$ to $\varphi^u_g$
+  (Definition~\ref{def:rounds-ext-next-maps}(1)), and so does the identity of $\gext B^u_+$.
+
+  (2) Both sides extend $b^{u''}\circ t^{u,u''}$ along $b^u$. For the left side,
+  \[
+    t^{u',u''}_+\circ t^{u,u'}_+\circ b^u=t^{u',u''}_+\circ b^{u'}\circ t^{u,u'}
+      =b^{u''}\circ t^{u',u''}\circ t^{u,u'}=b^{u''}\circ t^{u,u''},
+  \]
+  by Definition~\ref{def:rounds-ext-next-maps}(1), twice, and Definition~\ref{def:rounds-ext}(1)(ii);
+  and it carries $\varphi^u_g$ to $\varphi^{u'}_g$ and then to $\varphi^{u''}_g$, the image under the
+  composite being the image of the image (Lemma~\ref{lem:image-cell-composite}(2)). The right side
+  does so by Definition~\ref{def:rounds-ext-next-maps}(1).
+
+  (3) Both sides extend $F_{u,u'}\circ\pi^u$ along $b^u$, carrying $\varphi^u_g$ to
+  $F_{u,u'}(\pi^u_+(\varphi^u_g))$. For the right side this is
+  Lemma~\ref{lem:extends-image-fillers}, applied to $F_{u,u'}\circ\pi^u_+$, since
+  $F_{u,u'}\circ\pi^u_+\circ b^u=F_{u,u'}\circ\pi^u$ by Definition~\ref{def:rounds-ext-next-maps}(2).
+  For the left side, $\pi^{u'}_+\circ t^{u,u'}_+\circ b^u=\pi^{u'}_+\circ b^{u'}\circ t^{u,u'}
+  =\pi^{u'}\circ t^{u,u'}=F_{u,u'}\circ\pi^u$, by Definition~\ref{def:rounds-ext-next-maps} and
+  Definition~\ref{def:rounds-ext}(1)(iii); and
+  \[
+    \pi^{u'}_+\bigl(t^{u,u'}_+(\varphi^u_g)\bigr)=\pi^{u'}_+(\varphi^{u'}_g)
+      =F_{\tstage g,u'}(h_g)=F_{u,u'}\bigl(F_{\tstage g,u}(h_g)\bigr)
+      =F_{u,u'}\bigl(\pi^u_+(\varphi^u_g)\bigr),
+  \]
+  by Definition~\ref{def:rounds-ext-next-maps}, Lemma~\ref{lem:levels-chain-ext}(2) and
+  Lemma~\ref{lem:image-cell-composite}(2).
+\end{proof}
+
+\begin{definition}[The next round; the rounds]
+  \label{def:rounds-ext-next}
+  \lean{HomotopyHypothesis.Globular.Round.next, HomotopyHypothesis.Globular.rounds,
+    HomotopyHypothesis.Globular.rB, HomotopyHypothesis.Globular.rt,
+    HomotopyHypothesis.Globular.rπ, HomotopyHypothesis.Globular.rι}
+  \leanok
+  \uses{def:rounds-ext, def:rounds-ext-new, def:rounds-ext-step, def:rounds-ext-next-maps}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set and
+  $P=(\celltower T,\lambda)$ a presentation of length $I$ of $F$ as a relative cellular morphism.
+  \begin{enumerate}
+    \item[(1)] For a round $S$ of $P$, with the notation of Definitions~\ref{def:rounds-ext}
+      and~\ref{def:rounds-ext-next-maps}, the \emph{next round} $S^+$ is the round of $P$ with the
+      globular extensions $\gext B^u_+$, the transitions $t^{u,u'}_+$ and the morphisms $\pi^u_+$,
+      in which the generators adjoined before $S^+$ are those adjoined before $S$ and those new at
+      $S$: $\radj{S^+}=\radj S\cup\{g\in\towerGens{\celltower T}\mid g\text{ is new at }S\}$.
+    \item[(2)] The \emph{rounds} of $P$ are the rounds $S_n$, $n\in\mathbb N$, defined by recursion
+      on $n$: $S_0$ is round $0$ (Definition~\ref{def:rounds-ext}(2)), and $S_{n+1}=S_n^+$. For the
+      round $S_n$ we write $\gext B^u_n$, $t^{u,u'}_n$ and $\pi^u_n$ for its globular extensions,
+      transitions and morphisms to the levels, $q_{n,g}$ for the chosen pair of a generator $g$ new
+      at $S_n$ (Definition~\ref{def:rounds-ext-new}), and $b^u_n\colon\gext B^u_n\to\gext B^u_{n+1}$
+      and $\varphi^u_{n,g}$, $g\in\rnew{S_n}u$, for its step at a level $u$ and the fillers it
+      adjoins (Definition~\ref{def:rounds-ext-step}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:rounds-ext-next-laws, def:rounds-ext}
+  \leanok
+  In~(1), the transitions $t^{u,u'}_+$ and the morphisms $\pi^u_+$ satisfy conditions~(ii)
+  and~(iii) of Definition~\ref{def:rounds-ext}(1) by Lemma~\ref{lem:rounds-ext-next-laws}, so $S^+$
+  is a round. In~(2), the target of the step $b^u_n$ of $S_n$ is the globular extension
+  $\gext B^u_{n+1}$ of $S_{n+1}=S_n^+$ at $u$ by definition. The recursion is on $n$ alone, and
+  every round is defined at all the levels at once; nothing is defined by recursion along $I$.
+\end{proof}
+
+\begin{lemma}[A generator is new at one round at most]
+  \label{lem:rounds-ext-new-unique}
+  \lean{HomotopyHypothesis.Globular.done_of_new, HomotopyHypothesis.Globular.new_unique}
+  \leanok
+  \uses{def:rounds-ext-next, def:rounds-ext-new}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set,
+  $P=(\celltower T,\lambda)$ a presentation of length $I$ of $F$ as a relative cellular morphism,
+  with the rounds $S_n$ of Definition~\ref{def:rounds-ext-next}, and $g\in\towerGens{\celltower T}$
+  a generator.
+  \begin{enumerate}
+    \item[(1)] If $g$ is new at $S_n$, then $g\in\radj{S_m}$ for every $m>n$.
+    \item[(2)] If $g$ is new at $S_n$ and at $S_m$, then $n=m$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:rounds-ext-next, def:rounds-ext-new}
+  \leanok
+  (1) By induction on $m>n$: the generators new at $S_n$ are adjoined before $S_{n+1}=S_n^+$, and
+  $\radj{S_m}\subseteq\radj{S_{m+1}}$ for every $m$ (Definition~\ref{def:rounds-ext-next}(1)).
+  (2) If $n<m$, then $g\in\radj{S_m}$ by~(1), so $g$ is not new at $S_m$
+  (Definition~\ref{def:rounds-ext-new}(1)); symmetrically if $m<n$. So $n=m$.
+\end{proof}
+
+\begin{lemma}[Generators new at some round]
+  \label{lem:rounds-ext-new-exists}
+  \lean{HomotopyHypothesis.Globular.exists_new_of_done,
+    HomotopyHypothesis.Globular.exists_new_of_pair}
+  \leanok
+  \uses{def:rounds-ext-next, def:rounds-ext-new, def:parallel-pair, def:image-pair}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set,
+  $P=(\celltower T,\lambda)$ a presentation of length $I$ of $F$ as a relative cellular morphism,
+  with the rounds $S_n$ of Definition~\ref{def:rounds-ext-next}, and $g\in\towerGens{\celltower T}$
+  a generator.
+  \begin{enumerate}
+    \item[(1)] If $g\in\radj{S_n}$ for some $n$, then $g$ is new at $S_m$ for some $m$.
+    \item[(2)] If $p_g=\pi^{\tsrc g}_n(q)$ for some $n$ and some parallel pair $q$ of
+      $\gext B^{\tsrc g}_n$, then $g$ is new at $S_m$ for some $m$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:rounds-ext-next, def:rounds-ext-new, def:rounds-ext}
+  \leanok
+  (1) By induction on $n$. No generator is adjoined before $S_0$ (Definition~\ref{def:rounds-ext}(2)),
+  and a generator adjoined before $S_{n+1}$ is adjoined before $S_n$ or new at $S_n$
+  (Definition~\ref{def:rounds-ext-next}(1)). (2) If $g\in\radj{S_n}$, part~(1) applies. Otherwise
+  $g$ is new at $S_n$, with the pair $q$ (Definition~\ref{def:rounds-ext-new}(1)). The case
+  distinction is classical.
+\end{proof}
+
+\subsection{The colimit property of the rounds}
+
+At a level $u$, the globular extensions $\gext B^u_n$ of the rounds and their steps $b^u_n$ form a
+chain $(\gext B^u_n,b^u_n)_n$ in $\Ext$ given by its stages and steps
+(Definition~\ref{def:chain-colimit-unbundled}), starting at $\gext B^u_0=\gext C$, and the morphisms
+$\pi^u_n$ to the level satisfy $\pi^u_{n+1}\circ b^u_n=\pi^u_n$
+(Definition~\ref{def:rounds-ext-next-maps}(2), for the round $S_n$). This subsection proves that
+they are a colimit cocone, at every stage and at the top.
+
+\begin{definition}[The colimit property of the rounds at a level]
+  \label{def:rounds-ext-colimit}
+  \lean{HomotopyHypothesis.Globular.LevelColimit}
+  \leanok
+  \uses{def:rounds-ext-next, def:chain-colimit-unbundled, def:levels-chain-ext, def:ext-cat}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set, $P$ a
+  presentation of length $I$ of $F$ as a relative cellular morphism, with the rounds $S_n$ and the
+  notation of Definition~\ref{def:rounds-ext-next}, and $u$ a level. The rounds of $P$ have the
+  \emph{colimit property at $u$} if the morphisms $\pi^u_n\colon\gext B^u_n\to\gext E_u$,
+  $n\in\mathbb N$, are a colimit cocone in $\Ext$ with vertex $\gext E_u$ of the chain
+  $(\gext B^u_n,b^u_n)_n$ given by its stages and steps
+  (Definition~\ref{def:chain-colimit-unbundled}).
+\end{definition}
+
+\begin{lemma}[A cocone under the rounds factors at the stages below]
+  \label{lem:rounds-ext-nu}
+  \lean{HomotopyHypothesis.Globular.exists_nu}
+  \leanok
+  \uses{def:rounds-ext-colimit, def:rounds-ext-next}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set, $P$ a
+  presentation of length $I$ of $F$ as a relative cellular morphism, with the rounds $S_n$ and the
+  notation of Definition~\ref{def:rounds-ext-next}, $u$ a level, $s$ a stage with $s\le u$ at which
+  the rounds of $P$ have the colimit property, $\gext Y$ a globular extension and
+  $e_n\colon\gext B^u_n\to\gext Y$, $n\in\mathbb N$, morphisms with $e_{n+1}\circ b^u_n=e_n$ for
+  every $n$. Then there is a morphism $\nu\colon\gext E_s\to\gext Y$ with
+  $\nu\circ\pi^s_n=e_n\circ t^{s,u}_n$ for every $n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-colimit-unbundled-desc, def:rounds-ext-next-maps, def:rounds-ext-next}
+  \leanok
+  The morphisms $e_n\circ t^{s,u}_n\colon\gext B^s_n\to\gext Y$ are compatible with the steps at
+  $s$:
+  \[
+    e_{n+1}\circ t^{s,u}_{n+1}\circ b^s_n=e_{n+1}\circ b^u_n\circ t^{s,u}_n=e_n\circ t^{s,u}_n,
+  \]
+  since the transition $t^{s,u}_{n+1}$ of $S_{n+1}=S_n^+$ satisfies
+  $t^{s,u}_{n+1}\circ b^s_n=b^u_n\circ t^{s,u}_n$ (Definitions~\ref{def:rounds-ext-next}
+  and~\ref{def:rounds-ext-next-maps}(1)). Their factorization through the colimit cocone
+  $(\pi^s_n)_n$ (Lemma~\ref{lem:chain-colimit-unbundled-desc}) is the morphism $\nu$.
+\end{proof}
+
+\begin{lemma}[Agreeing with a cocone at round $0$ and on the adjoined fillers]
+  \label{lem:rounds-ext-agree}
+  \lean{HomotopyHypothesis.Globular.eq_of_cells}
+  \leanok
+  \uses{def:rounds-ext-next, def:rounds-ext-new, def:levels-chain-ext,
+    def:transfinite-tower-generator, def:image-cell}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set, $P$ a
+  presentation of length $I$ of $F$ as a relative cellular morphism, with the rounds $S_n$ and the
+  notation of Definition~\ref{def:rounds-ext-next}, $u$ a level, $\gext Y$ a globular extension,
+  $e_n\colon\gext B^u_n\to\gext Y$, $n\in\mathbb N$, morphisms with $e_{n+1}\circ b^u_n=e_n$ for
+  every $n$, and $m\colon\gext E_u\to\gext Y$ a morphism such that $m\circ\pi^u_0=e_0$ and
+  $m(F_{\tstage g,u}(h_g))=e_{n+1}(\varphi^u_{n,g})$ for every $n\in\mathbb N$ and every
+  $g\in\rnew{S_n}u$. Then $m\circ\pi^u_n=e_n$ for every $n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:extends-image-fillers, lem:image-cell-composite, def:rounds-ext-next-maps,
+    def:rounds-ext-next, def:rounds-ext-step, def:is-filling-by, def:extends}
+  \leanok
+  By induction on $n$; the case $n=0$ is the hypothesis $m\circ\pi^u_0=e_0$. Let
+  $m\circ\pi^u_n=e_n$. The morphisms $m\circ\pi^u_{n+1}$ and $e_{n+1}$ out of $\gext B^u_{n+1}$ both
+  extend $e_n$ along $b^u_n$, carrying $\varphi^u_{n,g}$ to $e_{n+1}(\varphi^u_{n,g})$ for every
+  $g\in\rnew{S_n}u$. For $m\circ\pi^u_{n+1}$: $m\circ\pi^u_{n+1}\circ b^u_n=m\circ\pi^u_n=e_n$, and
+  $(m\circ\pi^u_{n+1})(\varphi^u_{n,g})=m(F_{\tstage g,u}(h_g))=e_{n+1}(\varphi^u_{n,g})$, by
+  Definition~\ref{def:rounds-ext-next-maps}(2) for $S_n$ (Definition~\ref{def:rounds-ext-next}),
+  Lemma~\ref{lem:image-cell-composite}(2) and the hypothesis on $m$. For $e_{n+1}$ it is
+  Lemma~\ref{lem:extends-image-fillers}, since $e_{n+1}\circ b^u_n=e_n$. Since $b^u_n$ adjoins
+  exactly the fillers of $K_u(S_n)$ (Definition~\ref{def:rounds-ext-step}), the two morphisms are
+  equal by condition~(ii) of Definition~\ref{def:is-filling-by} (Definition~\ref{def:extends}).
+\end{proof}
+
+\begin{lemma}[The filler of a generator under a factorization at its stage]
+  \label{lem:rounds-ext-filler-nu}
+  \lean{HomotopyHypothesis.Globular.cell_eq_of_nu}
+  \leanok
+  \uses{def:rounds-ext-next, def:rounds-ext-new, def:transfinite-tower-generator, def:image-cell}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set, $P$ a
+  presentation of length $I$ of $F$ as a relative cellular morphism, with the rounds $S_n$ and the
+  notation of Definition~\ref{def:rounds-ext-next}, $u$ a level, $\gext Y$ a globular extension,
+  $e_k\colon\gext B^u_k\to\gext Y$, $k\in\mathbb N$, morphisms, $n\in\mathbb N$, $g\in\rnew{S_n}u$,
+  and $\nu\colon\gext E_{\tstage g}\to\gext Y$ a morphism with
+  $\nu\circ\pi^{\tstage g}_k=e_k\circ t^{\tstage g,u}_k$ for every $k$. Then
+  $\nu(h_g)=e_{n+1}(\varphi^u_{n,g})$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:levels-order, lem:levels-chain-ext, lem:image-cell-composite,
+    def:rounds-ext-next-maps, def:rounds-ext-next}
+  \leanok
+  Since $\tstage g\le\tstage g$ (Lemma~\ref{lem:levels-order}(1)), $g$ lies in
+  $\rnew{S_n}{\tstage g}$, and $S_n$ adjoins a filler $\varphi^{\tstage g}_{n,g}$ for $g$ at the
+  level of its own stage. The morphism $\pi^{\tstage g}_{n+1}$ carries it to
+  $F_{\tstage g,\tstage g}(h_g)=h_g$ (Definition~\ref{def:rounds-ext-next-maps}(2) for $S_n$ and
+  Lemma~\ref{lem:levels-chain-ext}(1)), and the transition $t^{\tstage g,u}_{n+1}$ carries it to
+  $\varphi^u_{n,g}$ (Definition~\ref{def:rounds-ext-next-maps}(1) for $S_n$). So, by the hypothesis
+  at $k=n+1$ and Lemma~\ref{lem:image-cell-composite}(2),
+  \[
+    \nu(h_g)=\nu\bigl(\pi^{\tstage g}_{n+1}(\varphi^{\tstage g}_{n,g})\bigr)
+      =e_{n+1}\bigl(t^{\tstage g,u}_{n+1}(\varphi^{\tstage g}_{n,g})\bigr)
+      =e_{n+1}(\varphi^u_{n,g}).
+  \]
+\end{proof}
+
+\begin{lemma}[The colimit property at the base]
+  \label{lem:rounds-ext-colimit-base}
+  \lean{HomotopyHypothesis.Globular.levelColimit_base}
+  \leanok
+  \uses{def:rounds-ext-colimit}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set and $P$
+  a presentation of length $I$ of $F$ as a relative cellular morphism. Then the rounds of $P$ have
+  the colimit property at the base $\stagebase$ (Definition~\ref{def:rounds-ext-colimit}).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:rounds-ext-agree, lem:levels-chain-ext, def:rounds-ext, def:rounds-ext-next-maps,
+    def:stage-order, def:chain-colimit-unbundled}
+  \leanok
+  No generator is adjoined at the base in any round: $\tstage g\le\stagebase$ holds for no
+  generator $g$, since $\tstage g\in I$ and no stage lies below the base
+  (Definition~\ref{def:stage-order}). The morphism $\pi^{\stagebase}_0=F_{\stagebase,\stagebase}$ is
+  the identity of $\gext C$ (Definition~\ref{def:rounds-ext}(2) and
+  Lemma~\ref{lem:levels-chain-ext}(1)). Condition~(1) of Definition~\ref{def:chain-colimit-unbundled}
+  is Definition~\ref{def:rounds-ext-next-maps}(2). For condition~(2), let
+  $e_n\colon\gext B^{\stagebase}_n\to\gext Y$ satisfy $e_{n+1}\circ b^{\stagebase}_n=e_n$. Then
+  $e_0\circ\pi^{\stagebase}_n=e_n$ for every $n$, by Lemma~\ref{lem:rounds-ext-agree} with $m=e_0$,
+  whose condition on fillers is empty; and a morphism $m'$ with $m'\circ\pi^{\stagebase}_n=e_n$ for
+  every $n$ is $m'=m'\circ\pi^{\stagebase}_0=e_0$.
+\end{proof}
+
+\begin{definition}[The presentation of the rounds at a level]
+  \label{def:rounds-ext-presentation}
+  \lean{HomotopyHypothesis.Globular.levelChain, HomotopyHypothesis.Globular.levelPairs,
+    HomotopyHypothesis.Globular.levelFillers, HomotopyHypothesis.Globular.levelTower,
+    HomotopyHypothesis.Globular.levelCocone, HomotopyHypothesis.Globular.levelPresentation}
+  \leanok
+  \uses{def:rounds-ext-next, def:rounds-ext-step, def:rounds-ext-colimit, def:chain-of-steps,
+    def:cellular-tower, def:rel-cellular, def:chain-cocone, def:levels-chain-ext}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set, $P$ a
+  presentation of length $I$ of $F$ as a relative cellular morphism, with the rounds $S_n$ and the
+  notation of Definitions~\ref{def:rounds-ext-step} and~\ref{def:rounds-ext-next}, and $u$ a level.
+  \begin{enumerate}
+    \item[(1)] The \emph{tower of the rounds at $u$} is the cellular tower from $\gext C$
+      (Definition~\ref{def:cellular-tower}) whose chain is the chain of the stages $\gext B^u_n$ and
+      steps $b^u_n$ (Definition~\ref{def:chain-of-steps}), starting at $\gext B^u_0=\gext C$, and
+      whose filler data at $n$ are $K_u(S_n)$.
+    \item[(2)] The \emph{cocone of the rounds at $u$} is the cocone with vertex $\gext E_u$ under
+      that chain whose leg at $n$ is $\pi^u_n$ (Definition~\ref{def:chain-of-steps}(2)).
+    \item[(3)] If the rounds of $P$ have the colimit property at $u$
+      (Definition~\ref{def:rounds-ext-colimit}), the \emph{presentation of the rounds at $u$} is
+      the presentation of $\pi^u_0=F_{\stagebase,u}\colon\gext C\to\gext E_u$ as a relative cellular
+      morphism (Definition~\ref{def:rel-cellular}) formed by the tower of~(1) and the cocone
+      of~(2).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:chain-of-steps, def:rounds-ext-step, def:rounds-ext-next-maps, def:rounds-ext,
+    def:rel-cellular}
+  \leanok
+  (1) The step $b^u_n$ adjoins exactly the fillers of $K_u(S_n)$ (Definition~\ref{def:rounds-ext-step}).
+  (2) The legs satisfy $\pi^u_{n+1}\circ b^u_n=\pi^u_n$ (Definition~\ref{def:rounds-ext-next-maps}(2)).
+  (3) The leg at $0$ is $\pi^u_0=F_{\stagebase,u}$ by Definition~\ref{def:rounds-ext}(2), and the
+  cocone is a colimit by Lemma~\ref{lem:chain-of-steps}, applied to the colimit cocone
+  $(\pi^u_n)_n$; these are the conditions of Definition~\ref{def:rel-cellular}. In the formalization
+  the pairs and the fillers of the filler data at $n$ are given by cases on $n$, for $n=0$ and for
+  $n=k+1$, so that they belong to the $n$-th object of the chain by definition
+  (Remark~\ref{rem:chain-of-steps}); the index sets $\rnew{S_n}u$ need no case distinction.
+\end{proof}
+
+\begin{lemma}[A generator whose source stage has the colimit property is new at some round]
+  \label{lem:rounds-ext-new-of-colimit}
+  \lean{HomotopyHypothesis.Globular.exists_new_of_colimit}
+  \leanok
+  \uses{def:rounds-ext-colimit, def:rounds-ext-new, def:rounds-ext-next}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set,
+  $P=(\celltower T,\lambda)$ a presentation of length $I$ of $F$ as a relative cellular morphism,
+  with the rounds $S_n$ of Definition~\ref{def:rounds-ext-next}, and $g\in\towerGens{\celltower T}$
+  a generator such that the rounds of $P$ have the colimit property at its source stage $\tsrc g$.
+  Then $g$ is new at $S_n$ for some $n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:union-stage-pair, lem:rounds-ext-new-exists, def:rounds-ext-presentation}
+  \leanok
+  The rounds at $\tsrc g$ form the presentation of $F_{\stagebase,\tsrc g}$ of
+  Definition~\ref{def:rounds-ext-presentation}(3), with stages $\gext B^{\tsrc g}_\ell$ and legs
+  $\pi^{\tsrc g}_\ell$. By Lemma~\ref{lem:union-stage-pair}, applied to it with the bound $0$, the
+  pair $p_g$ of $\gext E_{\tsrc g}$ is $\pi^{\tsrc g}_\ell(q)$ for some $\ell$ and some parallel pair
+  $q$ of $\gext B^{\tsrc g}_\ell$; Lemma~\ref{lem:union-stage-pair} has no hypothesis on the base.
+  Then $g$ is new at some round by Lemma~\ref{lem:rounds-ext-new-exists}(2). In the formalization
+  the pair $q$ is a pair of the $\ell$-th object of the chain of the rounds, read as a pair of
+  $\gext B^{\tsrc g}_\ell$ by cases on $\ell$ (Remark~\ref{rem:chain-of-steps}).
+\end{proof}
+
+\begin{lemma}[The colimit property at an element of $I$]
+  \label{lem:rounds-ext-colimit-succ}
+  \lean{HomotopyHypothesis.Globular.levelColimit_some}
+  \leanok
+  \uses{def:rounds-ext-colimit, def:stage-order}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set, $P$ a
+  presentation of length $I$ of $F$ as a relative cellular morphism and $a\in I$ such that the
+  rounds of $P$ have the colimit property at every stage $s<a$
+  (Definition~\ref{def:rounds-ext-colimit}). Then the rounds of $P$ have the colimit property at
+  $a$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:rounds-ext-nu, lem:chain-colimit-unbundled-hom-ext, lem:rounds-ext-new-of-colimit,
+    lem:image-cell-composite, lem:rounds-ext-agree, lem:rounds-ext-filler-nu,
+    lem:rounds-ext-new-unique, lem:levels-chain-ext, def:free-stage, def:transfinite-tower,
+    def:below-cocone, def:rounds-ext, def:rounds-ext-new, def:rounds-ext-next-maps,
+    def:chain-colimit-unbundled}
+  \leanok
+  Use the notation of Definition~\ref{def:rounds-ext-next} for the rounds $S_n$. Condition~(1) of
+  Definition~\ref{def:chain-colimit-unbundled} is Definition~\ref{def:rounds-ext-next-maps}(2). For
+  condition~(2), let $\gext Y$ be a globular extension and $e_n\colon\gext B^a_n\to\gext Y$
+  morphisms with $e_{n+1}\circ b^a_n=e_n$ for every $n$.
+
+  Step~1: a cocone below $a$. For every stage $s<a$, Lemma~\ref{lem:rounds-ext-nu} gives a morphism
+  $\nu_s\colon\gext E_s\to\gext Y$ with $\nu_s\circ\pi^s_n=e_n\circ t^{s,a}_n$ for every $n$, chosen.
+  For stages $s\le s'<a$, $\nu_{s'}\circ F_{s,s'}=\nu_s$: both sides agree after every $\pi^s_n$,
+  since
+  \[
+    \nu_{s'}\circ F_{s,s'}\circ\pi^s_n=\nu_{s'}\circ\pi^{s'}_n\circ t^{s,s'}_n
+      =e_n\circ t^{s',a}_n\circ t^{s,s'}_n=e_n\circ t^{s,a}_n=\nu_s\circ\pi^s_n
+  \]
+  (Definition~\ref{def:rounds-ext}(1)), so they are equal by
+  Lemma~\ref{lem:chain-colimit-unbundled-hom-ext} at $s$. So the $\nu_s$ are a cocone below $a$ with
+  vertex $\gext Y$ (Definition~\ref{def:below-cocone}).
+
+  Step~2: the fillers at $a$. Every generator $g$ adjoined at $a$ has $\tsrc g<a$
+  (Definition~\ref{def:transfinite-tower}), so it is new at some round $S_{r_g}$
+  (Lemma~\ref{lem:rounds-ext-new-of-colimit}), $r_g$ chosen; then $g\in\rnew{S_{r_g}}a$. The image
+  $e_{r_g+1}(\varphi^a_{r_g,g})$ is a filler of $\nu_{\tsrc g}(p_g)$, since by
+  Lemma~\ref{lem:image-cell-composite}(2), the equation $e_{r_g+1}\circ b^a_{r_g}=e_{r_g}$, Step~1 and
+  the choice of $q_{r_g,g}$ (Definition~\ref{def:rounds-ext-new}(2)),
+  \[
+    e_{r_g+1}\bigl(b^a_{r_g}(t^{\tsrc g,a}_{r_g}(q_{r_g,g}))\bigr)
+      =e_{r_g}\bigl(t^{\tsrc g,a}_{r_g}(q_{r_g,g})\bigr)
+      =\nu_{\tsrc g}\bigl(\pi^{\tsrc g}_{r_g}(q_{r_g,g})\bigr)=\nu_{\tsrc g}(p_g).
+  \]
+
+  Step~3: existence. The stage $\gext E_a$ is freely generated by the earlier stages and the fillers
+  $h_g$ of the generators adjoined at $a$ (Definitions~\ref{def:transfinite-tower}
+  and~\ref{def:free-stage}). Applied to the cocone $\nu$ below $a$ and to the fillers of Step~2, this
+  gives a morphism $U\colon\gext E_a\to\gext Y$ with $U\circ F_{s,a}=\nu_s$ for every stage $s<a$
+  and $U(h_g)=e_{r_g+1}(\varphi^a_{r_g,g})$ for every $g$ adjoined at $a$. Then $U\circ\pi^a_n=e_n$
+  for every $n$, by Lemma~\ref{lem:rounds-ext-agree}. At round $0$, $U\circ\pi^a_0=U\circ
+  F_{\stagebase,a}=\nu_{\stagebase}=e_0$, since $\nu_{\stagebase}\circ\pi^{\stagebase}_0=e_0\circ
+  t^{\stagebase,a}_0$ and both $\pi^{\stagebase}_0$ and $t^{\stagebase,a}_0$ are identities
+  (Definition~\ref{def:rounds-ext}(2) and Lemma~\ref{lem:levels-chain-ext}(1)). On the fillers, let
+  $g\in\rnew{S_n}a$. If $\tstage g<a$, then
+  $U(F_{\tstage g,a}(h_g))=\nu_{\tstage g}(h_g)=e_{n+1}(\varphi^a_{n,g})$, by
+  Lemma~\ref{lem:image-cell-composite}(2), the equation $U\circ F_{\tstage g,a}=\nu_{\tstage g}$, and
+  Lemma~\ref{lem:rounds-ext-filler-nu} applied to $\nu_{\tstage g}$, whose hypothesis is the
+  equation of Step~1. If $\tstage g=a$, then $g$ is new at $S_n$ and at $S_{r_g}$, so $n=r_g$
+  (Lemma~\ref{lem:rounds-ext-new-unique}(2)), and
+  $U(F_{a,a}(h_g))=U(h_g)=e_{r_g+1}(\varphi^a_{r_g,g})=e_{n+1}(\varphi^a_{n,g})$.
+
+  Step~4: uniqueness. Let $U'\colon\gext E_a\to\gext Y$ satisfy $U'\circ\pi^a_n=e_n$ for every $n$.
+  For every stage $s<a$, $U'\circ F_{s,a}$ and $\nu_s$ agree after every $\pi^s_n$, since
+  $U'\circ F_{s,a}\circ\pi^s_n=U'\circ\pi^a_n\circ t^{s,a}_n=e_n\circ t^{s,a}_n$, so
+  $U'\circ F_{s,a}=\nu_s$ (Lemma~\ref{lem:chain-colimit-unbundled-hom-ext}). For every $g$ adjoined
+  at $a$, $\pi^a_{r_g+1}$ carries $\varphi^a_{r_g,g}$ to $F_{a,a}(h_g)=h_g$
+  (Definition~\ref{def:rounds-ext-next-maps}(2) and Lemma~\ref{lem:levels-chain-ext}(1)), so
+  $U'(h_g)=e_{r_g+1}(\varphi^a_{r_g,g})$. So $U'=U$ by the uniqueness in
+  Definition~\ref{def:free-stage}.
+
+  In the formalization the filler of Step~2 is a filler of $\nu_{\tsrc g}(p_g)$ only after the
+  equation of pairs displayed there (Remark~\ref{rem:filler-moves}), the fillers are compared as
+  packaged cells, and in the case $\tstage g=a$ of Step~3 the equation $n=r_g$ is substituted into
+  the element $g$ of $\rnew{S_n}a$, which carries the proof that $g$ is new at $S_n$
+  (Remark~\ref{rem:rounds-encoding}).
+\end{proof}
+
+\begin{lemma}[The colimit property at every stage]
+  \label{lem:rounds-ext-colimit-stage}
+  \lean{HomotopyHypothesis.Globular.isChainColimit_stage}
+  \leanok
+  \uses{def:rounds-ext-colimit}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set and $P$
+  a presentation of length $I$ of $F$ as a relative cellular morphism. Then the rounds of $P$ have
+  the colimit property (Definition~\ref{def:rounds-ext-colimit}) at every stage $s$ of length $I$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:rounds-ext-colimit-base, lem:rounds-ext-colimit-succ, def:stage-order, def:well-order}
+  \leanok
+  By well-founded induction on $s$ in the well-ordered set $\stageset I$
+  (Definitions~\ref{def:stage-order} and~\ref{def:well-order}(iv)), of this proposition: at the base
+  by Lemma~\ref{lem:rounds-ext-colimit-base}, and at $a\in I$, assuming it at every stage $s<a$, by
+  Lemma~\ref{lem:rounds-ext-colimit-succ}. Nothing is defined by recursion along $I$.
+\end{proof}
+
+\begin{lemma}[Every generator is new at some round]
+  \label{lem:rounds-ext-new-every}
+  \lean{HomotopyHypothesis.Globular.exists_new}
+  \leanok
+  \uses{def:rounds-ext-next, def:rounds-ext-new}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set,
+  $P=(\celltower T,\lambda)$ a presentation of length $I$ of $F$ as a relative cellular morphism,
+  with the rounds $S_n$ of Definition~\ref{def:rounds-ext-next}, and $g\in\towerGens{\celltower T}$
+  a generator. Then $g$ is new at $S_n$ for some $n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:rounds-ext-colimit-stage, lem:rounds-ext-new-of-colimit}
+  \leanok
+  The rounds have the colimit property at the source stage of $g$
+  (Lemma~\ref{lem:rounds-ext-colimit-stage}), and Lemma~\ref{lem:rounds-ext-new-of-colimit}
+  applies.
+\end{proof}
+
+\begin{lemma}[The colimit property at the top]
+  \label{lem:rounds-ext-colimit-top}
+  \lean{HomotopyHypothesis.Globular.isChainColimit_top}
+  \leanok
+  \uses{def:rounds-ext-colimit}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set and $P$
+  a presentation of length $I$ of $F$ as a relative cellular morphism. Then the rounds of $P$ have
+  the colimit property at the top: the morphisms $\pi^{\lvtop}_n\colon\gext B^{\lvtop}_n\to\gext D$
+  are a colimit cocone of the chain $(\gext B^{\lvtop}_n,b^{\lvtop}_n)_n$
+  (Definition~\ref{def:rounds-ext-colimit}).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:rounds-ext-colimit-stage, lem:rounds-ext-nu, lem:chain-colimit-unbundled-hom-ext,
+    lem:rounds-ext-agree, lem:rounds-ext-filler-nu, lem:image-cell-composite, lem:levels-chain-ext,
+    def:transfinite-rel-cellular, def:transfinite-chain-cocone, def:transfinite-chain-colimit,
+    def:rounds-ext, def:rounds-ext-next-maps, def:levels-chain-ext, def:chain-colimit-unbundled}
+  \leanok
+  The argument at an element of $I$, with the colimit property of the cocone $\lambda$ of $P$ in place
+  of the freeness of a stage. Condition~(1) of Definition~\ref{def:chain-colimit-unbundled} is
+  Definition~\ref{def:rounds-ext-next-maps}(2). Let $e_n\colon\gext B^{\lvtop}_n\to\gext Y$ satisfy
+  $e_{n+1}\circ b^{\lvtop}_n=e_n$. Every stage $s$ lies below the top, and the rounds have the
+  colimit property at $s$ (Lemma~\ref{lem:rounds-ext-colimit-stage}), so
+  Lemma~\ref{lem:rounds-ext-nu} gives $\nu_s\colon\gext E_s\to\gext Y$ with
+  $\nu_s\circ\pi^s_n=e_n\circ t^{s,\lvtop}_n$ for every $n$, chosen. As in the case of an element of
+  $I$, $\nu_{s'}\circ F_{s,s'}=\nu_s$ for all stages $s\le s'$, by
+  Lemma~\ref{lem:chain-colimit-unbundled-hom-ext} at $s$; so the $\nu_s$ are a cocone under the chain
+  of $P$ (Definition~\ref{def:transfinite-chain-cocone}). Since $\lambda$ is a colimit cocone
+  (Definitions~\ref{def:transfinite-rel-cellular} and~\ref{def:transfinite-chain-colimit}), there is
+  exactly one morphism $m\colon\gext D\to\gext Y$ with $m\circ\lambda_s=\nu_s$ for every stage $s$;
+  here $\lambda_s=F_{s,\lvtop}$ (Definition~\ref{def:levels-chain-ext}).
+
+  Existence: $m\circ\pi^{\lvtop}_n=e_n$ for every $n$, by Lemma~\ref{lem:rounds-ext-agree}. At
+  round~$0$, $m\circ\pi^{\lvtop}_0=m\circ\lambda_{\stagebase}=\nu_{\stagebase}=e_0$, since
+  $\pi^{\stagebase}_0$ and $t^{\stagebase,\lvtop}_0$ are identities (Definition~\ref{def:rounds-ext}(2)
+  and Lemma~\ref{lem:levels-chain-ext}(1)). A generator $g\in\rnew{S_n}{\lvtop}$ is adjoined at the
+  stage $\tstage g$, below the top, and
+  $m(\lambda_{\tstage g}(h_g))=\nu_{\tstage g}(h_g)=e_{n+1}(\varphi^{\lvtop}_{n,g})$, by
+  Lemma~\ref{lem:image-cell-composite}(2), the equation $m\circ\lambda_{\tstage g}=\nu_{\tstage g}$
+  and Lemma~\ref{lem:rounds-ext-filler-nu}; unlike at an element of $I$, no filler of $P$ has to be
+  matched at the top itself. Uniqueness: a morphism $m'$ with $m'\circ\pi^{\lvtop}_n=e_n$ for every
+  $n$ satisfies $m'\circ\lambda_s=\nu_s$ for every stage $s$, since both agree after every
+  $\pi^s_n$ (Lemma~\ref{lem:chain-colimit-unbundled-hom-ext}); so $m'=m$.
+\end{proof}
+
+\subsection{The rounds of a presentation of a morphism of models}
+
+In this subsection and the next, $\gext E$ is a globular extension, $i\colon X\to X'$ a morphism of
+models of $\gext E$ and $P=(\celltower T,\lambda)$ a presentation of length $I$ of $i$ as a relative
+cell complex (Definition~\ref{def:transfinite-rel-cell-complex}), with chain
+$(\modstage Xs,i_{s,s'})$, where $\modstage X{\stagebase}=X$, and legs
+$\lambda_s\colon\modstage Xs\to X'$, so that $\lambda_{\stagebase}=i$. A cell
+$g=(t,a)\in\modidx P$ of $P$ (Definition~\ref{def:transfinite-presentation-index}) is attached at
+$\tstage g=t\in I$; we write $\tsrc g=\tsrc{t,a}$ for its source stage, $\dim g=\dim_t a$ for its
+dimension, $\beta_g=\beta_{t,a}\in\Bd{\modstage X{\tsrc g}}{\dim g}$ for its boundary datum and
+$c_g=c_{t,a}\in\modcell{\modstage X{\tstage g}}{\dim g}$ for its cell, so that
+$\modbdry c_g=i_{\tsrc g,\tstage g}(\beta_g)$ (Definitions~\ref{def:transfinite-model-tower}
+and~\ref{def:free-stage-model}). The models of the rounds carry their level and round as
+superscripts in parentheses, as the stages of a chain of models do, since $\modcell Yn$ is the
+set of $n$-cells of a model $Y$. The cells, boundary data and images of boundary data of models are
+those of their underlying presheaves (Remark~\ref{rem:presheaf-cells-on-models}).
+
+\begin{definition}[The models and morphisms of a presentation at its levels]
+  \label{def:levels-chain-model}
+  \lean{HomotopyHypothesis.Model.levObj, HomotopyHypothesis.Model.levMap}
+  \leanok
+  \uses{def:levels, def:transfinite-rel-cell-complex, def:transfinite-chain, def:model-cat}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set and $P=(\celltower T,\lambda)$ a presentation of length $I$ of $i$ as a relative
+  cell complex (Definition~\ref{def:transfinite-rel-cell-complex}), with chain
+  $(\modstage Xs,i_{s,s'})$ and legs $\lambda_s\colon\modstage Xs\to X'$.
+  \begin{enumerate}
+    \item[(1)] The \emph{model of $P$ at a level} $u\in\levels I$ (Definition~\ref{def:levels}) is
+      $\modstage Xu$: the stage $\modstage Xs$ of the chain at the level of a stage $s$, and
+      $\modstage X{\lvtop}=X'$ at the top.
+    \item[(2)] For levels $u\le u'$, the \emph{morphism of $P$ from $u$ to $u'$} is the morphism of
+      models $i_{u,u'}\colon\modstage Xu\to\modstage X{u'}$ given by the morphism $i_{s,s'}$ of the
+      chain if $u=s$ and $u'=s'$ are stages, by the leg $\lambda_s$ if $u=s$ is a stage and
+      $u'=\lvtop$, and by the identity of $X'$ if $u=u'=\lvtop$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:levels}
+  \leanok
+  The three cases of~(2) are all the pairs of levels $u\le u'$: the top lies at or below no stage
+  (Definition~\ref{def:levels}), so $u=\lvtop$ forces $u'=\lvtop$.
+\end{proof}
+
+\begin{lemma}[The morphisms of models between the levels compose]
+  \label{lem:levels-chain-model}
+  \lean{HomotopyHypothesis.Model.levMap_refl, HomotopyHypothesis.Model.levMap_comp}
+  \leanok
+  \uses{def:levels-chain-model, def:levels}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set and $P$ a presentation of length $I$ of $i$ as a relative cell complex, with the
+  notation of Definition~\ref{def:levels-chain-model}.
+  \begin{enumerate}
+    \item[(1)] $i_{u,u}=\id_{\modstage Xu}$ for every level $u$.
+    \item[(2)] $i_{u',u''}\circ i_{u,u'}=i_{u,u''}$ for all levels $u\le u'\le u''$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:levels-chain-model, def:levels, def:transfinite-chain, def:transfinite-chain-cocone,
+    def:model-cat}
+  \leanok
+  By cases on the levels. (1) At a stage, by condition~(1) of Definition~\ref{def:transfinite-chain};
+  at the top, by Definition~\ref{def:levels-chain-model}. (2) For three stages, by condition~(2) of
+  Definition~\ref{def:transfinite-chain}; for two stages $s\le s'$ and the top, by the cocone
+  equation $\lambda_{s'}\circ i_{s,s'}=\lambda_s$ (Definition~\ref{def:transfinite-chain-cocone});
+  if $u'=\lvtop$, then $u''=\lvtop$ and both sides are $i_{u,\lvtop}$, by the identity law of
+  $\Mod{\gext E}$ (Definition~\ref{def:model-cat}). The top lies at or below no stage
+  (Definition~\ref{def:levels}), so no other case occurs.
+\end{proof}
+
+\begin{definition}[Rounds of a presentation of a morphism of models; round $0$]
+  \label{def:rounds-model}
+  \lean{HomotopyHypothesis.Model.Round, HomotopyHypothesis.Model.Round.zero}
+  \leanok
+  \uses{def:levels-chain-model, def:levels, def:transfinite-presentation-index, def:model-cat}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set and $P$ a presentation of length $I$ of $i$ as a relative cell complex, with the
+  notation of Definition~\ref{def:levels-chain-model}.
+  \begin{enumerate}
+    \item[(1)] A \emph{round} $S$ of $P$ consists of
+      \begin{enumerate}
+        \item[(i)] a model $\modstage Bu$ of $\gext E$ for every level $u\in\levels I$;
+        \item[(ii)] a morphism of models $t^{u,u'}\colon\modstage Bu\to\modstage B{u'}$ for all
+          levels $u\le u'$, the \emph{transition} from $u$ to $u'$, such that $t^{u,u}=\id$ for
+          every level $u$ and $t^{u',u''}\circ t^{u,u'}=t^{u,u''}$ for all levels $u\le u'\le u''$;
+        \item[(iii)] a morphism of models $\pi^u\colon\modstage Bu\to\modstage Xu$ for every level
+          $u$, such that $\pi^{u'}\circ t^{u,u'}=i_{u,u'}\circ\pi^u$ for all levels $u\le u'$; and
+        \item[(iv)] a set $\radj S\subseteq\modidx P$, whose members are the cells of $P$
+          \emph{attached before $S$}.
+      \end{enumerate}
+    \item[(2)] \emph{Round $0$} is the round of $P$ with $\modstage Bu=X$ and
+      $\pi^u=i_{\stagebase,u}\colon X\to\modstage Xu$ for every level $u$, with $t^{u,u'}=\id_X$ for
+      all levels $u\le u'$, and with no cell attached before it.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:levels-order, lem:levels-chain-model, def:transfinite-chain}
+  \leanok
+  Round $0$ is a round: $\stagebase\le u$ for every level $u$ (Lemma~\ref{lem:levels-order}(3)), the
+  source of $i_{\stagebase,u}$ is $\modstage X{\stagebase}=X$ (Definition~\ref{def:transfinite-chain}),
+  and condition~(iii) reads $i_{\stagebase,u'}=i_{u,u'}\circ i_{\stagebase,u}$, which is
+  Lemma~\ref{lem:levels-chain-model}(2).
+\end{proof}
+
+\begin{definition}[Cells new at a round]
+  \label{def:rounds-model-new}
+  \lean{HomotopyHypothesis.Model.Round.New, HomotopyHypothesis.Model.Round.q,
+    HomotopyHypothesis.Model.Round.Index}
+  \leanok
+  \uses{def:rounds-model, def:transfinite-presentation-index, def:presheaf-bdry,
+    def:presheaf-bdry-map, def:levels}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set, $P$ a presentation of length $I$ of $i$ as a relative cell complex and $S$ a
+  round of $P$, with the notation of Definition~\ref{def:rounds-model}. For a cell
+  $g=(t,a)\in\modidx P$, let $\tstage g=t$, $\tsrc g=\tsrc{t,a}$, $\dim g=\dim_t a$,
+  $\beta_g=\beta_{t,a}$ and $c_g=c_{t,a}$ (Definition~\ref{def:transfinite-model-tower}).
+  \begin{enumerate}
+    \item[(1)] A cell $g\in\modidx P$ is \emph{new at $S$} if $g\notin\radj S$ and
+      $\beta_g=\pi^{\tsrc g}(\beta)$ for some boundary datum
+      $\beta\in\Bd{\modstage B{\tsrc g}}{\dim g}$ of the model of $S$ at the level of the source
+      stage of $g$.
+    \item[(2)] For a cell $g$ new at $S$, $q_g\in\Bd{\modstage B{\tsrc g}}{\dim g}$ is a boundary
+      datum with $\pi^{\tsrc g}(q_g)=\beta_g$, chosen; such boundary data exist by~(1).
+    \item[(3)] For a level $u$, $\rnew Su$ is the set of the cells $g$ new at $S$ with
+      $\tstage g\le u$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[The chosen attachment]
+  \label{def:chosen-attachment}
+  \lean{HomotopyHypothesis.Model.chosenAttachModel, HomotopyHypothesis.Model.chosenAttachIncl,
+    HomotopyHypothesis.Model.chosenAttachCell}
+  \leanok
+  \uses{def:cell-data, def:is-attachment, def:model-cat}
+  Let $\gext E$ be a globular extension, $Y$ a model of $\gext E$ and $K$ cell data on $Y$
+  (Definition~\ref{def:cell-data}), with set $A$ and dimensions $\dim a$. The \emph{chosen
+  attachment} of $K$ to $Y$ consists of a model $Y^K$ of $\gext E$, a morphism of models
+  $j^K\colon Y\to Y^K$ and cells $z^K_a\in\modcell{Y^K}{\dim a}$, $a\in A$, chosen once for every
+  $Y$ and $K$, such that $j^K$ attaches the cells $(z^K_a)_{a\in A}$ to $Y$ along $K$
+  (Definition~\ref{def:is-attachment}).
+\end{definition}
+
+\begin{proof}
+  \uses{thm:attachment-exists}
+  \leanok
+  Such a model, morphism and cells exist by Theorem~\ref{thm:attachment-exists}.
+\end{proof}
+
+\begin{definition}[The step of a round of models at a level]
+  \label{def:rounds-model-step}
+  \lean{HomotopyHypothesis.Model.Round.cells, HomotopyHypothesis.Model.Round.nextB,
+    HomotopyHypothesis.Model.Round.ι, HomotopyHypothesis.Model.Round.c}
+  \leanok
+  \uses{def:rounds-model-new, def:rounds-model, def:cell-data, def:chosen-attachment,
+    def:presheaf-bdry-map, def:presheaf-cell, def:levels}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set, $P$ a presentation of length $I$ of $i$ as a relative cell complex, $S$ a round
+  of $P$, with the notation of Definitions~\ref{def:rounds-model} and~\ref{def:rounds-model-new},
+  and $u$ a level. Every $g\in\rnew Su$ satisfies $\tsrc g\le u$. The cell data $K_u(S)$ on
+  $\modstage Bu$ (Definition~\ref{def:cell-data}) have the set $\rnew Su$, and at $g\in\rnew Su$ the
+  dimension $\dim g$ and the boundary datum $t^{\tsrc g,u}(q_g)\in\Bd{\modstage Bu}{\dim g}$. The
+  \emph{step} of $S$ at $u$ is the chosen attachment of $K_u(S)$ to $\modstage Bu$
+  (Definition~\ref{def:chosen-attachment}): the morphism of models
+  $b^u\colon\modstage Bu\to\modstage B{u,+}$ and the cells
+  $\zeta^u_g\in\modcell{\modstage B{u,+}}{\dim g}$, $g\in\rnew Su$, chosen with it, so that $b^u$
+  attaches the cells $\zeta^u_g$ to $\modstage Bu$ along $K_u(S)$
+  (Definition~\ref{def:is-attachment}).
+\end{definition}
+
+\begin{proof}
+  \uses{lem:levels-order, def:transfinite-model-tower}
+  \leanok
+  For $g\in\rnew Su$, $\tsrc g<\tstage g$ (Definition~\ref{def:transfinite-model-tower}) and
+  $\tstage g\le u$, so $\tsrc g\le u$ by Lemma~\ref{lem:levels-order}(2), and the transition
+  $t^{\tsrc g,u}$ is defined.
+\end{proof}
+
+\begin{definition}[The transitions and the morphisms to the levels of the next round of models]
+  \label{def:rounds-model-next-maps}
+  \lean{HomotopyHypothesis.Model.Round.nextT, HomotopyHypothesis.Model.Round.nextPi,
+    HomotopyHypothesis.Model.Round.raise}
+  \leanok
+  \uses{def:rounds-model-step, def:rounds-model-new, def:rounds-model, def:levels-chain-model,
+    def:attachment-lift}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set, $P$ a presentation of length $I$ of $i$ as a relative cell complex, $S$ a round
+  of $P$, with the notation of Definitions~\ref{def:levels-chain-model}, \ref{def:rounds-model},
+  \ref{def:rounds-model-new} and~\ref{def:rounds-model-step}, and $u\le u'$ levels. Every
+  $g\in\rnew Su$ lies in $\rnew S{u'}$.
+  \begin{enumerate}
+    \item[(1)] The \emph{transition of the next round} from $u$ to $u'$ is the morphism of models
+      \[
+        t^{u,u'}_+=\modattlift{b^u}{b^{u'}\circ t^{u,u'}}{\zeta^{u'}}\colon\modstage B{u,+}\to
+        \modstage B{u',+}
+      \]
+      out of the attachment $b^u$ given by the morphism $b^{u'}\circ t^{u,u'}$ and the cells
+      $\zeta^{u'}_g$, $g\in\rnew Su$ (Definition~\ref{def:attachment-lift}): the only morphism of
+      models with $t^{u,u'}_+\circ b^u=b^{u'}\circ t^{u,u'}$ and
+      $t^{u,u'}_+(\zeta^u_g)=\zeta^{u'}_g$ for every $g\in\rnew Su$.
+    \item[(2)] The \emph{morphism of the next round to the level $u$} is the morphism of models
+      \[
+        \pi^u_+=\modattlift{b^u}{\pi^u}{w}\colon\modstage B{u,+}\to\modstage Xu,\qquad
+        w_g=i_{\tstage g,u}(c_g):
+      \]
+      the only morphism of models with $\pi^u_+\circ b^u=\pi^u$ and
+      $\pi^u_+(\zeta^u_g)=i_{\tstage g,u}(c_g)$ for every $g\in\rnew Su$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:levels-order, lem:presheaf-bdry-map-comp, lem:presheaf-bdry-of-map,
+    lem:levels-chain-model, def:rounds-model, def:rounds-model-new, def:rounds-model-step,
+    def:is-attachment, def:free-stage-model, def:attachment-lift}
+  \leanok
+  A cell $g\in\rnew Su$ satisfies $\tstage g\le u\le u'$, so $g\in\rnew S{u'}$ by
+  Lemma~\ref{lem:levels-order}(2). Definition~\ref{def:attachment-lift} applies once the prescribed
+  cells have the boundaries it asks for, the images of the boundary data of $K_u(S)$
+  (Definition~\ref{def:rounds-model-step}).
+
+  For~(1), by condition~(1) of Definition~\ref{def:is-attachment} for $b^{u'}$, the equation
+  $t^{u,u'}\circ t^{\tsrc g,u}=t^{\tsrc g,u'}$ (Definition~\ref{def:rounds-model}(1)(ii)) and
+  Lemma~\ref{lem:presheaf-bdry-map-comp},
+  \[
+    \modbdry\zeta^{u'}_g=b^{u'}\bigl(t^{\tsrc g,u'}(q_g)\bigr)
+      =(b^{u'}\circ t^{u,u'})\bigl(t^{\tsrc g,u}(q_g)\bigr).
+  \]
+
+  For~(2), by Lemma~\ref{lem:presheaf-bdry-of-map}, the boundary equation of $c_g$
+  (Definition~\ref{def:free-stage-model}(1)), Lemmas~\ref{lem:presheaf-bdry-map-comp}
+  and~\ref{lem:levels-chain-model}(2), the choice of $q_g$ (Definition~\ref{def:rounds-model-new}(2))
+  and the equation $\pi^u\circ t^{\tsrc g,u}=i_{\tsrc g,u}\circ\pi^{\tsrc g}$
+  (Definition~\ref{def:rounds-model}(1)(iii)),
+  \[
+    \begin{aligned}
+      \modbdry\bigl(i_{\tstage g,u}(c_g)\bigr)&=i_{\tstage g,u}\bigl(i_{\tsrc g,\tstage g}(\beta_g)\bigr)
+        =i_{\tsrc g,u}(\beta_g)\\
+      &=i_{\tsrc g,u}\bigl(\pi^{\tsrc g}(q_g)\bigr)=\pi^u\bigl(t^{\tsrc g,u}(q_g)\bigr).
+    \end{aligned}
+  \]
+\end{proof}
+
+\begin{lemma}[The laws of the next round of models]
+  \label{lem:rounds-model-next-laws}
+  \lean{HomotopyHypothesis.Model.Round.nextT_refl, HomotopyHypothesis.Model.Round.nextT_comp,
+    HomotopyHypothesis.Model.Round.nextPi_nat}
+  \leanok
+  \uses{def:rounds-model-next-maps, def:rounds-model, def:levels-chain-model}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set, $P$ a presentation of length $I$ of $i$ as a relative cell complex and $S$ a
+  round of $P$, with the notation of Definitions~\ref{def:levels-chain-model}, \ref{def:rounds-model}
+  and~\ref{def:rounds-model-next-maps}.
+  \begin{enumerate}
+    \item[(1)] $t^{u,u}_+=\id$ for every level $u$.
+    \item[(2)] $t^{u',u''}_+\circ t^{u,u'}_+=t^{u,u''}_+$ for all levels $u\le u'\le u''$.
+    \item[(3)] $\pi^{u'}_+\circ t^{u,u'}_+=i_{u,u'}\circ\pi^u_+$ for all levels $u\le u'$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:attachment-hom-ext, lem:attachment-lift, lem:levels-chain-model,
+    def:rounds-model-next-maps, def:rounds-model-step, def:rounds-model}
+  \leanok
+  Each equation is between two morphisms of models out of $\modstage B{u,+}$ that agree after the
+  step $b^u$ and on the attached cells $\zeta^u_g$, $g\in\rnew Su$; since $b^u$ attaches these cells
+  (Definition~\ref{def:rounds-model-step}), they are equal by Lemma~\ref{lem:attachment-hom-ext}. The
+  equations after $b^u$ and on the cells come from Lemma~\ref{lem:attachment-lift}, applied to the
+  morphisms of Definition~\ref{def:rounds-model-next-maps}.
+
+  (1) After $b^u$: $t^{u,u}_+\circ b^u=b^u\circ t^{u,u}=b^u$, since $t^{u,u}=\id$
+  (Definition~\ref{def:rounds-model}(1)(ii)); on the cells: $t^{u,u}_+(\zeta^u_g)=\zeta^u_g$. The
+  identity of $\modstage B{u,+}$ has the same two properties.
+
+  (2) After $b^u$: $t^{u',u''}_+\circ t^{u,u'}_+\circ b^u=t^{u',u''}_+\circ b^{u'}\circ t^{u,u'}
+  =b^{u''}\circ t^{u',u''}\circ t^{u,u'}=b^{u''}\circ t^{u,u''}=t^{u,u''}_+\circ b^u$; on the cells,
+  both sides carry $\zeta^u_g$ to $\zeta^{u''}_g$.
+
+  (3) After $b^u$: $\pi^{u'}_+\circ t^{u,u'}_+\circ b^u=\pi^{u'}_+\circ b^{u'}\circ t^{u,u'}
+  =\pi^{u'}\circ t^{u,u'}=i_{u,u'}\circ\pi^u=i_{u,u'}\circ\pi^u_+\circ b^u$, by
+  Definition~\ref{def:rounds-model}(1)(iii). On the cells,
+  \[
+    \pi^{u'}_+\bigl(t^{u,u'}_+(\zeta^u_g)\bigr)=\pi^{u'}_+(\zeta^{u'}_g)=i_{\tstage g,u'}(c_g)
+      =i_{u,u'}\bigl(i_{\tstage g,u}(c_g)\bigr)=i_{u,u'}\bigl(\pi^u_+(\zeta^u_g)\bigr),
+  \]
+  the third equation by Lemma~\ref{lem:levels-chain-model}(2).
+\end{proof}
+
+\begin{definition}[The next round of models; the rounds]
+  \label{def:rounds-model-next}
+  \lean{HomotopyHypothesis.Model.Round.next, HomotopyHypothesis.Model.rounds,
+    HomotopyHypothesis.Model.rB, HomotopyHypothesis.Model.rt, HomotopyHypothesis.Model.rπ,
+    HomotopyHypothesis.Model.rι}
+  \leanok
+  \uses{def:rounds-model, def:rounds-model-new, def:rounds-model-step, def:rounds-model-next-maps}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set and $P$ a presentation of length $I$ of $i$ as a relative cell complex.
+  \begin{enumerate}
+    \item[(1)] For a round $S$ of $P$, with the notation of Definitions~\ref{def:rounds-model}
+      and~\ref{def:rounds-model-next-maps}, the \emph{next round} $S^+$ is the round of $P$ with the
+      models $\modstage B{u,+}$, the transitions $t^{u,u'}_+$ and the morphisms $\pi^u_+$, in which
+      the cells attached before $S^+$ are those attached before $S$ and those new at $S$:
+      $\radj{S^+}=\radj S\cup\{g\in\modidx P\mid g\text{ is new at }S\}$.
+    \item[(2)] The \emph{rounds} of $P$ are the rounds $S_n$, $n\in\mathbb N$, defined by recursion
+      on $n$: $S_0$ is round $0$ (Definition~\ref{def:rounds-model}(2)), and $S_{n+1}=S_n^+$. For the
+      round $S_n$ we write $\modstage B{u,n}$, $t^{u,u'}_n$ and $\pi^u_n$ for its models, transitions
+      and morphisms to the levels, $q_{n,g}$ for the chosen boundary datum of a cell $g$ new at $S_n$
+      (Definition~\ref{def:rounds-model-new}), and
+      $b^u_n\colon\modstage B{u,n}\to\modstage B{u,n+1}$ and $\zeta^u_{n,g}$, $g\in\rnew{S_n}u$, for
+      its step at a level $u$ and the cells it attaches (Definition~\ref{def:rounds-model-step}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:rounds-model-next-laws, def:rounds-model}
+  \leanok
+  In~(1), the transitions $t^{u,u'}_+$ and the morphisms $\pi^u_+$ satisfy conditions~(ii)
+  and~(iii) of Definition~\ref{def:rounds-model}(1) by Lemma~\ref{lem:rounds-model-next-laws}, so
+  $S^+$ is a round. In~(2), the target of the step $b^u_n$ of $S_n$ is the model
+  $\modstage B{u,n+1}$ of $S_{n+1}=S_n^+$ at $u$ by definition. The recursion is on $n$ alone, and
+  every round is defined at all the levels at once.
+\end{proof}
+
+\begin{lemma}[A cell is new at one round at most]
+  \label{lem:rounds-model-new-unique}
+  \lean{HomotopyHypothesis.Model.done_of_new, HomotopyHypothesis.Model.new_unique}
+  \leanok
+  \uses{def:rounds-model-next, def:rounds-model-new}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set, $P$ a presentation of length $I$ of $i$ as a relative cell complex, with the
+  rounds $S_n$ of Definition~\ref{def:rounds-model-next}, and $g\in\modidx P$ a cell of $P$.
+  \begin{enumerate}
+    \item[(1)] If $g$ is new at $S_n$, then $g\in\radj{S_m}$ for every $m>n$.
+    \item[(2)] If $g$ is new at $S_n$ and at $S_m$, then $n=m$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:rounds-model-next, def:rounds-model-new}
+  \leanok
+  (1) By induction on $m>n$: the cells new at $S_n$ are attached before $S_{n+1}=S_n^+$, and
+  $\radj{S_m}\subseteq\radj{S_{m+1}}$ for every $m$ (Definition~\ref{def:rounds-model-next}(1)).
+  (2) If $n<m$, then $g\in\radj{S_m}$ by~(1), so $g$ is not new at $S_m$
+  (Definition~\ref{def:rounds-model-new}(1)); symmetrically if $m<n$.
+\end{proof}
+
+\begin{lemma}[Cells new at some round]
+  \label{lem:rounds-model-new-exists}
+  \lean{HomotopyHypothesis.Model.exists_new_of_done, HomotopyHypothesis.Model.exists_new_of_bdry}
+  \leanok
+  \uses{def:rounds-model-next, def:rounds-model-new, def:presheaf-bdry, def:presheaf-bdry-map}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set, $P$ a presentation of length $I$ of $i$ as a relative cell complex, with the
+  rounds $S_n$ of Definition~\ref{def:rounds-model-next}, and $g\in\modidx P$ a cell of $P$.
+  \begin{enumerate}
+    \item[(1)] If $g\in\radj{S_n}$ for some $n$, then $g$ is new at $S_m$ for some $m$.
+    \item[(2)] If $\beta_g=\pi^{\tsrc g}_n(\beta)$ for some $n$ and some boundary datum
+      $\beta\in\Bd{\modstage B{\tsrc g,n}}{\dim g}$, then $g$ is new at $S_m$ for some $m$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:rounds-model-next, def:rounds-model-new, def:rounds-model}
+  \leanok
+  (1) By induction on $n$: no cell is attached before $S_0$ (Definition~\ref{def:rounds-model}(2)),
+  and a cell attached before $S_{n+1}$ is attached before $S_n$ or new at $S_n$
+  (Definition~\ref{def:rounds-model-next}(1)). (2) If $g\in\radj{S_n}$, part~(1) applies; otherwise
+  $g$ is new at $S_n$, with the boundary datum $\beta$ (Definition~\ref{def:rounds-model-new}(1)).
+  The case distinction is classical.
+\end{proof}
+
+\subsection{The colimit property of the rounds of models}
+
+At a level $u$, the models $\modstage B{u,n}$ of the rounds and their steps $b^u_n$ form a chain
+$(\modstage B{u,n},b^u_n)_n$ in $\Mod{\gext E}$ given by its stages and steps
+(Definition~\ref{def:chain-colimit-unbundled}), starting at $\modstage B{u,0}=X$, and
+$\pi^u_{n+1}\circ b^u_n=\pi^u_n$ (Lemma~\ref{lem:attachment-lift}, applied to the morphism of
+Definition~\ref{def:rounds-model-next-maps}(2) for $S_n$). The first lemma below says that the
+boundary data of the vertex of a colimit cocone of such a chain come from its stages.
+
+\begin{lemma}[Boundary data of a colimit of a chain of models given by its stages and steps]
+  \label{lem:model-chain-steps-bdry}
+  \lean{HomotopyHypothesis.CategoryTheory.IsChainColimit.exists_leg_bdry}
+  \leanok
+  \uses{def:chain-colimit-unbundled, def:model-cat, def:presheaf-bdry, def:presheaf-bdry-map}
+  Let $\gext E$ be a globular extension, $(\modstage Yn,y_n)_n$ a chain in $\Mod{\gext E}$ given by
+  its stages and steps, and $(\mu_n)_n$ a colimit cocone of it in $\Mod{\gext E}$ with vertex $Z$
+  (Definition~\ref{def:chain-colimit-unbundled}). For every $k\ge0$ and every boundary datum
+  $\beta\in\Bd Zk$ there are $n\ge0$ and $\beta'\in\Bd{\modstage Yn}k$ with $\mu_n(\beta')=\beta$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-steps-diagram-colimit, lem:model-directed-cells, def:chain-steps-diagram}
+  \leanok
+  The cocone with vertex $Z$ and legs $\mu_n$ under the diagram of the chain over the directed set
+  $\mathbb N$ (Definition~\ref{def:chain-steps-diagram}) is a colimit in $\Mod{\gext E}$
+  (Lemma~\ref{lem:chain-steps-diagram-colimit}), and part~(1) of
+  Lemma~\ref{lem:model-directed-cells}, applied to it, gives $n$ and $\beta'$.
+\end{proof}
+
+\begin{definition}[The colimit property of the rounds of models at a level]
+  \label{def:rounds-model-colimit}
+  \lean{HomotopyHypothesis.Model.LevelColimit}
+  \leanok
+  \uses{def:rounds-model-next, def:chain-colimit-unbundled, def:levels-chain-model, def:model-cat}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set, $P$ a presentation of length $I$ of $i$ as a relative cell complex, with the
+  rounds $S_n$ and the notation of Definition~\ref{def:rounds-model-next}, and $u$ a level. The
+  rounds of $P$ have the \emph{colimit property at $u$} if the morphisms of models
+  $\pi^u_n\colon\modstage B{u,n}\to\modstage Xu$, $n\in\mathbb N$, are a colimit cocone in
+  $\Mod{\gext E}$ with vertex $\modstage Xu$ of the chain $(\modstage B{u,n},b^u_n)_n$ given by its
+  stages and steps (Definition~\ref{def:chain-colimit-unbundled}).
+\end{definition}
+
+\begin{lemma}[A cocone under the rounds of models factors at the stages below]
+  \label{lem:rounds-model-nu}
+  \lean{HomotopyHypothesis.Model.exists_nu}
+  \leanok
+  \uses{def:rounds-model-colimit, def:rounds-model-next}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set, $P$ a presentation of length $I$ of $i$ as a relative cell complex, with the
+  rounds $S_n$ and the notation of Definition~\ref{def:rounds-model-next}, $u$ a level, $s$ a stage
+  with $s\le u$ at which the rounds of $P$ have the colimit property, $Y$ a model of $\gext E$ and
+  $e_n\colon\modstage B{u,n}\to Y$, $n\in\mathbb N$, morphisms of models with
+  $e_{n+1}\circ b^u_n=e_n$ for every $n$. Then there is a morphism of models
+  $\nu\colon\modstage Xs\to Y$ with $\nu\circ\pi^s_n=e_n\circ t^{s,u}_n$ for every $n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-colimit-unbundled-desc, lem:attachment-lift, def:rounds-model-next-maps,
+    def:rounds-model-next}
+  \leanok
+  The morphisms $e_n\circ t^{s,u}_n$ are compatible with the steps at $s$:
+  $e_{n+1}\circ t^{s,u}_{n+1}\circ b^s_n=e_{n+1}\circ b^u_n\circ t^{s,u}_n=e_n\circ t^{s,u}_n$, since
+  the transition $t^{s,u}_{n+1}$ of $S_{n+1}=S_n^+$ satisfies
+  $t^{s,u}_{n+1}\circ b^s_n=b^u_n\circ t^{s,u}_n$ (Definitions~\ref{def:rounds-model-next}
+  and~\ref{def:rounds-model-next-maps}(1), and Lemma~\ref{lem:attachment-lift}). Their
+  factorization through the colimit cocone $(\pi^s_n)_n$
+  (Lemma~\ref{lem:chain-colimit-unbundled-desc}) is $\nu$.
+\end{proof}
+
+\begin{lemma}[Agreeing with a cocone at round $0$ and on the attached cells]
+  \label{lem:rounds-model-agree}
+  \lean{HomotopyHypothesis.Model.eq_of_cells}
+  \leanok
+  \uses{def:rounds-model-next, def:rounds-model-new, def:rounds-model-step,
+    def:levels-chain-model}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set, $P$ a presentation of length $I$ of $i$ as a relative cell complex, with the
+  rounds $S_n$ and the notation of Definition~\ref{def:rounds-model-next}, $u$ a level, $Y$ a model
+  of $\gext E$, $e_n\colon\modstage B{u,n}\to Y$, $n\in\mathbb N$, morphisms of models with
+  $e_{n+1}\circ b^u_n=e_n$ for every $n$, and $m\colon\modstage Xu\to Y$ a morphism of models such
+  that $m\circ\pi^u_0=e_0$ and $m(i_{\tstage g,u}(c_g))=e_{n+1}(\zeta^u_{n,g})$ for every
+  $n\in\mathbb N$ and every $g\in\rnew{S_n}u$. Then $m\circ\pi^u_n=e_n$ for every $n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:attachment-hom-ext, lem:attachment-lift, def:rounds-model-next-maps,
+    def:rounds-model-next, def:rounds-model-step}
+  \leanok
+  By induction on $n$; the case $n=0$ is the hypothesis. Let $m\circ\pi^u_n=e_n$. The morphisms
+  $m\circ\pi^u_{n+1}$ and $e_{n+1}$ out of $\modstage B{u,n+1}$ agree after the step $b^u_n$, since
+  $m\circ\pi^u_{n+1}\circ b^u_n=m\circ\pi^u_n=e_n=e_{n+1}\circ b^u_n$, and on the cells it attaches,
+  since $m(\pi^u_{n+1}(\zeta^u_{n,g}))=m(i_{\tstage g,u}(c_g))=e_{n+1}(\zeta^u_{n,g})$
+  (Lemma~\ref{lem:attachment-lift} for the morphism $\pi^u_{n+1}$ of
+  Definition~\ref{def:rounds-model-next-maps}(2), and the hypothesis on $m$). Since $b^u_n$ attaches
+  the cells $\zeta^u_{n,g}$ (Definitions~\ref{def:rounds-model-step}
+  and~\ref{def:rounds-model-next}), the two morphisms are equal by
+  Lemma~\ref{lem:attachment-hom-ext}.
+\end{proof}
+
+\begin{lemma}[The cell of a cell of $P$ under a factorization at its stage]
+  \label{lem:rounds-model-cell-nu}
+  \lean{HomotopyHypothesis.Model.cell_eq_of_nu}
+  \leanok
+  \uses{def:rounds-model-next, def:rounds-model-new, def:rounds-model-step}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set, $P$ a presentation of length $I$ of $i$ as a relative cell complex, with the
+  rounds $S_n$ and the notation of Definition~\ref{def:rounds-model-next}, $u$ a level, $Y$ a model
+  of $\gext E$, $e_k\colon\modstage B{u,k}\to Y$, $k\in\mathbb N$, morphisms of models,
+  $n\in\mathbb N$, $g\in\rnew{S_n}u$, and $\nu\colon\modstage X{\tstage g}\to Y$ a morphism of models
+  with $\nu\circ\pi^{\tstage g}_k=e_k\circ t^{\tstage g,u}_k$ for every $k$. Then
+  $\nu(c_g)=e_{n+1}(\zeta^u_{n,g})$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:levels-order, lem:levels-chain-model, lem:attachment-lift, def:rounds-model-next-maps,
+    def:rounds-model-next}
+  \leanok
+  Since $\tstage g\le\tstage g$ (Lemma~\ref{lem:levels-order}(1)), $g\in\rnew{S_n}{\tstage g}$, and
+  $S_n$ attaches a cell $\zeta^{\tstage g}_{n,g}$ for $g$ at the level of its own stage. By
+  Lemma~\ref{lem:attachment-lift} for the morphisms of Definition~\ref{def:rounds-model-next-maps},
+  $\pi^{\tstage g}_{n+1}$ carries it to $i_{\tstage g,\tstage g}(c_g)=c_g$
+  (Lemma~\ref{lem:levels-chain-model}(1)), and $t^{\tstage g,u}_{n+1}$ carries it to
+  $\zeta^u_{n,g}$. So, by the hypothesis at $k=n+1$,
+  $\nu(c_g)=\nu(\pi^{\tstage g}_{n+1}(\zeta^{\tstage g}_{n,g}))
+  =e_{n+1}(t^{\tstage g,u}_{n+1}(\zeta^{\tstage g}_{n,g}))=e_{n+1}(\zeta^u_{n,g})$.
+\end{proof}
+
+\begin{lemma}[The colimit property of the rounds of models at the base]
+  \label{lem:rounds-model-colimit-base}
+  \lean{HomotopyHypothesis.Model.levelColimit_base}
+  \leanok
+  \uses{def:rounds-model-colimit}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set and $P$ a presentation of length $I$ of $i$ as a relative cell complex. Then the
+  rounds of $P$ have the colimit property at the base $\stagebase$
+  (Definition~\ref{def:rounds-model-colimit}).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:rounds-model-agree, lem:levels-chain-model, lem:attachment-lift, def:rounds-model,
+    def:rounds-model-next-maps, def:stage-order, def:chain-colimit-unbundled}
+  \leanok
+  No cell is attached at the base in any round, since $\tstage g\in I$ and no stage lies below the
+  base (Definition~\ref{def:stage-order}), and $\pi^{\stagebase}_0=i_{\stagebase,\stagebase}=\id_X$
+  (Definition~\ref{def:rounds-model}(2) and Lemma~\ref{lem:levels-chain-model}(1)). Condition~(1) of
+  Definition~\ref{def:chain-colimit-unbundled} holds by Lemma~\ref{lem:attachment-lift} for the
+  morphisms of Definition~\ref{def:rounds-model-next-maps}(2). For a cocone $(e_n)_n$,
+  $e_0\circ\pi^{\stagebase}_n=e_n$ for every $n$ by Lemma~\ref{lem:rounds-model-agree} with $m=e_0$,
+  whose condition on cells is empty; and a morphism $m'$ with $m'\circ\pi^{\stagebase}_n=e_n$ for
+  every $n$ is $m'=m'\circ\pi^{\stagebase}_0=e_0$.
+\end{proof}
+
+\begin{lemma}[The colimit property of the rounds of models at an element of $I$]
+  \label{lem:rounds-model-colimit-succ}
+  \lean{HomotopyHypothesis.Model.levelColimit_some}
+  \leanok
+  \uses{def:rounds-model-colimit, def:stage-order}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set, $P$ a presentation of length $I$ of $i$ as a relative cell complex and $a\in I$
+  such that the rounds of $P$ have the colimit property at every stage $s<a$
+  (Definition~\ref{def:rounds-model-colimit}). Then the rounds of $P$ have the colimit property at
+  $a$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:rounds-model-nu, lem:chain-colimit-unbundled-hom-ext, lem:model-chain-steps-bdry,
+    lem:rounds-model-new-exists, lem:presheaf-bdry-of-map, lem:presheaf-bdry-map-comp,
+    lem:rounds-model-agree, lem:rounds-model-cell-nu, lem:rounds-model-new-unique,
+    lem:attachment-lift, lem:levels-chain-model, def:free-stage-model,
+    def:transfinite-model-tower, def:below-cocone, def:is-attachment, def:rounds-model,
+    def:rounds-model-new, def:rounds-model-next-maps, def:chain-colimit-unbundled}
+  \leanok
+  Use the notation of Definition~\ref{def:rounds-model-next}. Condition~(1) of
+  Definition~\ref{def:chain-colimit-unbundled} holds by Lemma~\ref{lem:attachment-lift}. For
+  condition~(2), let $Y$ be a model of $\gext E$ and $e_n\colon\modstage B{a,n}\to Y$ morphisms of
+  models with $e_{n+1}\circ b^a_n=e_n$ for every $n$.
+
+  Step~1: a cocone below $a$. For every stage $s<a$, Lemma~\ref{lem:rounds-model-nu} gives
+  $\nu_s\colon\modstage Xs\to Y$ with $\nu_s\circ\pi^s_n=e_n\circ t^{s,a}_n$ for every $n$, chosen.
+  For stages $s\le s'<a$, $\nu_{s'}\circ i_{s,s'}$ and $\nu_s$ agree after every $\pi^s_n$, since
+  $\nu_{s'}\circ i_{s,s'}\circ\pi^s_n=\nu_{s'}\circ\pi^{s'}_n\circ t^{s,s'}_n
+  =e_n\circ t^{s',a}_n\circ t^{s,s'}_n=e_n\circ t^{s,a}_n=\nu_s\circ\pi^s_n$
+  (Definition~\ref{def:rounds-model}(1)),
+  so they are equal (Lemma~\ref{lem:chain-colimit-unbundled-hom-ext}). So the $\nu_s$ are a cocone
+  below $a$ with vertex $Y$ (Definition~\ref{def:below-cocone}).
+
+  Step~2: the cells at $a$. Every cell $g$ of $P$ attached at $a$ has $\tsrc g<a$
+  (Definition~\ref{def:transfinite-model-tower}). By the colimit property at $\tsrc g$ and
+  Lemma~\ref{lem:model-chain-steps-bdry}, $\beta_g=\pi^{\tsrc g}_n(\beta)$ for some $n$ and some
+  $\beta\in\Bd{\modstage B{\tsrc g,n}}{\dim g}$, so $g$ is new at some round $S_{r_g}$
+  (Lemma~\ref{lem:rounds-model-new-exists}(2)), $r_g$ chosen; then $g\in\rnew{S_{r_g}}a$. The cell
+  $w_g=e_{r_g+1}(\zeta^a_{r_g,g})$ of $Y$ has the boundary $\nu_{\tsrc g}(\beta_g)$: by
+  Lemma~\ref{lem:presheaf-bdry-of-map}, condition~(1) of Definition~\ref{def:is-attachment} for
+  $b^a_{r_g}$, Lemma~\ref{lem:presheaf-bdry-map-comp}, the equation $e_{r_g+1}\circ b^a_{r_g}=e_{r_g}$,
+  Step~1 and the choice of $q_{r_g,g}$ (Definition~\ref{def:rounds-model-new}(2)),
+  \[
+    \begin{aligned}
+      \modbdry w_g&=e_{r_g+1}\bigl(b^a_{r_g}(t^{\tsrc g,a}_{r_g}(q_{r_g,g}))\bigr)
+        =e_{r_g}\bigl(t^{\tsrc g,a}_{r_g}(q_{r_g,g})\bigr)\\
+      &=\nu_{\tsrc g}\bigl(\pi^{\tsrc g}_{r_g}(q_{r_g,g})\bigr)=\nu_{\tsrc g}(\beta_g).
+    \end{aligned}
+  \]
+
+  Step~3: existence. The stage $\modstage Xa$ is freely generated by the earlier stages and the
+  cells $c_g$ attached at $a$ (Definitions~\ref{def:transfinite-model-tower}
+  and~\ref{def:free-stage-model}(2)). Applied to the cocone $\nu$ below $a$ and to the cells $w_g$,
+  this gives a morphism of models $m\colon\modstage Xa\to Y$ with $m\circ i_{s,a}=\nu_s$ for every
+  stage $s<a$ and $m(c_g)=w_g$ for every $g$ attached at $a$. Then $m\circ\pi^a_n=e_n$ for every
+  $n$, by Lemma~\ref{lem:rounds-model-agree}. At round $0$,
+  $m\circ\pi^a_0=m\circ i_{\stagebase,a}=\nu_{\stagebase}=e_0$, since
+  $\nu_{\stagebase}\circ\pi^{\stagebase}_0=e_0\circ t^{\stagebase,a}_0$ and both $\pi^{\stagebase}_0$
+  and $t^{\stagebase,a}_0$ are identities (Definition~\ref{def:rounds-model}(2) and
+  Lemma~\ref{lem:levels-chain-model}(1)). On the cells, let $g\in\rnew{S_n}a$. If $\tstage g<a$, then
+  $m(i_{\tstage g,a}(c_g))=\nu_{\tstage g}(c_g)=e_{n+1}(\zeta^a_{n,g})$, by the equation
+  $m\circ i_{\tstage g,a}=\nu_{\tstage g}$ and Lemma~\ref{lem:rounds-model-cell-nu} applied to
+  $\nu_{\tstage g}$, whose hypothesis is the equation of Step~1. If $\tstage g=a$, then $g$ is
+  new at $S_n$ and at $S_{r_g}$, so $n=r_g$ (Lemma~\ref{lem:rounds-model-new-unique}(2)), and
+  $m(i_{a,a}(c_g))=m(c_g)=w_g=e_{n+1}(\zeta^a_{n,g})$.
+
+  Step~4: uniqueness. Let $m'\colon\modstage Xa\to Y$ satisfy $m'\circ\pi^a_n=e_n$ for every $n$. For
+  every stage $s<a$, $m'\circ i_{s,a}\circ\pi^s_n=m'\circ\pi^a_n\circ t^{s,a}_n=e_n\circ t^{s,a}_n$,
+  so $m'\circ i_{s,a}=\nu_s$ (Lemma~\ref{lem:chain-colimit-unbundled-hom-ext}). For every $g$
+  attached at $a$, $\pi^a_{r_g+1}$ carries $\zeta^a_{r_g,g}$ to $i_{a,a}(c_g)=c_g$
+  (Lemma~\ref{lem:attachment-lift} for the morphism of Definition~\ref{def:rounds-model-next-maps}(2),
+  and Lemma~\ref{lem:levels-chain-model}(1)), so $m'(c_g)=e_{r_g+1}(\zeta^a_{r_g,g})=w_g$. So $m'=m$
+  by the uniqueness in Definition~\ref{def:free-stage-model}(2).
+\end{proof}
+
+\begin{lemma}[The colimit property of the rounds of models at every stage]
+  \label{lem:rounds-model-colimit-stage}
+  \lean{HomotopyHypothesis.Model.isChainColimit_stage}
+  \leanok
+  \uses{def:rounds-model-colimit}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set and $P$ a presentation of length $I$ of $i$ as a relative cell complex. Then the
+  rounds of $P$ have the colimit property (Definition~\ref{def:rounds-model-colimit}) at every stage
+  $s$ of length $I$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:rounds-model-colimit-base, lem:rounds-model-colimit-succ, def:stage-order,
+    def:well-order}
+  \leanok
+  By well-founded induction on $s$ in $\stageset I$ (Definitions~\ref{def:stage-order}
+  and~\ref{def:well-order}(iv)), of this proposition: at the base by
+  Lemma~\ref{lem:rounds-model-colimit-base}, and at $a\in I$ by
+  Lemma~\ref{lem:rounds-model-colimit-succ}.
+\end{proof}
+
+\begin{lemma}[Every cell is new at some round]
+  \label{lem:rounds-model-new-every}
+  \lean{HomotopyHypothesis.Model.exists_new}
+  \leanok
+  \uses{def:rounds-model-next, def:rounds-model-new}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set, $P$ a presentation of length $I$ of $i$ as a relative cell complex, with the
+  rounds $S_n$ of Definition~\ref{def:rounds-model-next}, and $g\in\modidx P$ a cell of $P$. Then $g$
+  is new at $S_n$ for some $n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:rounds-model-colimit-stage, lem:model-chain-steps-bdry, lem:rounds-model-new-exists}
+  \leanok
+  The rounds have the colimit property at $\tsrc g$ (Lemma~\ref{lem:rounds-model-colimit-stage}), so
+  $\beta_g=\pi^{\tsrc g}_n(\beta)$ for some $n$ and some boundary datum
+  $\beta\in\Bd{\modstage B{\tsrc g,n}}{\dim g}$ (Lemma~\ref{lem:model-chain-steps-bdry}), and
+  Lemma~\ref{lem:rounds-model-new-exists}(2) applies.
+\end{proof}
+
+\begin{lemma}[The colimit property of the rounds of models at the top]
+  \label{lem:rounds-model-colimit-top}
+  \lean{HomotopyHypothesis.Model.isChainColimit_top}
+  \leanok
+  \uses{def:rounds-model-colimit}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set and $P$ a presentation of length $I$ of $i$ as a relative cell complex. Then the
+  rounds of $P$ have the colimit property at the top: the morphisms of models
+  $\pi^{\lvtop}_n\colon\modstage B{\lvtop,n}\to X'$ are a colimit cocone of the chain
+  $(\modstage B{\lvtop,n},b^{\lvtop}_n)_n$ (Definition~\ref{def:rounds-model-colimit}).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:rounds-model-colimit-stage, lem:rounds-model-nu, lem:chain-colimit-unbundled-hom-ext,
+    lem:rounds-model-agree, lem:rounds-model-cell-nu, lem:attachment-lift, lem:levels-chain-model,
+    def:transfinite-rel-cell-complex, def:transfinite-chain-cocone, def:transfinite-chain-colimit,
+    def:rounds-model, def:rounds-model-next-maps, def:levels-chain-model,
+    def:chain-colimit-unbundled}
+  \leanok
+  The argument at an element of $I$, with the colimit property of the cocone $\lambda$ of $P$ in place
+  of the freeness of a stage. Condition~(1) of Definition~\ref{def:chain-colimit-unbundled} holds by
+  Lemma~\ref{lem:attachment-lift} for the morphisms of Definition~\ref{def:rounds-model-next-maps}(2).
+  Let $e_n\colon\modstage B{\lvtop,n}\to Y$ satisfy $e_{n+1}\circ b^{\lvtop}_n=e_n$. The rounds have
+  the colimit property at every stage $s$ (Lemma~\ref{lem:rounds-model-colimit-stage}), so
+  Lemma~\ref{lem:rounds-model-nu} gives $\nu_s\colon\modstage Xs\to Y$ with
+  $\nu_s\circ\pi^s_n=e_n\circ t^{s,\lvtop}_n$ for every $n$, chosen; by
+  Lemma~\ref{lem:chain-colimit-unbundled-hom-ext} at $s$, $\nu_{s'}\circ i_{s,s'}=\nu_s$ for stages
+  $s\le s'$, so the $\nu_s$ are a cocone under the chain of $P$
+  (Definition~\ref{def:transfinite-chain-cocone}). Since $\lambda$ is a colimit cocone
+  (Definitions~\ref{def:transfinite-rel-cell-complex} and~\ref{def:transfinite-chain-colimit}),
+  there is exactly one morphism of models $m\colon X'\to Y$ with $m\circ\lambda_s=\nu_s$ for every
+  stage $s$; here $\lambda_s=i_{s,\lvtop}$ (Definition~\ref{def:levels-chain-model}).
+
+  Existence: $m\circ\pi^{\lvtop}_n=e_n$ for every $n$, by Lemma~\ref{lem:rounds-model-agree}: at
+  round $0$, $m\circ\pi^{\lvtop}_0=m\circ\lambda_{\stagebase}=\nu_{\stagebase}=e_0$, since
+  $\pi^{\stagebase}_0$ and $t^{\stagebase,\lvtop}_0$ are identities (Definition~\ref{def:rounds-model}(2)
+  and Lemma~\ref{lem:levels-chain-model}(1)); and a cell $g\in\rnew{S_n}{\lvtop}$ is attached at the
+  stage $\tstage g$, below the top, and
+  $m(\lambda_{\tstage g}(c_g))=\nu_{\tstage g}(c_g)=e_{n+1}(\zeta^{\lvtop}_{n,g})$ by the equation
+  $m\circ\lambda_{\tstage g}=\nu_{\tstage g}$ and Lemma~\ref{lem:rounds-model-cell-nu}. Uniqueness: a
+  morphism $m'$ with
+  $m'\circ\pi^{\lvtop}_n=e_n$ for every $n$ satisfies $m'\circ\lambda_s=\nu_s$ for every stage $s$,
+  both sides agreeing after every $\pi^s_n$ (Lemma~\ref{lem:chain-colimit-unbundled-hom-ext}); so
+  $m'=m$.
+\end{proof}
+
+\begin{remark}[The rounds in the formalization]
+  \label{rem:rounds-encoding}
+  Three points concern only the formalization. First, for globular extensions
+  the fillers prescribed in Definition~\ref{def:rounds-ext-next-maps} fill pairs that are equal to
+  the pairs of the filler data only through equations, such as
+  $t^{\tsrc g,u'}(q_g)=t^{u,u'}(t^{\tsrc g,u}(q_g))$, the image pair under a composite being the
+  image of the image pair; the fillers are carried along these equations with their cells unchanged
+  (Remark~\ref{rem:filler-moves}), and every condition on fillers in this section is an equation of
+  packaged cells (Remarks~\ref{rem:packaged-cells} and~\ref{rem:extends-packaged}). For models no
+  packaged cells are needed: the cells of dimension $m$ of a model form one set, and a morphism of
+  models maps it to the set of cells of dimension $m$ of its target. Second, an element of
+  $\rnew{S_n}u$ carries the proof that it is new at $S_n$, so where a generator, or a cell, is new
+  at two rounds $n$ and $n'$ shown to be equal, the equation $n=n'$ is substituted before
+  $\varphi^u_{n,g}$ and $\varphi^u_{n',g}$, or $\zeta^u_{n,g}$ and $\zeta^u_{n',g}$, are compared;
+  on paper they are the same. Third, the filler data and the cell data of the steps of the rounds at
+  a level are given by cases on $n$, for $n=0$ and $n=k+1$, when they are read as the data of a
+  chain starting at $\gext C$, or at $X$, so that they belong to the $n$-th object of the chain by
+  definition (Remark~\ref{rem:chain-of-steps}); the index sets $\rnew{S_n}u$ and, for models, the
+  dimensions need no case distinction.
+\end{remark}
+
+\begin{remark}[The construction is local]
+  \label{rem:rounds-local}
+  The definitions and lemmas of this section are used only in Section~\ref{sec:omega-suffices}: in
+  the presentations of the rounds at the top (Definitions~\ref{def:rounds-ext-omega}
+  and~\ref{def:rounds-model-omega}), in Lemma~\ref{lem:rounds-ext-omega-gens}, and in the proofs of
+  Theorems~\ref{thm:omega-suffices-ext} and~\ref{thm:omega-suffices-models}. The later sections and
+  chapters use only these two theorems and Corollary~\ref{cor:transfinite-iff}. The rounds are not
+  stated as theorems of their own: the diagram of the rounds, indexed by the levels and by the
+  natural numbers, enters no statement outside this section and Section~\ref{sec:omega-suffices},
+  and there only the statements of Definitions~\ref{def:rounds-ext-omega}
+  and~\ref{def:rounds-model-omega} and Lemma~\ref{lem:rounds-ext-omega-gens}, which serve only the
+  proofs of the two theorems. Another proof of the two theorems could replace the construction
+  without changing anything else.
+\end{remark}

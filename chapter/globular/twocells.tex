@@ -1,0 +1,391 @@
+\section{Two-cells}
+\label{sec:twocells}
+
+A two-cell between morphisms $F, G \colon \gext{E} \to \gext{E}'$ of globular
+extensions is a natural isomorphism between the underlying functors that carries
+the image under $F$ of every cell to its image under $G$. This is equivalent to
+asking that the natural isomorphism be the identity at the globes
+(Lemma~\ref{lem:two-cell-of-globes} and Remark~\ref{rem:two-cell-classical}).
+Two-cells have identities, inverses and composites, and out of a tabular
+extension there is at most one two-cell between two morphisms
+(Lemma~\ref{lem:two-cell-unique}). A two-cell can be whiskered by a morphism
+on either side (Definition~\ref{def:two-cell-whiskering}), an equation between
+two morphisms gives a two-cell between them
+(Definition~\ref{def:two-cell-of-equation}), and the component of a two-cell
+at a globe is the identity, read through the equations of the globes
+(Lemma~\ref{lem:two-cell-globe}). The section ends with the operations that
+move fillers along two-cells, composites and equations
+(Definitions~\ref{def:filler-back-along}, \ref{def:filler-composite-image}
+and~\ref{def:filler-along-equations}).
+
+\begin{definition}[Two-cell]
+  \label{def:two-cell}
+  \lean{HomotopyHypothesis.Globular.TwoCell, HomotopyHypothesis.Globular.TwoCell.app,
+    HomotopyHypothesis.Globular.IsTwoCell}
+  \leanok
+  \uses{def:globular-functor, def:nat-iso, def:image-cell}
+  Let $F, G \colon \gext{E} \to \gext{E}'$ be morphisms of globular extensions. A
+  \emph{two-cell} $\alpha \colon F \natto G$ is a natural isomorphism
+  $\alpha \colon F \iso G$ between the underlying functors such that
+  \[
+    \alpha_Z \circ F(y) = G(y)
+  \]
+  for every $n \in \mathbb{N}$, every object $Z$ of $\gext{E}$ and every
+  $y \in \Cells{\gext{E}}{n}{Z}$, where $F(y)$ and $G(y)$ are image cells. Here
+  $\alpha_Z \colon F(Z) \to G(Z)$ is the forward morphism of the component of
+  $\alpha$ at $Z$; it is called the \emph{component} of the two-cell at $Z$.
+\end{definition}
+
+\begin{lemma}[Two-cells from the globes]
+  \label{lem:two-cell-of-globes}
+  \lean{HomotopyHypothesis.Globular.TwoCell.cell_of_globes}
+  \leanok
+  \uses{def:two-cell, def:nat-iso, def:image-cell}
+  Let $F, G \colon \gext{E} \to \gext{E}'$ be morphisms of globular extensions and
+  $\alpha \colon F \iso G$ a natural isomorphism between the underlying functors
+  such that, for every $n \in \mathbb{N}$,
+  \[
+    \alpha_{\incl(\D{n})} \circ F(\id_{\incl(\D{n})}) = G(\id_{\incl(\D{n})}),
+  \]
+  where $\id_{\incl(\D{n})}$ is regarded as an $n$-cell of $\gext{E}$ at
+  $\incl(\D{n})$ and $F(\id_{\incl(\D{n})})$, $G(\id_{\incl(\D{n})})$ are its
+  image cells. Then $\alpha$ is a two-cell $F \natto G$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:two-cell, def:image-cell, def:nat-iso}
+  Let $y \in \Cells{\gext{E}}{n}{Z}$; we prove the condition of
+  Definition~\ref{def:two-cell}. In this proof $F(y)$ and $G(y)$ denote the
+  values of the functors at $y$, morphisms out of $F(\incl(\D{n}))$ and
+  $G(\incl(\D{n}))$. Let $t_F \colon \incl'(\D{n}) \to F(\incl(\D{n}))$ and
+  $t_G \colon \incl'(\D{n}) \to G(\incl(\D{n}))$ be the transport morphisms by
+  which the image cells of Definition~\ref{def:image-cell} are formed
+  (Remark~\ref{rem:image-cell-encoding}), so that in the formalization the image
+  cells of $y$ are $F(y) \circ t_F$ and $G(y) \circ t_G$.
+
+  Step 1. Since $F$ and $G$ preserve identities, the image cells of
+  $\id_{\incl(\D{n})}$ are $t_F$ and $t_G$, and the hypothesis reads
+  $\alpha_{\incl(\D{n})} \circ t_F = t_G$.
+
+  Step 2. Naturality of $\alpha$ (Definition~\ref{def:nat-iso}) at the morphism
+  $y \colon \incl(\D{n}) \to Z$ gives
+  $\alpha_Z \circ F(y) = G(y) \circ \alpha_{\incl(\D{n})}$.
+
+  Step 3. Hence
+  $\alpha_Z \circ (F(y) \circ t_F) = G(y) \circ (\alpha_{\incl(\D{n})} \circ t_F)
+  = G(y) \circ t_G$.
+\end{proof}
+
+\begin{definition}[The two-cell of a natural isomorphism that is the identity at the globes]
+  \label{def:two-cell-of-globes}
+  \lean{HomotopyHypothesis.Globular.TwoCell.ofGlobes}
+  \leanok
+  \uses{def:two-cell, def:nat-iso, def:image-cell}
+  Let $F, G \colon \gext{E} \to \gext{E}'$ be morphisms of globular extensions and
+  $\alpha \colon F \iso G$ a natural isomorphism between the underlying functors
+  such that, for every $n \in \mathbb{N}$,
+  \[
+    \alpha_{\incl(\D{n})} \circ F(\id_{\incl(\D{n})}) = G(\id_{\incl(\D{n})}),
+  \]
+  where $F(\id_{\incl(\D{n})})$ and $G(\id_{\incl(\D{n})})$ are image cells.
+  The \emph{two-cell given by} $\alpha$ is $\alpha$, regarded as a two-cell
+  $F \natto G$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:two-cell-of-globes}
+  The natural isomorphism $\alpha$ is a two-cell by
+  Lemma~\ref{lem:two-cell-of-globes}.
+\end{proof}
+
+\begin{remark}
+  \label{rem:two-cell-classical}
+  On paper the image cells $F(\id_{\incl(\D{n})})$ and $G(\id_{\incl(\D{n})})$
+  are both the identity of $\incl'(\D{n})$, read through
+  $F(\incl(\D{n})) = \incl'(\D{n}) = G(\incl(\D{n}))$, so the hypothesis of
+  Lemma~\ref{lem:two-cell-of-globes} says that $\alpha_{\incl(\D{n})}$ is the
+  identity of $\incl'(\D{n})$ for every $n$. Conversely every two-cell satisfies
+  this hypothesis: it is the condition of Definition~\ref{def:two-cell} for the
+  cell $y = \id_{\incl(\D{n})}$, which Lemma~\ref{lem:two-cell-globe} states
+  with the transport morphisms written out. A two-cell is therefore the same as a natural
+  isomorphism between the underlying functors that is the identity at every
+  globe. The definition is stated for all cells because that is the form in
+  which two-cells are used. The globe condition is written with image cells
+  because, in the formalization, $\alpha_{\incl(\D{n})}$ and the identity of
+  $\incl'(\D{n})$ lie in hom-sets that are equal only through transport
+  (Remark~\ref{rem:transport}).
+\end{remark}
+
+\begin{definition}[Identity, inverse and composite two-cells]
+  \label{def:two-cell-ops}
+  \lean{HomotopyHypothesis.Globular.TwoCell.refl, HomotopyHypothesis.Globular.TwoCell.symm, HomotopyHypothesis.Globular.TwoCell.trans}
+  \leanok
+  \uses{def:two-cell, def:nat-iso-ops}
+  Let $F, G, H \colon \gext{E} \to \gext{E}'$ be morphisms of globular
+  extensions. The \emph{identity} two-cell $\id_F \colon F \natto F$ is the
+  identity natural isomorphism of $F$. The \emph{inverse} of a two-cell
+  $\alpha \colon F \natto G$ is the inverse natural isomorphism
+  $\alpha^{-1} \colon G \natto F$, with components $\alpha_Z^{-1}$. The
+  \emph{composite} of two-cells $\alpha \colon F \natto G$ and
+  $\beta \colon G \natto H$ is the composite natural isomorphism
+  $\beta \circ \alpha \colon F \natto H$, with components
+  $\beta_Z \circ \alpha_Z$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:two-cell, lem:iso-cancel}
+  Each of the three natural isomorphisms satisfies the condition of
+  Definition~\ref{def:two-cell}, checked at a cell
+  $y \in \Cells{\gext{E}}{n}{Z}$ in three cases.
+
+  Identity. The component of $\id_F$ at $Z$ is $\id_{F(Z)}$, and
+  $\id_{F(Z)} \circ F(y) = F(y)$ by the left unit law of $\gext{E}'$.
+
+  Inverse. The condition for $\alpha$ at $y$ is $\alpha_Z \circ F(y) = G(y)$.
+  Lemma~\ref{lem:iso-cancel}, applied to the component of $\alpha$ at $Z$ with
+  $u = F(y)$ and $v = G(y)$, gives $F(y) = \alpha_Z^{-1} \circ G(y)$, which is
+  the condition for $\alpha^{-1}$ at $y$.
+
+  Composite. By associativity and the conditions for $\alpha$ and for $\beta$
+  at $y$,
+  $(\beta_Z \circ \alpha_Z) \circ F(y) = \beta_Z \circ (\alpha_Z \circ F(y))
+  = \beta_Z \circ G(y) = H(y)$.
+\end{proof}
+
+\begin{lemma}[Two-cells are determined by their components]
+  \label{lem:two-cell-ext}
+  \lean{HomotopyHypothesis.Globular.TwoCell.ext}
+  \leanok
+  \uses{def:two-cell}
+  Let $F, G \colon \gext{E} \to \gext{E}'$ be morphisms of globular extensions and
+  $\alpha, \beta \colon F \natto G$ two-cells with $\alpha_Z = \beta_Z$ for
+  every object $Z$ of $\gext{E}$. Then $\alpha = \beta$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:two-cell, lem:nat-iso-ext}
+  The condition of Definition~\ref{def:two-cell} is a property of the natural
+  isomorphism, so it suffices that the natural isomorphisms underlying $\alpha$
+  and $\beta$ are equal. Their components have the same forward morphisms by
+  hypothesis, so they are equal by Lemma~\ref{lem:nat-iso-ext}.
+\end{proof}
+
+\begin{lemma}[Uniqueness of two-cells]
+  \label{lem:two-cell-unique}
+  \lean{HomotopyHypothesis.Globular.twoCell_eq_of_isTabular,
+    HomotopyHypothesis.Globular.TwoCell.eq_of_isTabular}
+  \leanok
+  \uses{def:two-cell, def:tabular}
+  Let $\gext{E}$ be a tabular globular extension and $\gext{E}'$ a globular
+  extension. For morphisms $F, G \colon \gext{E} \to \gext{E}'$, any two two-cells
+  $\alpha, \beta \colon F \natto G$ are equal.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:two-cell-ext, def:tabular, def:image-cocone, lem:image-cocone, lem:colimit-hom-ext, def:two-cell}
+  By Lemma~\ref{lem:two-cell-ext} it suffices to show $\alpha_Z = \beta_Z$ for
+  every object $Z$ of $\gext{E}$.
+
+  Step 1. Since $\gext{E}$ is tabular (Definition~\ref{def:tabular}), $Z$ is
+  a globular sum of some table $T$: there is a colimit cocone $c$ under
+  $\incl \circ \diag{T}$ with vertex $Z$. This is the only use of the
+  hypothesis.
+
+  Step 2. Its image $\cimg{F}{c}$ (Definition~\ref{def:image-cocone}) has vertex
+  $F(Z)$ and legs the image cells $F(c_X)$, and it is a colimit by
+  Lemma~\ref{lem:image-cocone}. By Lemma~\ref{lem:colimit-hom-ext} it suffices
+  that $\alpha_Z \circ F(c_X) = \beta_Z \circ F(c_X)$ for every vertex $X$ of
+  the zigzag graph of $T$.
+
+  Step 3. Both sides equal $G(c_X)$, by the condition of
+  Definition~\ref{def:two-cell} for $\alpha$ and for $\beta$ at the cell
+  $c_X \in \Cells{\gext{E}}{T(X)}{Z}$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:two-cell-unique}
+  Lemma~\ref{lem:two-cell-unique} puts no condition on the target $\gext{E}'$,
+  and the hypothesis that $\gext{E}$ is tabular enters only in Step~1 of its
+  proof. It asserts uniqueness, not existence: two morphisms out of a tabular
+  extension are either related by no two-cell or by exactly one.
+\end{remark}
+
+\begin{definition}[Whiskering two-cells]
+  \label{def:two-cell-whiskering}
+  \lean{HomotopyHypothesis.Globular.TwoCell.whiskerRight, HomotopyHypothesis.Globular.TwoCell.whiskerLeft}
+  \leanok
+  \uses{def:two-cell, def:whiskering, def:ext-cat}
+  Let $F, G \colon \gext{E}' \to \gext{E}''$ be morphisms of globular
+  extensions and $\alpha \colon F \natto G$ a two-cell.
+  \begin{enumerate}
+    \item[(1)] For a morphism $K \colon \gext{E} \to \gext{E}'$, the two-cell
+      $\whiskR{\alpha}{K} \colon F \circ K \natto G \circ K$ is the natural
+      isomorphism $\whiskR{\alpha}{K}$ of Definition~\ref{def:whiskering}, with
+      components $(\whiskR{\alpha}{K})_x = \alpha_{K(x)}$.
+    \item[(2)] For a morphism $H \colon \gext{E}'' \to \gext{E}'''$, the
+      two-cell $\whiskL{H}{\alpha} \colon H \circ F \natto H \circ G$ is the
+      natural isomorphism $\whiskL{H}{\alpha}$ of
+      Definition~\ref{def:whiskering}, with components
+      $(\whiskL{H}{\alpha})_x = H(\alpha_x)$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:two-cell, lem:image-cell-composite, lem:cell-postcomp}
+  The two natural isomorphisms satisfy the condition of
+  Definition~\ref{def:two-cell}; let $y \in \Cells{\gext{E}}{n}{x}$ be a cell.
+  For~(1), the image of $y$ under $F \circ K$ is $F(K(y))$
+  (Lemma~\ref{lem:image-cell-composite}(2)), so
+  $\alpha_{K(x)} \circ (F \circ K)(y) = \alpha_{K(x)} \circ F(K(y))
+  = G(K(y)) = (G \circ K)(y)$, by the condition of $\alpha$ at the cell $K(y)$.
+  For~(2), with $y$ now a cell of $\gext{E}'$, Lemma~\ref{lem:cell-postcomp}
+  and Lemma~\ref{lem:image-cell-composite}(2) give
+  $H(\alpha_x) \circ (H \circ F)(y) = H(\alpha_x \circ F(y)) = H(G(y))
+  = (H \circ G)(y)$, by the condition of $\alpha$ at $y$.
+\end{proof}
+
+\begin{definition}[The two-cell of an equation]
+  \label{def:two-cell-of-equation}
+  \lean{HomotopyHypothesis.Globular.TwoCell.ofEq, HomotopyHypothesis.Globular.TwoCell.ofEq_app}
+  \leanok
+  \uses{def:two-cell, def:two-cell-ops, def:transport}
+  Let $F, G \colon \gext{E} \to \gext{D}$ be morphisms of globular extensions
+  with $F = G$. The \emph{two-cell of the equation} $F = G$ is the identity
+  two-cell of $F$, read as a two-cell $F \natto G$ along the equation. Its
+  component at an object $x$ of $\gext{E}$ is the transport morphism
+  $F(x) \to G(x)$ of the equation $F(x) = G(x)$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:two-cell-ops}
+  The description of the components is proved by case analysis on the
+  equation $F = G$: when it holds by reflexivity, the two-cell is the identity
+  two-cell of $F$ (Definition~\ref{def:two-cell-ops}), whose components are
+  identities, and the transport morphisms are identities
+  (Remark~\ref{rem:transport}). On paper the two-cell of an equation is the
+  identity two-cell.
+\end{proof}
+
+\begin{lemma}[The component of a two-cell at a globe]
+  \label{lem:two-cell-globe}
+  \lean{HomotopyHypothesis.Globular.TwoCell.app_incl, HomotopyHypothesis.Globular.TwoCell.inv_app_of_eq_incl}
+  \leanok
+  \uses{def:two-cell, def:globular-functor, def:transport}
+  Let $U, U' \colon \gext{E} \to \gext{D}$ be morphisms of globular extensions,
+  where $\gext{D}$ has the functor $\incl'$ from the globes, and let
+  $\alpha \colon U \natto U'$ be a two-cell.
+  \begin{enumerate}
+    \item[(1)] For every $n \in \mathbb{N}$, the component
+      $\alpha_{\incl(\D{n})} \colon U(\incl(\D{n})) \to U'(\incl(\D{n}))$
+      followed by the transport morphism of the equation
+      $U'(\incl(\D{n})) = \incl'(\D{n})$ is the transport morphism of the
+      equation $U(\incl(\D{n})) = \incl'(\D{n})$.
+    \item[(2)] For every $n \in \mathbb{N}$ and every object $\theta$ of
+      $\gext{E}$ with $\theta = \incl(\D{n})$, the inverse of the component
+      $\alpha_\theta$ is the transport morphism of the equation
+      $U'(\theta) = \incl'(\D{n})$ followed by the transport morphism of the
+      equation $\incl'(\D{n}) = U(\theta)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:two-cell, def:image-cell, lem:iso-inv-unique}
+  Part~(1) is the condition of Definition~\ref{def:two-cell} for $\alpha$ at
+  the identity $n$-cell of $\incl(\D{n})$. Its image cells under $U$ and $U'$
+  are the transport morphisms of the equations
+  $\incl'(\D{n}) = U(\incl(\D{n}))$ and $\incl'(\D{n}) = U'(\incl(\D{n}))$
+  (Definition~\ref{def:image-cell} and Remark~\ref{rem:image-cell-encoding}),
+  since $U$ and $U'$ preserve identities; composing the condition with the
+  transport morphism of $U'(\incl(\D{n})) = \incl'(\D{n})$ gives~(1), as
+  transport morphisms of an equation and of the reversed equation are inverse
+  to each other (Remark~\ref{rem:transport}). For part~(2), substitute
+  $\theta = \incl(\D{n})$. By~(1), the stated composite of transport morphisms,
+  after $\alpha_{\incl(\D{n})}$, is the identity, so it is the inverse of
+  $\alpha_{\incl(\D{n})}$ by Lemma~\ref{lem:iso-inv-unique}.
+\end{proof}
+
+\begin{definition}[Moving a filler back along a two-cell]
+  \label{def:filler-back-along}
+  \lean{HomotopyHypothesis.Globular.Filler.backAlong}
+  \leanok
+  \uses{def:two-cell, def:filler, def:image-pair}
+  Let $P, Q \colon \gext{A} \to \gext{D}$ be morphisms of globular extensions,
+  $\beta \colon P \natto Q$ a two-cell, $p$ a parallel pair of $\gext{A}$ at an
+  object $S$ and $\varphi$ a filler of the image pair $Q(p)$. The filler of the
+  image pair $P(p)$ \emph{moved back} from $\varphi$ along $\beta$ is the cell
+  $\beta_S^{-1} \circ \varphi$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:two-cell, lem:iso-cancel, def:cell, def:filler}
+  Let $p = (u, v)$. The condition of $\beta$ (Definition~\ref{def:two-cell})
+  gives $\beta_S \circ P(u) = Q(u)$, so $P(u) = \beta_S^{-1} \circ Q(u)$ by
+  Lemma~\ref{lem:iso-cancel}; in the same way
+  $P(v) = \beta_S^{-1} \circ Q(v)$. Sources and targets are formed by
+  precomposition (Definition~\ref{def:cell}), so by associativity
+  \[
+    \src(\beta_S^{-1} \circ \varphi) = \beta_S^{-1} \circ \src(\varphi)
+      = \beta_S^{-1} \circ Q(u) = P(u),
+  \]
+  and in the same way $\tgt(\beta_S^{-1} \circ \varphi) = P(v)$. So
+  $\beta_S^{-1} \circ \varphi$ fills $P(p)$ (Definition~\ref{def:filler}).
+\end{proof}
+
+\begin{definition}[Fillers of images under a composite]
+  \label{def:filler-composite-image}
+  \lean{HomotopyHypothesis.Globular.Filler.ofComp, HomotopyHypothesis.Globular.Filler.toComp}
+  \leanok
+  \uses{def:filler, def:image-pair, def:ext-cat}
+  Let $B \colon \gext{X} \to \gext{Y}$ and $A \colon \gext{Y} \to \gext{Z}$ be
+  morphisms of globular extensions and $p$ a parallel pair of $\gext{X}$. A
+  filler $\varphi$ of the image pair of $p$ under $A \circ B$ gives the filler
+  $\varphi$ of the image pair $A(B(p))$, and a filler $\varphi$ of $A(B(p))$
+  gives the filler $\varphi$ of the image pair of $p$ under $A \circ B$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:image-cell-composite, def:image-pair}
+  Let $p = (u, v)$. The two image pairs have the same object and the same cells:
+  $(A \circ B)(u) = A(B(u))$ and $(A \circ B)(v) = A(B(v))$ by
+  Lemma~\ref{lem:image-cell-composite} and Definition~\ref{def:image-pair}. So a
+  cell fills one of them exactly when it fills the other.
+\end{proof}
+
+\begin{definition}[Fillers carried along equations]
+  \label{def:filler-along-equations}
+  \lean{HomotopyHypothesis.Globular.Filler.cast, HomotopyHypothesis.Globular.Filler.castPair}
+  \leanok
+  \uses{def:filler, def:image-pair}
+  Let $G, G' \colon \gext{A} \to \gext{D}$ be morphisms of globular extensions,
+  $p$ and $p'$ parallel pairs of $\gext{A}$ and $\varphi$ a filler of the image
+  pair $G(p)$. If $G = G'$, then $\varphi$ is the filler of $G'(p)$
+  \emph{carried along} the equation $G = G'$; if $p = p'$, then $\varphi$ is the
+  filler of $G(p')$ carried along the equation $p = p'$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:image-pair}
+  If $G = G'$, then $G(p) = G'(p)$, and if $p = p'$, then $G(p) = G(p')$
+  (Definition~\ref{def:image-pair}).
+\end{proof}
+
+\begin{remark}[Moving fillers]
+  \label{rem:filler-moves}
+  On paper the fillers of Definitions~\ref{def:filler-composite-image}
+  and~\ref{def:filler-along-equations} are the given filler, and these
+  definitions change nothing. In the formalization the pairs involved are equal
+  only through equations, so a filler of one is not literally a filler of the
+  other; the cells of the fillers are then compared as packaged cells
+  (Definition~\ref{def:packaged-cell} and Remark~\ref{rem:packaged-cells}).
+\end{remark}

@@ -1,0 +1,415 @@
+% Section "The unfolding map and the vertical homotopy" of the chapter "Fillers through the vertical
+% table". Lean: HomotopyHypothesis/VerticalTable/MiddleCells.lean, MiddleCellsFormal.lean, Datum.lean,
+% PartialEnds.lean,
+% VerticalHomotopy.lean.
+
+\section{The unfolding map and the vertical homotopy}
+\label{sec:verticaltable-vertical}
+
+This section completes the bottom and the top of the vertical table to a cylinder datum for $S$ in
+$\trep{\vtab S}$, defines the unfolding map $\vunfold\colon\relcyl S\to\trep{\vtab S}$ as its lift
+and the vertical homotopy $\vhtpy=\vfold\circ\vunfold$, and shows that $\vhtpy$ fixes the partial
+ends of $\relcyl S$.
+
+Throughout the section $T$ is a table, $S$ is a marking of $T$ and $d=\leastdim S$. In the first and
+the last subsections, $\Theta$ is a globular completion, $\gext A$ is a presented extension over
+$\Theta$ such that the set of all generators of $\gext A$ has the dimension property
+(Definition~\ref{def:generator-dimension-property}), $\chi$ is an admissible contraction of
+$\gext A$, $\gext E$ is a presented extension over $\Theta$, and $\upsilon$ is the morphism of
+globular extensions of a morphism of presented extensions from $\gext A$ to $\gext E$
+(Definition~\ref{def:presented-hom}). As in the rest of the chapter, composites, reversals and
+identity cells are those of $\extops\upsilon$, chosen fillers are formed with $\chi$, chosen fillers
+and cells over the formal coherences are taken along this morphism, and $\relcyl S$ is the relative
+cylinder of $S$ over $(\gext E,\extops\upsilon)$, with datum $(\beta,\theta,\mu)$. The partial ends
+are defined for every relative cylinder over every globular extension, and the lemmas on them name
+their composition operations.
+
+\subsection{The vertical datum}
+
+The middle cells of the vertical datum are defined by recursion on the dimension of the marks. At a
+lowest mark $u$ the vertical disk $\vdisk u$ runs from the source of $\vdisk u$ to $\vtp(u)$, and the
+reversal of the return path $\rpath u$ leads from $\vbot(u)$ to that source; their composite runs
+from $\vbot(u)$ to $\vtp(u)$. At a mark of larger dimension the middle cell is a chosen filler.
+
+\begin{definition}[The middle cells of the vertical datum]
+  \label{def:vertical-middle-cells}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.midCase,
+    HomotopyHypothesis.Globular.VerticalTable.midCellUpTo,
+    HomotopyHypothesis.Globular.VerticalTable.midCell}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:admissible-contraction,
+    def:generator-dimension-property, def:extension-ops, def:table-marking, def:marking-least-dim,
+    def:vertical-table, def:vertical-disk, def:lowest-readings, def:vertical-bottom,
+    def:vertical-top, def:return-path, def:ops-composites, def:conjugate-along,
+    def:chosen-filler}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, $T$ a table, $S$ a marking of
+  $T$ and $d=\leastdim S$. Composites, reversals and
+  conjugates are formed with the operations $\extops\upsilon$, and chosen fillers with $\chi$ and
+  along the morphism of presented extensions. For every $k\ge0$ and every mark $v$ of $S$ of
+  dimension $k$,
+  the \emph{middle cell} $\vgam v$ is the $(k+1)$-cell of $\trep{\vtab S}$ defined by recursion on
+  $k$ as follows.
+  \begin{enumerate}
+    \item[(1)] If $k=d$, so that $v=u$ is a lowest mark, then
+      \[
+        \vgam u=\vdisk u\whcomp d\rev{\rpath u} ,
+      \]
+      the composite of the vertical disk $\vdisk u$ (Definition~\ref{def:vertical-disk}), read as a
+      generating cell of $\trep{\vtab S}$, after the reversal of the return path $\rpath u$
+      (Definition~\ref{def:return-path}).
+    \item[(2)] If $k>d$, then
+      \[
+        \vgam v=\chfill{\vtab S}{\cnjf{\vbot(v)}{\gamma}}{\vtp(v)} ,
+      \]
+      the chosen filler (Definition~\ref{def:chosen-filler}) of the pair formed by the conjugate
+      $\cnjf{\vbot(v)}{\gamma}$ and the top $\vtp(v)$ (Definition~\ref{def:vertical-top}). The
+      conjugate is that of $\vbot(v)$ along $v$ by the family $\gamma$ of the cells $\vgam{v'}$ at
+      the marks $v'$ of dimension less than $k$ (Definition~\ref{def:conjugate-along}, for the
+      globular set $\gs T$, its sub-presheaf $S$ and the model $\trep{\vtab S}$).
+  \end{enumerate}
+  We write $\gamma$ for the family $v\mapsto\vgam v$ of all middle cells.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:marking-least-dim}
+  Every mark of $S$ has dimension at least $d$ by Lemma~\ref{lem:marking-least-dim}(b), so the two
+  cases cover every mark. The conjugate in case~(2) depends only on the values of the family
+  $\gamma$ at the proper faces of $v$ that are marks, whose dimensions are less than $k$, so the
+  recursion on $k$ is well founded.
+\end{proof}
+
+\begin{lemma}[The recursion equations of the middle cells]
+  \label{lem:vertical-middle-cells-equations}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.midCell_lowest,
+    HomotopyHypothesis.Globular.VerticalTable.midCell_higher}
+  \leanok
+  \uses{def:vertical-middle-cells}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, $T$ a table, $S$ a marking of
+  $T$ and $d=\leastdim S$, with composites, reversals,
+  conjugates and chosen fillers as in Definition~\ref{def:vertical-middle-cells}.
+  \begin{enumerate}
+    \item[(1)] For every lowest mark $u$ of $S$, $\vgam u=\vdisk u\whcomp d\rev{\rpath u}$.
+    \item[(2)] For every $k>d$ and every mark $v$ of $S$ of dimension $k$,
+      $\vgam v=\chfill{\vtab S}{\cnjf{\vbot(v)}{\gamma}}{\vtp(v)}$, the conjugate being formed
+      along $v$ with the middle cells $\vgam{v'}$ of the marks $v'$ of dimension less than $k$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:marking-least-dim}
+  The formalization defines the middle cells of the marks of dimension less than a bound $e$ by
+  recursion on $e$, and $\vgam v$ as the middle cell at the bound $\dim v+1$. An induction on $e$
+  shows that the middle cell of a mark does not depend on the bound, as long as the bound exceeds
+  the dimension of the mark. So $\vgam v$ is obtained from the middle cells of the marks of smaller
+  dimension by the case split of Definition~\ref{def:vertical-middle-cells}. A mark of dimension
+  $d$ is a lowest mark, and a mark of dimension $k\ne d$ has $k>d$
+  (Lemma~\ref{lem:marking-least-dim}(b)); the two cases are~(1) and~(2).
+\end{proof}
+
+\begin{remark}[Total composites and chosen fillers]
+  \label{rem:vertical-middle-cells-encoding}
+  In the formalization a composite is a total function, whose value off composability is the cell
+  composed with (Remark~\ref{rem:ops-composites-encoding}), and the chosen filler is defined at
+  every pair of cells (Definition~\ref{def:chosen-filler}). The definition above is therefore an
+  ordinary recursion with no hypothesis, and Lemma~\ref{lem:vertical-datum} verifies afterwards
+  that the composite of case~(1) is composable and that the pair of case~(2) is parallel and over
+  the formal coherences, so that Lemma~\ref{lem:chosen-filler} applies to it. The formalization
+  runs the recursion on a bound; the middle cells below a bound and the case split of the
+  definition at one mark are separate declarations, and the two displayed equations are
+  Lemma~\ref{lem:vertical-middle-cells-equations}. At a lowest mark given in its own dimension the
+  vertical disk and the return path are taken at its reading in dimension $d$
+  (Definition~\ref{def:lowest-readings}).
+\end{remark}
+
+\begin{remark}[Lowest marks that are main disks]
+  \label{rem:vertical-middle-cells-main-disk}
+  When the lowest mark $u$ is a main disk of $T$, its return path is the identity cell
+  $\idcell{\vbot(u)}$ (Definition~\ref{def:return-path}), and
+  $\vgam u=\vdisk u\whcomp d\rev{\idcell{\vbot(u)}}$. This cell has the same source and target
+  as $\vdisk u$, but composition operations satisfy no unit law
+  (Remark~\ref{rem:ops-identity-cells}), so nothing identifies the two cells. The identity factor is
+  kept so that one formula covers every lowest mark, here and in the later sections.
+\end{remark}
+
+\begin{lemma}[The vertical datum is a cylinder datum]
+  \label{lem:vertical-datum}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.isCompatibleAt_midCell,
+    HomotopyHypothesis.Globular.VerticalTable.isOverFormal_midCell}
+  \leanok
+  \uses{def:vertical-middle-cells, def:compatible-at, def:formal-coherences-of-extension,
+    def:vertical-bottom, def:vertical-top, def:table-hom-cells}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, $T$ a table and $S$ a marking
+  of $T$. Let $k\ge0$ and let $v$ be a mark of $S$ of
+  dimension $k$.
+  \begin{enumerate}
+    \item[(a)] The family $\gamma$ of middle cells (Definition~\ref{def:vertical-middle-cells}) is
+      compatible at $v$ with the graded maps underlying the cells $\gsmap{\vbot}$ and $\gsmap{\vtp}$
+      of the bottom and the top (Definition~\ref{def:table-hom-cells}), for the operations
+      $\extops\upsilon$ (Definition~\ref{def:compatible-at}):
+      \[
+        \src\bigl(\vgam v\bigr)=\cnjf{\vbot(v)}{\gamma},\qquad \tgt\bigl(\vgam v\bigr)=\vtp(v).
+      \]
+    \item[(b)] The middle cell $\vgam v$ is over the formal coherences
+      (Definition~\ref{def:formal-coherences-of-extension}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:formal-closure, lem:return-path, lem:ops-composites-natural, lem:vertical-top,
+    lem:chosen-filler, lem:marking-least-dim, lem:marking-enlarged-faces, lem:ops-reversal-faces,
+    lem:ops-composites-faces, cor:conjugate-parallel, lem:vertical-bottom-generating,
+    lem:vertical-top-cells, lem:conjugate-faces-in-sub, lem:chosen-filler-lifts}
+  Part~(b) is proved first, and its proof does not use~(a). Both parts are proved by induction on
+  $k$, the induction for~(a) being a strong induction, and the cases are those of
+  Definition~\ref{def:vertical-middle-cells}. Every mark has dimension at
+  least $d$ (Lemma~\ref{lem:marking-least-dim}(b)).
+
+  (b) Case $k=d$. The vertical disk $\vdisk u$ is a generating cell of $\trep{\vtab S}$, which is
+  over the formal coherences by Lemma~\ref{lem:formal-closure}(b). The return path $\rpath u$ is
+  formed by composites, reversals and identity cells from generating cells of $\trep{\vtab S}$ and
+  from the images under $\vbot$ of chain paths (Definition~\ref{def:return-path}). The bottom
+  $\vbot$ sends generating cells to generating cells (Lemma~\ref{lem:vertical-bottom-generating}),
+  and it carries a composite of cells to the composite of their images
+  (Lemma~\ref{lem:ops-composites-natural}(1)); so by induction on the
+  length of a chain path its image is over the formal coherences. Hence $\rpath u$ and
+  $\vgam u=\vdisk u\whcomp d\rev{\rpath u}$ are over the formal coherences, because these cells are
+  closed under composites, reversals and identity cells (Lemma~\ref{lem:formal-closure}(b)). In the
+  formalization a composite that is not composable has the value of the cell composed with, which is
+  over the formal coherences as well.
+
+  Case $k>d$. By induction on the steps of the conjugation, the partial conjugates of $\vbot(v)$
+  along $v$ by $\gamma$ are over the formal coherences. Indeed $\vbot(v)$ is a generating cell
+  (Lemma~\ref{lem:vertical-bottom-generating}), each
+  step composes with a cell $\vgam{v'}$ or with its reversal, where $\dim v'<k$, or leaves its
+  argument unchanged, and the cells $\vgam{v'}$ are over the formal coherences by induction. The
+  top $\vtp(v)$ is over the formal coherences by Lemma~\ref{lem:vertical-top-cells}(b). If the pair
+  $\bigl(\cnjf{\vbot(v)}\gamma,\vtp(v)\bigr)$ is parallel, its chosen filler is over the formal
+  coherences by Lemma~\ref{lem:chosen-filler}(b), which uses the dimension property of the
+  generators of $\gext A$. Otherwise the chosen filler is the identity cell of the conjugate
+  (Lemma~\ref{lem:chosen-filler-lifts}(b)), which is over the formal coherences by
+  Lemma~\ref{lem:formal-closure}(b).
+
+  (a) Case $k=d$. Every proper face of the lowest mark $u$ lies in $S$
+  (Lemma~\ref{lem:marking-enlarged-faces}), so $\cnjf{\vbot(u)}\gamma=\vbot(u)$ by
+  Lemma~\ref{lem:conjugate-faces-in-sub}. The return path runs from the source of $\vdisk u$ to
+  $\vbot(u)$ (Lemma~\ref{lem:return-path}(c)), so its reversal runs from $\vbot(u)$ to the source of
+  $\vdisk u$ (Lemma~\ref{lem:ops-reversal-faces}(1)). The composite $\vdisk u\whcomp d\rev{\rpath
+  u}$ is
+  therefore composable, and by Lemma~\ref{lem:ops-composites-faces}(1) it runs from $\vbot(u)$ to
+  the target of $\vdisk u$, which is $\vtp(u)$ by Lemma~\ref{lem:vertical-top}(b).
+
+  Case $k>d$. By induction, $\gamma$ is compatible at every mark of dimension less than $k$, in
+  particular at every proper face of $v$ that is a mark. The morphisms of globular sets
+  $\gsmap{\vbot}$ and $\gsmap{\vtp}$ agree on $S$ (Lemma~\ref{lem:vertical-top}(b)). Since $k\ge1$,
+  Corollary~\ref{cor:conjugate-parallel}(2) shows that $\cnjf{\vbot(v)}\gamma$ and $\vtp(v)$ have the
+  same source and the same target: the pair is parallel. Both cells are over the formal coherences,
+  by the argument for~(b). So Lemma~\ref{lem:chosen-filler}(a) applies, and the chosen filler
+  $\vgam v$ runs from $\cnjf{\vbot(v)}\gamma$ to $\vtp(v)$.
+\end{proof}
+
+\begin{definition}[The vertical datum, the unfolding map and the vertical homotopy]
+  \label{def:vertical-datum}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.datum,
+    HomotopyHypothesis.Globular.VerticalTable.unfold,
+    HomotopyHypothesis.Globular.VerticalTable.verticalHomotopy}
+  \leanok
+  \uses{def:vertical-middle-cells, def:vertical-bottom, def:vertical-top,
+    def:marking-cylinder-datum, def:chosen-relative-cylinder, def:relative-cylinder-lift,
+    def:folding-map}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, $T$ a table and $S$ a marking
+  of $T$. Let $\relcyl S$ be the relative cylinder of $S$
+  over $(\gext E,\extops\upsilon)$ and $\vfold\colon\trep{\vtab S}\to\relcyl S$ the folding map
+  (Definition~\ref{def:folding-map}).
+  \begin{enumerate}
+    \item[(1)] The \emph{vertical datum} of $S$ is the cylinder datum
+      \[
+        (\vbot,\vtp,\gamma)
+      \]
+      for $S$ in $\trep{\vtab S}$ (Definition~\ref{def:marking-cylinder-datum}), with bottom the
+      bottom $\vbot$ of the vertical table, top its top $\vtp$, and middle cells the cells
+      $\vgam v$ of Definition~\ref{def:vertical-middle-cells}.
+    \item[(2)] The \emph{unfolding map} is the lift of the vertical datum
+      (Definition~\ref{def:relative-cylinder-lift}),
+      \[
+        \vunfold=\rclift{\relcyl S}{\vbot,\vtp,\gamma}\colon\relcyl S\to\trep{\vtab S}.
+      \]
+    \item[(3)] The \emph{vertical homotopy} is the composite
+      \[
+        \vhtpy=\vfold\circ\vunfold\colon\relcyl S\to\relcyl S .
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:vertical-top, lem:vertical-datum}
+  By Lemma~\ref{lem:vertical-top}(b), the bottom and the top agree at the cells of $S$:
+  $\vtp(e)=\vbot(e)$ for $e\in S$. The family $\gamma$ is compatible at every mark with
+  $\gsmap{\vbot}$ and $\gsmap{\vtp}$ by Lemma~\ref{lem:vertical-datum}(a). So $(\vbot,\vtp,\gamma)$ is
+  a cylinder datum for $S$.
+\end{proof}
+
+By Lemma~\ref{lem:marking-relative-cylinder}(1), the unfolding map carries the datum of $\relcyl S$
+to the vertical datum:
+\[
+  \vunfold\circ\beta=\vbot,\qquad \vunfold\circ\theta=\vtp,\qquad
+  \vunfold(\mu_v)=\vgam v\quad\text{for every mark $v$ of $S$.}
+\]
+Lemmas~\ref{lem:vertical-homotopy} and~\ref{lem:vertical-homotopy-lowest} below derive the
+properties of the vertical homotopy from these three equations.
+
+\subsection{The partial ends}
+
+The partial ends $\pends S$ of a relative cylinder of $S$ (Definition~\ref{def:partial-ends}) are
+the bottom copies of all the cells of $\gs T$ and the top copies of the lowest marks. The vertical
+homotopy fixes every cell in the submodel on them (Lemma~\ref{lem:vertical-homotopy}(c)). For a
+lowest mark $u$, the middle cell $\mu_u$ runs from $\beta(u)$ to $\theta(u)$
+(Lemma~\ref{lem:middle-cell-lowest}), so by Lemma~\ref{lem:partial-ends-attached}(2) both of its
+faces lie in the partial ends when $\gext E$ is cellular. Part~(b) of Lemma~\ref{lem:partial-ends}
+lists the attached cells of $\relcyl S$ outside the partial ends: the cells $\theta(v)$ and $\mu_v$
+for the marks $v$ of $S$ of dimension greater than $d$, and the cells $\mu_u$ for the lowest marks
+$u$. These are the cells over which the straightening homotopy of
+Section~\ref{sec:verticaltable-straightening} is built.
+
+\subsection{The vertical homotopy}
+
+\begin{lemma}[The vertical homotopy fixes the partial ends]
+  \label{lem:vertical-homotopy}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.verticalHomotopy_comp_bot,
+    HomotopyHypothesis.Globular.VerticalTable.verticalHomotopy_comp_top,
+    HomotopyHypothesis.Globular.VerticalTable.verticalHomotopy_of_mem_partialEnds}
+  \leanok
+  \uses{def:vertical-datum, def:folding-map, def:vertical-top, def:chosen-relative-cylinder,
+    def:partial-ends}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, $T$ a table and $S$ a marking
+  of $T$. Let $(\beta,\theta,\mu)$ be the datum of the
+  relative cylinder $\relcyl S$ over $(\gext E,\extops\upsilon)$, $\vfold$ the folding map and
+  $\vhtpy$ the vertical homotopy (Definition~\ref{def:vertical-datum}).
+  \begin{enumerate}
+    \item[(a)] The vertical homotopy fixes the bottom: $\vhtpy\circ\beta=\beta$.
+    \item[(b)] On the top, $\vhtpy\circ\theta=\vfold\circ\vtp$.
+    \item[(c)] For every $k\ge0$ and every $k$-cell $z$ of $\relcyl S$ that lies in the partial
+      ends (Definition~\ref{def:partial-ends}),
+      \[
+        \vhtpy(z)=z .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:marking-relative-cylinder, lem:folding-map, lem:vertical-top, lem:relative-cylinder-cells,
+    cor:complex-agree-on-submodel-on}
+  (a) By Lemma~\ref{lem:marking-relative-cylinder}(1), the unfolding map carries the datum of
+  $\relcyl S$ to the vertical datum, so $\vunfold\circ\beta=\vbot$. Hence
+  $\vhtpy\circ\beta=\vfold\circ\vbot=\beta$ by Lemma~\ref{lem:folding-map}(a).
+
+  (b) In the same way $\vunfold\circ\theta=\vtp$, so $\vhtpy\circ\theta=\vfold\circ\vtp$.
+
+  (c) We apply Corollary~\ref{cor:complex-agree-on-submodel-on} to the complex $\relcyl S$, the set
+  $\pends S$ and the two morphisms $\vhtpy$ and the identity of $\relcyl S$. It remains to show that
+  $\vhtpy$ fixes the attached cell of every index in $\pends S$. By
+  Lemma~\ref{lem:relative-cylinder-cells}(1) these attached cells are the cells $\beta(e)$, for the
+  cells $e$ of $\gs T$, and $\theta(u)$, for the lowest marks $u$. The cells $\beta(e)$ are fixed
+  by~(a). For a lowest mark $u$, part~(b) gives $\vhtpy(\theta(u))=\vfold(\vtp(u))$. By
+  Lemma~\ref{lem:vertical-top}(b) the cell $\vtp(u)$ is the target of the vertical disk $\vdisk u$,
+  and the folding map sends that target to $\theta(u)$ by Lemma~\ref{lem:folding-map}(c).
+\end{proof}
+
+By parts~(a) and~(b), and since $\beta$ and $\theta$ agree on $S$, the vertical homotopy is a
+homotopy from $\beta$ to $\vfold\circ\vtp$ fixing $S$ (Definition~\ref{def:homotopy-fixing-marking}).
+By Lemma~\ref{lem:partial-ends}(a) and part~(c), $\vhtpy(\theta(z))=\theta(z)$ for every cell $z$ of
+$\trep T$ in the submodel $\tgensub{\enlarged S}$. In particular $\vfold(\vtp(z))=\theta(z)$ for
+these cells, by part~(b).
+
+\begin{lemma}[The vertical homotopy at the middle cells]
+  \label{lem:vertical-homotopy-lowest}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.verticalHomotopy_mid,
+    HomotopyHypothesis.Globular.VerticalTable.verticalHomotopy_mid_lowest}
+  \leanok
+  \uses{def:vertical-datum, def:vertical-middle-cells, def:folding-map, def:return-path,
+    def:chosen-relative-cylinder, def:ops-composites}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, $T$ a table, $S$ a marking of
+  $T$ and $d=\leastdim S$. Let $(\beta,\theta,\mu)$ be the
+  datum of the relative cylinder $\relcyl S$ over $(\gext E,\extops\upsilon)$, $\vfold$ the folding
+  map and $\vhtpy$ the vertical homotopy.
+  \begin{enumerate}
+    \item[(a)] For every mark $v$ of $S$,
+      \[
+        \vhtpy(\mu_v)=\vfold\bigl(\vgam v\bigr).
+      \]
+    \item[(b)] Let $u$ be a lowest mark of $S$ and $\rpathcyl u=\vfold(\rpath u)$ the image of its
+      return path. Then
+      \[
+        \vhtpy(\mu_u)=\bigl(\mu_u\whcomp d\rpathcyl u\bigr)\whcomp d\rev{\rpathcyl u} .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:marking-relative-cylinder, lem:return-path, lem:ops-reversal-faces,
+    lem:ops-composites-natural, lem:folding-map, lem:vertical-middle-cells-equations}
+  (a) The unfolding map sends $\mu_v$ to $\vgam v$ (Lemma~\ref{lem:marking-relative-cylinder}(1)),
+  so $\vhtpy(\mu_v)=\vfold(\vunfold(\mu_v))=\vfold(\vgam v)$.
+
+  (b) By~(a) and Lemma~\ref{lem:vertical-middle-cells-equations}(1),
+  $\vhtpy(\mu_u)=\vfold\bigl(\vdisk u\whcomp d\rev{\rpath u}\bigr)$. This composite is composable:
+  the return path runs from the source of $\vdisk u$ to $\vbot(u)$
+  (Lemma~\ref{lem:return-path}(c)), so the target of its reversal is the source of $\vdisk u$
+  (Lemma~\ref{lem:ops-reversal-faces}(1)). The folding map, a morphism of models, preserves this
+  composite and the reversal (Lemma~\ref{lem:ops-composites-natural}(1) and~(3)), so
+  \[
+    \vhtpy(\mu_u)=\vfold(\vdisk u)\whcomp d\rev{\rpathcyl u}
+    =\bigl(\mu_u\whcomp d\rpathcyl u\bigr)\whcomp d\rev{\rpathcyl u},
+  \]
+  the second equation by Lemma~\ref{lem:folding-map}(b).
+\end{proof}
+
+\begin{remark}[Composability at a lowest mark]
+  \label{rem:vertical-homotopy-lowest}
+  Both composites in part~(b) of Lemma~\ref{lem:vertical-homotopy-lowest} are composable,
+  although the formalized statement does not say so. The image $\rpathcyl u$ runs to
+  $\vfold(\vbot(u))=\beta(u)$
+  by Lemma~\ref{lem:return-path}(c), Lemma~\ref{lem:presheaf-map-src-tgt} and
+  Lemma~\ref{lem:folding-map}(a), and $\mu_u$ starts at $\beta(u)$ by
+  Lemma~\ref{lem:middle-cell-lowest}. The source of $\mu_u\whcomp d\rpathcyl u$ is that of
+  $\rpathcyl u$ (Lemma~\ref{lem:ops-composites-faces}(1)), which is the target of
+  $\rev{\rpathcyl u}$ (Lemma~\ref{lem:ops-reversal-faces}(1)). The proof of
+  Proposition~\ref{prop:straightening} computes the equation $\src(\mu_u)=\tgt(\rpathcyl u)$ where
+  it needs it.
+\end{remark}
+

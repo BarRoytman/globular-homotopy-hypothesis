@@ -1,0 +1,181 @@
+% Section "A relative cylinder functor over A" of the chapter "Relative cylinders over Ara
+% coherators". Lean: HomotopyHypothesis/CoheratorFillers/Functor.lean; the definitions and results
+% are restated in HomotopyHypothesis/CoheratorFillers/Main.lean.
+
+\section{A relative cylinder functor over $\gext A$}
+\label{sec:coheratorfillers-functor}
+
+This section applies to the filler set $\cohfillers$ the results of Chapter~\ref{ch:relcylinders} on
+consistent filler sets that are defined at every marked generator
+(Definition~\ref{def:filler-set-defined-everywhere}). It obtains cylinders of all pairs over
+$\gext A$, relative to every model of $\gext A$, and a relative cylinder functor for the chosen
+relative cylinders over $\gext A$. The only result of the present chapter that the proofs use is
+Theorem~\ref{thm:coherator-filler-set}.
+
+Throughout the section $\Theta$ is a globular completion, $\gext A$ is a presented extension over
+$\Theta$ such that the set of all generators of $\gext A$ has the dimension property, and $\chi$ is
+an admissible contraction of $\gext A$. Relative cylinders, filler sets and cylinders of pairs are
+those of Chapter~\ref{ch:relcylinders} over $\gext A$ and the operations $\extops{\id}$ of
+$\gext A$ (Definition~\ref{def:coherator-ops}).
+
+\begin{definition}[The cylinders of pairs over $\gext A$]
+  \label{def:coherator-pair-cylinder}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.coheratorPairCyl,
+    HomotopyHypothesis.CoheratorFillers.coheratorPairCyl}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:generator-dimension-property,
+    def:admissible-contraction, def:complex-pair, def:coherator-filler-set, def:pair-cylinder,
+    def:chosen-pair-cylinder}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that
+  the set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $B$ a model of $\gext A$, and $(Z,A)$ a pair over $\gext A$ relative to $B$
+  (Definition~\ref{def:complex-pair}). The \emph{cylinder of $(Z,A)$ over $\gext A$} is the cylinder $\pcyl ZA$ of $(Z,A)$ relative to
+  the filler set $\cohfillers$ of $\gext A$ (Definitions~\ref{def:coherator-filler-set}
+  and~\ref{def:chosen-pair-cylinder}), a cylinder of $(Z,A)$ relative to $\cohfillers$
+  (Definition~\ref{def:pair-cylinder}).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:coherator-filler-set, lem:filler-set-defined-everywhere}
+  Definition~\ref{def:chosen-pair-cylinder} applies to a consistent filler set that is defined at
+  the faces of $(Z,A)$. The filler set $\cohfillers$ is consistent by
+  Theorem~\ref{thm:coherator-filler-set}(c). It is defined at every marked generator of $\gext A$
+  by Theorem~\ref{thm:coherator-filler-set}(a), so it is defined at the faces of $(Z,A)$ by
+  Lemma~\ref{lem:filler-set-defined-everywhere}(a).
+\end{proof}
+
+\begin{corollary}[Cylinders of pairs over $\gext A$]
+  \label{cor:coherator-pair-cylinder}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.coheratorPairCyl_def}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:generator-dimension-property,
+    def:admissible-contraction, def:complex-pair, def:coherator-filler-set, def:pair-cylinder,
+    def:chosen-pair-cylinder, def:coherator-pair-cylinder}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that
+  the set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, and $B$ a model of $\gext A$. Every pair $(Z,A)$ over $\gext A$ relative to $B$ has a
+  cylinder relative to $\cohfillers$: the cylinder $\pcyl ZA$ of $(Z,A)$ relative to $\cohfillers$
+  (Definition~\ref{def:chosen-pair-cylinder}) is defined, and it is the cylinder of $(Z,A)$ over
+  $\gext A$ (Definition~\ref{def:coherator-pair-cylinder}).
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{thm:coherator-filler-set, lem:filler-set-defined-everywhere, thm:pair-cylinder-exists}
+  By Theorem~\ref{thm:coherator-filler-set}(a), $\cohfillers$ is defined at every marked generator
+  of $\gext A$, so Lemma~\ref{lem:filler-set-defined-everywhere}(a) shows that $\cohfillers$ is
+  defined at the faces of $(Z,A)$. By Theorem~\ref{thm:coherator-filler-set}(c), $\cohfillers$ is
+  consistent. Theorem~\ref{thm:pair-cylinder-exists} then gives a cylinder of $(Z,A)$ relative to
+  $\cohfillers$, and $\pcyl ZA$ is the cylinder chosen among them. It is the cylinder of $(Z,A)$
+  over $\gext A$ by Definition~\ref{def:coherator-pair-cylinder}.
+\end{proof}
+
+\begin{definition}[The relative cylinder functor of $\gext A$]
+  \label{def:coherator-relative-cylinder-functor}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.coheratorRelCylFunctor,
+    HomotopyHypothesis.CoheratorFillers.coheratorRelCylFunctor}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:generator-dimension-property,
+    def:admissible-contraction, def:coherator-ops, def:chosen-relative-cylinder,
+    def:coherator-filler-set, def:relative-cylinder-functor,
+    def:filler-set-relative-cylinder-functor}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that
+  the set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), and $\chi$ an admissible contraction of
+  $\gext A$. The \emph{relative cylinder functor of $\gext A$} is the relative cylinder functor of
+  the filler set $\cohfillers$ of $\gext A$ (Definitions~\ref{def:coherator-filler-set}
+  and~\ref{def:filler-set-relative-cylinder-functor}), a relative cylinder functor for the family
+  of the chosen relative cylinders $\relcyl{T,S}$ over $\gext A$ and $\extops{\id}$
+  (Definitions~\ref{def:chosen-relative-cylinder} and~\ref{def:relative-cylinder-functor}).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:coherator-filler-set}
+  Definition~\ref{def:filler-set-relative-cylinder-functor} applies to a consistent filler set
+  that is defined at every marked generator. The filler set $\cohfillers$ is consistent and defined at
+  every marked generator of $\gext A$ by Theorem~\ref{thm:coherator-filler-set}(c) and~(a).
+\end{proof}
+
+\begin{theorem}[Relative cylinders over Ara coherators]
+  \label{thm:coherator-relative-cylinder-functor}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.isCompatibleAtFaces_coheratorFillerSet,
+    HomotopyHypothesis.CoheratorFillers.isCompatibleAtFaces_coheratorFillerSet,
+    HomotopyHypothesis.Globular.AraCoherator.coheratorRelCylFunctor_def}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:generator-dimension-property,
+    def:admissible-contraction, def:coherator-ops, def:coherator-filler-set, def:complex-pair,
+    def:model-cat, def:pair-cylinder-datum, def:pair-compatible, def:relative-compatible,
+    def:chosen-relative-cylinder,
+    def:relative-cylinder-functor, def:filler-set-relative-cylinder-functor,
+    def:coherator-relative-cylinder-functor}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that
+  the set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, and $\cohfillers$ the filler set of $\gext A$
+  (Definition~\ref{def:coherator-filler-set}).
+  \begin{enumerate}
+    \item[(a)] Let $B$ be a model of $\gext A$, $(Z,A)$ a pair over $\gext A$ relative to $B$, $Y$ a
+      model of $\gext A$, and $d$ a cylinder datum for $(Z,A)$ in $Y$ that is compatible at its
+      attached cells relative to $\cohfillers$ (Definitions~\ref{def:pair-cylinder-datum}
+      and~\ref{def:relative-compatible}). Then, for every cell $z$ of $Z$, the datum $d$ is
+      compatible relative to $\cohfillers$ at $z$ and its faces
+      (Definition~\ref{def:pair-compatible}); in particular $d$ is compatible.
+    \item[(b)] The chosen relative cylinders $\relcyl{T,S}$ over $\gext A$ and $\extops{\id}$
+      carry a relative cylinder functor (Definition~\ref{def:relative-cylinder-functor}): the
+      relative cylinder functor of $\gext A$
+      (Definition~\ref{def:coherator-relative-cylinder-functor}) is the relative cylinder functor
+      of the consistent filler set $\cohfillers$, which is defined at every marked generator of
+      $\gext A$ (Definition~\ref{def:filler-set-relative-cylinder-functor}).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:coherator-filler-set, lem:filler-set-defined-everywhere,
+    prop:relative-cylinder-functor}
+  The proof applies Chapter~\ref{ch:relcylinders} to the presented extension $\gext A$ over
+  $\Theta$, the composition operations $\extops{\id}$ and the filler set $\cohfillers$. The results
+  used there have two hypotheses on the filler set, and both hold by
+  Theorem~\ref{thm:coherator-filler-set}. By its part~(a), $\cohfillers$ is defined at every marked
+  generator of $\gext A$. By its part~(c), $\cohfillers$ is consistent.
+
+  (a) Lemma~\ref{lem:filler-set-defined-everywhere}(c) applies to the consistent filler set
+  $\cohfillers$, which is defined at every marked generator, and to the datum $d$, which is
+  compatible at its attached cells. It shows that $d$ is compatible at $z$ and its faces for every
+  cell $z$ of $Z$.
+
+  (b) Definition~\ref{def:filler-set-relative-cylinder-functor}, applied to the consistent filler
+  set $\cohfillers$, which is defined at every marked generator, gives a relative cylinder functor
+  for the family of the chosen relative cylinders over $\gext A$ and $\extops{\id}$, whose
+  morphisms are described by Proposition~\ref{prop:relative-cylinder-functor}. It is the relative
+  cylinder functor of $\gext A$ by Definition~\ref{def:coherator-relative-cylinder-functor}.
+\end{proof}
+
+\begin{remark}[The morphisms of the relative cylinder functor]
+  \label{rem:coherator-relative-cylinder-functor-formal}
+  Let $T$ and $T'$ be tables, $S$ a marking of $T$, $S'$ a marking of $T'$ and
+  $w\colon\trep{T'}\to\trep T$ a morphism of models with $S'=\tpre w{\tgensub S}$. Let
+  $(\beta,\theta,\mu)$ be the datum of $\relcyl{T,S}$, and $\cancell S\psi$ the canonical cell of
+  $\relcyl{T,S}$ at a cell $\psi$ of $\trep T$ relative to $\cohfillers$
+  (Definition~\ref{def:canonical-cells}). By Proposition~\ref{prop:relative-cylinder-functor}, the
+  datum $\pairdat{\relcyl S}$ is compatible relative to $\cohfillers$ at $w(e)$ and its faces for
+  every mark $e$ of $S'$, and the morphism of the relative cylinder functor of $\gext A$ at $w$ is
+  \[
+    \cylmor w=\rclift{\relcyl{T',S'}}{\bigl(\beta\circ w,\ \theta\circ w,\
+    e\mapsto\cancell S{w(e)}\bigr)}\colon\relcyl{T',S'}\to\relcyl{T,S}.
+  \]
+  A cylinder of a pair and a relative cylinder functor are data, so the formalization gives them
+  as Definitions~\ref{def:coherator-pair-cylinder} and~\ref{def:coherator-relative-cylinder-functor};
+  the existence of a cylinder is not stated separately as a proposition. The equations of
+  Corollary~\ref{cor:coherator-pair-cylinder} and Theorem~\ref{thm:coherator-relative-cylinder-functor}(b)
+  hold by definition. The morphisms $\cylmor w$ take the markings $S$ and $S'$ and a proof of
+  $S'=\tpre w{\tgensub S}$ as arguments, as in every relative cylinder functor
+  (Remark~\ref{rem:relative-cylinder-functor-markings}). The compatibility in
+  Theorem~\ref{thm:coherator-relative-cylinder-functor}(a) is stated for every cell $z$ of $Z$. For a
+  cell in the subcomplex $\subon ZA$ the condition is empty, because the proper faces of such a cell
+  also lie in $\subon ZA$.
+\end{remark}

@@ -1,0 +1,721 @@
+\section{Gluing models along a tower}
+\label{sec:models-glue}
+
+Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a
+presentation $(\celltower T,\lambda)$ as a relative cellular morphism
+(Definition~\ref{def:rel-cellular}): a cellular tower with chain
+$\gext C=\gext C_0\to\gext C_1\to\cdots$ and steps
+$F_\ell\colon\gext C_\ell\to\gext C_{\ell+1}$, and a colimit cocone
+$\lambda_\ell\colon\gext C_\ell\to\gext D$ in $\Ext$ with $\lambda_0=F$, so that
+$\lambda_{\ell+1}\circ F_\ell=\lambda_\ell$. The composites of the first steps
+$\chupto F\ell\colon\gext C\to\gext C_\ell$ satisfy $\lambda_\ell\circ\chupto F\ell=F$
+(Lemma~\ref{lem:tower-composite-leg}). A model $Z$ of $\gext D$ restricts to a model
+$\psres{\lambda_\ell}Z$ of every stage, compatibly with the steps. This section goes the
+other way. A lax system along the tower, made of models $\modstage X\ell$ of the
+stages and morphisms $i_\ell\colon\modstage X\ell\to\psres{F_\ell}{\modstage X{\ell+1}}$
+(Definition~\ref{def:lax-system}), glues to a model $\modstage X\infty$ of $\gext D$
+with compatible legs $v_\ell\colon\modstage X\ell\to\psres{\lambda_\ell}{\modstage X\infty}$,
+whose restrictions to $\gext C$ form a colimit cocone of the restrictions
+$\psres{\chupto F\ell}{\modstage X\ell}$ (Theorem~\ref{thm:glue-exists}). Such a gluing
+has a universal property (Theorem~\ref{thm:glue-universal}), and the morphisms between
+two models of $\gext D$ are the compatible families of morphisms between their
+restrictions to the stages (Corollary~\ref{cor:glue-hom}).
+
+The glued model is built from the objectwise colimit $Y$ of the chain of models
+$\psres{\chupto F\ell}{\modstage X\ell}$ of $\gext C$, whose legs are written $\mu_m$,
+since $\lambda$ is the cocone of the presentation. The objects of a stage are read in
+$\gext C$ through inverses on objects of the composites $\chupto F\ell$
+(Definition~\ref{def:object-sections}). A morphism of a stage $\gext C_\ell$ acts on an
+element of $Y$ through its image in a later stage at which the element has a
+representative, and the result does not depend on that stage
+(Lemma~\ref{lem:glue-action-independent}); so $\gext C_\ell$ acts on $Y$ by a functor
+$\glueact\ell\colon\gext C_\ell\to\End Y$ (Definition~\ref{def:glue-action-colimit}).
+These actions restrict to $\hatX Y$ along $\chupto F\ell$ and agree for consecutive
+stages (Lemma~\ref{lem:glue-action}), so they form a cocone under the chain in $\Ext$.
+The colimit $\gext D$ then acts on $Y$ by a morphism $\gluetop\colon\gext D\to\End Y$
+(Definition~\ref{def:glue-top}), and the glued model is the model of $\gluetop$
+(Definition~\ref{def:glue-model}). No
+index shift of a chain and no tail of a chain is needed: independence of the stage
+takes their place.
+
+\begin{definition}[Lax system of models along a chain of globular extensions]
+  \label{def:lax-system}
+  \lean{HomotopyHypothesis.Model.LaxSystem,
+    HomotopyHypothesis.Model.LaxSystem.restrictObj,
+    HomotopyHypothesis.Model.LaxSystem.restrictStep}
+  \leanok
+  \uses{def:chain, def:ext-cat, def:tower-composite, def:restrict-model,
+    def:model-cat}
+  Let $\chain{\gext C}$ be a chain in $\Ext$ starting at a globular extension
+  $\gext C$, with objects $\gext C_\ell$ and steps
+  $F_\ell\colon\gext C_\ell\to\gext C_{\ell+1}$, and let
+  $\chupto F\ell\colon\gext C\to\gext C_\ell$ be the composites of its first steps
+  (Definition~\ref{def:tower-composite}). A \emph{lax system} of models along
+  $\chain{\gext C}$ consists of a model $\modstage X\ell$ of $\gext C_\ell$ and a morphism
+  of models $i_\ell\colon\modstage X\ell\to\psres{F_\ell}{\modstage X{\ell+1}}$ of
+  $\gext C_\ell$, for every $\ell\in\mathbb N$. Its \emph{restriction to the bottom}
+  consists of the models $\psres{\chupto F\ell}{\modstage X\ell}$ of $\gext C$, its
+  \emph{stages}, and the morphisms of models
+  $j_\ell=\psres{\chupto F\ell}{i_\ell}\colon\psres{\chupto F\ell}{\modstage X\ell}\to
+  \psres{\chupto F{\ell+1}}{\modstage X{\ell+1}}$, its \emph{steps}, for
+  $\ell\in\mathbb N$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:tower-composite, def:presheaf-restrict-along, def:restrict-model}
+  \leanok
+  The construction is well defined. The target of $\psres{\chupto F\ell}{i_\ell}$ is the
+  restriction of $\modstage X{\ell+1}$ along $F_\ell$ and then along $\chupto F\ell$, which
+  is its restriction along $F_\ell\circ\chupto F\ell=\chupto F{\ell+1}$: the composite of
+  the first $\ell+1$ steps is defined as this composite
+  (Definition~\ref{def:tower-composite}), and restriction along a composite is the
+  composite of the restrictions (Definitions~\ref{def:presheaf-restrict-along}
+  and~\ref{def:restrict-model}). Both equations hold by definition.
+\end{proof}
+
+\begin{definition}[The colimit of the restriction of a lax system]
+  \label{def:lax-system-colimit}
+  \lean{HomotopyHypothesis.Model.LaxSystem.restrictColim}
+  \leanok
+  \uses{def:lax-system, def:model-chain-steps-colimit}
+  Let $\chain{\gext C}$ be a chain in $\Ext$ starting at a globular extension
+  $\gext C$, with objects $\gext C_\ell$ and steps $F_\ell$, and let
+  $(\modstage X\ell,i_\ell)_\ell$ be a lax system along $\chain{\gext C}$, with
+  restriction to the bottom $(\psres{\chupto Fm}{\modstage Xm},j_m)_m$
+  (Definition~\ref{def:lax-system}). The \emph{colimit of the restriction} of the lax
+  system is the objectwise colimit $Y$ in $\Mod{\gext C}$ of the chain of models with
+  stages $\psres{\chupto Fm}{\modstage Xm}$ and steps $j_m$
+  (Definition~\ref{def:model-chain-steps-colimit}). Its legs are written
+  $\mu_m\colon\psres{\chupto Fm}{\modstage Xm}\to Y$.
+\end{definition}
+
+\begin{definition}[Compatible family out of a lax system]
+  \label{def:lax-compatible-family}
+  \lean{HomotopyHypothesis.Model.LaxSystem.IsCompatible,
+    HomotopyHypothesis.Model.LaxSystem.restrictLeg}
+  \leanok
+  \uses{def:rel-cellular, def:lax-system, def:restrict-model, def:tower-composite}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a
+  presentation $(\celltower T,\lambda)$ as a relative cellular morphism, with chain
+  $\gext C=\gext C_0\to\gext C_1\to\cdots$ and steps $F_\ell$, let
+  $(\modstage X\ell,i_\ell)_\ell$ be a lax system along this chain, and let $Z$ be a model
+  of $\gext D$. A family of morphisms of models
+  $w_\ell\colon\modstage X\ell\to\psres{\lambda_\ell}Z$ of $\gext C_\ell$, for
+  $\ell\in\mathbb N$, is \emph{compatible} if
+  $w_\ell=\psres{F_\ell}{w_{\ell+1}}\circ i_\ell$ for every $\ell$; here
+  $\psres{F_\ell}{(\psres{\lambda_{\ell+1}}Z)}=\psres{\lambda_\ell}Z$, since
+  $\lambda_{\ell+1}\circ F_\ell=\lambda_\ell$. The \emph{restriction to the bottom} of a
+  family $w$, compatible or not, is the family of morphisms of models
+  $\psres{\chupto F\ell}{w_\ell}\colon\psres{\chupto F\ell}{\modstage X\ell}\to\psres FZ$
+  of $\gext C$; here $\psres{\chupto F\ell}{(\psres{\lambda_\ell}Z)}=\psres FZ$, since
+  $\lambda_\ell\circ\chupto F\ell=F$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:rel-cellular, def:chain-cocone, lem:tower-composite-leg}
+  \leanok
+  The construction is well defined. The equation
+  $\lambda_{\ell+1}\circ F_\ell=\lambda_\ell$ is the cocone condition of $\lambda$
+  (Definitions~\ref{def:rel-cellular} and~\ref{def:chain-cocone}), and
+  $\lambda_\ell\circ\chupto F\ell=F$ is Lemma~\ref{lem:tower-composite-leg}; the
+  restrictions along the two sides of each equation are the same model
+  (Remark~\ref{rem:glue-transports}).
+\end{proof}
+
+\begin{remark}[Transports along the equations of a tower]
+  \label{rem:glue-transports}
+  The identifications $\psres{F_\ell}{(\psres{\lambda_{\ell+1}}Z)}=\psres{\lambda_\ell}Z$
+  and $\psres{\chupto F\ell}{(\psres{\lambda_\ell}Z)}=\psres FZ$ of
+  Definition~\ref{def:lax-compatible-family} come from the equations
+  $\lambda_{\ell+1}\circ F_\ell=\lambda_\ell$ and $\lambda_\ell\circ\chupto F\ell=F$ between
+  morphisms of globular extensions. The restrictions along the two sides of such an
+  equation are equal models only through it, not by definition, so the formal
+  statements carry the transports of Remark~\ref{rem:restrict-transport-encoding}
+  where this section writes identities. By contrast, the restriction along
+  $\chupto F{\ell+1}$ is the restriction along $F_\ell$ followed by the restriction along
+  $\chupto F\ell$ by definition (Definition~\ref{def:lax-system}). The same applies to
+  objects. An object $b$ of a stage $\gext C_\ell$ is read as the object $r_\ell(b)$ of
+  $\gext C$ through an inverse on objects $r_\ell$ of $\chupto F\ell$, and the equations
+  $\chupto F\ell(r_\ell(b))=b$ and $F(r_\ell(b))=\lambda_\ell(b)$ identify objects that are
+  not equal by definition; morphisms between such objects are transported along these
+  equations (Remark~\ref{rem:transport}).
+\end{remark}
+
+\begin{lemma}[The restriction of a compatible family is a cocone]
+  \label{lem:lax-compatible-family-cocone}
+  \lean{HomotopyHypothesis.Model.LaxSystem.restrictLeg_step}
+  \leanok
+  \uses{def:rel-cellular, def:lax-compatible-family, def:lax-system, def:restrict-model}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a
+  presentation $(\celltower T,\lambda)$ as a relative cellular morphism, with chain
+  $\gext C=\gext C_0\to\gext C_1\to\cdots$ and steps $F_\ell$, let
+  $(\modstage X\ell,i_\ell)_\ell$ be a lax system along this chain, let $Z$ be a model of
+  $\gext D$, and let $w_\ell\colon\modstage X\ell\to\psres{\lambda_\ell}Z$ be a compatible
+  family. Then its restriction to the bottom is a cocone under the restriction of the
+  lax system to the bottom:
+  $\psres{\chupto F{\ell+1}}{w_{\ell+1}}\circ j_\ell=\psres{\chupto F\ell}{w_\ell}$ for every
+  $\ell$, where $j_\ell=\psres{\chupto F\ell}{i_\ell}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:presheaf-restrict-functorial, lem:presheaf-hom-ext, lem:tower-composite-leg,
+    def:presheaf}
+  \leanok
+  Restrict the compatibility equation $w_\ell=\psres{F_\ell}{w_{\ell+1}}\circ i_\ell$ along
+  $\chupto F\ell$. By Lemma~\ref{lem:presheaf-restrict-functorial} and
+  $\chupto F{\ell+1}=F_\ell\circ\chupto F\ell$, the result is
+  $\psres{\chupto F\ell}{w_\ell}=\psres{\chupto F{\ell+1}}{w_{\ell+1}}\circ j_\ell$. In the
+  formalization the two sides are compared at an element
+  (Lemma~\ref{lem:presheaf-hom-ext}); the transports along
+  $\lambda_{\ell+1}\circ\chupto F{\ell+1}=F$ and $\lambda_\ell\circ\chupto F\ell=F$
+  (Lemma~\ref{lem:tower-composite-leg}) and along
+  $\lambda_{\ell+1}\circ F_\ell=\lambda_\ell$ are restrictions of $Z$ along transport
+  morphisms of $\gext D$ (Remark~\ref{rem:restrict-transport-encoding}), and two of them
+  compose to the third (Remark~\ref{rem:transport} and Definition~\ref{def:presheaf}).
+\end{proof}
+
+\begin{lemma}[Inverses on objects along a step]
+  \label{lem:glue-object-sections}
+  \lean{HomotopyHypothesis.Globular.ObjSect.r_step}
+  \leanok
+  \uses{def:object-sections}
+  Let $\chain{\gext C}$ be a chain in $\Ext$ starting at a globular extension
+  $\gext C$, with objects $\gext C_\ell$ and steps $F_\ell$, and let $(r_\ell)_\ell$ be a
+  family of inverses on objects of the composites $\chupto F\ell$ of its first steps
+  (Definition~\ref{def:object-sections}(1)). Then $r_{\ell+1}(F_\ell(b))=r_\ell(b)$ for
+  every $\ell\in\mathbb N$ and every object $b$ of $\gext C_\ell$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:tower-composite, def:object-sections}
+  \leanok
+  By Definition~\ref{def:tower-composite} and
+  Definition~\ref{def:object-sections}(1),
+  $\chupto F{\ell+1}(r_\ell(b))=F_\ell(\chupto F\ell(r_\ell(b)))=F_\ell(b)$. Applying
+  $r_{\ell+1}$, which is inverse to $\chupto F{\ell+1}$ on objects, gives
+  $r_{\ell+1}(F_\ell(b))=r_{\ell+1}(\chupto F{\ell+1}(r_\ell(b)))=r_\ell(b)$.
+\end{proof}
+
+\begin{definition}[The action of a stage on the stages of the restriction]
+  \label{def:glue-action}
+  \lean{HomotopyHypothesis.Globular.ObjSect.psi,
+    HomotopyHypothesis.Model.LaxSystem.act, HomotopyHypothesis.Model.LaxSystem.actRep}
+  \leanok
+  \uses{def:lax-system, def:object-sections, def:tower-composite,
+    def:model-chain-steps-colimit, def:chain-composite, def:lax-system-colimit}
+  Let $\chain{\gext C}$ be a chain in $\Ext$ starting at a globular extension
+  $\gext C$, with objects $\gext C_\ell$ and steps $F_\ell$, let $(r_\ell)_\ell$ be a family
+  of inverses on objects of the composites $\chupto F\ell$
+  (Definition~\ref{def:object-sections}(1)), and let $(\modstage X\ell,i_\ell)_\ell$ be a
+  lax system along $\chain{\gext C}$, with restriction to the bottom
+  $(\psres{\chupto Fm}{\modstage Xm},j_m)_m$. Let $Y$ be the colimit of this
+  restriction, a model of $\gext C$, with legs
+  $\mu_m\colon\psres{\chupto Fm}{\modstage Xm}\to Y$
+  (Definitions~\ref{def:lax-system-colimit} and~\ref{def:model-chain-steps-colimit}),
+  and for $m\le s$ let $\chcomp jms$
+  be the composite of the steps $j$ from $m$ to $s$
+  (Definition~\ref{def:chain-composite}). Let $\ell\le s$ be natural numbers and
+  $\varphi\colon b\to b'$ a morphism of $\gext C_\ell$.
+  \begin{enumerate}
+    \item[(1)] The morphism $\varphi$ \emph{carried to the stage $s$} is the morphism
+      $\chcomp F\ell s(\varphi)$ of $\gext C_s$, read as a morphism
+      $\chupto Fs(r_\ell(b))\to\chupto Fs(r_\ell(b'))$; here
+      $\chupto Fs(r_\ell(b))=\chcomp F\ell s(b)$ and
+      $\chupto Fs(r_\ell(b'))=\chcomp F\ell s(b')$.
+    \item[(2)] The \emph{action} of $\varphi$ on the stage $s$ is the restriction map
+      \[
+        \modstage Xs(\chcomp F\ell s(\varphi))\colon
+          (\psres{\chupto Fs}{\modstage Xs})(r_\ell(b'))\to
+          (\psres{\chupto Fs}{\modstage Xs})(r_\ell(b))
+      \]
+      of $\modstage Xs$ along the carried morphism.
+    \item[(3)] For $m\le s$ and $x\in(\psres{\chupto Fm}{\modstage Xm})(r_\ell(b'))$, the
+      \emph{action of $\varphi$ on the representative $x$, computed at the stage $s$},
+      is the element
+      \[
+        \glueactrep\varphi sx=\mu_s\Bigl(\modstage Xs(\chcomp F\ell s(\varphi))
+          \bigl(\chcomp jms(x)\bigr)\Bigr)\in Y(r_\ell(b)).
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:tower-composite-laws, def:object-sections}
+  \leanok
+  The construction is well defined: by Lemma~\ref{lem:tower-composite-laws}(1) and
+  Definition~\ref{def:object-sections}(1),
+  $\chupto Fs(r_\ell(b))=\chcomp F\ell s(\chupto F\ell(r_\ell(b)))=\chcomp F\ell s(b)$, and
+  the same holds for $b'$.
+\end{proof}
+
+\begin{lemma}[The action does not depend on the stage]
+  \label{lem:glue-action-independent}
+  \lean{HomotopyHypothesis.Model.LaxSystem.actRep_eq}
+  \leanok
+  \uses{def:glue-action, def:lax-system, def:object-sections, def:lax-system-colimit}
+  Let $\chain{\gext C}$ be a chain in $\Ext$ starting at a globular extension
+  $\gext C$, with objects $\gext C_\ell$ and steps $F_\ell$, let $(r_\ell)_\ell$ be a family
+  of inverses on objects of the composites $\chupto F\ell$, let
+  $(\modstage X\ell,i_\ell)_\ell$ be a lax system along $\chain{\gext C}$, and let $Y$ be
+  the colimit of its restriction to the bottom
+  (Definition~\ref{def:lax-system-colimit}). Let $\ell$ and $m$ be
+  natural numbers, $\varphi\colon b\to b'$ a morphism of $\gext C_\ell$, and
+  $x\in(\psres{\chupto Fm}{\modstage Xm})(r_\ell(b'))$. Then
+  $\glueactrep\varphi sx=\glueactrep\varphi tx$ for all natural numbers $s$ and $t$
+  with $\ell\le s$, $m\le s$, $\ell\le t$ and $m\le t$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:climb-unique, lem:chain-composite-climb, def:presheaf-hom,
+    lem:tower-composite-laws, lem:chain-composite, lem:presheaf-chain-colimit-up}
+  \leanok
+  It suffices to show $\glueactrep\varphi sx=\glueactrep\varphi ux$ for every
+  $u\ge s$: applied to $u=s+t$, and again with $t$ in place of $s$, it gives
+  $\glueactrep\varphi sx=\glueactrep\varphi{s+t}x=\glueactrep\varphi tx$.
+
+  First, climbing commutes with the action. For $s\le u$ and
+  $y\in(\psres{\chupto Fs}{\modstage Xs})(r_\ell(b'))$,
+  \[
+    \chcomp jsu\bigl(\modstage Xs(\chcomp F\ell s(\varphi))(y)\bigr)
+      =\modstage Xu(\chcomp F\ell u(\varphi))\bigl(\chcomp jsu(y)\bigr).
+  \]
+  This is proved by induction along a climb from $s$ to $u$
+  (Lemmas~\ref{lem:climb-unique} and~\ref{lem:chain-composite-climb}), one step at a
+  time. The step $j_k=\psres{\chupto Fk}{i_k}$ commutes with the action by the
+  naturality of $i_k$ at the morphism $\chcomp F\ell k(\varphi)$
+  (Definition~\ref{def:presheaf-hom}), since
+  $\chcomp F\ell{k+1}(\varphi)=F_k(\chcomp F\ell k(\varphi))$
+  (Lemma~\ref{lem:tower-composite-laws}(2)).
+
+  Then, with $y=\chcomp jms(x)$: since $\chcomp jsu\circ\chcomp jms=\chcomp jmu$
+  (Lemma~\ref{lem:chain-composite}) and $\mu_u\circ\chcomp jsu=\mu_s$
+  (Lemma~\ref{lem:presheaf-chain-colimit-up}),
+  \[
+    \glueactrep\varphi ux
+      =\mu_u\Bigl(\chcomp jsu\bigl(\modstage Xs(\chcomp F\ell s(\varphi))
+        (\chcomp jms(x))\bigr)\Bigr)
+      =\mu_s\Bigl(\modstage Xs(\chcomp F\ell s(\varphi))\bigl(\chcomp jms(x)\bigr)\Bigr)
+      =\glueactrep\varphi sx.
+  \]
+\end{proof}
+
+\begin{definition}[The action of a stage on the colimit]
+  \label{def:glue-action-colimit}
+  \lean{HomotopyHypothesis.Model.LaxSystem.actFun,
+    HomotopyHypothesis.Model.LaxSystem.actFunctor}
+  \leanok
+  \uses{def:glue-action, def:lax-system, def:object-sections, def:end-category,
+    def:lax-system-colimit}
+  Let $\chain{\gext C}$ be a chain in $\Ext$ starting at a globular extension
+  $\gext C$, with objects $\gext C_\ell$ and steps $F_\ell$, let $(r_\ell)_\ell$ be a family
+  of inverses on objects of the composites $\chupto F\ell$, let
+  $(\modstage X\ell,i_\ell)_\ell$ be a lax system along $\chain{\gext C}$, and let $Y$ be
+  the colimit of its restriction to the bottom, with legs $\mu_m$
+  (Definition~\ref{def:lax-system-colimit}). Let $\ell\in\mathbb N$.
+  \begin{enumerate}
+    \item[(1)] For a morphism $\varphi\colon b\to b'$ of $\gext C_\ell$, the
+      \emph{action} of $\varphi$ on $Y$ is the function
+      $\glueact\ell(\varphi)\colon Y(r_\ell(b'))\to Y(r_\ell(b))$ with
+      $\glueact\ell(\varphi)(\mu_m(x))=\glueactrep\varphi{m+\ell}x$ for every
+      $m\in\mathbb N$ and every $x\in(\psres{\chupto Fm}{\modstage Xm})(r_\ell(b'))$.
+    \item[(2)] The \emph{action of the stage} $\gext C_\ell$ on $Y$ is the functor
+      $\glueact\ell\colon\gext C_\ell\to\End Y$ with $b\mapsto r_\ell(b)$ on objects and
+      $\varphi\mapsto\glueact\ell(\varphi)$ on morphisms.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:presheaf-chain-colimit, lem:glue-action-independent, lem:chain-composite,
+    lem:presheaf-chain-colimit-up, def:functor, def:end-category}
+  \leanok
+  The construction is well defined.
+
+  (1) Every element of $Y(r_\ell(b'))$ is a class $\mu_m(x)$
+  (Definition~\ref{def:presheaf-chain-colimit}), and the value respects the
+  generating relation $(m,x)\sim(m+1,j_m(x))$: by
+  Lemma~\ref{lem:glue-action-independent},
+  $\glueactrep\varphi{m+\ell}x=\glueactrep\varphi{m+1+\ell}x$, and
+  $\glueactrep\varphi{m+1+\ell}x=\glueactrep\varphi{m+1+\ell}{(j_m(x))}$ because
+  $\chcomp j{m+1}{m+1+\ell}\circ j_m=\chcomp jm{m+1+\ell}$
+  (Lemma~\ref{lem:chain-composite}).
+
+  (2) The laws of a functor are checked on the classes $\mu_m(x)$, at the stage
+  $s=m+\ell$. Identities act as identities: the carried morphism of $\id_b$ is an
+  identity, its restriction map is the identity, and $\mu_s(\chcomp jms(x))=\mu_m(x)$
+  (Lemma~\ref{lem:presheaf-chain-colimit-up}). A composite $\psi\circ\varphi$ acts as
+  $\glueact\ell(\varphi)$ after $\glueact\ell(\psi)$, as composition in $\End Y$
+  requires (Definition~\ref{def:end-category}): carrying to the stage $s$ and the
+  restriction maps of $\modstage Xs$ preserve composites
+  (Definition~\ref{def:functor}), and $\glueact\ell(\varphi)$ may be computed on the
+  class $\mu_s(z)$ at the stage $s$ itself, by
+  Lemma~\ref{lem:glue-action-independent} and $\chcomp jss=\id$
+  (Lemma~\ref{lem:chain-composite}).
+\end{proof}
+
+\begin{lemma}[The actions restrict to the colimit and agree along the steps]
+  \label{lem:glue-action}
+  \lean{HomotopyHypothesis.Model.LaxSystem.actFunctor_upTo,
+    HomotopyHypothesis.Model.LaxSystem.actFunctor_step}
+  \leanok
+  \uses{def:glue-action-colimit, def:lax-system, def:object-sections, def:end-functor,
+    def:tower-composite, def:lax-system-colimit}
+  Let $\chain{\gext C}$ be a chain in $\Ext$ starting at a globular extension
+  $\gext C$, with objects $\gext C_\ell$ and steps $F_\ell$, let $(r_\ell)_\ell$ be a family
+  of inverses on objects of the composites $\chupto F\ell$, let
+  $(\modstage X\ell,i_\ell)_\ell$ be a lax system along $\chain{\gext C}$, let $Y$ be the
+  colimit of its restriction to the bottom (Definition~\ref{def:lax-system-colimit}),
+  and let $\glueact\ell\colon\gext C_\ell\to\End Y$ be the actions of the stages
+  (Definition~\ref{def:glue-action-colimit}). Then for every $\ell\in\mathbb N$:
+  \begin{enumerate}
+    \item[(1)] $\glueact\ell\circ\chupto F\ell=\hatX Y$ as functors
+      $\gext C\to\End Y$;
+    \item[(2)] $\glueact{\ell+1}\circ F_\ell=\glueact\ell$ as functors
+      $\gext C_\ell\to\End Y$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:functor-ext, def:object-sections, lem:glue-object-sections,
+    lem:tower-composite-laws, def:presheaf-hom, lem:presheaf-chain-colimit-up,
+    lem:glue-action-independent}
+  \leanok
+  Both equations of functors are proved by Lemma~\ref{lem:functor-ext}, in its version
+  with transport morphisms (Remark~\ref{rem:functor-ext}); in $\End Y$ a transport
+  morphism is the restriction map of $Y$ along a transport morphism of $\gext C$
+  (Remark~\ref{rem:end-not-op}).
+
+  (1) On objects, $r_\ell(\chupto F\ell(a))=a$
+  (Definition~\ref{def:object-sections}(1)). On morphisms, let $f\colon a\to a'$ be a
+  morphism of $\gext C$ and $s\ge\ell$. Carried to the stage $s$, the morphism
+  $\chupto F\ell(f)$ is $\chcomp F\ell s(\chupto F\ell(f))=\chupto Fs(f)$
+  (Lemma~\ref{lem:tower-composite-laws}(1)), so its action on the stage $s$ is the
+  restriction map of $\psres{\chupto Fs}{\modstage Xs}$ along $f$. These restriction
+  maps commute with the composites $\chcomp jms$ (Definition~\ref{def:presheaf-hom}),
+  and $\mu_s\circ\chcomp jms=\mu_m$ (Lemma~\ref{lem:presheaf-chain-colimit-up}). So
+  $\glueact\ell(\chupto F\ell(f))$ sends $\mu_m(x)$ to $\mu_m$ of the restriction of $x$
+  along $f$, which is the restriction of $\mu_m(x)$ along $f$ in $Y$, that is
+  $\hatX Y(f)(\mu_m(x))$.
+
+  (2) On objects, $r_{\ell+1}(F_\ell(b))=r_\ell(b)$
+  (Lemma~\ref{lem:glue-object-sections}). On morphisms, let $\varphi$ be a morphism
+  of $\gext C_\ell$ and $s\ge\ell+1$. The morphism $F_\ell(\varphi)$ of
+  $\gext C_{\ell+1}$, carried to the stage $s$, is
+  $\chcomp F{\ell+1}s(F_\ell(\varphi))=\chcomp F\ell s(\varphi)$
+  (Lemma~\ref{lem:tower-composite-laws}(3)), which is $\varphi$ carried to the stage
+  $s$. So the two actions agree on every representative computed at a stage
+  $s\ge\ell+1$, and hence on $Y$ (Lemma~\ref{lem:glue-action-independent}).
+\end{proof}
+
+\begin{definition}[The action of the top]
+  \label{def:glue-top}
+  \lean{HomotopyHypothesis.Model.LaxSystem.actGlobular,
+    HomotopyHypothesis.Model.LaxSystem.actCocone, HomotopyHypothesis.Model.LaxSystem.glueEnd}
+  \leanok
+  \uses{def:lax-system, def:object-sections, def:glue-action-colimit,
+    def:end-functor-globular, def:end-extension, def:tower-composite, def:chain-cocone,
+    def:ext-cat, def:rel-cellular, def:chain-colimit, def:lax-system-colimit}
+  Let $\chain{\gext C}$ be a chain in $\Ext$ starting at a globular extension
+  $\gext C$, with objects $\gext C_\ell$ and steps $F_\ell$, let $(r_\ell)_\ell$ be a family
+  of inverses on objects of the composites $\chupto F\ell$
+  (Definition~\ref{def:object-sections}(1)), let $(\modstage X\ell,i_\ell)_\ell$ be a lax
+  system along $\chain{\gext C}$, let $Y$ be the colimit of its restriction to the
+  bottom (Definition~\ref{def:lax-system-colimit}), and let
+  $\glueact\ell\colon\gext C_\ell\to\End Y$ be the actions of the
+  stages (Definition~\ref{def:glue-action-colimit}).
+  \begin{enumerate}
+    \item[(1)] For every $\ell\in\mathbb N$, the functor $\glueact\ell$ is regarded as
+      the morphism of globular extensions $\glueact\ell\colon\gext C_\ell\to\End Y$ of
+      Definition~\ref{def:end-functor-globular}(1), applied to
+      $G=\chupto F\ell\colon\gext C\to\gext C_\ell$ (Definition~\ref{def:tower-composite});
+      here $\End Y$ is the globular extension of Definition~\ref{def:end-extension}.
+    \item[(2)] The \emph{cocone of the actions} is the cocone
+      $(\glueact\ell)_\ell$ under $\chain{\gext C}$ in $\Ext$ with vertex $\End Y$
+      (Definitions~\ref{def:chain-cocone} and~\ref{def:ext-cat}).
+    \item[(3)] Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a
+      presentation $(\celltower T,\lambda)$ as a relative cellular morphism
+      (Definition~\ref{def:rel-cellular}) whose chain is $\chain{\gext C}$. The
+      \emph{action of the top} is the morphism of globular extensions
+      $\gluetop\colon\gext D\to\End Y$ with $\gluetop\circ\lambda_\ell=\glueact\ell$ for
+      every $\ell$: the mediating morphism from the colimit cocone $\lambda$ to the
+      cocone of the actions (Definition~\ref{def:chain-colimit}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:glue-action, def:end-functor-globular, def:chain-cocone, def:rel-cellular,
+    def:chain-colimit, lem:chain-colimit-desc}
+  \leanok
+  The construction is well defined. (1) By Lemma~\ref{lem:glue-action}(1),
+  $\glueact\ell\circ\chupto F\ell=\hatX Y$, which is the hypothesis of
+  Definition~\ref{def:end-functor-globular}(1). (2) By Lemma~\ref{lem:glue-action}(2),
+  $\glueact{\ell+1}\circ F_\ell=\glueact\ell$ as functors, hence as morphisms of
+  globular extensions, a morphism of globular extensions being determined by its
+  functor (Remark~\ref{rem:strict-morphisms}); this is the cocone condition of
+  Definition~\ref{def:chain-cocone}. (3) The cocone $\lambda$ is a colimit in $\Ext$
+  (Definition~\ref{def:rel-cellular}), so the mediating morphism exists and satisfies
+  $\gluetop\circ\lambda_\ell=\glueact\ell$ (Definition~\ref{def:chain-colimit} and
+  Lemma~\ref{lem:chain-colimit-desc}).
+\end{proof}
+
+\begin{definition}[The glued model]
+  \label{def:glue-model}
+  \lean{HomotopyHypothesis.Model.LaxSystem.glueModel,
+    HomotopyHypothesis.Model.LaxSystem.glueIso, HomotopyHypothesis.Model.LaxSystem.glueLeg}
+  \leanok
+  \uses{def:rel-cellular, def:lax-system, def:object-sections, def:glue-top,
+    def:model-of-end, def:restrict-model, def:lax-system-colimit}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a
+  presentation $(\celltower T,\lambda)$ as a relative cellular morphism, with chain
+  $\gext C=\gext C_0\to\gext C_1\to\cdots$ and steps $F_\ell$, let $(r_\ell)_\ell$ be a
+  family of inverses on objects of the composites $\chupto F\ell$
+  (Definition~\ref{def:object-sections}(1)), let $(\modstage X\ell,i_\ell)_\ell$ be a lax
+  system along this chain, let $Y$ be the colimit of its restriction to the bottom,
+  with legs $\mu_m$ (Definition~\ref{def:lax-system-colimit}), and let $\gluetop\colon\gext D\to\End Y$ be the action of
+  the top (Definition~\ref{def:glue-top}(3)).
+  \begin{enumerate}
+    \item[(1)] The \emph{glued model} is the model
+      $\modstage X\infty=\psres\gluetop{\evx Y}$ of $\gext D$, the model of $\gluetop$
+      (Definition~\ref{def:model-of-end}), with its isomorphism
+      $\modeliso\gluetop\colon Y\iso\psres F{\modstage X\infty}$.
+    \item[(2)] Its \emph{legs} are the morphisms of models
+      $v_\ell\colon\modstage X\ell\to\psres{\lambda_\ell}{\modstage X\infty}$ of $\gext C_\ell$
+      that send $x\in\modstage X\ell(b)$ to
+      $\mu_\ell(x)\in Y(r_\ell(b))=\modstage X\infty(\lambda_\ell(b))$; here $x$ is read
+      in $\modstage X\ell(\chupto F\ell(r_\ell(b)))
+      =(\psres{\chupto F\ell}{\modstage X\ell})(r_\ell(b))$, and
+      $\modstage X\infty(\lambda_\ell(b))=Y(\gluetop(\lambda_\ell(b)))=Y(r_\ell(b))$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:glue-top, lem:glue-action, def:tower-composite, def:model-of-end,
+    def:presheaf-hom, lem:glue-action-independent, lem:chain-composite}
+  \leanok
+  The construction is well defined, in two steps.
+
+  Step 1: the glued model. Since $\lambda_0=F$ and $\chupto F0=\id_{\gext C}$
+  (Definition~\ref{def:tower-composite}),
+  $\gluetop\circ F=\gluetop\circ\lambda_0=\glueact0=\glueact0\circ\chupto F0=\hatX Y$, by
+  Definition~\ref{def:glue-top}(3) and Lemma~\ref{lem:glue-action}(1). So
+  Definition~\ref{def:model-of-end} applies to $\gluetop$.
+
+  Step 2: the legs. On objects $\gluetop(\lambda_\ell(b))=\glueact\ell(b)=r_\ell(b)$, so
+  $v_\ell(x)$ lies in the stated set. The maps $v_\ell$ are natural
+  (Definition~\ref{def:presheaf-hom}): for a morphism $\varphi\colon b\to b'$ of
+  $\gext C_\ell$, the restriction map of $\modstage X\infty$ along $\lambda_\ell(\varphi)$
+  is $\gluetop(\lambda_\ell(\varphi))=\glueact\ell(\varphi)$, and
+  $\glueact\ell(\varphi)(\mu_\ell(x))=\mu_\ell(\modstage X\ell(\varphi)(x))$, by computing
+  the action at the stage $\ell$ itself (Lemma~\ref{lem:glue-action-independent}),
+  where $\varphi$ carried to the stage $\ell$ is $\varphi$ and $\chcomp j\ell\ell=\id$
+  (Lemma~\ref{lem:chain-composite}).
+\end{proof}
+
+\begin{theorem}[Gluing a lax system along a tower]
+  \label{thm:glue-exists}
+  \lean{HomotopyHypothesis.Model.exists_glue,
+    HomotopyHypothesis.Model.LaxSystem.glueLeg_isCompatible,
+    HomotopyHypothesis.Model.LaxSystem.glueLeg_isChainColimit}
+  \leanok
+  \uses{def:rel-cellular, def:lax-system, def:lax-compatible-family,
+    def:chain-colimit-unbundled, def:object-sections, def:glue-model,
+    def:restrict-model}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a
+  presentation $(\celltower T,\lambda)$ as a relative cellular morphism, with chain
+  $\gext C=\gext C_0\to\gext C_1\to\cdots$ and steps $F_\ell$, and let
+  $(\modstage X\ell,i_\ell)_\ell$ be a lax system along this chain.
+  \begin{enumerate}
+    \item[(1)] Let $(r_\ell)_\ell$ be a family of inverses on objects of the composites
+      $\chupto F\ell$ (Definition~\ref{def:object-sections}(1)), and let
+      $\modstage X\infty$ be the glued model, with legs $v_\ell$
+      (Definition~\ref{def:glue-model}). Then the family $(v_\ell)_\ell$ is compatible
+      (Definition~\ref{def:lax-compatible-family}), and its restriction to the bottom,
+      $\psres{\chupto F\ell}{v_\ell}\colon\psres{\chupto F\ell}{\modstage X\ell}\to
+      \psres F{\modstage X\infty}$, is a colimit cocone in $\Mod{\gext C}$ of the
+      restriction of the lax system to the bottom
+      (Definition~\ref{def:chain-colimit-unbundled}).
+    \item[(2)] In particular, there are a model $Z$ of $\gext D$ and a compatible
+      family of morphisms of models $v_\ell\colon\modstage X\ell\to\psres{\lambda_\ell}Z$
+      whose restriction to the bottom is a colimit cocone in $\Mod{\gext C}$ of the
+      restriction of the lax system to the bottom.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{def:glue-model, lem:glue-object-sections,
+    lem:presheaf-chain-colimit-cocone, lem:presheaf-hom-ext,
+    lem:model-chain-steps-colimit, lem:chain-colimit-unbundled-push,
+    def:object-sections}
+  \leanok
+  (1) Compatibility. Let $x\in\modstage X\ell(b)$. Then $v_\ell(x)=\mu_\ell(x)$ and
+  $(\psres{F_\ell}{v_{\ell+1}}\circ i_\ell)(x)=\mu_{\ell+1}(i_\ell(x))$, read at
+  $r_{\ell+1}(F_\ell(b))=r_\ell(b)$ (Definition~\ref{def:glue-model} and
+  Lemma~\ref{lem:glue-object-sections}). These elements are equal by the cocone
+  equation $\mu_{\ell+1}\circ j_\ell=\mu_\ell$ of the objectwise colimit
+  (Lemma~\ref{lem:presheaf-chain-colimit-cocone}), once the transports, all of them
+  restrictions of $Y$ along transport morphisms of $\gext C$, are composed
+  (Remark~\ref{rem:glue-transports}).
+
+  Colimit cocone. At an element the transports compose in the same way, and give
+  $\psres{\chupto F\ell}{v_\ell}=\modeliso\gluetop\circ\mu_\ell$ for every $\ell$
+  (Lemma~\ref{lem:presheaf-hom-ext}). The legs $\mu_\ell$ are a colimit cocone of the
+  restriction of the lax system to the bottom
+  (Lemma~\ref{lem:model-chain-steps-colimit}), and a colimit cocone moved along an
+  isomorphism of its vertex is a colimit cocone
+  (Lemma~\ref{lem:chain-colimit-unbundled-push}).
+
+  (2) Apply~(1) to the inverses on objects $\chuptoinv F\ell$ of the tower
+  (Definition~\ref{def:object-sections}(2)), with $Z=\modstage X\infty$.
+\end{proof}
+
+\begin{theorem}[The universal property of a gluing]
+  \label{thm:glue-universal}
+  \lean{HomotopyHypothesis.Model.glue_universal,
+    HomotopyHypothesis.Model.LaxSystem.glue_universal}
+  \leanok
+  \uses{def:rel-cellular, def:lax-system, def:lax-compatible-family,
+    def:chain-colimit-unbundled, def:restrict-model}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a
+  presentation $(\celltower T,\lambda)$ as a relative cellular morphism, with chain
+  $\gext C=\gext C_0\to\gext C_1\to\cdots$ and steps $F_\ell$, let
+  $(\modstage X\ell,i_\ell)_\ell$ be a lax system along this chain, let $Z$ be a model of
+  $\gext D$, and let $v_\ell\colon\modstage X\ell\to\psres{\lambda_\ell}Z$ be morphisms of
+  models of $\gext C_\ell$ whose restriction to the bottom
+  $\psres{\chupto F\ell}{v_\ell}\colon\psres{\chupto F\ell}{\modstage X\ell}\to\psres FZ$ is
+  a colimit cocone in $\Mod{\gext C}$ of the restriction of the lax system to the
+  bottom. Then for every model $W$ of $\gext D$ and every compatible family
+  $f_\ell\colon\modstage X\ell\to\psres{\lambda_\ell}W$ there is exactly one morphism of
+  models $t\colon Z\to W$ with $\psres{\lambda_\ell}t\circ v_\ell=f_\ell$ for every $\ell$.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:lax-compatible-family-cocone, lem:chain-colimit-unbundled-desc,
+    def:object-sections, lem:model-chain-steps-elt, lem:chain-steps-cocone-composite,
+    def:presheaf-hom, lem:chain-cocone-composite, def:end-square-category,
+    lem:functor-ext, lem:glue-object-sections, def:end-functor-globular,
+    def:chain-colimit, lem:chain-colimit-desc, lem:chain-colimit-hom-ext,
+    lem:hom-of-end-square, lem:restrict-faithful,
+    lem:chain-colimit-unbundled-hom-ext, thm:rel-cellular-bijective, lem:tower-composite-leg}
+  \leanok
+  Let $W$ and $f$ be as stated, and let $r_\ell=\chuptoinv F\ell$ be the inverses on
+  objects of the tower (Definition~\ref{def:object-sections}(2)), so that
+  $F(r_\ell(b))=\lambda_\ell(\chupto F\ell(r_\ell(b)))=\lambda_\ell(b)$ for every object $b$
+  of $\gext C_\ell$, the first equation by Lemma~\ref{lem:tower-composite-leg}. A morphism
+  $\varphi\colon b\to b'$ of $\gext C_\ell$ is thus read in the top as the morphism
+  $\lambda_\ell(\varphi)\colon F(r_\ell(b))\to F(r_\ell(b'))$ of $\gext D$.
+
+  Step 1: a morphism between the restrictions. The restriction of $f$ to the bottom
+  is a cocone (Lemma~\ref{lem:lax-compatible-family-cocone}), so the colimit cocone
+  gives a morphism of models $\beta\colon\psres FZ\to\psres FW$ with
+  $\beta\circ\psres{\chupto F\ell}{v_\ell}=\psres{\chupto F\ell}{f_\ell}$ for every $\ell$
+  (Lemma~\ref{lem:chain-colimit-unbundled-desc}).
+
+  Step 2: $\beta$ commutes with the stages read in the top. For $\varphi\colon b\to b'$
+  in $\gext C_\ell$, $\beta\circ Z(\lambda_\ell(\varphi))=W(\lambda_\ell(\varphi))\circ\beta$
+  as maps $Z(F(r_\ell(b')))\to W(F(r_\ell(b)))$. Indeed, every element of
+  $(\psres FZ)(r_\ell(b'))$ is $\psres{\chupto Fm}{v_m}(x)$ for some $m$ and some $x$
+  (Lemma~\ref{lem:model-chain-steps-elt}), hence $\psres{\chupto Fs}{v_s}(\chcomp jms(x))$
+  for $s=m+\ell$ (Lemma~\ref{lem:chain-steps-cocone-composite}). At the stage $s$, the
+  morphism $\psres{\chupto Fs}{v_s}$ carries the action of $\varphi$ on the stage $s$
+  to the restriction map of $Z$ along $\lambda_s(\chcomp F\ell s(\varphi))$, by the
+  naturality of $v_s$ (Definition~\ref{def:presheaf-hom}), and
+  $\lambda_s(\chcomp F\ell s(\varphi))=\lambda_\ell(\varphi)$
+  (Lemma~\ref{lem:chain-cocone-composite}). The same holds for $f$ and $W$, and
+  $\beta$ carries the one to the other by Step~1.
+
+  Step 3: the top acts on the commuting squares over $\beta$. By Step~2, for every
+  morphism $\varphi$ of $\gext C_\ell$ the pair of the restriction maps of $Z$ and of
+  $W$ along $\lambda_\ell(\varphi)$ is a commuting square over $\beta$
+  (Definition~\ref{def:end-square-category}), and
+  \[
+    b\mapsto r_\ell(b),\qquad
+    \varphi\mapsto\bigl(Z(\lambda_\ell(\varphi)),W(\lambda_\ell(\varphi))\bigr)
+  \]
+  is a functor $\gext C_\ell\to\Endsq\beta$. It restricts to $\hatX\beta$ along
+  $\chupto F\ell$, since $\lambda_\ell\circ\chupto F\ell=F$, and these functors agree for
+  consecutive stages,
+  since $\lambda_{\ell+1}\circ F_\ell=\lambda_\ell$ and $r_{\ell+1}(F_\ell(b))=r_\ell(b)$
+  (Lemma~\ref{lem:glue-object-sections}); both equations of functors are proved by
+  Lemma~\ref{lem:functor-ext}. By Definition~\ref{def:end-functor-globular}(2) they are
+  morphisms of globular extensions, and they form a cocone under the chain in $\Ext$;
+  the colimit $\lambda$ gives a morphism $U\colon\gext D\to\Endsq\beta$ with
+  $U\circ\lambda_\ell$ the $\ell$-th of them for every $\ell$
+  (Definition~\ref{def:chain-colimit} and Lemma~\ref{lem:chain-colimit-desc}). At
+  $\ell=0$ this gives $U\circ F=\hatX\beta$. The morphisms
+  $\Endcmp FZ\circ\pi_1\circ U$ and $\hatX Z$ agree after every leg $\lambda_\ell$, both
+  sending $\varphi$ to the restriction map along $\lambda_\ell(\varphi)$, so they are
+  equal (Lemma~\ref{lem:chain-colimit-hom-ext}); in the same way
+  $\Endcmp FW\circ\pi_2\circ U=\hatX W$.
+
+  Step 4: the morphism of the top. Lemma~\ref{lem:hom-of-end-square}, with
+  $U(F(a))=a$ from $U\circ F=\hatX\beta$, gives a morphism of models $t\colon Z\to W$
+  with $\psres Ft=\beta$. For every $\ell$, the morphisms $\psres{\lambda_\ell}t\circ v_\ell$
+  and $f_\ell$ have the same restriction along $\chupto F\ell$:
+  \[
+    \psres{\chupto F\ell}{(\psres{\lambda_\ell}t\circ v_\ell)}
+      =\psres Ft\circ\psres{\chupto F\ell}{v_\ell}
+      =\beta\circ\psres{\chupto F\ell}{v_\ell}=\psres{\chupto F\ell}{f_\ell}.
+  \]
+  The composite $\chupto F\ell$ is surjective on objects, every object $b$ of
+  $\gext C_\ell$ being $\chupto F\ell(r_\ell(b))$, so restriction along it is faithful
+  (Lemma~\ref{lem:restrict-faithful}), and $\psres{\lambda_\ell}t\circ v_\ell=f_\ell$.
+
+  Uniqueness. If a morphism of models $t'\colon Z\to W$ also satisfies
+  $\psres{\lambda_\ell}{t'}\circ v_\ell=f_\ell$ for every $\ell$, then, restricting along
+  $\chupto F\ell$ as in Step~4,
+  $\psres F{t'}\circ\psres{\chupto F\ell}{v_\ell}=\psres{\chupto F\ell}{f_\ell}
+  =\psres Ft\circ\psres{\chupto F\ell}{v_\ell}$ for every $\ell$. So $\psres F{t'}=\psres Ft$
+  (Lemma~\ref{lem:chain-colimit-unbundled-hom-ext}), and $t'=t$ by
+  Lemma~\ref{lem:restrict-faithful}, since $F$ is surjective on objects
+  (Theorem~\ref{thm:rel-cellular-bijective}).
+\end{proof}
+
+\begin{remark}[No compatibility is asked of the legs]
+  \label{rem:glue-no-compatibility}
+  Theorem~\ref{thm:glue-universal} asks nothing of the family $v$ beyond the colimit
+  property of its restriction to the bottom: $v$ need not be compatible, and the proof
+  uses no compatibility of $v$. The families given by Theorem~\ref{thm:glue-exists} are
+  compatible in addition. The proof of Theorem~\ref{thm:glue-universal} reads the
+  objects of the stages in $\gext C$ through the inverses on objects $\chuptoinv F\ell$
+  of the tower, while Theorem~\ref{thm:glue-exists}(1) is stated for every family of
+  inverses on objects; such a family is unique if it exists
+  (Remark~\ref{rem:object-sections}).
+\end{remark}
+
+\begin{corollary}[Morphisms between models of the top of a tower]
+  \label{cor:glue-hom}
+  \lean{HomotopyHypothesis.Model.exists_hom_of_legs,
+    HomotopyHypothesis.Globular.RelCellular.exists_hom_of_legs}
+  \leanok
+  \uses{def:rel-cellular, def:restrict-model}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions with a
+  presentation $(\celltower T,\lambda)$ as a relative cellular morphism, with chain
+  $\gext C=\gext C_0\to\gext C_1\to\cdots$ and steps $F_\ell$, let $Z_1$ and $Z_2$ be
+  models of $\gext D$, and let
+  $\beta_\ell\colon\psres{\lambda_\ell}{Z_1}\to\psres{\lambda_\ell}{Z_2}$, for
+  $\ell\in\mathbb N$, be morphisms of models of $\gext C_\ell$ with
+  $\beta_\ell=\psres{F_\ell}{\beta_{\ell+1}}$ for every $\ell$; here
+  $\psres{F_\ell}{(\psres{\lambda_{\ell+1}}{Z_k})}=\psres{\lambda_\ell}{Z_k}$ for $k=1,2$,
+  since $\lambda_{\ell+1}\circ F_\ell=\lambda_\ell$. Then there is exactly one morphism of
+  models $u\colon Z_1\to Z_2$ with $\psres{\lambda_\ell}u=\beta_\ell$ for every $\ell$.
+\end{corollary}
+
+\begin{proof}
+  \uses{def:lax-system, lem:chain-colimit-of-desc, def:lax-compatible-family,
+    thm:glue-universal}
+  \leanok
+  The model $Z_1$ gives a lax system along the chain: the models
+  $\psres{\lambda_\ell}{Z_1}$ of the stages, with the identifications
+  $\psres{\lambda_\ell}{Z_1}=\psres{F_\ell}{(\psres{\lambda_{\ell+1}}{Z_1})}$ as maps
+  (Definition~\ref{def:lax-system}). Its restriction to the bottom has every stage
+  equal to $\psres F{Z_1}$ and every step an identity, up to the transports of
+  Remark~\ref{rem:glue-transports}, and the restrictions of the identity morphisms of
+  the $\psres{\lambda_\ell}{Z_1}$ form a colimit cocone of it: a cocone $\delta$
+  factors through these legs by $\delta_0$, and only by $\delta_0$, since the leg at
+  $0$ is an identity (Lemma~\ref{lem:chain-colimit-of-desc}). The hypothesis on
+  $\beta$ says that $(\beta_\ell)_\ell$ is a compatible family out of this lax system
+  into $Z_2$ (Definition~\ref{def:lax-compatible-family}).
+  Theorem~\ref{thm:glue-universal}, applied with the model $Z_1$, the identities as
+  the family $v$, the model $W=Z_2$ and the family $f=\beta$, gives exactly one
+  morphism of models $u\colon Z_1\to Z_2$ with $\psres{\lambda_\ell}u\circ\id=\beta_\ell$
+  for every $\ell$.
+\end{proof}

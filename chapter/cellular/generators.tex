@@ -1,0 +1,147 @@
+\section{Generators with arities in the source}
+\label{sec:generator-systems}
+
+A generator system for a morphism $G \colon \gext{C} \to \gext{D}$ of
+globular extensions is a set of generators, each with an object of the source
+$\gext{C}$, its arity, and a cell of the target $\gext{D}$ at the image of the
+arity. It records the cell only, not a parallel pair that the cell fills.
+Filler data over $G$ give a generator system, and so does every presentation
+of a relative cellular morphism $F \colon \gext{C} \to \gext{D}$: its
+generators are those of the tower, a generator has as its arity the object of
+$\gext{C}$ that corresponds to the object of its pair under the bijections on
+objects of Lemma~\ref{lem:tower-composite-bijective}, and its cell is its
+filler in $\gext{D}$. The restriction theorems of
+Chapter~\ref{ch:complex-restriction} are stated for generator systems.
+
+\begin{definition}[Generator system]
+  \label{def:generator-system}
+  \lean{HomotopyHypothesis.Globular.GenSystem, HomotopyHypothesis.Globular.GenSystem.ofFiller}
+  \leanok
+  \uses{def:globular-functor, def:cell, def:filler-data}
+  \begin{enumerate}
+    \item[(1)] Let $G \colon \gext{C} \to \gext{D}$ be a morphism of globular
+      extensions. A \emph{generator system} $\Gamma$ for $G$ consists of a set
+      $\towerGens{\Gamma}$, whose elements are the \emph{generators} of
+      $\Gamma$, and, for each generator $g$, an object $\arity{g}$ of
+      $\gext{C}$, the \emph{arity} of $g$, a natural number $\gendim{g}$, and a
+      $(\gendim{g} + 1)$-cell
+      $\genfill{g} \in \Cells{\gext{D}}{\gendim{g}+1}{G(\arity{g})}$ of
+      $\gext{D}$ at the image of the arity.
+    \item[(2)] Let $F \colon \gext{C} \to \gext{C}'$ be a morphism of globular
+      extensions and $K = (I, p, h) \in \Fill(F)$, where $p_i$ is of dimension
+      $n_i$ at $X_i$. The \emph{generator system of $K$} is the generator
+      system $\gensys{K}$ for $F$ with $\towerGens{\gensys{K}} = I$, in which
+      the generator $i$ has the arity $X_i$, the number $n_i$, and the
+      $(n_i+1)$-cell $h_i \in \Cells{\gext{C}'}{n_i+1}{F(X_i)}$, the filler of
+      $F(p_i)$ named by $K$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[The generator system of a presentation]
+  \label{def:presentation-generators}
+  \lean{HomotopyHypothesis.Globular.RelCellular.genArity, HomotopyHypothesis.Globular.RelCellular.genSystem}
+  \leanok
+  \uses{def:globular-functor, def:rel-cellular, def:tower-generator, def:gen-filler, def:object-sections, def:generator-system, def:transport}
+  Let $F \colon \gext{C} \to \gext{D}$ be a morphism of globular extensions
+  and $P = (\celltower{T}, \lambda)$ a presentation of $F$ as a relative
+  cellular morphism, where $\celltower{T}$ has chain
+  $\gext{C} = \gext{C}_0 \to \gext{C}_1 \to \cdots$, steps
+  $F_n \colon \gext{C}_n \to \gext{C}_{n+1}$ and filler data
+  $K_n = (I_n, p_n, h_n)$. For a generator
+  $g = (n, i) \in \towerGens{\celltower{T}}$, let $S_g$ be the object of
+  $\gext{C}_n$ at which its pair $p_g = p_{n,i}$ lies.
+  \begin{enumerate}
+    \item[(1)] The \emph{arity} of $g$ is the object
+      $\arity{g} = \chuptoinv{F}{n+1}(F_n(S_g))$ of $\gext{C}$: the object
+      that the composite $\chupto{F}{n+1}$ of the first $n + 1$ steps carries
+      to $F_n(S_g)$, read through the inverses on objects of $\celltower{T}$.
+    \item[(2)] The \emph{generator system of $P$} is the generator system
+      $\gensys{P}$ for $F$ with $\towerGens{\gensys{P}} =
+      \towerGens{\celltower{T}}$, in which the generator $g$ has the arity
+      $\arity{g}$, the number $\gendim{g}$ equal to the dimension of $p_g$, and
+      the cell $\genfill{g} = e_g \circ \lambda_{n+1}(h_{n,i})$ at
+      $F(\arity{g})$. Here $\lambda_{n+1}(h_{n,i})$ is the filler of $g$ in
+      $\gext{D}$ (Definition~\ref{def:gen-filler}), a
+      $(\gendim{g}+1)$-cell of $\gext{D}$ at the object
+      $\lambda_{n+1}(F_n(S_g))$, and
+      $e_g \colon \lambda_{n+1}(F_n(S_g)) \to F(\arity{g})$ is the transport
+      morphism of the equation $\lambda_{n+1}(F_n(S_g)) = F(\arity{g})$
+      (Definition~\ref{def:transport}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:tower-composite-leg, def:object-sections}
+  \leanok
+  The cell $\genfill{g}$ lies at the object $F(\arity{g})$, as
+  Definition~\ref{def:generator-system} requires for a generator system
+  for $F$. Indeed, by Definition~\ref{def:object-sections},
+  $\chupto{F}{n+1}(\arity{g}) = F_n(S_g)$, so
+  $\lambda_{n+1}(F_n(S_g)) = \lambda_{n+1}(\chupto{F}{n+1}(\arity{g}))
+  = F(\arity{g})$ by Lemma~\ref{lem:tower-composite-leg}. In the
+  formalization this equation of objects does not hold by definition, and
+  $\genfill{g}$ is the filler $\lambda_{n+1}(h_{n,i})$ followed by the
+  transport morphism of the equation (Remark~\ref{rem:transport}).
+\end{proof}
+
+\begin{lemma}[The arity of a generator]
+  \label{lem:presentation-generator-arity}
+  \lean{HomotopyHypothesis.Globular.RelCellular.genArity_spec, HomotopyHypothesis.Globular.RelCellular.genArity_eq}
+  \leanok
+  \uses{def:globular-functor, def:rel-cellular, def:tower-generator, def:presentation-generators, def:object-sections}
+  Let $F \colon \gext{C} \to \gext{D}$ be a morphism of globular extensions
+  and $P = (\celltower{T}, \lambda)$ a presentation of $F$ as a relative
+  cellular morphism, where $\celltower{T}$ has steps
+  $F_n \colon \gext{C}_n \to \gext{C}_{n+1}$. Let
+  $g = (n, i) \in \towerGens{\celltower{T}}$ be a generator whose pair lies at
+  the object $S_g$ of $\gext{C}_n$. Then
+  \begin{enumerate}
+    \item[(1)] $\lambda_{n+1}(F_n(S_g)) = F(\arity{g})$, and
+    \item[(2)] $\arity{g} = \chuptoinv{F}{n}(S_g)$: the arity of $g$ is the
+      object of $\gext{C}$ that the composite $\chupto{F}{n}$ of the first $n$
+      steps carries to $S_g$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:tower-composite-leg, def:object-sections, def:tower-composite}
+  \leanok
+  (1) By Definition~\ref{def:object-sections},
+  $\chupto{F}{n+1}(\arity{g}) = F_n(S_g)$, so
+  $\lambda_{n+1}(F_n(S_g)) = \lambda_{n+1}(\chupto{F}{n+1}(\arity{g}))
+  = F(\arity{g})$ by Lemma~\ref{lem:tower-composite-leg}.
+  (2) Let $a = \chuptoinv{F}{n}(S_g)$, so that $\chupto{F}{n}(a) = S_g$
+  (Definition~\ref{def:object-sections}). By the recursive clause of
+  Definition~\ref{def:tower-composite},
+  $\chupto{F}{n+1}(a) = F_n(\chupto{F}{n}(a)) = F_n(S_g)$, and applying the
+  inverse $\chuptoinv{F}{n+1}$ gives
+  $a = \chuptoinv{F}{n+1}(F_n(S_g)) = \arity{g}$.
+\end{proof}
+
+\begin{remark}[Arities in the source]
+  \label{rem:generator-arities}
+  On paper the objects of every extension $\gext{C}_n$ of the tower are
+  identified with those of $\gext{C}$ along the bijections $\chupto{F}{n}$
+  (Lemma~\ref{lem:tower-composite-bijective}). The arity $\arity{g}$ is then
+  the object $S_g$ of the pair of $g$, and the filler of $g$ lies at
+  $F(\arity{g})$, as Lemma~\ref{lem:presentation-generator-arity}(1) states.
+  The formalization keeps the objects of the extensions $\gext{C}_n$ apart
+  from those of $\gext{C}$. It defines the arity through the composite of the
+  first $n + 1$ steps, not through that of the first $n$, because the filler of
+  $g$ in
+  $\gext{D}$ is the image under $\lambda_{n+1}$ of a cell of $\gext{C}_{n+1}$
+  at $F_n(S_g)$; then part~(1) of the lemma needs only the equation
+  $\lambda_{n+1} \circ \chupto{F}{n+1} = F$. The description through the
+  composite of the first $n$ steps is part~(2).
+
+  The arities are objects of the source because of the restriction theorems
+  of Chapter~\ref{ch:complex-restriction}. For a model $Y$ of $\gext{D}$, these
+  theorems give presentations of relative cell complexes of models of
+  $\gext{C}$ in which the cells attached for the generators are indexed by
+  pairs $(g, w)$ of a generator $g$ and an element $w$ of $Y$ at the object
+  $F(\arity{g})$, and the cell of index $(g, w)$ is attached at a step $m$ such
+  that $w$ lies in stage $m$ of the presentation
+  (Definition~\ref{def:in-stage}). That condition makes sense because $w$ is
+  an element of the restriction of $Y$ along $F$, a model of $\gext{C}$, at
+  the object $\arity{g}$ of $\gext{C}$.
+\end{remark}

@@ -1,0 +1,58 @@
+% Chapter "Coherators": opening prose. The sections follow in coherators.tex, pairsums.tex,
+% operations.tex, cells.tex and composites.tex.
+
+This chapter defines coherators and global contractions, and then the binary globular sums,
+composition operations, and the composites, reversals and identity cells of the cells of models
+that composition operations define. A coherator is a cellular globular extension in which every
+parallel pair has a filler (Definition~\ref{def:coherator}); its models are Grothendieck
+$\infty$-groupoids. A global contraction $\kappa$ of a globular extension $\gext E$ assigns to
+every parallel pair of $\gext E$ a filler of it (Definition~\ref{def:global-contraction}). A
+globular extension has a global contraction if and only if every parallel pair of it has a filler
+(Lemma~\ref{lem:global-contraction-exists}), so every coherator has one. Along every morphism into
+$\gext E$, a global contraction supplies fillers of the image pairs of filler data
+(Definition~\ref{def:contraction-fillers}).
+
+Let $\gext E$ be a globular extension. For $j<p$ and $j<q$, the binary globular sum $\pairsum pjq$
+is the vertex of the chosen colimit cocone, in $\gext E$, of the image under $\incl$ of the diagram
+$\D p\leftarrow\D j\rightarrow\D q$ formed by the source face and the target face, with legs
+$\pleg0$ and $\pleg1$ (Definition~\ref{def:pair-sum}). A morphism out of it is given by two
+morphisms that satisfy one gluing equation (Lemma~\ref{lem:pair-sum-desc}). The extensions
+$\pext1\varepsilon$ and $\pext0\varepsilon$ send the globe at position $1$, respectively $0$, to
+the $\varepsilon$-face of a globe of one dimension more, and two consecutive extensions at the same
+position satisfy the relations of the faces of the globes (Definition~\ref{def:pair-sum-extend} and
+Lemma~\ref{lem:pair-sum-extend}).
+
+Composition operations $\cops$ on $\gext E$ are cells of $\gext E$, at the binary globular sums and
+at the globes, that fill prescribed parallel pairs (Definition~\ref{def:composition-operations});
+no equation relates two operations. The first left pair is formed by the source of the cell at
+position $1$ and the target of the cell at position $0$ of $\pairsum{j+1}j{j+1}$, and the left
+successor pair of a $b$-cell $w$ at $\pairsum{j+1}jb$ is formed by $\pext1\sigmaf\circ w$ and
+$\pext1\tauf\circ w$ (Definitions~\ref{def:whisker-first-pairs}
+and~\ref{def:whisker-successor-left}); the right pairs are formed in the same way at position $0$
+(Definition~\ref{def:whisker-successor-right}). The reversal pair is formed by the images of the
+target face and of the source face of $\D{j+1}$, and the identity pair by the identity of $\incl(\D
+j)$ taken twice (Definition~\ref{def:reversal-identity-pairs}).
+
+Let $Y$ be a model of $\gext E$. The face with label $\varepsilon$ of a $b$-cell $x$ in a dimension
+$a<b$ is the restriction $\modres{\varepsilon_{a,b}}x$, and a face of a face is a face
+(Definition~\ref{def:iterated-face} and Lemma~\ref{lem:iterated-face-face}). Since $Y$ is a model,
+an element of $Y$ at $\pairsum pjq$ is given by two cells that satisfy the gluing equation, its
+components (Definition~\ref{def:pair-element} and Lemma~\ref{lem:pair-element}), and restricting
+it along an extension replaces one component by a face of it (Lemma~\ref{lem:pair-element-extend}).
+The composite $m\whcomp jx$ of a $(j+1)$-cell $m$ after a $b$-cell $x$ of $Y$ is the restriction
+of the element $\pairof mx$ along the left whiskering operation $\whopL jb$, and the reversal and
+the identity cell of a cell are its restrictions along the reversal and the identity operations
+(Definitions~\ref{def:ops-composites} and~\ref{def:ops-identity-cells}). Their faces are computed
+from the equations that say that each operation fills its pair, and morphisms of models preserve
+them (Section~\ref{sec:aracoherators-composites}). Chapter~\ref{ch:aracoherators} obtains
+composition operations from admissible contractions and from global contractions.
+
+Three points are not standard. First, being a coherator is a property, and the cellular structure
+may be over any globular completion, not only over $\Th$ (Remark~\ref{rem:coherator-unfolded}). A
+global contraction is data, and no notion bundles it with a coherator
+(Remark~\ref{rem:global-contraction-data}). Second, composition operations are data on a globular
+extension, and no equation relates two operations: no associativity, unit or inverse law is
+imposed, and the reversal of a cell exchanges its source and its target without being asserted to
+be an inverse (Remarks~\ref{rem:composition-operations} and~\ref{rem:ops-identity-cells}). Third,
+in the formalization the dimensions of the faces of the globes are variables, so that no cell is
+transported along an equation between dimensions (Remark~\ref{rem:pair-sum-extend}).

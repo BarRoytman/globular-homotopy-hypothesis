@@ -1,0 +1,565 @@
+% Section "The cylinders of the globe and boundary complexes" of the chapter "Cylinders of globes and boundaries".
+% Lean: HomotopyHypothesis/GlobeCylinders/Complexes.lean, Cylinders.lean, GlobularCells.lean, Constant.lean,
+% ConstantExists.lean, Collapse.lean, CollapseEquations.lean.
+% Hypothesis ledger: blueprint/ledger/globecylinders-cylinders.md.
+\section{The cylinders of the globe and boundary complexes}
+\label{sec:globecylinders-cylinders}
+
+This section fixes the cylinders of the globe models and of the boundary models, the maps between
+them along the boundary inclusions, the hemispheres and the morphisms naming cells, the constant
+homotopies of the complexes closed under faces, among them the boundary models, and the collapse of
+the cylinder of a globe. The boundary model $\modbdmodel n$ is made a complex by choosing a
+presentation (Lemma~\ref{lem:boundary-model-complex}), and the globe model $\Dm n$ is the
+representable complex of the point table $\pt n$
+(Definition~\ref{def:representable-complex} and Lemma~\ref{lem:table-representable-point}). Every
+morphism of models between complexes is a morphism of pairs under the empty model between the pairs
+with the empty set of indices, so the maps of cylinders of Definition~\ref{def:pair-cylinder-map}
+give the maps between the cylinders, which commute with the bottoms and the tops. The attached
+cells of $\Dm n$ are $\modgen n$ and its proper faces, and those of $\modbdmodel n$ are the cells
+$\bdcell k\varepsilon n$; the constant homotopy and the collapse are given by their components at
+these cells.
+
+The statements on cylinders take $\Theta$ a globular completion, $\gext E$ a presented extension
+over $\Theta$ with composition operations $\cops$ on its globular extension, and $\Phi$ a consistent
+filler set on $\gext E$ defined at every marked generator
+(Definitions~\ref{def:consistent-filler-set} and~\ref{def:filler-set-defined-everywhere}); each
+statement states its hypotheses. A morphism of models $g_v\colon\Dm k\to Y$ names a $k$-cell $v$ of
+$Y$, $g_v=\yelt v$ (Definition~\ref{def:globe-model-maps}).
+
+\subsection{The globe and boundary complexes}
+
+\begin{definition}[The boundary complex]
+  \label{def:boundary-complex}
+  \lean{HomotopyHypothesis.GlobeCylinders.bdryComplex,
+    HomotopyHypothesis.GlobeCylinders.bdryComplexLabel,
+    HomotopyHypothesis.GlobeCylinders.bdryGlobCell}
+  \leanok
+  \uses{def:presented-complex, def:boundary-model-construction, def:chain-composite,
+    def:attaches-exactly}
+  Let $\gext E$ be a globular extension and $n\ge0$. For $k<n$ and a label
+  $\varepsilon\in\{\sigmaf,\tauf\}$ let $\bdcell k\varepsilon n=\chcomp e{k+1}n(c^k_\varepsilon)$, the
+  image in $\modbdmodel n$ of the cell $c^k_\varepsilon$ attached to $\modbdmodel k$
+  (Definition~\ref{def:boundary-model-construction}). Fix, once and for all, a presentation $Q_n$ of
+  $\chcomp e0n\colon\modempty\to\modbdmodel n$ as a relative cell complex that attaches exactly the
+  cells $\bdcell k\varepsilon n$, together with a bijection
+  \[
+    \bdlabel n\colon\modidx{Q_n}\to\{(k,\varepsilon)\mid k<n,\ \varepsilon\in\{\sigmaf,\tauf\}\}
+  \]
+  that witnesses it: $\modcellof{Q_n}a=(k,\bdcell k\varepsilon n)$ for every index $a$ with
+  $\bdlabel n(a)=(k,\varepsilon)$. The \emph{boundary complex} is the complex
+  $(\modbdmodel n,\chcomp e0n,Q_n)$ over $\gext E$, written $\modbdmodel n$ again, and
+  $\bdlabel n(a)$ is the \emph{position} of the index $a$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:boundary-model-complex}
+  The choice is possible by Lemma~\ref{lem:boundary-model-complex}. A presentation that attaches
+  exactly a family of cells comes with a bijection from its index set onto the index set of the
+  family that matches the attached cells (Definition~\ref{def:attaches-exactly}); for the presentation
+  of the lemma this is $\bdlabel n$.
+\end{proof}
+
+\begin{definition}[Complexes closed under faces]
+  \label{def:face-closed-complex}
+  \lean{HomotopyHypothesis.GlobeCylinders.IsFaceClosed}
+  \leanok
+  \uses{def:presented-complex, def:presentation-index, def:iterated-face}
+  Let $\gext E$ be a globular extension. A complex $Z$ over $\gext E$ is \emph{closed under faces}
+  if every proper face of an attached cell of $Z$ is an attached cell: for every index $a$ whose
+  attached cell $z_a$ has dimension $k$, every $i<k$ and every label $\varepsilon$, there is an index
+  $b$ with $z_b=\modres{\varepsilon_{i,k}}{z_a}$ (Definition~\ref{def:iterated-face}).
+\end{definition}
+
+\begin{lemma}[The attached cells of the globe complexes]
+  \label{lem:globe-complex-cells}
+  \lean{HomotopyHypothesis.GlobeCylinders.globeComplex_cellOf,
+    HomotopyHypothesis.GlobeCylinders.globeComplex_attached}
+  \leanok
+  \uses{def:representable-complex, def:point-table, def:globe-cell, def:iterated-face}
+  Let $\gext E$ be a globular extension and $n\ge0$, and regard $\Dm n$ as the representable complex
+  of the point table $\pt n$.
+  \begin{enumerate}
+    \item[(1)] The attached cell of every index is the generic cell $\modgen n$ or a face
+      $\modres{\varepsilon_{k,n}}{\modgen n}$ of it, for some $k<n$ and some label $\varepsilon$.
+    \item[(2)] The generic cell $\modgen n$ and each of its proper faces are attached cells.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:representable-complex-cells, cor:representable-complex-index, rem:globe-description}
+  The cells of $\gs{\pt n}$ are the classes $[L_0,y]$ of the morphisms of globes $y\colon D_k\to
+  D_n$, and the generating cell of $[L_0,y]$ is the morphism $\iota(y)$ of $\Dm n$
+  (Definition~\ref{def:table-cell-map}). A morphism $D_k\to D_n$ is the identity when $k=n$ and a
+  face $\varepsilon_{k,n}$ when $k<n$ (Remark~\ref{rem:globe-description}), and $\iota(\id)=\modgen n$,
+  $\iota(\varepsilon_{k,n})=\modres{\varepsilon_{k,n}}{\modgen n}$. Part~(1) follows from
+  Lemma~\ref{lem:representable-complex-cells}, and part~(2) from
+  Corollary~\ref{cor:representable-complex-index} applied to the cells $[L_0,\id]$ and
+  $[L_0,\varepsilon_{k,n}]$.
+\end{proof}
+
+\begin{definition}[The hemispheres by label]
+  \label{def:hemispheres-by-label}
+  \lean{HomotopyHypothesis.GlobeCylinders.bdryHemi}
+  \leanok
+  \uses{def:hemisphere-maps, def:boundary-model-construction}
+  Let $\gext E$ be a globular extension and $n\ge0$. For a label $\varepsilon$, the hemisphere
+  $\bdhemi\varepsilon n\colon\Dm n\to\modbdmodel{n+1}$ is $\mhemis{\modbdu{n+1}}$ if
+  $\varepsilon=\sigmaf$ and $\mhemit{\modbdu{n+1}}$ if $\varepsilon=\tauf$
+  (Definition~\ref{def:hemisphere-maps}): the morphism naming the member $c^n_\varepsilon$ of
+  $\modbdu{n+1}=(c^n_\sigmaf,c^n_\tauf)$.
+\end{definition}
+
+\begin{lemma}[The attached cells of the boundary complex]
+  \label{lem:boundary-complex-cells}
+  \lean{HomotopyHypothesis.GlobeCylinders.cellFace_bdryGlobCell,
+    HomotopyHypothesis.GlobeCylinders.bdryIncl_bdryGlobCell}
+  \leanok
+  \uses{def:boundary-complex, def:boundary-inclusion-family, def:iterated-face, def:globe-cell}
+  Let $\gext E$ be a globular extension.
+  \begin{enumerate}
+    \item[(1)] For $i<k<n$ and labels $\varepsilon$, $\varepsilon'$,
+      $\modres{\varepsilon'_{i,k}}{\bdcell k\varepsilon n}=\bdcell i{\varepsilon'}n$.
+    \item[(2)] For $k<n$ and a label $\varepsilon$, the boundary inclusion
+      $\bdinc n\colon\modbdmodel n\to\Dm n$ (Definition~\ref{def:boundary-inclusion-family})
+      satisfies $\bdinc n(\bdcell k\varepsilon n)=\modres{\varepsilon_{k,n}}{\modgen n}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:is-attachment, thm:attachment-exists, lem:chain-composite, lem:iterated-face-face,
+    lem:boundary-inclusion-bdry, lem:presheaf-bdry-face}
+  (1) First let $k=m+1$ and $i=m$. The cell $c^{m+1}_\varepsilon$ is attached to $\modbdmodel{m+1}$
+  along $\modbdu{m+1}=(c^m_\sigmaf,c^m_\tauf)$, read in $\modbdmodel{m+1}$, so by condition~(1) of
+  Definition~\ref{def:is-attachment} (Theorem~\ref{thm:attachment-exists}) its face with label
+  $\varepsilon'$ is $e_{m+1}(c^m_{\varepsilon'})$. Its image under $\chcomp e{m+2}n$ is
+  $\chcomp e{m+2}n(e_{m+1}(c^m_{\varepsilon'}))=\bdcell m{\varepsilon'}n$, since
+  $\chcomp e{m+2}n\circ e_{m+1}=\chcomp e{m+1}n$ (Lemma~\ref{lem:chain-composite}), and morphisms
+  commute with faces. For $i<m$, the face in dimension $i$ is a face of the source
+  (Lemma~\ref{lem:iterated-face-face}(1)), and induction on $k$ concludes.
+
+  (2) There is no $k<0$; let $n=m+1$. For $k=m$, $\bdcell m\varepsilon{m+1}=c^m_\varepsilon$, and
+  $\bdinc{m+1}(\modbdu{m+1})$ is the boundary of $\modgen{m+1}$
+  (Lemma~\ref{lem:boundary-inclusion-bdry}); its member with label $\varepsilon$ is the face
+  $\modres{\varepsilon_{m,m+1}}{\modgen{m+1}}$ (Lemma~\ref{lem:presheaf-bdry-face}). For $k<m$,
+  $\bdcell k\varepsilon{m+1}$ is the face of $c^m_\sigmaf$ with label $\varepsilon$ in dimension $k$
+  by~(1), and $\bdinc{m+1}$ commutes with faces; a face of the face
+  $\modres{\sigmaf_{m,m+1}}{\modgen{m+1}}$ is a face of $\modgen{m+1}$
+  (Lemma~\ref{lem:iterated-face-face}(1)).
+\end{proof}
+
+\begin{lemma}[The hemispheres on the cells of the globe]
+  \label{lem:hemisphere-cells}
+  \lean{HomotopyHypothesis.GlobeCylinders.bdryHemi_globeCell,
+    HomotopyHypothesis.GlobeCylinders.bdryHemi_cellFace}
+  \leanok
+  \uses{def:hemispheres-by-label, def:boundary-complex, def:globe-cell, def:iterated-face}
+  Let $\gext E$ be a globular extension, $n\ge0$ and $\varepsilon$ a label. Then
+  $\bdhemi\varepsilon n(\modgen n)=\bdcell n\varepsilon{n+1}$, and for $k<n$ and a label
+  $\varepsilon'$,
+  \[
+    \bdhemi\varepsilon n\bigl(\modres{\varepsilon'_{k,n}}{\modgen n}\bigr)=\bdcell k{\varepsilon'}{n+1}.
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:globe-model-represents, lem:chain-composite, lem:boundary-complex-cells,
+    lem:iterated-face-face}
+  The hemisphere names $c^n_\varepsilon$, so it sends $\modgen n$ to $c^n_\varepsilon$
+  (Lemma~\ref{lem:globe-model-represents}), which is $\bdcell n\varepsilon{n+1}$ since
+  $\chcomp e{n+1}{n+1}$ is the identity (Lemma~\ref{lem:chain-composite}). The hemisphere commutes
+  with faces (Lemma~\ref{lem:iterated-face-face}(2)), and the face of $\bdcell n\varepsilon{n+1}$ with
+  label $\varepsilon'$ in dimension $k$ is $\bdcell k{\varepsilon'}{n+1}$
+  (Lemma~\ref{lem:boundary-complex-cells}(1)).
+\end{proof}
+
+\begin{lemma}[Globe and boundary complexes are closed under faces]
+  \label{lem:globe-complexes-face-closed}
+  \lean{HomotopyHypothesis.GlobeCylinders.tableRepComplex_isFaceClosed,
+    HomotopyHypothesis.GlobeCylinders.bdryComplex_isFaceClosed}
+  \leanok
+  \uses{def:face-closed-complex, def:representable-complex, def:boundary-complex}
+  Let $\gext E$ be a globular extension.
+  \begin{enumerate}
+    \item[(1)] For every table $T$, the representable complex of $T$ is closed under faces.
+    \item[(2)] For every $n\ge0$, the boundary complex $\modbdmodel n$ is closed under faces.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:representable-complex-cells, cor:representable-complex-index, lem:boundary-complex-cells}
+  (1) The attached cell of an index is the generating cell of a cell $e$ of $\gs T$
+  (Lemma~\ref{lem:representable-complex-cells}). The generating cells form a morphism of globular
+  sets (Definition~\ref{def:table-representable}), so the faces of the generating cell of $e$ are
+  the generating cells of the faces of $e$, which are the attached cells of their indices
+  (Corollary~\ref{cor:representable-complex-index}).
+
+  (2) The attached cell of an index at position $(k,\varepsilon)$ is $\bdcell k\varepsilon n$, and its
+  face with label $\varepsilon'$ in dimension $i<k$ is $\bdcell i{\varepsilon'}n$
+  (Lemma~\ref{lem:boundary-complex-cells}(1)), the attached cell of the index at position
+  $(i,\varepsilon')$.
+\end{proof}
+
+\subsection{Cylinders of complexes}
+
+For a complex $Z$ over $\gext E$, the pair $(Z,\varnothing)$ has no cell in its subcomplex: the base
+map out of the empty model is injective on cells and the empty model has no cell
+(Lemma~\ref{lem:submodel-on-empty}), and two morphisms out of the empty model are equal. So every
+morphism of models $f\colon Z\to Z'$ between complexes is a morphism of pairs under the empty model
+from $(Z,\varnothing)$ to $(Z',\varnothing)$ (Definition~\ref{def:pair-morphism-under}).
+
+\begin{definition}[Cylinders of complexes]
+  \label{def:complex-cylinders}
+  \lean{HomotopyHypothesis.Model.RelComplex.emptyPair, HomotopyHypothesis.GlobeCylinders.complexCyl,
+    HomotopyHypothesis.GlobeCylinders.complexCylMap}
+  \leanok
+  \uses{def:presented-complex, def:complex-pair, def:chosen-pair-cylinder, def:pair-cylinder-map,
+    def:consistent-filler-set, def:filler-set-defined-everywhere}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, and $\Phi$ a consistent filler set on
+  $\gext E$ defined at every marked generator.
+  \begin{enumerate}
+    \item[(1)] For a complex $Z$ over $\gext E$, $(Z,\varnothing)$ is the pair formed by $Z$ and the
+      empty set of indices, and its cylinder is the chosen cylinder $\pcyl Z\varnothing$ relative to
+      $\Phi$ (Definition~\ref{def:chosen-pair-cylinder}), with datum $(\beta_Z,\theta_Z,\nu_Z)$.
+    \item[(2)] For complexes $Z$ and $Z'$ over $\gext E$ and a morphism of models $f\colon Z\to Z'$,
+      the map $\pcylmap f\colon\pcyl Z\varnothing\to\pcyl{Z'}\varnothing$ is the map along the
+      morphism of pairs $f$ (Definition~\ref{def:pair-cylinder-map}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:filler-set-defined-everywhere, def:pair-morphism-under}
+  (1) The empty set is closed, and $\Phi$ is defined at the faces of $(Z,\varnothing)$
+  (Lemma~\ref{lem:filler-set-defined-everywhere}(a)), so the chosen cylinder is defined. (2) The
+  morphism $f$ is a morphism of pairs under the empty model, as said before the definition. The datum
+  of $\pcyl{Z'}\varnothing$ is compatible, hence compatible at every cell and its faces
+  (Lemma~\ref{lem:filler-set-defined-everywhere}(c)), in particular at the images of the attached
+  cells of $Z$.
+\end{proof}
+
+\begin{lemma}[Maps of cylinders of complexes]
+  \label{lem:complex-cylinder-maps}
+  \lean{HomotopyHypothesis.GlobeCylinders.complexCylMap_comp_bot,
+    HomotopyHypothesis.GlobeCylinders.complexCylMap_comp_top,
+    HomotopyHypothesis.GlobeCylinders.value_complexCylMap}
+  \leanok
+  \uses{def:complex-cylinders, def:pair-values}
+  Let $\Theta$, $\gext E$, $\cops$ and $\Phi$ be as in Definition~\ref{def:complex-cylinders}, $Z$
+  and $Z'$ complexes over $\gext E$ and $f\colon Z\to Z'$ a morphism of models.
+  \begin{enumerate}
+    \item[(a)] $\pcylmap f\circ\beta_Z=\beta_{Z'}\circ f$ and $\pcylmap f\circ\theta_Z=\theta_{Z'}\circ
+      f$.
+    \item[(b)] Let $z$ be a cell of $Z$ at which the canonical cell of $\pcyl Z\varnothing$ is
+      defined and equals $y$. Then the canonical cell of $\pcyl{Z'}\varnothing$ at $f(z)$ is defined
+      and equals $\pcylmap f(y)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-cylinder-map}
+  Both parts are Lemma~\ref{lem:pair-cylinder-map} for the morphism of pairs $f$.
+\end{proof}
+
+\begin{lemma}[The maps of cylinders of complexes are functorial]
+  \label{lem:complex-cylinder-functor}
+  \lean{HomotopyHypothesis.GlobeCylinders.complexCylMap_id,
+    HomotopyHypothesis.GlobeCylinders.complexCylMap_comp}
+  \leanok
+  \uses{def:complex-cylinders}
+  Let $\Theta$, $\gext E$, $\cops$ and $\Phi$ be as in Definition~\ref{def:complex-cylinders}. For
+  every complex $Z$ over $\gext E$, $\pcylmap{(\id_Z)}=\id$; for complexes $Z$, $Z'$, $Z''$ and morphisms
+  of models $f\colon Z\to Z'$ and $g\colon Z'\to Z''$, $\pcylmap{(g\circ f)}=\pcylmap g\circ\pcylmap f$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-cylinder-map-functor}
+  This is Lemma~\ref{lem:pair-cylinder-map-functor} for the pairs with the empty set of indices.
+\end{proof}
+
+\begin{definition}[The cylinders of globes and boundaries]
+  \label{def:globe-cylinders}
+  \lean{HomotopyHypothesis.GlobeCylinders.globeCyl, HomotopyHypothesis.GlobeCylinders.bdryCyl}
+  \leanok
+  \uses{def:complex-cylinders, def:representable-complex, def:point-table, def:boundary-complex}
+  Let $\Theta$, $\gext E$, $\cops$ and $\Phi$ be as in Definition~\ref{def:complex-cylinders}, and
+  $n\ge0$. The cylinder of the globe is $\pcyl{\Dm n}\varnothing$, for the representable complex of
+  the point table $\pt n$, whose model is $\Dm n$ (Lemma~\ref{lem:table-representable-point}), and the
+  cylinder of the boundary is $\pcyl{\modbdmodel n}\varnothing$, for the boundary complex
+  (Definition~\ref{def:boundary-complex}).
+\end{definition}
+
+By Definition~\ref{def:complex-cylinders}(2), the boundary inclusion
+$\bdinc n\colon\modbdmodel n\to\Dm n$, the hemispheres $\bdhemi\varepsilon n\colon\Dm n\to\modbdmodel{n+1}$
+(Definition~\ref{def:hemispheres-by-label}) and the morphism $g_w\colon\Dm k\to\Dm n$ or
+$g_w\colon\Dm k\to\modbdmodel n$ naming a $k$-cell $w$ give the maps
+\[
+  \pcylmap{(\bdinc n)}\colon\pcyl{\modbdmodel n}\varnothing\to\pcyl{\Dm n}\varnothing,\qquad
+  \pcylmap{(\bdhemi\varepsilon n)}\colon\pcyl{\Dm n}\varnothing\to\pcyl{\modbdmodel{n+1}}\varnothing,
+  \qquad \pcylmap{(g_w)},
+\]
+and by Lemma~\ref{lem:complex-cylinder-maps}(a) each commutes with the bottoms and with the tops:
+for instance $\pcylmap{(\bdinc n)}\circ\beta_{\modbdmodel n}=\beta_{\Dm n}\circ\bdinc n$.
+
+\subsection{Constant homotopies}
+
+A constant homotopy of a complex runs from the identity to the identity. On the globe $\Dm m$ its
+component at $\modgen m$ must run from the conjugate of $\modgen m$ by the components at the proper
+faces to $\modgen m$; such cells are chosen dimension by dimension, as fillers between parallel cells
+of $\Dm m$. The images of these cells under the morphisms naming cells form, in every model, a
+family of middle cells that is compatible at every cell, and the constant homotopy of a complex
+closed under faces has the images at the attached cells as its components.
+
+\begin{definition}[Families of constant cells]
+  \label{def:constant-cells}
+  \lean{HomotopyHypothesis.GlobeCylinders.constFamily, HomotopyHypothesis.GlobeCylinders.IsConstantCellAt,
+    HomotopyHypothesis.GlobeCylinders.IsConstantCells}
+  \leanok
+  \uses{def:globe-model, def:globe-cell, def:globe-model-maps, def:middle-cells, def:compatible-at,
+    def:representable-complex, def:point-table, def:complex-cylinders, def:submodel-on,
+    def:sub-presheaf-globes}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, and let
+  $\ccell{}=(\ccell k)_{k\ge0}$ be a family of cells, $\ccell k$ a $(k+1)$-cell of $\Dm k$. For a
+  model $Y$ of $\gext E$, let $\cfam Y$ be the family of middle cells on the cells of $Y$, relative
+  to the empty sub-presheaf (Definition~\ref{def:middle-cells}), that assigns to a $k$-cell $v$ the
+  cell $g_v(\ccell k)$. The cell $\ccell m$ is \emph{constant} if the family $\cfam{\Dm m}$ is
+  compatible at the generic cell $\modgen m$ with the identities of the cells of $\Dm m$
+  (Definition~\ref{def:compatible-at}; the empty sub-presheaf of the cells of $\Dm m$ is the
+  subcomplex of $(\Dm m,\varnothing)$):
+  \[
+    \ccell m\colon\cnjf{\modgen m}{\cfam{\Dm m}}\Rightarrow\modgen m .
+  \]
+  The family $\ccell{}$ is a \emph{family of constant cells} if $\ccell m$ is constant for every
+  $m\ge0$.
+\end{definition}
+
+Here $g_{\modgen m}=\id$, so the cell of $\cfam{\Dm m}$ at $\modgen m$ is $\ccell m$.
+
+\begin{lemma}[Constant families are compatible]
+  \label{lem:constant-family-compatible}
+  \lean{HomotopyHypothesis.GlobeCylinders.isCompatibleAt_constFamily}
+  \leanok
+  \uses{def:constant-cells, def:compatible-at}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, $\ccell{}$ a family of
+  cells, $\ccell k$ a $(k+1)$-cell of $\Dm k$, and $k\ge0$ such that $\ccell j$ is constant for every
+  $j\le k$. Then for every model $Y$ of $\gext E$ and every $k$-cell $y$ of $Y$, the family $\cfam Y$
+  is compatible at $y$ with the identities of the cells of $Y$:
+  \[
+    g_y(\ccell k)\colon\cnjf y{\cfam Y}\Rightarrow y .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:conjugate-natural, lem:compatible-transport, lem:globe-model-represents}
+  By induction on $k$, for all models $Y$ at once. Let $g=g_y\colon\Dm k\to Y$, so that
+  $g(\modgen k)=y$ and, since $g\circ g_w$ names $g(w)$ (Lemma~\ref{lem:globe-model-represents}),
+  $g(g_w(\ccell j))=g_{g(w)}(\ccell j)$ for every $j$-cell $w$ of $\Dm k$: the family $\cfam Y$ read
+  along $g$ is the image $g\circ\cfam{\Dm k}$. By the induction hypothesis for
+  the model $\Dm k$, the family $\cfam{\Dm k}$ is compatible at the proper faces of $\modgen k$ with
+  the identities. So Lemma~\ref{lem:conjugate-natural}, for $g$ and $w=x=\modgen k$, gives
+  \[
+    g\bigl(\cnjf{\modgen k}{\cfam{\Dm k}}\bigr)=\cnj y{(\cfam Y\circ g)}{\modgen k}k,
+  \]
+  the conjugate of $g(\modgen k)=y$ along $\modgen k$ by the family $w\mapsto\cfam Y(g(w))$ on the
+  cells of $\Dm k$. Since $\ccell k$ is constant, $\ccell k$ runs from
+  $\cnjf{\modgen k}{\cfam{\Dm k}}$ to $\modgen k$, so $\cfam Y(g(\modgen k))=g(\ccell k)$ runs from
+  that conjugate to $g(\modgen k)$: the family $w\mapsto\cfam Y(g(w))$ is compatible at $\modgen k$
+  with the graded maps underlying $g$ and $g$. Lemma~\ref{lem:compatible-transport}, for $g$ read as a
+  morphism of globular sets (neither sub-presheaf has a cell), carries this to the compatibility of
+  $\cfam Y$ at $g(\modgen k)=y$ with the identities.
+\end{proof}
+
+\begin{definition}[The constant datum]
+  \label{def:constant-datum}
+  \lean{HomotopyHypothesis.GlobeCylinders.constDatum}
+  \leanok
+  \uses{def:pair-cylinder-datum, def:complex-cylinders, def:globe-model-maps}
+  Let $\gext E$ be a globular extension, $\ccell{}$ a family of cells, $\ccell k$ a $(k+1)$-cell of
+  $\Dm k$, and $Z$ a complex over $\gext E$ with attached cells $z_a$. The \emph{constant datum} of $Z$
+  is the cylinder datum
+  \[
+    \cdatum Z=\bigl(\id_Z,\ \id_Z,\ (g_{z_a}(\ccell{\dim z_a}))_a\bigr)
+  \]
+  for $(Z,\varnothing)$ in $Z$, whose component at an index $a$ is $g_{z_a}(\ccell{\dim z_a})$.
+\end{definition}
+
+\begin{lemma}[Constant cells and the constant datum]
+  \label{lem:constant-homotopy-cells}
+  \lean{HomotopyHypothesis.GlobeCylinders.exists_isConstantCells,
+    HomotopyHypothesis.GlobeCylinders.isCompatible_constDatum}
+  \leanok
+  \uses{def:constant-cells, def:constant-datum, def:face-closed-complex, def:pair-compatible,
+    def:has-fillers, def:completion, def:presented-extension}
+  \begin{enumerate}
+    \item[(1)] Let $\gext E$ be a globular extension with composition operations $\cops$. If
+      $\gext E$ has fillers (Definition~\ref{def:has-fillers}), there is a family of constant cells.
+    \item[(2)] Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$
+      with composition operations $\cops$ on its globular extension, $\ccell{}$ a family of constant
+      cells, $\Phi$ a filler set on $\gext E$ and $Z$ a complex over $\gext E$ closed under faces.
+      Then the constant datum $\cdatum Z$ is compatible relative to $\Phi$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:constant-family-compatible, lem:pair-values-unfold, lem:compatible-transport,
+    cor:conjugate-parallel, lem:representable-fillers}
+  (1) We choose $\ccell m$ by recursion on $m$, so that $\ccell j$ is constant for every $j<m$; the
+  cells already chosen are not changed. By Lemma~\ref{lem:constant-family-compatible}, for the model
+  $\Dm m$ and each proper face of $\modgen m$, the family $\cfam{\Dm m}$ is compatible at the proper
+  faces of $\modgen m$, so the conjugate $\cnjf{\modgen m}{\cfam{\Dm m}}$ is parallel to $\modgen m$
+  (Corollary~\ref{cor:conjugate-parallel}(2)). The globe model $\Dm m$ has fillers
+  (Lemma~\ref{lem:representable-fillers}), and $\ccell m$ is a filler from the conjugate to
+  $\modgen m$. The condition in dimension $j$ reads $\cfam{\Dm j}$ only at $\modgen j$ and at its
+  proper faces (Lemma~\ref{lem:compatible-transport} with $p$ the identity of the cells of $\Dm j$),
+  where it is given by the cells $\ccell i$ with $i\le j$. So $\ccell m$ is not read by the
+  conditions in lower dimensions, and the family is a family of constant cells.
+
+  (2) Let $z_b$ be an attached cell of $Z$. Its proper faces are attached cells, since $Z$ is closed
+  under faces, so the values of $\cdatum Z$ at $z_b$ and at its proper faces are the components
+  $g_w(\ccell{\dim w})$ there (Lemma~\ref{lem:pair-values-unfold}(b)), the cells of the family
+  $\cfam Z$. Compatibility of $\cdatum Z$ at $z_b$ is therefore compatibility of $\cfam Z$ at $z_b$
+  with the identities (Lemma~\ref{lem:compatible-transport} with $p$ the identity of the cells of
+  $Z$), which holds by Lemma~\ref{lem:constant-family-compatible}. This holds at every attached
+  cell, in particular at each $z_a$ and at its proper faces, so $\cdatum Z$ is compatible.
+\end{proof}
+
+\begin{definition}[Constant homotopies]
+  \label{def:sphere-constant-homotopy}
+  \lean{HomotopyHypothesis.GlobeCylinders.constHomotopy}
+  \leanok
+  \uses{def:complex-cylinders, def:constant-cells, def:constant-datum, def:face-closed-complex,
+    def:pair-cylinder-lift}
+  Let $\Theta$, $\gext E$, $\cops$ and $\Phi$ be as in Definition~\ref{def:complex-cylinders},
+  $\ccell{}$ a family of constant cells and $Z$ a complex over $\gext E$ closed under faces. The
+  \emph{constant homotopy} of $Z$ is the lift
+  \[
+    \chom Z=\rclift{\pcyl Z\varnothing}{\cdatum Z}\colon\pcyl Z\varnothing\to Z
+  \]
+  of the constant datum (Definition~\ref{def:pair-cylinder-lift}). For the boundary complex,
+  $\chom{\modbdmodel n}$ is the constant homotopy of the boundary.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:constant-homotopy-cells, lem:globe-complexes-face-closed}
+  The constant datum is compatible by Lemma~\ref{lem:constant-homotopy-cells}(2), so its lift is
+  defined. The boundary complex is closed under faces (Lemma~\ref{lem:globe-complexes-face-closed}).
+\end{proof}
+
+\begin{lemma}[The constant homotopy is constant]
+  \label{lem:sphere-constant-homotopy}
+  \lean{HomotopyHypothesis.GlobeCylinders.constHomotopy_comp_bot,
+    HomotopyHypothesis.GlobeCylinders.constHomotopy_comp_top}
+  \leanok
+  \uses{def:sphere-constant-homotopy}
+  Under the hypotheses of Definition~\ref{def:sphere-constant-homotopy},
+  $\chom Z\circ\beta_Z=\id_Z$ and $\chom Z\circ\theta_Z=\id_Z$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-cylinder-values}
+  The lift carries the datum of $\pcyl Z\varnothing$ to $\cdatum Z$
+  (Lemma~\ref{lem:pair-cylinder-values}(a)), whose bottom and top are $\id_Z$.
+\end{proof}
+
+\subsection{The collapse}
+
+The collapse sends the cylinder of $\Dm n$ onto the generic $(n+1)$-cell: its bottom and top are the
+source and target inclusions $\srcinc n$ and $\tgtinc n$, and on the boundary it is constant. Its
+component at $\modgen n$ is the composite of $\modgen{n+1}$ with the image of the constant cell
+$\ccell n$, which runs from the conjugate of $\srcinc n(\modgen n)$ to $\src(\modgen{n+1})$.
+
+\begin{definition}[The collapse]
+  \label{def:globe-collapse}
+  \lean{HomotopyHypothesis.GlobeCylinders.collapseComp, HomotopyHypothesis.GlobeCylinders.collapseDatum,
+    HomotopyHypothesis.GlobeCylinders.collapse}
+  \leanok
+  \uses{def:globe-cylinders, def:constant-cells, def:pair-cylinder-datum, def:pair-cylinder-lift,
+    def:source-inclusion, def:target-inclusion, def:ops-composites, def:globe-model-maps}
+  Let $\Theta$, $\gext E$, $\cops$ and $\Phi$ be as in Definition~\ref{def:complex-cylinders},
+  $\ccell{}$ a family of constant cells and $n\ge0$. The \emph{collapse datum} is the cylinder datum
+  $(\srcinc n,\tgtinc n,x)$ for $(\Dm n,\varnothing)$ in $\Dm{n+1}$ whose component at an index with
+  attached cell $z$ of dimension $i$ is
+  \[
+    x=\begin{cases}\modgen{n+1}\whcomp n\srcinc n(\ccell n)&\text{if }i=n,\\
+      \srcinc n(g_z(\ccell i))&\text{if }i<n.\end{cases}
+  \]
+  The \emph{collapse} $\collapse n\colon\pcyl{\Dm n}\varnothing\to\Dm{n+1}$ is its lift
+  (Definition~\ref{def:pair-cylinder-lift}).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:globe-complex-cells, lem:pair-values-unfold, lem:constant-family-compatible,
+    lem:conjugate-natural, lem:ops-composites-faces, lem:iterated-face-face}
+  The datum is compatible, so its lift is defined. The attached cells of $\Dm n$ are $\modgen n$ and
+  its proper faces (Lemma~\ref{lem:globe-complex-cells}), and at a proper face $u$ of $\modgen n$, of
+  dimension $i<n$, the value of the datum is its component $\srcinc n(g_u(\ccell i))=\srcinc n(\cfam{\Dm
+  n}(u))$ (Lemma~\ref{lem:pair-values-unfold}(b)). The family $\cfam{\Dm n}$ is compatible with the
+  identities at every cell of $\Dm n$ (Lemma~\ref{lem:constant-family-compatible}). So for an
+  attached cell $v$ of $\Dm n$, Lemma~\ref{lem:conjugate-natural} for $\srcinc n$ gives
+  \[
+    \srcinc n\bigl(\cnjf v{\cfam{\Dm n}}\bigr)=\cnj{\srcinc n(v)}{\hat x}vk,
+  \]
+  where $k=\dim v$ and $\hat x$ is the family of the values of the collapse datum at the proper faces
+  of $v$, which are proper faces of $\modgen n$ (Lemma~\ref{lem:iterated-face-face}(1)).
+
+  At a proper face $v=\modres{\varepsilon_{i,n}}{\modgen n}$: the value $\srcinc n(g_v(\ccell i))$ is
+  the image under $\srcinc n$ of $g_v(\ccell i)$, which runs from $\cnjf v{\cfam{\Dm n}}$ to $v$; so
+  it runs from $\cnj{\srcinc n(v)}{\hat x}vi$ to $\srcinc n(v)$, and $\srcinc n(v)=\tgtinc n(v)$, since
+  both are $\modres{\varepsilon_{i,n+1}}{\modgen{n+1}}$ (Lemma~\ref{lem:iterated-face-face}).
+
+  At $\modgen n$: the cell $\ccell n$ runs from $\cnjf{\modgen n}{\cfam{\Dm n}}$ to $\modgen n$
+  (Definition~\ref{def:constant-cells}), so $\srcinc n(\ccell n)$ ends at
+  $\srcinc n(\modgen n)=\src(\modgen{n+1})$ and the composite is defined; it runs from
+  $\srcinc n(\cnjf{\modgen n}{\cfam{\Dm n}})$, which is the conjugate of $\srcinc n(\modgen n)$ by the
+  values at the proper faces, to $\tgt(\modgen{n+1})=\tgtinc n(\modgen n)$
+  (Lemma~\ref{lem:ops-composites-faces}(1)).
+\end{proof}
+
+\begin{lemma}[The collapse]
+  \label{lem:globe-collapse}
+  \lean{HomotopyHypothesis.GlobeCylinders.collapse_comp_bot,
+    HomotopyHypothesis.GlobeCylinders.collapse_comp_top,
+    HomotopyHypothesis.GlobeCylinders.collapse_comp_bdry}
+  \leanok
+  \uses{def:globe-collapse, def:sphere-constant-homotopy, def:complex-cylinders,
+    def:boundary-inclusion-family}
+  Under the hypotheses of Definition~\ref{def:globe-collapse},
+  \[
+    \collapse n\circ\beta_{\Dm n}=\srcinc n,\qquad\collapse n\circ\theta_{\Dm n}=\tgtinc n,\qquad
+    \collapse n\circ\pcylmap{(\bdinc n)}=\srcinc n\circ\bdinc n\circ\chom{\modbdmodel n} .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-cylinder-values, lem:pair-cylinder-map-lift, lem:sphere-constant-homotopy,
+    lem:ball-shapes-globular, lem:boundary-complex-cells, lem:pair-values-unfold,
+    lem:globe-model-represents}
+  The first two equations hold because the lift carries the datum of the cylinder to the collapse
+  datum (Lemma~\ref{lem:pair-cylinder-values}(a)). By Lemma~\ref{lem:pair-cylinder-map-lift}(b), the
+  composite $\collapse n\circ\pcylmap{(\bdinc n)}$ is the lift out of $\pcyl{\modbdmodel n}\varnothing$
+  of the collapse datum pulled back along $\bdinc n$; by the uniqueness of
+  Lemma~\ref{lem:pair-cylinder-values}(b) it suffices that $\srcinc n\circ\bdinc n\circ
+  \chom{\modbdmodel n}$ carries the datum of $\pcyl{\modbdmodel n}\varnothing$ to it. On the bottom
+  it gives $\srcinc n\circ\bdinc n$ (Lemma~\ref{lem:sphere-constant-homotopy}), the bottom of the
+  pulled-back datum. On the top it gives $\srcinc n\circ\bdinc n$, and the top of the pulled-back datum
+  is $\tgtinc n\circ\bdinc n$; the two are equal (Lemma~\ref{lem:ball-shapes-globular} for the ball
+  shapes of models). At an index with attached cell $z$ of dimension $i$, the component of the
+  pulled-back datum is the value of the collapse datum at $\bdinc n(z)$, a proper face of $\modgen n$
+  (Lemma~\ref{lem:boundary-complex-cells}(2)), which is $\srcinc n(g_{\bdinc n(z)}(\ccell i))$
+  (Lemma~\ref{lem:pair-values-unfold}(b)). The constant homotopy sends the component of the cylinder
+  to $g_z(\ccell i)$, and $\srcinc n(\bdinc n(g_z(\ccell i)))=\srcinc n(g_{\bdinc n(z)}(\ccell i))$,
+since $\bdinc n\circ g_z$ names $\bdinc n(z)$ (Lemma~\ref{lem:globe-model-represents}).
+\end{proof}

@@ -1,0 +1,581 @@
+\section{Cells, parallel pairs and fillers}
+\label{sec:cells}
+
+An $n$-cell of a globular extension at an object $Z$ is a morphism into $Z$
+from the image of the $n$-globe; its source and target are its restrictions
+along the two faces. Two cells of the same dimension with the same source and
+the same target are parallel, and a filler of a parallel pair is a cell one
+dimension higher with that source and that target. A globular sum structure
+on an object is a table together with a colimit cocone of its diagram whose
+legs are cells at that object. A globular extension has
+fillers if every parallel pair has a filler, and an object receives a globe if
+it has a cell. A morphism of globular extensions carries cells, parallel pairs,
+fillers, objects receiving a globe, colimit cocones under table diagrams and
+globular sums of its source to those of its target. A morphism whose
+underlying functor is essentially surjective, and in particular a morphism
+that is surjective on objects, carries tabularity of its source to its target.
+
+\begin{definition}[Cells]
+  \label{def:cell}
+  \lean{HomotopyHypothesis.Globular.GlobularExtension.Cell, HomotopyHypothesis.Globular.GlobularExtension.src, HomotopyHypothesis.Globular.GlobularExtension.tgt}
+  \leanok
+  \uses{def:globular-extension, def:globe-face}
+  Let $\gext{E}$ be a globular extension, $n \in \mathbb{N}$ and $Z$ an object of
+  $\gext{E}$. An \emph{$n$-cell} of $\gext{E}$ at $Z$ is a morphism
+  $y \colon \incl(\D{n}) \to Z$ of $\gext{E}$; the $n$-cells at $Z$ form the set
+  $\Cells{\gext{E}}{n}{Z} = \Hom_{\gext{E}}(\incl(\D{n}), Z)$. The \emph{source}
+  and the \emph{target} of an $(m+1)$-cell $f$ at $Z$ are the $m$-cells
+  \[
+    \src(f) = f \circ \incl(\sigmaf_{m,m+1}), \qquad
+    \tgt(f) = f \circ \incl(\tauf_{m,m+1}).
+  \]
+  The \emph{cells of all dimensions} at $Z$ are the pairs $(n, y)$ of $n \in \mathbb{N}$ and an
+  $n$-cell $y$ at $Z$; they form the set $\extcells{\gext{E}}{Z}$, in which two cells of
+  different dimensions are different elements.
+\end{definition}
+
+\begin{definition}[Faces of a cell]
+  \label{def:cell-face}
+  \lean{HomotopyHypothesis.Globular.GlobularExtension.globeFace, HomotopyHypothesis.Globular.GlobularExtension.restrict}
+  \leanok
+  \uses{def:cell, def:globe-face}
+  Let $\gext{E}$ be a globular extension, $m \in \mathbb{N}$ and
+  $\varepsilon \in \{\sigmaf, \tauf\}$. The image of the face
+  $\varepsilon_{m,m+1}$ is the morphism
+  $\incl(\varepsilon_{m,m+1}) \colon \incl(\D{m}) \to \incl(\D{m+1})$ of
+  $\gext{E}$, and the \emph{$\varepsilon$-face} of an $(m+1)$-cell $f$ at $Z$ is
+  the $m$-cell $f \circ \incl(\varepsilon_{m,m+1})$. The $\sigmaf$-face of $f$ is
+  $\src(f)$ and its $\tauf$-face is $\tgt(f)$.
+\end{definition}
+
+% Lean: HomotopyHypothesis/Globular/GlobularSumOn.lean.
+\begin{definition}[Globular sum structure]
+  \label{def:globular-sum-structure}
+  \lean{HomotopyHypothesis.Globular.GlobularSumOn,
+    HomotopyHypothesis.Globular.GlobularSumOn.cocone}
+  \leanok
+  \uses{def:globular-extension, def:cell, def:table, def:zigzag, def:table-diagram,
+    def:cocone, def:colimit}
+  Let $\gext{E}$ be a globular extension and $Z$ an object of $\gext{E}$. A
+  \emph{globular sum structure} on $Z$ is a pair $(T, c)$ of a table $T$ and a
+  family $c = (c_v)_v$ of cells $c_v \in \Cells{\gext{E}}{T(v)}{Z}$, that is, of
+  morphisms $c_v \colon \incl(\D{T(v)}) \to Z$ of $\gext{E}$
+  (Definition~\ref{def:cell}), one for each vertex $v$ of the zigzag graph
+  $\ZigGr{\width(T)}$, such that
+  \begin{enumerate}
+    \item[(1)] $c_{v'} \circ \incl(\diag{T}(p)) = c_v$ for every morphism
+      $p \colon v \to v'$ of $\Zig{\width(T)}$, so that the $c_v$ are the legs
+      of a cocone under
+      $\incl \circ \diag{T} \colon \Zig{\width(T)} \to \gext{E}$ with vertex $Z$
+      (Definition~\ref{def:cocone}), the \emph{cocone of $(T, c)$}, also
+      written $c$; and
+    \item[(2)] the cocone of $(T, c)$ is a colimit
+      (Definition~\ref{def:colimit}).
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[Globular sums and globular sum structures]
+  \label{rem:globular-sum-structure}
+  An object $Z$ of $\gext{E}$ is a globular sum of a table $T$
+  (Definition~\ref{def:globular-sum}) exactly when $Z$ has a globular sum
+  structure with table $T$: a globular sum asserts that a colimit cocone under
+  $\incl \circ \diag{T}$ with vertex $Z$ exists, and a globular sum structure is
+  such a cocone, given with its table. So $\gext{E}$ is tabular
+  (Definition~\ref{def:tabular}) exactly when every object of $\gext{E}$ has a
+  globular sum structure, and every object of a globular completion has one
+  (Definition~\ref{def:completion} and Theorem~\ref{thm:completion-tabular}).
+  The formalization states none of these comparisons. No globular sum
+  structure is chosen once and for all: the only choice of colimits is that of
+  the chosen cocones of Definition~\ref{def:chosen-cocone}
+  (Remark~\ref{rem:extension-existence}). Instead, the terms of
+  Chapter~\ref{ch:normal-forms} take a family of globular sum structures, one
+  on the arity of each generator of a presentation, as a parameter
+  (Definitions~\ref{def:cell-term} and~\ref{def:morphism-term}); over a
+  globular completion such a family exists, by the axiom of choice, so no
+  statement about terms is vacuous. In the formalization the
+  vertex of the cocone of a globular sum structure on $Z$ is $Z$ by definition,
+  whereas a globular sum provides a colimit cocone together with an equation
+  between its vertex and $Z$; so the legs $c_v$ are cells at $Z$ as they
+  stand, and comparing them with other cells at $Z$ needs no transport
+  morphism (Remark~\ref{rem:transport}).
+\end{remark}
+
+\begin{definition}[Parallel cells and parallel pairs]
+  \label{def:parallel-pair}
+  \lean{HomotopyHypothesis.Globular.Parallel, HomotopyHypothesis.Globular.ParallelPair}
+  \leanok
+  \uses{def:cell}
+  Let $\gext{E}$ be a globular extension, $n \in \mathbb{N}$ and $Z$ an object of
+  $\gext{E}$. Two $n$-cells $u, v \in \Cells{\gext{E}}{n}{Z}$ are
+  \emph{parallel} if $n = 0$, or if $n = m + 1$ and both $\src(u) = \src(v)$ and
+  $\tgt(u) = \tgt(v)$. A \emph{parallel pair} $p$ of $\gext{E}$ consists of a
+  natural number $n$, its \emph{dimension}, an object $Z$ of $\gext{E}$, and two
+  parallel $n$-cells $u$ and $v$ at $Z$, the \emph{source} and the
+  \emph{target} of $p$. We write $p = (u, v)$ and call $p$ a parallel pair of
+  $\gext{E}$ \emph{of dimension $n$ at $Z$}.
+\end{definition}
+
+\begin{definition}[Fillers]
+  \label{def:filler}
+  \lean{HomotopyHypothesis.Globular.IsFiller, HomotopyHypothesis.Globular.Filler}
+  \leanok
+  \uses{def:parallel-pair, def:cell}
+  Let $\gext{E}$ be a globular extension and $p = (u, v)$ a parallel pair of
+  $\gext{E}$ of dimension $n$ at $Z$. An $(n+1)$-cell
+  $h \in \Cells{\gext{E}}{n+1}{Z}$ \emph{fills} $p$ if $\src(h) = u$ and
+  $\tgt(h) = v$. A \emph{filler} of $p$ is an $(n+1)$-cell at $Z$ that fills
+  $p$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:pair-orientation}
+  The two cells of a parallel pair are called its source and its target so that
+  a filler of the pair has as its source the source of the pair and as its
+  target the target of the pair. Any two $0$-cells at $Z$ are parallel, and a
+  filler of a pair $(u, v)$ of $0$-cells is a $1$-cell with source $u$ and
+  target $v$. In the formalization a filler is recorded together with the proof
+  that it fills the pair, while ``fills'' is the bare condition.
+\end{remark}
+
+\begin{definition}[Extensions with fillers]
+  \label{def:has-fillers}
+  \lean{HomotopyHypothesis.Globular.HasFillers}
+  \leanok
+  \uses{def:parallel-pair, def:filler}
+  A globular extension $\gext W$ \emph{has fillers} if every parallel pair of
+  $\gext W$ has a filler.
+\end{definition}
+
+\begin{definition}[Objects receiving a globe]
+  \label{def:receives-globe}
+  \lean{HomotopyHypothesis.Globular.ReceivesGlobe}
+  \leanok
+  \uses{def:cell}
+  Let $\gext E$ be a globular extension. An object $Z$ of $\gext E$
+  \emph{receives a globe} if there are a natural number $n$ and an $n$-cell of
+  $\gext E$ at $Z$, that is, a morphism $\incl(\D{n}) \to Z$ of $\gext E$.
+\end{definition}
+
+\begin{definition}[Image of a cell]
+  \label{def:image-cell}
+  \lean{HomotopyHypothesis.Globular.GlobularFunctor.cell}
+  \leanok
+  \uses{def:globular-functor, def:cell, def:transport}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions,
+  $n \in \mathbb{N}$, $Z$ an object of $\gext{E}$ and
+  $y \in \Cells{\gext{E}}{n}{Z}$. By condition~(1) of
+  Definition~\ref{def:globular-functor}, $F(\incl(\D{n})) = \incl'(\D{n})$, so
+  that $F(y) \colon \incl'(\D{n}) \to F(Z)$, read through the transport
+  morphism $\incl'(\D{n}) \to F(\incl(\D{n}))$ of this equation
+  (Definition~\ref{def:transport}), is an $n$-cell of $\gext{E}'$ at
+  $F(Z)$: the \emph{image} $F(y) \in \Cells{\gext{E}'}{n}{F(Z)}$ of $y$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:image-cell-encoding}
+  In the formalization the image cell is the composite of $F(y)$ with the
+  transport morphism $\incl'(\D{n}) \to F(\incl(\D{n}))$ of the equation
+  $\incl'(\D{n}) = F(\incl(\D{n}))$ (Remarks~\ref{rem:transport}
+  and~\ref{rem:strict-morphisms}); on paper this composite is $F(y)$. Every
+  statement below about images of cells is read through this identification.
+  Images of cells are functorial in the morphism: under the identity morphism of
+  $\gext{E}$ every cell is its own image, and under a composite $G' \circ G$ the
+  image of $y$ is $G'(G(y))$. On paper both facts are the definition of the
+  identity and composite functors; in the formalization they are consequences of
+  the transport calculus (Lemma~\ref{lem:image-cell-composite}).
+\end{remark}
+
+\begin{lemma}[Images of cells along identities and composites]
+  \label{lem:image-cell-composite}
+  \lean{HomotopyHypothesis.Globular.GlobularFunctor.id_cell, HomotopyHypothesis.Globular.GlobularFunctor.comp_cell}
+  \leanok
+  \uses{def:image-cell, def:ext-cat}
+  Let $\gext E$ be a globular extension, $n \in \mathbb{N}$, $Z$ an object of
+  $\gext E$ and $y \in \Cells{\gext E}{n}{Z}$.
+  \begin{enumerate}
+    \item[(1)] The image of $y$ under the identity morphism of $\gext E$ is $y$.
+    \item[(2)] For morphisms of globular extensions
+      $G \colon \gext E \to \gext E'$ and $G' \colon \gext E' \to \gext E''$,
+      the image of $y$ under the composite $G' \circ G$ is $G'(G(y))$, the
+      image under $G'$ of the image cell $G(y)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:image-cell, def:ext-cat}
+  On paper both statements are the definitions of the identity functor and of
+  the composite functor (Definition~\ref{def:ext-cat}). In the formalization the
+  image cell $G(y)$ is the transport morphism
+  $t^G_n \colon \incl'(\D{n}) \to G(\incl(\D{n}))$ followed by the value of the
+  functor $G$ at $y$, a morphism $G(\incl(\D{n})) \to G(Z)$
+  (Remark~\ref{rem:image-cell-encoding}), and the proof is a computation with
+  transport morphisms (Remark~\ref{rem:transport}). (1) For the identity
+  morphism the equation $\incl(\D{n}) = \incl(\D{n})$ holds by definition, so
+  its transport morphism is the identity, and the image of $y$ is
+  $y \circ \id = y$. (2) The image of $y$ under $G' \circ G$ is
+  $t^{G' \circ G}_n$ followed by the value of the functor $G' \circ G$ at $y$.
+  By functoriality of $G'$, the cell $G'(G(y))$ is the composite
+  $G'(t^G_n) \circ t^{G'}_n$ followed by the same value. The functor $G'$
+  carries the transport morphism $t^G_n$ to a transport morphism, and transport
+  morphisms compose to transport morphisms, so
+  $G'(t^G_n) \circ t^{G'}_n = t^{G' \circ G}_n$.
+\end{proof}
+
+\begin{lemma}[Images of cells commute with globe maps]
+  \label{lem:image-cell-globe}
+  \lean{HomotopyHypothesis.Globular.GlobularFunctor.cell_comp_incl, HomotopyHypothesis.Globular.GlobularFunctor.cell_restrict}
+  \leanok
+  \uses{def:image-cell, def:cell-face}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions and
+  $Z$ an object of $\gext{E}$.
+  \begin{enumerate}
+    \item[(1)] For $y \in \Cells{\gext{E}}{m}{Z}$ and a morphism
+      $g \colon \D{n} \to \D{m}$ of $\Glob$,
+      $F(y \circ \incl(g)) = F(y) \circ \incl'(g)$.
+    \item[(2)] For $f \in \Cells{\gext{E}}{m+1}{Z}$ and
+      $\varepsilon \in \{\sigmaf, \tauf\}$, the image of the $\varepsilon$-face
+      of $f$ is the $\varepsilon$-face of $F(f)$:
+      $F(f \circ \incl(\varepsilon_{m,m+1})) = F(f) \circ \incl'(\varepsilon_{m,m+1})$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:globular-functor, def:image-cell}
+  (1) By functoriality of $F$, $F(y \circ \incl(g)) = F(y) \circ F(\incl(g))$,
+  and $F(\incl(g)) = \incl'(g)$ by condition~(1) of
+  Definition~\ref{def:globular-functor}. In the formalization the second step
+  is the equation $F(\incl(g)) \circ t_n = t_m \circ \incl'(g)$, where
+  $t_n \colon \incl'(\D{n}) \to F(\incl(\D{n}))$ is the transport morphism by
+  which the image cells of Definition~\ref{def:image-cell} are formed
+  (Remark~\ref{rem:image-cell-encoding}); it is the equality of functors
+  $F \circ \incl = \incl'$ read at the morphism $g$ (Remark~\ref{rem:transport}),
+  and the rest of the argument is reassociation. (2) is (1) for
+  $g = \varepsilon_{m,m+1}$.
+\end{proof}
+
+\begin{lemma}[Images of composite cells]
+  \label{lem:cell-postcomp}
+  \lean{HomotopyHypothesis.Globular.GlobularFunctor.cell_postcomp}
+  \leanok
+  \uses{def:globular-functor, def:cell, def:image-cell}
+  Let $F \colon \gext E \to \gext E'$ be a morphism of globular extensions,
+  $n \ge 0$, $u \colon Z \to Z'$ a morphism of $\gext E$, and
+  $y \in \Cells{\gext E}{n}{Z}$. Then $F(u \circ y) = F(u) \circ F(y)$ in
+  $\Cells{\gext E'}{n}{F(Z')}$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:image-cell}
+  The image of a cell is its image under the underlying functor of $F$, read
+  through the equality $F(\incl(\D n)) = \incl'(\D n)$
+  (Definition~\ref{def:image-cell}). For the underlying functor,
+  $F(u \circ y) = F(u) \circ F(y)$ by functoriality; the reading through the
+  equality takes place at the domain $\incl'(\D n)$, so it commutes with
+  composing with $F(u)$ at the codomain, by associativity.
+\end{proof}
+
+\begin{corollary}[Images of sources and targets]
+  \label{cor:image-src-tgt}
+  \lean{HomotopyHypothesis.Globular.GlobularFunctor.cell_src, HomotopyHypothesis.Globular.GlobularFunctor.cell_tgt}
+  \leanok
+  \uses{def:image-cell, def:cell}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions, $Z$
+  an object of $\gext{E}$ and $f \in \Cells{\gext{E}}{m+1}{Z}$. Then
+  $F(\src(f)) = \src(F(f))$ and $F(\tgt(f)) = \tgt(F(f))$.
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{lem:image-cell-globe}
+  Lemma~\ref{lem:image-cell-globe}(2) with $\varepsilon = \sigmaf$ and with
+  $\varepsilon = \tauf$.
+\end{proof}
+
+\begin{lemma}[Images of parallel cells are parallel]
+  \label{lem:image-pair}
+  \lean{HomotopyHypothesis.Globular.GlobularFunctor.parallel}
+  \leanok
+  \uses{def:image-cell, def:parallel-pair}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions,
+  $n \in \mathbb{N}$, $Z$ an object of $\gext{E}$, and
+  $u, v \in \Cells{\gext{E}}{n}{Z}$ parallel $n$-cells. Then
+  $F(u), F(v) \in \Cells{\gext{E}'}{n}{F(Z)}$ are parallel.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{cor:image-src-tgt}
+  Case analysis on $n$. For $n = 0$ any two $0$-cells are parallel. For
+  $n = m + 1$, Corollary~\ref{cor:image-src-tgt} gives
+  $\src(F(u)) = F(\src(u)) = F(\src(v)) = \src(F(v))$, and likewise
+  $\tgt(F(u)) = \tgt(F(v))$.
+\end{proof}
+
+\begin{definition}[Image of a parallel pair]
+  \label{def:image-pair}
+  \lean{HomotopyHypothesis.Globular.ParallelPair.map}
+  \leanok
+  \uses{def:parallel-pair, def:image-cell}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions and
+  $p = (u, v)$ a parallel pair of $\gext{E}$ of dimension $n$ at $Z$. The
+  \emph{image} of $p$ is the parallel pair $F(p) = (F(u), F(v))$ of $\gext{E}'$
+  of dimension $n$ at $F(Z)$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:image-pair}
+  The cells $u$ and $v$ are parallel, so their images $F(u)$ and $F(v)$ are
+  parallel by Lemma~\ref{lem:image-pair}.
+\end{proof}
+
+\begin{lemma}[Images of fillers are fillers]
+  \label{lem:image-filler}
+  \lean{HomotopyHypothesis.Globular.IsFiller.map}
+  \leanok
+  \uses{def:filler, def:image-pair, def:image-cell}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions, $p$
+  a parallel pair of $\gext{E}$ and $h$ a filler of $p$. Then $F(h)$ is a
+  filler of $F(p)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{cor:image-src-tgt}
+  Let $p = (u, v)$. By Corollary~\ref{cor:image-src-tgt},
+  $\src(F(h)) = F(\src(h)) = F(u)$ and $\tgt(F(h)) = F(\tgt(h)) = F(v)$.
+\end{proof}
+
+\begin{definition}[Image of a filler]
+  \label{def:image-filler}
+  \lean{HomotopyHypothesis.Globular.Filler.map}
+  \leanok
+  \uses{def:filler, def:image-pair, def:image-cell}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions, $p$
+  a parallel pair of $\gext{E}$ and $h$ a filler of $p$. The \emph{image} of
+  $h$ under $F$ is the filler $F(h)$ of the image pair $F(p)$, where $F(h)$ is
+  the image cell of $h$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:image-filler}
+  The image cell $F(h)$ fills $F(p)$ by Lemma~\ref{lem:image-filler}.
+\end{proof}
+
+\begin{lemma}[Objects receiving a globe: parallel pairs and images]
+  \label{lem:receives-globe-image}
+  \lean{HomotopyHypothesis.Globular.ParallelPair.receivesGlobe_obj, HomotopyHypothesis.Globular.GlobularFunctor.receivesGlobe_obj}
+  \leanok
+  \uses{def:receives-globe, def:parallel-pair, def:globular-functor}
+  Let $\gext E$ be a globular extension.
+  \begin{enumerate}
+    \item[(1)] For every parallel pair of $\gext E$ at an object $Z$, the
+      object $Z$ receives a globe.
+    \item[(2)] Let $F \colon \gext E \to \gext E'$ be a morphism of globular
+      extensions and $Z$ an object of $\gext E$ that receives a globe. Then
+      $F(Z)$ receives a globe.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:parallel-pair, def:image-cell}
+  (1) Let $(u, v)$ be the pair and $n$ its dimension. Its source $u$ is an
+  $n$-cell at $Z$ (Definition~\ref{def:parallel-pair}), a morphism
+  $\incl(\D{n}) \to Z$. (2) Let $y$ be an $n$-cell of $\gext E$ at $Z$. Its
+  image $F(y)$ is an $n$-cell of $\gext E'$ at $F(Z)$
+  (Definition~\ref{def:image-cell}).
+\end{proof}
+
+\begin{definition}[Image of a cocone under a table diagram]
+  \label{def:image-cocone}
+  \lean{HomotopyHypothesis.Globular.GlobularFunctor.mapCocone}
+  \leanok
+  \uses{def:globular-functor, def:image-cell, def:table-diagram, def:cocone}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions, $T$
+  a table and $c$ a cocone under $\incl \circ \diag{T}$ with vertex $Z$. The
+  \emph{image} of $c$ is the cocone $\cimg{F}{c}$ under $\incl' \circ \diag{T}$
+  with vertex $F(Z)$ whose leg at a vertex $X$ is the image cell
+  $F(c_X) \in \Cells{\gext{E}'}{T(X)}{F(Z)}$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:cocone, lem:image-cell-globe}
+  The legs satisfy the condition of Definition~\ref{def:cocone}. Let $p$ be a
+  path of the zigzag graph from $X$ to $Y$. Lemma~\ref{lem:image-cell-globe}(1),
+  applied to the cell $c_Y$ and the morphism $\diag{T}(p)$ of $\Glob$, gives the
+  first equation below, and the condition for the legs of $c$ at $p$ gives the
+  second:
+  \[
+    F(c_Y) \circ \incl'(\diag{T}(p)) = F(c_Y \circ \incl(\diag{T}(p))) = F(c_X).
+  \]
+\end{proof}
+
+\begin{remark}
+  \label{rem:image-cocone}
+  Since $F \circ \incl = \incl'$, the functors $F \circ \incl \circ \diag{T}$ and
+  $\incl' \circ \diag{T}$ are equal, and on paper $\cimg{F}{c}$ is the cocone
+  $\mapc{F}{c}$ of condition~(2) of Definition~\ref{def:globular-functor}. The
+  formalization keeps the two apart: $\mapc{F}{c}$ is a cocone under
+  $F \circ \incl \circ \diag{T}$ and $\cimg{F}{c}$ one under
+  $\incl' \circ \diag{T}$. Lemma~\ref{lem:image-cocone} restates condition~(2)
+  for $\cimg{F}{c}$, so that later arguments use colimits of the target's own
+  table diagrams and never transport along $F \circ \incl = \incl'$ themselves.
+\end{remark}
+
+\begin{lemma}[Morphisms preserve colimits of table diagrams]
+  \label{lem:image-cocone}
+  \lean{HomotopyHypothesis.Globular.GlobularFunctor.mapCocone_isColimit}
+  \leanok
+  \uses{def:image-cocone, def:colimit}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions, $T$
+  a table and $c$ a colimit cocone under $\incl \circ \diag{T}$. Then
+  $\cimg{F}{c}$ is a colimit cocone under $\incl' \circ \diag{T}$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:globular-functor, def:image-cell, def:colimit}
+  Let $Z$ be the vertex of $c$. In this proof $F(c_X)$ denotes the value of the
+  functor $F$ at the leg $c_X$, a morphism $F(\incl(\D{T(X)})) \to F(Z)$; it is
+  the leg at $X$ of the cocone $\mapc{F}{c}$ of condition~(2) of
+  Definition~\ref{def:globular-functor}. For a vertex $X$ of the zigzag graph
+  let $t_X \colon \incl'(\D{T(X)}) \to F(\incl(\D{T(X)}))$ be the transport
+  morphism of Remark~\ref{rem:image-cell-encoding}, by which the image cells of
+  Definition~\ref{def:image-cell} are formed, so that in the formalization the
+  leg of $\cimg{F}{c}$ at $X$ is $F(c_X) \circ t_X$. Let $d$ be a cocone under
+  $\incl' \circ \diag{T}$ with vertex $W$.
+
+  Step 1. The morphisms $d_X \circ t_X^{-1}$ are the legs of a cocone $d'$
+  under $F \circ \incl \circ \diag{T}$. Its compatibility is that of $d$ together
+  with the equality of functors $F \circ \incl = \incl'$ read at the morphisms
+  $\diag{T}(p)$:
+  $t_Y^{-1} \circ F(\incl(\diag{T}(p))) = \incl'(\diag{T}(p)) \circ t_X^{-1}$.
+
+  Step 2. By condition~(2) of Definition~\ref{def:globular-functor},
+  $\mapc{F}{c}$ is a colimit, so there is exactly one $m \colon F(Z) \to W$ with
+  $m \circ F(c_X) = d_X \circ t_X^{-1}$ for every $X$
+  (Definition~\ref{def:colimit}).
+
+  Step 3. Composing with $t_X$ gives $m \circ (F(c_X) \circ t_X) = d_X$, so $m$
+  is compatible with the legs of $\cimg{F}{c}$ and of $d$. If $m'$ is another
+  such morphism, composing with $t_X^{-1}$ shows that $m'$ satisfies the
+  equations of Step 2, so $m' = m$.
+\end{proof}
+
+\begin{lemma}[Morphisms preserve globular sums]
+  \label{lem:table-colimit-map}
+  \lean{HomotopyHypothesis.Globular.IsTableColimit.map}
+  \leanok
+  \uses{def:globular-sum, def:globular-functor}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions, $T$
+  a table and $X$ an object of $\gext{E}$. If $X$ is a globular sum of $T$ in
+  $\gext{E}$, then $F(X)$ is a globular sum of $T$ in $\gext{E}'$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:image-cocone, lem:image-cocone}
+  Let $c$ be a colimit cocone under $\incl \circ \diag{T}$ with vertex $X$. Its
+  image $\cimg{F}{c}$ (Definition~\ref{def:image-cocone}) is a cocone under
+  $\incl' \circ \diag{T}$ with vertex $F(X)$, and it is a colimit by
+  Lemma~\ref{lem:image-cocone}.
+\end{proof}
+
+\begin{lemma}[Tabularity along an essentially surjective morphism]
+  \label{lem:tabular-of-ess-surj}
+  \lean{HomotopyHypothesis.Globular.IsTabular.of_essSurj}
+  \leanok
+  \uses{def:tabular, def:globular-functor, def:ess-surj}
+  Let $\gext{E}$ be a tabular globular extension and
+  $F \colon \gext{E} \to \gext{E}'$ a morphism of globular extensions whose
+  underlying functor is essentially surjective. Then $\gext{E}'$ is tabular.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-colimit-map, lem:table-colimit-iso, def:tabular, def:ess-surj}
+  Let $x$ be an object of $\gext{E}'$, and let $e \colon F(y) \iso x$ be an
+  isomorphism for an object $y$ of $\gext{E}$
+  (Definition~\ref{def:ess-surj}). Since $\gext{E}$ is tabular, $y$ is a
+  globular sum of a table $T$ (Definition~\ref{def:tabular}); so $F(y)$ is a
+  globular sum of $T$ in $\gext{E}'$ (Lemma~\ref{lem:table-colimit-map}), and
+  so is $x$ (Lemma~\ref{lem:table-colimit-iso}).
+\end{proof}
+
+\begin{lemma}[Tabularity along a morphism surjective on objects]
+  \label{lem:tabular-of-obj-surjective}
+  \lean{HomotopyHypothesis.Globular.IsTabular.of_obj_surjective}
+  \leanok
+  \uses{def:tabular, def:globular-functor}
+  Let $F \colon \gext E \to \gext E'$ be a morphism of globular extensions
+  whose function on objects is surjective. If $\gext E$ is tabular, then
+  $\gext E'$ is tabular.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:tabular-of-ess-surj, def:ess-surj, def:iso-ops}
+  The underlying functor of $F$ is essentially surjective
+  (Definition~\ref{def:ess-surj}), with identity isomorphisms. Indeed, let
+  $Z'$ be an object of $\gext E'$. By surjectivity, $Z' = F(Z)$ for an object
+  $Z$ of $\gext E$, and the identity of $Z'$ is an isomorphism
+  $F(Z) \iso Z'$ (Definition~\ref{def:iso-ops}). So
+  Lemma~\ref{lem:tabular-of-ess-surj} applies.
+\end{proof}
+
+\begin{lemma}[In a tabular extension every object receives a globe]
+  \label{lem:tabular-receives-globe}
+  \lean{HomotopyHypothesis.Globular.IsTabular.receivesGlobe}
+  \leanok
+  \uses{def:tabular, def:receives-globe}
+  Let $\gext E$ be a tabular globular extension. Then every object of
+  $\gext E$ receives a globe.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:tabular, def:globular-sum, def:cocone}
+  Let $Z$ be an object of $\gext E$. Since $\gext E$ is tabular, $Z$ is a
+  globular sum of a table $T$ (Definition~\ref{def:tabular}): the vertex of a
+  colimit cocone $c$ under $\incl \circ \diag{T}$
+  (Definition~\ref{def:globular-sum}). The leg of $c$ at the long vertex
+  $\zlong{0}$ is a morphism $\incl(\D{T(\zlong{0})}) \to Z$
+  (Definition~\ref{def:cocone}). The colimit property of $c$ is not used.
+\end{proof}
+
+\begin{definition}[Packaged cells]
+  \label{def:packaged-cell}
+  \lean{HomotopyHypothesis.Globular.CellT, HomotopyHypothesis.Globular.GlobularExtension.cellT}
+  \leanok
+  \uses{def:cell}
+  Let $\gext{E}$ be a globular extension. The set of \emph{packaged cells} of
+  $\gext{E}$ is the set of triples $(n, y, c)$ of a natural number $n$, an
+  object $y$ of $\gext{E}$ and an $n$-cell $c \in \Cells{\gext{E}}{n}{y}$. The
+  \emph{packaged cell} of an $n$-cell $c$ at $y$ is the triple $(n, y, c)$.
+\end{definition}
+
+\begin{remark}[Cells compared across objects]
+  \label{rem:packaged-cells}
+  In the formalization two cells at different objects cannot be compared by
+  an equation, since they lie in different sets $\Cells{\gext{E}}{n}{y}$ and
+  $\Cells{\gext{E}}{n}{y'}$, even when $y = y'$ holds through an equation.
+  Such cells are compared through their packaged cells
+  (Definition~\ref{def:packaged-cell}). Two triples with the same dimension are
+  equal exactly when there is an equation $y = y'$ along which the two cells
+  correspond under the transport morphism (Remark~\ref{rem:transport}). Images
+  of equal triples under a morphism are equal, images of a cell under equal
+  morphisms are equal triples, and the image under a composite is the image of
+  the image, as triples. Two parallel pairs of the same dimension are equal
+  when their objects are equal and their cells correspond under the transport
+  morphism (\texttt{ParallelPair.ext\_eqToHom}). On paper a packaged cell is
+  just its cell, and these facts are trivial; in the formalization they turn a
+  computation with fillers at objects that are equal only through equations
+  into a chain of equations between triples, with no transport morphism
+  written.
+\end{remark}

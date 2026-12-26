@@ -1,0 +1,229 @@
+\section{Presheaves and the Yoneda bijection}
+\label{sec:presheaves}
+
+\begin{definition}[Presheaf]
+  \label{def:presheaf}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf}
+  \leanok
+  \uses{def:small-category}
+  Let $\cat C$ be a small category. A \emph{presheaf} $X$ on $\cat C$
+  consists of a set $X(a)$ for every object $a$ of $\cat C$, whose members are
+  the \emph{elements} of $X$ at $a$, and a map $X(f) \colon X(b) \to X(a)$ for
+  every morphism $f \colon a \to b$ of $\cat C$, the \emph{restriction} along
+  $f$, such that $X(\id_a)(x) = x$ for every $x \in X(a)$, and
+  $X(g \circ f)(x) = X(f)(X(g)(x))$ for all morphisms $f \colon a \to b$ and
+  $g \colon b \to c$ and every $x \in X(c)$.
+\end{definition}
+
+For a presheaf $X$ on $\cat C$, a morphism $f \colon a \to b$ of $\cat C$
+and $x \in X(b)$, the restriction $X(f)(x) \in X(a)$ of $x$ along $f$ is also
+written $\modres{f}{x}$. The two conditions of
+Definition~\ref{def:presheaf} then read $\modres{\id_a}{x} = x$ and
+$\modres{(g \circ f)}{x} = \modres{f}{(\modres{g}{x})}$.
+
+\begin{remark}
+  \label{rem:presheaf}
+  A presheaf on $\cat C$ is the same as a functor $\cat C^{\op} \to \Set$,
+  but the formalization constructs neither the opposite category nor the
+  category of sets: the contravariance is written into
+  Definition~\ref{def:presheaf}, and dual notions are written out by hand
+  throughout. Presheaves are defined on small categories only, and their
+  values are sets.
+\end{remark}
+
+\begin{definition}[Morphism of presheaves]
+  \label{def:presheaf-hom}
+  \lean{HomotopyHypothesis.CategoryTheory.PresheafHom, HomotopyHypothesis.CategoryTheory.PresheafHom.id, HomotopyHypothesis.CategoryTheory.PresheafHom.comp}
+  \leanok
+  \uses{def:presheaf}
+  Let $X$ and $Y$ be presheaves on a small category $\cat C$. A
+  \emph{morphism} $\varphi \colon X \to Y$ of presheaves consists of a map
+  $\varphi_a \colon X(a) \to Y(a)$ for every object $a$ of $\cat C$, the
+  \emph{component} of $\varphi$ at $a$, such that
+  $\varphi_a(X(f)(x)) = Y(f)(\varphi_b(x))$ for every morphism
+  $f \colon a \to b$ of $\cat C$ and every $x \in X(b)$.
+
+  The \emph{identity} $\id_X \colon X \to X$ has as components the identity
+  maps of the sets $X(a)$. For morphisms $\varphi \colon X \to Y$ and
+  $\psi \colon Y \to Z$ of presheaves on $\cat C$, the \emph{composite}
+  $\psi \circ \varphi \colon X \to Z$ has components
+  $(\psi \circ \varphi)_a = \psi_a \circ \varphi_a$.
+\end{definition}
+
+For a morphism of presheaves $\varphi \colon X \to Y$ and an element
+$x \in X(a)$, the element $\varphi_a(x) \in Y(a)$ is also written
+$\varphi(x)$. The naturality condition of Definition~\ref{def:presheaf-hom}
+then reads $\varphi(\modres{f}{x}) = \modres{f}{\varphi(x)}$.
+
+\begin{lemma}[Morphisms of presheaves are determined by their components]
+  \label{lem:presheaf-hom-ext}
+  \lean{HomotopyHypothesis.CategoryTheory.PresheafHom.ext}
+  \leanok
+  \uses{def:presheaf-hom}
+  Let $\varphi, \psi \colon X \to Y$ be morphisms of presheaves on a small
+  category $\cat C$ such that $\varphi_a(x) = \psi_a(x)$ for every object $a$
+  of $\cat C$ and every $x \in X(a)$. Then $\varphi = \psi$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-hom}
+  \leanok
+  By extensionality of maps, $\varphi_a = \psi_a$ for every object $a$. The
+  naturality condition of Definition~\ref{def:presheaf-hom} is a property of
+  the components, so $\varphi = \psi$.
+\end{proof}
+
+\begin{definition}[Category of presheaves]
+  \label{def:presheaf-category}
+  \lean{HomotopyHypothesis.CategoryTheory.presheafCat}
+  \leanok
+  \uses{def:presheaf-hom, def:small-category}
+  Let $\cat C$ be a small category. The \emph{category of presheaves}
+  $\Psh{\cat C}$ is the large category whose objects are the presheaves on
+  $\cat C$, with $\Hom_{\Psh{\cat C}}(X,Y)$ the set of morphisms of presheaves
+  $X \to Y$, and with the identities and composites of
+  Definition~\ref{def:presheaf-hom}.
+\end{definition}
+
+\begin{remark}
+  \label{rem:presheaf-category}
+  The presheaves on a small category form a collection of level~$1$, while
+  the morphisms between two of them form a set, so $\Psh{\cat C}$ is large in
+  the sense of Definition~\ref{def:small-category}. Its unit and
+  associativity laws hold by definition, since components are composed as
+  maps.
+\end{remark}
+
+\begin{definition}[Empty presheaf]
+  \label{def:empty-presheaf}
+  \lean{HomotopyHypothesis.CategoryTheory.emptyPresheaf}
+  \leanok
+  \uses{def:presheaf}
+  Let $\cat C$ be a small category. The \emph{empty presheaf} $\modempty$ on
+  $\cat C$ assigns the empty set to every object of $\cat C$; its restriction
+  maps are the empty maps.
+\end{definition}
+
+\begin{lemma}[The empty presheaf is initial]
+  \label{lem:empty-presheaf-initial}
+  \lean{HomotopyHypothesis.CategoryTheory.emptyPresheaf_initial}
+  \leanok
+  \uses{def:empty-presheaf, def:presheaf-hom}
+  Let $\cat C$ be a small category and $X$ a presheaf on $\cat C$. There is
+  exactly one morphism of presheaves $\modempty \to X$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-hom, lem:presheaf-hom-ext}
+  \leanok
+  Existence: the empty maps $\modempty(a) \to X(a)$, one for each object $a$
+  of $\cat C$, form a morphism of presheaves
+  (Definition~\ref{def:presheaf-hom}), the naturality condition being
+  vacuous. Uniqueness: two morphisms $\modempty \to X$ have the same
+  component at every object, since two maps out of the empty set are equal,
+  so they are equal by Lemma~\ref{lem:presheaf-hom-ext}.
+\end{proof}
+
+\begin{definition}[Representable presheaf]
+  \label{def:representable}
+  \lean{HomotopyHypothesis.CategoryTheory.yoneda, HomotopyHypothesis.CategoryTheory.yonedaMap}
+  \leanok
+  \uses{def:presheaf, def:presheaf-hom}
+  Let $a$ be an object of a small category $\cat C$. The \emph{presheaf
+  represented by} $a$ is the presheaf $\yon(a)$ on $\cat C$ with
+  $\yon(a)(b) = \Hom_{\cat C}(b,a)$ for every object $b$, and with restriction
+  by precomposition: $\yon(a)(f)(g) = g \circ f$ for morphisms
+  $f \colon b \to c$ and $g \colon c \to a$. For a morphism
+  $f \colon a \to a'$ of $\cat C$, the morphism of presheaves
+  $\yon(f) \colon \yon(a) \to \yon(a')$ has components
+  $\yon(f)_b(g) = f \circ g$ for $g \colon b \to a$.
+\end{definition}
+
+\begin{definition}[The Yoneda maps]
+  \label{def:yoneda-maps}
+  \lean{HomotopyHypothesis.CategoryTheory.yonedaElt, HomotopyHypothesis.CategoryTheory.yonedaEval}
+  \leanok
+  \uses{def:representable, def:presheaf-hom}
+  Let $X$ be a presheaf on a small category $\cat C$ and $a$ an object of
+  $\cat C$. For an element $x \in X(a)$, the \emph{morphism named by} $x$ is
+  the morphism of presheaves $\yelt{x} \colon \yon(a) \to X$ with components
+  $\yelt{x}_b(f) = X(f)(x)$ for $f \colon b \to a$. For a morphism of presheaves
+  $\varphi \colon \yon(a) \to X$, its \emph{value at the identity} is the
+  element $\yev{\varphi} = \varphi_a(\id_a)$ of $X(a)$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:yoneda-map}
+  The morphism $\yon(f) \colon \yon(a) \to \yon(a')$ of
+  Definition~\ref{def:representable} is the morphism $\yelt{f}$ of
+  Definition~\ref{def:yoneda-maps}, for $f$ regarded as an element of
+  $\yon(a')(a)$: both have components $g \mapsto f \circ g$. The formalization
+  defines $\yon(f)$ directly by these components, so that
+  Definition~\ref{def:representable} does not depend on
+  Definition~\ref{def:yoneda-maps}.
+\end{remark}
+
+\begin{lemma}[Yoneda bijection]
+  \label{lem:yoneda}
+  \lean{HomotopyHypothesis.CategoryTheory.yonedaEval_elt, HomotopyHypothesis.CategoryTheory.yonedaElt_eval}
+  \leanok
+  \uses{def:yoneda-maps, def:presheaf-hom}
+  Let $X$ be a presheaf on a small category $\cat C$ and $a$ an object of
+  $\cat C$. Then $\yev{\yelt{x}} = x$ for every $x \in X(a)$, and
+  $\yelt{\yev{\varphi}} = \varphi$ for every morphism of presheaves
+  $\varphi \colon \yon(a) \to X$. That is, $x \mapsto \yelt{x}$ and
+  $\varphi \mapsto \yev{\varphi}$ are mutually inverse bijections between
+  $X(a)$ and the set of morphisms of presheaves $\yon(a) \to X$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf, def:presheaf-hom, lem:presheaf-hom-ext}
+  \leanok
+  First equation: $\yev{\yelt{x}} = \yelt{x}_a(\id_a) = X(\id_a)(x) = x$, by
+  the identity law of Definition~\ref{def:presheaf}. Second equation: by
+  Lemma~\ref{lem:presheaf-hom-ext} it suffices to compare components. For
+  $f \colon b \to a$, the naturality of $\varphi$
+  (Definition~\ref{def:presheaf-hom}) at $f$ and at the element $\id_a$ of
+  $\yon(a)(a)$ gives
+  \[
+    \yelt{\yev{\varphi}}_b(f) = X(f)(\varphi_a(\id_a))
+    = \varphi_b(\yon(a)(f)(\id_a)) = \varphi_b(\id_a \circ f) = \varphi_b(f).
+  \]
+\end{proof}
+
+\begin{corollary}[Morphisms out of a representable are determined by their value at the identity]
+  \label{cor:yoneda-ext}
+  \lean{HomotopyHypothesis.CategoryTheory.yoneda_ext}
+  \leanok
+  \uses{def:yoneda-maps}
+  Let $X$ be a presheaf on a small category $\cat C$, $a$ an object of
+  $\cat C$, and $\varphi, \psi \colon \yon(a) \to X$ morphisms of presheaves
+  with $\varphi_a(\id_a) = \psi_a(\id_a)$. Then $\varphi = \psi$.
+\end{corollary}
+
+\begin{proof}
+  \uses{lem:yoneda}
+  \leanok
+  By the second equation of Lemma~\ref{lem:yoneda},
+  $\varphi = \yelt{\yev{\varphi}} = \yelt{\yev{\psi}} = \psi$.
+\end{proof}
+
+\begin{lemma}[Naturality of the Yoneda bijection in the presheaf]
+  \label{lem:yoneda-natural}
+  \lean{HomotopyHypothesis.CategoryTheory.yonedaElt_post}
+  \leanok
+  \uses{def:yoneda-maps, def:presheaf-hom}
+  Let $\beta \colon X \to Y$ be a morphism of presheaves on a small category
+  $\cat C$, let $a$ be an object of $\cat C$, and let $x \in X(a)$. Then
+  $\beta \circ \yelt{x} = \yelt{\beta_a(x)}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:presheaf-hom-ext, def:presheaf-hom}
+  \leanok
+  By Lemma~\ref{lem:presheaf-hom-ext} it suffices to compare components. For
+  $f \colon b \to a$, the naturality of $\beta$
+  (Definition~\ref{def:presheaf-hom}) at $f$ and $x$ gives
+  $(\beta \circ \yelt{x})_b(f) = \beta_b(X(f)(x)) = Y(f)(\beta_a(x))
+  = \yelt{\beta_a(x)}_b(f)$.
+\end{proof}

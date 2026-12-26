@@ -1,0 +1,463 @@
+\section{Towers and cellular extensions}
+\label{sec:towers}
+
+A cellular tower is a chain of globular extensions, indexed by the natural
+numbers, each step of which adjoins exactly a family of fillers. Chains, their
+cocones and their colimits are those of Definitions~\ref{def:chain},
+\ref{def:chain-cocone} and~\ref{def:chain-colimit}, taken in the category
+$\Ext$ of globular extensions (Definition~\ref{def:ext-cat}). Thus a chain
+$\chain{\gext{E}}$ starting at $\gext{E}$ consists of globular extensions
+$\gext{E}_0 = \gext{E}, \gext{E}_1, \gext{E}_2, \dots$ and morphisms
+$F_n \colon \gext{E}_n \to \gext{E}_{n+1}$ for $n \geq 0$; a cocone under it
+with vertex $\gext{E}'$ consists of morphisms
+$\lambda_n \colon \gext{E}_n \to \gext{E}'$ with
+$\lambda_{n+1} \circ F_n = \lambda_n$ for every $n \geq 0$; and the cocone
+$\lambda$ is a colimit if for every cocone $\mu$ under $\chain{\gext{E}}$ with
+vertex $\gext{D}$ there is exactly one morphism
+$m \colon \gext{E}' \to \gext{D}$ with $m \circ \lambda_n = \mu_n$ for every
+$n \geq 0$.
+
+The section also defines the composites of the first steps of a chain in
+$\Ext$, and it presents the identity of a globular extension as a relative
+cellular morphism, by a tower whose steps adjoin no fillers; so every globular
+completion is cellular.
+
+\begin{definition}[Cellular tower]
+  \label{def:cellular-tower}
+  \lean{HomotopyHypothesis.Globular.CellularTower}
+  \leanok
+  \uses{def:chain, def:ext-cat, def:filler-data, def:is-filling-by}
+  Let $\gext{E}$ be a globular extension. A \emph{cellular tower}
+  $\celltower{T}$ from $\gext{E}$ consists of
+  \begin{enumerate}
+    \item[(i)] a chain $\chain{\gext{E}}$ in $\Ext$ starting at $\gext{E}$,
+      \[
+        \gext{E} = \gext{E}_0 \xrightarrow{F_0} \gext{E}_1
+        \xrightarrow{F_1} \gext{E}_2 \xrightarrow{F_2} \cdots,
+      \]
+      and
+    \item[(ii)] for each $n \geq 0$, filler data
+      $K_n = (I_n, p_n, h_n) \in \Fill(F_n)$: a set $I_n$, parallel pairs
+      $p_{n,i}$ of $\gext{E}_n$ and fillers $h_{n,i}$ of the pairs
+      $F_n(p_{n,i})$ of $\gext{E}_{n+1}$, for $i \in I_n$,
+  \end{enumerate}
+  such that for every $n \geq 0$ the morphism $F_n$ adjoins exactly the
+  fillers of $K_n$.
+\end{definition}
+
+\begin{remark}[Indexing of towers]
+  \label{rem:tower-omega}
+  A cellular tower is indexed by the natural numbers, and its chain starts at
+  $\gext{E}$ itself: $\gext{E}_0 = \gext{E}$ holds by the definition of a chain
+  starting at $\gext{E}$, not through an identification. Grothendieck's
+  coherators are colimits of chains of this kind, starting at $\Th$, in which
+  each step adjoins fillers for a set of parallel pairs. Two cellular towers
+  cannot be concatenated into a cellular tower, since the concatenation of two
+  chains indexed by the natural numbers is indexed by the ordinal
+  $\omega + \omega$; the definitions of this section do not by themselves
+  present the composite of two relative cellular morphisms as relative
+  cellular. That composite is relative cellular by
+  Theorem~\ref{thm:rel-cellular-comp}, whose proof inserts the steps of one
+  tower into the other instead of concatenating them.
+
+  Towers of length $I$, for a well-ordered set $I$, are defined in
+  Chapter~\ref{ch:transfinite}, which proves that the natural numbers suffice:
+  a presentation of length $I$ of a morphism can be replaced by a presentation
+  in the sense of Definition~\ref{def:rel-cellular}, with a bijection between
+  their generators under which corresponding generators have the same filler
+  in the target (Theorem~\ref{thm:omega-suffices-ext}). A morphism is
+  relative cellular exactly when it is relative cellular of some length
+  (Corollary~\ref{cor:transfinite-iff}). The rest of the blueprint uses the
+  cellular towers and the presentations of this section, which
+  Chapter~\ref{ch:transfinite} does not change.
+\end{remark}
+
+\begin{definition}[Generators of a cellular tower]
+  \label{def:tower-generator}
+  \lean{HomotopyHypothesis.Globular.CellularTower.Gen,
+    HomotopyHypothesis.Globular.CellularTower.Gen.level,
+    HomotopyHypothesis.Globular.CellularTower.Gen.pair}
+  \leanok
+  \uses{def:cellular-tower, def:parallel-pair}
+  Let $\celltower{T}$ be a cellular tower from a globular extension
+  $\gext{E}$, with chain $\chain{\gext{E}}$ and filler data
+  $K_n = (I_n, p_n, h_n)$ as in Definition~\ref{def:cellular-tower}. The set of
+  \emph{generators} of $\celltower{T}$ is
+  \[
+    \towerGens{\celltower{T}} = \coprod_{n \geq 0} I_n
+      = \{(n, i) \mid n \geq 0,\ i \in I_n\}.
+  \]
+  A generator $g = (n, i)$ has \emph{level} $\genLevel{g} = n$ and
+  \emph{pair} $p_g = p_{n,i}$, a parallel pair of $\gext{E}_n$.
+\end{definition}
+
+\begin{definition}[Presentation of a relative cellular morphism]
+  \label{def:rel-cellular}
+  \lean{HomotopyHypothesis.Globular.RelCellular}
+  \leanok
+  \uses{def:cellular-tower, def:chain-cocone, def:chain-colimit, def:ext-cat, def:globular-functor}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions.
+  A \emph{presentation of $F$ as a relative cellular morphism} is a pair
+  $P = (\celltower{T}, \lambda)$ consisting of
+  \begin{enumerate}
+    \item[(i)] a cellular tower $\celltower{T}$ from $\gext{E}$, with chain
+      $\chain{\gext{E}}$ and steps
+      $F_n \colon \gext{E}_n \to \gext{E}_{n+1}$, and
+    \item[(ii)] a cocone
+      $\lambda = (\lambda_n \colon \gext{E}_n \to \gext{E}')_{n \geq 0}$
+      under $\chain{\gext{E}}$ in $\Ext$ with vertex $\gext{E}'$, so that
+      $\lambda_{n+1} \circ F_n = \lambda_n$ for every $n \geq 0$,
+  \end{enumerate}
+  such that $\lambda_0 = F$ and $\lambda$ is a colimit of $\chain{\gext{E}}$
+  in $\Ext$.
+\end{definition}
+
+\begin{remark}[The colimit of a presentation]
+  \label{rem:rel-cellular-top}
+  The colimit in Definition~\ref{def:rel-cellular} is taken in the category
+  $\Ext$ of globular extensions: it is tested against cocones whose legs are
+  morphisms of globular extensions, and the mediating morphism is a morphism
+  of globular extensions. The definition does not require the underlying
+  category of $\gext{E}'$ to be a colimit of the underlying categories of the
+  $\gext{E}_n$. Since the chain starts at $\gext{E}$ itself, the condition
+  $\lambda_0 = F$ is an equation between morphisms
+  $\gext{E} \to \gext{E}'$.
+
+  Every chain in $\Ext$ has a colimit cocone, and a cocone under such a chain
+  is a colimit in $\Ext$ exactly when its underlying functors form a colimit
+  of the underlying small categories (Theorem~\ref{thm:chain-ext-colimit}).
+  So the underlying functors of the legs $\lambda_n$ of a presentation form a
+  colimit of the underlying categories of the $\gext{E}_n$, although the
+  definition does not ask for it. Three consequences of this description for
+  the finite stages of a presentation are proved in
+  Chapter~\ref{ch:composites}, from the gluing of models along the tower
+  rather than from Theorem~\ref{thm:chain-ext-colimit}
+  (Remark~\ref{rem:union-lemma}): every morphism $F(a) \to F(b)$ of
+  $\gext{E}'$ is the image under some leg $\lambda_\ell$ of a morphism of
+  $\gext{E}_\ell$ between the images of $a$ and $b$
+  (Lemma~\ref{lem:union-stage-hom}); two morphisms of
+  $\gext{E}_\ell$ with the same image under $\lambda_\ell$ have the same image
+  in some later stage (Lemma~\ref{lem:union-stage-eq}); and for every $k$,
+  every parallel pair of $\gext{E}'$ is the image under some $\lambda_\ell$,
+  with $\ell \ge k$, of a parallel pair of $\gext{E}_\ell$
+  (Lemma~\ref{lem:union-stage-pair}).
+\end{remark}
+
+\begin{definition}[Relative cellular morphism]
+  \label{def:is-rel-cellular}
+  \lean{HomotopyHypothesis.Globular.IsRelativeCellular}
+  \leanok
+  \uses{def:rel-cellular}
+  A morphism $F \colon \gext{E} \to \gext{E}'$ of globular extensions is
+  \emph{relative cellular} if it has a presentation as a relative cellular
+  morphism.
+\end{definition}
+
+\begin{remark}[Presentations are data]
+  \label{rem:presentation-data}
+  A presentation of $F$ is data, and $F$ is relative cellular when a
+  presentation exists. The generators of Definition~\ref{def:tower-generator}
+  and their fillers in Definition~\ref{def:gen-filler} are attached to a
+  presentation, not to the morphism $F$; the definitions do not compare two
+  presentations of the same morphism.
+\end{remark}
+
+The legs of a presentation $(\celltower{T}, \lambda)$ of a morphism
+$F \colon \gext{E} \to \gext{E}'$ carry the fillers adjoined at each step of
+the tower into $\gext{E}'$.
+
+\begin{definition}[Filler of a generator]
+  \label{def:gen-filler}
+  \lean{HomotopyHypothesis.Globular.RelCellular.genFiller}
+  \leanok
+  \uses{def:rel-cellular, def:tower-generator, def:filler, def:image-pair, def:image-filler}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions
+  and $P = (\celltower{T}, \lambda)$ a presentation of $F$ as a relative
+  cellular morphism, where $\celltower{T}$ has steps
+  $F_n \colon \gext{E}_n \to \gext{E}_{n+1}$ and filler data
+  $K_n = (I_n, p_n, h_n)$. The \emph{filler} in $\gext{E}'$ of a generator
+  $g = (n, i) \in \towerGens{\celltower{T}}$ is the filler
+  $\lambda_{n+1}(h_{n,i})$ of the parallel pair $\lambda_{n+1}(F_n(p_g))$ of
+  $\gext{E}'$: the image under $\lambda_{n+1}$ of the filler $h_{n,i}$ of
+  $F_n(p_g)$ in $\gext{E}_{n+1}$ (Definition~\ref{def:image-filler}).
+\end{definition}
+
+\begin{proof}
+  \uses{lem:image-filler}
+  \leanok
+  The image is a filler of the stated pair. Lemma~\ref{lem:image-filler},
+  applied to the morphism $\lambda_{n+1} \colon \gext{E}_{n+1} \to \gext{E}'$
+  and the filler $h_{n,i}$ of the parallel pair $F_n(p_g)$ of
+  $\gext{E}_{n+1}$, shows that $\lambda_{n+1}(h_{n,i})$ is a filler of
+  $\lambda_{n+1}(F_n(p_g))$.
+\end{proof}
+
+\begin{remark}[The pair filled by a generator]
+  \label{rem:gen-filler-pair}
+  Since $\lambda_{n+1} \circ F_n = \lambda_n$, the pair
+  $\lambda_{n+1}(F_n(p_g))$ of Definition~\ref{def:gen-filler} equals the image
+  $\lambda_n(p_g)$ of $p_g$ under $\lambda_n$. The formalization states the
+  filler of $g$ as a filler of $\lambda_{n+1}(F_n(p_g))$ and does not rewrite
+  the pair to $\lambda_n(p_g)$.
+\end{remark}
+
+The composites of the steps of a chain in $\Ext$ are those of
+Definition~\ref{def:chain-composite}. The composite of the first $\ell$ steps
+is also defined directly, by recursion on $\ell$.
+
+\begin{definition}[Composites of the steps of a chain of globular extensions]
+  \label{def:tower-composite}
+  \lean{HomotopyHypothesis.Globular.chainUpTo, HomotopyHypothesis.Globular.chainH}
+  \leanok
+  \uses{def:chain, def:ext-cat, def:globular-functor, def:chain-composite}
+  Let $\chain{\gext{E}}$ be a chain in $\Ext$ starting at a globular extension
+  $\gext{E}$, with objects $\gext{E}_\ell$ and steps
+  $F_\ell \colon \gext{E}_\ell \to \gext{E}_{\ell+1}$.
+  \begin{enumerate}
+    \item[(1)] The \emph{composite of the first $\ell$ steps} is the morphism
+      $\chupto{F}{\ell} \colon \gext{E} \to \gext{E}_\ell$ of globular
+      extensions defined by recursion on $\ell$:
+      $\chupto{F}{0} = \id_{\gext{E}}$ and
+      $\chupto{F}{\ell+1} = F_\ell \circ \chupto{F}{\ell}$.
+    \item[(2)] For natural numbers $\ell \le s$, the \emph{composite of the
+      steps from $\ell$ to $s$} is the composite
+      $\chcomp{F}{\ell}{s} \colon \gext{E}_\ell \to \gext{E}_s$ of
+      Definition~\ref{def:chain-composite}, for the objects $\gext{E}_\ell$
+      and the steps $F_\ell$ in the category $\Ext$.
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Laws of the composites]
+  \label{lem:tower-composite-laws}
+  \lean{HomotopyHypothesis.Globular.chainUpTo_eq, HomotopyHypothesis.Globular.chainH_succ,
+    HomotopyHypothesis.Globular.chainH_step}
+  \leanok
+  \uses{def:tower-composite, def:chain, def:ext-cat}
+  Let $\chain{\gext{E}}$ be a chain in $\Ext$ starting at a globular extension
+  $\gext{E}$, with steps $F_\ell \colon \gext{E}_\ell \to \gext{E}_{\ell+1}$.
+  \begin{enumerate}
+    \item[(1)] For all natural numbers $\ell \le s$,
+      $\chcomp{F}{\ell}{s} \circ \chupto{F}{\ell} = \chupto{F}{s}$.
+    \item[(2)] For all natural numbers $\ell \le s$,
+      $\chcomp{F}{\ell}{s+1} = F_s \circ \chcomp{F}{\ell}{s}$.
+    \item[(3)] For all natural numbers $\ell$ and $s$ with $\ell + 1 \le s$,
+      $\chcomp{F}{\ell+1}{s} \circ F_\ell = \chcomp{F}{\ell}{s}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:climb-unique, lem:chain-composite-climb, lem:chain-composite}
+  \leanok
+  (1) First, $\chalong{F}{q} \circ \chupto{F}{\ell} = \chupto{F}{t}$ for
+  every climb $q$ from $\ell$ to a number $t$, by induction on $q$
+  (Definition~\ref{def:climb}). For the empty climb from $\ell$ to $\ell$, the
+  composite along it is the identity, and
+  $\id_{\gext{E}_\ell} \circ \chupto{F}{\ell} = \chupto{F}{\ell}$. For a climb
+  $q$ from $\ell$ to $t$, the
+  recursive clauses of Definitions~\ref{def:chain-composite}
+  and~\ref{def:tower-composite} and the induction hypothesis give
+  $\chalong{F}{\climbstep{q}} \circ \chupto{F}{\ell}
+  = F_t \circ \chalong{F}{q} \circ \chupto{F}{\ell}
+  = F_t \circ \chupto{F}{t} = \chupto{F}{t+1}$. Then, for $\ell \le s$, there
+  is a climb $p$ from $\ell$ to $s$ (Lemma~\ref{lem:climb-unique}), and
+  $\chcomp{F}{\ell}{s} = \chalong{F}{p}$
+  (Lemma~\ref{lem:chain-composite-climb}(ii)).
+  (2) By Lemma~\ref{lem:chain-composite},
+  $\chcomp{F}{\ell}{s+1} = \chcomp{F}{s}{s+1} \circ \chcomp{F}{\ell}{s}$ and
+  $\chcomp{F}{s}{s+1} = F_s$.
+  (3) By the same lemma,
+  $\chcomp{F}{\ell}{s} = \chcomp{F}{\ell+1}{s} \circ \chcomp{F}{\ell}{\ell+1}$
+  and $\chcomp{F}{\ell}{\ell+1} = F_\ell$.
+\end{proof}
+
+\begin{remark}[Two definitions of the composite of the first steps]
+  \label{rem:tower-composite-encoding}
+  For every natural number $s$, the composite $\chupto{F}{s}$ of the first $s$
+  steps is the composite $\chcomp{F}{0}{s}$ of the steps from $0$ to $s$: this
+  is Lemma~\ref{lem:tower-composite-laws}(1) for $\ell = 0$, since
+  $\chupto{F}{0}$ is the identity. The formalization keeps both definitions.
+  The composite $\chupto{F}{\ell}$ is defined by recursion on $\ell$, so that
+  the equations $\chupto{F}{0} = \id_{\gext{E}}$ and
+  $\chupto{F}{\ell+1} = F_\ell \circ \chupto{F}{\ell}$ hold by definition,
+  which is what a construction by recursion on $\ell$ along the chain uses. The
+  composite $\chcomp{F}{\ell}{s}$ is defined through a climb from $\ell$ to
+  $s$. For a variable $\ell$ the two composites do not agree by definition, and
+  Lemma~\ref{lem:tower-composite-laws}(1) relates them.
+\end{remark}
+
+\begin{lemma}[A leg after the composite of the first steps]
+  \label{lem:tower-composite-leg}
+  \lean{HomotopyHypothesis.Globular.RelCellular.legUpTo}
+  \leanok
+  \uses{def:globular-functor, def:rel-cellular, def:tower-composite, def:ext-cat}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions
+  and $(\celltower{T}, \lambda)$ a presentation of $F$ as a relative cellular
+  morphism, where $\celltower{T}$ has steps
+  $F_n \colon \gext{E}_n \to \gext{E}_{n+1}$. Then
+  $\lambda_\ell \circ \chupto{F}{\ell} = F$ for every natural number $\ell$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:rel-cellular, def:chain-cocone, def:tower-composite}
+  \leanok
+  Induction on $\ell$. For $\ell = 0$,
+  $\lambda_0 \circ \id_{\gext{E}} = \lambda_0 = F$ by
+  Definition~\ref{def:rel-cellular}. For $\ell + 1$, the recursive clause of
+  Definition~\ref{def:tower-composite}, the cocone equation
+  $\lambda_{\ell+1} \circ F_\ell = \lambda_\ell$
+  (Definition~\ref{def:chain-cocone}) and the induction hypothesis give
+  $\lambda_{\ell+1} \circ \chupto{F}{\ell+1}
+  = \lambda_{\ell+1} \circ F_\ell \circ \chupto{F}{\ell}
+  = \lambda_\ell \circ \chupto{F}{\ell} = F$.
+\end{proof}
+
+The identity of a globular extension is relative cellular. Its presentation
+is a tower whose chain is constant and whose steps adjoin no fillers.
+
+\begin{definition}[Empty filler data]
+  \label{def:empty-filler-data}
+  \lean{HomotopyHypothesis.Globular.FillerData.empty}
+  \leanok
+  \uses{def:filler-data, def:globular-functor}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions.
+  The \emph{empty filler data} over $F$ are the filler data
+  $(\emptyset, p, h) \in \Fill(F)$ with the empty set of indices, and with
+  the empty families $p$ and $h$.
+\end{definition}
+
+\begin{lemma}[The identity adjoins exactly the empty family of fillers]
+  \label{lem:empty-filling-id}
+  \lean{HomotopyHypothesis.Globular.isFillingBy_empty_id}
+  \leanok
+  \uses{def:is-filling-by, def:empty-filler-data, def:ext-cat}
+  For every globular extension $\gext{E}$, the identity
+  $\id_{\gext{E}} \colon \gext{E} \to \gext{E}$ adjoins exactly the fillers of
+  the empty filler data over $\id_{\gext{E}}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:is-filling-by, def:extends, def:empty-filler-data}
+  \leanok
+  Let $G \colon \gext{E} \to \gext{D}$ be a morphism of globular extensions
+  and $k$ a family of fillers for the empty filler data along $G$; it is the
+  empty family. The two conditions of Definition~\ref{def:is-filling-by} are
+  checked in turn. (i) The morphism $G$ extends $G$ along $\id_{\gext{E}}$,
+  carrying the empty family to $k$: condition~(i) of
+  Definition~\ref{def:extends} is $G \circ \id_{\gext{E}} = G$, and
+  condition~(ii) is vacuous. (ii) If $U$ and $U'$ both extend $G$ along
+  $\id_{\gext{E}}$, then condition~(i) of Definition~\ref{def:extends} gives
+  $U = U \circ \id_{\gext{E}} = G = U' \circ \id_{\gext{E}} = U'$ as functors,
+  and a morphism of globular extensions is determined by its underlying
+  functor (Remark~\ref{rem:strict-morphisms}).
+\end{proof}
+
+\begin{definition}[The constant tower]
+  \label{def:const-tower}
+  \lean{HomotopyHypothesis.Globular.constTower}
+  \leanok
+  \uses{def:cellular-tower, def:const-chain, def:empty-filler-data, def:ext-cat}
+  Let $\gext{E}$ be a globular extension. The \emph{constant tower} of
+  $\gext{E}$ is the cellular tower from $\gext{E}$ whose chain is the constant
+  chain $\gext{E} \to \gext{E} \to \cdots$ at $\gext{E}$ in $\Ext$, with all
+  steps $\id_{\gext{E}}$ (Definition~\ref{def:const-chain}), and whose filler
+  data at every step are the empty filler data over that step.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:empty-filling-id}
+  \leanok
+  It is a cellular tower: every step is $\id_{\gext{E}}$, which adjoins
+  exactly the fillers of the empty filler data over it by
+  Lemma~\ref{lem:empty-filling-id}. In the formalization the steps of the
+  constant chain are defined by cases on $n$, so the lemma is applied to the
+  step at $0$ and to the step at $n + 1$ separately.
+\end{proof}
+
+\begin{definition}[The presentation of an identity]
+  \label{def:id-rel-cellular}
+  \lean{HomotopyHypothesis.Globular.relCellularId}
+  \leanok
+  \uses{def:rel-cellular, def:const-tower, def:const-chain, def:ext-cat}
+  Let $\gext{E}$ be a globular extension. The \emph{presentation of
+  $\id_{\gext{E}}$} as a relative cellular morphism consists of the constant
+  tower of $\gext{E}$ and the cocone of identities under its chain, with
+  vertex $\gext{E}$ and all legs $\id_{\gext{E}}$
+  (Definition~\ref{def:const-chain}).
+\end{definition}
+
+\begin{proof}
+  \uses{lem:const-chain-colimit}
+  \leanok
+  It is a presentation of $\id_{\gext{E}}$: the cocone of identities is a
+  colimit of the constant chain in $\Ext$
+  (Lemma~\ref{lem:const-chain-colimit}), and its leg at $0$ is
+  $\id_{\gext{E}}$.
+\end{proof}
+
+\begin{lemma}[The identity is relative cellular]
+  \label{lem:id-rel-cellular}
+  \lean{HomotopyHypothesis.Globular.isRelativeCellular_id}
+  \leanok
+  \uses{def:is-rel-cellular, def:ext-cat}
+  For every globular extension $\gext{E}$, the identity
+  $\id_{\gext{E}} \colon \gext{E} \to \gext{E}$ is a relative cellular
+  morphism.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:id-rel-cellular}
+  \leanok
+  The constant tower of $\gext{E}$, with the cocone of identities, presents
+  $\id_{\gext{E}}$ (Definition~\ref{def:id-rel-cellular}).
+\end{proof}
+
+\begin{definition}[Cellular over a completion]
+  \label{def:cellular-over}
+  \lean{HomotopyHypothesis.Globular.IsCellularOver}
+  \leanok
+  \uses{def:completion, def:is-rel-cellular, def:globular-extension}
+  Let $\Theta$ and $\gext{C}$ be globular extensions. The extension
+  $\gext{C}$ is \emph{cellular over $\Theta$} if $\Theta$ is a globular
+  completion and there is a relative cellular morphism
+  $\Theta \to \gext{C}$.
+\end{definition}
+
+\begin{definition}[Cellular globular extension]
+  \label{def:cellular}
+  \lean{HomotopyHypothesis.Globular.IsCellular}
+  \leanok
+  \uses{def:cellular-over, def:globular-extension}
+  A globular extension $\gext{C}$ is \emph{cellular} if there is a globular
+  extension $\Theta$ such that $\gext{C}$ is cellular over $\Theta$.
+\end{definition}
+
+\begin{theorem}[Globular completions are cellular]
+  \label{thm:completion-cellular}
+  \lean{HomotopyHypothesis.Globular.isCellular_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:cellular}
+  Every globular completion is cellular.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:id-rel-cellular, def:cellular-over}
+  \leanok
+  Let $\Theta$ be a globular completion. It is cellular over itself
+  (Definition~\ref{def:cellular-over}): $\Theta$ is a globular completion, and
+  the identity $\id_\Theta \colon \Theta \to \Theta$ is relative cellular by
+  Lemma~\ref{lem:id-rel-cellular}.
+\end{proof}
+
+\begin{remark}[The completion is not fixed]
+  \label{rem:cellular-completion}
+  Definition~\ref{def:cellular} asks for a relative cellular morphism out of
+  some globular completion, which need not be $\Th$
+  (Definition~\ref{def:theta-zero}). Since $\Th$ is a globular completion
+  (Theorem~\ref{thm:theta-zero-completion}), a globular extension $\gext{C}$
+  that admits a relative cellular morphism $\Th \to \gext{C}$ is cellular.
+  Every globular completion, $\Th$ among them, is cellular over itself, by its
+  identity (Theorem~\ref{thm:completion-cellular}). Any
+  two globular completions are equivalent
+  (Theorem~\ref{thm:completions-equivalent}); the definitions of this chapter
+  do not compare cellularity over different completions.
+\end{remark}

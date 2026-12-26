@@ -1,0 +1,29 @@
+% Macros added for the sections "Well-ordered sets" and "Chains of length I" of the prerequisites
+% chapter (chapter/prerequisites/wellorders.tex and chapter/prerequisites/transfinitechains.tex).
+% Each macro is the notation fixed in the section named in its comment; the notation subsection
+% of the conventions chapter for the prerequisites chapter (sec:notation-prerequisites) lists it.
+% A well-ordered set I is written with its order <, and a \le b means a < b or a = b, with no
+% macro. A chain of length I is written (X_s, x_{s,t}), its object X_s at the stage s and its
+% morphism x_{s,t} : X_s -> X_t for stages s \le t, with no macro, as the objects X_n and steps
+% x_n of a chain indexed by the natural numbers are; \chcomp (macros/prerequisites.tex) is
+% reserved for the composites of the steps of a chain indexed by the natural numbers, a
+% different notion.
+
+% Well-ordered sets (Section "Well-ordered sets"): I a well-ordered set. The superscript
+% \triangleleft is the one of the cone with a new least point.
+\newcommand{\stageset}[1]{{#1}^{\triangleleft}}        % \stageset{I}: the well-ordered set of the stages of length I, the elements of I and the base below them
+\newcommand{\stagebase}{\ast}                          % \stagebase: the base, the stage below every element of I; a chain of length I starting at X has the object X_\stagebase = X there
+
+% Chains of length I (Section "Chains of length I"), for I the natural numbers. \chainnat has the
+% superscript of \natlen (macros/transfinite.tex), the tower or presentation of length N of a
+% tower or presentation indexed by the natural numbers.
+\newcommand{\natidx}[1]{\nu(#1)}                       % \natidx{s}: the index in N of a stage s of length N, \nu(\ast) = 0 and \nu(n) = n+1
+\newcommand{\natpred}[1]{{#1}^{-}}                     % \natpred{n}: the stage before n \in N, 0^- = \ast and (k+1)^- = k; write \natpred{(k+1)}
+\newcommand{\chainnat}[1]{{#1}^{\mathbb{N}}}           % \chainnat{\chain{X}}: the chain of length N of a chain X_\bullet; \chainnat{\gamma}: the cocone under it of a cocone \gamma under X_\bullet
+
+% Lexicographic stages (Section "Well-ordered sets", subsection "Lexicographic stages"): K a
+% well-ordered set. \wsucc renders as \climbstep (macros/prerequisites.tex), the climb extended by
+% one step, which is a different notion; no section uses both. The lexicographic stages themselves
+% are written as pairs (s, n), with no macro; (s, 0) is the start of the block of s.
+\newcommand{\wsucc}[1]{{#1}^{+}}                       % \wsucc{s}: the successor of an element s of a well-ordered set that has one; for a stage s of length I, its successor in \stageset{I}
+\newcommand{\lexst}[1]{\operatorname{Lex}(#1)}         % \lexst{K}: the well-ordered set of the lexicographic stages of K, the pairs (s, n) with n = 0 or s having a successor, ordered lexicographically; \lexst{\stageset{I}} for the stages of length I

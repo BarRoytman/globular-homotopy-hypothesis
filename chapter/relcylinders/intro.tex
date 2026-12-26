@@ -1,0 +1,260 @@
+% Chapter "Relative cylinders": opening prose. The sections follow in chainpaths.tex,
+% conjugates.tex, setcylinders.tex, markings.tex, basechange.tex, fillersets.tex, values.tex,
+% paircylinders.tex, persistence.tex and functors.tex.
+
+This chapter constructs relative cylinders in the models of a globular extension with composition
+operations, and, over a presented extension, the cylinders, relative to a filler set, of pairs
+relative to a model. Its last result obtains a relative cylinder functor from a filler set that is
+consistent and defined at every marked generator.
+
+The chapter uses the following notions of the earlier chapters. From the Prerequisites and
+Chapter~\ref{ch:globular} it uses globular sets, their morphisms and their sub-presheaves
+(Definitions~\ref{def:globular-set}, \ref{def:presheaf-hom} and~\ref{def:sub-presheaf}), the faces
+$\src_j(x)$, $\tgt_j(x)$ of a cell of a globular set in every dimension
+(Definition~\ref{def:gs-faces}), the main disks of a table (Definition~\ref{def:table-main-disk}),
+globular completions (Definition~\ref{def:completion}), and the reading of cells of a restricted
+model (Definition~\ref{def:cell-to-restrict}). On the side of models it uses models and their
+morphisms (Definitions~\ref{def:model} and~\ref{def:model-cat}), the underlying globular set of a
+model (Definition~\ref{def:underlying-globular-set}), restriction of models and free models along a
+morphism of globular extensions (Definitions~\ref{def:restrict-model} and~\ref{def:free-model}),
+presentations of morphisms of models as relative cell complexes, and presentations that attach
+exactly a given family of cells (Definitions~\ref{def:rel-cell-complex}
+and~\ref{def:attaches-exactly}). It uses the composition of presentations
+(Theorem~\ref{thm:flatten}), attachments of cells (Theorem~\ref{thm:attachment-exists}), colimits of
+chains of models (Theorem~\ref{thm:model-chain-colimit}), and closed sets of indices, the submodels
+on them and supports (Definitions~\ref{def:closed-index-set} and~\ref{def:submodel-on},
+Theorem~\ref{thm:supports}). From the chapter on free models on globular sets
+(Chapter~\ref{ch:free-models}) it uses models free on a globular set (Definition~\ref{def:free-on},
+Theorem~\ref{thm:free-on-exists}), the depth of a cell relative to a sub-presheaf
+(Definition~\ref{def:depth}), and systems of ranked generators with their universal solutions
+(Definition~\ref{def:ranked-cells}, Theorem~\ref{thm:ranked-cells-universal}).
+
+From Chapter~\ref{ch:tablecells} the chapter uses thick runs with their chain cells and links
+(Definitions~\ref{def:table-thick-run} and~\ref{def:table-chain-cells}), and markings and their
+marks (Definition~\ref{def:table-marking}). From Chapter~\ref{ch:presentedcomplexes} it uses the
+representables $\trepin{\gext E}T$ of tables, the morphisms of models $\fm y$ named by families, and
+the comparison morphisms $\repcmp\sigma T$ with their freeness
+(Definitions~\ref{def:table-representable}, \ref{def:family-morphism}
+and~\ref{def:representable-comparison}, Theorem~\ref{thm:representable-comparison-free}). It uses
+complexes and pairs over a globular extension relative to a model, among them the pairs of
+complexes, which are the pairs relative to the empty model, and the subcomplex of a pair regarded as
+a complex (Definitions~\ref{def:presented-complex}, \ref{def:complex-pair}
+and~\ref{def:complex-subcomplex}), presented extensions and their morphisms
+(Definitions~\ref{def:presented-extension} and~\ref{def:presented-hom}), the cellularity of
+presented extensions (Lemma~\ref{lem:presented-cellular}), generated cells $\gcell Xu$, the normal
+form of cells relative to the base and their rank $\relrank z$ (Definition~\ref{def:generated-cell},
+Theorem~\ref{thm:relative-normal-form}, Definition~\ref{def:relative-rank}), subterms and
+occurrences (Definition~\ref{def:subterm}), and the membership criterion with preimages $\tpre wA$
+and generated submodels $\tgensub V$ (Theorem~\ref{thm:membership},
+Definitions~\ref{def:table-preimage} and~\ref{def:table-generated-submodel},
+Theorem~\ref{thm:membership-preimage}), the normal form of a cell relative to the base and the
+marking of a generated cell relative to a subcomplex
+(Definitions~\ref{def:relative-cell-normal-form} and~\ref{def:preimage-marking}). From
+Chapter~\ref{ch:coherators} it uses composition operations
+(Definition~\ref{def:composition-operations}) and the composites $m\whcomp jx$, $x\whcomp jm$,
+reversals $\rev m$ and identity cells $\idcell y$ that composition operations define in models
+(Definitions~\ref{def:ops-composites} and~\ref{def:ops-identity-cells}), with their faces, their
+preservation by morphisms of models, and the fact that submodels contain the composites and
+reversals of their cells (Lemmas~\ref{lem:composites-in-submodel}
+and~\ref{lem:reversals-in-sub-presheaf}). From Chapter~\ref{ch:aracoherators} it uses the images
+$\opsimg\sigma\cops$ of composition operations along morphisms of globular extensions
+(Definition~\ref{def:ops-image}).
+
+Throughout, $\gext E$ is a globular extension with composition operations $\cops$, and the
+composites, reversals and identity cells in the models of $\gext E$ are those of $\cops$. For a
+table $T$, the cells of $\gs T$ are read in $\trep T$ as generating cells: for a morphism of models
+$f\colon\trep T\to Y$ and a cell $e$ of $\gs T$, we write $f(e)$ for the image under $f$ of the
+generating cell of $e$. From Section~\ref{sec:relcylinders-fillersets} on, $\Theta$ is a globular
+completion and $\gext E$ is a presented extension over $\Theta$; such an extension is cellular
+(Lemma~\ref{lem:presented-cellular}). For a model $B$ of $\gext E$, a pair over $\gext E$ relative
+to $B$ is written $(Z,A)$: $Z$ is a complex relative to $B$, with base map $i_Z\colon B\to Z$, and
+$A$ is a closed set of indices of the presentation of $i_Z$; its subcomplex is the submodel
+$\subon ZA$, which contains the old cells $i_Z(b)$, and $z_a$ is the attached cell of the index $a$.
+Sections~\ref{sec:relcylinders-fillersets} and~\ref{sec:relcylinders-values}, where only one pair
+occurs at a time and the letter $i$ names no index, write the base map $i$. The pairs of complexes are the pairs relative to the empty model. A morphism of presented extensions
+is written $(\sigma,\gamma)$, as in Chapter~\ref{ch:presentedcomplexes}, with $\sigma$ its morphism
+of globular extensions and $\gamma$ its map of generators.
+
+\paragraph{What the chapter proves.}
+Let $W$ be a globular set, $A$ a sub-presheaf of $W$, and $Y$ a model of $\gext E$. A family of
+middle cells $h$ assigns to every $k$-cell $v$ of $W$ outside $A$ a $(k+1)$-cell $h(v)$ of $Y$. Let
+$w$ be an $n$-cell of $W$ and $x$ a cell of $Y$ of dimension at least $n$. The partial conjugates of
+$x$ along $w$ by $h$ are the cells $x_0=x$ and
+\[
+  x_{j+1}=\bigl(h(\tgt_jw)\whcomp jx_j\bigr)\whcomp j\rev{h(\src_jw)}\qquad(j<n),
+\]
+where the factor $h(\tgt_jw)$ is left out when $\tgt_jw$ lies in $A$, and the factor
+$\rev{h(\src_jw)}$ is left out when $\src_jw$ lies in $A$. The conjugate of $x$ along $w$ below
+$d\le n$ is $\cnj xhwd=x_d$. For graded maps $f_0,f_1$ from $W$ to $Y$, which send each $k$-cell of
+$W$ to a $k$-cell of $Y$, the family $h$ is compatible at $v$ if
+\[
+  h(v)\colon\cnjf{f_0(v)}h\Rightarrow f_1(v),
+\]
+where $\cnjf{f_0(v)}h$ is the conjugate of $f_0(v)$ along $v$ below the dimension of $v$. When $f_0$
+and $f_1$ agree on $A$ and $h$ is compatible at every proper face of $w$ outside $A$, every
+composite in the conjugate of $f_0(w)$ is defined, and the conjugate is parallel to $f_1(w)$. A
+cylinder datum $(\beta,\theta,\mu)$ for $A\subseteq W$ consists of a bottom and a top
+$\beta,\theta\colon W\to Y$ that agree on $A$, and middle cells $\mu$ compatible at every cell
+outside $A$. A relative cylinder of $A\subseteq W$ is a model with a cylinder datum $d$ such that
+every cylinder datum in every model is the image of $d$ under exactly one morphism of models. Every
+sub-presheaf of a globular set has a relative cylinder. For a relative cylinder with datum
+$(\beta,\theta,\mu)$, the morphism into it from the model free on $A$ that agrees with $\beta$ on
+$A$ is a relative cell complex attaching the cells $\beta(w)$, $\theta(w)$ and $\mu_w$ for the cells
+$w$ outside $A$.
+
+For a marking $S$ of a table $T$, a cylinder datum for $S$ in $Y$ consists of morphisms of models
+$f_0,f_1\colon\trep T\to Y$ that agree on the cells of $S$, and middle cells $h(v)$ at the marks $v$
+of $S$, with $h(v)\colon\cnjf{f_0(v)}h\Rightarrow f_1(v)$ at every mark.
+Since $\trep T$ is free on $\gs T$, these correspond bijectively to the cylinder data for
+$S\subseteq\gs T$. A relative cylinder of $S$ is a complex over $\gext E$ with a universal cylinder
+datum $(\beta,\theta,\mu)$ whose presentation attaches exactly the cells $\beta(e)$, for the cells
+$e$ of $\gs T$, and the cells $\theta(v)$ and $\mu_v$, for the marks $v$ of $S$. Every marking has
+one, and the chapter fixes one, $\relcyl S$. A homotopy fixing $S$ is a morphism of models out of
+$\relcyl S$; by the universal property it is the same as a cylinder datum for $S$. For a morphism of
+globular extensions $\sigma\colon\gext E\to\gext E'$ and composition operations $\cops'$ on
+$\gext E'$ with $\opsimg\sigma\cops=\cops'$, the relative cylinder of $S$ over $\gext E'$ is the
+free model along $\sigma$ on the relative cylinder of $S$ over $\gext E$, through the comparison
+$\cylcmp\sigma S$.
+
+Over a presented extension $\gext E$, a marked generator is a pair $(X,S)$ of a generator $X$ and a
+marking $S$ of its arity table $\artab X$. A filler set $\Phi$ assigns to some marked generators
+$(X,S)$, with $X$ of dimension $n$, an $(n+2)$-cell $\Phi(X,S)$ of $\relcyl{\artab X,S}$. A cylinder
+datum $d=(f_0,f_1,x)$ for a pair $(Z,A)$ in $Y$ consists of morphisms of models
+$f_0,f_1\colon Z\to Y$ that agree on the base, $f_0\circ i_Z=f_1\circ i_Z$, and on the attached
+cells $z_a$ with $a\in A$, and a component $x_a$, a cell of $Y$ of dimension one more than $z_a$,
+for every index $a\notin A$. Its values relative to $\Phi$ are partially defined: by recursion on
+the rank relative to the base, the value of $d$ at a cell $z$ of $Z$ outside $\subon ZA$ is
+\[
+  \dval d{z_a}=x_a,\qquad
+  \dval d{\gcell Xu}=\cylmor u\bigl(\Phi(X,\tpre u{\subon ZA})\bigr),
+\]
+according as $z$ is an attached cell $z_a$ or a generated cell $\gcell Xu$, with $u$ not factoring
+through $i_Z$; the old cells lie in $\subon ZA$ and have no value. In the second case the
+preimage $\tpre u{\subon ZA}$ is a marking of $\artab X$, the value is defined when $\Phi$ is
+defined at $(X,\tpre u{\subon ZA})$ and the values at the images of the marks are defined and
+compatible, and $\cylmor u$ is the morphism out of $\relcyl{\artab X,\tpre u{\subon ZA}}$ given by
+the datum $d$ pulled back along $u$. The canonical cells $\cancell S\psi$ are the values of the
+datum of $\relcyl S$. A filler of $(X,S)$ relative to $\Phi$ is an $(n+2)$-cell $y$ of
+$\relcyl{\artab X,S}$ such that the datum of $\relcyl{\artab X,S}$ is compatible at the proper faces
+of $\outp X$ outside $\tgensub S$, and
+\[
+  y\colon\canconj S{\outp X}\Rightarrow\theta(\outp X),
+\]
+where the canonical conjugate $\canconj S{\outp X}$ is the conjugate of $\beta(\outp X)$ by the
+canonical cells. The filler set $\Phi$ is consistent if each of its values is a filler relative to
+$\Phi$. For a consistent filler set and a compatible cylinder datum, the value at a cell $z$ outside
+$\subon ZA$ is defined exactly when $\Phi$ is defined at $(X,\tpre u{\subon ZA})$ for every
+occurrence $(X,u)$ of $z$ whose generated cell $\gcell Xu$ lies outside $\subon ZA$. A cylinder of
+the pair relative to $\Phi$ is a complex relative to $B$ with a compatible cylinder datum
+$(\beta',\theta',\nu)$, whose base map is $\beta'\circ i_Z$, that is universal among compatible
+cylinder data and whose presentation attaches exactly the cells $\beta'(z_a)$, for every index $a$,
+and the cells $\theta'(z_a)$ and $\nu_a$, for the indices $a\notin A$. When $\Phi$ is consistent, a
+pair that has a cylinder satisfies the condition on occurrences above at the proper faces of the
+attached cells $z_a$, $a\notin A$. Conversely, for a consistent filler set the condition implies the
+existence of a cylinder (Theorem~\ref{thm:pair-cylinder-exists}), and the chapter chooses one
+cylinder $\pcyl ZA$ of each such pair. A homotopy fixing $A$ relative to $\Phi$ is a morphism of
+models out of $\pcyl ZA$. A morphism of pairs $j\colon(Z,A)\to(Z',A')$ under $B$
+(Definition~\ref{def:pair-morphism-under}) gives, for cylinders $C$ of $(Z,A)$ and $C'$ of
+$(Z',A')$, a map $\pcylmap j\colon C\to C'$, the lift of the datum of $C'$ pulled back along $j$
+(Definition~\ref{def:pair-cylinder-map}). It commutes with the bottoms and the tops and carries
+canonical cells to canonical cells (Lemma~\ref{lem:pair-cylinder-map}); a lift out of $C'$ composed
+with it is the lift of the pulled-back datum (Lemma~\ref{lem:pair-cylinder-map-lift}); and the
+identity of $Z$ gives the identity of $C$, and a composite of morphisms of pairs the composite of
+their maps (Lemma~\ref{lem:pair-cylinder-map-functor}). The inclusion of a sub-pair is such a
+morphism of pairs. If $\Phi$ is consistent and defined at every marked generator, every pair
+has a cylinder, and a cylinder datum that is compatible at its attached cells is compatible at every
+cell and its faces (Lemma~\ref{lem:filler-set-defined-everywhere}); for $A=\varnothing$ its values
+are then defined at every cell outside $\subon Z\varnothing$, which contains the image of the base
+map, and they are read off the datum without a cylinder.
+Along a morphism of presented extensions, with a filler set over the target that extends the one
+over the source, values and canonical cells are carried to values and canonical cells, and fillers
+to fillers. For a pair of complexes over the source matched with a pair of complexes over the
+target, the condition on occurrences is carried along, so the pair over the target has a cylinder
+when the filler set over the target is consistent and the condition holds over the source
+(Lemma~\ref{lem:persist-cylinder}(a) and Theorem~\ref{thm:pair-cylinder-exists}). When the filler
+set over the source is consistent, both cylinders are given, and the pair over the target is a free
+model on the pair over the source, the comparison exhibits the cylinder over the target as a free
+model on the cylinder over the source (Lemma~\ref{lem:persist-cylinder}(b)). Finally, a relative
+cylinder functor assigns to every morphism of models $w\colon\trep{T'}\to\trep T$ and markings $S$
+of $T$ and $S'$ of $T'$ with $S'=\tpre w{\tgensub S}$ a morphism $\cylmor w$ from the relative
+cylinder of $S'$ to that of $S$ that commutes with bottoms and tops, preserves identities and
+composites, and sends the middle cells of point tables to middle cells. A consistent filler set that
+is defined at every marked generator gives one, whose morphism $\cylmor w$ is the lift of the
+cylinder datum $(\beta w,\theta w,e\mapsto\cancell S{w(e)})$.
+
+The first section defines chain paths, the composites $\chpath li$ of consecutive links of the chain
+of a thick run, which a later chapter uses; they need only chain links and composites.
+Section~\ref{sec:relcylinders-conjugates} also shows that a partial conjugate below $j$ depends only
+on the middle cells at the proper faces of dimension less than $j$ and only on the proper faces of
+the cell it is taken along (Lemmas~\ref{lem:conjugate-congr-below}
+and~\ref{lem:conjugate-same-faces}).
+Section~\ref{sec:relcylinders-fillersets} also defines the empty filler set and shows that
+extensions of filler sets compose along composites of morphisms of presented extensions. Its last
+subsection defines the partial ends $\pends S$ of a relative cylinder of a marking $S$ of a table
+$T$: the indices of the bottom copies of all cells of $\gs T$ and of the top copies of the lowest
+marks of $S$. Over a cellular globular extension the set $\pends S$ is closed, so the relative
+cylinder with its partial ends is a pair of complexes, and the later chapters take preimage markings
+and values of cylinder data relative to this pair.
+
+\paragraph{The route.}
+The faces of partial conjugates are computed by induction on the number of steps, from the face
+equations of composites and reversals of Chapter~\ref{ch:coherators}, and the preservation of
+conjugates by morphisms of models follows from that of composites. The relative cylinder of a
+sub-presheaf $A\subseteq W$ is the universal solution of a system of ranked generators over the
+model free on $A$. The bottom and top cells over a cell $w$ outside $A$ have rank twice the depth of
+$w$ relative to $A$, and the middle cell $\mu_w$ the next rank. The boundary of $\mu_w$ is the pair
+formed by the conjugate of $\beta(w)$ by the middle cells and $\theta(w)$. The relative cylinder of
+a marking $S$ is that of $S\subseteq\gs T$, with the presentation of the model free on $S$ composed
+with the one of the relative cylinder over it (Theorem~\ref{thm:flatten}). The comparison along
+$\sigma$ is free because both models represent the same cylinder data, by the freeness of comparison
+morphisms of representables (Theorem~\ref{thm:representable-comparison-free}). Values are defined by
+recursion on the rank through the normal form relative to the base
+(Theorem~\ref{thm:relative-normal-form}): every cell of a complex relative to $B$ is an old cell
+$i_Z(b)$, an attached cell, or a generated cell $\gcell Xu$ with $u$ not factoring through $i_Z$,
+unique as such, whose members have smaller rank. Their properties are proved by induction on the
+cells over the base (Lemma~\ref{lem:relative-cell-induction}), at whose old cells there is nothing
+to prove. The construction of the cylinder of a pair $(Z,A)$ follows the steps of the
+presentation of $Z$, starting at $Z$ itself. Let $G_i$ be the closed set formed by $A$ and the
+indices of step less than $i$; the sub-pair on $G_i$ is the stage at $i$. The cylinder stage at
+$i$ is a model with a morphism from $Z$ and a compatible datum for the stage at $i$ whose bottom is
+that morphism, through which every such datum factors uniquely, without a presentation
+(Definition~\ref{def:cylinder-stage}). In the cylinder stage at $i$, the sources of step $i$ are the
+conjugates of the images of the cells $z_a$, for the indices $a\notin A$ of step $i$, by the values
+at their proper faces (Definition~\ref{def:cylinder-stage-sources}); by the face formula for
+conjugates, the boundary of a source is the image under the top of the boundary of $z_a$. The
+cylinder stage at $i+1$ attaches to the cylinder stage at $i$ the cells $\theta'(z_a)$ along the
+boundaries of the sources, and then the cells $\nu_a$ along the pairs formed by a source and the
+cell $\theta'(z_a)$ (Definition~\ref{def:cylinder-stage-step}). So each step attaches the cells
+$\nu_a$ along their sources, with new targets. The values on consecutive cylinder stages are
+compared along the inclusion of the sub-pair on $G_i$ into the sub-pair on $G_{i+1}$, which
+preserves and reflects the subcomplexes (Lemma~\ref{lem:values-pair-morphism}). The first cylinder
+stage is $Z$ itself, and the cylinder of $(Z,A)$ is the colimit of the chain $B\to Z\to
+C_1\to\cdots$ of cylinder stages (Theorem~\ref{thm:model-chain-objectwise}), presented by the
+presentation of $Z$ followed by the two attachments of each step (Theorem~\ref{thm:flatten}). Preservation along a
+morphism of presented extensions is stated for pairs of complexes, through bijections between the
+indices of two pairs that respect their closed sets, which covers
+both free models of complexes along $\sigma$ and the representable complexes of a table over the two
+extensions. The morphisms of the relative cylinder functor compose,
+$\cylmor{w\circ w'}=\cylmor w\circ\cylmor{w'}$, because $\cylmor w$ sends the canonical cell of the
+relative cylinder of $S'$ at a cell $y$ of $\trep{T'}$ to the canonical cell of the relative
+cylinder of $S$ at $w(y)$.
+
+\paragraph{What is not standard.} First, conjugates and cylinders are formed with arbitrary
+composition operations, not only with those of a global contraction or of an extension of an Ara
+coherator, so that a later chapter can use the operations of a global contraction. In the
+formalization the composites are total functions (Remark~\ref{rem:ops-composites-encoding}), so a
+conjugate is always defined as a cell, and the chapter states separately that its composites are
+composable. Second, the canonical cells of a relative cylinder and the values of a homotopy are one
+notion, the values of a cylinder datum of a pair, which are defined for every cylinder datum. In the
+formalization a value is an optional cell, defined by recursion on a bound that exceeds the rank;
+where a conjugate reads a face at which no value is defined, the identity cell is used, and each
+statement assumes the values it reads. Third, relative cylinders and cylinders of pairs are defined
+by their universal properties together with presentations that attach exactly the named cells, and
+one is chosen for each marking and for each pair that has a cylinder; their constructions occur only
+in the proofs of existence. The presentation fixes which cells are attached but not at which step,
+since the closedness of a set of attached cells is decided by supports over a cellular extension.
+Fourth, equations between markings, such as $S'=\tpre w{\tgensub S}$, and between composition
+operations, such as $\opsimg\sigma\cops=\cops'$, are hypotheses of the statements rather than
+identifications. Fifth, relative cylinder functors are defined for an arbitrary family of relative
+cylinders, one for each marking, not only for the chosen ones; the definition uses only the
+universal properties of the members of the family.

@@ -1,0 +1,314 @@
+% Lean: HomotopyHypothesis/NormalForm/{Morphisms,MorphismRank}.lean; headlines in NormalForm/Main.lean.
+\section{Morphisms of a cellular extension over a completion}
+\label{sec:normal-form-morphisms}
+
+Throughout this section the notation of Section~\ref{sec:normal-form-cells} is in force. For a
+globular extension $\gext E$ and an object $Z$ of $\gext E$, $\extcells{\gext E}Z$ is the set of
+cells of all dimensions at $Z$, the pairs $(k,u)$ of $k\ge0$ and a $k$-cell
+$u\in\Cells{\gext E}kZ$ (Definition~\ref{def:cell}). The $k$-cells of the representable presheaf
+$\yon(Z)$ are the $k$-cells of $\gext E$ at $Z$, with the same sources and targets
+(Remark~\ref{rem:presheaf-cell-representable}), so $\extcells{\gext E}Z=\modcells{\yon(Z)}$. A
+morphism $F$ of globular extensions acts on cells by $F(k,u)=(k,F(u))$, with the image cell of
+Definition~\ref{def:image-cell}. For a morphism $F\colon\gext C\to\gext D$ and an object $d$ of
+$\gext D$, the $k$-cells of the restriction $\psres F{\yon(d)}$ are the morphisms
+$F(\incl(\D k))\to d$ of $\gext D$, and the reverse identification of
+Definition~\ref{def:cell-to-restrict} reads them as $k$-cells of $\yon(d)$, that is, of $d$.
+
+The section describes, for a relative cellular morphism $F\colon\Theta\to\gext D$ out of a
+globular completion and an object $Y$ of $\Theta$, the cells of $\gext D$ at $F(Y)$: each is
+the image $F(y)$ of a cell of $\Theta$ at $Y$ or a composite $w\circ\genfill g$, and not both
+(Theorem~\ref{thm:cellular-morphisms}). These cells carry a rank, a natural number that is $0$
+exactly on the images $F(y)$ and decreases from a composite $w\circ\genfill g$ to its source,
+its target and the composites $w\circ F(u)$ for the cells $u$ of $\Theta$ at $\arity g$
+(Theorem~\ref{thm:cellular-morphisms-rank}). With the rank, a property of the cells of
+$\gext D$ at $F(Y)$ can be proved by strong induction: it holds for all of them if it holds for
+the images $F(y)$ and holds for a composite $w\circ\genfill g$ whenever it holds for its source,
+its target and the composites $w\circ F(u)$ (Lemma~\ref{lem:morphism-induction}).
+Both proofs read the cells of $\gext D$ at $F(Y)$ as the cells of the restricted representable
+model $\psres F{\yon(F(Y))}$, the target of the comparison $\yoncmp FY$, which is a relative cell
+complex of models of $\Theta$ attaching exactly the cells $w\circ\genfill g$, each at a step
+whose source stage contains $w$ (Corollary~\ref{cor:representable-complex}). The description of
+the cells of a relative cell complex over a completion
+(Theorem~\ref{thm:completion-complex-cells}), applied to it, is the normal form. The rank of a
+cell is its stage rank for that presentation (Definition~\ref{def:stage-rank}): a composite
+$w\circ\genfill g$ attached at step $n$ has stage rank $n+1$, its source and its target have
+smaller stage rank (Lemma~\ref{lem:stage-rank-attached}), and $w$ lies in stage $n$, hence so
+does every composite $w\circ F(u)$, a restriction of $w$. That lemma is proved in
+Section~\ref{sec:normal-form-cells}, which is why that section comes first.
+
+\begin{definition}[The normal-form map of morphisms]
+  \label{def:normal-form-map}
+  \lean{HomotopyHypothesis.Globular.normalFormMap}
+  \leanok
+  \uses{def:rel-cellular, def:presentation-generators, def:cell, def:image-cell,
+    def:free-index, def:representable-model}
+  Let $\Theta$ and $\gext D$ be globular extensions, $F\colon\Theta\to\gext D$ a morphism of
+  globular extensions with a presentation $P$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}), whose generators $g$ have arities $\arity g$, numbers
+  $\gendim g$ and cells $\genfill g\in\Cells{\gext D}{\gendim g+1}{F(\arity g)}$
+  (Definition~\ref{def:presentation-generators}), and $Y$ an object of $\Theta$. The
+  \emph{normal-form map} of $P$ at $Y$ is the map
+  \[
+    \nfmap PY\colon\extcells\Theta Y\sqcup\genelts{\gensys P}{\yon(F(Y))}
+      \to\extcells{\gext D}{F(Y)}
+  \]
+  that sends a cell $(k,y)$ of $\Theta$ at $Y$ to $(k,F(y))$, with the image
+  $F(y)\in\Cells{\gext D}k{F(Y)}$ of Definition~\ref{def:image-cell}, and a pair
+  $(g,w)\in\genelts{\gensys P}{\yon(F(Y))}$, of a generator $g$ of the tower of $P$ and a
+  morphism $w\colon F(\arity g)\to F(Y)$ of $\gext D$, an element of the representable model
+  $\yon(F(Y))$ at $F(\arity g)$ (Definitions~\ref{def:free-index}
+  and~\ref{def:representable-model}), to $(\gendim g+1,w\circ\genfill g)$.
+\end{definition}
+
+\begin{theorem}[The morphisms of a cellular extension over a completion]
+  \label{thm:cellular-morphisms}
+  \lean{HomotopyHypothesis.Globular.normalFormMap_bijective,
+    HomotopyHypothesis.Globular.IsCompletion.normalFormMap_bijective}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:presentation-generators, def:free-index, def:cell,
+    def:normal-form-map}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}),
+  $F\colon\Theta\to\gext D$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism (Definition~\ref{def:rel-cellular}), whose generators $g$ have
+  arities $\arity g$, numbers $\gendim g$ and cells $\genfill g$
+  (Definition~\ref{def:presentation-generators}), and $Y$ an object of $\Theta$. Then the map
+  \[
+    \nfmap PY\colon\extcells\Theta Y\sqcup\genelts{\gensys P}{\yon(F(Y))}
+      \to\extcells{\gext D}{F(Y)}
+  \]
+  (Definitions~\ref{def:normal-form-map} and~\ref{def:free-index}) is injective and surjective:
+  for every $k\ge0$, every $k$-cell $u\in\Cells{\gext D}k{F(Y)}$ of $\gext D$ at $F(Y)$ is
+  exactly one of
+  \begin{enumerate}
+    \item[(1)] the image $F(y)$ of a unique $k$-cell $y$ of $\Theta$ at $Y$;
+    \item[(2)] $w\circ\genfill g$, for a unique pair $(g,w)$ of a generator $g$ of the tower of
+      $P$ with $\gendim g+1=k$ and a morphism $w\colon F(\arity g)\to F(Y)$ of $\gext D$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:completion-cellular, cor:representable-complex, def:attaches-exactly,
+    thm:completion-complex-cells, def:base-or-attached-map, def:yoneda-to-restrict,
+    def:representable, def:cell-to-restrict, lem:cell-to-restrict-inv, def:image-cell}
+  \leanok
+  First, the comparison of representables. The completion $\Theta$ is cellular
+  (Theorem~\ref{thm:completion-cellular}), so by Corollary~\ref{cor:representable-complex} the
+  comparison $\yoncmp FY\colon\yon(Y)\to\psres F{\yon(F(Y))}$
+  (Definition~\ref{def:yoneda-to-restrict}) has a presentation $Q$ as a relative cell complex
+  of models of $\Theta$ that attaches exactly the cells of the indices in
+  $\genelts{\gensys P}{\yon(F(Y))}$: there is a bijection
+  $e\colon\modidx Q\to\genelts{\gensys P}{\yon(F(Y))}$ such that $\modcellof Q{n,a}$ is the cell
+  $w\circ\genfill g$, read in $\psres F{\yon(F(Y))}$, with its dimension $\gendim g+1$, whenever
+  $e(n,a)=(g,w)$ (Definition~\ref{def:attaches-exactly}). Over $\Theta$ the map
+  $\modba Q\colon\modcells{\yon(Y)}\sqcup\modidx Q\to\modcells{\psres F{\yon(F(Y))}}$
+  (Definition~\ref{def:base-or-attached-map}) is injective and surjective
+  (Theorem~\ref{thm:completion-complex-cells}).
+
+  Next, the comparison of the two maps. The $k$-cells of $\yon(Y)$ are the $k$-cells of
+  $\Theta$ at $Y$ (Definition~\ref{def:representable}), so
+  $\modcells{\yon(Y)}=\extcells\Theta Y$. Let
+  $\alpha\colon\extcells\Theta Y\sqcup\modidx Q\to\extcells\Theta Y\sqcup
+  \genelts{\gensys P}{\yon(F(Y))}$ be the identity on the first summand and $e$ on the second,
+  and let $r\colon\modcells{\psres F{\yon(F(Y))}}\to\extcells{\gext D}{F(Y)}$ read a $k$-cell
+  of $\psres F{\yon(F(Y))}$, a morphism $F(\incl(\D k))\to F(Y)$, as a $k$-cell of $F(Y)$ by
+  the reverse identification of Definition~\ref{def:cell-to-restrict}. Then $\alpha$ is
+  surjective, since $e$ is; $r$ is a bijection (Lemma~\ref{lem:cell-to-restrict-inv}); and
+  $\nfmap PY\circ\alpha=r\circ\modba Q$. On a $k$-cell $y$ of $\Theta$ at $Y$, $\modba Q$ gives
+  $\yoncmp FY(y)$, the morphism $F(y)\colon F(\incl(\D k))\to F(Y)$
+  (Definition~\ref{def:yoneda-to-restrict}), and $r$ reads it as the image cell $F(y)$
+  (Definition~\ref{def:image-cell}). On an index $(n,a)$ with $e(n,a)=(g,w)$, $\modba Q$ gives
+  $\modcellof Q{n,a}$, the cell $w\circ\genfill g$ read in $\psres F{\yon(F(Y))}$, and $r$ reads
+  it back as $w\circ\genfill g$ (Lemma~\ref{lem:cell-to-restrict-inv}).
+
+  Finally, injectivity and surjectivity. Every element of the source of $\nfmap PY$ is
+  $\alpha(t)$ for some $t$. If $\nfmap PY(\alpha(t))=\nfmap PY(\alpha(t'))$, then
+  $r(\modba Q(t))=r(\modba Q(t'))$, so $t=t'$, since $r$ and $\modba Q$ are injective; hence
+  $\nfmap PY$ is injective. Every cell of $\gext D$ at $F(Y)$ is
+  $r(\modba Q(t))=\nfmap PY(\alpha(t))$ for some $t$, since $r$ and $\modba Q$ are surjective.
+  The proof uses only the surjectivity of $e$.
+\end{proof}
+
+\begin{remark}[Every morphism of $\gext D$]
+  \label{rem:cellular-morphisms-all}
+  Theorem~\ref{thm:cellular-morphisms} describes the cells of $\gext D$ at the objects $F(Y)$,
+  and through them every morphism of $\gext D$. Every object of $\gext D$ is $F(Z)$ for exactly
+  one object $Z$ of $\Theta$ (Theorem~\ref{thm:rel-cellular-bijective}). The completion $\Theta$
+  is tabular (Theorem~\ref{thm:completion-tabular}), so $Z$ is the vertex of a colimit cocone $c$
+  under $\incl\circ\diag T$ for a table $T$, and its image $\cimg Fc$ is a colimit cocone under
+  $\incl'\circ\diag T$ with vertex $F(Z)$ and the image cells $F(c_v)$ as legs
+  (Lemma~\ref{lem:image-cocone}), where $\incl'$ is the functor of $\gext D$ from the globes. So
+  a morphism $f\colon F(Z)\to F(Y)$ of $\gext D$ is determined by the cells $f\circ F(c_v)$ of
+  $\gext D$ at $F(Y)$, each of exactly one of the two kinds of the theorem, and every cocone
+  under $\incl'\circ\diag T$ with vertex $F(Y)$ consists of the cells $f\circ F(c_v)$ for exactly
+  one such $f$ (Definition~\ref{def:colimit}).
+
+  Unfolding the second kind recursively describes the cells of $\gext D$ at $F(Y)$ by terms
+  (Section~\ref{sec:normal-form-morphism-terms}), as Section~\ref{sec:normal-form-cell-terms}
+  does for the cells of models. With a globular sum structure $(T_g,c^g)$ fixed on the arity
+  $\arity g$ of each generator $g$, a term at $Y$ is a leaf, for a cell of $\Theta$ at $Y$, or a
+  node of a generator $g$ with one child for each long vertex of the zigzag graph of $T_g$, and
+  every cell of $\gext D$ at $F(Y)$ is the value of exactly one term at $Y$
+  (Theorem~\ref{thm:morphism-terms}); unlike the terms of cells of models, these need no
+  reduction (Remark~\ref{rem:morphism-terms}). That every cell is the value of a term is proved
+  by induction on morphisms (Lemma~\ref{lem:morphism-induction}), which is strong induction on
+  the rank of Theorem~\ref{thm:cellular-morphisms-rank}. As for cells, the dimension would not
+  serve in place of the rank (Remark~\ref{rem:normal-form-induction}): a composite
+  $w\circ F(u)$, for a cell $u$ of $\Theta$ at $\arity g$, can have larger dimension than
+  $w\circ\genfill g$.
+\end{remark}
+
+\begin{theorem}[A rank for the normal form of morphisms]
+  \label{thm:cellular-morphisms-rank}
+  \lean{HomotopyHypothesis.Globular.exists_morphismRank,
+    HomotopyHypothesis.Globular.IsCompletion.exists_morphismRank}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:presentation-generators, def:tower-generator,
+    def:cell, def:image-cell}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}),
+  $F\colon\Theta\to\gext D$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism (Definition~\ref{def:rel-cellular}), whose generators $g$ have
+  arities $\arity g$, numbers $\gendim g$ and cells $\genfill g$
+  (Definition~\ref{def:presentation-generators}), and $Y$ an object of $\Theta$. Then there is a
+  \emph{rank} on the cells of $\gext D$ at $F(Y)$: a function
+  $\rho\colon\extcells{\gext D}{F(Y)}\to\mathbb N$, written $\rho(v)$ for a cell $v$ of
+  $\gext D$ at $F(Y)$ of any dimension (Definition~\ref{def:cell}), such that:
+  \begin{enumerate}
+    \item[(1)] for every $k\ge0$ and every $k$-cell $v\in\Cells{\gext D}k{F(Y)}$, $\rho(v)=0$ if
+      and only if $v=F(y)$ for some $k$-cell $y$ of $\Theta$ at $Y$
+      (Definition~\ref{def:image-cell});
+    \item[(2)] for every generator $g$ of the tower of $P$ and every morphism
+      $w\colon F(\arity g)\to F(Y)$ of $\gext D$, the $(\gendim g+1)$-cell $w\circ\genfill g$ of
+      $\gext D$ at $F(Y)$ satisfies $\rho(\src(w\circ\genfill g))<\rho(w\circ\genfill g)$ and
+      $\rho(\tgt(w\circ\genfill g))<\rho(w\circ\genfill g)$, and
+      $\rho(w\circ F(u))<\rho(w\circ\genfill g)$ for every $k\ge0$ and every $k$-cell
+      $u\in\Cells\Theta k{\arity g}$ of $\Theta$ at $\arity g$, where
+      $F(u)\in\Cells{\gext D}k{F(\arity g)}$ is the image of $u$
+      (Definition~\ref{def:image-cell}).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:completion-cellular, cor:representable-complex, def:yoneda-to-restrict,
+    def:attaches-exactly, def:in-stage, def:stage-rank, def:cell-to-restrict, lem:stage-rank,
+    def:representable, def:image-cell, lem:cell-to-restrict-inv, lem:stage-rank-attached,
+    lem:cell-to-restrict-face, def:presheaf-cell, def:cell,
+    lem:cell-to-restrict-restrict-cell, def:presheaf-hom}
+  \leanok
+  First, the presentation and the rank. The completion $\Theta$ is cellular
+  (Theorem~\ref{thm:completion-cellular}), so by Corollary~\ref{cor:representable-complex} the
+  comparison $\yoncmp FY\colon\yon(Y)\to\psres F{\yon(F(Y))}$
+  (Definition~\ref{def:yoneda-to-restrict}) has a presentation $Q$ as a relative cell complex
+  of models of $\Theta$ that attaches exactly the cells of the indices in
+  $\genelts{\gensys P}{\yon(F(Y))}$ with their stage clauses: there is a bijection
+  $e\colon\modidx Q\to\genelts{\gensys P}{\yon(F(Y))}$ such that, whenever $e(n,a)=(g,w)$, the
+  attached cell $\modcellof Q{n,a}$ is the cell $w\circ\genfill g$, read in
+  $\psres F{\yon(F(Y))}$, with its dimension $\gendim g+1$, and
+  $w\in(\psres F{\yon(F(Y))})(\arity g)$ lies in stage $n$ of $Q$
+  (Definitions~\ref{def:attaches-exactly} and~\ref{def:in-stage}). For a cell $v$ of $\gext D$
+  at $F(Y)$, let $\rho(v)=\modrank Qv$ be the stage rank for $Q$ of $v$ read as a cell of
+  $\psres F{\yon(F(Y))}$ (Definitions~\ref{def:stage-rank} and~\ref{def:cell-to-restrict}).
+
+  (1) By part~(3) of Lemma~\ref{lem:stage-rank}, $\rho(v)=0$ exactly when $v$, read in
+  $\psres F{\yon(F(Y))}$, is $\yoncmp FY(y)$ for a $k$-cell $y$ of $\yon(Y)$, that is, a
+  $k$-cell of $\Theta$ at $Y$ (Definition~\ref{def:representable}). The value $\yoncmp FY(y)$ is
+  the morphism $F(y)\colon F(\incl(\D k))\to F(Y)$ (Definition~\ref{def:yoneda-to-restrict}),
+  which the reverse identification reads as the image cell $F(y)$
+  (Definition~\ref{def:image-cell}). The identification and its reverse are mutually inverse
+  (Lemma~\ref{lem:cell-to-restrict-inv}), so $v$, read in $\psres F{\yon(F(Y))}$, is
+  $\yoncmp FY(y)$ exactly when $v=F(y)$.
+
+  (2) Let $g$ be a generator of the tower of $P$ and $w\colon F(\arity g)\to F(Y)$ a morphism of
+  $\gext D$. Since $e$ is surjective, $(g,w)=e(n,a)$ for an index $(n,a)$ of $Q$. So the cell
+  $w\circ\genfill g$, read in $\psres F{\yon(F(Y))}$, is the attached cell
+  $\modcellof Q{n,a}$, and $w$ lies in stage $n$ of $Q$. The presentation $Q$ is one of models
+  of the completion $\Theta$, so Lemma~\ref{lem:stage-rank-attached} applies to it: by its
+  part~(1) the stage rank of $\modcellof Q{n,a}$ is $n+1$, and as $\rho(w\circ\genfill g)=n+1>0$,
+  by its part~(2) the source and the target of this cell in $\psres F{\yon(F(Y))}$ have smaller
+  stage rank. They are its source and its target in $\yon(F(Y))$, read in
+  $\psres F{\yon(F(Y))}$ (Lemma~\ref{lem:cell-to-restrict-face}).
+  Restriction in $\yon(F(Y))$ is precomposition (Definition~\ref{def:representable}), so the
+  source and the target of a cell of $\yon(F(Y))$, its restrictions along the images of the two
+  faces (Definition~\ref{def:presheaf-cell}), are its source and its target as a cell of
+  $\gext D$ (Definition~\ref{def:cell}). Hence $\rho(\src(w\circ\genfill g))<
+  \rho(w\circ\genfill g)$ and $\rho(\tgt(w\circ\genfill g))<\rho(w\circ\genfill g)$. Next, let
+  $u$ be a $k$-cell of $\Theta$ at $\arity g$. The composite $w\circ F(u)$ is the restriction
+  of $w$ along the image cell $F(u)$ in $\yon(F(Y))$ (Definition~\ref{def:representable}), so,
+  read in $\psres F{\yon(F(Y))}$, it is the restriction $\modres uw$ of $w$ along $u$ there
+  (Lemma~\ref{lem:cell-to-restrict-restrict-cell}). The stages of $Q$ are closed under
+  restriction: if $w=\lambda^Q_n(z)$, then $\modres uw=\lambda^Q_n(\modres uz)$ by the
+  naturality of $\lambda^Q_n$ (Definition~\ref{def:presheaf-hom}). So $\modres uw$ lies in
+  stage $n$, and $\rho(w\circ F(u))\le n<\rho(w\circ\genfill g)$ by part~(2) of
+  Lemma~\ref{lem:stage-rank}. The proof uses only the surjectivity of $e$.
+\end{proof}
+
+\begin{lemma}[Induction on morphisms]
+  \label{lem:morphism-induction}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.morphism_induction}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:presentation-generators, def:tower-generator,
+    def:cell, def:image-cell}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}),
+  $F\colon\Theta\to\gext D$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism (Definition~\ref{def:rel-cellular}), whose generators $g$ have
+  arities $\arity g$, numbers $\gendim g$ and cells $\genfill g$
+  (Definition~\ref{def:presentation-generators}), and $Y$ an object of $\Theta$. Let
+  $\mathcal R$ be a property of the cells of $\gext D$ at $F(Y)$ of all dimensions, that is, of
+  the elements of $\extcells{\gext D}{F(Y)}$ (Definition~\ref{def:cell}); for a $k$-cell $v$ we
+  write $\mathcal R(v)$ for $\mathcal R(k,v)$. Suppose that:
+  \begin{enumerate}
+    \item[(1)] $\mathcal R(F(y))$ for every $k\ge0$ and every $k$-cell $y$ of $\Theta$ at $Y$,
+      where $F(y)$ is the image of $y$ (Definition~\ref{def:image-cell});
+    \item[(2)] for every generator $g$ of the tower of $P$ and every morphism
+      $w\colon F(\arity g)\to F(Y)$ of $\gext D$: if $\mathcal R(w\circ F(u))$ for every $k\ge0$
+      and every $k$-cell $u$ of $\Theta$ at $\arity g$, and $\mathcal R(\src(w\circ\genfill g))$
+      and $\mathcal R(\tgt(w\circ\genfill g))$, then $\mathcal R(w\circ\genfill g)$.
+  \end{enumerate}
+  Then $\mathcal R$ holds for every cell of $\gext D$ at $F(Y)$ of every dimension.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:cellular-morphisms, thm:cellular-morphisms-rank}
+  Let $\rho$ be the rank of Theorem~\ref{thm:cellular-morphisms-rank}. By induction on $N$,
+  $\mathcal R(v)$ holds for every cell $v$ of $\gext D$ at $F(Y)$ with $\rho(v)<N$. For $N=0$
+  there is no such cell. Let $\rho(v)<N+1$, so $\rho(v)\le N$. By
+  Theorem~\ref{thm:cellular-morphisms}, $v$ is an image $F(y)$ or a composite
+  $w\circ\genfill g$. In the first case~(1) applies. In the second, the composites
+  $w\circ F(u)$ and the source and the target of $w\circ\genfill g$ have rank less than
+  $\rho(v)\le N$ by part~(2) of Theorem~\ref{thm:cellular-morphisms-rank}, so the induction
+  hypothesis gives the hypotheses of~(2). Every cell $v$ satisfies $\rho(v)<\rho(v)+1$.
+\end{proof}
+
+\begin{remark}[Induction on morphisms]
+  \label{rem:cellular-morphisms-induction}
+  Lemma~\ref{lem:morphism-induction} is the induction principle that the rank of
+  Theorem~\ref{thm:cellular-morphisms-rank} provides, with one case for each of the two kinds
+  of cells of Theorem~\ref{thm:cellular-morphisms}. In its case for a composite
+  $w\circ\genfill g$, the composites $w\circ F(u)$ include the components of $w$. In the
+  representable model $\yon(F(Y))$, the morphism $w$ is an
+  element at $F(\arity g)$ and $w\circ F(u)$ is its restriction $\modres{F(u)}w$ along $F(u)$
+  (Definition~\ref{def:representable}), so the description of the components in
+  Remark~\ref{rem:normal-form-induction}, for the model $\yon(F(Y))$, applies: $w$ is determined
+  by its composites $w\circ F(u_v)$ with the images of the legs $u_v$ of a colimit cocone of a
+  table with vertex $\arity g$.
+\end{remark}
+
+\begin{remark}[Two names for each theorem, and the reading of cells]
+  \label{rem:normal-form-names}
+  Each of Theorems~\ref{thm:normal-form}, \ref{thm:normal-form-rank},
+  \ref{thm:cellular-morphisms} and~\ref{thm:cellular-morphisms-rank} is formalized by two
+  declarations with the same statement: a working form, stated as a property of the globular
+  completion $\Theta$, which carries the proof, and a headline form of the chapter, which
+  restates it; each of these nodes names the headline declaration first and the working form
+  second. Lemmas~\ref{lem:normal-form-stage-rank}, \ref{lem:cell-induction}
+  and~\ref{lem:morphism-induction} have only a working form. So do
+  Lemma~\ref{lem:reduced-term-old} and Theorems~\ref{thm:cell-terms}, \ref{thm:cell-terms-height},
+  \ref{thm:morphism-terms} and~\ref{thm:morphism-terms-height}: each of their parts is one
+  declaration, stated as a property of $\Theta$ when the part assumes a completion. The
+  identifications of cells used in the proofs are identities on paper; in the formalization they
+  compose with transport morphisms (Remark~\ref{rem:cell-to-restrict-encoding}). In particular,
+  a $k$-cell of $\psres F{\yon(d)}$, a morphism $F(\incl(\D k))\to d$, is read as a $k$-cell of
+  $d$ by composing it with the transport morphism $\incl'(\D k)\to F(\incl(\D k))$ of the
+  equation $\incl'(\D k)=F(\incl(\D k))$, where $\incl'$ is the functor of $\gext D$ from the
+  globes.
+\end{remark}

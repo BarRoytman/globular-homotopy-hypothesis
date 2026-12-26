@@ -1,0 +1,106 @@
+% Lean: HomotopyHypothesis/JSigma/SourceWeq.lean; both theorems are restated in
+% HomotopyHypothesis/JSigma/Main.lean.
+% Hypothesis ledger: blueprint/ledger/jsigma-weq.md.
+\section{Attachments along sources are weak equivalences}
+\label{sec:jsigma-weq}
+
+This section proves that attachments of cells along their sources, and then relative
+$\Jsig$-cell complexes, are weak equivalences over a presented extension with composition operations
+that have left-inverse cells and a consistent filler set defined at every marked generator.
+
+\begin{theorem}[Attachments along sources are weak equivalences]
+  \label{thm:source-attachment-weq}
+  \lean{HomotopyHypothesis.JSigma.isWeakEquivalence_of_attachesAlongSources}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:left-inverse-cells,
+    def:filler-set, def:consistent-filler-set, def:filler-set-defined-everywhere,
+    def:attaches-along-sources, def:weak-equivalence}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $\cops$
+  composition operations on $\gext E$ with left-inverse cells (Definition~\ref{def:left-inverse-cells}), and
+  $\Phi$ a consistent filler set on $\gext E$ for $\cops$ (Definition~\ref{def:consistent-filler-set})
+  that is defined at every marked generator of $\gext E$
+  (Definition~\ref{def:filler-set-defined-everywhere}). Then every morphism of models of $\gext E$
+  that attaches cells along source data (Definition~\ref{def:attaches-along-sources}) is a weak
+  equivalence (Definition~\ref{def:weak-equivalence}).
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:attachment-exists, lem:attachment-datum-compatible, lem:presented-cellular,
+    cor:complex-injective,
+    lem:weq-one-side, lem:presheaf-bdry-map-injective, lem:presheaf-bdry-of-map,
+    lem:ops-identity-faces, lem:submodel-on-empty, lem:filler-set-defined-everywhere,
+    lem:submodel-on-generators, lem:conjugate-faces-in-sub, lem:iterated-face-face,
+    lem:presheaf-bdry-map-comp, lem:canonical-retraction-target}
+  \leanok
+  Let $i\colon X\to X'$ attach cells $c_a$ along source data $K$.
+
+  Step 1. There is a morphism of models $i_0\colon X\to X_1$ that attaches cells to $X$ along
+  $\sdbd K$ (Theorem~\ref{thm:attachment-exists}). Let $d=\atdatum i{i_0}$ be the cylinder datum of
+  $i$ through $i_0$, for the pair $(\twopres i{i_0},\varnothing)$ relative to $X$
+  (Definition~\ref{def:attachment-datum}), which is compatible at its attached cells relative to
+  $\Phi$ (Lemma~\ref{lem:attachment-datum-compatible}), write $\dval dy$ for its values relative to
+  $\Phi$, $Z_\varnothing=\subon{X'}\varnothing$ for the subcomplex of the pair, and let
+  $r=\canret i$. Since $i$ has the presentation $\twopres i{i_0}$ as a relative cell complex and
+  $\gext E$ is cellular (Lemma~\ref{lem:presented-cellular}), $i$ is injective on cells
+  (Corollary~\ref{cor:complex-injective}), so $Z_\varnothing=\img i$
+  (Lemma~\ref{lem:submodel-on-empty}).
+
+  Step 2. By Lemma~\ref{lem:weq-one-side}(1) it suffices, for $n\ge0$, a boundary datum $\beta$ of $X$
+  of dimension $n$ and an $n$-cell $b$ of $X'$ with $\modbdry b=i(\beta)$, to find an $n$-cell $a$ of
+  $X$ with $\modbdry a=\beta$ and an $(n+1)$-cell of $X'$ from $b$ to $i(a)$.
+
+  Step 3. If $b=i(a)$ lies in $\img i$, then $i(\modbdry a)=\modbdry b=i(\beta)$
+  (Lemma~\ref{lem:presheaf-bdry-of-map}), so $\modbdry a=\beta$, since $i$ is injective on boundary
+  data (Lemma~\ref{lem:presheaf-bdry-map-injective}); the identity cell $\idcell b$ runs from $b$ to
+  $b=i(a)$ (Lemma~\ref{lem:ops-identity-faces}(1)).
+
+  Step 4. Otherwise $b$ lies outside $\img i=Z_\varnothing$. By
+  Lemma~\ref{lem:filler-set-defined-everywhere}(c), applied to $d$, the datum $d$ is compatible
+  relative to $\Phi$ at $b$: the value $\dval db$ is defined and runs from the conjugate of $b$ along
+  $b$ by the values, relative to $Z_\varnothing$, to $i(r(b))$. Since $\modbdry b=i(\beta)$, the
+  source and the target of $b$ lie in $\img i$, and so do all proper faces of $b$
+  (Lemma~\ref{lem:iterated-face-face}), which therefore lie in $Z_\varnothing$
+  (Lemma~\ref{lem:submodel-on-generators}(2)). So the conjugate is $b$
+  (Lemma~\ref{lem:conjugate-faces-in-sub}), and $\dval db$ runs from $b$ to $i(a)$ with $a=r(b)$.
+  Finally $\modbdry a=r(\modbdry b)=r(i(\beta))=\beta$, by Lemmas~\ref{lem:presheaf-bdry-of-map}
+  and~\ref{lem:presheaf-bdry-map-comp} and since $r\circ i=\id_X$
+  (Lemma~\ref{lem:canonical-retraction-target}(1)).
+\end{proof}
+
+\begin{theorem}[Relative $\Jsig$-cell complexes are weak equivalences over a presented extension]
+  \label{thm:source-complex-weq-presented}
+  \lean{HomotopyHypothesis.JSigma.isWeakEquivalence_of_isSourceComplex_presented}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:left-inverse-cells,
+    def:filler-set, def:consistent-filler-set, def:filler-set-defined-everywhere, def:source-complex,
+    def:weak-equivalence}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $\cops$
+  composition operations on $\gext E$ with left-inverse cells, and $\Phi$ a consistent filler set on
+  $\gext E$ for $\cops$ that is defined at every marked generator of $\gext E$
+  (Definition~\ref{def:filler-set-defined-everywhere}). Then every relative
+  $\Jsig$-cell complex of models of $\gext E$ (Definition~\ref{def:source-complex}) is a weak
+  equivalence.
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:source-attachment-weq, lem:chain-colimit-unbundled, lem:weq-chain}
+  \leanok
+  Let $f\colon X\to Y$ be presented as a relative $\Jsig$-cell complex by a chain
+  $X=X_0\to X_1\to\cdots$ whose steps attach cells along source data, and a colimit cocone $\lambda$
+  with vertex $Y$ and $\lambda_0=f$. Every step is a weak equivalence
+  (Theorem~\ref{thm:source-attachment-weq}). The colimit cocone of a chain of models given as a chain
+  starting at $X$ is a colimit cocone of its stages and steps
+  (Lemma~\ref{lem:chain-colimit-unbundled}), so the leg $\lambda_0=f$ is a weak equivalence
+  (Lemma~\ref{lem:weq-chain}).
+\end{proof}
+
+\begin{remark}[The hypotheses]
+  \label{rem:source-weq-hypotheses}
+  The filler set enters only through Lemma~\ref{lem:filler-set-defined-everywhere}(c), which gives
+  the value $\dval db$ of the cylinder datum at the cell $b$; consistency and definedness at every
+  marked generator are the hypotheses of that lemma. The lemma asks the datum to be compatible only
+  at its attached cells (Definition~\ref{def:relative-compatible}), which is what
+  Lemma~\ref{lem:attachment-datum-compatible} provides. The left-inverse cells enter only through
+  the cylinder datum of the attachment (Definition~\ref{def:attachment-datum}). The formal proof uses one half of the
+  lifting criterion and obtains the other by reversal (Lemma~\ref{lem:weq-one-side}).
+\end{remark}

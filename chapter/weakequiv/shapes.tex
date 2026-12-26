@@ -1,0 +1,205 @@
+% Lean: HomotopyHypothesis/WeakEquivalences/Shapes.lean.
+% Hypothesis ledger: blueprint/ledger/weakequiv-shapes.md.
+\section{Ball shapes of models}
+\label{sec:weakequiv-shapes}
+
+This section gives the category of models of a globular extension $\gext E$ ball shapes in the
+sense of Definition~\ref{def:ball-shapes}, with the boundary models as spheres and the globe models
+as balls, and operations in the sense of Definition~\ref{def:ball-operations} when $\gext E$ has
+composition operations. A cell of these ball shapes is a cell of the model.
+
+Throughout the section $\gext E$ is a globular extension. For an $n$-cell $x$ of a model $Y$,
+$\yelt x\colon\Dm n\to Y$ is the morphism of models naming $x$, and a morphism $g\colon\Dm n\to Y$
+names the cell $g(\modgen n)$, where $\modgen n$ is the generic $n$-cell
+(Definitions~\ref{def:globe-cell} and~\ref{def:globe-model-maps}). By
+Lemma~\ref{lem:globe-model-represents} these are inverse bijections, and $g\circ\yelt x=\yelt{g(x)}$
+for every morphism of models $g\colon Y\to Z$, since both carry $\modgen n$ to $g(x)$.
+
+\begin{definition}[Target inclusions]
+  \label{def:target-inclusion}
+  \lean{HomotopyHypothesis.Model.targetInclusion, HomotopyHypothesis.Model.targetInclusionFamily}
+  \leanok
+  \uses{def:globe-model, def:globe-cell, def:globe-model-maps, def:presheaf-cell, def:model-cat,
+    def:morphism-family}
+  Let $n\ge0$. The \emph{target inclusion} $\tgtinc n\colon\Dm n\to\Dm{n+1}$ is the morphism of
+  models naming the target of the generic $(n+1)$-cell:
+  \[
+    \tgtinc n=\yelt{\tgt(\modgen{n+1})}.
+  \]
+  The family of morphisms of $\Mod{\gext E}$ indexed by the natural numbers whose member at $n$ is
+  $\tgtinc n$ (Definition~\ref{def:morphism-family}) is written $\Jtau$.
+\end{definition}
+
+\begin{definition}[Hemispheres of a boundary model]
+  \label{def:hemisphere-maps}
+  \lean{HomotopyHypothesis.Model.bdryHemiSrc, HomotopyHypothesis.Model.bdryHemiTgt}
+  \leanok
+  \uses{def:presheaf-bdry, def:globe-model-maps, def:model-cat}
+  Let $n\ge0$, $S$ a model of $\gext E$ and $u=(c,c')\in\Bd S{n+1}$, a parallel pair of $n$-cells
+  of $S$. The \emph{hemispheres} of $u$ are the morphisms of models naming its two members:
+  \[
+    \mhemis u=\yelt c\colon\Dm n\to S,\qquad \mhemit u=\yelt{c'}\colon\Dm n\to S .
+  \]
+\end{definition}
+
+\begin{lemma}[Boundary models of dimension zero are initial]
+  \label{lem:boundary-model-initial}
+  \lean{HomotopyHypothesis.Model.isInitial_of_isBoundaryModel_zero}
+  \leanok
+  \uses{def:boundary-model, def:initial-object, def:model-cat}
+  If $(S,u)$ is a boundary model of dimension $0$ (Definition~\ref{def:boundary-model}), then $S$
+  is an initial object of $\Mod{\gext E}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:boundary-model}
+  \leanok
+  For every model $Y$ there is exactly one boundary datum of dimension $0$ in $Y$, the point
+  $\modbdzero$, and every morphism of models $S\to Y$ carries $u$ to it. So the universal property
+  of Definition~\ref{def:boundary-model} at $\modbdzero$ says that there is exactly one morphism of
+  models $S\to Y$.
+\end{proof}
+
+\begin{lemma}[The boundary inclusion after the hemispheres]
+  \label{lem:hemisphere-boundary-inclusion}
+  \lean{HomotopyHypothesis.Model.bdryIncl_comp_bdryHemiSrc,
+    HomotopyHypothesis.Model.bdryIncl_comp_bdryHemiTgt}
+  \leanok
+  \uses{def:boundary-model, def:boundary-inclusion, def:hemisphere-maps, def:source-inclusion,
+    def:target-inclusion}
+  Let $(S,u)$ be a boundary model of dimension $n+1$, with boundary inclusion
+  $q\colon S\to\Dm{n+1}$ (Definition~\ref{def:boundary-inclusion}). Then
+  \[
+    q\circ\mhemis u=\srcinc n,\qquad q\circ\mhemit u=\tgtinc n .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:boundary-inclusion-bdry, lem:globe-model-represents}
+  \leanok
+  Let $u=(c,c')$. By Lemma~\ref{lem:boundary-inclusion-bdry},
+  $(q(c),q(c'))=q(u)=\modbdry\modgen{n+1}=(\src(\modgen{n+1}),\tgt(\modgen{n+1}))$. So
+  $q\circ\yelt c=\yelt{q(c)}=\yelt{\src(\modgen{n+1})}=\srcinc n$, and likewise
+  $q\circ\yelt{c'}=\tgtinc n$ (Lemma~\ref{lem:globe-model-represents}).
+\end{proof}
+
+\begin{lemma}[A boundary model is a pushout of two globes]
+  \label{lem:boundary-model-pushout}
+  \lean{HomotopyHypothesis.Model.isPushout_bdryHemi}
+  \leanok
+  \uses{def:boundary-model, def:boundary-inclusion, def:hemisphere-maps, def:pushout}
+  Let $(S,u)$ be a boundary model of dimension $n+1$ and $(S',u')$ a boundary model of dimension
+  $n$, with boundary inclusion $q\colon S'\to\Dm n$. Then $S$ with the morphisms $\mhemis u$ and
+  $\mhemit u$ is a pushout of $q$ and $q$ in $\Mod{\gext E}$ (Definition~\ref{def:pushout}).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:boundary-inclusion-bdry, lem:presheaf-bdry-of-map, lem:presheaf-bdry-map-comp,
+    lem:globe-model-represents, lem:presheaf-parallel-bdry}
+  \leanok
+  For an $n$-cell $z$ of a model $Y$, the morphism $\yelt z\circ q$ carries $u'$ to
+  $\yelt z(\modbdry\modgen n)=\modbdry z$ (Lemmas~\ref{lem:presheaf-bdry-map-comp},
+  \ref{lem:boundary-inclusion-bdry} and~\ref{lem:presheaf-bdry-of-map}), and a morphism out of $S'$
+  is determined by its value at $u'$ (Definition~\ref{def:boundary-model}). Let $u=(c,c')$.
+
+  Commutativity. The members $c$ and $c'$ of $u$ are parallel, so $\modbdry c=\modbdry c'$
+  (Lemma~\ref{lem:presheaf-parallel-bdry}), and $\mhemis u\circ q$ and $\mhemit u\circ q$ both carry
+  $u'$ to this boundary datum.
+
+  Universal property. Let $a_1,a_2\colon\Dm n\to Z$ be morphisms of models with
+  $a_1\circ q=a_2\circ q$, and $x_k=a_k(\modgen n)$, so that $a_k=\yelt{x_k}$
+  (Lemma~\ref{lem:globe-model-represents}). Then $\modbdry x_1$ and $\modbdry x_2$ are the values of
+  $a_1\circ q$ and $a_2\circ q$ at $u'$, hence equal, and $\beta=(x_1,x_2)$ is a boundary datum of
+  dimension $n+1$ of $Z$ (Lemma~\ref{lem:presheaf-parallel-bdry}). Let $m\colon S\to Z$ be the
+  morphism of models with $m(u)=\beta$. Then $m\circ\yelt c=\yelt{m(c)}=\yelt{x_1}=a_1$ and
+  $m\circ\yelt{c'}=a_2$. A morphism $m'\colon S\to Z$ with $m'\circ\mhemis u=a_1$ and
+  $m'\circ\mhemit u=a_2$ satisfies $m'(c)=a_1(\modgen n)=x_1$ and $m'(c')=x_2$, that is,
+  $m'(u)=\beta$; so $m'=m$.
+\end{proof}
+
+\begin{definition}[The ball shapes of models]
+  \label{def:model-ball-shapes}
+  \lean{HomotopyHypothesis.Model.modelBallShapes}
+  \leanok
+  \uses{def:ball-shapes, def:boundary-model-construction, def:globe-model,
+    def:boundary-inclusion-family, def:source-inclusion, def:target-inclusion,
+    def:hemisphere-maps}
+  The \emph{ball shapes of models} $\mshapes{\gext E}$ are the ball shapes in $\Mod{\gext E}$
+  (Definition~\ref{def:ball-shapes}) with spheres the boundary models $\modbdmodel n$ and balls the
+  globe models $\Dm n$, boundary inclusions the boundary inclusions
+  $\bdinc n\colon\modbdmodel n\to\Dm n$ (Definition~\ref{def:boundary-inclusion-family}), source
+  and target inclusions $\srcinc n$ and $\tgtinc n$, and hemispheres
+  $\mhemis{\modbdu{n+1}},\mhemit{\modbdu{n+1}}\colon\Dm n\to\modbdmodel{n+1}$.
+\end{definition}
+
+\begin{proof}
+  \uses{thm:boundary-model-exists, lem:hemisphere-boundary-inclusion, lem:boundary-model-initial,
+    lem:boundary-model-pushout}
+  \leanok
+  Every $(\modbdmodel n,\modbdu n)$ is a boundary model (Theorem~\ref{thm:boundary-model-exists}).
+  Condition (1) of Definition~\ref{def:ball-shapes} is
+  Lemma~\ref{lem:hemisphere-boundary-inclusion}, condition (2) is
+  Lemma~\ref{lem:boundary-model-initial}, and condition (3) is
+  Lemma~\ref{lem:boundary-model-pushout}.
+\end{proof}
+
+\begin{lemma}[Cells of the ball shapes of models]
+  \label{lem:model-ball-cell}
+  \lean{HomotopyHypothesis.Model.isCellFromTo_modelBallShapes_iff}
+  \leanok
+  \uses{def:model-ball-shapes, def:ball-cell, def:globe-model-maps, def:presheaf-cell}
+  Let $Z$ be a model of $\gext E$, $H\colon\Dm{n+1}\to Z$ and $c,c'\colon\Dm n\to Z$ morphisms of
+  models. Then $H$ is a cell from $c$ to $c'$ for $\mshapes{\gext E}$
+  (Definition~\ref{def:ball-cell}) if and only if
+  \[
+    \src\bigl(H(\modgen{n+1})\bigr)=c(\modgen n),\qquad
+    \tgt\bigl(H(\modgen{n+1})\bigr)=c'(\modgen n).
+  \]
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:globe-model-represents, lem:presheaf-map-src-tgt}
+  \leanok
+  Let $h=H(\modgen{n+1})$, so $H=\yelt h$. Then $H\circ\srcinc n=\yelt{h(\src\modgen{n+1})}$ and
+  $\yelt h(\src\modgen{n+1})=\src(\yelt h(\modgen{n+1}))=\src(h)$
+  (Lemma~\ref{lem:presheaf-map-src-tgt}), so $H\circ\srcinc n=\yelt{\src(h)}$, which equals $c$ if
+  and only if $\src(h)=c(\modgen n)$ (Lemma~\ref{lem:globe-model-represents}). The same argument with
+  $\tgtinc n$ gives the second equation.
+\end{proof}
+
+\begin{definition}[The operations of models]
+  \label{def:model-ball-operations}
+  \lean{HomotopyHypothesis.Model.modelBallOps}
+  \leanok
+  \uses{def:ball-operations, def:model-ball-shapes, def:composition-operations,
+    def:canonical-retraction, def:source-data-operations}
+  Let $\cops$ be composition operations on $\gext E$
+  (Definition~\ref{def:composition-operations}). The \emph{operations of $\cops$} on
+  $\mshapes{\gext E}$ (Definition~\ref{def:ball-operations}) have as degeneracies the canonical
+  retractions $\canret{\srcinc n}\colon\Dm{n+1}\to\Dm n$ of the source inclusions, computed with
+  $\cops$ (Definition~\ref{def:canonical-retraction}); here $\srcinc n$ attaches the generic cell
+  $\modgen{n+1}$ along the source data $\sdsingle{\modgen n}$ (Definition~\ref{def:source-data-operations},
+  Lemma~\ref{lem:source-inclusion-attaches}). The cells that concatenation and reversal ask for are
+  named by the composites $H_2(\modgen{n+1})\whcomp n H_1(\modgen{n+1})$ and the reversals
+  $\rev{H_1(\modgen{n+1})}$ computed with $\cops$ (Definition~\ref{def:ops-composites}), for cells
+  $H_1$ from $c$ to $c'$ and $H_2$ from $c'$ to $c''$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:source-inclusion-attaches, lem:canonical-retraction-target, lem:model-ball-cell,
+    def:ops-composites, lem:ops-composites-faces, lem:ops-reversal-faces,
+    lem:globe-model-represents}
+  \leanok
+  The source inclusion $\srcinc n$ attaches $\modgen{n+1}$ along $\modgen n$
+  (Lemma~\ref{lem:source-inclusion-attaches}), so it has a canonical retraction $\rho$. By
+  Lemma~\ref{lem:canonical-retraction-target}, $\rho\circ\srcinc n=\id$ and
+  $\rho(\tgt(\modgen{n+1}))=\modgen n$; the second gives
+  $\rho\circ\tgtinc n=\yelt{\rho(\tgt\modgen{n+1})}=\yelt{\modgen n}=\id$
+  (Lemma~\ref{lem:globe-model-represents}). For the cells, let $h_k=H_k(\modgen{n+1})$. By
+  Lemma~\ref{lem:model-ball-cell}, $h_1$ runs from $c(\modgen n)$ to $c'(\modgen n)$ and $h_2$ from
+  $c'(\modgen n)$ to $c''(\modgen n)$, so $h_2\whcomp n h_1$ is defined and runs from
+  $c(\modgen n)$ to $c''(\modgen n)$ (Lemma~\ref{lem:ops-composites-faces}(1)), and $\rev{h_1}$
+  runs from $c'(\modgen n)$ to $c(\modgen n)$ (Lemma~\ref{lem:ops-reversal-faces}(1)).
+  Lemma~\ref{lem:model-ball-cell} turns these cells into the cells $\yelt{h_2\whcomp n h_1}$ and
+  $\yelt{\rev{h_1}}$ of $\mshapes{\gext E}$.
+\end{proof}

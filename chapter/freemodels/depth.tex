@@ -1,0 +1,124 @@
+% Lean: HomotopyHypothesis/FreeModels/Depth.lean.
+\section{Depth}
+\label{sec:depth}
+
+Throughout this section $W$ is a globular set (Definition~\ref{def:globular-set}) and $A$ is a
+sub-globular set of $W$, that is, a sub-presheaf of $W$ (Definition~\ref{def:sub-presheaf}). For
+$n\ge0$ we write $\modcell Wn=W(\D n)$ for the set of $n$-cells of $W$; the $n$-cells of $W$ that
+lie in $A$ form the subset $A(\D n)$. For $a<b$, a label $\varepsilon\in\{\sigmaf,\tauf\}$ and
+$w\in\modcell Wb$, the \emph{face} of $w$ of label $\varepsilon$ in dimension $a$ is the
+restriction $\modres{\varepsilon_{a,b}}w=W(\varepsilon_{a,b})(w)$ along the face
+$\varepsilon_{a,b}\colon\D a\to\D b$ (Definition~\ref{def:globe-face}). The faces of a cell of $A$
+lie in $A$, since $A$ is closed under restriction.
+
+The depth of a cell $w$ relative to $A$ is defined from the boundary of $w$ alone
+(Definition~\ref{def:depth}). The cells of $A$ have depth $0$ (Lemma~\ref{lem:depth-of-mem}), and a
+face of $w$ that does not lie in $A$ has smaller depth than $w$ (Lemma~\ref{lem:depth-face}). So
+depth ranks the cells of $W$ outside $A$ in the sense of Section~\ref{sec:ranked-cells}: the source
+and the target of a cell outside $A$ lie in $A$ or are cells of smaller depth.
+Section~\ref{sec:free-on} attaches the cells of $W$ outside $A$ in the order of their depth.
+Unlike the dimension, the depth depends on $A$: a cell outside $A$ whose source and target lie in
+$A$ has depth $0$, whatever its dimension.
+
+\begin{definition}[Depth]
+  \label{def:depth}
+  \lean{HomotopyHypothesis.Model.depth, HomotopyHypothesis.Model.depthContribution}
+  \leanok
+  \uses{def:globular-set, def:sub-presheaf, def:globe-face}
+  Let $W$ be a globular set and $A$ a sub-presheaf of $W$. The \emph{depth} $\gsdepth Aw$ of a cell
+  $w\in\modcell Wn$ relative to $A$ is the natural number defined by recursion on $n$. For $n=0$,
+  $\gsdepth Aw=0$. For $n=m+1$,
+  \[
+    \gsdepth Aw=\max\bigl(\depthcontrib{A}{\modres{\sigmaf_{m,m+1}}w},\
+      \depthcontrib{A}{\modres{\tauf_{m,m+1}}w}\bigr),
+  \]
+  where the \emph{contribution} of an $m$-cell $v$ of $W$ is $\depthcontrib{A}{v}=0$ if
+  $v\in A(\D m)$, and $\depthcontrib{A}{v}=\gsdepth Av+1$ if $v\notin A(\D m)$.
+\end{definition}
+
+\begin{remark}[Depth relative to the empty sub-globular set]
+  \label{rem:depth}
+  Whether $w$ itself lies in $A$ plays no role in Definition~\ref{def:depth}: the depth of $w$ is
+  read off its source and its target. Relative to the empty sub-globular set, every contribution is
+  a depth plus one, and an induction on $n$ shows that every $n$-cell has depth $n$. The
+  formalization does not state this; Section~\ref{sec:free-on} handles the empty sub-globular set
+  with the same lemmas as any other.
+\end{remark}
+
+\begin{lemma}[Cells of the sub-globular set have depth zero]
+  \label{lem:depth-of-mem}
+  \lean{HomotopyHypothesis.Model.depth_of_mem}
+  \leanok
+  \uses{def:depth, def:sub-presheaf}
+  Let $W$ be a globular set, $A$ a sub-presheaf of $W$, $n\ge0$ and $v\in A(\D n)$. Then
+  $\gsdepth Av=0$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:depth, def:sub-presheaf}
+  \leanok
+  For $n=0$ this is the definition. For $n=m+1$, the faces $\modres{\sigmaf_{m,m+1}}v$ and
+  $\modres{\tauf_{m,m+1}}v$ lie in $A(\D m)$, since $A$ is closed under restriction
+  (Definition~\ref{def:sub-presheaf}). So both contributions are $0$, and
+  $\gsdepth Av=\max(0,0)=0$ (Definition~\ref{def:depth}).
+\end{proof}
+
+\begin{lemma}[Faces outside the sub-globular set have smaller depth]
+  \label{lem:depth-face}
+  \lean{HomotopyHypothesis.Model.depth_face_lt,
+    HomotopyHypothesis.Model.depth_lt_of_mem_ofElement,
+    HomotopyHypothesis.Model.depth_le_of_mem_ofElement}
+  \leanok
+  \uses{def:depth, def:globe-face, def:element-sub, def:sub-presheaf}
+  Let $W$ be a globular set and $A$ a sub-presheaf of $W$.
+  \begin{enumerate}
+    \item[(1)] Let $a<b$, $\varepsilon\in\{\sigmaf,\tauf\}$ and $w\in\modcell Wb$ with
+      $\modres{\varepsilon_{a,b}}w\notin A(\D a)$. Then
+      $\gsdepth A{\modres{\varepsilon_{a,b}}w}<\gsdepth Aw$.
+    \item[(2)] Let $k<n$, $w\in\modcell Wn$ and $v\in\eltsub w(\D k)$, an element of the element
+      subfunctor of $w$ (Definition~\ref{def:element-sub}), with $v\notin A(\D k)$. Then
+      $\gsdepth Av<\gsdepth Aw$.
+    \item[(3)] Let $k,n\ge0$, $w\in\modcell Wn$ and $v\in\eltsub w(\D k)$. Then
+      $\gsdepth Av\le\gsdepth Aw$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:depth, def:sub-presheaf, lem:globe-comp-face, def:presheaf, def:element-sub,
+    lem:globe-hom, def:globe-kind, lem:globe-hom-descend, lem:depth-of-mem}
+  \leanok
+  (1) By induction on $b$; there is nothing to prove for $b=0$. Let $b=n+1$ and
+  $u=\modres{\varepsilon_{a,n+1}}w$. If $a=n$, the contribution of $u$ is $\gsdepth Au+1$, since
+  $u\notin A(\D n)$, and $\gsdepth Aw$ is the larger of the two contributions
+  (Definition~\ref{def:depth}); so $\gsdepth Au<\gsdepth Aw$. If $a<n$, then
+  $\sigmaf_{n,n+1}\circ\varepsilon_{a,n}=\varepsilon_{a,n+1}$ by Lemma~\ref{lem:globe-comp-face},
+  so $u=\modres{\varepsilon_{a,n}}{(\modres{\sigmaf_{n,n+1}}w)}$, as $W$ turns composites into
+  composites in the reverse order (Definition~\ref{def:presheaf}). The face
+  $\modres{\sigmaf_{n,n+1}}w$ is not in $A(\D n)$, for otherwise its face $u$ would be in $A$
+  (Definition~\ref{def:sub-presheaf}). The induction hypothesis, applied to
+  $\modres{\sigmaf_{n,n+1}}w\in\modcell Wn$, gives
+  $\gsdepth Au<\gsdepth A{\modres{\sigmaf_{n,n+1}}w}$, and the case $a=n$ gives
+  $\gsdepth A{\modres{\sigmaf_{n,n+1}}w}<\gsdepth Aw$.
+
+  (2) By Definition~\ref{def:element-sub}, $v=W(\psi)(w)$ for a morphism of globes
+  $\psi\colon\D k\to\D n$. Since $k<n$, the classification of $\psi$
+  (Definition~\ref{def:globe-kind}) is $\kface{\varepsilon}$ for a label $\varepsilon$, so
+  $\psi=\varepsilon_{k,n}$ by Lemma~\ref{lem:globe-hom}(2) (Remark~\ref{rem:globe-description}).
+  Then $v=\modres{\varepsilon_{k,n}}w$, and~(1) applies.
+
+  (3) If $v\in A(\D k)$, then $\gsdepth Av=0$ by Lemma~\ref{lem:depth-of-mem}. Otherwise, if
+  $k<n$, part~(2) gives $\gsdepth Av<\gsdepth Aw$. Otherwise $k\ge n$. Write $v=W(\psi)(w)$ with
+  $\psi\colon\D k\to\D n$ as in~(2); by Lemma~\ref{lem:globe-hom-descend} $k\le n$, so $k=n$, and
+  $\psi=\id_n$ by Lemma~\ref{lem:globe-hom}(1). Hence $v=w$, and $\gsdepth Av=\gsdepth Aw$.
+\end{proof}
+
+\begin{remark}[The element subfunctor of a cell]
+  \label{rem:depth-face}
+  The members of $\eltsub w$ are $w$ and its faces in all lower dimensions: by the argument of the
+  proof of Lemma~\ref{lem:depth-face}(2) and~(3), a member of dimension $k<n$ is a face
+  $\modres{\varepsilon_{k,n}}w$, and the only member of dimension $n$ is $w$; there are no members
+  of dimension greater than $n$. Part~(2) restates part~(1) for faces given as members of
+  $\eltsub w$. Part~(3) bounds the depth of every member of $\eltsub w$, including the members that
+  lie in $A$ and $w$ itself; since $w$ is a member, the bound cannot be strict. Its proof combines
+  part~(2) with Lemma~\ref{lem:depth-of-mem}, for the members in $A$, and with the case $v=w$.
+\end{remark}

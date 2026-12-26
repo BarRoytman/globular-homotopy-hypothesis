@@ -1,0 +1,113 @@
+% Chapter "Homotopy lifting for balls": opening prose. The sections follow in shapes.tex,
+% operations.tex, chains.tex, proper.tex, cylinders.tex and recognition.tex.
+
+This chapter develops, in an arbitrary category $\cat M$, the class of morphisms with the homotopy
+lifting property for balls, and proves its closure properties once, so that the weak equivalences
+of models (Chapter~\ref{ch:weakequiv}) are an instance and no argument about them is repeated in
+the chapter on weak equivalences. It ends with a recognition theorem: under hypotheses on the
+balls, the spheres and their cylinders, the class is the class of weak equivalences of a model
+structure (Theorem~\ref{thm:ball-recognition}).
+
+Ball shapes $\bshapes$ in $\cat M$ (Definition~\ref{def:ball-shapes}) are spheres $\ssp n$ and
+balls $\sbl n$ with boundary inclusions $\sbd n\colon\ssp n\to\sbl n$, source and target
+inclusions $\ssrc n,\stgt n\colon\sbl n\to\sbl{n+1}$ and hemispheres
+$\shemis n,\shemit n\colon\sbl n\to\ssp{n+1}$, such that $\ssp 0$ is initial and $\ssp{n+1}$ is a
+pushout of two copies of $\sbl n$ along $\sbd n$. A morphism $H\colon\sbl{n+1}\to Z$ is a cell from
+$H\circ\ssrc n$ to $H\circ\stgt n$ (Definition~\ref{def:ball-cell}). A morphism $f\colon X\to Y$
+lies in the class $\Wsh\bshapes$ if every morphism $b\colon\sbl n\to Y$ whose restriction to the
+sphere is $f\circ u$ for some $u\colon\ssp n\to X$ is joined, by cells in both directions, to
+$f\circ a$ for some $a\colon\sbl n\to X$ with $a\circ\sbd n=u$ (Definition~\ref{def:ball-lifting}).
+For the models of a globular extension, with the globe models as balls and the boundary models as
+spheres, this is the lifting criterion of Definition~\ref{def:weak-equivalence}
+(Lemma~\ref{lem:weq-is-ball-lifting}).
+
+Section~\ref{sec:balllifting-shapes} also defines the two halves of $\Wsh\bshapes$: the classes
+$\Wshto\bshapes$ and $\Wshfrom\bshapes$ of the morphisms for which every such $b$ is joined by a
+cell to $f\circ a$, respectively from $f\circ a$ to $b$ (Definition~\ref{def:ball-lifting-halves}).
+It proves the properties that need nothing more: $\Wsh\bshapes$ is closed under retracts
+(Lemma~\ref{lem:ball-lifting-retract}), and a morphism of $\Wshfrom\bshapes$ with the right lifting
+property against the source inclusions has it against the boundary inclusions
+(Lemma~\ref{lem:ball-lifting-trivial-fibration}). The other properties use
+degeneracies $\sdeg n\colon\sbl{n+1}\to\sbl n$, which give identity cells, the concatenation of
+cells or their reversal (Definitions~\ref{def:ball-degeneracies}, \ref{def:ball-concatenation}
+and~\ref{def:ball-reversal}); each lemma assumes only the part its proof uses, and the three
+together are operations (Definition~\ref{def:ball-operations}).
+Section~\ref{sec:balllifting-operations} proves that either half of the condition suffices, that
+isomorphisms and the morphisms with the right lifting property against the boundary inclusions lie
+in $\Wsh\bshapes$, that $\Wsh\bshapes$ is closed under composites, and that $f$ lies in
+$\Wsh\bshapes$ when $g\circ f$ and $g$ do (Lemma~\ref{lem:ball-lifting-cancel-left}).
+Section~\ref{sec:balllifting-chains} passes to the vertices of cocones of chains indexed by the
+natural numbers (Lemmas~\ref{lem:ball-lifting-chain-map} and~\ref{lem:ball-lifting-chain}), to
+the relative cell complexes of the source inclusions, and from them to the cofibrations they
+generate (Lemma~\ref{lem:ball-lifting-cell-complex}).
+Section~\ref{sec:balllifting-proper} treats morphisms to a terminal object and pullbacks along
+morphisms with the right lifting property against the source inclusions.
+Section~\ref{sec:balllifting-cylinders} adds cylinders on the balls and on the spheres, with
+homotopy extension along the boundary inclusions (Definition~\ref{def:ball-cylinders}), and the
+property of prescribed-end lifting (Definition~\ref{def:prescribed-end-lifting}). It proves that
+for a morphism $i\colon X\to Z$ of $\Wshto\bshapes$ every morphism $\ssp n\to Z$ is connected, by a
+finite sequence of sphere homotopies, to one that factors through $i$
+(Lemma~\ref{lem:sphere-chain-of-ball-lifting}), and the key lemma: a morphism $q$ with the right
+lifting property against the source inclusions, for which there is a morphism $i$ of
+$\Wshto\bshapes$ with $q\circ i$ in $\Wshfrom\bshapes$, has it against the boundary inclusions
+(Theorem~\ref{thm:ball-key-lemma}). From the key lemma it derives that $g$ lies in $\Wsh\bshapes$
+when $g\circ f$ and $f$ do, provided the source inclusions give cell factorizations whose
+relative cell complexes lie in $\Wsh\bshapes$ (Lemma~\ref{lem:ball-lifting-cancel-right}).
+Section~\ref{sec:balllifting-recognition} applies the recognition theorem of
+Chapter~\ref{ch:modelcategories}: with operations, cylinders with prescribed-end lifting,
+functorial cell factorizations, the left lifting property of the source inclusions against the
+morphisms with the right lifting property against the boundary inclusions, and the relative cell
+complexes of the source inclusions in $\Wsh\bshapes$, the class $\Wsh\bshapes$ is the class of weak equivalences of a model structure with functorial
+factorizations, cofibrantly generated by the boundary inclusions and the source inclusions, in
+which every object is fibrant and which is right proper (Theorem~\ref{thm:ball-recognition}).
+
+\paragraph{The route.}
+Every proof solves lifting problems and moves the cells it obtains along morphisms; a morphism
+$g$ carries a cell from $c$ to $c'$ to a cell from $g\circ c$ to $g\circ c'$
+(Lemma~\ref{lem:ball-cell-comp}). Cancellation on the left uses the pushout of
+Definition~\ref{def:ball-shapes}(3): a morphism $b$ and a morphism $f\circ a$ with the same
+restriction to the sphere glue to a morphism out of $\ssp{n+1}$, and the condition for $g$ one
+dimension up turns a cell between their images under $g$ into a cell between them. For a chain, a
+lifting problem in the vertex comes from a stage, because the spheres and the balls are small for
+the cocone, and becomes a lifting problem at a later stage, because the spheres are separated
+(Definitions~\ref{def:small-for-cocone} and~\ref{def:separated-for-cocone}). With cylinders,
+a sphere $\ssp{n+1}$ is two balls glued along their boundary and its cylinder two cylinders on a
+ball glued along the cylinder on the boundary; a sequence of sphere homotopies of the equator is
+extended over both hemispheres by homotopy extension and glued, and the cells that the class gives
+on the two hemispheres glue along the collapse to one more sphere homotopy. The key lemma carries a
+lifting problem for $q$ forward along such a sequence by homotopy extension, solves it at the end,
+where the boundary factors through $i$, by the half $\Wshfrom\bshapes$ of $q\circ i$ and one lift
+against a source inclusion, and carries the solution back by prescribed-end lifting, one sphere
+homotopy at a time.
+
+\paragraph{What is not standard.}
+First, the class $\Wsh\bshapes$ asks for cells in both directions, so that it makes sense without
+reversal; with reversal either direction suffices (Lemma~\ref{lem:ball-lifting-one-side}), and the
+results that use one direction only assume the corresponding half.
+Second, concatenation and reversal are existence statements, not chosen operations. Third, the
+cocones of Section~\ref{sec:balllifting-chains} need not be colimits: the proofs use the cocone
+equations, smallness and separation only. Fourth, chains are indexed by the natural numbers, as in
+Chapter~\ref{ch:lifting}. Fifth, Sections~\ref{sec:balllifting-shapes}
+to~\ref{sec:balllifting-proper} use no cylinders; the cylinders of
+Section~\ref{sec:balllifting-cylinders} are data, prescribed-end lifting is a property of them
+stated separately, and there is no reversal of sphere homotopies, so sequences of sphere
+homotopies run forward only. Of the three implications of two-out-of-three, two need operations only:
+$g\circ f$ lies in $\Wsh\bshapes$ when $f$ and $g$ do (Lemma~\ref{lem:ball-lifting-comp}), and $f$
+does when $g\circ f$ and $g$ do (Lemma~\ref{lem:ball-lifting-cancel-left}). The third, that $g$
+lies in $\Wsh\bshapes$ when $g\circ f$ and $f$ do (Lemma~\ref{lem:ball-lifting-cancel-right}),
+needs cylinders with prescribed-end lifting, cell factorizations for the source inclusions, and
+their relative cell complexes in $\Wsh\bshapes$.
+
+\paragraph{Background.}
+The chapter uses categories, initial and terminal objects, isomorphisms, pushouts and pullbacks
+(Definitions~\ref{def:category}, \ref{def:initial-object}, \ref{def:terminal-object},
+\ref{def:iso}, \ref{def:pushout} and~\ref{def:pullback}), chains given by their stages and steps
+with the composites of the steps (Definitions~\ref{def:chain-colimit-unbundled}
+and~\ref{def:chain-composite}), smallness and separation for the legs of a cocone
+(Definitions~\ref{def:small-for-cocone} and~\ref{def:separated-for-cocone}), and, from
+Chapter~\ref{ch:lifting}, families of morphisms, lifting
+properties, injective morphisms, retracts, attachments of cells of a family, relative cell
+complexes, cofibrations, smallness and separation relative to cell chains, and functorial cell
+factorizations, and, from Chapter~\ref{ch:modelcategories}, model structures with functorial
+factorizations, cofibrantly generated model structures, fibrant objects, right properness and the
+recognition theorem.

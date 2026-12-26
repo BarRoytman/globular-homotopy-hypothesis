@@ -1,0 +1,300 @@
+\section{Tables and their diagrams}
+\label{sec:tables}
+
+A table records the dimensions of a finite row of globes and the dimensions
+along which consecutive globes of the row are glued; its diagram is a functor
+from a zigzag category to $\Glob$. This section fixes the gluing convention and,
+for an arbitrary functor $\incl \colon \Glob \to \cat{C}$, describes the cocones
+under $\incl \circ \diag{T}$ by their legs at the long vertices. Inside a
+globular extension, the vertices of colimit cocones under these functors are the
+globular sums of Section~\ref{sec:extensions}.
+
+Tables are labellings of the zigzag graphs $\ZigGr{k}$ of
+Definition~\ref{def:zigzag}: the long row $\zlong{0}, \dots, \zlong{k}$, the
+short row $\zshort{0}, \dots, \zshort{k-1}$, and for each $j < k$ the edges
+$\zleft{j} \colon \zshort{j} \to \zlong{j}$ and
+$\zright{j} \colon \zshort{j} \to \zlong{j+1}$. As noted in
+Remark~\ref{rem:zigzag}, a path in $\ZigGr{k}$ has at most one edge.
+
+\begin{definition}[Table]
+  \label{def:table}
+  \lean{HomotopyHypothesis.Globular.Table}
+  \leanok
+  \uses{def:zigzag}
+  A \emph{table} $T$ consists of a natural number $\width(T) = k$, its
+  \emph{width}, and a natural number $T(X)$ for every vertex $X$ of the zigzag
+  graph $\ZigGr{k}$, such that $T(X) < T(Y)$ for every edge $X \to Y$ of
+  $\ZigGr{k}$. Explicitly, $T(\zshort{j}) < T(\zlong{j})$ and
+  $T(\zshort{j}) < T(\zlong{j+1})$ for every $j < k$.
+\end{definition}
+
+\begin{definition}[Point table]
+  \label{def:point-table}
+  \lean{HomotopyHypothesis.Globular.Table.point, HomotopyHypothesis.Globular.Table.pointVert}
+  \leanok
+  \uses{def:table}
+  For $n \in \mathbb{N}$, the \emph{point table} $\pt{n}$ is the table of width
+  $0$ with $\pt{n}(\zlong{0}) = n$, where $\zlong{0}$ is the only vertex of
+  $\ZigGr{0}$.
+\end{definition}
+
+\begin{definition}[Globe maps of edges and paths]
+  \label{def:table-path-map}
+  \lean{HomotopyHypothesis.Globular.Table.edgeHom, HomotopyHypothesis.Globular.Table.mapPath,
+    HomotopyHypothesis.Globular.Table.mapPath_cons}
+  \leanok
+  \uses{def:table, def:globe-morphisms, def:globe-composition, def:globe-face, def:graph,
+    def:zigzag}
+  Let $T$ be a table of width $k$. An edge $e \colon X \to Y$ of $\ZigGr{k}$
+  determines the face $\diag{T}(e) \colon \D{T(X)} \to \D{T(Y)}$:
+  \[
+    \diag{T}(\zleft{j}) = \sigmaf_{T(\zshort{j}), T(\zlong{j})}, \qquad
+    \diag{T}(\zright{j}) = \tauf_{T(\zshort{j}), T(\zlong{j+1})}
+    \qquad (j < k).
+  \]
+  A path $p \in \Path{\ZigGr{k}}{X}{Y}$ determines the morphism of globes
+  $\diag{T}(p) \colon \D{T(X)} \to \D{T(Y)}$, the composite of the
+  faces of its edges, defined by recursion on the path:
+  $\diag{T}(\pnil{X}) = \id_{T(X)}$, and
+  $\diag{T}(\pcons{e}{p}) = \diag{T}(p) \circ \diag{T}(e)$ for an edge $e$
+  followed by a path $p$.
+\end{definition}
+
+\begin{lemma}[Compatibility with concatenation]
+  \label{lem:table-diagram-functor}
+  \lean{HomotopyHypothesis.Globular.Table.mapPath_comp}
+  \leanok
+  \uses{def:table-path-map, def:graph}
+  Let $T$ be a table of width $k$, and let $p \in \Path{\ZigGr{k}}{X}{Y}$ and
+  $q \in \Path{\ZigGr{k}}{Y}{Z}$ be paths. Then
+  $\diag{T}(q \circ p) = \diag{T}(q) \circ \diag{T}(p)$, where $q \circ p$ is the
+  concatenation, which runs along $p$ and then along $q$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:graph, def:table-path-map, lem:globe-laws}
+  Induction on $p$, following the recursion of concatenation in
+  Definition~\ref{def:graph}. If $p = \pnil{X}$, then $q \circ p = q$ and the
+  right-hand side is $\diag{T}(q) \circ \id_{T(X)}$, which is $\diag{T}(q)$ by
+  Lemma~\ref{lem:globe-laws}. If $p = \pcons{e}{p'}$, then
+  $q \circ p = \pcons{e}{(q \circ p')}$, so
+  $\diag{T}(q \circ p) = \diag{T}(q \circ p') \circ \diag{T}(e)$ by
+  Definition~\ref{def:table-path-map}; the induction hypothesis for $p'$ and
+  associativity in $\Glob$ (Lemma~\ref{lem:globe-laws}) turn this into
+  $\diag{T}(q) \circ (\diag{T}(p') \circ \diag{T}(e)) = \diag{T}(q) \circ \diag{T}(p)$.
+\end{proof}
+
+\begin{definition}[Diagram of a table]
+  \label{def:table-diagram}
+  \lean{HomotopyHypothesis.Globular.Table.functor}
+  \leanok
+  \uses{def:table, def:table-path-map, def:zigzag, def:globe-category, def:functor}
+  Let $T$ be a table of width $k$. The \emph{diagram} of $T$ is the functor
+  $\diag{T} \colon \Zig{k} \to \Glob$ that sends a vertex $X$ to $\D{T(X)}$ and
+  a path $p$, a morphism of $\Zig{k}$, to the morphism $\diag{T}(p)$ of
+  Definition~\ref{def:table-path-map}.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-path-map, lem:table-diagram-functor}
+  The identity of a vertex $X$ in $\Zig{k}$ is the empty path $\pnil{X}$, and
+  $\diag{T}(\pnil{X}) = \id_{T(X)}$ by Definition~\ref{def:table-path-map}.
+  Composition in $\Zig{k}$ is concatenation of paths, which $\diag{T}$ carries
+  to composition in $\Glob$ by Lemma~\ref{lem:table-diagram-functor}.
+\end{proof}
+
+\begin{remark}[The gluing convention]
+  \label{rem:table-convention}
+  The short vertex $\zshort{j}$ is glued to the long vertex $\zlong{j}$ by a
+  source face and to the long vertex $\zlong{j+1}$ by a target face. In a cocone
+  $d$ under $\incl \circ \diag{T}$ with vertex $Z$, the leg at $\zlong{i}$ is a
+  morphism $\incl(\D{T(\zlong{i})}) \to Z$, a $T(\zlong{i})$-cell at $Z$ in the
+  sense of Section~\ref{sec:cells}, and the gluing equation of
+  Lemma~\ref{lem:cocone-glue} says that the cell at position $j$ restricted
+  along the source face $\sigmaf_{T(\zshort{j}), T(\zlong{j})}$ equals the cell
+  at position $j+1$ restricted along the target face
+  $\tauf_{T(\zshort{j}), T(\zlong{j+1})}$: the iterated source of the first in
+  dimension $T(\zshort{j})$ is the iterated target of the second. For the table
+  of width $1$ with $T(\zlong{0}) = T(\zlong{1}) = 1$ and $T(\zshort{0}) = 0$, for
+  instance, a cocone amounts to two $1$-cells $d_{\zlong{0}}$ and $d_{\zlong{1}}$
+  with $\src(d_{\zlong{0}}) = \tgt(d_{\zlong{1}})$, composable in the order
+  $d_{\zlong{0}} \circ d_{\zlong{1}}$. Positions in a table are therefore read in
+  the order of applicative composition, the cell at position $0$ being the one
+  applied last. This is the mirror image of the diagrammatic reading, in which
+  the cell at position $0$ would be the one applied first.
+\end{remark}
+
+\begin{definition}[The cocone of long legs]
+  \label{def:cocone-of-long}
+  \lean{HomotopyHypothesis.Globular.coconeOfLong, HomotopyHypothesis.Globular.longLeg}
+  \leanok
+  \uses{def:table-diagram, def:table-path-map, def:functor, def:cocone}
+  Let $\cat{C}$ be a category, $\incl \colon \Glob \to \cat{C}$ a functor, $T$ a
+  table of width $k$ and $Z$ an object of $\cat{C}$. Let
+  $c_i \colon \incl(\D{T(\zlong{i})}) \to Z$, for $0 \leq i \leq k$, be morphisms
+  of $\cat{C}$ such that for every $j < k$
+  \[
+    c_j \circ \incl(\diag{T}(\zleft{j}))
+      = c_{j+1} \circ \incl(\diag{T}(\zright{j})),
+  \]
+  where $\diag{T}(\zleft{j}) = \sigmaf_{T(\zshort{j}), T(\zlong{j})}$ and
+  $\diag{T}(\zright{j}) = \tauf_{T(\zshort{j}), T(\zlong{j+1})}$ are the faces of
+  the two edges at $\zshort{j}$ (Definition~\ref{def:table-path-map}). The
+  \emph{extension} of the family $c$ to the vertices of $\Zig{k}$ is the family
+  $d$ with $d_{\zlong{i}} = c_i$ for every $i \leq k$ and
+  $d_{\zshort{j}} = c_j \circ \incl(\diag{T}(\zleft{j}))$ for every $j < k$. The
+  \emph{cocone of the long legs} $c$ is the cocone under $\incl \circ \diag{T}$
+  with vertex $Z$ and legs $d$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:cocone, def:table-path-map}
+  The cocone condition of Definition~\ref{def:cocone},
+  $d_Y \circ \incl(\diag{T}(p)) = d_X$ for every path
+  $p \in \Path{\ZigGr{k}}{X}{Y}$, is proved by induction on $p$. For
+  $p = \pnil{X}$ it is $d_X \circ \incl(\id_{T(X)}) = d_X$, by functoriality of
+  $\incl$. For $p = \pcons{e}{p'}$ with $e$ an edge from $X$ to $W$,
+  Definition~\ref{def:table-path-map} and functoriality of $\incl$ give
+  $\incl(\diag{T}(p)) = \incl(\diag{T}(p')) \circ \incl(\diag{T}(e))$, so by
+  associativity and the induction hypothesis for $p'$ it remains to check the
+  condition for the single edge $e$. For $e = \zleft{j}$ it is the definition of
+  $d_{\zshort{j}}$; for $e = \zright{j}$ it is the hypothesis.
+\end{proof}
+
+\begin{lemma}[Cocones from long legs]
+  \label{lem:cocone-of-long}
+  \lean{HomotopyHypothesis.Globular.coconeOfLong_leg}
+  \leanok
+  \uses{def:cocone-of-long, def:table-diagram, def:table-path-map, def:functor}
+  Let $\cat{C}$ be a category, $\incl \colon \Glob \to \cat{C}$ a functor, $T$ a
+  table of width $k$ and $Z$ an object of $\cat{C}$. Let
+  $c_i \colon \incl(\D{T(\zlong{i})}) \to Z$, for $0 \leq i \leq k$, be morphisms
+  of $\cat{C}$ such that
+  $c_j \circ \incl(\diag{T}(\zleft{j})) = c_{j+1} \circ \incl(\diag{T}(\zright{j}))$
+  for every $j < k$. Then the cocone of the long legs $c$ is a cocone under
+  $\incl \circ \diag{T}$ with vertex $Z$ whose leg at $\zlong{i}$ is $c_i$ for
+  every $i \leq k$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:cocone-of-long}
+  The leg at $\zlong{i}$ is $d_{\zlong{i}} = c_i$
+  (Definition~\ref{def:cocone-of-long}).
+\end{proof}
+
+\begin{lemma}[Legs at the short vertices]
+  \label{lem:cocone-short-leg}
+  \lean{HomotopyHypothesis.Globular.cocone_leg_left, HomotopyHypothesis.Globular.cocone_leg_right}
+  \leanok
+  \uses{def:table-diagram, def:table-path-map, def:cocone}
+  Let $\cat{C}$ be a category, $\incl \colon \Glob \to \cat{C}$ a functor, $T$ a
+  table of width $k$ and $d$ a cocone under $\incl \circ \diag{T}$. For every
+  $j < k$,
+  \[
+    d_{\zlong{j}} \circ \incl(\diag{T}(\zleft{j})) = d_{\zshort{j}}
+    \qquad\text{and}\qquad
+    d_{\zlong{j+1}} \circ \incl(\diag{T}(\zright{j})) = d_{\zshort{j}}.
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:cocone, def:table-path-map, lem:globe-laws}
+  These are the cocone conditions of Definition~\ref{def:cocone} for the paths
+  $\pcons{\zleft{j}}{\pnil{\zlong{j}}}$ and
+  $\pcons{\zright{j}}{\pnil{\zlong{j+1}}}$, which consist of a single edge. By
+  Definition~\ref{def:table-path-map} the diagram sends them to
+  $\id \circ \diag{T}(\zleft{j})$ and $\id \circ \diag{T}(\zright{j})$, which
+  are $\diag{T}(\zleft{j})$ and $\diag{T}(\zright{j})$ by
+  Lemma~\ref{lem:globe-laws}.
+\end{proof}
+
+\begin{lemma}[Gluing equations]
+  \label{lem:cocone-glue}
+  \lean{HomotopyHypothesis.Globular.cocone_glue}
+  \leanok
+  \uses{def:table-diagram, def:table-path-map, def:cocone}
+  Let $\cat{C}$ be a category, $\incl \colon \Glob \to \cat{C}$ a functor, $T$ a
+  table of width $k$ and $d$ a cocone under $\incl \circ \diag{T}$. For every
+  $j < k$,
+  \[
+    d_{\zlong{j}} \circ \incl(\diag{T}(\zleft{j}))
+      = d_{\zlong{j+1}} \circ \incl(\diag{T}(\zright{j})).
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:cocone-short-leg}
+  Both sides equal $d_{\zshort{j}}$ by Lemma~\ref{lem:cocone-short-leg}.
+\end{proof}
+
+\begin{lemma}[Morphisms out of a colimit of a table diagram]
+  \label{lem:hom-ext-long}
+  \lean{HomotopyHypothesis.Globular.cocone_hom_ext_long}
+  \leanok
+  \uses{def:table-diagram, def:cocone, def:colimit}
+  Let $\cat{C}$ be a category, $\incl \colon \Glob \to \cat{C}$ a functor, $T$ a
+  table of width $k$, and $d$ a colimit cocone under $\incl \circ \diag{T}$ with
+  vertex $V$. Let $P$ be an object of $\cat{C}$ and $\alpha, \beta \colon V \to P$
+  morphisms with $\alpha \circ d_{\zlong{i}} = \beta \circ d_{\zlong{i}}$ for
+  every $i \leq k$. Then $\alpha = \beta$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:colimit-hom-ext, lem:cocone-short-leg}
+  By Lemma~\ref{lem:colimit-hom-ext} it suffices that
+  $\alpha \circ d_X = \beta \circ d_X$ for every vertex $X$ of $\ZigGr{k}$. At a
+  long vertex this is the hypothesis. At a short vertex $\zshort{j}$,
+  Lemma~\ref{lem:cocone-short-leg} gives
+  $d_{\zshort{j}} = d_{\zlong{j}} \circ \incl(\diag{T}(\zleft{j}))$,
+  so by associativity and the hypothesis at $\zlong{j}$,
+  \[
+    \alpha \circ d_{\zshort{j}}
+      = (\alpha \circ d_{\zlong{j}}) \circ \incl(\diag{T}(\zleft{j}))
+      = (\beta \circ d_{\zlong{j}}) \circ \incl(\diag{T}(\zleft{j}))
+      = \beta \circ d_{\zshort{j}}.
+  \]
+\end{proof}
+
+\begin{definition}[The width-zero cocone]
+  \label{def:zero-cocone}
+  \lean{HomotopyHypothesis.Globular.zeroCocone, HomotopyHypothesis.Globular.zeroLeg}
+  \leanok
+  \uses{def:table, def:table-diagram, def:cocone, def:functor}
+  Let $\cat{D}$ be a category, $\incl \colon \Glob \to \cat{D}$ a functor and $T$
+  a table of width $0$, so that $\ZigGr{0}$ has the single vertex $\zlong{0}$
+  and no edges. The \emph{width-zero cocone} under $\incl \circ \diag{T}$ has
+  vertex $\incl(\D{T(\zlong{0})})$ and leg $\incl(\id_{T(\zlong{0})})$ at
+  $\zlong{0}$.
+\end{definition}
+
+\begin{lemma}[Colimit of a diagram of width zero]
+  \label{lem:point-colimit}
+  \lean{HomotopyHypothesis.Globular.zeroCocone_isColimit}
+  \leanok
+  \uses{def:zero-cocone, def:colimit}
+  Let $\cat{D}$ be a category, $\incl \colon \Glob \to \cat{D}$ a functor and $T$
+  a table of width $0$. The width-zero cocone under $\incl \circ \diag{T}$ is a
+  colimit.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:zero-cocone, def:colimit}
+  Let $d$ be a cocone under $\incl \circ \diag{T}$ with vertex $W$. We show that
+  its leg $m = d_{\zlong{0}} \colon \incl(\D{T(\zlong{0})}) \to W$ is the unique
+  morphism from the vertex of the width-zero cocone
+  (Definition~\ref{def:zero-cocone}) to $W$ compatible with the legs, as
+  Definition~\ref{def:colimit} requires. It is compatible:
+  $m \circ \incl(\id_{T(\zlong{0})}) = m$, by functoriality of $\incl$. It is
+  unique: a compatible $m'$ satisfies
+  $m' = m' \circ \incl(\id_{T(\zlong{0})}) = d_{\zlong{0}}$. The zigzag graph has
+  no other vertex; in the formalization the other cases of the vertex are
+  excluded by the hypothesis $\width(T) = 0$.
+\end{proof}

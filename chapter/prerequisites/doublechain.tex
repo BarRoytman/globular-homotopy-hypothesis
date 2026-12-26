@@ -1,0 +1,205 @@
+% Lean: HomotopyHypothesis/Prerequisites/DoubleChain.lean, DoubleChainDiagonal.lean.
+\section{Double chains}
+\label{sec:double-chains}
+
+A double chain is a grid of objects with horizontal and vertical steps whose
+squares commute. Its diagonal is the chain of the objects on the diagonal of
+the grid, each of its steps a vertical step followed by a horizontal one. If
+every row has a colimit cocone and the vertices of these
+colimits, with the morphisms induced by the vertical steps, have a colimit
+cocone, then the composite legs are a colimit cocone of the diagonal
+(Lemma~\ref{lem:double-chain-diagonal}). The lemma holds in every category.
+The rows, the columns and the diagonal are chains given by their stages and
+steps (Definition~\ref{def:chain-colimit-unbundled}), and the letters of
+Definitions~\ref{def:double-chain} and~\ref{def:grid-composite} are used
+throughout the section.
+
+\begin{definition}[Double chain]
+  \label{def:double-chain}
+  \lean{HomotopyHypothesis.CategoryTheory.DoubleChain, HomotopyHypothesis.CategoryTheory.DoubleChain.hUp, HomotopyHypothesis.CategoryTheory.DoubleChain.vUp}
+  \leanok
+  \uses{def:category, def:chain-composite}
+  Let $\cat C$ be a category. A \emph{double chain} $X$ in $\cat C$ consists
+  of objects $X(m, n)$ of $\cat C$ for natural numbers $m$ and $n$,
+  \emph{horizontal steps} $h_{m,n} \colon X(m, n) \to X(m, n+1)$ and
+  \emph{vertical steps} $v_{m,n} \colon X(m, n) \to X(m+1, n)$, such that
+  \[
+    v_{m,n+1} \circ h_{m,n} = h_{m+1,n} \circ v_{m,n}
+  \]
+  for all $m$ and $n$. \emph{Row} $m$ consists of the objects $X(m, n)$ and
+  the horizontal steps $h_{m,n}$, $n \in \mathbb N$, and \emph{column} $n$ of
+  the objects $X(m, n)$ and the vertical steps $v_{m,n}$, $m \in \mathbb N$.
+  For $n \le n'$, the \emph{horizontal composite}
+  $h^m_{n,n'} \colon X(m, n) \to X(m, n')$ is the composite of the steps of
+  row $m$ from $n$ to $n'$; for $m \le m'$, the \emph{vertical composite}
+  $v^n_{m,m'} \colon X(m, n) \to X(m', n)$ is the composite of the steps of
+  column $n$ from $m$ to $m'$ (Definition~\ref{def:chain-composite}).
+\end{definition}
+
+\begin{definition}[Grid composites and the diagonal]
+  \label{def:grid-composite}
+  \lean{HomotopyHypothesis.CategoryTheory.DoubleChain.grid, HomotopyHypothesis.CategoryTheory.DoubleChain.dstep}
+  \leanok
+  \uses{def:double-chain}
+  Let $X$ be a double chain in a category $\cat C$. For natural numbers
+  $a \le c$ and $b \le d$, the \emph{grid composite} is the morphism
+  \[
+    g_{(a,b),(c,d)} = h^c_{b,d} \circ v^b_{a,c} \colon X(a, b) \to X(c, d),
+  \]
+  the vertical composite of column $b$ followed by the horizontal composite of
+  row $c$. The \emph{diagonal} of $X$ is the chain $(X(n, n), \delta_n)_n$
+  given by its stages and steps, with the steps
+  $\delta_n = h_{n+1,n} \circ v_{n,n} \colon X(n, n) \to X(n+1, n+1)$.
+\end{definition}
+
+By Lemma~\ref{lem:grid-composite-trans}(1) the grid composite is also the
+horizontal composite of row $a$ followed by the vertical composite of
+column $d$.
+
+\begin{lemma}[Grid composites compose]
+  \label{lem:grid-composite-trans}
+  \lean{HomotopyHypothesis.CategoryTheory.DoubleChain.vUp_hUp, HomotopyHypothesis.CategoryTheory.DoubleChain.grid_trans}
+  \leanok
+  \uses{def:double-chain, def:grid-composite}
+  Let $X$ be a double chain in a category $\cat C$.
+  \begin{enumerate}
+    \item[(1)] For $m \le m'$ and $n \le n'$,
+      $v^{n'}_{m,m'} \circ h^m_{n,n'} = h^{m'}_{n,n'} \circ v^n_{m,m'}$.
+    \item[(2)] For $a \le c \le e$ and $b \le d \le f$,
+      $g_{(c,d),(e,f)} \circ g_{(a,b),(c,d)} = g_{(a,b),(e,f)}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-composite, lem:climb-unique, lem:chain-composite, def:grid-composite, def:double-chain}
+  \leanok
+  Part~(1). The four composites are composites along climbs from $n$ to $n'$
+  and from $m$ to $m'$ (Definition~\ref{def:chain-composite} and
+  Lemma~\ref{lem:climb-unique}). First, for one vertical step,
+  $v_{m,n'}$ after the composite of the steps of row $m$ along a climb $q$
+  from $n$ to $n'$ equals the composite of the steps of row $m + 1$ along $q$
+  after $v_{m,n}$; this is proved by induction on $q$, with one commuting
+  square of $X$ (Definition~\ref{def:double-chain}) at each step. Then
+  part~(1) follows by induction on the climb from $m$ to $m'$, with the case
+  of one vertical step at each step.
+
+  Part~(2). By part~(1) for the middle factors,
+  \[
+    g_{(c,d),(e,f)} \circ g_{(a,b),(c,d)}
+    = h^e_{d,f} \circ v^d_{c,e} \circ h^c_{b,d} \circ v^b_{a,c}
+    = h^e_{d,f} \circ h^e_{b,d} \circ v^b_{c,e} \circ v^b_{a,c},
+  \]
+  and the composites of row $e$ and of column $b$ compose
+  (Lemma~\ref{lem:chain-composite}), to $h^e_{b,f} \circ v^b_{a,e}
+  = g_{(a,b),(e,f)}$ (Definition~\ref{def:grid-composite}).
+\end{proof}
+
+\begin{lemma}[The diagonal and the grid composites]
+  \label{lem:diagonal-grid}
+  \lean{HomotopyHypothesis.CategoryTheory.DoubleChain.diag_climb, HomotopyHypothesis.CategoryTheory.DoubleChain.leg_grid}
+  \leanok
+  \uses{def:grid-composite, def:chain-composite, def:climb}
+  Let $X$ be a double chain in a category $\cat C$.
+  \begin{enumerate}
+    \item[(1)] For a climb $p$ from $n$ to $N$, the composite
+      $\chalong{\delta}{p}$ of the steps of the diagonal along $p$ is the grid
+      composite $g_{(n,n),(N,N)}$; here $n \le N$, since there is a climb from
+      $n$ to $N$.
+    \item[(2)] Let $Y_m$ be objects and $\rho_{m,n} \colon X(m, n) \to Y_m$
+      morphisms of $\cat C$, for natural numbers $m$ and $n$, with
+      $\rho_{m,i+1} \circ h_{m,i} = \rho_{m,i}$ for all $m$ and $i$; let
+      $y_m \colon Y_m \to Y_{m+1}$ be morphisms with
+      $y_m \circ \rho_{m,n} = \rho_{m+1,n} \circ v_{m,n}$ for all $m$ and $n$;
+      and let $\zeta_m \colon Y_m \to Z$ be morphisms with
+      $\zeta_{i+1} \circ y_i = \zeta_i$ for every $i$. Then
+      \[
+        (\zeta_c \circ \rho_{c,d}) \circ g_{(a,b),(c,d)} = \zeta_a \circ \rho_{a,b}
+      \]
+      for all natural numbers $a \le c$ and $b \le d$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-composite, lem:grid-composite-trans, lem:chain-steps-cocone-composite, lem:climb-unique, def:grid-composite}
+  \leanok
+  Part~(1), by induction on $p$. Along the empty climb from $n$ to $n$ both
+  sides are identities, since the composites of the steps from $n$ to $n$ are
+  identities (Lemma~\ref{lem:chain-composite}). For a climb $p$ from $n$ to
+  $k$, the composite along $\climbstep{p}$ is $\delta_k \circ
+  \chalong{\delta}{p}$. Since the composites over one step are the steps
+  (Lemma~\ref{lem:chain-composite}), $\delta_k = g_{(k,k),(k+1,k+1)}$; with
+  the induction hypothesis, the composite is
+  $g_{(k,k),(k+1,k+1)} \circ g_{(n,n),(k,k)} = g_{(n,n),(k+1,k+1)}$ by
+  Lemma~\ref{lem:grid-composite-trans}(2).
+
+  Part~(2) uses the stated equations only, and no colimit property. The
+  horizontal part: $\rho_{c,d} \circ h^c_{b,d} = \rho_{c,b}$, by the equations
+  of row $c$ and Lemma~\ref{lem:chain-steps-cocone-composite}. The vertical
+  part: $\zeta_c \circ \rho_{c,b} \circ v^b_{a,c} = \zeta_a \circ \rho_{a,b}$,
+  by induction on the climb from $a$ to $c$ (Lemma~\ref{lem:climb-unique}),
+  where a step from $k$ to $k + 1$ uses
+  $\zeta_{k+1} \circ \rho_{k+1,b} \circ v_{k,b}
+  = \zeta_{k+1} \circ y_k \circ \rho_{k,b} = \zeta_k \circ \rho_{k,b}$.
+\end{proof}
+
+\begin{lemma}[The diagonal of a double chain]
+  \label{lem:double-chain-diagonal}
+  \lean{HomotopyHypothesis.CategoryTheory.DoubleChain.isChainColimit_diag}
+  \leanok
+  \uses{def:double-chain, def:grid-composite, def:chain-colimit-unbundled}
+  Let $X$ be a double chain in a category $\cat C$. For every natural number
+  $m$, let $(\rho_{m,n})_n$ be a colimit cocone of row $m$ with vertex $Y_m$;
+  let $y_m \colon Y_m \to Y_{m+1}$ be morphisms with
+  $y_m \circ \rho_{m,n} = \rho_{m+1,n} \circ v_{m,n}$ for all $m$ and $n$; and
+  let $(\zeta_m)_m$ be a colimit cocone of the chain $(Y_m, y_m)_m$ with
+  vertex $Z$. Then the morphisms
+  $\zeta_n \circ \rho_{n,n} \colon X(n, n) \to Z$ are a colimit cocone of the
+  diagonal $(X(n, n), \delta_n)_n$ with vertex $Z$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:diagonal-grid, lem:grid-composite-trans, lem:chain-steps-cocone-composite, lem:chain-colimit-unbundled-desc, lem:chain-colimit-unbundled-hom-ext, lem:chain-composite, lem:climb-unique, def:chain-colimit-unbundled, def:grid-composite}
+  \leanok
+  The cocone equations. By Lemma~\ref{lem:diagonal-grid}(1) at a climb of
+  one step, $\delta_i = g_{(i,i),(i+1,i+1)}$, and
+  Lemma~\ref{lem:diagonal-grid}(2), whose hypotheses are the cocone equations
+  of the rows and of $(\zeta_m)_m$, gives
+  $(\zeta_{i+1} \circ \rho_{i+1,i+1}) \circ \delta_i = \zeta_i \circ \rho_{i,i}$.
+
+  Step 1: a cocone over the diagonal is a cocone over every row. Let
+  $e_n \colon X(n, n) \to W$ satisfy $e_{n+1} \circ \delta_n = e_n$ for every
+  $n$. For $n \le N$ there is a climb from $n$ to $N$
+  (Lemma~\ref{lem:climb-unique}), and $e_N \circ g_{(n,n),(N,N)} = e_n$, by
+  Lemma~\ref{lem:diagonal-grid}(1) and
+  Lemma~\ref{lem:chain-steps-cocone-composite}. Put
+  $e'_{m,n} = e_{m+n} \circ g_{(m,n),(m+n,m+n)}$. Then
+  $e_N \circ g_{(m,n),(N,N)} = e'_{m,n}$ for every $N$ with $m \le N$ and
+  $n \le N$: with $M$ the larger of $N$ and $m + n$, both sides equal
+  $e_M \circ g_{(m,n),(M,M)}$, by Lemma~\ref{lem:grid-composite-trans}(2) and
+  the equations just shown. Since $h_{m,i} = g_{(m,i),(m,i+1)}$ and
+  $v_{m,n} = g_{(m,n),(m+1,n)}$ (Lemma~\ref{lem:chain-composite}), it follows
+  that $e'_{m,i+1} \circ h_{m,i} = e'_{m,i}$ and
+  $e'_{m+1,n} \circ v_{m,n} = e'_{m,n}$.
+
+  Step 2: existence. Lemma~\ref{lem:chain-colimit-unbundled-desc} for row $m$
+  gives $u_m \colon Y_m \to W$ with $u_m \circ \rho_{m,n} = e'_{m,n}$ for
+  every $n$. These form a cocone over $(Y_m, y_m)_m$: the morphisms
+  $u_{m+1} \circ y_m$ and $u_m$ agree after every $\rho_{m,n}$, since
+  $u_{m+1} \circ y_m \circ \rho_{m,n} = u_{m+1} \circ \rho_{m+1,n} \circ v_{m,n}
+  = e'_{m+1,n} \circ v_{m,n} = e'_{m,n}$, so they are equal by
+  Lemma~\ref{lem:chain-colimit-unbundled-hom-ext} for row $m$.
+  Lemma~\ref{lem:chain-colimit-unbundled-desc} for $(\zeta_m)_m$ gives
+  $\mu \colon Z \to W$ with $\mu \circ \zeta_m = u_m$ for every $m$, and then
+  $\mu \circ \zeta_n \circ \rho_{n,n} = e'_{n,n} = e_n$, by Step~1 at $N = n$,
+  where $g_{(n,n),(n,n)}$ is the identity (Lemma~\ref{lem:chain-composite}).
+
+  Step 3: uniqueness. Let $\mu, \mu' \colon Z \to W$ satisfy
+  $\mu \circ \zeta_n \circ \rho_{n,n} = e_n = \mu' \circ \zeta_n \circ \rho_{n,n}$
+  for every $n$. By Lemma~\ref{lem:diagonal-grid}(2),
+  $\zeta_m \circ \rho_{m,n}
+  = \zeta_{m+n} \circ \rho_{m+n,m+n} \circ g_{(m,n),(m+n,m+n)}$, so
+  $\mu \circ \zeta_m \circ \rho_{m,n} = e'_{m,n} = \mu' \circ \zeta_m \circ
+  \rho_{m,n}$ for all $m$ and $n$. Lemma~\ref{lem:chain-colimit-unbundled-hom-ext},
+  for row $m$ and then for $(\zeta_m)_m$, gives $\mu \circ \zeta_m =
+  \mu' \circ \zeta_m$ for every $m$ and then $\mu = \mu'$.
+\end{proof}

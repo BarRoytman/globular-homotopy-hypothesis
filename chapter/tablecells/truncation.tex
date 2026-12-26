@@ -1,0 +1,585 @@
+\section{Source truncation}
+\label{sec:tablecells-truncation}
+
+% Chapter "Tables and their cells", section "Source truncation". Lean files:
+% HomotopyHypothesis/Tables/Truncation.lean (kept positions, the table U_{<= q}, its dimension, the
+% cells below q), HomotopyHypothesis/Tables/TruncationMap.lean (the truncation family and map, the slots below q,
+% injectivity and surjectivity) and HomotopyHypothesis/Tables/TruncationLow.lean (tables of small dimension).
+% Ledger: blueprint/ledger/tablecells-truncation.md.
+
+This section replaces a table $U$ by a table $\srctrunc Uq$ of dimension at most $q$, and compares
+the two globular sets below dimension $q$ through a morphism
+$\truncmap q\colon\gs{\srctrunc Uq}\to\gs U$ that is injective in every dimension.
+
+Throughout the section, $U$ is a table of width $k$ with long labels $a_i$ and short labels $b_j$,
+read at every natural number as in Definition~\ref{def:table-labels-at}, and $q$ is a natural
+number. The weights $\lvlwt nb$, the slots $\slotpos ni$ and $\slotcell x$, the bits
+$\slotbit\sigmaf=1$ and $\slotbit\tauf=0$ of the labels and the source bits $\slotbit y$ of
+morphisms of globes are those of Definition~\ref{def:table-cell-slot}.
+
+\subsection{Kept positions}
+
+\begin{definition}[Kept positions]
+  \label{def:table-kept-positions}
+  \lean{HomotopyHypothesis.Globular.Table.truncWidth, HomotopyHypothesis.Globular.Table.keptPos}
+  \leanok
+  \uses{def:table, def:table-labels-at, def:nat-count, def:nat-list}
+  Let $U$ be a table of width $k$ and let $q$ be a natural number, and let $Q$ be the property
+  $b_j<q$ of a natural number $j$. A position $l\le k$ of $U$ is \emph{kept at $q$} if $l=k$ or
+  $b_l<q$. The number of kept positions other than $k$ is the count
+  (Definition~\ref{def:nat-count})
+  \[
+    h=\natcount Qk,
+  \]
+  the number of natural numbers $j<k$ with $b_j<q$. The \emph{kept positions}
+  $\keptpos 0,\keptpos 1,\keptpos 2,\dots$ of $U$ at $q$ are the natural numbers given by the
+  listing of Definition~\ref{def:nat-list},
+  \[
+    \keptpos e=\natlist Qke\qquad(e\ge0).
+  \]
+\end{definition}
+
+\begin{remark}[The kept positions as searches]
+  \label{rem:table-kept-positions-search}
+  By Definition~\ref{def:nat-list} and Lemma~\ref{lem:nat-search}, the number $\keptpos 0$ is
+  the least natural number $j<k$ with $b_j<q$, and $k$ if there is none, and for $e\ge0$ the
+  number $\keptpos{e+1}$ is the least natural number $j$ with $\keptpos e<j<k$ and $b_j<q$, and
+  $k$ if there is none. Remark~\ref{rem:table-kept-positions-list} below shows that
+  $\keptpos 0<\dots<\keptpos h$ are the positions kept at $q$, in increasing order.
+\end{remark}
+
+\begin{lemma}[Counting below a kept position]
+  \label{lem:table-kept-count}
+  \lean{HomotopyHypothesis.Globular.Table.countBelow_keptPos}
+  \leanok
+  \uses{def:table-kept-positions, def:nat-count}
+  Let $U$ be a table of width $k$, let $q$ be a natural number, let $Q$ be the property $b_j<q$
+  of a natural number $j$, and let $h=\natcount Qk$. For every natural number $e\le h$,
+  \[
+    \natcount Q{\keptpos e}=e,
+  \]
+  that is, exactly $e$ natural numbers $j<\keptpos e$ satisfy $b_j<q$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-kept-positions, lem:nat-search}
+  Induction on $e$, with the description of the kept positions in
+  Remark~\ref{rem:table-kept-positions-search}, which rests on Lemma~\ref{lem:nat-search}. For
+  $e=0$, the number $\keptpos 0$ is the least $j<k$ with $b_j<q$, or $k$ if there is none, so no
+  $j<\keptpos 0$ satisfies $b_j<q$.
+
+  Let $e+1\le h$, and suppose that exactly $e$ numbers $j<\keptpos e$ satisfy $b_j<q$. If
+  $\keptpos e$ were $k$, this number would be $h$ by the definition of $h$, and $h=e<e+1\le h$
+  is impossible. Hence $\keptpos e<k$, and therefore $b_{\keptpos e}<q$. The number
+  $\keptpos{e+1}$ is greater than $\keptpos e$, and no $j$ with $\keptpos e<j<\keptpos{e+1}$
+  satisfies $b_j<q$. The numbers $j<\keptpos{e+1}$ with $b_j<q$ are therefore the $e$ numbers
+  below $\keptpos e$ together with $\keptpos e$ itself.
+\end{proof}
+
+\begin{lemma}[The kept positions]
+  \label{lem:table-kept-positions}
+  \lean{HomotopyHypothesis.Globular.Table.keptPos_lt_succ,
+    HomotopyHypothesis.Globular.Table.keptPos_truncWidth,
+    HomotopyHypothesis.Globular.Table.shortAt_keptPos_lt}
+  \leanok
+  \uses{def:table-kept-positions}
+  Let $U$ be a table of width $k$, let $q$ be a natural number, and let $h$ be the number of
+  natural numbers $j<k$ with $b_j<q$.
+  \begin{enumerate}
+    \item[(a)] For every natural number $e<h$, $\keptpos e<\keptpos{e+1}$.
+    \item[(b)] The kept position $\keptpos h$ is $k$.
+    \item[(c)] For every natural number $e<h$, $b_{\keptpos e}<q$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-kept-count, lem:nat-search}
+  Each part compares the count of Lemma~\ref{lem:table-kept-count} with $h$, and uses two
+  properties of the searches of Remark~\ref{rem:table-kept-positions-search}, given by
+  Lemma~\ref{lem:nat-search}: a search stops at $k$ at the latest, so $\keptpos e\le k$ for every
+  $e$, and it stops before $k$ only at a short label less than $q$, so $\keptpos e<k$ implies
+  $b_{\keptpos e}<q$. The formalization proves the three parts once, by the same count, for the
+  listing of Definition~\ref{def:nat-list}. This lemma is its instance for the property $b_j<q$
+  and the bound $k$.
+
+  (c) Let $e<h$. If $\keptpos e=k$, then by Lemma~\ref{lem:table-kept-count} exactly $e$ numbers
+  $j<k$ satisfy $b_j<q$, whereas $h>e$ numbers do. Hence $\keptpos e<k$, and the search that
+  defines $\keptpos e$ stops at a short label less than $q$.
+
+  (a) Let $e<h$. By the proof of (c), $\keptpos e<k$. The number $\keptpos{e+1}$ is either a
+  natural number $j>\keptpos e$ or $k$, and in both cases it is greater than $\keptpos e$.
+
+  (b) The search gives $\keptpos h\le k$. Suppose $\keptpos h<k$. Then $b_{\keptpos h}<q$, and
+  the numbers $j<k$ with $b_j<q$ include the $h$ numbers below $\keptpos h$ of
+  Lemma~\ref{lem:table-kept-count} and $\keptpos h$ itself. These are $h+1$ numbers, which
+  contradicts the definition of $h$.
+\end{proof}
+
+\begin{lemma}[Bounds for the kept positions]
+  \label{lem:table-kept-bounds}
+  \lean{HomotopyHypothesis.Globular.Table.keptPos_le_width,
+    HomotopyHypothesis.Globular.Table.keptPos_lt_width}
+  \leanok
+  \uses{def:table-kept-positions}
+  Let $U$ be a table of width $k$, let $q$ be a natural number, and let $h$ be the number of
+  natural numbers $j<k$ with $b_j<q$.
+  \begin{enumerate}
+    \item[(a)] For every natural number $e$, $\keptpos e\le k$.
+    \item[(b)] For every natural number $e<h$, $\keptpos e<k$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-kept-positions, lem:nat-search}
+  (a) Each kept position is the value of a search that stops at $k$ at the latest
+  (Remark~\ref{rem:table-kept-positions-search} and Lemma~\ref{lem:nat-search}(a),(c)).
+
+  (b) Let $e<h$. Lemma~\ref{lem:table-kept-positions}(a) and part~(a) give
+  $\keptpos e<\keptpos{e+1}\le k$.
+\end{proof}
+
+\begin{lemma}[Short labels between kept positions]
+  \label{lem:table-kept-blocks}
+  \lean{HomotopyHypothesis.Globular.Table.le_shortAt_of_lt_keptPos,
+    HomotopyHypothesis.Globular.Table.exists_keptPos_block}
+  \leanok
+  \uses{def:table-kept-positions}
+  Let $U$ be a table of width $k$, let $q$ be a natural number, and let $h$ be the number of
+  natural numbers $j<k$ with $b_j<q$.
+  \begin{enumerate}
+    \item[(a)] Let $e$ and $j$ be natural numbers with $j<\keptpos e$, and with
+      $\keptpos{e-1}<j$ if $e\ge1$. Then $b_j\ge q$.
+    \item[(b)] For every position $l\le k$ there is a natural number $e\le h$ such that
+      $l\le\keptpos e$ and $b_j\ge q$ for every natural number $j$ with $l\le j<\keptpos e$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-kept-count, lem:table-kept-positions}
+  (a) The number $\keptpos e$ is the value of a search for a natural number $j'<k$ with
+  $b_{j'}<q$, started at $0$ if $e=0$ and at $\keptpos{e-1}+1$ if $e\ge1$. The number $j$ lies
+  between the start of this search and its value, so $j<\keptpos e\le k$, and $b_j<q$ would
+  contradict the minimality of the value.
+
+  (b) Let $e$ be the number of natural numbers $j<l$ with $b_j<q$. Since $l\le k$, $e\le h$.
+  By Lemma~\ref{lem:table-kept-count}, exactly $e$ numbers below $\keptpos e$ satisfy $b_j<q$.
+
+  First, $l\le\keptpos e$. Suppose instead that $\keptpos e<l$. If $e=h$, then $\keptpos e=k\ge l$
+  by Lemma~\ref{lem:table-kept-positions}(b), a contradiction. If $e<h$, then
+  $b_{\keptpos e}<q$ by Lemma~\ref{lem:table-kept-positions}(c), so the numbers below $l$ with this
+  property include the $e$ numbers below $\keptpos e$ and $\keptpos e$ itself. These are more than
+  $e$, which contradicts the choice of $e$.
+
+  Second, let $l\le j<\keptpos e$, and suppose $b_j<q$. At least $e$ numbers below $j$ satisfy
+  $b_{j'}<q$, since $l\le j$, and $j$ is one more below $\keptpos e$. So more than $e$ numbers
+  below $\keptpos e$ have this property, which contradicts Lemma~\ref{lem:table-kept-count}.
+\end{proof}
+
+\begin{remark}
+  \label{rem:table-kept-positions-list}
+  The numbers $\keptpos 0<\keptpos 1<\dots<\keptpos h$ are exactly the positions of $U$ kept at
+  $q$, listed in increasing order. They increase and end at $k$ by
+  Lemma~\ref{lem:table-kept-positions}(a) and~(b), and those before the last have short labels
+  less than $q$ by Lemma~\ref{lem:table-kept-positions}(c). Conversely, let $j<k$ with $b_j<q$.
+  Lemma~\ref{lem:table-kept-blocks}(b) gives $e\le h$ with $j\le\keptpos e$ and $b_{j'}\ge q$ for
+  $j\le j'<\keptpos e$. The inequality $b_j<q$ excludes $j<\keptpos e$, so $j=\keptpos e$.
+
+  So every position $l\le k$ satisfies $\keptpos{e-1}<l\le\keptpos e$ for exactly one $e\le h$
+  (with $l\le\keptpos 0$ for $e=0$), and by Lemma~\ref{lem:table-kept-blocks} the short labels
+  $b_j$ with $l\le j<\keptpos e$ are at least $q$.
+
+  The searches of Remark~\ref{rem:table-kept-positions-search} also give $\keptpos e=k$ for $e>h$.
+  The formalization defines the kept positions as a function on all natural numbers in this way,
+  and no statement of the chapter concerns the values at $e>h$.
+\end{remark}
+
+\subsection{The truncated table}
+
+\begin{lemma}[Labels at the kept positions]
+  \label{lem:table-truncate-labels}
+  \lean{HomotopyHypothesis.Globular.Table.truncate_short_lt_long,
+    HomotopyHypothesis.Globular.Table.truncate_short_lt_long_succ}
+  \leanok
+  \uses{def:table-kept-positions, def:table-labels-at}
+  Let $U$ be a table of width $k$, let $q$ be a natural number, let $h$ be the number of natural
+  numbers $j<k$ with $b_j<q$, and let $\keptpos 0,\keptpos 1,\dots$ be the kept positions of $U$
+  at $q$. For every natural number $e<h$,
+  \[
+    b_{\keptpos e}<\min(a_{\keptpos e},q)
+    \qquad\text{and}\qquad
+    b_{\keptpos e}<\min(a_{\keptpos{e+1}},q).
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-kept-positions, lem:table-kept-bounds, lem:table-kept-blocks}
+  Let $e<h$. Then $b_{\keptpos e}<q$ by Lemma~\ref{lem:table-kept-positions}(c), and
+  $\keptpos e<k$ by Lemma~\ref{lem:table-kept-bounds}(b), so the table $U$ gives
+  $b_{\keptpos e}<a_{\keptpos e}$, which proves the first inequality. For the second it remains to
+  show $b_{\keptpos e}<a_{\keptpos{e+1}}$. We have $\keptpos e<\keptpos{e+1}\le k$ by
+  Lemmas~\ref{lem:table-kept-positions}(a) and~\ref{lem:table-kept-bounds}(a), and we split into
+  two cases. If $\keptpos{e+1}=\keptpos e+1$, this is the condition of the table $U$ on the right
+  of $b_{\keptpos e}$. Otherwise $j=\keptpos{e+1}-1$ satisfies $\keptpos e<j<\keptpos{e+1}$, so
+  $b_j\ge q$ by Lemma~\ref{lem:table-kept-blocks}(a). As $j<k$, the table $U$ gives
+  $b_j<a_{j+1}=a_{\keptpos{e+1}}$, hence $b_{\keptpos e}<q\le b_j<a_{\keptpos{e+1}}$.
+\end{proof}
+
+\begin{definition}[Source truncation]
+  \label{def:table-truncate}
+  \lean{HomotopyHypothesis.Globular.Table.truncate}
+  \leanok
+  \uses{def:table-of-labels, def:table-kept-positions, def:table-labels-at}
+  Let $U$ be a table of width $k$, let $q$ be a natural number, let $h$ be the number of natural
+  numbers $j<k$ with $b_j<q$, and let $\keptpos 0,\keptpos 1,\dots$ be the kept positions of $U$
+  at $q$. The \emph{source truncation} of $U$ at $q$ is the table $\srctrunc Uq$ of width $h$
+  (Definition~\ref{def:table-of-labels}) with the labels
+  \[
+    \srctrunc Uq(\zlong e)=\min(a_{\keptpos e},q)\quad(e\le h),
+    \qquad
+    \srctrunc Uq(\zshort e)=b_{\keptpos e}\quad(e<h).
+  \]
+  Written as the sequence of its labels,
+  \[
+    \srctrunc Uq=\bigl(\min(a_{\keptpos 0},q),\ b_{\keptpos 0},\ \min(a_{\keptpos 1},q),\ \dots,\
+    b_{\keptpos{h-1}},\ \min(a_{\keptpos h},q)\bigr).
+  \]
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-truncate-labels}
+  The labels satisfy the two inequalities of Definition~\ref{def:table-of-labels} by
+  Lemma~\ref{lem:table-truncate-labels}, so they form a table.
+\end{proof}
+
+\begin{lemma}[The dimension of a source truncation]
+  \label{lem:table-truncate-dim}
+  \lean{HomotopyHypothesis.Globular.Table.dim_truncate_le}
+  \leanok
+  \uses{def:table-truncate, def:table-dim}
+  Let $U$ be a table and let $q$ be a natural number. Then $\dim\srctrunc Uq\le q$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-dim}
+  Every long label $\min(a_{\keptpos e},q)$ of $\srctrunc Uq$ is at most $q$, and
+  Lemma~\ref{lem:table-dim}(b) bounds the dimension by $q$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:table-truncate-example}
+  Let $U=(3,0,1,0,3)$ and $q=2$. Both short labels are less than $2$, so $h=2$, the kept
+  positions are $0,1,2$, and $\srctrunc U2=(2,0,1,0,2)$. Let $U=(3,2,3)$ and $q=2$. The short
+  label $b_0=2$ is not less than $2$, so $h=0$, $\keptpos 0=1$, and $\srctrunc U2=(2)$: the two
+  main disks of $U$, glued along a $2$-cell, give a single main disk of dimension $2$.
+\end{remark}
+
+\subsection{Cells below a dimension}
+
+The truncation map of the next subsection reaches every cell of $\gs U$ of dimension less than $q$
+(Theorem~\ref{thm:table-trunc-map}(b)). These cells form a sub-presheaf of $\gs U$.
+
+\begin{definition}[The cells below a dimension]
+  \label{def:table-cells-below}
+  \lean{HomotopyHypothesis.Globular.Table.cellsBelow}
+  \leanok
+  \uses{def:table-globular-set, def:sub-presheaf}
+  Let $U$ be a table and $q$ a natural number. The \emph{cells of $\gs U$ below $q$} form the
+  sub-presheaf $\lowcells Uq$ of $\gs U$ with
+  \[
+    (\lowcells Uq)_n=\gs U_n\quad\text{if }n<q,
+    \qquad
+    (\lowcells Uq)_n=\varnothing\quad\text{if }n\ge q.
+  \]
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:globe-hom-descend}
+  We check that these sets are closed under restriction (Definition~\ref{def:sub-presheaf}). Let
+  $f\colon\D m\to\D n$ be a morphism of $\Glob$ and $y\in(\lowcells Uq)_n$, so that $n<q$. By
+  Lemma~\ref{lem:globe-hom-descend}, $m\le n$, hence $m<q$, and the restriction of $y$ along $f$
+  lies in $(\lowcells Uq)_m=\gs U_m$.
+\end{proof}
+
+\subsection{The truncation map}
+
+\begin{definition}[The truncation family and the truncation map]
+  \label{def:table-trunc-family}
+  \lean{HomotopyHypothesis.Globular.Table.truncCell,
+    HomotopyHypothesis.Globular.Table.truncMap}
+  \leanok
+  \uses{def:table-truncate, def:table-kept-positions, def:table-cells, def:table-globular-set,
+    def:table-family-map, def:globe-source-or-id}
+  Let $U$ be a table of width $k$, let $q$ be a natural number, let $h$ be the number of natural
+  numbers $j<k$ with $b_j<q$, and let $\keptpos 0,\dots,\keptpos h$ be the kept positions of $U$
+  at $q$. For $e\le h$ write
+  \[
+    a'_e=\min(a_{\keptpos e},q)
+  \]
+  for the long label of $\srctrunc Uq$ at $e$. With the source face or the identity
+  $\srcmap ma$ of Definition~\ref{def:globe-source-or-id}, put, for $e\le h$,
+  \[
+    x_e=\thzcl{\zlong{\keptpos e}}{\srcmap{a'_e}{a_{\keptpos e}}}\in\gs U_{a'_e}.
+  \]
+  The tuple $x=(x_0,\dots,x_h)$ is a family over $\srctrunc Uq$ in $\gs U$, as the proof below
+  shows. It is the \emph{truncation family} of $U$ at $q$, and the \emph{truncation map} is the
+  morphism of globular sets that it names,
+  \[
+    \truncmap q=\famgs x\colon\gs{\srctrunc Uq}\to\gs U.
+  \]
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-kept-positions, lem:table-kept-blocks, lem:table-face-slot,
+    thm:table-cells-equal}
+  We show that $x$ is a family; the formalization states this as a lemma of its own, which the
+  definition of the truncation map uses. Let $e<h$, and let $b=b_{\keptpos e}$ be the short label
+  of $\srctrunc Uq$ at $e$. The gluing
+  equation of a family at $e$ is
+  \[
+    \modres{\sigmaf_{b,a'_e}}{x_e}=\modres{\tauf_{b,a'_{e+1}}}{x_{e+1}}.
+  \]
+  Both sides are faces of dimension $b$ of cells at long vertices, so
+  Lemma~\ref{lem:table-face-slot}(a) gives their slots as $\slotpos b{\keptpos e}+1$ and
+  $\slotpos b{\keptpos{e+1}}$. We compute the second. The short label $b_{\keptpos e}=b$ has
+  weight $1$ at level $b$. The short labels $b_j$ with $\keptpos e<j<\keptpos{e+1}$ are at least
+  $q$ by Lemma~\ref{lem:table-kept-blocks}(a), and $q>b$ by
+  Lemma~\ref{lem:table-kept-positions}(c), so they have weight $0$ at level $b$. Summing the
+  weights (Definition~\ref{def:table-cell-slot}) gives
+  \[
+    \slotpos b{\keptpos{e+1}}=\slotpos b{\keptpos e+1}=\slotpos b{\keptpos e}+1.
+  \]
+  The two sides have equal slots, and Theorem~\ref{thm:table-cells-equal} shows that they are
+  equal.
+
+  The formalization compares slots here. The alternative is to chain the gluing equations of the
+  main disks $\mdisk j$ for $\keptpos e<j\le\keptpos{e+1}$, which identify their faces below
+  dimension $q$; the slot computation replaces that chain by one sum of weights.
+\end{proof}
+
+\begin{remark}
+  \label{rem:table-trunc-family-cases}
+  By Lemma~\ref{lem:table-main-disk-restrict}, the cell $x_e$ is the restriction of the main disk
+  $\mdisk{\keptpos e}$ along $\srcmap{a'_e}{a_{\keptpos e}}$. If $a_{\keptpos e}>q$, then $a'_e=q$
+  and $x_e=\src_q(\mdisk{\keptpos e})$. If $a_{\keptpos e}\le q$, then $a'_e=a_{\keptpos e}$ and
+  $x_e=\mdisk{\keptpos e}$. The single formula with $\srcmap{a'_e}{a_{\keptpos e}}$ places $x_e$
+  in the set $\gs U_{a'_e}$ that the definition of a family requires, with no case distinction on
+  the dimension. By Lemma~\ref{lem:table-family-hom}(a), $\truncmap q$ sends the main disk of
+  $\srctrunc Uq$ at $e$ to $x_e$.
+\end{remark}
+
+\begin{lemma}[Slots and the truncation map]
+  \label{lem:table-trunc-slots}
+  \lean{HomotopyHypothesis.Globular.Table.cellSlot_truncMap_cell,
+    HomotopyHypothesis.Globular.Table.longSlot_truncate_of_lt,
+    HomotopyHypothesis.Globular.Table.cellSlot_truncMap_of_lt}
+  \leanok
+  \uses{def:table-cell-slot, def:table-truncate, def:table-trunc-family, def:table-cells,
+    def:globe-source-or-id}
+  Let $U$ be a table of width $k$, let $q$ be a natural number, let $h$ be the number of natural
+  numbers $j<k$ with $b_j<q$, and let $a'_e=\min(a_{\keptpos e},q)$ for $e\le h$.
+  \begin{enumerate}
+    \item[(a)] For every natural number $m$, every $e\le h$ and every morphism
+      $z\colon\D m\to\D{a'_e}$ of $\Glob$,
+      \[
+        \slotcellof U{\truncmap q(\thzcl{\zlong e}z)}
+        =\slotpos m{\keptpos e}+\slotbit{\srcmap{a'_e}{a_{\keptpos e}}\circ z}.
+      \]
+    \item[(b)] For every natural number $m<q$ and every $e\le h$,
+      $\slotposof{\srctrunc Uq}me=\slotpos m{\keptpos e}$.
+    \item[(c)] For every natural number $m<q$ and every cell $y$ of $\gs{\srctrunc Uq}_m$,
+      $\slotcellof U{\truncmap q(y)}=\slotcellof{\srctrunc Uq}y$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-kept-bounds, lem:table-kept-blocks, lem:table-cell-main-disk,
+    lem:globe-hom, lem:globe-hom-descend, lem:globe-comp-face, lem:globe-face-kind}
+  (a) By Definitions~\ref{def:table-family-map} and~\ref{def:table-globular-set},
+  $\truncmap q(\thzcl{\zlong e}z)$ is the restriction of $x_e$ along $z$, which is
+  $\thzcl{\zlong{\keptpos e}}{\srcmap{a'_e}{a_{\keptpos e}}\circ z}$. Its slot is given by
+  Definition~\ref{def:table-cell-slot}.
+
+  (b) Induction on $e$. Since $m<q$, every short label $b_j\ge q$ has weight $0$ at level $m$.
+  For $e=0$, both sides are $0$: the left side by definition, and the right side because every
+  $b_j$ with $j<\keptpos 0$ is at least $q$ (Lemma~\ref{lem:table-kept-blocks}(a)). Let $e+1\le h$.
+  Then $\keptpos e<k$ by Lemma~\ref{lem:table-kept-bounds}(b), and the short label of
+  $\srctrunc Uq$ at $e$ is $b_{\keptpos e}$, so the induction hypothesis gives
+  \[
+    \slotposof{\srctrunc Uq}m{e+1}
+    =\slotpos m{\keptpos e}+\lvlwt m{b_{\keptpos e}}
+    =\slotpos m{\keptpos e+1}.
+  \]
+  The short labels $b_j$ with $\keptpos e<j<\keptpos{e+1}$ are at least $q$
+  (Lemma~\ref{lem:table-kept-blocks}(a)) and have weight $0$, so
+  $\slotpos m{\keptpos e+1}=\slotpos m{\keptpos{e+1}}$.
+
+  (c) By Lemma~\ref{lem:table-cell-main-disk}(a), $y=\thzcl{\zlong e}z$ for some $e\le h$ and some
+  $z\colon\D m\to\D{a'_e}$. The slot of $y$ is $\slotposof{\srctrunc Uq}me+\slotbit z$, and by (a)
+  and (b) it remains to show
+  $\slotbit{\srcmap{a'_e}{a_{\keptpos e}}\circ z}=\slotbit z$. We have $m\le a'_e$ by
+  Lemma~\ref{lem:globe-hom-descend}, and we split into two cases. If $m<a'_e$, then
+  $z=\varepsilon_{m,a'_e}$ for a label $\varepsilon$ (Lemma~\ref{lem:globe-hom}), and
+  $\srcmap{a'_e}{a_{\keptpos e}}\circ\varepsilon_{m,a'_e}=\varepsilon_{m,a_{\keptpos e}}$ by
+  Lemma~\ref{lem:globe-comp-face}, so both bits are $\slotbit\varepsilon$ by
+  Lemma~\ref{lem:globe-face-kind}. If $m=a'_e$, then
+  $a'_e<q$, so $a'_e=a_{\keptpos e}$. Both $z$ and $\srcmap{a'_e}{a_{\keptpos e}}\circ z$ are then
+  morphisms $\D m\to\D m$, hence identities by Lemma~\ref{lem:globe-hom}(1), and both bits are
+  $0$.
+\end{proof}
+
+\begin{theorem}[The truncation map]
+  \label{thm:table-trunc-map}
+  \lean{HomotopyHypothesis.TableCells.truncMap_injective,
+    HomotopyHypothesis.TableCells.truncMap_surjective_of_lt}
+  \leanok
+  \uses{def:table-truncate, def:table-trunc-family, def:table-globular-set}
+  Let $U$ be a table and let $q$ be a natural number.
+  \begin{enumerate}
+    \item[(a)] For every natural number $m$, the map
+      $\truncmap q\colon\gs{\srctrunc Uq}_m\to\gs U_m$ is injective.
+    \item[(b)] For every natural number $m<q$ and every cell $x$ of $\gs U_m$, there is a cell
+      $y$ of $\gs{\srctrunc Uq}_m$ with $\truncmap q(y)=x$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-trunc-slots, thm:table-cells-equal, lem:table-cell-dim,
+    lem:table-truncate-dim, lem:table-cell-main-disk, lem:table-kept-positions,
+    lem:table-kept-blocks, lem:table-dim, lem:globe-hom, lem:globe-hom-descend,
+    lem:globe-comp-face, lem:globe-face-kind}
+  Let $k$ be the width of $U$, $h$ the number of $j<k$ with $b_j<q$, and
+  $a'_e=\min(a_{\keptpos e},q)$ for $e\le h$.
+
+  (a) Let $y$ and $y'$ be cells of $\gs{\srctrunc Uq}_m$ with $\truncmap q(y)=\truncmap q(y')$.
+  We split into the cases $m<q$ and $m\ge q$.
+
+  If $m<q$, then $y$ and $y'$ have equal slots by Lemma~\ref{lem:table-trunc-slots}(c), so $y=y'$
+  by Theorem~\ref{thm:table-cells-equal} in $\gs{\srctrunc Uq}$.
+
+  If $m\ge q$, then $m\le\dim\srctrunc Uq\le q$ by Lemmas~\ref{lem:table-cell-dim}
+  and~\ref{lem:table-truncate-dim}, so $m=q$. Write $y=\thzcl{\zlong e}z$ and
+  $y'=\thzcl{\zlong{e'}}{z'}$ (Lemma~\ref{lem:table-cell-main-disk}(a)). By
+  Lemma~\ref{lem:table-trunc-slots}(a), the common image has slot
+  $\slotpos q{\keptpos e}+\beta=\slotpos q{\keptpos{e'}}+\beta'$ with source bits
+  $\beta,\beta'\in\{0,1\}$. We claim that $f<f'\le h$ implies
+  \[
+    \slotpos q{\keptpos f}+2\le\slotpos q{\keptpos{f'}}.
+  \]
+  Indeed $b_{\keptpos f}<q$ (Lemma~\ref{lem:table-kept-positions}(c)) has weight $2$ at level $q$,
+  so $\slotpos q{\keptpos f+1}=\slotpos q{\keptpos f}+2$. Moreover $\keptpos f+1\le\keptpos{f'}$ by
+  Lemma~\ref{lem:table-kept-positions}(a) applied $f'-f$ times, and slots of positions do not
+  decrease along the positions, since weights are nonnegative. By the claim, $e<e'$ would give
+  \[
+    \slotpos q{\keptpos e}+\beta\le\slotpos q{\keptpos e}+1
+    <\slotpos q{\keptpos{e'}}\le\slotpos q{\keptpos{e'}}+\beta',
+  \]
+  which contradicts the equality of the two slots. The case $e'<e$ is excluded in the same way,
+  so $e=e'$. Finally $q\le a'_e$ by Lemma~\ref{lem:globe-hom-descend}, and
+  $a'_e\le\dim\srctrunc Uq\le q$ by Lemmas~\ref{lem:table-dim}(a)
+  and~\ref{lem:table-truncate-dim}. So $z$ and $z'$ are morphisms $\D q\to\D q$, both equal to
+  $\id_q$ by Lemma~\ref{lem:globe-hom}(1), and $y=y'$.
+
+  (b) Let $m<q$ and $x\in\gs U_m$. By Lemma~\ref{lem:table-cell-main-disk}(a),
+  $x=\thzcl{\zlong l}{y_0}$ for a position $l\le k$ and a morphism $y_0\colon\D m\to\D{a_l}$, and
+  $m\le a_l$ by Lemma~\ref{lem:globe-hom-descend}. Lemma~\ref{lem:table-kept-blocks}(b) gives
+  $e\le h$ with $l\le\keptpos e$ and $b_j\ge q$ for $l\le j<\keptpos e$. These short labels have
+  weight $0$ at level $m<q$, so $\slotpos m{\keptpos e}=\slotpos ml$. Moreover $\keptpos e=l$ or
+  $a_{\keptpos e}>q$. Indeed, if $l<\keptpos e$, then $j=\keptpos e-1$ satisfies $j<k$ and
+  $b_j\ge q$, and the table $U$ gives $a_{\keptpos e}=a_{j+1}>b_j\ge q$. We split into the cases
+  $m<a_l$ and $m=a_l$, and in each case we exhibit $y$ with
+  $\slotcell{\truncmap q(y)}=\slotcell x$. Theorem~\ref{thm:table-cells-equal} then gives
+  $\truncmap q(y)=x$.
+
+  If $m<a_l$, then $y_0=\varepsilon_{m,a_l}$ for a label $\varepsilon$
+  (Lemma~\ref{lem:globe-hom}), and $\slotcell x=\slotpos ml+\slotbit\varepsilon$ by
+  Lemma~\ref{lem:globe-face-kind}. In both
+  alternatives above $m<a_{\keptpos e}$, and $m<q$, so $m<a'_e$. Put
+  $y=\thzcl{\zlong e}{\varepsilon_{m,a'_e}}$. By Lemma~\ref{lem:table-trunc-slots}(a) and
+  Lemma~\ref{lem:globe-comp-face}, the slot of $\truncmap q(y)$ is
+  $\slotpos m{\keptpos e}+\slotbit\varepsilon=\slotpos ml+\slotbit\varepsilon$, the source bit
+  of the face $\varepsilon_{m,a_{\keptpos e}}$ being $\slotbit\varepsilon$ again by
+  Lemma~\ref{lem:globe-face-kind}.
+
+  If $m=a_l$, then $\keptpos e=l$. Otherwise $l<\keptpos e\le k$, and
+  $b_l\ge q>m=a_l>b_l$, a contradiction. Hence $a_{\keptpos e}=m<q$ and $a'_e=m$. Put
+  $y=\thzcl{\zlong e}{\id_m}$, the main disk of $\srctrunc Uq$ at $e$. The morphisms $y_0$ and
+  $\srcmap{m}{m}\circ\id_m$ are endomorphisms of $\D m$, hence identities with source bit $0$
+  (Lemma~\ref{lem:globe-hom}(1)). By Lemma~\ref{lem:table-trunc-slots}(a), both $\truncmap q(y)$
+  and $x$ have slot $\slotpos ml$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:table-trunc-map-below}
+  Theorem~\ref{thm:table-trunc-map} says that, in every dimension $m<q$, the truncation map is a
+  bijection from $\gs{\srctrunc Uq}_m$ onto $\gs U_m$. These bijections commute with restriction
+  along the morphisms between globes of dimension less than $q$, because $\truncmap q$ is a
+  morphism of globular sets. In dimension $q$ the theorem gives injectivity only.
+\end{remark}
+
+\begin{lemma}[Truncating a table of small dimension]
+  \label{lem:table-truncate-low}
+  \lean{HomotopyHypothesis.Globular.Table.keptPos_eq_self,
+    HomotopyHypothesis.Globular.Table.truncate_eq_self,
+    HomotopyHypothesis.Globular.Table.truncMap_surjective_of_dim_le}
+  \leanok
+  \uses{def:table-dim, def:table-kept-positions, def:table-truncate, def:table-trunc-family}
+  Let $U$ be a table of width $k$, and let $q$ be a natural number with $\dim U\le q$.
+  \begin{enumerate}
+    \item[(a)] For every natural number $e\le k$, $\keptpos e=e$.
+    \item[(b)] The source truncation $\srctrunc Uq$ is $U$.
+    \item[(c)] For every natural number $m$ and every cell $x$ of $\gs U_m$, there is a cell $y$
+      of $\gs{\srctrunc Uq}_m$ with $\truncmap q(y)=x$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-dim, thm:table-trunc-map, lem:table-trunc-slots, lem:table-cell-dim,
+    lem:table-cell-main-disk, lem:globe-hom, lem:globe-hom-descend, thm:table-cells-equal}
+  Every short label is less than $q$: for $j<k$, the table $U$ and
+  Lemma~\ref{lem:table-dim}(a) give $b_j<a_j\le\dim U\le q$. So every position is kept, and the
+  number $h$ of $j<k$ with $b_j<q$ is $k$.
+
+  (a) Induction on $e$. The search that defines $\keptpos 0$ stops at $0$: if $0<k$, then
+  $b_0<q$, and if $k=0$, the bound is $0$. Let $e+1\le k$ and $\keptpos e=e$. The search that
+  defines $\keptpos{e+1}$ starts at $e+1$ and stops there, because $b_{e+1}<q$ if $e+1<k$, and
+  $e+1$ is the bound $k$ otherwise.
+
+  (b) Both tables have width $k$. By (a), the long label of $\srctrunc Uq$ at $e\le k$ is
+  $\min(a_e,q)=a_e$, since $a_e\le\dim U\le q$ (Lemma~\ref{lem:table-dim}(a)), and its short label
+  at $e<k$ is $b_e$. A table is determined by its width and its labels (Definition~\ref{def:table}).
+
+  (c) If $m<q$, this is Theorem~\ref{thm:table-trunc-map}(b). If $m\ge q$, then
+  $m\le\dim U\le q$ by Lemma~\ref{lem:table-cell-dim}, so $m=q$. Write $x=\thzcl{\zlong l}{y_0}$
+  with $l\le k$ and $y_0\colon\D q\to\D{a_l}$ (Lemma~\ref{lem:table-cell-main-disk}(a)). Then
+  $q\le a_l$ by Lemma~\ref{lem:globe-hom-descend}, and $a_l\le\dim U\le q$, so $a_l=q$, and $y_0$ is the identity by Lemma~\ref{lem:globe-hom}(1).
+  By (a), $\keptpos l=l$, and $l\le k=h$, so $\srctrunc Uq$ has the long label $\min(a_l,q)=q$ at
+  $l$. Put $y=\thzcl{\zlong l}{\id_q}$, the main disk of $\srctrunc Uq$ at $l$. By
+  Lemma~\ref{lem:table-trunc-slots}(a), the slot of $\truncmap q(y)$ is $\slotpos ql$, because the
+  composite $\srcmap qq\circ\id_q$ is an endomorphism of $\D q$ and has source bit $0$. The slot of
+  $x$ is also $\slotpos ql$, and Theorem~\ref{thm:table-cells-equal} gives $\truncmap q(y)=x$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:table-truncate-low-identity}
+  When $\dim U\le q$, Theorem~\ref{thm:table-trunc-map}(a) and
+  Lemma~\ref{lem:table-truncate-low}(c) together show that $\truncmap q$ is a bijection in every
+  dimension. More is true after the identification $\srctrunc Uq=U$ of
+  Lemma~\ref{lem:table-truncate-low}(b). Then $\keptpos e=e$ and $a'_e=a_e$, so
+  $x_e=\thzcl{\zlong e}{\srcmap{a_e}{a_e}}=\thzcl{\zlong e}{\id_{a_e}}=\mdisk e$ for every $e$, and
+  $\truncmap q$ is the identity of $\gs U$ by Lemma~\ref{lem:table-family-hom}(b). The
+  formalization does not state this form. The tables $\srctrunc Uq$ and $U$ are equal only by a
+  proof, so a comparison of $\truncmap q$ with the identity would have to transport cells along
+  that equality; the formalization records the bijectivity instead.
+\end{remark}

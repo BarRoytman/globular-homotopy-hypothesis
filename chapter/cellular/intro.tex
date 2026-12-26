@@ -1,0 +1,76 @@
+This chapter defines cellular globular extensions: the globular extensions
+reached from a globular completion by adjoining fillers for parallel pairs,
+one family of pairs at each step of a chain indexed by the natural numbers.
+
+Section~\ref{sec:adjoining-fillers} defines when a morphism
+$F \colon \gext{E} \to \gext{E}'$ of globular extensions adjoins exactly a
+family of fillers. Filler data over $F$ name parallel pairs $p_i$ of
+$\gext{E}$ and fillers $h_i$ of their images $F(p_i)$ in $\gext{E}'$
+(Definition~\ref{def:filler-data}). The morphism $F$ adjoins exactly these
+fillers when every morphism $G \colon \gext{E} \to \gext{D}$, together with
+fillers $k_i$ of the pairs $G(p_i)$, extends along $F$ to exactly one morphism
+$U \colon \gext{E}' \to \gext{D}$ carrying each $h_i$ to $k_i$
+(Definition~\ref{def:is-filling-by}).
+Section~\ref{sec:towers} chains such steps into cellular towers
+(Definition~\ref{def:cellular-tower}). A morphism
+$F \colon \gext{E} \to \gext{E}'$ is relative cellular when there are a
+cellular tower from $\gext{E}$ and a colimit cocone under it in the category
+$\Ext$ of globular extensions, with vertex $\gext{E}'$, whose leg out of
+$\gext{E}$ is $F$ (Definitions~\ref{def:rel-cellular}
+and~\ref{def:is-rel-cellular}). A globular extension is cellular when some
+globular completion maps to it by a relative cellular morphism
+(Definitions~\ref{def:cellular-over} and~\ref{def:cellular}).
+
+The chapter proves five results about these notions. Every globular
+completion is cellular, because the identity of a globular extension is
+presented as a relative cellular morphism by a tower whose steps adjoin no
+fillers (Theorem~\ref{thm:completion-cellular}). If
+$F \colon \gext{C} \to \gext{D}$ is relative cellular and $\gext{W}$ is a
+globular extension in which every parallel pair has a filler, then every
+morphism $\gext{C} \to \gext{W}$ extends along $F$
+(Theorem~\ref{thm:lift-rel-cellular}, Section~\ref{sec:lift-rel-cellular}).
+Every relative cellular morphism is bijective on objects
+(Theorem~\ref{thm:rel-cellular-bijective}), so its target is tabular when its
+source is (Corollary~\ref{cor:tabular-of-rel-cellular}). Bijectivity is
+proved in Section~\ref{sec:rel-cellular-objects} by testing universal
+properties against indiscrete extensions, into which a morphism is a function
+on objects and in which every parallel pair has exactly one filler; the case
+of one step shows that the composites of the first steps of a cellular tower
+are bijective on objects as well. Through the inverses of these bijections,
+Section~\ref{sec:generator-systems} gives every generator of a presentation of
+$F$ an arity, an object of the source $\gext{C}$; the generators, with their
+arities and their fillers, form the generator system of the presentation, for
+which the restriction theorems of Chapter~\ref{ch:complex-restriction} are
+stated. Finally, for every globular extension $\gext{E}$ and every family
+$(p_i)_{i \in I}$ of parallel pairs of $\gext{E}$ there are a globular
+extension $\gext{E}'$, a morphism $F \colon \gext{E} \to \gext{E}'$ and
+fillers $h_i$ of the pairs $F(p_i)$ such that $F$ adjoins exactly the fillers of
+the filler data $(I, p, h) \in \Fill(F)$ (Theorem~\ref{thm:filling-exists},
+proved in Section~\ref{sec:filling-exists} by a term model that no other
+section uses). One such filling extension is chosen for every family of
+parallel pairs, the chosen filling extension (Definition~\ref{def:chosen-filling}).
+
+Four features of these definitions are design choices. The universal property
+of adjoining fillers is the strict, 1-categorical one: the morphism $U$ is
+unique on the nose, and $U \circ F = G$ is required as an equality of
+functors, not up to isomorphism (Remark~\ref{rem:filling-strict}). A cellular
+tower is a chain indexed by the natural numbers that starts at the source, as
+for Grothendieck's coherators, and not a transfinite tower
+(Remark~\ref{rem:tower-omega}); the towers of ordinal length of
+Chapter~\ref{ch:transfinite} give the same relative cellular morphisms
+(Corollary~\ref{cor:transfinite-iff}). The target $\gext{E}'$ of a relative
+cellular morphism $F \colon \gext{E} \to \gext{E}'$ is the vertex of a colimit
+cocone in $\Ext$, with no condition on the underlying categories
+(Remark~\ref{rem:rel-cellular-top}); by Theorem~\ref{thm:chain-ext-colimit},
+the underlying functors of its legs nevertheless form a colimit of the
+underlying categories. A cellular extension is cellular over some globular
+completion, which need not be $\Th$ (Remark~\ref{rem:cellular-completion}).
+
+Three further choices concern the encoding. The composite of the first
+$\ell$ steps of a chain of globular extensions is defined by recursion on
+$\ell$, beside the composite of the steps along a climb
+(Remark~\ref{rem:tower-composite-encoding}). The inverses on objects of these
+composites are fixed once for each cellular tower
+(Remark~\ref{rem:object-sections}). The arity of a generator of level $n$ is
+read through the composite of the first $n + 1$ steps, not of the first $n$
+(Remark~\ref{rem:generator-arities}).

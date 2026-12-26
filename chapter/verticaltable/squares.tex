@@ -1,0 +1,518 @@
+% Section "Squares of cells" of the chapter "Fillers through the vertical table".
+% Lean: HomotopyHypothesis/VerticalTable/CancellationSources.lean, Cancellation.lean, Squares.lean.
+% Hypothesis ledger: blueprint/ledger/verticaltable-squares.md.
+
+\section{Squares of cells}
+\label{sec:verticaltable-squares}
+
+This section defines the cancellation cells and the fourth side of a square of cells, and proves
+the lemma on squares of cells (Lemma~\ref{lem:square}) on which the recursion of the chapter rests.
+
+Throughout the section $j\ge0$ is a natural number. The cancellation cells need chosen fillers, so
+from Definition~\ref{def:cancellation-sources} on, $\Theta$ is a globular extension, $\gext A$ is a
+presented extension over $\Theta$, $\chi$ is an admissible contraction of $\gext A$, $\gext E$ is a
+presented extension over $\Theta$, and $\upsilon$ is the morphism of globular extensions of a
+morphism of presented extensions from $\gext A$ to $\gext E$. Composites and reversals in the
+models of $\gext E$ are those of the operations $\extops\upsilon$
+(Definition~\ref{def:extension-ops}),
+and chosen fillers and double reversal fillers are formed with $\chi$ and taken along this
+morphism. The cancellation cells are defined in this generality; the statements that they cancel
+also assume that $\Theta$ is a globular completion and that the set of all generators of $\gext A$
+has the dimension property (Definition~\ref{def:generator-dimension-property}). Each statement
+lists its hypotheses in full. The fourth side of a square is defined, and its endpoints are
+computed, for arbitrary composition operations on an arbitrary globular extension.
+
+Let $Y$ be a model of a globular extension with composition operations, and let $f$ and $g$ be
+$(j+1)$-cells of $Y$ with $\src(f)=\tgt(g)$. Definition~\ref{def:ops-composites} gives two
+composites of $f$ after $g$ (Remark~\ref{rem:ops-composites-order}): the composite of part~(1),
+with $m=f$ and $x=g$, and the composite of part~(2), with $x=f$ and $m=g$. Both are written
+$f\whcomp jg$, and both run from $\src(g)$ to $\tgt(f)$. In this section a composite of two
+$(j+1)$-cells is the one of part~(1), except where the text calls it a \emph{right composite}, which
+is the one of part~(2). In this section right composites occur only in the cancellation source of
+three cells, in the sources of the cancellation cells formed from it, and in the cancellation cell
+of a square and its source, where they match the right factor of a step of a conjugate
+(Definition~\ref{def:conjugate-step}). For a
+$(j+2)$-cell $x$ and a $(j+1)$-cell $m$ the composites $m\whcomp jx$ and $x\whcomp jm$ are those of
+parts~(1) and~(2), the whiskerings of $x$ by $m$ on the two sides.
+
+\subsection{Cancellation cells}
+
+A cancellation cell runs from a composite in which a cell is followed by its reversal back to the
+cell it started from. It is the image of one chosen filler in a representable, under the morphism
+of models named by the cells involved. The cancellation of three cells uses a table of width $2$.
+
+\begin{definition}[The triple table]
+  \label{def:triple-table}
+  \lean{HomotopyHypothesis.Globular.Table.triple,
+    HomotopyHypothesis.Globular.VerticalTable.tripleDisk,
+    HomotopyHypothesis.Globular.VerticalTable.tripleCells}
+  \leanok
+  \uses{def:table-of-labels, def:table-representable, def:model}
+  Let $j\ge0$ be a natural number.
+  \begin{enumerate}
+    \item[(1)] The \emph{triple table} $(j+1,j,j+1,j,j+1)$ is the table of width $2$ with these
+      labels (Definition~\ref{def:table-of-labels}).
+    \item[(2)] Let $\gext E$ be a globular extension. For $i\le2$, $D_i$ is the main disk at the
+      position $i$ of the representable $\trepin{\gext E}{(j+1,j,j+1,j,j+1)}$
+      (Definition~\ref{def:table-representable}), a $(j+1)$-cell.
+    \item[(3)] Let $Y$ be a model of $\gext E$ and $c$, $b$ and $a$ three $(j+1)$-cells of $Y$. The
+      \emph{triple} $(c,b,a)$ is the tuple over the triple table whose entries at the positions
+      $0$, $1$ and $2$ are $c$, $b$ and $a$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Cancellation sources]
+  \label{def:cancellation-sources}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.cancellationSource,
+    HomotopyHypothesis.Globular.VerticalTable.cancellationSourceThree}
+  \leanok
+  \uses{def:presented-extension, def:presented-hom, def:admissible-contraction,
+    def:extension-ops, def:ops-composites, def:pair-table, def:triple-table,
+    def:table-representable}
+  Let $\Theta$ be a globular extension, $\gext A$ and $\gext E$ presented extensions over $\Theta$,
+  $\chi$ an admissible contraction of $\gext A$, $\upsilon$ the morphism of globular extensions of a
+  morphism of presented extensions from $\gext A$ to $\gext E$, and $j\ge0$ a natural number.
+  Composites and reversals are those of $\extops\upsilon$.
+  \begin{enumerate}
+    \item[(1)] Let $D_0$ and $D_1$ be the main disks at the positions $0$ and $1$ of the
+      representable $\trepin{\gext E}{(j+1,j,j+1)}$ of the binary table
+      $\pairtab{j+1}{j}{j+1}$, which is the table $(j+1,j,j+1)$ in the notation of
+      Definition~\ref{def:table-of-labels} (Definitions~\ref{def:pair-table}
+      and~\ref{def:table-representable}). The \emph{cancellation source of two cells} is the
+      $(j+1)$-cell
+      \[
+        \cansrctwo=(D_0\whcomp jD_1)\whcomp j\rev{D_1}
+      \]
+      of $\trepin{\gext E}{(j+1,j,j+1)}$.
+    \item[(2)] Let $D_0$, $D_1$ and $D_2$ be the main disks of the representable
+      $\trepin{\gext E}{(j+1,j,j+1,j,j+1)}$ of the triple table at the positions $0$, $1$ and $2$
+      (Definition~\ref{def:triple-table}). The \emph{cancellation source of three cells} is the
+      $(j+1)$-cell
+      \[
+        \cansrcthree=\Bigl(\bigl((D_0\whcomp jD_1)\whcomp jD_2\bigr)\whcomp j\rev{D_2}\Bigr)
+          \whcomp j\rev{D_1}
+      \]
+      of $\trepin{\gext E}{(j+1,j,j+1,j,j+1)}$, in which the last composite is a right composite.
+  \end{enumerate}
+  The composites in these two formulas are defined, as shown below. The notation $\cansrctwo$ and
+  $\cansrcthree$ leaves $j$, $\gext E$, $\chi$ and $\upsilon$ implicit.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-sum-glue, lem:cocone-glue, lem:ops-composites-faces, lem:ops-reversal-faces}
+  The main disks of a representable are the legs of the chosen cocone
+  (Definition~\ref{def:table-representable}), and the source and the target of a cell of a
+  representable model are its composites with the images of the faces of the globe. So the gluing
+  equations of the chosen cocone read $\src(D_0)=\tgt(D_1)$ for the binary table
+  (Lemma~\ref{lem:pair-sum-glue}), and $\src(D_0)=\tgt(D_1)$ and $\src(D_1)=\tgt(D_2)$ for the table
+  of width $2$ (Lemma~\ref{lem:cocone-glue}, at its two short vertices, both labelled $j$).
+
+  (1) The composite $D_0\whcomp jD_1$ is defined because $\src(D_0)=\tgt(D_1)$. By
+  Lemma~\ref{lem:ops-composites-faces}(1) its source is $\src(D_1)$, and by
+  Lemma~\ref{lem:ops-reversal-faces}(1) this is $\tgt(\rev{D_1})$. So the second composite is
+  defined.
+
+  (2) As in (1), $D_0\whcomp jD_1$ is defined and has source $\src(D_1)=\tgt(D_2)$, so the composite
+  with $D_2$ is defined. Its source is $\src(D_2)=\tgt(\rev{D_2})$, so the composite with
+  $\rev{D_2}$ is defined, and its source is $\src(\rev{D_2})=\tgt(D_2)=\src(D_1)=\tgt(\rev{D_1})$, by
+  Lemmas~\ref{lem:ops-composites-faces}(1) and~\ref{lem:ops-reversal-faces}(1). So the right
+  composite with $\rev{D_1}$ is defined.
+\end{proof}
+
+\begin{lemma}[The cancellation sources are parallel to the first disk]
+  \label{lem:cancellation-sources}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.parallel_cancellationSource,
+    HomotopyHypothesis.Globular.VerticalTable.parallel_cancellationSourceThree}
+  \leanok
+  \uses{def:cancellation-sources, def:completion, def:presented-extension, def:presented-hom,
+    def:admissible-contraction, def:table-representable, def:parallel-pair,
+    def:formal-coherences-of-extension}
+  Let $\Theta$ be a globular completion, $\gext A$ and $\gext E$ presented extensions over $\Theta$,
+  $\chi$ an admissible contraction of $\gext A$, $\upsilon$ the morphism of globular extensions of a
+  morphism of presented extensions from $\gext A$ to $\gext E$, and $j\ge0$ a natural number.
+  \begin{enumerate}
+    \item[(a)] In $\trepin{\gext E}{(j+1,j,j+1)}$, the cells $\cansrctwo$ and $D_0$ are
+      parallel $(j+1)$-cells, and both are over the formal coherences.
+    \item[(b)] In $\trepin{\gext E}{(j+1,j,j+1,j,j+1)}$, the cells $\cansrcthree$ and $D_0$ are
+      parallel $(j+1)$-cells, and both are over the formal coherences.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-sum-glue, lem:cocone-glue, lem:ops-composites-faces,
+    lem:ops-composites-faces-right, lem:ops-reversal-faces, lem:table-cell-leg,
+    lem:formal-closure}
+  Both parts compute the source and the target of the cancellation source from the gluing
+  equations $\src(D_0)=\tgt(D_1)$ and $\src(D_1)=\tgt(D_2)$ of the main disks
+  (Lemmas~\ref{lem:pair-sum-glue} and~\ref{lem:cocone-glue}). A composite of two $(j+1)$-cells runs
+  from the source of its second factor to the target of its first, for left composites
+  (Lemma~\ref{lem:ops-composites-faces}(1)) and for right composites
+  (Lemma~\ref{lem:ops-composites-faces-right}(1)). A reversal exchanges source and target
+  (Lemma~\ref{lem:ops-reversal-faces}(1)).
+
+  (a) The source of $\cansrctwo$ is $\src(\rev{D_1})=\tgt(D_1)=\src(D_0)$. Its target is
+  $\tgt(D_0\whcomp jD_1)=\tgt(D_0)$.
+
+  (b) The source of $\cansrcthree$ is the source of its last factor, $\src(\rev{D_1})=\tgt(D_1)$, which
+  is $\src(D_0)$. Its target is the target of its first factor
+  $((D_0\whcomp jD_1)\whcomp jD_2)\whcomp j\rev{D_2}$, and taking targets of first factors three
+  times gives $\tgt(D_0)$.
+
+  In both parts the main disks are generating cells of the representable
+  (Lemma~\ref{lem:table-cell-leg}). Generating cells are over the formal coherences, and the cells
+  over the formal coherences are closed under composites, left and right, and under reversals
+  (Lemma~\ref{lem:formal-closure}(b)). So $D_0$ and the cancellation source are over the formal
+  coherences.
+\end{proof}
+
+\begin{definition}[Cancellation cells]
+  \label{def:cancellation-cells}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.cancellationCell,
+    HomotopyHypothesis.Globular.VerticalTable.cancellationCellThree}
+  \leanok
+  \uses{def:cancellation-sources, def:presented-extension, def:presented-hom,
+    def:admissible-contraction, def:model, def:chosen-filler, def:pair-morphism, def:triple-table,
+    def:family-morphism, def:ops-identity-cells}
+  Let $\Theta$ be a globular extension, $\gext A$ and $\gext E$ presented extensions over $\Theta$,
+  $\chi$ an admissible contraction of $\gext A$, $\upsilon$ the morphism of globular extensions of a
+  morphism of presented extensions from $\gext A$ to $\gext E$, $Y$ a model of $\gext E$ and $j\ge0$
+  a natural number. Chosen fillers are formed with $\chi$ and taken
+  along the morphism of presented extensions.
+  \begin{enumerate}
+    \item[(1)] Let $c$ and $g$ be $(j+1)$-cells of $Y$ with $\src(c)=\tgt(g)$, and let
+      $\fm{c,g}\colon\trepin{\gext E}{(j+1,j,j+1)}\to Y$ be the morphism of models named by
+      $c$ and $g$ (Definition~\ref{def:pair-morphism}). The \emph{cancellation cell} of $c$ and $g$
+      is the $(j+2)$-cell
+      \[
+        \cancelcell cg=\fm{c,g}\Bigl(\chfill{(j+1,j,j+1)}{\cansrctwo}{D_0}\Bigr)
+      \]
+      of $Y$.
+    \item[(2)] Let $c$, $b$ and $a$ be $(j+1)$-cells of $Y$ with $\src(c)=\tgt(b)$ and
+      $\src(b)=\tgt(a)$. Then the triple $(c,b,a)$ is a family over the triple table in $Y$
+      (Definitions~\ref{def:triple-table} and~\ref{def:table-family}), and we let
+      $\fm{c,b,a}\colon\trepin{\gext E}{(j+1,j,j+1,j,j+1)}\to Y$ be the morphism of models it names
+      (Definition~\ref{def:family-morphism}). The \emph{cancellation cell} of $c$, $b$ and $a$ is
+      the $(j+2)$-cell
+      \[
+        \cancelcellthree cba=\fm{c,b,a}\Bigl(\chfill{(j+1,j,j+1,j,j+1)}{\cansrcthree}{D_0}\Bigr)
+      \]
+      of $Y$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-family}
+  The triple table has two short vertices, both labelled $j$, so the gluing equations of a family
+  $(c,b,a)$ over it (Definition~\ref{def:table-family}) are $\src(c)=\tgt(b)$ and
+  $\src(b)=\tgt(a)$, the two hypotheses of part~(2). The chosen fillers are defined at every pair of
+  cells
+  (Definition~\ref{def:chosen-filler}). When $\Theta$ is a globular completion and the set of all
+  generators of $\gext A$ has the dimension property, they fill the pairs $(\cansrctwo,D_0)$ and
+  $(\cansrcthree,D_0)$, which are parallel and over the formal coherences; this is the content of the
+  lemma below.
+\end{proof}
+
+\begin{remark}[Cancellation cells in the formalization]
+  \label{rem:cancellation-cells-encoding}
+  In the formalization the cancellation cells are functions of every two, and of every three,
+  $(j+1)$-cells of $Y$. When $\src(c)\neq\tgt(g)$, the value $\cancelcell cg$ is the identity cell
+  $\idcell c$, and when one of the equations $\src(c)=\tgt(b)$ and $\src(b)=\tgt(a)$ fails, the value
+  $\cancelcellthree cba$ is $\idcell c$. No statement of the blueprint concerns these values. The
+  morphism $\fm{c,g}$ is the morphism of models named by two cells of
+  Definition~\ref{def:pair-morphism}, and $\fm{c,b,a}$ is formed with the chosen cocone of the
+  triple table, which is a colimit cocone.
+\end{remark}
+
+\begin{lemma}[Cancellation cells cancel]
+  \label{lem:cancellation-cells}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.cancellationCell_src_tgt,
+    HomotopyHypothesis.Globular.VerticalTable.cancellationCellThree_src_tgt}
+  \leanok
+  \uses{def:cancellation-cells, def:completion, def:presented-extension, def:presented-hom,
+    def:admissible-contraction, def:generator-dimension-property, def:model, def:extension-ops,
+    def:ops-composites}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, $Y$ a model of $\gext E$ and
+  $j\ge0$ a natural number. Composites and reversals are
+  those of $\extops\upsilon$.
+  \begin{enumerate}
+    \item[(a)] Let $c$ and $g$ be $(j+1)$-cells of $Y$ with $\src(c)=\tgt(g)$. Then the composites
+      below are defined, and
+      \[
+        \src\bigl(\cancelcell cg\bigr)=(c\whcomp jg)\whcomp j\rev g,
+        \qquad\tgt\bigl(\cancelcell cg\bigr)=c .
+      \]
+    \item[(b)] Let $c$, $b$ and $a$ be $(j+1)$-cells of $Y$ with $\src(c)=\tgt(b)$ and
+      $\src(b)=\tgt(a)$. Then the composites below are defined, and
+      \[
+        \src\bigl(\cancelcellthree cba\bigr)
+          =\Bigl(\bigl((c\whcomp jb)\whcomp ja\bigr)\whcomp j\rev a\Bigr)\whcomp j\rev b,
+        \qquad\tgt\bigl(\cancelcellthree cba\bigr)=c,
+      \]
+      where the last composite in the source is a right composite.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:cancellation-sources, lem:chosen-filler, lem:presheaf-map-src-tgt,
+    lem:pair-morphism-legs, thm:table-representable-families, lem:ops-composites-natural}
+  Both parts transport the endpoints of a chosen filler along a morphism of models.
+
+  (a) By Lemma~\ref{lem:cancellation-sources}(a), the pair $(\cansrctwo,D_0)$ satisfies the hypotheses
+  of Lemma~\ref{lem:chosen-filler}, so its chosen filler runs from $\cansrctwo$ to $D_0$. The morphism
+  $\fm{c,g}$ commutes with sources and targets (Lemma~\ref{lem:presheaf-map-src-tgt}). Hence the
+  source of $\cancelcell cg$ is $\fm{c,g}(\cansrctwo)$ and its target is $\fm{c,g}(D_0)$. The morphism
+  sends $D_0$ to $c$ and $D_1$ to $g$ (Lemma~\ref{lem:pair-morphism-legs}). It preserves
+  composites and reversals, and the composites of the images are defined
+  (Lemma~\ref{lem:ops-composites-natural}, applied to the two composites of $\cansrctwo$, whose factors
+  are composable by Definition~\ref{def:cancellation-sources}). So
+  $\fm{c,g}(\cansrctwo)=(c\whcomp jg)\whcomp j\rev g$ and $\fm{c,g}(D_0)=c$.
+
+  (b) The argument is that of (a), with Lemma~\ref{lem:cancellation-sources}(b) for the pair
+  $(\cansrcthree,D_0)$, and with part~(b) of Theorem~\ref{thm:table-representable-families} for the
+  values $\fm{c,b,a}(D_0)=c$, $\fm{c,b,a}(D_1)=b$ and $\fm{c,b,a}(D_2)=a$. The right composite of
+  $\cansrcthree$ is carried to a right composite by Lemma~\ref{lem:ops-composites-natural}(2), and the
+  other composites by Lemma~\ref{lem:ops-composites-natural}(1).
+\end{proof}
+
+\subsection{The fourth side of a square}
+
+A square of $(j+1)$-cells has four corners $A$, $B$, $P$ and $Q$, which are $j$-cells. Two of its
+sides, $a\colon A\Rightarrow B$ and $b\colon A\Rightarrow P$, leave the common corner $A$, and the
+third side $c\colon P\Rightarrow Q$ continues $b$. The fourth side runs from $B$ to $Q$ and closes
+the square:
+\[
+  \begin{array}{ccc}
+    P & \overset{c}{\Longrightarrow} & Q\\[2pt]
+    {\scriptstyle b}\,\Big\Uparrow & & \Big\Uparrow\,{\scriptstyle \fourthside cba}\\[2pt]
+    A & \overset{a}{\Longrightarrow} & B
+  \end{array}
+\]
+The fourth side is formed from the other three by going back along $a$, then along $b$, then along
+$c$. The side $b$ may be absent, and then $A=P$. The cancellation cell of the square runs from the
+composite of the fourth side, $a$ and the reversal of $b$ back to $c$.
+
+\begin{definition}[The fourth side of a square]
+  \label{def:square}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.fourthSide,
+    HomotopyHypothesis.Globular.VerticalTable.squareCancellationCell}
+  \leanok
+  \uses{def:globular-extension, def:composition-operations, def:model, def:ops-composites,
+    def:presented-extension, def:presented-hom, def:admissible-contraction,
+    def:extension-ops, def:cancellation-cells, def:double-reversal-filler}
+  \begin{enumerate}
+    \item[(1)] Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$,
+      $Y$ a model of $\gext E$ and $j\ge0$ a natural number. Let $a\colon A\Rightarrow B$ and
+      $c\colon P\Rightarrow Q$ be $(j+1)$-cells of $Y$, and let either $b\colon A\Rightarrow P$ be a
+      $(j+1)$-cell of $Y$, or $b$ be absent and $A=P$. The \emph{fourth side} of $(c,b,a)$ is the
+      $(j+1)$-cell
+      \[
+        \fourthside cba=(c\whcomp jb)\whcomp j\rev a,
+        \qquad\text{and}\qquad
+        \fourthside cba=c\whcomp j\rev a\quad\text{if $b$ is absent},
+      \]
+      formed with $\cops$.
+    \item[(2)] Suppose moreover that $\gext E$ is a presented extension over a globular extension
+      $\Theta$, that $\gext A$ is a presented extension over $\Theta$ with an admissible
+      contraction $\chi$, that $\upsilon$ is the morphism of globular extensions of a morphism of
+      presented extensions from $\gext A$ to $\gext E$, and that $\cops=\extops\upsilon$. Put
+      $r=\fourthside cba$, and let
+      $\dblrev a\colon a\Rightarrow\rev{\rev a}$ be the double reversal filler of $a$
+      (Definition~\ref{def:double-reversal-filler}). The \emph{cancellation cell of the square} is
+      the $(j+2)$-cell
+      \[
+        \sqcancel cba=\cancelcellthree cb{\rev a}\whcomp{j+1}
+          \bigl((r\whcomp j\dblrev a)\whcomp j\rev b\bigr),
+      \]
+      and, if $b$ is absent,
+      \[
+        \sqcancel cba=\cancelcell c{\rev a}\whcomp{j+1}(r\whcomp j\dblrev a).
+      \]
+  \end{enumerate}
+  The composites in these formulas are defined, as shown below.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:ops-composites-faces, lem:ops-composites-faces-right, lem:ops-reversal-faces,
+    lem:iterated-face-face, lem:double-reversal-filler, lem:cancellation-cells}
+  We check the composites from the inside out, by a case split on whether $b$ is present. Recall
+  that $\rev a$ runs from $B$ to $A$ (Lemma~\ref{lem:ops-reversal-faces}(1)).
+
+  (1) If $b$ is present, $\src(c)=P=\tgt(b)$, so $c\whcomp jb$ is defined, and its source is
+  $\src(b)=A=\tgt(\rev a)$ (Lemma~\ref{lem:ops-composites-faces}(1)); so the composite with
+  $\rev a$ is defined. If $b$ is absent, $\src(c)=P=A=\tgt(\rev a)$, and $c\whcomp j\rev a$ is
+  defined. In both cases $r$ has the source $\src(\rev a)=B$ of its last factor
+  (Lemma~\ref{lem:ops-composites-faces}(1)).
+
+  (2) The $(j+2)$-cell $\dblrev a$ runs from $a$ to $\rev{\rev a}$
+  (Lemma~\ref{lem:double-reversal-filler}(a)), so its target in dimension $j$ is $\tgt(a)=B$
+  (Lemma~\ref{lem:iterated-face-face}(1)). This is $\src(r)$, so $r\whcomp j\dblrev a$ is defined.
+  By Lemma~\ref{lem:ops-composites-faces}(2), it runs from $r\whcomp ja$ to $r\whcomp j\rev{\rev a}$,
+  and its source in dimension $j$ is $\src(r\whcomp ja)=\src(a)=A$. If $b$ is present, $A=\src(b)$
+  is the target of $\rev b$, so the composite $(r\whcomp j\dblrev a)\whcomp j\rev b$ is defined;
+  by Lemma~\ref{lem:ops-composites-faces-right}(2) it runs from $(r\whcomp ja)\whcomp j\rev b$ to
+  $(r\whcomp j\rev{\rev a})\whcomp j\rev b$, both right composites.
+
+  It remains to check the outer composite in dimension $j+1$. If $b$ is present, the cells $c$, $b$
+  and $\rev a$ satisfy $\src(c)=\tgt(b)$ and $\src(b)=A=\tgt(\rev a)$. By
+  Lemma~\ref{lem:cancellation-cells}(b), the source of $\cancelcellthree cb{\rev a}$ is
+  \[
+    \Bigl(\bigl((c\whcomp jb)\whcomp j\rev a\bigr)\whcomp j\rev{\rev a}\Bigr)\whcomp j\rev b
+      =(r\whcomp j\rev{\rev a})\whcomp j\rev b,
+  \]
+  which is the target of $(r\whcomp j\dblrev a)\whcomp j\rev b$. If $b$ is absent, $\src(c)=A
+  =\tgt(\rev a)$, and by Lemma~\ref{lem:cancellation-cells}(a) the source of
+  $\cancelcell c{\rev a}$ is $(c\whcomp j\rev a)\whcomp j\rev{\rev a}=r\whcomp j\rev{\rev a}$, the
+  target of $r\whcomp j\dblrev a$. In both cases the outer composite is defined.
+\end{proof}
+
+\begin{lemma}[Squares of cells]
+  \label{lem:square}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.fourthSide_src_tgt,
+    HomotopyHypothesis.Globular.CompositionOps.cellFace_fourthSide_below,
+    HomotopyHypothesis.Globular.VerticalTable.squareCancellationCell_src_tgt}
+  \leanok
+  \uses{def:square, def:globular-extension, def:composition-operations, def:model,
+    def:ops-composites, def:iterated-face, def:completion, def:presented-extension,
+    def:presented-hom, def:admissible-contraction, def:generator-dimension-property,
+    def:extension-ops}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $Y$ a model
+  of $\gext E$ and $j\ge0$ a natural number. Let $a\colon A\Rightarrow B$ and
+  $c\colon P\Rightarrow Q$ be $(j+1)$-cells of $Y$, and let either $b\colon A\Rightarrow P$ be a
+  $(j+1)$-cell of $Y$, or $b$ be absent and $A=P$. Let $r=\fourthside cba$ be the fourth side,
+  formed with $\cops$.
+  \begin{enumerate}
+    \item[(a)] The fourth side runs from $B$ to $Q$,
+      \[
+        r\colon B\Rightarrow Q,
+      \]
+      and its faces below dimension $j$ are those of $a$: for every natural number $i<j$ and every
+      label $\varepsilon\in\{\sigmaf,\tauf\}$,
+      \[
+        \modres{\varepsilon_{i,j+1}}r=\modres{\varepsilon_{i,j+1}}a .
+      \]
+    \item[(b)] Suppose moreover that $\gext E$ is a presented extension over a globular completion
+      $\Theta$, that $\gext A$ is a presented extension over $\Theta$ such that the set of all
+      generators of $\gext A$ has the dimension property
+      (Definition~\ref{def:generator-dimension-property}), that $\chi$ is an admissible
+      contraction of $\gext A$, that $\upsilon$ is the morphism of globular extensions of a morphism
+      of presented extensions from $\gext A$ to $\gext E$, and that $\cops=\extops\upsilon$. Then the
+      composites below are defined, and the cancellation cell of the square runs
+      \[
+        \sqcancel cba\colon(r\whcomp ja)\whcomp j\rev b\Rightarrow c,
+      \]
+      where the last composite is a right composite, and, if $b$ is absent,
+      \[
+        \sqcancel cba\colon r\whcomp ja\Rightarrow c .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:ops-composites-faces, lem:ops-composites-faces-right, lem:ops-reversal-faces,
+    cor:ops-composites-faces-below, lem:double-reversal-filler, lem:cancellation-cells}
+  The proof is a case split on whether $b$ is present, and uses the composability checks of
+  Definition~\ref{def:square}.
+
+  (a) The source of $r$ is $B$, as shown in the proof of Definition~\ref{def:square}. Its target is
+  the target of its first factor (Lemma~\ref{lem:ops-composites-faces}(1)): this is
+  $\tgt(c\whcomp jb)=\tgt(c)=Q$ if $b$ is present, and $\tgt(c)=Q$ if $b$ is absent. For the faces
+  below dimension $j$, write $r=f\whcomp j\rev a$ with $f=c\whcomp jb$ or $f=c$.
+  Corollary~\ref{cor:ops-composites-faces-below}(1), applied to the $(j+1)$-cells $m=f$ and
+  $x=\rev a$, shows that $r$ and $\rev a$ have the same faces in every dimension $i<j$, and
+  Lemma~\ref{lem:ops-reversal-faces}(2) shows that $\rev a$ and $a$ have the same faces there.
+
+  (b) The cancellation cell of the square is a composite in dimension $j+1$ of two $(j+2)$-cells,
+  so by Lemma~\ref{lem:ops-composites-faces}(1) it runs from the source of its second factor to the
+  target of its first. The target of the first factor is $c$, by Lemma~\ref{lem:cancellation-cells}(b)
+  for $\cancelcellthree cb{\rev a}$ when $b$ is present, and by Lemma~\ref{lem:cancellation-cells}(a)
+  for $\cancelcell c{\rev a}$ when $b$ is absent. The second factor is
+  $(r\whcomp j\dblrev a)\whcomp j\rev b$, or $r\whcomp j\dblrev a$ if $b$ is absent. Since
+  $\src(\dblrev a)=a$ (Lemma~\ref{lem:double-reversal-filler}(a)), the source of $r\whcomp j\dblrev a$
+  is $r\whcomp ja$ (Lemma~\ref{lem:ops-composites-faces}(2)), and the source of the right composite
+  with $\rev b$ is $(r\whcomp ja)\whcomp j\rev b$ (Lemma~\ref{lem:ops-composites-faces-right}(2)).
+\end{proof}
+
+\begin{remark}[Two readings of the square]
+  \label{rem:square-readings}
+  The chapter applies Lemma~\ref{lem:square} twice, in both applications with a consistent filler
+  set $\Phi$ that is defined at the faces of the pair $(\relcyl S,\pends S)$. In both applications
+  there is a cell $z$ of $\relcyl S$ such that the corner $A$ is a conjugate of $\vhtpy(z)$ by the
+  values of a homotopy: $z=\src(\mu_v)$ in the first application and $z=\xi$ in the
+  second. One side out of $A$ is a correction, which runs to $z$, and the other is the conjugate of
+  the image under the folding map $\vfold$ of a cell of $\trep{\vtab S}$. The correction is the side
+  $b$ in the first application and the side $a$ in the second. What is given and what is formed
+  differ between the two applications.
+
+  First, let $v$ be a mark of $S$ whose dimension $k$ is greater than $\leastdim S$, so that $v$ is a
+  mark of the enlarged marking $\enlarged S$. The lemma is applied in $\relcyl S$ with $j=k$, with
+  the corners
+  \[
+    A=\cnjf{\vhtpy(\src\mu_v)}{\dvals\shtpy},\qquad B=\cnjf{\vhtpy(\theta v)}{\dvals\shtpy},\qquad
+    P=\src(\mu_v),\qquad Q=\theta(v).
+  \]
+  The given side $c$ is the middle cell $\mu_v\colon\src(\mu_v)\Rightarrow\theta(v)$, the value at
+  $v$ of the identity of $\relcyl S$. The side $a$ is the conjugated vertical cell $\vconj v$, and
+  the side $b$ is the correction $\vcorr v$ (Definition~\ref{def:straightening}), absent when
+  $\src(\mu_v)$ lies in the partial ends $\pends S$. The fourth side is formed. It is the component
+  of the straightening homotopy at $\theta(v)$, and the completing homotopy sends the middle cell of
+  $\relcyl{\enlarged S}$ at $v$ to it (Lemma~\ref{lem:completing-homotopy}). The cancellation cell
+  of the square is its component at $\mu_v$. Lemma~\ref{lem:expansion} adds the two cells
+  $\theta(v)$ and $\mu_v$ to the subcomplex on which the straightening homotopy is known to be
+  compatible.
+
+  Second, let $X\in\pgen Tn$ be a generator, so that its output $\outp X$ is an $(n+1)$-cell, and
+  let $\xi=\canconj S{\outp X}$ be its canonical conjugate. The lemma is applied in $\relcyl S$ at
+  $j=n+1$, with the corners
+  \[
+    A=\cnj{\vhtpy(\xi)}{\dvals\chtpy}{\outp X}{n+1},\qquad B=\xi,\qquad
+    P=\cnj{\vfold(\vtp(\outp X))}{\dvals\chtpy}{\outp X}{n+1},\qquad Q=\theta(\outp X).
+  \]
+  The given side $c$ is the value $\dval\chtpy{\outp X}$ of the completing homotopy at the output,
+  which the filler of $X$ at the enlarged marking $\enlarged S$ determines, by the recursion on
+  markings. The side $a$ is the value $\dval\shtpy\xi$ of the straightening homotopy at $\xi$, and
+  the side $b$ is the conjugate along $\outp X$ by the values of $\chtpy$ of the image $\vfold(w)$
+  of a cell $w$ of $\trep{\vtab S}$. The fourth side is formed. It is the filler
+  $\fthrough\Phi XSw\colon\xi\Rightarrow\theta(\outp X)$ through $w$
+  (Definition~\ref{def:filler-through}). Relative to a filler set whose value at $(X,S)$ is this cell,
+  it is the value at $\outp X$ of the identity of $\relcyl S$
+  (Lemma~\ref{lem:canonical-cell-output}). This describes the case in which $S$ has a higher mark
+  (Definition~\ref{def:higher-mark}), $\Phi$ is defined at $(X,\enlarged S)$, and $\xi$ lies
+  outside the partial ends. If $\xi$ lies in the partial ends, the side $a$ is the identity cell of
+  $\xi$, and if $S$ has no higher mark, the side $c$ is the identity cell of $\theta(\outp X)$.
+  Remark~\ref{rem:square-recursion} returns to the two readings.
+\end{remark}
+
+\begin{remark}[The absent side and the right composite]
+  \label{rem:square-design}
+  The side $b$ may be absent because a conjugate leaves out the factors over a subcomplex
+  (Definition~\ref{def:conjugate-step}). At a mark $v$, the conjugates by the values of the
+  straightening homotopy leave out the factors over the partial ends, and the correction $\vcorr v$
+  is absent exactly when $\src(\mu_v)$ lies in the partial ends. The source
+  $(r\whcomp ja)\whcomp j\rev b$ of the cancellation cell of the square has the form of a step of a
+  conjugate: the left factor by $r$ followed by the right factor by $b$, which composes with
+  $\rev b$ by a right composite. For this reason the last composite of $\cansrcthree$ is a right
+  composite, and the source of the cancellation cell of the square has the form of the last step of
+  the conjugate that Lemma~\ref{lem:expansion} needs, with no comparison between the two composites
+  of two $(j+1)$-cells. No equation relates these two composites
+  (Remark~\ref{rem:ops-composites-order}).
+
+  In the formalization the side $b$ is an optional cell, either a cell or absent. The fourth side
+  and the cancellation cell of the square are functions of all triples $(c,b,a)$, with no
+  hypothesis, and the composites in them are total functions whose value off composability is
+  fixed (Remark~\ref{rem:ops-composites-encoding}). The hypotheses of Definition~\ref{def:square}
+  appear as the two hypotheses of each formalized part of Lemma~\ref{lem:square}: if $b$ is a cell,
+  then $\src(b)=\src(a)$ and $\tgt(b)=\src(c)$; if $b$ is absent, then $\src(a)=\src(c)$. The
+  composability checks of the proof of Definition~\ref{def:square} are steps of the formalized
+  proof of Lemma~\ref{lem:square}.
+\end{remark}

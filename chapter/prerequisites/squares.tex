@@ -1,0 +1,88 @@
+% Lean: HomotopyHypothesis/Prerequisites/Squares.lean.
+% Hypothesis ledger: blueprint/ledger/prerequisites-limits-and-squares.md.
+\section{Limits, pushouts and pullbacks}
+\label{sec:squares}
+
+This section defines cones and limits over a functor, complete and cocomplete categories,
+pushouts and pullbacks, each by its universal property in an arbitrary category. The
+library defines no opposite categories, so cones and limits are written out by hand as the duals
+of cocones and colimits (Definitions~\ref{def:cocone} and~\ref{def:colimit}), and pushouts and
+pullbacks are defined separately. A pushout and a pullback could be read as colimits
+or limits of functors out of small categories built for the purpose; the definitions below state
+their universal properties directly, and no statement of the library passes between the two
+readings. Limits of presheaves and of models are constructed in
+Sections~\ref{sec:presheaf-colimits} and~\ref{sec:models-limits}.
+
+\begin{definition}[Cone]
+  \label{def:cone}
+  \lean{HomotopyHypothesis.CategoryTheory.Cone}
+  \leanok
+  \uses{def:functor}
+  Let $F \colon J \to \cat C$ be a functor. A \emph{cone} $c$ over $F$ consists of an object $P$
+  of $\cat C$, its \emph{vertex}, and a morphism $c_j \colon P \to F(j)$ for every object $j$ of
+  $J$, its \emph{leg} at $j$, such that $F(f) \circ c_i = c_j$ for every morphism
+  $f \colon i \to j$ of $J$.
+\end{definition}
+
+\begin{definition}[Limit]
+  \label{def:limit}
+  \lean{HomotopyHypothesis.CategoryTheory.IsLimit}
+  \leanok
+  \uses{def:cone}
+  Let $F \colon J \to \cat C$ be a functor. A cone $c$ over $F$ with vertex $P$ is a \emph{limit}
+  if for every cone $d$ over $F$, with vertex $Q$ say, there is exactly one morphism
+  $m \colon Q \to P$ such that $c_j \circ m = d_j$ for every object $j$ of $J$.
+\end{definition}
+
+\begin{definition}[Complete and cocomplete categories]
+  \label{def:complete-cocomplete}
+  \lean{HomotopyHypothesis.CategoryTheory.IsCocomplete,
+    HomotopyHypothesis.CategoryTheory.IsComplete}
+  \leanok
+  \uses{def:small-category, def:colimit, def:limit}
+  A category $\cat C$ is \emph{cocomplete} if every functor $F \colon K \to \cat C$ from a small
+  category $K$ (Definition~\ref{def:small-category}) has a colimit cocone
+  (Definition~\ref{def:colimit}). It is \emph{complete} if every such functor has a limit cone
+  (Definition~\ref{def:limit}).
+\end{definition}
+
+\begin{definition}[Pushout]
+  \label{def:pushout}
+  \lean{HomotopyHypothesis.CategoryTheory.IsPushout}
+  \leanok
+  \uses{def:category}
+  Let $\cat C$ be a category and $f \colon A \to B$ and $g \colon A \to D$ morphisms of
+  $\cat C$. An object $P$ with morphisms $i \colon B \to P$ and $j \colon D \to P$ is a
+  \emph{pushout} of $f$ and $g$ if
+  \begin{enumerate}
+    \item[(1)] $i \circ f = j \circ g$, and
+    \item[(2)] for every object $Z$ and all morphisms $u \colon B \to Z$ and $w \colon D \to Z$
+      with $u \circ f = w \circ g$ there is exactly one morphism $m \colon P \to Z$ with
+      $m \circ i = u$ and $m \circ j = w$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Pullback]
+  \label{def:pullback}
+  \lean{HomotopyHypothesis.CategoryTheory.IsPullback}
+  \leanok
+  \uses{def:category}
+  Let $\cat C$ be a category and $p \colon B \to Y$ and $f \colon D \to Y$ morphisms of
+  $\cat C$. An object $P$ with morphisms $f' \colon P \to B$ and $p' \colon P \to D$ is a
+  \emph{pullback} of $p$ and $f$ if
+  \begin{enumerate}
+    \item[(1)] $p \circ f' = f \circ p'$, and
+    \item[(2)] for every object $Z$ and all morphisms $a \colon Z \to B$ and $b \colon Z \to D$
+      with $p \circ a = f \circ b$ there is exactly one morphism $m \colon Z \to P$ with
+      $f' \circ m = a$ and $p' \circ m = b$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}
+  \label{rem:squares}
+  The definitions are the textbook ones, with every universal property stated for an arbitrary
+  object $Z$ of $\cat C$; no category of sets and no functor $\Hom(-, Z)$ is involved. As for
+  colimits (Remark~\ref{rem:colimit-choice}), being a limit, a pushout or a pullback
+  is a property of the given object and morphisms, and the mediating morphism, when a proof needs
+  it, is extracted from the existence part of the universal property by the axiom of choice.
+\end{remark}

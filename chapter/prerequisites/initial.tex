@@ -1,0 +1,69 @@
+% Lean: HomotopyHypothesis/Prerequisites/Initial.lean.
+\section{Initial and terminal objects}
+\label{sec:initial}
+
+An initial object is defined by its universal property. It is unique up to
+isomorphism (Lemma~\ref{lem:initial-unique}), and an object isomorphic to an
+initial object is initial (Lemma~\ref{lem:initial-of-iso}). The globular
+completions are the initial objects of the category of globular extensions up
+to two-cells (Proposition~\ref{prop:completion-initial}). Terminal objects, the
+dual notion, are written out by hand (Definition~\ref{def:terminal-object});
+the terminal model of a globular extension is constructed in
+Section~\ref{sec:models-limits}.
+
+\begin{definition}[Initial object]
+  \label{def:initial-object}
+  \lean{HomotopyHypothesis.CategoryTheory.IsInitial}
+  \leanok
+  \uses{def:category}
+  An object $X$ of a category $\cat C$ is \emph{initial} if for every object
+  $Y$ of $\cat C$ there is exactly one morphism $X \to Y$.
+\end{definition}
+
+\begin{definition}[Terminal object]
+  \label{def:terminal-object}
+  \lean{HomotopyHypothesis.CategoryTheory.IsTerminal}
+  \leanok
+  \uses{def:category}
+  An object $X$ of a category $\cat C$ is \emph{terminal} if for every object
+  $Y$ of $\cat C$ there is exactly one morphism $Y \to X$.
+\end{definition}
+
+\begin{lemma}[Two initial objects are isomorphic]
+  \label{lem:initial-unique}
+  \lean{HomotopyHypothesis.CategoryTheory.IsInitial.nonempty_iso}
+  \leanok
+  \uses{def:initial-object, def:iso}
+  Let $X$ and $Y$ be initial objects of a category $\cat C$. Then there is an
+  isomorphism $X \iso Y$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:initial-object, def:iso}
+  \leanok
+  Let $f \colon X \to Y$ and $g \colon Y \to X$ be the morphisms of
+  Definition~\ref{def:initial-object}. The morphisms $g \circ f$ and $\id_X$
+  are morphisms $X \to X$, so they are equal, since $X$ is initial; in the same
+  way $f \circ g = \id_Y$, since $Y$ is initial. So $f$ and $g$ are the forward
+  and the inverse morphism of an isomorphism (Definition~\ref{def:iso}).
+\end{proof}
+
+\begin{lemma}[An object isomorphic to an initial object is initial]
+  \label{lem:initial-of-iso}
+  \lean{HomotopyHypothesis.CategoryTheory.IsInitial.of_iso}
+  \leanok
+  \uses{def:initial-object, def:iso}
+  Let $X$ be an initial object of a category $\cat C$ and $e \colon X \iso Y$
+  an isomorphism. Then $Y$ is initial.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:initial-object, def:iso}
+  \leanok
+  Let $Z$ be an object of $\cat C$ and $f \colon X \to Z$ the morphism of
+  Definition~\ref{def:initial-object}. Then $f \circ e^{-1} \colon Y \to Z$ is
+  the only morphism $Y \to Z$. Indeed, for a morphism $g \colon Y \to Z$ the
+  morphism $g \circ e \colon X \to Z$ equals $f$, since $X$ is initial, and so
+  $g = g \circ e \circ e^{-1} = f \circ e^{-1}$, by $e \circ e^{-1} = \id_Y$
+  (Definition~\ref{def:iso}).
+\end{proof}

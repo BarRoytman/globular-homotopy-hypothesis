@@ -1,0 +1,656 @@
+% Section "The vertical pair and the filler through the vertical table" of the chapter "Fillers
+% through the vertical table".
+% Lean: HomotopyHypothesis/VerticalTable/VerticalPair.lean, VerticalCompareCells.lean,
+% VerticalCompare.lean, FillerThroughSides.lean, FillerThrough.lean.
+
+\section{The vertical pair and the filler through the vertical table}
+\label{sec:verticaltable-filler}
+
+This section defines the vertical pair of a marked generator, forms the filler through a cell of the
+vertical table that fills it, and proves that this cell is a filler, which is the second reading of
+the square of Lemma~\ref{lem:square}.
+
+Throughout the section, $\Theta$ is a globular completion, $\gext A$ is a presented extension over
+$\Theta$ such that the set of all generators of $\gext A$ has the dimension property
+(Definition~\ref{def:generator-dimension-property}), $\chi$ is an admissible contraction of
+$\gext A$, $\gext E$ is a presented extension over $\Theta$, $\upsilon$ is the morphism of globular
+extensions of a morphism of presented extensions from $\gext A$ to $\gext E$, and $\Phi$ is a filler
+set on $\gext E$ for $\extops\upsilon$;
+values, canonical cells and canonical conjugates are taken relative to $\Phi$. Let $T$ be a table,
+$n\ge0$, $X\in\pgen Tn$ a generator of $\gext E$, so that its output $\outp X$ is an $(n+1)$-cell of
+$\trep T$, and $S$ a marking of $T$. The datum of the chosen relative cylinder $\relcyl S$ is
+$(\beta,\theta,\mu)$, and
+\[
+  \xi=\canconj S{\outp X}
+\]
+is the canonical conjugate of $\beta(\outp X)$ (Definition~\ref{def:canonical-cells}). The
+unfolding map $\vunfold$, the folding map $\vfold$, the vertical homotopy $\vhtpy$ and the
+straightening homotopy $\shtpy$ are those of $S$. Each statement repeats its hypotheses.
+
+\subsection{The vertical pair}
+
+\begin{definition}[The vertical pair]
+  \label{def:vertical-pair}
+  \lean{HomotopyHypothesis.Globular.FillerSet.verticalPair,
+    HomotopyHypothesis.Globular.FillerSet.FillsVerticalPair}
+  \leanok
+  \uses{def:presented-extension, def:extension-ops, def:filler-set, def:chosen-relative-cylinder,
+    def:canonical-cells, def:vertical-table, def:vertical-datum}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, $\Phi$ a filler set on
+  $\gext E$ for $\extops\upsilon$, $T$ a table, $n\ge0$,
+  $X\in\pgen Tn$ and $S$ a marking of $T$. Let $(\beta,\theta,\mu)$ be the datum of $\relcyl S$,
+  let $\xi=\canconj S{\outp X}$ be the canonical conjugate relative to $\Phi$, and let
+  $\vunfold\colon\relcyl S\to\trep{\vtab S}$ be the unfolding map
+  (Definition~\ref{def:vertical-datum}).
+  \begin{enumerate}
+    \item[(1)] The \emph{vertical pair} of $(X,S)$ relative to $\Phi$ is the pair of
+      $(n+1)$-cells
+      \[
+        \Bigl(\vunfold(\xi),\ \vunfold\bigl(\theta(\outp X)\bigr)\Bigr)
+      \]
+      of the representable $\trep{\vtab S}$ of the vertical table.
+    \item[(2)] An $(n+2)$-cell $w$ of $\trep{\vtab S}$ \emph{fills} the vertical pair of $(X,S)$ if
+      \[
+        \src(w)=\vunfold(\xi)\qquad\text{and}\qquad\tgt(w)=\vunfold\bigl(\theta(\outp X)\bigr).
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[The vertical pair is parallel]
+  \label{lem:vertical-pair}
+  \lean{HomotopyHypothesis.Globular.FillerSet.verticalPair_snd,
+    HomotopyHypothesis.Globular.FillerSet.verticalPair_parallel,
+    HomotopyHypothesis.VerticalTableFillers.verticalPair_parallel}
+  \leanok
+  \uses{def:vertical-pair, def:vertical-top, def:generated-cell, def:parallel-pair,
+    def:pair-compatible, def:table-generated-submodel, def:iterated-face}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, $\Phi$ a filler set on
+  $\gext E$ for $\extops\upsilon$, $T$ a table, $n\ge0$,
+  $X\in\pgen Tn$ and $S$ a marking of $T$. Let $(\beta,\theta,\mu)$ be the datum of $\relcyl S$, let
+  $\xi=\canconj S{\outp X}$, and let $\vunfold$ be the unfolding map and $\vtp$ the top of the
+  vertical table (Definition~\ref{def:vertical-top}).
+  \begin{enumerate}
+    \item[(a)] The second cell of the vertical pair of $(X,S)$ is the generated cell of $X$ and
+      $\vtp$:
+      \[
+        \vunfold\bigl(\theta(\outp X)\bigr)=\gcell X{\vtp}=\vtp(\outp X).
+      \]
+    \item[(b)] Suppose that, for every $i\le n$, the datum $\pairdat{\relcyl S}$ is compatible
+      relative to $\Phi$ at each of the cells $\src_i(\outp X)$ and $\tgt_i(\outp X)$ that lies
+      outside $\tgensub S$, and at its faces. Then the two cells of the vertical pair of $(X,S)$
+      relative to $\Phi$ are parallel:
+      \[
+        \src\bigl(\vunfold(\xi)\bigr)=\src\Bigl(\vunfold\bigl(\theta(\outp X)\bigr)\Bigr)
+        \qquad\text{and}\qquad
+        \tgt\bigl(\vunfold(\xi)\bigr)=\tgt\Bigl(\vunfold\bigl(\theta(\outp X)\bigr)\Bigr).
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:marking-relative-cylinder, lem:filler-faces}
+  (a) The unfolding map is the lift of the vertical datum $(\vbot,\vtp,\gamma)$, so it carries the
+  datum of $\relcyl S$ to the vertical datum (Lemma~\ref{lem:marking-relative-cylinder}(1)). In
+  particular $\vunfold\circ\theta=\vtp$, and therefore
+  $\vunfold(\theta(\outp X))=\vtp(\outp X)$, which is the generated cell $\gcell X{\vtp}$ by
+  Definition~\ref{def:generated-cell}.
+
+  (b) The hypothesis is that of Lemma~\ref{lem:filler-faces}(a). That lemma with $i=n$ gives
+  \[
+    \src(\xi)=\theta\bigl(\src(\outp X)\bigr)\qquad\text{and}\qquad
+    \tgt(\xi)=\theta\bigl(\tgt(\outp X)\bigr).
+  \]
+  The morphisms of models $\vunfold$ and $\theta$ commute with sources and targets. Hence
+  \[
+    \src\bigl(\vunfold(\xi)\bigr)=\vunfold\Bigl(\theta\bigl(\src(\outp X)\bigr)\Bigr)
+      =\src\Bigl(\vunfold\bigl(\theta(\outp X)\bigr)\Bigr),
+  \]
+  and the same computation with targets gives the second equation.
+\end{proof}
+
+\begin{remark}[The vertical pair and fillers]
+  \label{rem:vertical-pair}
+  The word ``pair'' in Definition~\ref{def:vertical-pair} does not presuppose that the two cells
+  are parallel; Lemma~\ref{lem:vertical-pair}(b) gives parallelism under the hypothesis that is
+  clause~(i) of Definition~\ref{def:filler-relative}. A filler $y$ of $(X,S)$ relative to $\Phi$
+  runs from $\xi$ to $\theta(\outp X)$, so $\vunfold(y)$ fills the vertical pair. The construction
+  below does not use such a filler. It uses instead a cell $w$ that fills the vertical pair. The
+  later chapters obtain $w$ in two ways: as the value of the admissible contraction $\chi$ at the
+  vertical pair, when the pair is admissible, and as the output of a generator of arity table
+  $\vtab S$ adjoined to fill it. The second cell
+  of the pair does not depend on $\Phi$, by Lemma~\ref{lem:vertical-pair}(a); the first depends on
+  $\Phi$ through the canonical cells at the proper faces of $\outp X$.
+\end{remark}
+
+\subsection{The vertical table along a morphism of presented extensions}
+
+The constructions of this chapter are compatible with a morphism of presented extensions. Let
+$\gext E'$ be a second presented extension over $\Theta$ and
+$(\sigma,\rho)\colon\gext E\to\gext E'$ a morphism of presented extensions
+(Definition~\ref{def:presented-hom}), with $\rho$ its map of generators. The composite of $(\sigma,\rho)$ with the morphism of presented extensions from
+$\gext A$ to $\gext E$ is a morphism of presented extensions from $\gext A$ to $\gext E'$
+whose morphism of globular extensions is $\sigma\circ\upsilon$; the constructions over $\gext E'$
+are formed along it, with the same admissible contraction $\chi$. By
+Lemma~\ref{lem:extension-ops-functorial}(b),
+\[
+  \extops{\sigma\circ\upsilon}=\opsimg\sigma{\extops\upsilon},
+\]
+so the comparison $\cylcmp\sigma S\colon\relcylin{\gext E}S\to\psres\sigma{\relcylin{\gext E'}S}$
+of Definition~\ref{def:relative-cylinder-comparison} is defined, for the relative cylinders over
+$(\gext E,\extops\upsilon)$ and over $(\gext E',\extops{\sigma\circ\upsilon})$; its values are read
+as cells of $\relcylin{\gext E'}S$ (Definition~\ref{def:cell-to-restrict}). For a cell $z$ of a
+representable $\trepin{\gext E}U$ we write $\sigma(z)$ for its image, a cell of
+$\trepin{\gext E'}U$ (Definition~\ref{def:repcell-image}). The vertical table $\vtab S$ depends on
+$T$ and $S$ only, and is the same over both extensions.
+
+\begin{lemma}[The top, the vertical datum and the unfolding map along a morphism]
+  \label{lem:vertical-compare-maps}
+  \lean{HomotopyHypothesis.Globular.VerticalTable.repCompare_top,
+    HomotopyHypothesis.Globular.VerticalTable.repCompare_midCell,
+    HomotopyHypothesis.Globular.VerticalTable.repCompare_unfold}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:generator-dimension-property,
+    def:admissible-contraction, def:presented-hom, def:extension-ops, def:vertical-table,
+    def:vertical-top, def:vertical-middle-cells, def:vertical-datum, def:repcell-image,
+    def:relative-cylinder-comparison, def:cell-to-restrict}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has
+  the dimension property (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible
+  contraction of $\gext A$, $\gext E$ and $\gext E'$ presented
+  extensions over $\Theta$, $\upsilon$ the morphism of globular extensions of a morphism of
+  presented extensions from $\gext A$ to $\gext E$, and $(\sigma,\rho)\colon\gext E\to\gext E'$ a
+  morphism of presented extensions. Let $T$ be a table and $S$ a marking of $T$. Write $\vtp$,
+  $\vgam v$ and $\vunfold$ for the top, the middle cells of the vertical datum and the unfolding map
+  over $\gext E$, formed with $\chi$ along $\upsilon$, and $\vtp'$, $\vgam v'$ and $\vunfold'$ for
+  those over $\gext E'$, formed with $\chi$ along the composite of $(\sigma,\rho)$ with the morphism
+  from $\gext A$ to $\gext E$.
+  \begin{enumerate}
+    \item[(a)] For every $k\ge0$ and every $k$-cell $z$ of $\trepin{\gext E}T$,
+      \[
+        \sigma\bigl(\vtp(z)\bigr)=\vtp'\bigl(\sigma(z)\bigr).
+      \]
+    \item[(b)] For every mark $v$ of $S$,
+      \[
+        \sigma(\vgam v)=\vgam v'.
+      \]
+    \item[(c)] For every $k\ge0$ and every $k$-cell $y$ of $\relcylin{\gext E}S$,
+      \[
+        \sigma\bigl(\vunfold(y)\bigr)=\vunfold'\bigl(\cylcmp\sigma S(y)\bigr).
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:representable-comparison-free, lem:representable-image, lem:repcell-image-extend,
+    lem:table-representable-free, lem:vertical-top, lem:vertical-top-higher, lem:vertical-top-cells,
+    lem:chosen-filler-persist, lem:vertical-bottom-generating, lem:extension-ops-functorial,
+    lem:ops-composites-natural, lem:ops-image-composites, lem:ops-image-reversal,
+    lem:ops-identity-faces, lem:repcell-image-faces, thm:enlarge, thm:representable-complex,
+    lem:vertical-datum, cor:conjugate-parallel, lem:formal-closure, lem:marking-least-dim,
+    lem:marking-relative-cylinder, lem:cell-to-restrict-inv, lem:cell-of-restrict-map}
+  For a morphism of models $u\colon\trepin{\gext E}{T'}\to\trepin{\gext E}T$, the image
+  $\repimg\sigma u$ (Definition~\ref{def:representable-image}) satisfies
+  $\sigma(u(z))=\repimg\sigma u(\sigma(z))$ for every cell $z$ of $\trepin{\gext E}{T'}$, by its
+  defining equation and Lemma~\ref{lem:repcell-image-extend}. The image $\sigma(z)$ of the generating
+  cell of a cell $c$ of $\gs U$ is the generating cell of $c$
+  (Theorem~\ref{thm:representable-comparison-free}(a)).
+
+  (a) We show $\repimg\sigma{\vtp}=\vtp'$; then $\sigma(\vtp(z))=\vtp'(\sigma(z))$. Both are
+  morphisms of models out of the free model $\trepin{\gext E'}T$
+  (Lemma~\ref{lem:table-representable-free}), so it suffices that they agree at the generating cell
+  of every cell $c$ of $\gs T$, where the first takes the value $\sigma(\vtp(c))$
+  (Lemma~\ref{lem:representable-image}(a)). We show $\sigma(\vtp(c))=\vtp'(c)$ by induction on the
+  dimension of $c$, with the three cases of Definition~\ref{def:vertical-top-cells}. If $c$ lies in
+  $S$, or if $c$ is a lowest mark (Lemma~\ref{lem:marking-least-dim}), both cells are generating
+  cells of the same cell of $\gs{\vtab S}$ (Lemma~\ref{lem:vertical-top}). If $c$ is a mark of
+  dimension greater than $\leastdim S$, then $\vtp(c)$ is the chosen filler of the pair
+  $(\vtp(\src c),\vtp(\tgt c))$, which is parallel and over the formal coherences
+  (Lemma~\ref{lem:vertical-top-higher}). By Lemma~\ref{lem:chosen-filler-persist}(b), $\sigma$
+  sends it to the chosen filler of the image pair along the composite morphism, which is the pair
+  $(\vtp'(\src c),\vtp'(\tgt c))$ by the induction hypothesis; its chosen filler is $\vtp'(c)$.
+  In the same way $\repimg\sigma{\vbot}=\vbot'$, since both send the generating cell of $c$ to the
+  generating cell of $\vbot(c)$ (Lemma~\ref{lem:vertical-bottom-generating}).
+
+  (b) The operations along the composite morphism are $\opsimg\sigma{\extops\upsilon}$
+  (Lemma~\ref{lem:extension-ops-functorial}(b)). First, the image along $\sigma$ carries composites,
+  reversals, identity cells, partial conjugates and return paths formed with $\extops\upsilon$ in a
+  representable $\trepin{\gext E}U$ to those formed with $\extops{\sigma\circ\upsilon}$ in
+  $\trepin{\gext E'}U$. For composable cells this follows from
+  Lemma~\ref{lem:ops-composites-natural} for the comparison morphism and
+  Lemma~\ref{lem:ops-image-composites}; for reversals and identity cells from
+  Lemma~\ref{lem:ops-composites-natural}(3), Lemma~\ref{lem:ops-identity-faces}(2) and
+  Lemma~\ref{lem:ops-image-reversal}. Two cells that are not composable have images that are not
+  composable, because the image commutes with faces (Lemma~\ref{lem:repcell-image-faces}(a)) and is
+  injective on the cells of a representable: it is the map of Theorem~\ref{thm:enlarge}(a) for the
+  representable complex of $U$ (Theorem~\ref{thm:representable-complex}), on which
+  $\repcmp\sigma U$ exhibits $\trepin{\gext E'}U$ as a free model
+  (Theorem~\ref{thm:representable-comparison-free}(b)). When $m$ and $x$ are not composable,
+  the composites $m\whcomp jx$ and $x\whcomp jm$ are defined to be $x$
+  (Remark~\ref{rem:ops-composites-encoding}), so the image commutes with every composite. Partial
+  conjugates are built step by step from these operations, and return paths from composites,
+  reversals, identity cells and bottom copies of generating cells, so the image commutes with them
+  too; no compatibility hypothesis is needed. We now induct on the dimension of $v$. For a lowest
+  mark $u$, $\vgam u=\vdisk u\whcomp d\rev{\rpath u}$, with $d=\leastdim S$, and the image carries
+  each ingredient to the corresponding one over $\gext E'$, so $\sigma(\vgam u)=\vgam u'$. For a
+  mark $v$ of dimension greater than $d$, the cell $\vgam v$ is the chosen filler of the pair formed
+  by the conjugate of $\vbot(v)$ along $v$ by the cells $\vgam{v'}$ and by $\vtp(v)$
+  (Definition~\ref{def:vertical-middle-cells}). This pair is parallel by
+  Corollary~\ref{cor:conjugate-parallel}, applied with the compatibility of
+  Lemma~\ref{lem:vertical-datum}(a), and its two cells are over the formal coherences
+  (Lemma~\ref{lem:formal-closure}, Lemma~\ref{lem:vertical-datum}(b) and
+  Lemma~\ref{lem:vertical-top-cells}(b)). So Lemma~\ref{lem:chosen-filler-persist}(b) sends its
+  chosen filler to the chosen filler of the image pair. The image of the conjugate is the conjugate
+  of $\sigma(\vbot(v))=\vbot'(v)$ by the cells $\sigma(\vgam{v'})=\vgam{v'}'$, by the induction
+  hypothesis, and $\sigma(\vtp(v))=\vtp'(v)$ by part~(a). So the image pair is the pair that
+  defines $\vgam v'$.
+
+  (c) Both $\repcmp\sigma{\vtab S}\circ\vunfold$ and $\psres\sigma{\vunfold'}\circ\cylcmp\sigma S$
+  are morphisms of models out of $\relcylin{\gext E}S$, so by
+  Lemma~\ref{lem:marking-relative-cylinder}(3) they are equal if they agree after $\beta$, after
+  $\theta$ and at the middle cells. The comparison satisfies
+  $\cylcmp\sigma S\circ\beta=\psres\sigma{\beta'}\circ\repcmp\sigma T$, and likewise for $\theta$
+  (Definition~\ref{def:relative-cylinder-comparison}), and $\vunfold$ and $\vunfold'$ carry the
+  data of the relative cylinders to the vertical data (Lemma~\ref{lem:marking-relative-cylinder}(1)).
+  After $\beta$ the two morphisms are $\repcmp\sigma{\vtab S}\circ\vbot$ and
+  $\psres\sigma{\vbot'}\circ\repcmp\sigma T$, which agree because $\repimg\sigma{\vbot}=\vbot'$, by
+  the defining equation of the image. After $\theta$ they agree because
+  $\repimg\sigma{\vtp}=\vtp'$, by~(a). At the middle cells they agree by~(b). The equation at $y$
+  follows by reading both sides back as cells of $\trepin{\gext E'}{\vtab S}$
+  (Lemmas~\ref{lem:cell-to-restrict-inv} and~\ref{lem:cell-of-restrict-map}).
+
+\end{proof}
+
+\begin{remark}[The comparison in the formalization]
+  \label{rem:vertical-compare-maps}
+  Parts~(a) and~(c) of Lemma~\ref{lem:vertical-compare-maps} are proved through the images
+  $\repimg\sigma{\vtp}$ and $\repimg\sigma{\vbot}$, which are morphisms out of a free model and so
+  are determined by their values at generating cells. Part~(b) does not apply
+  Lemma~\ref{lem:conjugate-natural} or Lemma~\ref{lem:conjugate-image}. Their compatibility
+  hypotheses are not needed for the image along $\sigma$ on a representable, because that image is
+  injective on cells and so commutes with composites of cells that are not composable.
+\end{remark}
+
+\begin{lemma}[The vertical pair along a morphism of presented extensions]
+  \label{lem:vertical-compare}
+  \lean{HomotopyHypothesis.Globular.FillerSet.verticalPair_compare}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:generator-dimension-property,
+    def:admissible-contraction, def:presented-hom, def:extension-ops, def:filler-set,
+    def:filler-set-read, def:vertical-pair, def:repcell-image, def:pair-compatible,
+    def:canonical-cells, def:table-generated-submodel}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has
+  the dimension property (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible
+  contraction of $\gext A$, $\gext E$ and $\gext E'$ presented
+  extensions over $\Theta$, $\upsilon$ the morphism of globular extensions of a morphism of
+  presented extensions from $\gext A$ to $\gext E$, and $(\sigma,\rho)\colon\gext E\to\gext E'$ a
+  morphism of presented extensions. Let $\Phi$ be a filler set on $\gext E$ for $\extops\upsilon$,
+  and $\Phi'$ a filler set on $\gext E'$ for $\extops{\sigma\circ\upsilon}$ that extends $\Phi$
+  along $(\sigma,\rho)$
+  (Definition~\ref{def:filler-set-read}). Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$, $S$ a marking
+  of $T$, and $(\beta,\theta,\mu)$ the datum of $\relcylin{\gext E}S$. Suppose that, for every
+  $i\le n$, the datum $\pairdat{\relcylin{\gext E}S}$ is compatible relative to $\Phi$ at each of
+  the cells $\src_i(\outp X)$ and $\tgt_i(\outp X)$ that lies outside $\tgensub S$, and at its
+  faces. Let $(\beta',\theta',\mu')$ be the datum of $\relcylin{\gext E'}S$ over
+  $(\gext E',\extops{\sigma\circ\upsilon})$, and let $\vunfold$ and $\vunfold'$ be the unfolding
+  maps over $\gext E$, formed with $\chi$ along $\upsilon$, and over $\gext E'$, formed with $\chi$
+  along the composite of $(\sigma,\rho)$ with the morphism from $\gext A$ to $\gext E$. Then
+  $\sigma$ sends the vertical pair of $(X,S)$ relative to $\Phi$ to the vertical pair of
+  $(\rho(X),S)$ relative to
+  $\Phi'$:
+  \[
+    \sigma\Bigl(\vunfold\bigl(\canconj S{\outp X}\bigr)\Bigr)
+      =\vunfold'\bigl(\canconj S{\outp{\rho(X)}}\bigr)
+    \qquad\text{and}\qquad
+    \sigma\Bigl(\vunfold\bigl(\theta(\outp X)\bigr)\Bigr)
+      =\vunfold'\bigl(\theta'(\outp{\rho(X)})\bigr),
+  \]
+  where the canonical conjugate on the left is formed in $\relcylin{\gext E}S$ relative to $\Phi$
+  and the one on the right in $\relcylin{\gext E'}S$ relative to $\Phi'$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:vertical-compare-maps, lem:persist-canonical, lem:extension-ops-functorial,
+    lem:cell-to-restrict-inv, lem:cell-to-restrict-map}
+  By Lemma~\ref{lem:vertical-compare-maps}(c),
+  $\sigma(\vunfold(y))=\vunfold'(\cylcmp\sigma S(y))$ for every cell $y$ of $\relcylin{\gext E}S$,
+  so it suffices to show
+  \[
+    \cylcmp\sigma S\bigl(\canconj S{\outp X}\bigr)=\canconj S{\outp{\rho(X)}}
+    \qquad\text{and}\qquad
+    \cylcmp\sigma S\bigl(\theta(\outp X)\bigr)=\theta'\bigl(\outp{\rho(X)}\bigr),
+  \]
+  the canonical conjugate on the right formed in $\relcylin{\gext E'}S$ relative to $\Phi'$, with
+  the operations $\extops{\sigma\circ\upsilon}=\opsimg\sigma{\extops\upsilon}$
+  (Lemma~\ref{lem:extension-ops-functorial}(b)). The image $\sigma(\outp X)$, read in
+  $\trepin{\gext E'}T$, is $\outp{\rho(X)}$ (Definition~\ref{def:presented-hom}).
+
+  Step 1: the datum $\pairdat{\relcylin{\gext E}S}$ is compatible at every proper face of
+  $\outp X$ and its faces. At a face outside $\tgensub S$ this is the hypothesis. At a face that
+  lies in $\tgensub S$ it holds vacuously, since all its faces lie in $\tgensub S$.
+
+  Step 2: the first equation is Lemma~\ref{lem:persist-canonical}(b) for the cell $\psi=\outp X$,
+  whose hypothesis is Step~1.
+
+  Step 3: the comparison satisfies $\cylcmp\sigma
+  S\circ\theta=\psres\sigma{\theta'}\circ\repcmp\sigma T$
+  (Definition~\ref{def:relative-cylinder-comparison}); reading the cells of the restricted models
+  back as cells of the models of $\gext E'$ (Lemmas~\ref{lem:cell-to-restrict-map}
+  and~\ref{lem:cell-to-restrict-inv}) gives the second equation.
+\end{proof}
+
+\begin{remark}[The comparison in the formalization]
+  \label{rem:vertical-compare}
+  In the formalization the image $\sigma(z)$ is the comparison morphism followed by the reading of
+  Definition~\ref{def:cell-to-restrict}, and in Lemma~\ref{lem:vertical-compare-maps}(c) the cell
+  $\cylcmp\sigma S(y)$ of $\psres\sigma{\relcylin{\gext E'}S}$ is read back as a cell of
+  $\relcylin{\gext E'}S$ in the same way. The comparison of relative cylinders and the relation
+  ``extends'' take the equation $\extops{\sigma\circ\upsilon}=\opsimg\sigma{\extops\upsilon}$ of
+  Lemma~\ref{lem:extension-ops-functorial}(b) as an argument. The two lemmas concern only the
+  constructions of this chapter, and a later chapter uses them to compare vertical pairs over a
+  presented extension and over an enlargement of it.
+\end{remark}
+
+\subsection{The filler through the vertical table}
+
+The definition below forms a cell of $\relcyl S$ from three sides of a square, as in the
+introduction of this chapter: the value of $\shtpy$ at $\xi$, the conjugate along $\outp X$ of the
+image under $\vfold$ of a cell $w$ of $\trep{\vtab S}$, and the value of $\shtpy$ at
+$\theta(\outp X)$. It takes an arbitrary $(n+2)$-cell $w$ and needs no hypothesis.
+Proposition~\ref{prop:filler-through} shows that the cell it forms is a filler of $(X,S)$ when $w$
+fills the vertical pair.
+
+\begin{definition}[The filler through a cell of the vertical table]
+  \label{def:filler-through}
+  \lean{HomotopyHypothesis.Globular.FillerSet.fillerThrough}
+  \leanok
+  \uses{def:presented-extension, def:extension-ops, def:filler-set, def:chosen-relative-cylinder,
+    def:canonical-cells, def:vertical-table, def:folding-map, def:straightening, def:pair-values,
+    def:ops-identity-cells, def:marking-enlarged, def:table-generated-submodel,
+    def:conjugate-along, def:square}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, $\Phi$ a filler set on
+  $\gext E$ for $\extops\upsilon$, $T$ a table, $n\ge0$,
+  $X\in\pgen Tn$, $S$ a marking of $T$, and $w$ an $(n+2)$-cell of $\trep{\vtab S}$. Let
+  $(\beta,\theta,\mu)$ be the datum of $\relcyl S$, $\xi=\canconj S{\outp X}$, $\vfold$ the folding
+  map, and $\shtpy$ the straightening homotopy of $S$ (Definition~\ref{def:straightening}), with
+  values $\dval\shtpy z$ relative to $\Phi$. Define the $(n+2)$-cells
+  \[
+    a=\begin{cases}
+      \dval\shtpy\xi & \text{if this value is defined},\\
+      \idcell\xi & \text{otherwise},
+    \end{cases}
+    \qquad
+    c=\begin{cases}
+      \dval\shtpy{\theta(\outp X)} & \text{if this value is defined},\\
+      \idcell{\theta(\outp X)} & \text{otherwise}
+    \end{cases}
+  \]
+  of $\relcyl S$. Let $h$ be the family of middle cells below $n+1$ for the sub-presheaf
+  $\tgensub{\enlarged S}$ of the underlying globular set of $\trep T$, with values in $\relcyl S$
+  (Definition~\ref{def:middle-cells}). Its value at a $k$-cell $y$ of $\trep T$ outside
+  $\tgensub{\enlarged S}$, for $k\le n$, is
+  \[
+    h(y)=\begin{cases}
+      \dval\shtpy{\theta(y)} & \text{if this value is defined},\\
+      \idcell{\theta(y)} & \text{otherwise}.
+    \end{cases}
+  \]
+  Let $b$ be the conjugate of the $(n+2)$-cell $\vfold(w)$ along the $(n+1)$-cell $\outp X$ by $h$
+  below $n+1$ (Definition~\ref{def:conjugate-along}):
+  \[
+    b=\cnj{\vfold(w)}h{\outp X}{n+1}.
+  \]
+  The \emph{filler of $(X,S)$ through $w$} relative to $\Phi$ is the fourth side
+  (Definition~\ref{def:square})
+  \[
+    \fthrough\Phi XSw=\fourthside cba=(c\whcomp{n+1}b)\whcomp{n+1}\rev a ,
+  \]
+  an $(n+2)$-cell of $\relcyl S$.
+\end{definition}
+
+\begin{remark}[Why the definition uses the straightening homotopy]
+  \label{rem:filler-through-encoding}
+  In the situation of Proposition~\ref{prop:filler-through}, when $S$ has a higher mark
+  (Definition~\ref{def:higher-mark}), the cell $c$ is the value $\chtpy(\Phi(X,\enlarged S))$ of the
+  completing
+  homotopy at $\outp X$, and $h(y)$ is the value of the completing homotopy at $y$ for every proper
+  face $y$ of $\outp X$ outside $\tgensub{\enlarged S}$ (Lemma~\ref{lem:completing-homotopy}). The
+  definition takes these cells as values of $\shtpy$ at the cells $\theta(y)$ because the completing
+  homotopy is defined only under hypotheses on $\Phi$, and the definition is to take none. Later
+  chapters form fillers through cells of the vertical table inside recursive definitions of filler
+  sets, and they prove consistency afterwards. For the same reason a value that is not defined is
+  replaced by an identity cell. Under the hypotheses of Proposition~\ref{prop:filler-through} the
+  conjugate $b$ uses the family $h$ only where its values are defined, so the choice of these
+  identity cells does
+  not affect the conjugate $b$ (Lemma~\ref{lem:conjugate-congr}). In the formalization the fourth
+  side takes its side $b$ as an optional cell; here it is always present. The cell $w$ is an
+  arbitrary $(n+2)$-cell of $\trep{\vtab S}$; the later chapters take for $w$ the value of $\chi$ at
+  the vertical pair, or the output of a generator of arity table $\vtab S$.
+\end{remark}
+
+The proof of Proposition~\ref{prop:filler-through} replaces a conjugate along one cell by a
+conjugate along another cell with the same proper faces (Lemma~\ref{lem:conjugate-same-faces}).
+
+\begin{proposition}[The filler through the vertical table is a filler]
+  \label{prop:filler-through}
+  \lean{HomotopyHypothesis.Globular.FillerSet.isFiller_fillerThrough,
+    HomotopyHypothesis.VerticalTableFillers.isFiller_fillerThrough}
+  \leanok
+  \uses{def:filler-through, def:vertical-pair, def:filler-relative, def:consistent-filler-set,
+    def:defined-at-faces, def:partial-ends, def:pair-compatible, def:defined-at-occurrences,
+    def:higher-mark, def:marking-enlarged-marking, def:table-generated-submodel,
+    def:canonical-cells}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that the
+  set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\gext E$ a presented extension over $\Theta$, $\upsilon$ the morphism of globular
+  extensions
+  of a morphism of presented extensions from $\gext A$ to $\gext E$, and $\Phi$ a consistent filler
+  set on $\gext E$ for $\extops\upsilon$. Let $T$ be a
+  table, $n\ge0$, $X\in\pgen Tn$, $S$ a marking of $T$, $(\beta,\theta,\mu)$ the datum of
+  $\relcyl S$, $\xi=\canconj S{\outp X}$, and $w$ an $(n+2)$-cell of $\trep{\vtab S}$. Suppose that
+  the following hold.
+  \begin{enumerate}
+    \item[(i)] The filler set $\Phi$ is defined at the faces of the pair $(\relcyl S,\pends S)$
+      (Definitions~\ref{def:defined-at-faces} and~\ref{def:partial-ends}).
+    \item[(ii)] For every $i\le n$, the datum $\pairdat{\relcyl S}$ is compatible relative to $\Phi$
+      at each of the cells $\src_i(\outp X)$ and $\tgt_i(\outp X)$ that lies outside $\tgensub S$,
+      and at its faces.
+    \item[(iii)] If $\xi$ does not lie in the partial ends, then $\Phi$ is defined at the
+      occurrences of $\xi$ relative to the pair $(\relcyl S,\pends S)$
+      (Definition~\ref{def:defined-at-occurrences}).
+    \item[(iv)] If $S$ has a higher mark (Definition~\ref{def:higher-mark}), then $\Phi$ is defined
+      at $(X,\enlarged S)$, where $\enlarged S$ is the enlarged marking.
+    \item[(v)] The cell $w$ fills the vertical pair of $(X,S)$ relative to $\Phi$.
+  \end{enumerate}
+  Then $\fthrough\Phi XSw$ is a filler of $(X,S)$ relative to $\Phi$
+  (Definition~\ref{def:filler-relative}). In particular
+  \[
+    \fthrough\Phi XSw\colon\xi\Rightarrow\theta(\outp X).
+  \]
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:vertical-homotopy, lem:conjugate-faces-above, lem:canonical-cell-output,
+    lem:completing-homotopy, lem:conjugate-natural, lem:conjugate-congr, lem:marking-enlarged-full,
+    lem:table-representable-free, lem:partial-ends, lem:pair-values-unfold, lem:conjugate-in-sub,
+    lem:filler-faces, lem:conjugate-faces-in-sub, prop:straightening, thm:values-defined,
+    lem:conjugate-same-faces, lem:conjugate-transport, lem:square}
+  Let $a$, $b$, $c$ and $h$ be as in Definition~\ref{def:filler-through}, and put
+  \[
+    A=\cnj{\vhtpy(\xi)}h{\outp X}{n+1},\qquad
+    P=\cnj{\vhtpy(\theta(\outp X))}h{\outp X}{n+1},
+  \]
+  the conjugates along $\outp X$ by $h$, formed relative to the cells of $\tgensub{\enlarged S}$.
+  We show that $b\colon A\Rightarrow P$, $c\colon P\Rightarrow\theta(\outp X)$ and
+  $a\colon A\Rightarrow\xi$. These are the sides of the square of the second reading, with corners
+  $A$, $B=\xi$, $P$ and $Q=\theta(\outp X)$.
+
+  \emph{Step 1: the side $b$.} By~(v), $w\colon\vunfold(\xi)\Rightarrow\vunfold(\theta(\outp X))$.
+  Since $\vhtpy=\vfold\circ\vunfold$ and $\vfold$ commutes with sources and targets,
+  \[
+    \vfold(w)\colon\vhtpy(\xi)\Rightarrow\vhtpy\bigl(\theta(\outp X)\bigr).
+  \]
+  The source and the target of the $(n+2)$-cell $\vfold(w)$ are faces in dimension $n+1$, the
+  dimension of $\outp X$. By Lemma~\ref{lem:conjugate-faces-above} the source and the target of its
+  conjugate $b$ along $\outp X$ are the conjugates of $\vhtpy(\xi)$ and of $\vhtpy(\theta(\outp X))$,
+  so $b\colon A\Rightarrow P$. This step uses no compatibility.
+
+  \emph{Step 2: the side $c$.} We distinguish two cases.
+
+  Suppose first that $S$ has a higher mark. By~(iv), $\Phi$ is defined at $(X,\enlarged S)$; let
+  $x=\Phi(X,\enlarged S)$. It is the canonical cell of $\relcyl{\enlarged S}$ at $\outp X$
+  (Lemma~\ref{lem:canonical-cell-output}(c)), and since $\Phi$ is consistent it is a filler of
+  $(X,\enlarged S)$. Consistency and~(i) are the hypotheses under which the completing homotopy
+  $\chtpy$ is defined, and Lemma~\ref{lem:completing-homotopy}(c) gives
+  $c=\dval\shtpy{\theta(\outp X)}=\chtpy(x)$. Let $(\beta^+,\theta^+,\mu^+)$ be the datum of
+  $\relcyl{\enlarged S}$. By clause~(ii) of Definition~\ref{def:filler-relative},
+  $x\colon\canconj{\enlarged S}{\outp X}\Rightarrow\theta^+(\outp X)$. The target of $\chtpy(x)$ is
+  $\chtpy(\theta^+(\outp X))=\theta(\outp X)$ by Lemma~\ref{lem:completing-homotopy}(a). Its source
+  is the image under $\chtpy$ of the conjugate of $\beta^+(\outp X)$ along $\outp X$ by the
+  canonical cells of $\relcyl{\enlarged S}$. By Lemma~\ref{lem:conjugate-natural}, applied to
+  $\chtpy$ with the family $h$ in $\relcyl S$, this is the conjugate of $\chtpy(\beta^+(\outp X))$
+  by $h$. Its hypothesis~(i), the compatibility of the canonical cells of $\relcyl{\enlarged S}$ at
+  the proper faces of $\outp X$ outside $\tgensub{\enlarged S}$, is clause~(i) of
+  Definition~\ref{def:filler-relative} for the filler $x$, and its hypothesis~(ii) holds because the
+  conjugated cell is $\beta^+(\outp X)$, whose faces are the images under $\beta^+$ of those of
+  $\outp X$. For its hypothesis~(iii), let $y$ be a proper face of $\outp X$ outside
+  $\tgensub{\enlarged S}$. The canonical cell $m$ of $\relcyl{\enlarged S}$ at $y$ is defined, by
+  clause~(i) of Definition~\ref{def:filler-relative} for the filler $x$, and
+  $h(y)=\dval\shtpy{\theta(y)}=\chtpy(m)$ by Lemma~\ref{lem:completing-homotopy}(c). Moreover
+  $\chtpy(\beta^+(\outp X))=\vfold(\vtp(\outp X))=\vhtpy(\theta(\outp X))$ by
+  Lemma~\ref{lem:completing-homotopy}(a) and Lemma~\ref{lem:vertical-homotopy}(b), so the source
+  is $P$. Hence $c\colon P\Rightarrow\theta(\outp X)$.
+
+  Suppose now that $S$ has no higher mark. Then every cell of $\gs T$ lies in $\enlarged S$
+  (Lemma~\ref{lem:marking-enlarged-full}(a)), so every cell of $\trep T$ lies in
+  $\tgensub{\enlarged S}$, a submodel that contains the generating cells of the free model
+  $\trep T$ (Lemma~\ref{lem:table-representable-free}). By Lemma~\ref{lem:partial-ends}(a),
+  $\theta(\outp X)$ lies in the partial ends. So its value is not defined
+  (Lemma~\ref{lem:pair-values-unfold}(a)), $c=\idcell{\theta(\outp X)}$, and
+  $\vhtpy(\theta(\outp X))=\theta(\outp X)$ by Lemma~\ref{lem:vertical-homotopy}(c). Conjugates
+  along $\outp X$ relative to $\tgensub{\enlarged S}$ leave every factor out
+  (Lemma~\ref{lem:conjugate-in-sub}), so $P=\theta(\outp X)$ and again
+  $c\colon P\Rightarrow\theta(\outp X)$.
+
+  \emph{Step 3: the side $a$.} By~(ii) and Lemma~\ref{lem:filler-faces}(a), the proper faces of
+  $\xi$ are the cells $\theta(\src_i(\outp X))$ and $\theta(\tgt_i(\outp X))$, $i\le n$, and a cell
+  $z$ of $\trep T$ lies in $\tgensub{\enlarged S}$ if and only if $\theta(z)$ lies in the partial
+  ends (Lemma~\ref{lem:partial-ends}(a)). So a proper face of $\outp X$ lies in
+  $\tgensub{\enlarged S}$ if and only if the corresponding proper face of $\xi$ lies in the partial
+  ends. We distinguish whether $\xi$ lies in the partial ends.
+
+  Suppose that $\xi$ lies in the partial ends. Its value is not defined
+  (Lemma~\ref{lem:pair-values-unfold}(a)), so $a=\idcell\xi$, and $\vhtpy(\xi)=\xi$
+  (Lemma~\ref{lem:vertical-homotopy}(c)). The proper faces of $\xi$ lie in the partial ends, which
+  form a submodel, so every proper face of $\outp X$ lies in $\tgensub{\enlarged S}$, and every
+  factor of the conjugate along $\outp X$ is left out (Lemma~\ref{lem:conjugate-faces-in-sub}).
+  Hence $A=\vhtpy(\xi)=\xi$ and $a\colon A\Rightarrow\xi$.
+
+  Suppose that $\xi$ does not lie in the partial ends. By consistency and~(i), the straightening
+  homotopy is compatible (Proposition~\ref{prop:straightening}). By~(iii) and
+  Theorem~\ref{thm:values-defined}(a) its value at $\xi$ is defined, so $a=\dval\shtpy\xi$, and by
+  Theorem~\ref{thm:values-defined}(b) it is compatible at $\xi$ and its faces. The top of $\shtpy$
+  is the identity, so
+  \[
+    a\colon\cnjf{\vhtpy(\xi)}{\dvals\shtpy}\Rightarrow\xi ,
+  \]
+  the conjugate along $\xi$ relative to the partial ends. By Lemma~\ref{lem:conjugate-same-faces}
+  it is the conjugate of $\vhtpy(\xi)$ along $\theta(\outp X)$, which has the same proper faces as
+  $\xi$. Lemma~\ref{lem:conjugate-transport}, applied to the map of underlying globular sets of
+  $\theta$, turns it into the conjugate along $\outp X$ by the family
+  $y\mapsto\dvals\shtpy(\theta(y))$, relative to the cells of $\tgensub{\enlarged S}$. At a proper
+  face $y$ of $\outp X$ outside $\tgensub{\enlarged S}$, the cell $\theta(y)$ is a proper face of
+  $\xi$ outside the partial ends, where the value of $\shtpy$ is defined by the compatibility at the
+  faces of $\xi$. So this family agrees with $h$ where the conjugate uses it, and the conjugate is
+  $A$ (Lemma~\ref{lem:conjugate-congr}). Thus $a\colon A\Rightarrow\xi$.
+
+  \emph{Step 4: the fourth side.} The three sides $a\colon A\Rightarrow\xi$,
+  $b\colon A\Rightarrow P$ and $c\colon P\Rightarrow\theta(\outp X)$ satisfy the hypotheses of
+  Lemma~\ref{lem:square}(a), with $b$ present. So
+  $\fthrough\Phi XSw=\fourthside cba\colon\xi\Rightarrow\theta(\outp X)$. This is clause~(ii) of
+  Definition~\ref{def:filler-relative}, and clause~(i) is hypothesis~(ii). Hence
+  $\fthrough\Phi XSw$ is a filler of $(X,S)$ relative to $\Phi$.
+
+  The corner $P$ is formed from $\vhtpy(\theta(\outp X))$; the introduction of the chapter writes it
+  with $\vfold(\vtp(\outp X))$, which is the same cell by Lemma~\ref{lem:vertical-homotopy}(b).
+  When $S$ has a higher mark, Step~2 shows that $h$ agrees with the values of $\chtpy$ at the proper
+  faces of $\outp X$ outside $\tgensub{\enlarged S}$, so by Lemma~\ref{lem:conjugate-congr} the
+  corners $A$ and $P$ are those of the introduction, formed with the values of $\chtpy$.
+\end{proof}
+
+\begin{remark}[The hypotheses of the proposition]
+  \label{rem:filler-through-hypotheses}
+  Hypothesis~(i) is the condition under which the pair $(\relcyl S,\pends S)$ has a cylinder
+  relative to $\Phi$ (Theorem~\ref{thm:pair-cylinder-exists}); that cylinder is not constructed.
+  Hypothesis~(ii) asks for compatibility at the proper faces of $\outp X$ outside $\tgensub S$,
+  which clause~(i) of Definition~\ref{def:filler-relative} requires of every filler.
+  Hypothesis~(iii) is the condition of Theorem~\ref{thm:values-defined}(a) under which the value of
+  $\shtpy$ at $\xi$ is defined. When $S$ has no higher mark, the proof uses of the vertical
+  homotopy only that it fixes the subcomplex on the partial ends
+  (Lemma~\ref{lem:vertical-homotopy}(c)).
+\end{remark}
+
+\begin{remark}[The recursion in one square]
+  \label{rem:square-recursion}
+  Proposition~\ref{prop:filler-through} completes the second reading of the square of
+  Lemma~\ref{lem:square}, and with it the recursion that the introduction of this chapter
+  describes. In both readings three sides of a square of cells of $\relcyl S$ are known and the
+  fourth side is formed. There is a cell $z$ of $\relcyl S$ such that the corner $A$ is a
+  conjugate of $\vhtpy(z)$ by the values of a homotopy: $z=\src\mu_v$ at a mark $v$, and
+  $z=\xi$ at the output. One side out of $A$ is a correction, which runs to $z$; the other side out
+  of $A$ is the conjugate of the image under $\vfold$ of a cell of $\trep{\vtab S}$. The correction
+  is the side $b$ at a mark and the side $a$ at the output.
+
+  At a mark $v$ of $\enlarged S$, of dimension $k>\leastdim S$, the sides are the conjugated
+  vertical cell $\vconj v$, the correction $\vcorr v$ (or no correction when $\src\mu_v$ lies in
+  the partial ends) and the middle cell
+  \[
+    \mu_v\colon\src\mu_v\Rightarrow\theta(v),
+  \]
+  which is the value at $v$ of the identity of $\relcyl S$ and is given. The fourth side
+  $\fourthside{\mu_v}{\vcorr v}{\vconj v}$ is formed. It is the component of the straightening
+  homotopy at $\theta(v)$, and the completing homotopy sends the middle cell of
+  $\relcyl{\enlarged S}$ at $v$ to it (Lemma~\ref{lem:completing-homotopy}). The cancellation cell of
+  the same square is the component at $\mu_v$.
+
+  At the output $\outp X$ the sides are the value $a$ of $\shtpy$ at $\xi$, the conjugate $b$ of
+  $\vfold(w)$ along $\outp X$, and the value of the completing homotopy
+  \[
+    c=\chtpy\bigl(\Phi(X,\enlarged S)\bigr)\colon P\Rightarrow\theta(\outp X),
+  \]
+  which is given by the filler of $X$ at the enlarged marking. The fourth side
+  $\fthrough\Phi XSw\colon\xi\Rightarrow\theta(\outp X)$ is formed, and it is a filler of $(X,S)$.
+  Relative to a filler set whose value at $(X,S)$ is this cell, it is the canonical cell of
+  $\relcyl S$ at $\outp X$ (Lemma~\ref{lem:canonical-cell-output}(c)), that is, the value there of
+  the identity of $\relcyl S$.
+
+  So the two readings exchange what is given and what is formed. At a mark $v$ the value of the
+  identity of $\relcyl S$ is given and the image under the completing homotopy of the middle cell of
+  $\relcyl{\enlarged S}$ at $v$ is formed. At the output
+  $\outp X$ the value of the completing homotopy is given and the value of the identity of
+  $\relcyl S$, the filler, is formed. The second reading uses the filler at $(X,\enlarged S)$, and
+  $\leastdim{\enlarged S}\ge\leastdim S+1$ (Lemma~\ref{lem:marking-enlarged-proper}(b)). Least mark
+  dimensions are bounded by $\dim T$ (Lemma~\ref{lem:marking-least-dim-bound}), so after finitely
+  many enlargements one reaches a marking without a higher mark. There $c$ is an identity cell and
+  the filler through $w$ uses no earlier filler. The later chapters run this recursion on markings.
+\end{remark}

@@ -1,0 +1,223 @@
+% Lean: HomotopyHypothesis/BallLifting/Shapes.lean and HomotopyHypothesis/BallLifting/Class.lean.
+% Hypothesis ledger: blueprint/ledger/balllifting-shapes.md.
+\section{Ball shapes and homotopy lifting}
+\label{sec:balllifting-shapes}
+
+This section defines ball shapes in a category, the class of morphisms with homotopy lifting
+for balls and its two halves, and proves the properties of the class that need no further
+structure: it is closed under retracts, its morphisms lie in both halves, and a morphism with the
+right lifting property against the source inclusions that lies in the second half has it against
+the boundary inclusions.
+
+Throughout this chapter $\cat M$ is a category (Definition~\ref{def:category}).
+
+\begin{definition}[Ball shapes]
+  \label{def:ball-shapes}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes}
+  \leanok
+  \uses{def:category, def:initial-object, def:pushout}
+  \emph{Ball shapes} $\bshapes$ in $\cat M$ consist of objects $\ssp n$, the \emph{spheres}, and
+  $\sbl n$, the \emph{balls}, for $n\ge0$, and of morphisms
+  \[
+    \sbd n\colon\ssp n\to\sbl n,\qquad
+    \ssrc n,\ \stgt n\colon\sbl n\to\sbl{n+1},\qquad
+    \shemis n,\ \shemit n\colon\sbl n\to\ssp{n+1}
+  \]
+  for $n\ge0$, the \emph{boundary inclusions}, the \emph{source} and \emph{target inclusions} and
+  the \emph{hemispheres}, such that:
+  \begin{enumerate}
+    \item[(1)] $\sbd{n+1}\circ\shemis n=\ssrc n$ and $\sbd{n+1}\circ\shemit n=\stgt n$ for every
+      $n\ge0$;
+    \item[(2)] $\ssp 0$ is an initial object of $\cat M$ (Definition~\ref{def:initial-object});
+    \item[(3)] for every $n\ge0$, the object $\ssp{n+1}$ with the morphisms $\shemis n$ and
+      $\shemit n$ is a pushout of $\sbd n$ and $\sbd n$ (Definition~\ref{def:pushout}):
+      $\shemis n\circ\sbd n=\shemit n\circ\sbd n$, and for all morphisms
+      $a,a'\colon\sbl n\to Z$ with $a\circ\sbd n=a'\circ\sbd n$ there is exactly one morphism
+      $v\colon\ssp{n+1}\to Z$ with $v\circ\shemis n=a$ and $v\circ\shemit n=a'$.
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[The globular identity]
+  \label{lem:ball-shapes-globular}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes.src_comp_bdry}
+  \leanok
+  \uses{def:ball-shapes}
+  For ball shapes $\bshapes$ in $\cat M$ and every $n\ge0$,
+  $\ssrc n\circ\sbd n=\stgt n\circ\sbd n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:ball-shapes}
+  \leanok
+  By conditions (1) and (3) of Definition~\ref{def:ball-shapes},
+  \[
+    \ssrc n\circ\sbd n=\sbd{n+1}\circ\shemis n\circ\sbd n
+    =\sbd{n+1}\circ\shemit n\circ\sbd n=\stgt n\circ\sbd n.
+  \]
+\end{proof}
+
+\begin{definition}[The families of ball shapes]
+  \label{def:ball-families}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes.bdryFamily,
+    HomotopyHypothesis.CategoryTheory.BallShapes.srcFamily}
+  \leanok
+  \uses{def:ball-shapes, def:morphism-family}
+  For ball shapes $\bshapes$ in $\cat M$, $\Ish\bshapes$ is the family of morphisms of $\cat M$
+  indexed by the natural numbers whose member at $n$ is the boundary inclusion
+  $\sbd n\colon\ssp n\to\sbl n$, and $\Jsh\bshapes$ the family whose member at $n$ is the source
+  inclusion $\ssrc n\colon\sbl n\to\sbl{n+1}$ (Definition~\ref{def:morphism-family}).
+\end{definition}
+
+\begin{definition}[Cells between morphisms out of a ball]
+  \label{def:ball-cell}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes.IsCellFromTo}
+  \leanok
+  \uses{def:ball-shapes}
+  Let $\bshapes$ be ball shapes in $\cat M$, $Z$ an object of $\cat M$, $n\ge0$ and
+  $c,c'\colon\sbl n\to Z$ morphisms. A morphism $H\colon\sbl{n+1}\to Z$ is a \emph{cell from $c$ to
+  $c'$} if $H\circ\ssrc n=c$ and $H\circ\stgt n=c'$.
+\end{definition}
+
+\begin{lemma}[Images of cells]
+  \label{lem:ball-cell-comp}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes.IsCellFromTo.comp}
+  \leanok
+  \uses{def:ball-cell}
+  Let $\bshapes$ be ball shapes in $\cat M$, $H\colon\sbl{n+1}\to Z$ a cell from $c$ to $c'$ and
+  $g\colon Z\to W$ a morphism of $\cat M$. Then $g\circ H$ is a cell from $g\circ c$ to $g\circ c'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:ball-cell}
+  \leanok
+  By associativity, $(g\circ H)\circ\ssrc n=g\circ c$ and $(g\circ H)\circ\stgt n=g\circ c'$.
+\end{proof}
+
+\begin{definition}[Homotopy lifting for balls]
+  \label{def:ball-lifting}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes.HasBallLifting}
+  \leanok
+  \uses{def:ball-shapes, def:ball-cell}
+  Let $\bshapes$ be ball shapes in $\cat M$. A morphism $f\colon X\to Y$ of $\cat M$ has
+  \emph{homotopy lifting for balls} if for every $n\ge0$, every morphism $u\colon\ssp n\to X$ and
+  every morphism $b\colon\sbl n\to Y$ with $b\circ\sbd n=f\circ u$, there are a morphism
+  $a\colon\sbl n\to X$ with $a\circ\sbd n=u$, a cell from $b$ to $f\circ a$, and a cell from
+  $f\circ a$ to $b$ (Definition~\ref{def:ball-cell}). The class of these morphisms is written
+  $\Wsh\bshapes$. A pair $(u,b)$ as above is a \emph{lifting problem} for $f$, and $a$ with the two
+  cells a \emph{solution} of it.
+\end{definition}
+
+\begin{definition}[The two halves of homotopy lifting for balls]
+  \label{def:ball-lifting-halves}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes.HasBallLiftingToImage,
+    HomotopyHypothesis.CategoryTheory.BallShapes.HasBallLiftingFromImage}
+  \leanok
+  \uses{def:ball-shapes, def:ball-cell}
+  Let $\bshapes$ be ball shapes in $\cat M$ and $f\colon X\to Y$ a morphism of $\cat M$.
+  \begin{enumerate}
+    \item[(1)] The morphism $f$ has \emph{homotopy lifting with cells to the image} if for every
+      $n\ge0$, every morphism $u\colon\ssp n\to X$ and every morphism $b\colon\sbl n\to Y$ with
+      $b\circ\sbd n=f\circ u$ there are a morphism $a\colon\sbl n\to X$ with $a\circ\sbd n=u$ and a
+      cell from $b$ to $f\circ a$ (Definition~\ref{def:ball-cell}). The class of these morphisms is
+      written $\Wshto\bshapes$.
+    \item[(2)] The morphism $f$ has \emph{homotopy lifting with cells from the image} if for every
+      $n\ge0$, every morphism $u\colon\ssp n\to X$ and every morphism $b\colon\sbl n\to Y$ with
+      $b\circ\sbd n=f\circ u$ there are a morphism $a\colon\sbl n\to X$ with $a\circ\sbd n=u$ and a
+      cell from $f\circ a$ to $b$. The class of these morphisms is written $\Wshfrom\bshapes$.
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[A morphism of the class lies in both halves]
+  \label{lem:ball-lifting-halves}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes.HasBallLifting.toImage,
+    HomotopyHypothesis.CategoryTheory.BallShapes.HasBallLifting.fromImage}
+  \leanok
+  \uses{def:ball-lifting, def:ball-lifting-halves}
+  Let $\bshapes$ be ball shapes in $\cat M$. Every morphism of $\Wsh\bshapes$ lies in
+  $\Wshto\bshapes$ and in $\Wshfrom\bshapes$ (Definitions~\ref{def:ball-lifting}
+  and~\ref{def:ball-lifting-halves}).
+\end{lemma}
+
+\begin{proof}
+  \uses{def:ball-lifting, def:ball-lifting-halves}
+  \leanok
+  A solution $a$ of a lifting problem $(u,b)$ for $f$ (Definition~\ref{def:ball-lifting}) comes
+  with a cell from $b$ to $f\circ a$, which gives the condition of
+  Definition~\ref{def:ball-lifting-halves}(1), and a cell from $f\circ a$ to $b$, which gives that
+  of~(2).
+\end{proof}
+
+\begin{remark}
+  \label{rem:ball-lifting-halves}
+  A morphism of $\Wsh\bshapes$ has, for every lifting problem, one morphism $a$ with cells in both
+  directions; a morphism of $\Wshto\bshapes$ and of $\Wshfrom\bshapes$ may need two different
+  morphisms for the two cells. With reversal of cells the three classes are equal
+  (Lemma~\ref{lem:ball-lifting-one-side}). The halves are the hypotheses of the results that use
+  one direction only: Lemma~\ref{lem:ball-lifting-trivial-fibration}, and in
+  Section~\ref{sec:balllifting-cylinders} Lemma~\ref{lem:sphere-chain-of-ball-lifting} and the key
+  lemma (Theorem~\ref{thm:ball-key-lemma}).
+\end{remark}
+
+\begin{lemma}[Retracts]
+  \label{lem:ball-lifting-retract}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes.HasBallLifting.of_retract}
+  \leanok
+  \uses{def:ball-lifting, def:morphism-retract}
+  Let $\bshapes$ be ball shapes in $\cat M$, and let $f\colon X\to Y$ and $g\colon X'\to Y'$ be
+  morphisms of $\cat M$ such that $f$ is a retract of $g$ (Definition~\ref{def:morphism-retract}).
+  If $g$ lies in $\Wsh\bshapes$, then $f$ lies in $\Wsh\bshapes$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-cell-comp}
+  \leanok
+  Let $i\colon X\to X'$, $r\colon X'\to X$, $i'\colon Y\to Y'$ and $r'\colon Y'\to Y$ be the
+  morphisms of the retract, with $r\circ i=\id_X$, $r'\circ i'=\id_Y$, $g\circ i=i'\circ f$ and
+  $r'\circ g=f\circ r$, and let $(u,b)$ be a lifting problem for $f$.
+
+  Step 1. Since $i'\circ b\circ\sbd n=i'\circ f\circ u=g\circ i\circ u$, the pair
+  $(i\circ u,i'\circ b)$ is a lifting problem for $g$. It has a solution
+  $a'\colon\sbl n\to X'$, with $a'\circ\sbd n=i\circ u$, a cell $H$ from $i'\circ b$ to $g\circ a'$
+  and a cell $H'$ from $g\circ a'$ to $i'\circ b$.
+
+  Step 2. The morphism $a=r\circ a'$ satisfies $a\circ\sbd n=r\circ i\circ u=u$.
+
+  Step 3. By Lemma~\ref{lem:ball-cell-comp}, $r'\circ H$ is a cell from $r'\circ i'\circ b=b$ to
+  $r'\circ g\circ a'=f\circ r\circ a'=f\circ a$, and $r'\circ H'$ a cell from $f\circ a$ to $b$.
+\end{proof}
+
+\begin{lemma}[Injective morphisms of the class against the source inclusions]
+  \label{lem:ball-lifting-trivial-fibration}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes.exists_lift_of_hasBallLiftingFromImage,
+    HomotopyHypothesis.CategoryTheory.BallShapes.inj_bdryFamily_of_hasBallLifting}
+  \leanok
+  \uses{def:ball-lifting-halves, def:ball-families, def:injective}
+  Let $\bshapes$ be ball shapes in $\cat M$ and $q\colon E\to Y$ a $\Jsh\bshapes$-injective
+  morphism of $\cat M$ (Definition~\ref{def:injective}).
+  \begin{enumerate}
+    \item[(1)] Let $i\colon X\to E$ be a morphism of $\cat M$ such that $q\circ i$ lies in
+      $\Wshfrom\bshapes$ (Definition~\ref{def:ball-lifting-halves}). For every $n\ge0$ and all
+      morphisms $u\colon\ssp n\to X$ and $b\colon\sbl n\to Y$ with $b\circ\sbd n=q\circ i\circ u$
+      there is a morphism $a\colon\sbl n\to E$ with $a\circ\sbd n=i\circ u$ and $q\circ a=b$.
+    \item[(2)] If $q$ lies in $\Wshfrom\bshapes$, then $q$ is $\Ish\bshapes$-injective.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-shapes-globular}
+  \leanok
+  (1) The pair $(u,b)$ is a lifting problem for $q\circ i$, and $q\circ i$ lies in
+  $\Wshfrom\bshapes$: there are $a'\colon\sbl n\to X$ with $a'\circ\sbd n=u$ and a cell $H$ from
+  $q\circ i\circ a'$ to $b$. Since $H\circ\ssrc n=q\circ i\circ a'$, the pair $(i\circ a',H)$ is a
+  square from $\ssrc n$ to $q$, and the right lifting property of $q$ against $\ssrc n$ gives
+  $K\colon\sbl{n+1}\to E$ with $K\circ\ssrc n=i\circ a'$ and $q\circ K=H$. The morphism
+  $a=K\circ\stgt n$ is the lift: by Lemma~\ref{lem:ball-shapes-globular},
+  \[
+    a\circ\sbd n=K\circ\ssrc n\circ\sbd n=i\circ a'\circ\sbd n=i\circ u,
+    \qquad q\circ a=H\circ\stgt n=b.
+  \]
+
+  (2) A square from $\sbd n$ to $q$, with $u\colon\ssp n\to E$, $b\colon\sbl n\to Y$ and
+  $q\circ u=b\circ\sbd n$, is the case $i=\id_E$ of~(1): the morphism $a$ of~(1) satisfies
+  $a\circ\sbd n=u$ and $q\circ a=b$.
+\end{proof}

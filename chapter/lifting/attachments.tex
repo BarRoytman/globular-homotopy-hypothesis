@@ -1,0 +1,130 @@
+% Lean: HomotopyHypothesis/Lifting/Attachments.lean.
+% Hypothesis ledger: blueprint/ledger/lifting-attachments.md.
+\section{Attaching cells of a family}
+\label{sec:lifting-attachments}
+
+Throughout this section $A=(A_\lambda\colon P_\lambda\to Q_\lambda)_{\lambda\in\Lambda}$ is a family
+of morphisms of $\cat M$ (Definition~\ref{def:morphism-family}). Cells of $A$ are attached to an
+object $X$ along morphisms from sources of members of $A$ to $X$. The attachment is defined by its
+universal property, that of a wide pushout of the members along these morphisms; no colimit is
+constructed.
+
+\begin{definition}[Attaching cells of a family]
+  \label{def:family-attachment}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.AttachingMaps,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.IsCellAttachment}
+  \leanok
+  \uses{def:morphism-family}
+  Let $X$ be an object of $\cat M$. \emph{Attaching maps} $g$ for $A$ on $X$ consist of a set $K$
+  and, for every $k\in K$, an index $\lambda_k\in\Lambda$ and a morphism
+  $g_k\colon P_{\lambda_k}\to X$. Let $g$ be attaching maps for $A$ on $X$, let $i\colon X\to X'$ be a
+  morphism of $\cat M$, and let $c=(c_k)_{k\in K}$ be a family of morphisms
+  $c_k\colon Q_{\lambda_k}\to X'$. The morphism $i$ \emph{attaches $A$-cells to $X$ along $g$ with
+  characteristic maps $c$} if the following two conditions hold.
+  \begin{enumerate}
+    \item[(1)] For every $k\in K$, $c_k\circ A_{\lambda_k}=i\circ g_k$.
+    \item[(2)] For every object $Z$ of $\cat M$, every morphism $\varphi\colon X\to Z$ and every
+      family $(\psi_k)_{k\in K}$ of morphisms $\psi_k\colon Q_{\lambda_k}\to Z$ with
+      $\psi_k\circ A_{\lambda_k}=\varphi\circ g_k$ for every $k\in K$, there is exactly one morphism
+      $\chi\colon X'\to Z$ with $\chi\circ i=\varphi$ and $\chi\circ c_k=\psi_k$ for every $k\in K$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[Attachments as wide pushouts]
+  \label{rem:family-attachment}
+  Conditions~(1) and~(2) of Definition~\ref{def:family-attachment} say that $X'$, with $i$ and the
+  morphisms $c_k$, is a colimit of the diagram formed by $X$, the targets $Q_{\lambda_k}$ and the
+  spans made of $g_k\colon P_{\lambda_k}\to X$ and $A_{\lambda_k}\colon P_{\lambda_k}\to Q_{\lambda_k}$.
+  When the coproducts $\coprod_kP_{\lambda_k}$ and $\coprod_kQ_{\lambda_k}$ exist, it is the usual
+  pushout of the coproduct $\coprod_kA_{\lambda_k}$ along the morphism $\coprod_kP_{\lambda_k}\to X$
+  induced by the $g_k$; coproducts are not used in this blueprint. For models of a globular
+  extension, the attachments of cells along cell data of Definition~\ref{def:is-attachment} are the
+  attachments of cells of the family of boundary inclusions
+  (Lemma~\ref{lem:attachment-is-family-attachment}), and the pushouts of source inclusions of
+  Definition~\ref{def:source-inclusion-pushout} are by definition the attachments of cells of the
+  family of source inclusions.
+\end{remark}
+
+\begin{lemma}[Morphisms out of an attachment]
+  \label{lem:family-attachment-hom-ext}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.IsCellAttachment.hom_ext}
+  \leanok
+  \uses{def:family-attachment}
+  Let $i\colon X\to X'$ attach $A$-cells to $X$ along attaching maps $g$, with set $K$ and indices
+  $\lambda_k$, with characteristic maps $c$. Let $\chi_1,\chi_2\colon X'\to Z$ be morphisms of
+  $\cat M$ with $\chi_1\circ i=\chi_2\circ i$ and $\chi_1\circ c_k=\chi_2\circ c_k$ for every
+  $k\in K$. Then $\chi_1=\chi_2$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:family-attachment}
+  \leanok
+  Put $\varphi=\chi_1\circ i$ and $\psi_k=\chi_1\circ c_k$. By condition~(1) of
+  Definition~\ref{def:family-attachment},
+  $\psi_k\circ A_{\lambda_k}=\chi_1\circ i\circ g_k=\varphi\circ g_k$, so condition~(2) gives exactly
+  one morphism $\chi$ with $\chi\circ i=\varphi$ and $\chi\circ c_k=\psi_k$ for every $k$. The
+  morphism $\chi_1$ has these properties by the choice of $\varphi$ and $\psi_k$, and $\chi_2$ by
+  the hypotheses; hence $\chi_1=\chi=\chi_2$.
+\end{proof}
+
+\begin{definition}[The morphism out of an attachment given by a morphism and characteristic data]
+  \label{def:family-attachment-lift}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.IsCellAttachment.lift}
+  \leanok
+  \uses{def:family-attachment}
+  Let $i\colon X\to X'$ attach $A$-cells to $X$ along attaching maps $g$, with set $K$, indices
+  $\lambda_k$ and morphisms $g_k$, with characteristic maps $c$. Let $\varphi\colon X\to Z$ be a
+  morphism and $\psi=(\psi_k)_{k\in K}$ a family of morphisms $\psi_k\colon Q_{\lambda_k}\to Z$ with
+  $\psi_k\circ A_{\lambda_k}=\varphi\circ g_k$ for every $k\in K$. The morphism
+  $\falift Ai\varphi\psi\colon X'\to Z$ is the morphism $\chi$ of condition~(2) of
+  Definition~\ref{def:family-attachment} for $Z$, $\varphi$ and $\psi$.
+\end{definition}
+
+\begin{lemma}[The morphism out of an attachment extends the given data]
+  \label{lem:family-attachment-lift}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.IsCellAttachment.lift_comp,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.IsCellAttachment.lift_char}
+  \leanok
+  \uses{def:family-attachment-lift}
+  In the situation of Definition~\ref{def:family-attachment-lift},
+  $\falift Ai\varphi\psi\circ i=\varphi$, and $\falift Ai\varphi\psi\circ c_k=\psi_k$ for every
+  $k\in K$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:family-attachment-lift, def:family-attachment}
+  \leanok
+  The morphism $\falift Ai\varphi\psi$ is chosen from the existence clause of condition~(2) of
+  Definition~\ref{def:family-attachment} (Definition~\ref{def:family-attachment-lift}), and the two
+  equations are the two properties that this clause asserts of it.
+\end{proof}
+
+\begin{lemma}[Attachments lift against the injectives]
+  \label{lem:lifting-attachment}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.IsCellAttachment.hasLift}
+  \leanok
+  \uses{def:family-attachment, def:injective, def:lifting-property}
+  Let $i\colon X\to X'$ attach $A$-cells to $X$ along attaching maps $g$ with characteristic maps
+  $c$, and let $p\colon E\to B$ be an $A$-injective morphism of $\cat M$. Then $i$ has the left
+  lifting property against $p$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:family-attachment, def:injective, lem:family-attachment-hom-ext}
+  \leanok
+  Let $(u,v)$ be a square from $i$ to $p$, so $p\circ u=v\circ i$, and write $K$, $\lambda_k$, $g_k$
+  for the data of $g$.
+
+  Step~1. For every $k\in K$, condition~(1) of Definition~\ref{def:family-attachment} gives
+  $p\circ u\circ g_k=v\circ i\circ g_k=v\circ c_k\circ A_{\lambda_k}$, so
+  $(u\circ g_k,v\circ c_k)$ is a square from $A_{\lambda_k}$ to $p$. Since $p$ is $A$-injective
+  (Definition~\ref{def:injective}), it has a lift $w_k\colon Q_{\lambda_k}\to E$, with
+  $w_k\circ A_{\lambda_k}=u\circ g_k$ and $p\circ w_k=v\circ c_k$; choose one for every $k$.
+
+  Step~2. Condition~(2), applied to $u$ and the family $(w_k)_{k\in K}$, gives $w\colon X'\to E$ with
+  $w\circ i=u$ and $w\circ c_k=w_k$ for every $k$.
+
+  Step~3. The morphisms $p\circ w$ and $v$ agree after $i$, since $p\circ w\circ i=p\circ u=v\circ i$,
+  and after every $c_k$, since $p\circ w\circ c_k=p\circ w_k=v\circ c_k$. So $p\circ w=v$ by
+  Lemma~\ref{lem:family-attachment-hom-ext}, and $w$ is a lift of $(u,v)$.
+\end{proof}

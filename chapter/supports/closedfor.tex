@@ -1,0 +1,189 @@
+% Lean: HomotopyHypothesis/Supports/ClosedFor.lean.
+\section{Closed sets read off the normal form}
+\label{sec:supports-closed-for}
+
+Throughout this section $\Theta$ is a globular completion and $F\colon\Theta\to\gext D$ is a
+morphism of globular extensions with a presentation $P$ as a relative cellular morphism, with the
+notation of Section~\ref{sec:supports-built}: generators $g$ with arities $\arity g$, numbers
+$\gendim g$ and cells $\genfill g$, cells $u$ of $\Theta$ and their images $F(u)$. As there, $Q$
+is a presentation of a morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell
+complex, with index set $\modidx Q$, attached cells $z_s$ and steps $\stepof s$.
+
+The section compares two conditions on a set $S\subseteq\modidx Q$. The set $S$ is closed if, for
+every $s\in S$ with $z_s$ of positive dimension, the source and the target of $z_s$ lie in the
+submodel $\subon Y{\trunc S{\stepof s}}$ (Definition~\ref{def:closed-index-set}), a condition on
+$Q$ alone; it is closed for $P$ if they are built from $S$ (Definition~\ref{def:closed-for}). Over
+a set $S$ closed for $P$, the source and the target of a cell built from $S$ are built from $S$,
+and a cell built from $S$ is built from $S$ as an element of $Y$
+(Lemma~\ref{lem:closed-for-faces}). So the sub-presheaf $\builtsub YPS$ of the elements built
+from $S$, which is closed under amalgamation, contains the image of $i$ and the cells $z_s$,
+$s\in S$, and therefore contains $\subon YS$ (Theorem~\ref{thm:submodel-on-built}). With this
+inclusion, an induction on the steps shows that every closed set is closed for $P$; conversely, if
+$S$ is closed for $P$, a face of $z_s$, $s\in S$, is built from $S$ and from the closed set
+$\idxbelow{\stepof s}$, hence from $\trunc S{\stepof s}$, and so it lies in
+$\subon Y{\trunc S{\stepof s}}$ (Theorem~\ref{thm:closed-iff-closed-for}). For a closed set $S$
+the submodel $\subon YS$ is therefore the sub-presheaf of the elements of $Y$ built from $S$
+(Remark~\ref{rem:built-closed}). Through these two theorems the normal form of cells enters the
+next section, where the support, defined from $Q$ alone, is studied over a cellular extension.
+
+\begin{lemma}[Faces of built cells; built cells are built elements]
+  \label{lem:closed-for-faces}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.cellBuiltFrom_src_tgt,
+    HomotopyHypothesis.Globular.IsCompletion.mem_builtSub_of_cellBuiltFrom}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:rel-cell-complex, def:closed-for, def:built-cells,
+    def:built-elements, def:presheaf-cell}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}),
+  $F\colon\Theta\to\gext D$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism (Definition~\ref{def:rel-cellular}), $Q$ a presentation of a
+  morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}), and $S\subseteq\modidx Q$ a set closed for $P$
+  (Definition~\ref{def:closed-for}).
+  \begin{enumerate}
+    \item[(1)] For every $m\ge0$ and every $(m+1)$-cell $y$ of $Y$ built from $S$
+      (Definition~\ref{def:built-cells}), the $m$-cells $\src(y)$ and $\tgt(y)$
+      (Definition~\ref{def:presheaf-cell}) are built from $S$.
+    \item[(2)] For every $m\ge0$ and every $m$-cell $y$ of $Y$ built from $S$,
+      $y\in\builtsub YPS(\incl(\D m))$ (Definition~\ref{def:built-elements}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:built-cells, def:closed-for, def:built-elements, def:presheaf, def:presheaf-cell,
+    def:cell, def:globular-extension, lem:presheaf-map-src-tgt, lem:built-components,
+    lem:built-globe, lem:globe-hom, lem:globe-hom-descend, lem:globe-top-face-factor}
+  \leanok
+  (1) By cases on the rule of Definition~\ref{def:built-cells} that produces $(m+1,y)$. The cells
+  built from $S$ that are produced by one of the three rules from cells built from $S$ form a set
+  with the three properties of that definition, so every cell built from $S$ is one of them.
+
+  An old cell: if $y=i(x)$ for an $(m+1)$-cell $x$ of $X$, then $\src(y)=i(\src(x))$ and
+  $\tgt(y)=i(\tgt(x))$ (Lemma~\ref{lem:presheaf-map-src-tgt}), which are built from $S$ by
+  property~(1). An attached cell: if $(m+1,y)=\modcellof Qr$ for an index $r\in S$, then
+  $\src(y)$ and $\tgt(y)$ are built from $S$ because $S$ is closed for $P$
+  (Definition~\ref{def:closed-for}). A generated cell: if
+  $(m+1,y)=(\gendim g+1,\modres{\genfill g}w)$ for a generator $g$ and an element
+  $w\in Y(F(\arity g))$ whose cells $\modres{F(u)}w$, for the cells $u$ of $\Theta$ at $\arity g$,
+  are built from $S$, then $w\in\builtsub YPS(F(\arity g))$ by Lemma~\ref{lem:built-components}.
+  Restriction is functorial (Definition~\ref{def:presheaf}), so
+  \[
+    \src(y)=\modres{\sigmaf_{m,m+1}}{(\modres{\genfill g}w)}
+      =\modres{(\genfill g\circ\incl(\sigmaf_{m,m+1}))}w=\modres{\src(\genfill g)}w
+  \]
+  (Definitions~\ref{def:presheaf-cell} and~\ref{def:cell}), the restriction of $w$ along the
+  $m$-cell $\src(\genfill g)$ of $\gext D$ at $F(\arity g)$, which is built from $S$ by
+  Definition~\ref{def:built-elements}. The same holds for $\tgt(y)=\modres{\tgt(\genfill g)}w$.
+
+  (2) By induction on $m$. By Lemma~\ref{lem:built-globe} it suffices to show that the $k$-cell
+  $\modres{\incl(\gamma)}y$ is built from $S$ for every $k\ge0$ and every morphism of globes
+  $\gamma\colon\D k\to\D m$. Restriction along $\incl(\id_m)=\id$ is the identity, since $\incl$ is
+  a functor (Definitions~\ref{def:globular-extension} and~\ref{def:presheaf}), so
+  $\modres{\incl(\id_m)}y=y$ is built from $S$ by hypothesis.
+
+  For $m=0$: there is no morphism of globes $\D k\to\D 0$ with $k>0$
+  (Lemma~\ref{lem:globe-hom-descend}), and the only one with $k=0$ is $\id_0$
+  (Lemma~\ref{lem:globe-hom}(1)).
+
+  For $m+1$: by part~(1), $\src(y)$ and $\tgt(y)$ are $m$-cells built from $S$, so they lie in
+  $\builtsub YPS(\incl(\D m))$ by the induction hypothesis. A morphism of globes
+  $\gamma\colon\D k\to\D{m+1}$ is either $\id_{m+1}$, with $k=m+1$, or
+  $\gamma=\varepsilon_{m,m+1}\circ\psi$ for a label $\varepsilon\in\{\sigmaf,\tauf\}$ and a
+  morphism of globes $\psi\colon\D k\to\D m$ (Lemma~\ref{lem:globe-top-face-factor}). In the second
+  case
+  \[
+    \modres{\incl(\gamma)}y=\modres{\incl(\psi)}{(\modres{\varepsilon_{m,m+1}}y)}
+  \]
+  (Definitions~\ref{def:globular-extension} and~\ref{def:presheaf}), the restriction of
+  $\src(y)$, if $\varepsilon=\sigmaf$, or of $\tgt(y)$, if $\varepsilon=\tauf$, along the $k$-cell
+  $\incl(\psi)$ of $\gext D$ at $\incl(\D m)$; it is built from $S$ by
+  Definition~\ref{def:built-elements}.
+\end{proof}
+
+\begin{theorem}[The submodel on a set closed for a presentation]
+  \label{thm:submodel-on-built}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.submodelOn_le_builtSub}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:rel-cell-complex, def:closed-for, def:submodel-on,
+    def:built-elements, def:sub-presheaf-le}
+  Let $\Theta$ be a globular completion, $F\colon\Theta\to\gext D$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $Q$ a presentation of a
+  morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex, and
+  $S\subseteq\modidx Q$ a set closed for $P$ (Definition~\ref{def:closed-for}). Then
+  $\subon YS\subseteq\builtsub YPS$ (Definitions~\ref{def:submodel-on}, \ref{def:built-elements}
+  and~\ref{def:sub-presheaf-le}): every element of $\subon YS$ is built from $S$.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:submodel-on-least, lem:built-amalgamation, lem:built-base, lem:closed-for-faces,
+    def:built-cells}
+  \leanok
+  By Lemma~\ref{lem:submodel-on-least}(1), applied to the sub-presheaf $T=\builtsub YPS$ of $Y$, it
+  suffices to check three properties of $\builtsub YPS$. It is closed under amalgamation in $Y$,
+  since $\Theta$ is a completion (Lemma~\ref{lem:built-amalgamation}). It contains $i(x)$ for every
+  object $b$ of $\gext D$ and every $x\in X(b)$ (Lemma~\ref{lem:built-base}(1)). It contains $z_s$
+  for every $s\in S$: if $\modcellof Qs=(k,z_s)$, the cell $z_s$ is built from $S$ by property~(2)
+  of Definition~\ref{def:built-cells}, so $z_s\in\builtsub YPS(\incl(\D k))$ by
+  Lemma~\ref{lem:closed-for-faces}(2). The hypothesis that $S$ is closed for $P$ is used in this
+  last step only.
+\end{proof}
+
+\begin{theorem}[Closed sets are the sets closed for a presentation]
+  \label{thm:closed-iff-closed-for}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.isClosedSet_iff_isClosedFor,
+    HomotopyHypothesis.Globular.IsCompletion.isClosedFor_of_isClosedSet,
+    HomotopyHypothesis.Globular.IsCompletion.isClosedSet_of_isClosedFor}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:rel-cell-complex, def:closed-index-set,
+    def:closed-for}
+  Let $\Theta$ be a globular completion, $F\colon\Theta\to\gext D$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $Q$ a presentation of a
+  morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex, and
+  $S\subseteq\modidx Q$. Then $S$ is closed (Definition~\ref{def:closed-index-set}) if and only if
+  $S$ is closed for $P$ (Definition~\ref{def:closed-for}).
+\end{theorem}
+
+\begin{proof}
+  \uses{def:closed-index-set, def:closed-for, def:index-truncation, thm:submodel-on-built,
+    lem:built-base, lem:built-mono, lem:attached-cell-boundary, lem:stages-submodels,
+    lem:built-intersection, thm:completion-tabular, lem:built-in-submodel}
+  \leanok
+  ``Only if'': let $S$ be closed. First, by induction on $n$, the truncation $\trunc Sn$
+  (Definition~\ref{def:index-truncation}) is closed for $P$ for every $n\ge0$. The set $\trunc S0$
+  is empty, and the condition of Definition~\ref{def:closed-for} is vacuous for it. Suppose that
+  $\trunc Sn$ is closed for $P$, and let $s\in\trunc S{n+1}$, $m\ge0$ and $y$ an $(m+1)$-cell of
+  $Y$ with $\modcellof Qs=(m+1,y)$. If $\stepof s<n$, then $s\in\trunc Sn$, and the source and the
+  target of $y$ are built from $\trunc Sn$ by the induction hypothesis. If $\stepof s=n$, the source
+  and the target of $y$ lie in $\subon Y{\trunc Sn}$, since $S$ is closed; by the induction
+  hypothesis and Theorem~\ref{thm:submodel-on-built},
+  $\subon Y{\trunc Sn}\subseteq\builtsub YP{\trunc Sn}$, so they are built from $\trunc Sn$ as cells
+  (Lemma~\ref{lem:built-base}(2)). In both cases they are built from $\trunc S{n+1}$, by
+  Lemma~\ref{lem:built-mono}. Then $S$ is closed for $P$: for $s\in S$, the source and the target of
+  $z_s$, when it has positive dimension, are built from $\trunc S{\stepof s+1}$, since
+  $s\in\trunc S{\stepof s+1}$, and hence from $S$ (Lemma~\ref{lem:built-mono}).
+
+  ``If'': let $S$ be closed for $P$, let $s\in S$ and $n=\stepof s$, let $m\ge0$ and $y$ an
+  $(m+1)$-cell of $Y$ with $\modcellof Qs=(m+1,y)$, and let $y'$ be the source or the target of $y$.
+  Then $y'$ is built from $S$, since $S$ is closed for $P$. Next, $y'$ lies in stage $n$ of $Q$
+  (Lemma~\ref{lem:attached-cell-boundary}(2)), hence in $\subon Y{\idxbelow n}$
+  (Lemma~\ref{lem:stages-submodels}(1)). The set $\idxbelow n$ is closed
+  (Lemma~\ref{lem:stages-submodels}(2)), hence closed for $P$ by the direction already proved, so
+  $y'\in\builtsub YP{\idxbelow n}$ by Theorem~\ref{thm:submodel-on-built}, and $y'$ is built from
+  $\idxbelow n$ as a cell (Lemma~\ref{lem:built-base}(2)). By Lemma~\ref{lem:built-intersection},
+  applied to the family of the two sets $S$ and $\idxbelow n$, the cell $y'$ is built from
+  $S\cap\idxbelow n=\trunc Sn$. A completion is tabular (Theorem~\ref{thm:completion-tabular}), so
+  $y'$ lies in $\subon Y{\trunc Sn}$ by Lemma~\ref{lem:built-in-submodel}(1). Hence $S$ is closed.
+\end{proof}
+
+\begin{remark}[Built from a closed set]
+  \label{rem:built-closed}
+  Let $S\subseteq\modidx Q$ be closed. By Theorem~\ref{thm:closed-iff-closed-for} it is closed for
+  $P$, so $\subon YS\subseteq\builtsub YPS$ by Theorem~\ref{thm:submodel-on-built}; and
+  $\builtsub YPS\subseteq\subon YS$ by Lemma~\ref{lem:built-in-submodel}(2), since $\Theta$ is
+  tabular (Theorem~\ref{thm:completion-tabular}). So $\subon YS=\builtsub YPS$: an element of $Y$
+  lies in the submodel on $S$ if and only if all its cells are built from $S$. The submodel is
+  defined from $Q$ alone, so for a closed set $S$ the sub-presheaf $\builtsub YPS$ is the same for
+  every completion $\Theta$ and every presentation $P$ of a relative cellular morphism
+  $\Theta\to\gext D$. The extension $\gext D$ is cellular, being cellular over $\Theta$
+  (Definition~\ref{def:cellular-over}), and by Theorem~\ref{thm:supports}(3) an element
+  $y\in Y(b)$ lies in $\subon YS(b)$ if and only if its support is contained in $S$.
+\end{remark}

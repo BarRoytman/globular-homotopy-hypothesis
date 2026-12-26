@@ -1,0 +1,85 @@
+% Chapter "Relative J_sigma-cell complexes are weak equivalences": opening prose. The sections follow
+% in leftinverses.tex, datum.tex, weq.tex and coherators.tex.
+
+This chapter proves the following theorem (Theorem~\ref{thm:jsigma}).
+
+\begin{quote}
+  \textbf{Theorem J.} Let $\gext C$ be a coherator. Every relative $\Jsig$-cell complex of models of
+  $\gext C$ is a weak equivalence.
+\end{quote}
+
+Here a relative $\Jsig$-cell complex is a morphism of models $f\colon X\to Y$ obtained from $X$ by
+attaching cells along their sources in a sequence of steps indexed by the natural numbers
+(Definition~\ref{def:source-complex}), and weak equivalences are defined by the lifting criterion
+(Definition~\ref{def:weak-equivalence}). Henry's Conjecture~5.3.3~\cite{henry2016}
+concerns Ara coherators and asserts that attaching one cell along a source inclusion
+$\srcinc n\colon\Dm n\to\Dm{n+1}$ is a weak equivalence. Theorem~J concerns every coherator, and
+every Ara coherator over a globular completion is one (Theorem~\ref{thm:ara-is-coherator}); it
+concerns every sequence of attachments along sources, of any number of cells at each step, and an
+attachment of one cell along a source inclusion is a single such step
+(Lemma~\ref{lem:source-attachment-pushout}). Weak equivalences in Henry's paper are not compared
+with Definition~\ref{def:weak-equivalence} in this blueprint.
+
+\paragraph{The route.}
+Let $i\colon X\to X'$ attach cells $c_a$ along their sources $s_a$. Its canonical retraction
+$r\colon X'\to X$ sends $c_a$ to the identity cell $\idcell{s_a}$ and $\tgt(c_a)$ to $s_a$
+(Section~\ref{sec:sourceattach-retraction}). The presentation of $i$ with two steps, which
+attaches the cells $\tgt(c_a)$ and then the cells $c_a$, makes $X'$ a complex relative to $X$, and
+with the empty set of indices it is a pair relative to $X$ (Definition~\ref{def:complex-pair}).
+Section~\ref{sec:jsigma-datum} builds a cylinder datum for this pair, in the sense of
+Chapter~\ref{ch:relcylinders}, with bottom $\id_{X'}$ and top $i\circ r$. Its component at
+$\tgt(c_a)$ is the reversal $\rev{c_a}$, and its component at $c_a$ is a cell from
+$\rev{c_a}\whcomp{n_a}c_a$ to $\idcell{i(s_a)}$, where $n_a+1$ is the dimension of $c_a$; such a
+cell exists when the composition operations have left-inverse cells
+(Section~\ref{sec:jsigma-left-inverse-cells}). This datum is compatible at its attached cells, so
+over a presented extension with a consistent filler set defined at every marked generator its
+values are compatible with it at every cell outside the subcomplex of the pair
+(Lemma~\ref{lem:filler-set-defined-everywhere}(c)), which is the image of $i$. A morphism out of a
+cylinder of the pair that carries the datum of the cylinder to this datum is a homotopy from
+$\id_{X'}$ to $i\circ r$ fixing $\varnothing$ (Definition~\ref{def:pair-cylinder}), with the same
+values; the chapter uses the datum and its values directly. The lifting criterion for $i$ follows
+(Section~\ref{sec:jsigma-weq}). Let $b$ be a cell of $X'$ whose boundary is the image of a boundary
+datum $\beta$ of $X$. If $b$ lies outside the image of $i$, the value of the datum at $b$ is a cell
+from $b$ to $i(r(b))$, since every proper face of $b$ lies in the image of $i$, and $r(b)$ has
+boundary $\beta$.
+
+A relative $\Jsig$-cell complex is the leg at the first stage of a colimit of a chain of such
+attachments, and weak equivalences are closed under this passage (Lemma~\ref{lem:weq-chain}). That
+lemma is the instance for models of the passage to cocones of chains of
+Chapter~\ref{ch:balllifting} (Lemma~\ref{lem:ball-lifting-chain}), so the passage from one
+attachment to a relative $\Jsig$-cell complex is made once, for ball shapes with degeneracies and
+concatenation of cells whose balls are small and whose spheres are separated for the legs of the
+cocone.
+
+For a coherator $\gext C$ the filler set comes from the relative cylinder functor of a global
+contraction $\kappa$ of $\gext C$ (Section~\ref{sec:jsigma-coherators}).
+Chapter~\ref{ch:coheratorcylinders} carries the relative cylinder functor of the vertical extension
+$\vext{\gext C}$ to $\gext C$ along the retraction $\retr\kappa\colon\vext{\gext C}\to\gext C$, and
+every relative cylinder functor gives a consistent filler set defined at every marked generator
+(Proposition~\ref{prop:functor-filler-set}, Corollary~\ref{cor:contraction-filler-set}). The
+composition operations of $\kappa$ have left-inverse cells because $\gext C$ has fillers
+(Lemma~\ref{lem:fillers-left-inverse-cells}). Lemma~\ref{lem:coherator-standing-data} records
+these choices once, and the proof of Theorem~J starts from it.
+
+\paragraph{What is not standard.}
+First, the chapter works with the cylinder datum from $\id_{X'}$ to $i\circ r$ and its values; no
+cylinder of the pair is constructed as a model. Second, the passage from the
+vertical extension to the coherator happens once, in the relative cylinder functor; the filler set,
+the values and the cylinder datum are formed over $\gext C$ itself, through a presentation of
+$\gext C$. Third, the composition operations are required to have left-inverse cells: one cell for
+each cell of positive dimension of each model, with no relation required between the cells chosen.
+The cylinder datum of an attachment uses one of them for each attached cell $c_a$. Fourth, relative
+$\Jsig$-cell complexes are composites of chains indexed by the natural numbers
+(Remark~\ref{rem:source-complex}); transfinite composites of attachments along sources are not
+treated.
+
+\paragraph{Background.}
+The chapter uses weak equivalences and their closure under colimits of chains
+(Chapter~\ref{ch:weakequiv}); attachments of cells along their sources, their presentation with two
+steps, the canonical retraction and relative $\Jsig$-cell complexes (Chapter~\ref{ch:sourceattach});
+pairs relative to a model (Chapter~\ref{ch:presentedcomplexes}); cylinder data for such pairs,
+their values, and the lemma that a datum compatible at its attached cells is compatible at every
+cell (Chapter~\ref{ch:relcylinders}); composition operations
+with their composites, reversals and identity cells (Definitions~\ref{def:composition-operations},
+\ref{def:ops-composites} and~\ref{def:ops-identity-cells}); and the filler set of a coherator
+(Corollary~\ref{cor:contraction-filler-set}).

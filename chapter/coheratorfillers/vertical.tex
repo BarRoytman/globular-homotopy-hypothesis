@@ -1,0 +1,212 @@
+% Section "The vertical cell and the filler of A" of the chapter "Relative cylinders over Ara
+% coherators". Lean: HomotopyHypothesis/CoheratorFillers/VerticalCell.lean; the vertical cell at an
+% admissible vertical pair is restated in HomotopyHypothesis/CoheratorFillers/Main.lean.
+
+\section{The vertical cell and the filler of $\gext A$}
+\label{sec:coheratorfillers-vertical}
+
+This section defines the filler of $\gext A$ at a marked generator $(X,S)$ relative to a filler
+set $\Phi$. It is the filler of Chapter~\ref{ch:verticaltable} through the vertical cell, which is
+the value of the admissible contraction $\chi$ at the vertical pair of $(X,S)$ when that pair is
+admissible.
+
+Definition~\ref{def:filler-through} forms a cell of $\relcyl S$ from every $(n+2)$-cell $w$ of
+$\trep{\vtab S}$, and Proposition~\ref{prop:filler-through} shows that this cell is a filler of
+$(X,S)$ when $w$ fills the vertical pair and $\Phi$ satisfies the hypotheses listed there. Over
+$\gext A$ such a cell $w$ exists without adjoining a generator. The vertical pair consists of
+$(n+1)$-cells of $\trep{\vtab S}$, and $\dim\vtab S\le n+2$ when the generators of $\gext A$ have
+the dimension property (Lemma~\ref{lem:coherator-vertical-pair}(a)), since then $\dim T\le n+1$. So the vertical pair is
+admissible as soon as its two cells are parallel, and then $\chi$ assigns it a filler.
+
+Throughout the section, the composites, reversals and identity cells in models of $\gext A$ are
+those of the operations $\extops{\id}$ of $\gext A$ (Definition~\ref{def:coherator-ops}). Filler
+sets on $\gext A$ are filler sets for $\extops{\id}$, and the constructions of
+Chapter~\ref{ch:verticaltable} are taken with $\gext E=\gext A$ and the identity of $\gext A$ as
+the morphism out of $\gext A$. A generator $X\in\pgenof{\gext A}Tn$ has dimension $n$. Its output
+$\outp X$ is an $(n+1)$-cell of $\trep T$, the vertical pair of a marked generator $(X,S)$ consists
+of $(n+1)$-cells of $\trep{\vtab S}$, and a filler of $(X,S)$ is an $(n+2)$-cell of $\relcyl S$.
+Each statement repeats its hypotheses.
+
+\begin{lemma}[The vertical pair over $\gext A$]
+  \label{lem:coherator-vertical-pair}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.dim_verticalTable_le_succ,
+    HomotopyHypothesis.Globular.AraCoherator.isAdmissiblePair_verticalPair}
+  \leanok
+  \uses{def:presented-extension, def:generator-dimension-property, def:table-dim,
+    def:table-marking, def:vertical-table, def:completion, def:admissible-contraction,
+    def:coherator-ops, def:presented-hom, def:filler-set, def:chosen-relative-cylinder,
+    def:canonical-cells, def:pair-compatible, def:table-generated-submodel, def:iterated-face,
+    def:vertical-pair, def:admissible-pair}
+  Let $T$ be a table, $n$ a natural number and $S$ a marking of $T$.
+  \begin{enumerate}
+    \item[(a)] If $\dim T\le n+1$, then the vertical table of $S$ satisfies
+      \[
+        \dim\vtab S\le n+2 .
+      \]
+    \item[(b)] Let $\Theta$ be a globular completion, $\gext A$ a presented extension over
+      $\Theta$ such that the set of all generators of $\gext A$ has the dimension property
+      (Definition~\ref{def:generator-dimension-property}), $X\in\pgenof{\gext A}Tn$ a generator
+      of $\gext A$, $\chi$ an admissible contraction of $\gext A$ and $\Phi$ a filler set on
+      $\gext A$ for $\extops{\id}$. Suppose
+      that, for every $i\le n$, the datum $\pairdat{\relcyl S}$ is compatible relative to $\Phi$
+      at each of the cells $\src_i(\outp X)$ and $\tgt_i(\outp X)$ that lies outside $\tgensub S$,
+      and at its faces. Let $(y,y')$ be the vertical pair of $(X,S)$ relative to $\Phi$. Then
+      $(y,y')$ is an admissible pair of $(n+1)$-cells of $\trep{\vtab S}$
+      (Definition~\ref{def:admissible-pair}): the cells $y$ and $y'$ are parallel,
+      \[
+        \src(y)=\src(y')\qquad\text{and}\qquad\tgt(y)=\tgt(y'),
+      \]
+      and $\dim\vtab S\le(n+1)+1$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:vertical-table-dim, lem:vertical-pair}
+  (a) By Lemma~\ref{lem:vertical-table-dim} and the hypothesis,
+  \[
+    \dim\vtab S\le\dim T+1\le n+2 .
+  \]
+
+  (b) The identity of $\gext A$ is a morphism of presented extensions from $\gext A$ to itself
+  whose morphism of globular extensions is $\id$ (Definition~\ref{def:presented-hom}(2)), and
+  $\Phi$ is a filler set for $\extops{\id}$. So Lemma~\ref{lem:vertical-pair} applies with
+  $\gext E=\gext A$ and $\upsilon=\id$. The hypothesis of its part~(b) is the hypothesis made
+  here, and that part gives the two displayed equations. The cells $y$ and $y'$ are $(n+1)$-cells
+  of $\trep{\vtab S}$. The arity table of $X$ is $T$, so the dimension property of $X$ gives
+  $\dim T\le n+1$, and $\dim\vtab S\le(n+1)+1$ by~(a). These are the two conditions of
+  Definition~\ref{def:admissible-pair}(1) with $m=n+1$. No property of $\Phi$ other than the
+  stated compatibility is used; in particular $\Phi$ need not be consistent.
+\end{proof}
+
+\begin{remark}[The hypothesis of part (b)]
+  \label{rem:coherator-vertical-pair}
+  Part~(a) is a statement about tables alone; part~(b) needs a globular completion, through
+  Lemma~\ref{lem:vertical-pair}. The admissible contraction $\chi$ enters part~(b) only
+  through the operations $\extops{\id}$, over which the relative cylinder $\relcyl S$ and the
+  vertical pair are formed. The hypothesis of part~(b) is clause~(i) of
+  Definition~\ref{def:filler-relative}, which is the form in which Lemma~\ref{lem:vertical-pair}
+  takes it, and $\Phi$ need not be consistent. For a consistent filler set $\Phi$ the hypothesis
+  holds as soon as the canonical cells of $\relcyl S$ at the proper faces of $\outp X$ outside
+  $\tgensub S$ are defined. Indeed the datum $\pairdat{\relcyl S}$ is compatible
+  (Lemma~\ref{lem:canonical-cell-output}(b)), so a defined value of it at a cell gives
+  compatibility at that cell and its faces (Theorem~\ref{thm:values-defined}(b)).
+\end{remark}
+
+\begin{definition}[The vertical cell and the filler of $\gext A$]
+  \label{def:coherator-filler}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.verticalCell,
+    HomotopyHypothesis.Globular.AraCoherator.coheratorFiller}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:generator-dimension-property,
+    def:admissible-contraction, def:coherator-ops, def:presented-hom, def:filler-set,
+    def:table-marking, def:table-representable, def:vertical-table, def:vertical-pair,
+    def:admissible-pair, def:ops-identity-cells, def:chosen-relative-cylinder,
+    def:filler-through}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that
+  the set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\Phi$ a filler set on $\gext A$ for $\extops{\id}$, $T$ a table, $n$ a natural
+  number, $X\in\pgenof{\gext A}Tn$ and $S$ a marking of $T$. Let $(y,y')$ be the vertical pair of
+  $(X,S)$ relative to $\Phi$.
+  \begin{enumerate}
+    \item[(1)] The \emph{vertical cell} of $(X,S)$ relative to $\Phi$ is the $(n+2)$-cell of
+      $\trep{\vtab S}$
+      \[
+        \vcell\Phi XS=\begin{cases}
+          \chi_{\vtab S}(y,y') & \text{if the pair $(y,y')$ is admissible},\\
+          \idcell y & \text{otherwise}.
+        \end{cases}
+      \]
+      In the first case $\chi_{\vtab S}(y,y')$ is the filler that $\chi$ assigns to the admissible
+      pair $(y,y')$ of $(n+1)$-cells of $\trep{\vtab S}$
+      (Definition~\ref{def:admissible-contraction}). In the second case $\idcell y$ is the
+      identity cell of $y$ for the operations $\extops{\id}$
+      (Definition~\ref{def:ops-identity-cells}).
+    \item[(2)] The \emph{filler of $\gext A$} at $(X,S)$ relative to $\Phi$ is the filler of
+      $(X,S)$ through the vertical cell (Definition~\ref{def:filler-through}, with
+      $\gext E=\gext A$ and the identity of $\gext A$), the $(n+2)$-cell of $\relcyl S$
+      \[
+        \cfill\Phi XS=\fthrough\Phi XS{\vcell\Phi XS}.
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[The vertical cell at an admissible vertical pair]
+  \label{lem:vertical-cell-admissible}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.verticalCell_of_admissible,
+    HomotopyHypothesis.CoheratorFillers.verticalCell_of_admissible}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:generator-dimension-property,
+    def:admissible-contraction, def:coherator-ops, def:presented-hom, def:filler-set,
+    def:table-marking, def:vertical-table, def:vertical-pair, def:admissible-pair,
+    def:coherator-filler}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that
+  the set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\Phi$ a filler set on $\gext A$ for $\extops{\id}$, $T$ a table, $n$ a natural
+  number, $X\in\pgenof{\gext A}Tn$ and $S$ a marking of $T$. Suppose that the vertical pair
+  $(y,y')$ of $(X,S)$ relative to $\Phi$ is admissible (Definition~\ref{def:admissible-pair}).
+  Then the vertical cell is the value of $\chi$ at the vertical pair:
+  \[
+    \vcell\Phi XS=\chi_{\vtab S}(y,y').
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:coherator-filler}
+  This is the first case of Definition~\ref{def:coherator-filler}(1).
+\end{proof}
+
+\begin{lemma}[The vertical cell fills the vertical pair]
+  \label{lem:vertical-cell-fills}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.fillsVerticalPair_verticalCell}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:generator-dimension-property,
+    def:admissible-contraction, def:coherator-ops, def:presented-hom, def:filler-set,
+    def:table-marking, def:table-representable, def:chosen-relative-cylinder,
+    def:canonical-cells, def:pair-compatible, def:table-generated-submodel, def:iterated-face,
+    def:vertical-pair, def:coherator-filler}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that
+  the set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, $\Phi$ a filler set on $\gext A$ for $\extops{\id}$, $T$ a table, $n$ a natural
+  number, $X\in\pgenof{\gext A}Tn$ and $S$ a marking of $T$. Suppose that, for every $i\le n$, the
+  datum $\pairdat{\relcyl S}$ is compatible relative to $\Phi$ at each of the cells
+  $\src_i(\outp X)$ and $\tgt_i(\outp X)$ that lies outside $\tgensub S$, and at its faces. Let
+  $(y,y')$ be the vertical pair of $(X,S)$ relative to $\Phi$. Then the vertical cell fills the
+  vertical pair (Definition~\ref{def:vertical-pair}(2)):
+  \[
+    \src\bigl(\vcell\Phi XS\bigr)=y\qquad\text{and}\qquad\tgt\bigl(\vcell\Phi XS\bigr)=y'.
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:coherator-vertical-pair, lem:vertical-cell-admissible}
+  First, the pair $(y,y')$ is admissible by Lemma~\ref{lem:coherator-vertical-pair}(b), whose
+  hypothesis is the hypothesis made here. Hence, by Lemma~\ref{lem:vertical-cell-admissible},
+  \[
+    \vcell\Phi XS=\chi_{\vtab S}(y,y').
+  \]
+  Finally, $\chi_{\vtab S}(y,y')$ is a filler of $(y,y')$
+  (Definition~\ref{def:admissible-contraction}): its source is $y$ and its target is $y'$. No
+  consistency of $\Phi$ is used.
+\end{proof}
+
+\begin{remark}[Why the vertical cell is defined in every case]
+  \label{rem:coherator-filler}
+  The vertical cell and the filler of $\gext A$ take no hypothesis on the vertical pair. So the
+  filler of $\gext A$ is defined for every filler set and every marked generator, and
+  Section~\ref{sec:coheratorfillers-fillerset} uses it inside the recursion that defines the
+  filler set of $\gext A$, before consistency is known. The case distinction in
+  Definition~\ref{def:coherator-filler}(1) is decided by classical logic. When the vertical pair is
+  not admissible, the identity cell $\idcell y$ is only a cell of the required dimension, which
+  need not fill the vertical pair. Remark~\ref{rem:coherator-filler-vertical} shows that the second
+  case does not occur under the hypotheses of Proposition~\ref{prop:coherator-filler}.
+  Definition~\ref{def:coherator-filler} assumes the dimension property because the vertical pair
+  is formed with the top of the vertical table, which is a morphism of models under this hypothesis
+  (Definition~\ref{def:vertical-top}). The only property of $\chi$ that the chapter uses is that
+  its values fill their pairs; no value of $\chi$ needs to be the output of a generator.
+\end{remark}

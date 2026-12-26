@@ -1,0 +1,174 @@
+% Lean: HomotopyHypothesis/Lifting/Models.lean.
+% Hypothesis ledger: blueprint/ledger/lifting-models.md.
+\section{Boundary inclusions of models}
+\label{sec:lifting-models}
+
+Throughout this section $\gext E$ is a globular extension, and the notation of
+Chapter~\ref{ch:models} is in force: $\Mod{\gext E}$ is the category of models
+(Definition~\ref{def:model-cat}), $\Dm n$ the $n$-globe model with its generic cell $\modgen n$
+(Definitions~\ref{def:globe-model} and~\ref{def:globe-cell}), $\yelt x\colon\Dm n\to X$ the morphism
+naming an $n$-cell $x$ (Definition~\ref{def:globe-model-maps}), and $(\modbdmodel n,\modbdu n)$ the
+boundary model of dimension $n$ of Definition~\ref{def:boundary-model-construction}, a boundary model
+by Theorem~\ref{thm:boundary-model-exists}. So a morphism of models $\Dm n\to Y$ is an $n$-cell of
+$Y$ (Lemma~\ref{lem:globe-model-represents}), and a morphism of models $\modbdmodel n\to Y$ is a
+boundary datum of $Y$ of dimension $n$ (Definition~\ref{def:boundary-model}).
+
+\begin{definition}[The family of the boundary inclusions]
+  \label{def:boundary-inclusion-family}
+  \lean{HomotopyHypothesis.Model.boundaryInclusionFamily}
+  \leanok
+  \uses{def:morphism-family, def:boundary-model-construction, def:boundary-inclusion,
+    def:globe-model, def:model-cat}
+  For $n\ge0$, $\bdinc n\colon\modbdmodel n\to\Dm n$ is the boundary inclusion
+  (Definition~\ref{def:boundary-inclusion}) of the boundary model $(\modbdmodel n,\modbdu n)$, the
+  morphism of models with $\bdinc n(\modbdu n)=\modbdry\modgen n$. The family $\Ibd$ is the family
+  of morphisms of $\Mod{\gext E}$ indexed by the natural numbers whose member at $n$ is $\bdinc n$.
+\end{definition}
+
+\begin{lemma}[Squares on a boundary inclusion]
+  \label{lem:boundary-inclusion-square}
+  \lean{HomotopyHypothesis.Model.homOfCell_comp_bdryIncl_eq_iff}
+  \leanok
+  \uses{def:boundary-inclusion-family, def:globe-model-maps, def:presheaf-bdry-of,
+    def:presheaf-bdry-map, def:model-cat}
+  Let $n\ge0$, let $Y$ and $Z$ be models of $\gext E$, $z$ an $n$-cell of $Y$, and
+  $\varphi\colon Z\to Y$ and $g\colon\modbdmodel n\to Z$ morphisms of models. Then
+  $\yelt z\circ\bdinc n=\varphi\circ g$ if and only if $\modbdry z=\varphi\bigl(g(\modbdu n)\bigr)$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:presheaf-bdry-map-comp, lem:boundary-inclusion-bdry, lem:presheaf-bdry-of-map,
+    lem:globe-model-represents, thm:boundary-model-exists}
+  \leanok
+  Both sides of the first equation are morphisms of models out of $\modbdmodel n$, and two such
+  morphisms are equal exactly when they carry $\modbdu n$ to the same boundary datum
+  (Theorem~\ref{thm:boundary-model-exists}). By Lemmas~\ref{lem:presheaf-bdry-map-comp},
+  \ref{lem:boundary-inclusion-bdry}, \ref{lem:presheaf-bdry-of-map}
+  and~\ref{lem:globe-model-represents},
+  \[
+    (\yelt z\circ\bdinc n)(\modbdu n)=\yelt z(\modbdry\modgen n)=\modbdry\bigl(\yelt z(\modgen n)\bigr)
+    =\modbdry z,\qquad(\varphi\circ g)(\modbdu n)=\varphi\bigl(g(\modbdu n)\bigr).
+  \]
+\end{proof}
+
+\begin{lemma}[Attachments along cell data are attachments of cells of the family $I$]
+  \label{lem:attachment-is-family-attachment}
+  \lean{HomotopyHypothesis.Model.isAttachment_iff_isCellAttachment,
+    HomotopyHypothesis.Model.isAttachment_of_isCellAttachment}
+  \leanok
+  \uses{def:boundary-inclusion-family, def:family-attachment, def:is-attachment, def:cell-data,
+    def:globe-model-maps, def:presheaf-bdry-map}
+  \begin{enumerate}
+    \item[(a)] Let $i\colon X\to X'$ be a morphism of models of $\gext E$, $K$ cell data on $X$ with
+      set $T$, dimensions $n_a$ and boundary data $\beta_a$, and $g_a\colon\modbdmodel{n_a}\to X$
+      morphisms of models with $g_a(\modbdu{n_a})=\beta_a$ for every $a\in T$. For every family
+      $c=(c_a)_{a\in T}$ of cells $c_a\in\modcell{X'}{n_a}$, the morphism $i$ attaches the cells $c$
+      to $X$ along $K$ (Definition~\ref{def:is-attachment}) if and only if $i$ attaches $\Ibd$-cells
+      to $X$ along the attaching maps $(n_a,g_a)_{a\in T}$ with characteristic maps
+      $\yelt{c_a}\colon\Dm{n_a}\to X'$ (Definition~\ref{def:family-attachment}).
+    \item[(b)] Let $g$ be attaching maps for $\Ibd$ on a model $X$, with set $K$, indices $n_k$ and
+      morphisms $g_k\colon\modbdmodel{n_k}\to X$, and let $i\colon X\to X'$ attach $\Ibd$-cells to $X$
+      along $g$ with characteristic maps $h_k\colon\Dm{n_k}\to X'$. Then $i$ attaches the cells
+      $h_k(\modgen{n_k})$ to $X$ along the cell data with set $K$, dimensions $n_k$ and boundary data
+      $g_k(\modbdu{n_k})$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:boundary-inclusion-square, lem:globe-model-represents}
+  \leanok
+  For a morphism of models $\chi$ out of $X'$ and an $n$-cell $c$ of $X'$,
+  $\chi\circ\yelt c=\yelt{\chi(c)}$, since both carry $\modgen n$ to $\chi(c)$; and $z\mapsto\yelt z$ is
+  a bijection from the $n$-cells of a model $Y$ to the morphisms of models $\Dm n\to Y$, with inverse
+  $\psi\mapsto\psi(\modgen n)$ (Lemma~\ref{lem:globe-model-represents}).
+
+  (a) By Lemma~\ref{lem:boundary-inclusion-square}, with $g_a(\modbdu{n_a})=\beta_a$, condition~(1)
+  of Definition~\ref{def:family-attachment}, $\yelt{c_a}\circ\bdinc{n_a}=i\circ g_a$, says
+  $\modbdry c_a=i(\beta_a)$, condition~(1) of Definition~\ref{def:is-attachment}. In condition~(2),
+  under the bijection $z_a\mapsto\psi_a=\yelt{z_a}$, the hypothesis
+  $\psi_a\circ\bdinc{n_a}=\varphi\circ g_a$ on a family of morphisms becomes the hypothesis
+  $\modbdry z_a=\varphi(\beta_a)$ on a family of cells, by the same lemma, and for a morphism $\chi$
+  out of $X'$ the condition $\chi\circ\yelt{c_a}=\psi_a$ becomes $\chi(c_a)=z_a$. So the two
+  universal properties say the same.
+
+  (b) Each $h_k$ is the morphism naming the cell $h_k(\modgen{n_k})$
+  (Lemma~\ref{lem:globe-model-represents}), so part~(a) applies, with the morphisms $g_k$ and the
+  boundary data $g_k(\modbdu{n_k})$.
+\end{proof}
+
+\begin{corollary}[Relative cell complexes are the relative $I$-cell complexes]
+  \label{cor:rel-cell-complex-family}
+  \lean{HomotopyHypothesis.Lifting.isRelCellComplex_iff_isCellComplex}
+  \leanok
+  \uses{def:rel-cell-complex, def:family-cell-complex, def:boundary-inclusion-family}
+  A morphism of models $f$ of $\gext E$ is a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}) if and only if it is a relative $\Ibd$-cell complex
+  (Definition~\ref{def:family-cell-complex}).
+\end{corollary}
+
+\begin{proof}
+  \uses{lem:attachment-is-family-attachment, thm:boundary-model-exists, def:rel-cell-complex,
+    def:family-cell-complex}
+  \leanok
+  The two notions ask for a chain in $\Mod{\gext E}$ starting at the source of $f$, with objects
+  $\modstage Xk$ and steps $i_k$, and a colimit cocone with first leg $f$
+  (Definitions~\ref{def:rel-cell-complex} and~\ref{def:family-cell-complex}); they differ only in
+  what each step $i_k$ attaches. If $i_k$
+  attaches cells along cell data $K_k$ on $\modstage Xk$, with dimensions $n_{k,a}$ and boundary data
+  $\beta_{k,a}$, choose morphisms of models $g_{k,a}\colon\modbdmodel{n_{k,a}}\to\modstage Xk$ with
+  $g_{k,a}(\modbdu{n_{k,a}})=\beta_{k,a}$ (Theorem~\ref{thm:boundary-model-exists}); then $i_k$
+  attaches $\Ibd$-cells along the attaching maps $(n_{k,a},g_{k,a})_a$, by
+  Lemma~\ref{lem:attachment-is-family-attachment}(a). Conversely, if $i_k$ attaches $\Ibd$-cells
+  along some attaching maps with some characteristic maps, choose them; then $i_k$ attaches cells
+  along cell data, by Lemma~\ref{lem:attachment-is-family-attachment}(b), and these cell data and
+  cells, with the same chain and cocone, form a presentation of $f$ as a relative cell complex.
+\end{proof}
+
+\begin{lemma}[Globe models and boundary models are small, and cell chains have colimits]
+  \label{lem:model-small}
+  \lean{HomotopyHypothesis.Model.isSmallRel_globeModel,
+    HomotopyHypothesis.Model.isSmallRel_bdryModel,
+    HomotopyHypothesis.Model.hasCellChainColimits}
+  \leanok
+  \uses{def:small-relative, def:has-attachments, def:globe-model, def:boundary-model-construction,
+    def:morphism-family, def:model-cat}
+  Let $A$ be a family of morphisms of $\Mod{\gext E}$ and $n\ge0$.
+  \begin{enumerate}
+    \item[(1)] The globe model $\Dm n$ is small relative to $A$-cell chains.
+    \item[(2)] The boundary model $\modbdmodel n$ is small relative to $A$-cell chains.
+    \item[(3)] $A$-cell chains have colimits.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:globe-boundary-finitely-presentable, lem:finitely-presentable-small,
+    thm:boundary-model-exists, thm:model-chain-colimit}
+  \leanok
+  (1) The globe model $\Dm n$ is finitely presentable
+  (Lemma~\ref{lem:globe-boundary-finitely-presentable}(1)), so it is small relative to $A$-cell
+  chains by Lemma~\ref{lem:finitely-presentable-small}.
+
+  (2) The pair $(\modbdmodel n,\modbdu n)$ is a boundary model of dimension $n$
+  (Theorem~\ref{thm:boundary-model-exists}), so $\modbdmodel n$ is finitely presentable
+  (Lemma~\ref{lem:globe-boundary-finitely-presentable}(2)) and small relative to $A$-cell chains by
+  Lemma~\ref{lem:finitely-presentable-small}.
+
+  (3) Every chain of models has a colimit cocone, the objectwise colimit
+  (Theorem~\ref{thm:model-chain-colimit}).
+\end{proof}
+
+\begin{lemma}[Families of morphisms of models have attachments]
+  \label{lem:model-attachments}
+  \lean{HomotopyHypothesis.Model.hasAttachments}
+  \leanok
+  \uses{def:has-attachments, def:morphism-family, def:model-cat}
+  Every family $A$ of morphisms of $\Mod{\gext E}$ has attachments
+  (Definition~\ref{def:has-attachments}(1)).
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:model-colimits, lem:cocomplete-attachments}
+  \leanok
+  The category $\Mod{\gext E}$ is cocomplete (Theorem~\ref{thm:model-colimits}), so
+  Lemma~\ref{lem:cocomplete-attachments} applies.
+\end{proof}

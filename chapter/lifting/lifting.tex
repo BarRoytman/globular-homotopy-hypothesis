@@ -1,0 +1,197 @@
+% Lean: HomotopyHypothesis/Lifting/Lifting.lean.
+% Hypothesis ledger: blueprint/ledger/lifting-properties.md.
+\section{Lifting properties}
+\label{sec:lifting-properties}
+
+Throughout this chapter $\cat M$ is a category (Definition~\ref{def:category}), with no further
+hypothesis unless one is stated. A \emph{square} from a morphism $f\colon A\to B$ to a morphism
+$p\colon X\to Y$ of $\cat M$ is a pair of morphisms $u\colon A\to X$ and $v\colon B\to Y$ with
+$p\circ u=v\circ f$, and a \emph{lift} of the square is a morphism $w\colon B\to X$ with
+$w\circ f=u$ and $p\circ w=v$.
+
+\begin{definition}[Family of morphisms]
+  \label{def:morphism-family}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily}
+  \leanok
+  \uses{def:category}
+  A \emph{family of morphisms} $A$ of $\cat M$ consists of a set $\Lambda$ and, for every
+  $\lambda\in\Lambda$, a morphism $A_\lambda\colon P_\lambda\to Q_\lambda$ of $\cat M$, the
+  \emph{member} of $A$ at $\lambda$, with \emph{source} $P_\lambda$ and \emph{target} $Q_\lambda$.
+\end{definition}
+
+\begin{definition}[Lifting property]
+  \label{def:lifting-property}
+  \lean{HomotopyHypothesis.CategoryTheory.HasLift}
+  \leanok
+  \uses{def:category}
+  Let $f\colon A\to B$ and $p\colon X\to Y$ be morphisms of $\cat M$. The morphism $f$ has the
+  \emph{left lifting property} against $p$, and $p$ has the \emph{right lifting property} against
+  $f$, if for all morphisms $u\colon A\to X$ and $v\colon B\to Y$ with $p\circ u=v\circ f$ there is a
+  morphism $w\colon B\to X$ with $w\circ f=u$ and $p\circ w=v$.
+\end{definition}
+
+\begin{definition}[Injectives of a family]
+  \label{def:injective}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.Inj,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.Llp}
+  \leanok
+  \uses{def:morphism-family, def:lifting-property}
+  Let $A=(A_\lambda)_{\lambda\in\Lambda}$ be a family of morphisms of $\cat M$. A morphism $p$ of
+  $\cat M$ is \emph{$A$-injective} if it has the right lifting property against $A_\lambda$ for every
+  $\lambda\in\Lambda$; $\Inj A$ denotes the class of the $A$-injective morphisms. A morphism $f$ of
+  $\cat M$ lies in $\Llp{\Inj A}$ if it has the left lifting property against every $A$-injective
+  morphism.
+\end{definition}
+
+\begin{lemma}[Isomorphisms lift against everything]
+  \label{lem:lifting-iso}
+  \lean{HomotopyHypothesis.CategoryTheory.HasLift.of_iso_left,
+    HomotopyHypothesis.CategoryTheory.HasLift.of_iso_right}
+  \leanok
+  \uses{def:lifting-property, def:iso}
+  Let $e\colon A\iso B$ be an isomorphism of $\cat M$ (Definition~\ref{def:iso}), and $f$, $p$
+  morphisms of $\cat M$. Then $e$ has the left lifting property against $p$, and $f$ has the left
+  lifting property against $e$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:lifting-property, def:iso}
+  \leanok
+  For the first claim, let $(u,v)$ be a square from $e$ to $p\colon X\to Y$, so $p\circ u=v\circ e$.
+  The morphism $w=u\circ e^{-1}$ satisfies $w\circ e=u$, and
+  $p\circ w=v\circ e\circ e^{-1}=v$. For the second claim, let $(u,v)$ be a square from
+  $f\colon A'\to B'$ to $e$, so $e\circ u=v\circ f$. The morphism $w=e^{-1}\circ v$ satisfies
+  $w\circ f=e^{-1}\circ e\circ u=u$ and $e\circ w=v$. Both computations use the two equations
+  $e^{-1}\circ e=\id$ and $e\circ e^{-1}=\id$ of Definition~\ref{def:iso}.
+\end{proof}
+
+\begin{lemma}[Composites of lifting properties]
+  \label{lem:lifting-comp}
+  \lean{HomotopyHypothesis.CategoryTheory.HasLift.comp_left,
+    HomotopyHypothesis.CategoryTheory.HasLift.comp_right}
+  \leanok
+  \uses{def:lifting-property}
+  Let $f\colon A\to B$, $g\colon B\to D$, $p\colon X\to Y$ and $q\colon Y\to Z$ be morphisms of
+  $\cat M$.
+  \begin{enumerate}
+    \item[(1)] If $f$ and $g$ have the left lifting property against $p$, so does $g\circ f$.
+    \item[(2)] If $f$ has the left lifting property against $p$ and against $q$, it has the left
+      lifting property against $q\circ p$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:lifting-property}
+  \leanok
+  (1) Let $(u,v)$ be a square from $g\circ f$ to $p$. Then $(u,v\circ g)$ is a square from $f$ to $p$;
+  let $w$ be a lift of it, so $w\circ f=u$ and $p\circ w=v\circ g$. Then $(w,v)$ is a square from $g$
+  to $p$; a lift $w'$ of it satisfies $w'\circ g\circ f=w\circ f=u$ and $p\circ w'=v$.
+  (2) Let $(u,v)$ be a square from $f$ to $q\circ p$. Then $(p\circ u,v)$ is a square from $f$ to $q$;
+  let $w$ be a lift of it, so $w\circ f=p\circ u$ and $q\circ w=v$. Then $(u,w)$ is a square from $f$
+  to $p$; a lift $w'$ of it satisfies $w'\circ f=u$ and $q\circ p\circ w'=q\circ w=v$.
+\end{proof}
+
+\begin{definition}[Retracts of morphisms]
+  \label{def:morphism-retract}
+  \lean{HomotopyHypothesis.CategoryTheory.IsRetract}
+  \leanok
+  \uses{def:category}
+  Let $f\colon X\to Y$ and $g\colon X'\to Y'$ be morphisms of $\cat M$. The morphism $f$ is a
+  \emph{retract} of $g$ if there are morphisms $i\colon X\to X'$, $r\colon X'\to X$,
+  $i'\colon Y\to Y'$ and $r'\colon Y'\to Y$ of $\cat M$ with
+  \[
+    r\circ i=\id_X,\qquad r'\circ i'=\id_Y,\qquad g\circ i=i'\circ f,\qquad r'\circ g=f\circ r .
+  \]
+\end{definition}
+
+\begin{lemma}[Retracts of lifting properties]
+  \label{lem:lifting-retract}
+  \lean{HomotopyHypothesis.CategoryTheory.HasLift.of_retract_left,
+    HomotopyHypothesis.CategoryTheory.HasLift.of_retract_right}
+  \leanok
+  \uses{def:lifting-property, def:morphism-retract}
+  Let $f$, $g$, $p$ and $q$ be morphisms of $\cat M$.
+  \begin{enumerate}
+    \item[(1)] If $f$ is a retract of $g$ and $g$ has the left lifting property against $p$, then $f$
+      has the left lifting property against $p$.
+    \item[(2)] If $p$ is a retract of $q$ and $f$ has the left lifting property against $q$, then
+      $f$ has the left lifting property against $p$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:lifting-property, def:morphism-retract}
+  \leanok
+  (1) Let $i$, $r$, $i'$, $r'$ be morphisms exhibiting $f\colon A\to B$ as a retract of
+  $g\colon A'\to B'$ (Definition~\ref{def:morphism-retract}), and $(u,v)$ a square from $f$ to $p$.
+  Since $p\circ u\circ r=v\circ f\circ r=v\circ r'\circ g$, the pair $(u\circ r,v\circ r')$ is a
+  square from $g$ to $p$; let $w$ be a lift of it. Then $w\circ i'$ lifts $(u,v)$:
+  \[
+    w\circ i'\circ f=w\circ g\circ i=u\circ r\circ i=u,\qquad
+    p\circ w\circ i'=v\circ r'\circ i'=v.
+  \]
+  (2) Let $i$, $r$, $i'$, $r'$ be morphisms exhibiting $p\colon X\to Y$ as a retract of
+  $q\colon X'\to Y'$, and $(u,v)$ a square from $f$ to $p$. Since
+  $q\circ i\circ u=i'\circ p\circ u=i'\circ v\circ f$, the pair $(i\circ u,i'\circ v)$ is a square
+  from $f$ to $q$; let $w$ be a lift of it. Then $r\circ w$ lifts $(u,v)$:
+  \[
+    r\circ w\circ f=r\circ i\circ u=u,\qquad
+    p\circ r\circ w=r'\circ q\circ w=r'\circ i'\circ v=v.
+  \]
+\end{proof}
+
+\begin{lemma}[Closure properties of the injectives and of $\Llp{\Inj A}$]
+  \label{lem:llp-closure}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.llp_map,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.Llp.of_retract,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.Inj.of_retract}
+  \leanok
+  \uses{def:injective, def:morphism-retract}
+  Let $A=(A_\lambda)_{\lambda\in\Lambda}$ be a family of morphisms of $\cat M$.
+  \begin{enumerate}
+    \item[(a)] Every member $A_\lambda$ lies in $\Llp{\Inj A}$.
+    \item[(b)] A retract of a morphism of $\Llp{\Inj A}$ lies in $\Llp{\Inj A}$.
+    \item[(c)] A retract of an $A$-injective morphism is $A$-injective.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:lifting-retract}
+  \leanok
+  (a) An $A$-injective morphism has the right lifting property against $A_\lambda$, by
+  Definition~\ref{def:injective}. (b) Apply Lemma~\ref{lem:lifting-retract}(1) to every
+  $A$-injective morphism. (c) Apply Lemma~\ref{lem:lifting-retract}(2) to every member $A_\lambda$.
+\end{proof}
+
+\begin{definition}[Union of two families]
+  \label{def:family-union}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.union}
+  \leanok
+  \uses{def:morphism-family}
+  Let $A=(A_\lambda)_{\lambda\in\Lambda}$ and $B=(B_{\lambda'})_{\lambda'\in\Lambda'}$ be families of
+  morphisms of $\cat M$. Their \emph{union} $A\cup B$ is the family of morphisms of $\cat M$ indexed
+  by the disjoint union $\Lambda\sqcup\Lambda'$ whose member at $\lambda\in\Lambda$ is $A_\lambda$ and
+  whose member at $\lambda'\in\Lambda'$ is $B_{\lambda'}$.
+\end{definition}
+
+\begin{lemma}[Injectives of a union]
+  \label{lem:injective-union}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.inj_union_iff}
+  \leanok
+  \uses{def:family-union, def:injective}
+  Let $A$ and $B$ be families of morphisms of $\cat M$. A morphism of $\cat M$ is
+  $(A\cup B)$-injective if and only if it is $A$-injective and $B$-injective:
+  \[
+    \Inj{A\cup B}=\Inj A\cap\Inj B .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \uses{def:family-union, def:injective}
+  \leanok
+  The members of $A\cup B$ are the members of $A$ and the members of $B$
+  (Definition~\ref{def:family-union}). A morphism is injective for a family exactly when it has the
+  right lifting property against each member (Definition~\ref{def:injective}), so it has it against
+  every member of $A\cup B$ exactly when it has it against every member of $A$ and every member of
+  $B$.
+\end{proof}

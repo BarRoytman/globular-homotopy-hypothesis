@@ -1,0 +1,159 @@
+% Lean: HomotopyHypothesis/SourceAttachments/Free.lean, FreeChain.lean.
+% Hypothesis ledger: blueprint/ledger/sourceattach-free.md.
+\section{Free models}
+\label{sec:sourceattach-free}
+
+Throughout this section $\sigma\colon\gext E\to\gext E'$ is a morphism of globular extensions
+(Definition~\ref{def:globular-functor}), and the notation of Sections~\ref{sec:models-free}
+and~\ref{sec:sourceattach-attaching} is in force. The $n$-cells of the restriction $\psres\sigma Y$
+of a presheaf $Y$ on $\gext E'$ are read as $n$-cells of $Y$, and conversely, through the
+identification of Definition~\ref{def:cell-to-restrict}.
+
+Free models along $\sigma$ (Definition~\ref{def:free-model}) preserve attachments along sources:
+if $i\colon X\to X'$ attaches cells along sources, then the morphism between free models on $X$ and
+on $X'$ that $i$ induces attaches the images of the cells along the images of the sources
+(Lemma~\ref{lem:free-source-attachment}). The proof writes $i$ as two attachments along cell data
+(Lemma~\ref{lem:source-attachment-target-step}) and applies to each the corresponding statement for
+attachments along cell data (Lemma~\ref{lem:free-complex-attach}). With the chain of free models
+of the stages of a chain of models and the preservation of colimits of chains
+(Definitions~\ref{def:free-stages}, \ref{def:free-stages-chain} and~\ref{def:free-complex-chain},
+Lemma~\ref{lem:free-chain-colimit}, all in Section~\ref{sec:presentedcomplexes-complexes}), the
+free model of a relative $\Jsig$-cell complex is a relative $\Jsig$-cell complex
+(Corollary~\ref{cor:free-source-complex}). The free models in these statements are arbitrary free
+models, given with their units; the chain of free models of the stages of a relative $\Jsig$-cell
+complex starts at the given free model of its source.
+
+\begin{definition}[Source data of a restriction read in the presheaf]
+  \label{def:source-data-read}
+  \lean{HomotopyHypothesis.Model.SourceData.ofRestrict}
+  \leanok
+  \uses{def:source-data, def:globular-functor, def:presheaf-restrict-along, def:cell-to-restrict}
+  Let $Y$ be a presheaf on $\gext E'$ and $K$ source data on the restriction $\psres\sigma Y$
+  (Definition~\ref{def:presheaf-restrict-along}), with set $A$, dimensions $n_a$ and sources
+  $s_a$. The source data $\sdread K$ on $Y$, \emph{$K$ read in $Y$}, have the set $A$, the
+  dimensions $n_a$, and the sources $s_a$ read as $n_a$-cells of $Y$
+  (Definition~\ref{def:cell-to-restrict}).
+\end{definition}
+
+\begin{lemma}[Free models of an attachment along sources]
+  \label{lem:free-source-attachment}
+  \lean{HomotopyHypothesis.Model.AttachesAlongSources.freeLift}
+  \leanok
+  \uses{def:attaches-along-sources, def:free-model, def:free-model-lift, def:restrict-model,
+    def:source-data-operations, def:source-data-read, def:cell-to-restrict}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$ that attaches cells
+  $(c_a)_{a\in A}$ to $X$ along source data $K$ on $X$. Let $F_X$ and $F_{X'}$ be models of
+  $\gext E'$, and let $\eta_X\colon X\to\psres\sigma{F_X}$ and
+  $\eta_{X'}\colon X'\to\psres\sigma{F_{X'}}$ be morphisms of models that exhibit $F_X$ and
+  $F_{X'}$ as free models of $\gext E'$ on $X$ and on $X'$ along $\sigma$. Let
+  \[
+    F(i)=\freelift\sigma{\eta_{X'}\circ i}\colon F_X\to F_{X'}
+  \]
+  be the factorization of $\eta_{X'}\circ i$ through $\eta_X$
+  (Definition~\ref{def:free-model-lift}). Then $F(i)$ attaches the cells $\eta_{X'}(c_a)$, read as
+  cells of $F_{X'}$, to $F_X$ along the source data $\sdread{\eta_X(K)}$
+  (Definitions~\ref{def:source-data-operations} and~\ref{def:source-data-read}).
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:attachment-exists, def:source-data-boundaries, def:attachment-lift, lem:attachment-lift,
+    lem:source-attachment-target-step, def:source-data-pairs, def:free-model-construction,
+    thm:free-model-exists, lem:free-model-lift, lem:free-complex-attach, def:free-complex-cells,
+    def:bdry-of-restrict, lem:presheaf-bdry-of-map, lem:bdry-to-restrict-bdry,
+    lem:cell-to-restrict-inv, lem:cell-of-restrict-map, lem:source-attachment-two-steps,
+    lem:presheaf-restrict-functorial}
+  \leanok
+  Write $s_a$ and $n_a$ for the sources and the dimensions of $K$, and $\bar x$ for a cell $x$ of
+  a restriction $\psres\sigma Y$ read as a cell of $Y$ (Definition~\ref{def:cell-to-restrict}). The
+  proof writes $i$ as two attachments along cell data and applies
+  Lemma~\ref{lem:free-complex-attach} to each.
+
+  First, the two steps of $i$. By Theorem~\ref{thm:attachment-exists} there is a morphism of models
+  $i_0\colon X\to X_1$ that attaches cells $t=(t_a)_{a\in A}$ to $X$ along $\sdbd K$
+  (Definition~\ref{def:source-data-boundaries}). By Lemma~\ref{lem:source-attachment-target-step},
+  the morphism of models $k=\modattlift{i_0}i{(\tgt(c_a))_{a\in A}}\colon X_1\to X'$ attaches the
+  cells $c_a$ to $X_1$ along $\sdpairs K{i_0}t$ (Definition~\ref{def:source-data-pairs}), and
+  $k\circ i_0=i$ by Lemma~\ref{lem:attachment-lift}.
+
+  Next, the free models of the two steps. Let $F_1=\freemod\sigma{X_1}$, with the unit
+  $\eta_1=\freeunit\sigma{X_1}\colon X_1\to\psres\sigma{F_1}$
+  (Definition~\ref{def:free-model-construction}), which exhibits a free model by
+  Theorem~\ref{thm:free-model-exists}. Put
+  \[
+    F(i_0)=\freelift\sigma{\eta_1\circ i_0}\colon F_X\to F_1,\qquad
+    F(k)=\freelift\sigma{\eta_{X'}\circ k}\colon F_1\to F_{X'},
+  \]
+  so that $\psres\sigma{F(i_0)}\circ\eta_X=\eta_1\circ i_0$ and
+  $\psres\sigma{F(k)}\circ\eta_1=\eta_{X'}\circ k$ (Lemma~\ref{lem:free-model-lift}(1)). By
+  Lemma~\ref{lem:free-complex-attach}, $F(i_0)$ attaches the cells $t'_a=\overline{\eta_1(t_a)}$
+  to $F_X$ along the cell data $\eta_X(\sdbd K)$ read in $F_X$
+  (Definition~\ref{def:free-complex-cells}), and $F(k)$ attaches the cells
+  $\overline{\eta_{X'}(c_a)}$ to $F_1$ along the cell data $\eta_1(\sdpairs K{i_0}t)$ read in $F_1$.
+
+  These are the two attachments of Lemma~\ref{lem:source-attachment-two-steps} for the source data
+  $K'=\sdread{\eta_X(K)}$ on $F_X$, whose sources are the cells $\overline{\eta_X(s_a)}$. The cell
+  data $\eta_X(\sdbd K)$ read in $F_X$ and $\sdbd{K'}$ have the set $A$ and the dimensions $n_a$;
+  the cell data $\eta_1(\sdpairs K{i_0}t)$ read in $F_1$ and $\sdpairs{K'}{F(i_0)}{t'}$ have the
+  set $A$ and the dimensions $n_a+1$. Their boundary data agree. At $a$, the boundary datum of
+  $\eta_X(\sdbd K)$ read in $F_X$ is $\eta_X(\modbdry s_a)=\modbdry\eta_X(s_a)$
+  (Lemma~\ref{lem:presheaf-bdry-of-map}) read in $F_X$ (Definition~\ref{def:bdry-of-restrict}),
+  which is $\modbdry\overline{\eta_X(s_a)}$: a boundary datum of $\psres\sigma{F_X}$ read in $F_X$
+  and read back in $\psres\sigma{F_X}$ is itself (Lemma~\ref{lem:cell-to-restrict-inv}), so
+  Lemma~\ref{lem:bdry-to-restrict-bdry}(3) applies. At $a$, the boundary datum of
+  $\eta_1(\sdpairs K{i_0}t)$ read in $F_1$ is the pair $(\overline{\eta_1(i_0(s_a))},t'_a)$, and
+  \[
+    \overline{\eta_1(i_0(s_a))}=\overline{\psres\sigma{F(i_0)}(\eta_X(s_a))}
+      =F(i_0)\bigl(\overline{\eta_X(s_a)}\bigr)
+  \]
+  by the square of $F(i_0)$ and Lemma~\ref{lem:cell-of-restrict-map}; this is the boundary datum
+  of $\sdpairs{K'}{F(i_0)}{t'}$ at $a$. By Lemma~\ref{lem:source-attachment-two-steps},
+  $F(k)\circ F(i_0)$ attaches the cells $\overline{\eta_{X'}(c_a)}$ to $F_X$ along $K'$.
+
+  Finally, $F(k)\circ F(i_0)=F(i)$. By Lemma~\ref{lem:presheaf-restrict-functorial} and the two
+  squares,
+  \[
+    \psres\sigma{(F(k)\circ F(i_0))}\circ\eta_X=\psres\sigma{F(k)}\circ\eta_1\circ i_0
+      =\eta_{X'}\circ k\circ i_0=\eta_{X'}\circ i,
+  \]
+  so $F(k)\circ F(i_0)=\freelift\sigma{\eta_{X'}\circ i}$ by Lemma~\ref{lem:free-model-lift}(2).
+\end{proof}
+
+\begin{corollary}[The free model of a relative $J_\sigma$-cell complex]
+  \label{cor:free-source-complex}
+  \lean{HomotopyHypothesis.SourceAttachments.freeLift}
+  \leanok
+  \uses{def:source-complex, def:free-model, def:free-model-lift, def:restrict-model,
+    def:model-cat}
+  Let $f\colon X\to Y$ be a morphism of models of $\gext E$ that is a relative $\Jsig$-cell
+  complex. Let $F_X$ and $F_Y$ be models of $\gext E'$, and let $\eta_X\colon X\to\psres\sigma{F_X}$
+  and $\eta_Y\colon Y\to\psres\sigma{F_Y}$ be morphisms of models that exhibit $F_X$ and $F_Y$ as
+  free models of $\gext E'$ on $X$ and on $Y$ along $\sigma$. Then the factorization
+  \[
+    F(f)=\freelift\sigma{\eta_Y\circ f}\colon F_X\to F_Y
+  \]
+  of $\eta_Y\circ f$ through $\eta_X$ (Definition~\ref{def:free-model-lift}) is a relative
+  $\Jsig$-cell complex of models of $\gext E'$.
+\end{corollary}
+
+\begin{proof}
+  \uses{lem:free-source-attachment, lem:free-chain-colimit, def:free-complex-chain,
+    def:free-stages-chain, def:source-complex, def:source-data-read, def:source-data-operations}
+  \leanok
+  Let $P$ be a presentation of $f$ (Definition~\ref{def:source-complex}), with stages
+  $\modstage Xn$, steps $x_n$, source data $K_n$, attached cells $c_{n,a}$ and legs $\lambda_n$.
+
+  First, let $(M_n,u_n)$ be the chosen free models of the stages of the chain of $P$, with
+  $(M_0,u_0)=(F_X,\eta_X)$ at stage $0$ (Definition~\ref{def:free-complex-chain}).
+
+  Next, the presentation of $F(f)$. Its chain is the chain of free models, with steps
+  $x'_n=\freelift\sigma{u_{n+1}\circ x_n}$ (Definition~\ref{def:free-stages-chain}). At step $n$ its
+  source data are $\sdread{u_n(K_n)}$ (Definitions~\ref{def:source-data-operations}
+  and~\ref{def:source-data-read}) and its cells are the cells $u_{n+1}(c_{n,a})$ read in $M_{n+1}$;
+  the step $x'_n$ attaches these cells along these source data by
+  Lemma~\ref{lem:free-source-attachment}, applied to the attachment $x_n$ and the units $u_n$ and
+  $u_{n+1}$. Its cocone is the cocone of free models $\ell$ into $F_Y$ for $\lambda$ and $\eta_Y$,
+  which is a colimit by Lemma~\ref{lem:free-chain-colimit}, since $\lambda$ is a colimit and $\eta_Y$
+  exhibits a free model. Finally, its leg at $0$ is
+  $\ell_0=\freelift\sigma{\eta_Y\circ\lambda_0}=\freelift\sigma{\eta_Y\circ f}=F(f)$, since
+  $\lambda_0=f$ and $u_0=\eta_X$.
+\end{proof}

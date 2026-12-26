@@ -1,0 +1,335 @@
+% Lean: HomotopyHypothesis/WeakStrict/StrictWeak.lean, Rectify.lean, ColimitClasses.lean,
+% Main.lean.
+\section{Strict implies weak}
+\label{sec:strict-weak}
+
+This section proves that the strict notions of Chapter~\ref{ch:cellular} imply the weak ones of
+Section~\ref{sec:weak-notions}. A morphism that adjoins exactly the fillers of filler data
+adjoins them up to two-cells (Theorem~\ref{thm:strict-weak-filling}). Out of a tabular globular
+extension, the classes of a colimit cocone of a cellular tower form a weak colimit
+(Theorem~\ref{thm:strict-weak-colimit}). So a relative cellular morphism out of a
+tabular globular extension has a weakly relative cellular class, and a cellular globular
+extension is weakly cellular (Corollary~\ref{cor:rel-cellular-weakly}). The proofs correct a
+morphism along a morphism bijective on objects (Lemma~\ref{lem:correction}) and use rigidity
+(Lemma~\ref{lem:rigidity}), with no cylinder construction (Remark~\ref{rem:no-cylinder}); the
+second proof also turns a cocone of $\ExtUp$ into a cocone of $\Ext$
+(Lemma~\ref{lem:rectify}). The section ends with a converse, used in
+Section~\ref{sec:weak-essential}: under a chain out of a tabular globular extension whose steps
+are surjective on objects, a cocone whose classes form a weak colimit and whose first leg is
+bijective on objects is a colimit in $\Ext$ (Lemma~\ref{lem:weak-colimit-strict}).
+
+\begin{theorem}[Strict implies weak for filling extensions]
+  \label{thm:strict-weak-filling}
+  \lean{HomotopyHypothesis.Globular.isWeakFillingBy_of_isFillingBy}
+  \leanok
+  \uses{def:is-filling-by, def:weak-filling, def:filler-data}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions and
+  $K \in \Fill(F)$. If $F$ adjoins exactly the fillers of $K$, then $F$ adjoins the fillers of
+  $K$ up to two-cells.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:filling-bijective, lem:correction, lem:extends-image-fillers, def:two-cell-of-equation,
+    def:two-cell-ops, def:two-cell, def:is-filling-by, def:extends, def:carried-fillers,
+    def:carries-fillers, def:weak-filling, def:joined}
+  \leanok
+  Write $K = (I, p, h)$, with $p_i$ at the object $Z_i$, and let
+  $G \colon \gext{E} \to \gext{D}$ be a morphism of globular extensions and $k$ a family of
+  fillers for $K$ along $G$.
+
+  Existence. By condition~(i) of Definition~\ref{def:is-filling-by} there is a morphism
+  $U \colon \gext{E}' \to \gext{D}$ that extends $G$ along $F$, carrying $h$ to $k$: $U \circ F =
+  G$, and $U(h_i) = k_i$ for every $i$ (Definition~\ref{def:extends}). The two-cell of the
+  equation $U \circ F = G$ (Definition~\ref{def:two-cell-of-equation}) has as its component at
+  $Z_i$ the transport morphism of the equation $U(F(Z_i)) = G(Z_i)$, so it carries the fillers of
+  $K$ to $k$: this is the equation $U(h_i) = k_i$, read through $U(F(Z_i)) = G(Z_i)$.
+
+  Uniqueness. Let $U, U' \colon \gext{E}' \to \gext{D}$ be morphisms with two-cells
+  $\alpha \colon U \circ F \natto G$ and $\alpha' \colon U' \circ F \natto G$ that carry the
+  fillers of $K$ to $k$. The morphism $F$ adjoins fillers, so it is injective and surjective on
+  objects (Lemma~\ref{lem:filling-bijective}). Lemma~\ref{lem:correction}(1), applied to $F$, to
+  $U'$, to $U \circ F$ and to the two-cell
+  $\delta = \alpha^{-1} \circ \alpha' \colon U' \circ F \natto G \natto U \circ F$
+  (Definition~\ref{def:two-cell-ops}), gives a morphism $M' \colon \gext{E}' \to \gext{D}$ with
+  $M' \circ F = U \circ F$ and a two-cell $\beta \colon U' \natto M'$ such that, for every object
+  $x$ of $\gext{E}$, the component $\beta_{F(x)}$ followed by the transport morphism of
+  $M'(F(x)) = U(F(x))$ is $\delta_x = \alpha_x^{-1} \circ \alpha'_x$. For every $i$, the
+  condition of the two-cell $\beta$ at the cell $h_i$ (Definition~\ref{def:two-cell}) gives,
+  read through $M'(F(Z_i)) = U(F(Z_i))$,
+  \[
+    \begin{aligned}
+      M'(h_i) &= \beta_{F(Z_i)} \circ U'(h_i)
+        = \alpha_{Z_i}^{-1} \circ \alpha'_{Z_i} \circ U'(h_i)
+        = \alpha_{Z_i}^{-1} \circ k_i\\
+      &= \alpha_{Z_i}^{-1} \circ \alpha_{Z_i} \circ U(h_i) = U(h_i) .
+    \end{aligned}
+  \]
+  So $M'$ extends $U \circ F$ along $F$, carrying $h$ to the image fillers $U(h)$
+  (Definitions~\ref{def:extends} and~\ref{def:carried-fillers}(3)), and so does $U$
+  (Lemma~\ref{lem:extends-image-fillers}). By condition~(ii) of
+  Definition~\ref{def:is-filling-by}, $M' = U$; hence $\beta$ is a two-cell $U' \natto U$, and
+  $U' \joined U$, which is condition~(2) of Definition~\ref{def:weak-filling}. No hypothesis on
+  $\gext{E}$ is used.
+\end{proof}
+
+\begin{definition}[Reflecting fillers]
+  \label{def:reflects-fillers}
+  \lean{HomotopyHypothesis.Globular.ReflectsFillers}
+  \leanok
+  \uses{def:parallel-pair, def:filler, def:image-pair, def:image-filler, def:globular-functor}
+  A morphism $P \colon \gext{L} \to \gext{W}$ of globular extensions \emph{reflects fillers} if
+  for every parallel pair $q$ of $\gext{L}$ and every filler $\varphi$ of the parallel pair
+  $P(q)$ of $\gext{W}$ there is a filler $\psi$ of $q$ whose image $P(\psi)$
+  (Definition~\ref{def:image-filler}) is $\varphi$.
+\end{definition}
+
+\begin{lemma}[Rectification]
+  \label{lem:rectify}
+  \lean{HomotopyHypothesis.Globular.exists_rectified}
+  \leanok
+  \uses{def:cellular-tower, def:reflects-fillers, def:class-functor, def:chain-cocone,
+    def:ext-up-to, def:ext-cat}
+  Let $\celltower{T}$ be a cellular tower from a globular extension $\gext{E}$, with chain
+  $\chain{\gext{E}}$, objects $\gext{E}_n$ and steps $F_n \colon \gext{E}_n \to \gext{E}_{n+1}$.
+  Let $P \colon \gext{L} \to \gext{W}$ be a morphism of globular extensions that reflects
+  fillers, let $\delta$ be a cocone under the chain of classes $\cls{\chain{\gext{E}}}$ in
+  $\ExtUp$ with vertex $\gext{W}$, and let $\ell_0 \colon \gext{E} \to \gext{L}$ be a morphism of
+  globular extensions with $\cls{P \circ \ell_0} = \delta_0$. Then there is a cocone $\ell$
+  under $\chain{\gext{E}}$ in $\Ext$ with vertex $\gext{L}$, whose leg at $0$ is $\ell_0$, such
+  that $\cls{P \circ \ell_n} = \delta_n$ for every natural number $n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:strict-weak-filling, lem:extends-postcomp, lem:image-cell-composite,
+    def:reflects-fillers, def:is-filling-by, def:extends, def:filler-family, def:carried-fillers,
+    def:carries-fillers, def:weak-filling, def:two-cell-of-equation, def:two-cell-ops,
+    def:class-functor, def:ext-up-to, def:chain-cocone, def:cellular-tower}
+  \leanok
+  Let $K_n = (I_n, p_n, h_n)$ be the filler data of $\celltower{T}$, so that $F_n$ adjoins
+  exactly the fillers $h_{n,i}$ of the pairs $F_n(p_{n,i})$, where $p_{n,i}$ is at the object
+  $Z_{n,i}$ of $\gext{E}_n$ (Definition~\ref{def:cellular-tower}). Choose for every $n$ a
+  morphism $\delta'_n \colon \gext{E}_n \to \gext{W}$ with $\cls{\delta'_n} = \delta_n$
+  (Definition~\ref{def:ext-up-to}). The legs $\ell_n$ are built by recursion on $n$, together
+  with the equation $\cls{P \circ \ell_n} = \delta_n$; at $n = 0$ the leg $\ell_0$ and the
+  equation are given.
+
+  Step 1: a two-cell. Let $\ell_n$ satisfy $\cls{P \circ \ell_n} = \delta_n$. Since $\delta$ is a
+  cocone under $\cls{\chain{\gext{E}}}$, whose steps are the classes $\cls{F_n}$
+  (Definition~\ref{def:class-functor}),
+  $\cls{P \circ \ell_n} = \delta_n = \delta_{n+1} \circ \cls{F_n} =
+  \cls{\delta'_{n+1} \circ F_n}$. So there is a two-cell
+  $\kappa \colon P \circ \ell_n \natto \delta'_{n+1} \circ F_n$.
+
+  Step 2: the fillers. The image fillers $\delta'_{n+1}(h_{n,i})$ form a family of fillers for
+  $K_n$ along $\delta'_{n+1} \circ F_n$ (Definition~\ref{def:carried-fillers}(3)). Moved back
+  along $\kappa$, they give the fillers
+  $k_i = \kappa_{Z_{n,i}}^{-1} \circ \delta'_{n+1}(h_{n,i})$ of the pairs
+  $(P \circ \ell_n)(p_{n,i})$ (Remark~\ref{rem:filler-moves}), which are the pairs
+  $P(\ell_n(p_{n,i}))$ (Lemma~\ref{lem:image-cell-composite}(2)). Since $P$ reflects fillers,
+  there are fillers $k'_i$ of the pairs $\ell_n(p_{n,i})$ with $P(k'_i) = k_i$; they form a
+  family $k'$ of fillers for $K_n$ along $\ell_n$ (Definition~\ref{def:filler-family}).
+
+  Step 3: the next leg. Since $F_n$ adjoins exactly the fillers of $K_n$, there is a morphism
+  $\ell_{n+1} \colon \gext{E}_{n+1} \to \gext{L}$ that extends $\ell_n$ along $F_n$, carrying
+  $h_n$ to $k'$ (condition~(i) of Definition~\ref{def:is-filling-by}). In particular
+  $\ell_{n+1} \circ F_n = \ell_n$ (Definition~\ref{def:extends}), so the legs form a cocone
+  (Definition~\ref{def:chain-cocone}).
+
+  Step 4: $\cls{P \circ \ell_{n+1}} = \delta_{n+1}$. By Lemma~\ref{lem:extends-postcomp}, the
+  composite $P \circ \ell_{n+1}$ extends $P \circ \ell_n$ along $F_n$, carrying $h_n$ to
+  $P(k') = k$. So the two-cell of the equation $P \circ \ell_{n+1} \circ F_n = P \circ \ell_n$
+  (Definition~\ref{def:two-cell-of-equation}), whose components are transport morphisms, carries
+  the fillers of $K_n$ to $k$ (Definition~\ref{def:carries-fillers}). The morphism
+  $\delta'_{n+1}$, with the two-cell
+  $\kappa^{-1} \colon \delta'_{n+1} \circ F_n \natto P \circ \ell_n$
+  (Definition~\ref{def:two-cell-ops}), also carries them to $k$, since
+  $\kappa_{Z_{n,i}}^{-1} \circ \delta'_{n+1}(h_{n,i}) = k_i$ by the definition of $k_i$. The
+  morphism $F_n$ adjoins the fillers of $K_n$ up to two-cells
+  (Theorem~\ref{thm:strict-weak-filling}), so condition~(2) of
+  Definition~\ref{def:weak-filling}, at the morphism $P \circ \ell_n$ and the family $k$, gives
+  $P \circ \ell_{n+1} \joined \delta'_{n+1}$, that is,
+  $\cls{P \circ \ell_{n+1}} = \cls{\delta'_{n+1}} = \delta_{n+1}$. No hypothesis on $\gext{E}$
+  is used.
+\end{proof}
+
+\begin{lemma}[Strict agreement along a chain]
+  \label{lem:strict-agreement}
+  \lean{HomotopyHypothesis.Globular.comp_leg_eq_of_joined}
+  \leanok
+  \uses{def:tabular, def:chain, def:chain-cocone, def:joined, def:ext-cat, def:globular-functor}
+  Let $\gext{E}$ be a tabular globular extension and $\chain{\gext{E}}$ a chain in $\Ext$
+  starting at $\gext{E}$, with objects $\gext{E}_n$ and steps
+  $F_n \colon \gext{E}_n \to \gext{E}_{n+1}$ that are surjective on objects. Let $\gamma$ be a
+  cocone under $\chain{\gext{E}}$ in $\Ext$ with vertex $\gext{L}$, and let
+  $M, M' \colon \gext{L} \to \gext{W}$ be morphisms of globular extensions such that
+  $M \circ \gamma_0 = M' \circ \gamma_0$ and $M \circ \gamma_{n+1} \joined M' \circ \gamma_{n+1}$
+  for every natural number $n$. Then $M \circ \gamma_n = M' \circ \gamma_n$ for every natural
+  number $n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:rigidity, lem:tabular-of-obj-surjective, def:tower-composite, def:chain-cocone}
+  \leanok
+  By induction on $n$. For $n = 0$ this is the hypothesis. Suppose that
+  $M \circ \gamma_n = M' \circ \gamma_n$. The composite $\chupto{F}{n} \colon \gext{E} \to
+  \gext{E}_n$ of the first $n$ steps (Definition~\ref{def:tower-composite}) is surjective on
+  objects, as a composite of morphisms surjective on objects, so $\gext{E}_n$ is tabular
+  (Lemma~\ref{lem:tabular-of-obj-surjective}). The morphisms $M \circ \gamma_{n+1}$ and
+  $M' \circ \gamma_{n+1}$ agree after the step $F_n$: by the cocone equation
+  $\gamma_{n+1} \circ F_n = \gamma_n$ (Definition~\ref{def:chain-cocone}) and the induction
+  hypothesis,
+  $M \circ \gamma_{n+1} \circ F_n = M \circ \gamma_n = M' \circ \gamma_n
+  = M' \circ \gamma_{n+1} \circ F_n$. They are joined by hypothesis, and $F_n$ is surjective on
+  objects with a tabular source, so $M \circ \gamma_{n+1} = M' \circ \gamma_{n+1}$ by
+  Lemma~\ref{lem:rigidity}.
+\end{proof}
+
+\begin{theorem}[Colimits of cellular towers are weak colimits]
+  \label{thm:strict-weak-colimit}
+  \lean{HomotopyHypothesis.Globular.isWeakColimit_cls}
+  \leanok
+  \uses{def:tabular, def:cellular-tower, def:chain-colimit, def:class-functor, def:weak-colimit}
+  Let $\gext{E}$ be a tabular globular extension, $\celltower{T}$ a cellular tower from
+  $\gext{E}$ with chain $\chain{\gext{E}}$, and $\gamma$ a colimit cocone under
+  $\chain{\gext{E}}$ in $\Ext$ with vertex $\gext{L}$. Then the cocone of classes $\cls{\gamma}$
+  is a weak colimit of the chain of classes $\cls{\chain{\gext{E}}}$.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:rectify, lem:correction, lem:joined-comp, lem:strict-agreement,
+    thm:rel-cellular-bijective, lem:filling-bijective, lem:chain-colimit-hom-ext,
+    lem:image-cell-composite, def:reflects-fillers, def:rel-cellular, def:is-rel-cellular,
+    def:is-filling, def:chain-colimit, def:class-functor, def:ext-up-to, def:joined}
+  \leanok
+  Write $F_n$ for the steps of $\celltower{T}$. Let $\delta$ be a cocone under
+  $\cls{\chain{\gext{E}}}$ in $\ExtUp$ with vertex $\gext{W}$.
+
+  Existence. The identity of $\gext{W}$ reflects fillers (Definition~\ref{def:reflects-fillers}):
+  a filler of the pair $\id_{\gext{W}}(q) = q$ is its own image under $\id_{\gext{W}}$
+  (Lemma~\ref{lem:image-cell-composite}(1)). Let $\ell_0 \colon \gext{E} \to \gext{W}$ be a
+  morphism with $\cls{\ell_0} = \delta_0$ (Definition~\ref{def:ext-up-to}).
+  Lemma~\ref{lem:rectify}, applied to $\celltower{T}$, to $P = \id_{\gext{W}}$, to $\delta$ and
+  to $\ell_0$, gives a cocone $\ell$ under $\chain{\gext{E}}$ in $\Ext$ with vertex $\gext{W}$ and
+  $\cls{\ell_n} = \delta_n$ for every $n$. Since $\gamma$ is a colimit
+  (Definition~\ref{def:chain-colimit}), there is a morphism $m \colon \gext{L} \to \gext{W}$ with
+  $m \circ \gamma_n = \ell_n$ for every $n$, so that
+  $\cls{m} \circ \cls{\gamma_n} = \cls{\ell_n} = \delta_n$.
+
+  Uniqueness. Let $m' \colon \gext{L} \to \gext{W}$ be a morphism of $\ExtUp$ with
+  $m' \circ \cls{\gamma_n} = \delta_n$ for every $n$, and $M$ a morphism with $\cls{M} = m'$.
+  Then $\cls{M \circ \gamma_n} = \delta_n = \cls{m \circ \gamma_n}$, so
+  $M \circ \gamma_n \joined m \circ \gamma_n$ for every $n$. The pair $(\celltower{T}, \gamma)$
+  is a presentation of $\gamma_0$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}), so $\gamma_0$ is relative cellular
+  (Definition~\ref{def:is-rel-cellular}), hence injective and surjective on objects
+  (Theorem~\ref{thm:rel-cellular-bijective}). Lemma~\ref{lem:correction}(2), applied to
+  $\gamma_0$, to $M$ and to $m \circ \gamma_0$, gives a morphism
+  $M'' \colon \gext{L} \to \gext{W}$ with $M'' \circ \gamma_0 = m \circ \gamma_0$ and
+  $M \joined M''$. Then $M'' \circ \gamma_{n+1} \joined M \circ \gamma_{n+1} \joined m \circ
+  \gamma_{n+1}$ for every $n$ (Lemma~\ref{lem:joined-comp} and Definition~\ref{def:joined}).
+  The steps $F_n$ adjoin fillers (Definition~\ref{def:is-filling}), so they are surjective on
+  objects (Lemma~\ref{lem:filling-bijective}), and Lemma~\ref{lem:strict-agreement}, applied to
+  $M''$ and $m$, gives $M'' \circ \gamma_n = m \circ \gamma_n$ for every $n$. Hence $M'' = m$
+  (Lemma~\ref{lem:chain-colimit-hom-ext}), and $m' = \cls{M} = \cls{M''} = \cls{m}$.
+\end{proof}
+
+\begin{remark}[No cylinder]
+  \label{rem:no-cylinder}
+  The proofs of Theorems~\ref{thm:strict-weak-filling} and~\ref{thm:strict-weak-colimit}
+  construct no globular extension. In particular they use no cylinder of a globular extension
+  $\gext{D}$, a globular extension whose objects are the isomorphisms of $\gext{D}$ and whose
+  morphisms are commuting squares, through which a two-cell between morphisms into $\gext{D}$
+  becomes a single morphism, to which the strict universal properties apply. Instead, a morphism
+  is corrected along a morphism injective and surjective on objects until it agrees with another
+  morphism after it (Lemma~\ref{lem:correction}), and two joined morphisms that agree after a
+  morphism surjective on objects out of a tabular globular extension are equal
+  (Lemma~\ref{lem:rigidity}). The proof of Theorem~\ref{thm:strict-weak-filling} uses only the
+  first of these two steps and needs no hypothesis on the source;
+  the proof of Theorem~\ref{thm:strict-weak-colimit} uses both, and the theorem assumes its
+  source tabular for the second.
+\end{remark}
+
+\begin{corollary}[Relative cellular morphisms are weakly relative cellular]
+  \label{cor:rel-cellular-weakly}
+  \lean{HomotopyHypothesis.Globular.isWeaklyRelCellular_of_isRelativeCellular,
+    HomotopyHypothesis.Globular.isWeaklyCellular_of_isCellular}
+  \leanok
+  \uses{def:tabular, def:is-rel-cellular, def:weakly-rel-cellular, def:cellular,
+    def:weakly-cellular, def:ext-class}
+  \begin{enumerate}
+    \item[(1)] Let $\gext{E}$ be a tabular globular extension and
+      $F \colon \gext{E} \to \gext{E}'$ a relative cellular morphism of globular extensions.
+      Then the class $\cls{F}$ is weakly relative cellular.
+    \item[(2)] Every cellular globular extension is weakly cellular.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \uses{thm:strict-weak-filling, thm:strict-weak-colimit, thm:completion-tabular, def:rel-cellular,
+    def:is-rel-cellular, def:cellular, def:cellular-over, def:weakly-rel-cellular,
+    def:weakly-cellular, def:class-functor}
+  \leanok
+  (1) Let $(\celltower{T}, \lambda)$ be a presentation of $F$
+  (Definitions~\ref{def:is-rel-cellular} and~\ref{def:rel-cellular}), with chain
+  $\chain{\gext{E}}$ and steps $F_n$ that adjoin exactly the fillers of filler data $K_n$. The
+  chain of classes $\cls{\chain{\gext{E}}}$ has the steps $\cls{F_n}$
+  (Definition~\ref{def:class-functor}), and each $F_n$ adjoins the fillers of $K_n$ up to
+  two-cells (Theorem~\ref{thm:strict-weak-filling}). The cocone of classes $\cls{\lambda}$ is a
+  weak colimit of $\cls{\chain{\gext{E}}}$ (Theorem~\ref{thm:strict-weak-colimit}, since
+  $\gext{E}$ is tabular), and its leg at $0$ is $\cls{\lambda_0} = \cls{F}$. So $\cls{F}$ is
+  weakly relative cellular (Definition~\ref{def:weakly-rel-cellular}).
+
+  (2) Let $\gext{C}$ be cellular: there are a globular completion $\Theta$ and a relative
+  cellular morphism $F \colon \Theta \to \gext{C}$ (Definitions~\ref{def:cellular}
+  and~\ref{def:cellular-over}). The completion $\Theta$ is tabular
+  (Theorem~\ref{thm:completion-tabular}), so $\cls{F}$ is weakly relative cellular by~(1), and
+  $\gext{C}$ is weakly cellular (Definition~\ref{def:weakly-cellular}).
+\end{proof}
+
+\begin{lemma}[A weak colimit with a bijective first leg is a colimit]
+  \label{lem:weak-colimit-strict}
+  \lean{HomotopyHypothesis.Globular.isColimit_of_isWeakColimit_cls}
+  \leanok
+  \uses{def:tabular, def:chain, def:chain-cocone, def:chain-colimit, def:class-functor,
+    def:weak-colimit, def:globular-functor, def:ext-cat}
+  Let $\gext{E}$ be a tabular globular extension and $\chain{\gext{E}}$ a chain in $\Ext$
+  starting at $\gext{E}$, with objects $\gext{E}_n$ and steps
+  $F_n \colon \gext{E}_n \to \gext{E}_{n+1}$ that are surjective on objects. Let $\gamma$ be a
+  cocone under $\chain{\gext{E}}$ in $\Ext$ with vertex $\gext{L}$ whose leg
+  $\gamma_0 \colon \gext{E} \to \gext{L}$ is injective and surjective on objects. If the cocone
+  of classes $\cls{\gamma}$ is a weak colimit of the chain of classes $\cls{\chain{\gext{E}}}$,
+  then $\gamma$ is a colimit cocone in $\Ext$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:correction, lem:rigidity, lem:tabular-of-obj-surjective, def:tower-composite,
+    def:weak-colimit, def:chain-colimit, def:class-functor, def:ext-up-to, def:joined}
+  \leanok
+  Let $\delta$ be a cocone under $\chain{\gext{E}}$ in $\Ext$ with vertex $\gext{W}$. Its cocone
+  of classes $\cls{\delta}$ is a cocone under $\cls{\chain{\gext{E}}}$
+  (Definition~\ref{def:class-functor}), so there is exactly one morphism
+  $m \colon \gext{L} \to \gext{W}$ of $\ExtUp$ with $m \circ \cls{\gamma_n} = \cls{\delta_n}$
+  for every $n$ (Definition~\ref{def:weak-colimit}). Let $M$ be a morphism with $\cls{M} = m$
+  (Definition~\ref{def:ext-up-to}). Then $M \circ \gamma_0 \joined \delta_0$, and since
+  $\gamma_0$ is injective and surjective on objects, Lemma~\ref{lem:correction}(2) gives a
+  morphism $M' \colon \gext{L} \to \gext{W}$ with $M' \circ \gamma_0 = \delta_0$ and
+  $M \joined M'$.
+
+  Existence: $M' \circ \gamma_n = \delta_n$ for every $n$, by induction on $n$. The case
+  $n = 0$ holds by construction. Suppose that $M' \circ \gamma_n = \delta_n$. The composite
+  $\chupto{F}{n} \colon \gext{E} \to \gext{E}_n$ of the first $n$ steps
+  (Definition~\ref{def:tower-composite}) is surjective on objects, so $\gext{E}_n$ is tabular
+  (Lemma~\ref{lem:tabular-of-obj-surjective}). The morphisms $M' \circ \gamma_{n+1}$ and
+  $\delta_{n+1}$ agree after $F_n$, since
+  $M' \circ \gamma_{n+1} \circ F_n = M' \circ \gamma_n = \delta_n = \delta_{n+1} \circ F_n$, and
+  they are joined, since $\cls{M'} = \cls{M} = m$ gives
+  $\cls{M' \circ \gamma_{n+1}} = m \circ \cls{\gamma_{n+1}} = \cls{\delta_{n+1}}$. As $F_n$
+  is surjective on objects, Lemma~\ref{lem:rigidity} gives
+  $M' \circ \gamma_{n+1} = \delta_{n+1}$.
+
+  Uniqueness: let $M'' \colon \gext{L} \to \gext{W}$ satisfy $M'' \circ \gamma_n = \delta_n$ for
+  every $n$. Then $\cls{M''}$ and $\cls{M'}$ both satisfy the equations that determine $m$, so
+  $\cls{M''} = \cls{M'}$, that is, $M'' \joined M'$. Moreover
+  $M'' \circ \gamma_0 = \delta_0 = M' \circ \gamma_0$, and $\gamma_0$ is surjective on objects
+  with the tabular source $\gext{E}$, so $M'' = M'$ by Lemma~\ref{lem:rigidity}.
+\end{proof}

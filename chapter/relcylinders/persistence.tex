@@ -1,0 +1,829 @@
+% Section "Values, cylinders and fillers along a morphism of presented extensions" of the chapter "Relative cylinders".
+% Lean: HomotopyHypothesis/RelativeCylinder/PersistenceMatching.lean, PersistenceValues.lean,
+% PersistenceConjugates.lean, PersistenceCompatible.lean, Persistence.lean,
+% PersistenceRepresentable.lean and PersistenceFillers.lean.
+\section{Values, cylinders and fillers along a morphism of presented extensions}
+\label{sec:relcylinders-persistence}
+
+This section shows that values, cylinders of pairs, canonical cells and fillers are carried along
+a morphism of presented extensions, when the filler set over the target extends the filler set
+over the source.
+
+The comparison is stated for two pairs of complexes, one over each extension, whose attached
+cells correspond under a bijection of indices. As in Section~\ref{sec:relcylinders-basechange},
+for a morphism of globular extensions $\sigma\colon\gext E\to\gext E'$ and a model $Y$ of
+$\gext E'$, the $k$-cells of $Y$ are read as $k$-cells of the restriction $\psres\sigma Y$, and
+conversely, through the identification of Definition~\ref{def:cell-to-restrict}. For a morphism of
+models $g\colon V\to\psres\sigma Y$ of $\gext E$ and a $k$-cell $x$ of $V$, we write $g(x)$ both
+for the $k$-cell of $\psres\sigma Y$ and for the $k$-cell of $Y$ that it is read as; the statements
+say in words on which side a cell is read. Every statement repeats its hypotheses.
+
+\subsection{Matchings of pairs}
+
+\begin{definition}[Matchings of pairs]
+  \label{def:pair-matching}
+  \lean{HomotopyHypothesis.Model.ComplexPair.Matching}
+  \leanok
+  \uses{def:globular-functor, def:complex-pair, def:restrict-model,
+    def:model-cat, def:cell-to-restrict}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions. Let $(Z,A)$ be a pair
+  of complexes over $\gext E$ (Definition~\ref{def:complex-pair}), where $Z$ has the set of indices
+  $I$ and the attached cells $z_a$, $a\in I$, and let $(Z',A')$ be a pair of complexes over
+  $\gext E'$, where $Z'$ has the set of indices $I'$ and the attached cells $z'_{a'}$, $a'\in I'$.
+  Let $\eta\colon Z\to\psres\sigma{Z'}$ be a morphism of models of $\gext E$. A \emph{matching} of
+  $(Z,A)$ with $(Z',A')$ along $\eta$ is a bijection $e\colon I\to I'$ such that, for every
+  $a\in I$,
+  \[
+    \eta(z_a)=z'_{e(a)}
+    \qquad\text{and}\qquad
+    a\in A\ \text{if and only if}\ e(a)\in A'.
+  \]
+  In the first equation the cell $\eta(z_a)$ of $\psres\sigma{Z'}$ is read as a cell of $Z'$
+  (Definition~\ref{def:cell-to-restrict}); in particular $z'_{e(a)}$ has the dimension of $z_a$.
+  We write $(e,\eta)$ for the matching.
+\end{definition}
+
+\begin{remark}[Two kinds of matchings]
+  \label{rem:pair-matching}
+  Two kinds of matchings occur in the chapter and in the later ones. First, let $\eta$ exhibit
+  $Z'$ as a free model of $\gext E'$ on $Z$ along $\sigma$, and give $Z'$ the presentation of
+  Definition~\ref{def:free-complex}, whose set of indices is $I$. By
+  Theorem~\ref{thm:free-complex}, the attached cell of $a$ for that presentation is $\eta(z_a)$, and
+  $A$ is closed for it, so the identity of $I$ is a matching of $(Z,A)$ with $(Z',A)$ along $\eta$.
+  This matching compares the cylinder of a pair with the cylinder of its free model along $\sigma$.
+  Second, for a marking $S$ of a table $T$, the pairs $(\trepin{\gext E}T,\tidx S)$ and
+  $(\trepin{\gext E'}T,\tidx S)$ of representable complexes
+  (Definition~\ref{def:representable-complex}) are matched along the comparison morphism
+  $\repcmp\sigma T$ by the bijection that sends the index of a cell of $\gs T$ over $\gext E$ to the
+  index of the same cell over $\gext E'$; this is Step~1 of the proof of
+  Lemma~\ref{lem:persist-canonical}. The presentation of $\trepin{\gext E'}T$ in this
+  second matching is the one fixed in Definition~\ref{def:representable-complex}, not the
+  presentation of the free model, and the canonical cells over $\gext E'$ are defined with it. The
+  notion of a matching covers both cases.
+\end{remark}
+
+\begin{definition}[The restriction of a cylinder datum along a matching]
+  \label{def:matching-restriction}
+  \lean{HomotopyHypothesis.Model.PairCylDatum.restrictAlong,
+    HomotopyHypothesis.Model.PairCylDatum.restrictAlong_agree}
+  \leanok
+  \uses{def:pair-matching, def:pair-cylinder-datum, def:restrict-model, def:cell-to-restrict,
+    def:model-cat}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions, $(Z,A)$ a pair of
+  complexes over $\gext E$ with set of indices $I$ and attached cells $z_a$, $(Z',A')$ a pair of
+  complexes over $\gext E'$ with attached cells $z'_{a'}$, $\eta\colon Z\to\psres\sigma{Z'}$ a
+  morphism of models of $\gext E$ and $(e,\eta)$ a matching of $(Z,A)$ with $(Z',A')$ along $\eta$.
+  Let $Y$ be a model of $\gext E'$ and $d'=(f'_0,f'_1,x')$ a cylinder datum for $(Z',A')$ in $Y$
+  (Definition~\ref{def:pair-cylinder-datum}). The \emph{restriction} of $d'$ along the matching is
+  the triple
+  \[
+    \dpull\eta{d'}=\bigl(\psres\sigma{f'_0}\circ\eta,\ \psres\sigma{f'_1}\circ\eta,\
+      (x'_{e(a)})_{a\in I\setminus A}\bigr),
+  \]
+  whose bottom and top are morphisms of models $Z\to\psres\sigma Y$ of $\gext E$, and whose
+  component at an index $a\notin A$ is the cell $x'_{e(a)}$ of $Y$ read as a cell of
+  $\psres\sigma Y$. It is a cylinder datum for $(Z,A)$ in $\psres\sigma Y$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:cell-to-restrict-map, lem:cell-to-restrict-inv}
+  We check the two conditions of Definition~\ref{def:pair-cylinder-datum}(1). Let $a\in I$ and let
+  $k$ be the dimension of $z_a$. By the definition of a matching, $z'_{e(a)}$ is a $k$-cell, so
+  for $a\notin A$ the component $x'_{e(a)}$ is a $(k+1)$-cell, as a component at $a$ must be. Let
+  $a\in A$; we show that the bottom and the top of $\dpull\eta{d'}$ agree at $z_a$.
+
+  Step 1. The index $e(a)$ lies in $A'$, so $f'_0(z'_{e(a)})=f'_1(z'_{e(a)})$ because $d'$ is a
+  cylinder datum, and $z'_{e(a)}$ is $\eta(z_a)$ read in $Z'$.
+
+  Step 2. For $i=0,1$, the morphism $\psres\sigma{f'_i}$ sends a cell of $\psres\sigma{Z'}$ to the
+  image under $f'_i$ of the cell of $Z'$ that it is read as, read in $\psres\sigma Y$
+  (Lemma~\ref{lem:cell-to-restrict-map}(1) and Lemma~\ref{lem:cell-to-restrict-inv}). Hence
+  \[
+    \bigl(\psres\sigma{f'_i}\circ\eta\bigr)(z_a)=f'_i\bigl(z'_{e(a)}\bigr)
+    \quad\text{read in }\psres\sigma Y ,
+  \]
+  and the two sides for $i=0$ and $i=1$ agree by Step~1.
+\end{proof}
+
+\begin{remark}[The dimensions of the components]
+  \label{rem:matching-restriction-encoding}
+  In the formalization an attached cell is an element of the set of all cells, a pair of a
+  dimension and a cell, and the first condition of a matching is an equation of such pairs. The
+  component of $\dpull\eta{d'}$ at $a$ is therefore $x'_{e(a)}$ transported along the equation of
+  dimensions that this equation contains; the transport occurs inside the definition and in no
+  statement. The restriction uses neither the bijectivity of $e$ nor composition operations.
+\end{remark}
+
+\subsection{Values and cylinders along a matching}
+
+\begin{lemma}[Subcomplexes along a matching]
+  \label{lem:matching-subcomplexes}
+  \lean{HomotopyHypothesis.Globular.FillerSet.mem_iff_of_matching}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:complex-pair,
+    def:pair-matching, def:cell-to-restrict}
+  Let $\Theta$ be a globular completion, $\gext E$ and $\gext E'$ presented extensions over
+  $\Theta$, and $(\sigma,\gamma)\colon\gext E\to\gext E'$ a morphism of presented extensions
+  (Definition~\ref{def:presented-hom}). Let $(Z,A)$ be a pair of complexes over $\gext E$,
+  $(Z',A')$ a pair of complexes over $\gext E'$, $\eta\colon Z\to\psres\sigma{Z'}$ a morphism of
+  models of $\gext E$, and $(e,\eta)$ a matching of $(Z,A)$ with $(Z',A')$ along $\eta$
+  (Definition~\ref{def:pair-matching}). A cell $z$ of $Z$ lies in $\subon ZA$ if and only if
+  $\eta(z)$, read as a cell of $Z'$, lies in $\subon{Z'}{A'}$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:membership, thm:subterms-injective, lem:presented-cellular, lem:complex-attached-cells}
+  By Theorem~\ref{thm:membership}(1), a cell lies in the subcomplex exactly when every attached
+  subterm of it lies in the closed set of the pair. The morphism $\eta$ sends the attached cell of
+  every index $a\in I$ to an attached cell of $Z'$, namely $z'_{e(a)}$, so
+  Theorem~\ref{thm:subterms-injective}(a) applies to $p=\eta$: the subterms of $\eta(z)$ are the
+  cells $\eta(y)$ for the subterms $y$ of $z$. Since $e$ is injective and attached cells of
+  distinct indices of $Z'$ are distinct (Lemma~\ref{lem:complex-attached-cells}, which applies since
+  $\gext E'$ is cellular by Lemma~\ref{lem:presented-cellular}), $\eta$ sends attached cells of
+  distinct indices to distinct cells, so $\eta$ is injective on cells
+  (Theorem~\ref{thm:subterms-injective}(b)). Hence an attached cell $z'_{a'}$ of $Z'$ is of the form
+  $\eta(y)$ only for $y=z_a$ with $e(a)=a'$: the index $a=e^{-1}(a')$ exists because $e$ is a
+  bijection, and $\eta(y)=z'_{e(a)}=\eta(z_a)$ gives $y=z_a$. So the attached subterms of
+  $\eta(z)$ are the indices $e(a)$ for the attached subterms $a$ of $z$, and the condition $a\in A$
+  if and only if $e(a)\in A'$ of the matching finishes the proof.
+\end{proof}
+
+The next lemma compares, at one cell, the conjugates and the compatibility of the restriction of a
+cylinder datum along a matching with those of the datum itself. The later results of the section
+apply it at each cell.
+
+\begin{lemma}[Conjugates and compatibility along a matching at one cell]
+  \label{lem:matching-conjugates}
+  \lean{HomotopyHypothesis.Globular.FillerSet.conjByValues_restrictAlong,
+    HomotopyHypothesis.Globular.FillerSet.isCompatibleAt_restrictAlong_iff}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:complex-pair,
+    def:pair-matching, def:matching-restriction, def:composition-operations, def:ops-image,
+    def:filler-set, def:pair-cylinder-datum, def:pair-values, def:family-compatible-at,
+    def:iterated-face, def:cell-to-restrict}
+  Let $\Theta$ be a globular completion, $\gext E$ and $\gext E'$ presented extensions over
+  $\Theta$, $(\sigma,\gamma)\colon\gext E\to\gext E'$ a morphism of presented extensions, $\cops$
+  composition operations on $\gext E$, $\Phi$ a filler set on $\gext E$ for $\cops$, and $\Phi'$ a
+  filler set on $\gext E'$ for $\opsimg\sigma\cops$ (Definition~\ref{def:ops-image}). Let $(Z,A)$
+  be a pair of complexes over $\gext E$, $(Z',A')$ a pair of complexes over $\gext E'$,
+  $\eta\colon Z\to\psres\sigma{Z'}$ a morphism of models of $\gext E$, and $(e,\eta)$ a matching of
+  $(Z,A)$ with $(Z',A')$ along $\eta$. Let $Y$ be a model of $\gext E'$, $d'=(f'_0,f'_1,x')$ a
+  cylinder datum for $(Z',A')$ in $Y$, and $\dpull\eta{d'}$ its restriction along the matching
+  (Definition~\ref{def:matching-restriction}). Values, conjugates by the values and compatibility of
+  $\dpull\eta{d'}$ are relative to $\Phi$, formed in $\psres\sigma Y$ with $\cops$ and relative to
+  $\subon ZA$; those of $d'$ are relative to $\Phi'$, formed in $Y$ with $\opsimg\sigma\cops$ and
+  relative to $\subon{Z'}{A'}$ (Definitions~\ref{def:pair-values}
+  and~\ref{def:family-compatible-at}). For a cell $u$ of $Z$ we read $\eta(u)$ as a cell of $Z'$.
+  Let $y$ be a $k$-cell of $Z$, and suppose that every proper face $u$ of $y$ outside $\subon ZA$
+  satisfies the following two conditions.
+  \begin{enumerate}
+    \item[(i)] The value $\dval{\dpull\eta{d'}}u$ is defined, and $\dval{d'}{\eta(u)}$ is defined
+      and equals it, read as a cell of $Y$.
+    \item[(ii)] If $\eta(u)$ lies outside $\subon{Z'}{A'}$, then the values of $d'$ are compatible
+      with $d'$ at $\eta(u)$.
+  \end{enumerate}
+  Then the following hold.
+  \begin{enumerate}
+    \item[(a)] The conjugate of the bottom of $\dpull\eta{d'}$ at $y$ along $y$ by the values of
+      $\dpull\eta{d'}$, read as a cell of $Y$, is the conjugate of $f'_0(\eta(y))$ along $\eta(y)$
+      by the values of $d'$:
+      \[
+        \cnjf{(\psres\sigma{f'_0}\circ\eta)(y)}{\dvals{\dpull\eta{d'}}}
+          =\cnjf{f'_0(\eta(y))}{\dvals{d'}} .
+      \]
+    \item[(b)] Suppose moreover that $y$ lies outside $\subon ZA$, that $\eta(y)$ lies outside
+      $\subon{Z'}{A'}$, and that condition~(i) holds also for $u=y$. Then the values of
+      $\dpull\eta{d'}$ are compatible with $\dpull\eta{d'}$ at $y$ if and only if the values of $d'$
+      are compatible with $d'$ at $\eta(y)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:matching-subcomplexes, lem:iterated-face-face, lem:cell-to-restrict-globe,
+    lem:pair-cylinder-datum, lem:conjugate-image, lem:conjugate-transport, lem:conjugate-congr,
+    lem:cell-to-restrict-map, lem:cell-to-restrict-inv, lem:cell-to-restrict-face}
+  Write $d=\dpull\eta{d'}$. By Lemma~\ref{lem:matching-subcomplexes}, the map $u\mapsto\eta(u)$
+  from the cells of $Z$ to the cells of $Z'$ preserves and reflects the subcomplexes, and it
+  commutes with faces (Lemma~\ref{lem:iterated-face-face}(2) and
+  Lemma~\ref{lem:cell-to-restrict-globe}). So the proper faces of $\eta(y)$ outside
+  $\subon{Z'}{A'}$ are the cells $\eta(u)$ for the proper faces $u$ of $y$ outside $\subon ZA$.
+
+  (a) We compare the two conjugates in three steps.
+
+  Step 1, the operations. Lemma~\ref{lem:conjugate-image}(a), applied along $\eta(y)$ to the graded
+  maps underlying $f'_0$ and $f'_1$ and to the values of $d'$, shows that the conjugate of
+  $f'_0(\eta(y))$ along $\eta(y)$, formed in $Y$ with $\opsimg\sigma\cops$, is the conjugate of the
+  same cell read in $\psres\sigma Y$, formed in $\psres\sigma Y$ with $\cops$ by the values of $d'$
+  read in $\psres\sigma Y$, and read back in $Y$. The lemma needs three facts: $f'_0$ and $f'_1$
+  agree on $\subon{Z'}{A'}$ (Lemma~\ref{lem:pair-cylinder-datum}(a)); the values of $d'$ are
+  compatible at the proper faces of $\eta(y)$ outside $\subon{Z'}{A'}$, which is condition~(ii);
+  and the faces of $f'_0(\eta(y))$ are the images under $f'_0$ of the faces of $\eta(y)$
+  (Lemma~\ref{lem:iterated-face-face}(2)).
+
+  Step 2, the transport. By Lemma~\ref{lem:conjugate-transport} for the map $u\mapsto\eta(u)$, the
+  conjugate of Step~1 formed in $\psres\sigma Y$ is the conjugate along $y$, relative to
+  $\subon ZA$, by the family that assigns to a cell $u$ of $Z$ outside $\subon ZA$ the value
+  $\dval{d'}{\eta(u)}$, extended by identity cells and read in $\psres\sigma Y$.
+
+  Step 3, the values. At a proper face $u$ of $y$ outside $\subon ZA$ this family takes the value
+  $\dval du$, by condition~(i) and Lemma~\ref{lem:cell-to-restrict-inv}, so by
+  Lemma~\ref{lem:conjugate-congr} the conjugate is the conjugate by the values of $d$. Finally,
+  $f'_0(\eta(y))$ read in $\psres\sigma Y$ is the bottom $(\psres\sigma{f'_0}\circ\eta)(y)$ of $d$
+  at $y$ (Lemmas~\ref{lem:cell-to-restrict-map}(1) and~\ref{lem:cell-to-restrict-inv}).
+
+  (b) Let $v$ be the value $\dval dy$, a $(k+1)$-cell of $\psres\sigma Y$; by condition~(i) at $y$,
+  the value $\dval{d'}{\eta(y)}$ is $v$ read in $Y$. By Definition~\ref{def:family-compatible-at},
+  the values of $d$ are compatible with $d$ at $y$ if and only if the source of $v$ is the conjugate
+  $\cnjf{(\psres\sigma{f'_0}\circ\eta)(y)}{\dvals d}$ and the target of $v$ is
+  $(\psres\sigma{f'_1}\circ\eta)(y)$, both in $\psres\sigma Y$. The values of $d'$ are compatible
+  with $d'$ at $\eta(y)$ if and only if the source of $v$ read in $Y$ is
+  $\cnjf{f'_0(\eta(y))}{\dvals{d'}}$ and its target is $f'_1(\eta(y))$. Reading the cells of
+  $\psres\sigma Y$ in $Y$ is a bijection that commutes with sources and targets
+  (Lemmas~\ref{lem:cell-to-restrict-inv} and~\ref{lem:cell-to-restrict-face}). It sends the first
+  conjugate to the second, by part~(a), and it sends $(\psres\sigma{f'_1}\circ\eta)(y)$ to
+  $f'_1(\eta(y))$ (Lemmas~\ref{lem:cell-to-restrict-map}(1) and~\ref{lem:cell-to-restrict-inv}). So
+  each equation in $\psres\sigma Y$ holds if and only if the corresponding equation in $Y$ holds.
+
+  Part~(b) is derived from part~(a) and Definition~\ref{def:family-compatible-at}. Its hypothesis
+  that $\eta(y)$ lies outside $\subon{Z'}{A'}$ follows from the hypothesis on $y$ by
+  Lemma~\ref{lem:matching-subcomplexes}; it is stated because compatibility at $\eta(y)$ is defined
+  only for a cell outside $\subon{Z'}{A'}$, and the formalization takes it as an argument.
+\end{proof}
+
+\begin{lemma}[Values along a matching]
+  \label{lem:persist-values}
+  \lean{HomotopyHypothesis.Globular.FillerSet.value_restrictAlong,
+    HomotopyHypothesis.Globular.FillerSet.isCompatible_of_restrictAlong}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:complex-pair,
+    def:pair-matching, def:matching-restriction, def:composition-operations,
+    def:ops-image, def:filler-set, def:filler-set-read, def:pair-cylinder-datum, def:pair-values,
+    def:pair-compatible, def:cell-to-restrict}
+  Let $\Theta$ be a globular completion, $\gext E$ and $\gext E'$ presented extensions over
+  $\Theta$, $(\sigma,\gamma)\colon\gext E\to\gext E'$ a morphism of presented extensions, $\cops$
+  and $\cops'$ composition operations on $\gext E$ and on $\gext E'$ with
+  $\opsimg\sigma\cops=\cops'$, $\Phi$ a filler set on $\gext E$ for $\cops$, and $\Phi'$ a filler
+  set on $\gext E'$ for $\cops'$ that extends $\Phi$ along $(\sigma,\gamma)$
+  (Definition~\ref{def:filler-set-read}). Let $(Z,A)$ be a pair of complexes over $\gext E$,
+  $(Z',A')$ a pair of complexes over $\gext E'$, $\eta\colon Z\to\psres\sigma{Z'}$ a morphism of
+  models of $\gext E$, and $(e,\eta)$ a matching of $(Z,A)$ with $(Z',A')$ along $\eta$. Let $Y$ be
+  a model of $\gext E'$, $d'$ a cylinder datum for $(Z',A')$ in $Y$, and $\dpull\eta{d'}$ its
+  restriction along the matching. Values and compatibility of $\dpull\eta{d'}$ are relative to
+  $\Phi$ and formed with $\cops$; those of $d'$ are relative to $\Phi'$ and formed with $\cops'$.
+  For a cell $z$ of $Z$ we read $\eta(z)$ as a cell of $Z'$.
+  \begin{enumerate}
+    \item[(a)] Let $z$ be a $k$-cell of $Z$ and $v$ a $(k+1)$-cell of $\psres\sigma Y$.
+      If the value of $\dpull\eta{d'}$ at $z$ is defined and equals $v$, then the value of $d'$ at
+      $\eta(z)$ is defined and equals $v$ read as a cell of $Y$:
+      \[
+        \dval{\dpull\eta{d'}}z=v
+        \quad\text{implies}\quad
+        \dval{d'}{\eta(z)}=v .
+      \]
+    \item[(b)] If $\dpull\eta{d'}$ is compatible relative to $\Phi$, then $d'$ is compatible
+      relative to $\Phi'$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:matching-subcomplexes, lem:matching-conjugates, lem:presented-cell-induction,
+    lem:pair-values-unfold, lem:submodel-on-generators, lem:hom-output,
+    thm:representable-comparison-free, lem:free-model-lift, lem:cell-to-restrict-map,
+    lem:cell-to-restrict-inv, lem:cell-of-restrict-map, lem:cell-to-restrict-globe,
+    lem:iterated-face-face, lem:marking-relative-cylinder}
+  \emph{Compatibility at one cell.} We first show the following, by induction on the dimension $k$
+  of $y$. Let $y$ be a $k$-cell of $Z$ outside $\subon ZA$ with $\eta(y)$ outside
+  $\subon{Z'}{A'}$. Suppose that the values of $\dpull\eta{d'}$ are compatible with
+  $\dpull\eta{d'}$ at $y$ and at every proper face of $y$ outside $\subon ZA$, and that the
+  conclusion of~(a) holds at $y$ and at these faces. Then the values of $d'$ are compatible with
+  $d'$ at $\eta(y)$. Indeed, the value of $\dpull\eta{d'}$ at $y$ and at each of these faces is
+  defined, because $\dpull\eta{d'}$ is compatible there, so the conclusion of~(a) there is
+  condition~(i) of Lemma~\ref{lem:matching-conjugates}, at the proper faces and at $y$. Condition~(ii)
+  at a proper face $u$ of $y$ outside $\subon ZA$ is the induction hypothesis at $u$, since the
+  proper faces of $u$ are proper faces of $y$ (Lemma~\ref{lem:iterated-face-face}(1)). The ``only
+  if'' half of Lemma~\ref{lem:matching-conjugates}(b) gives the claim.
+
+  (a) By induction on the rank of $z$ (Lemma~\ref{lem:presented-cell-induction}). If $z$ lies in
+  $\subon ZA$, its value is undefined (Lemma~\ref{lem:pair-values-unfold}(a)), and there is nothing
+  to prove; this covers the attached cells $z_a$ with $a\in A$
+  (Lemma~\ref{lem:submodel-on-generators}(3)).
+
+  Attached cells. Let $z=z_a$ with $a\notin A$. Its value is the component $x'_{e(a)}$, read in
+  $\psres\sigma Y$ (Lemma~\ref{lem:pair-values-unfold}(b)). Since $\eta(z_a)=z'_{e(a)}$ and
+  $e(a)\notin A'$, the value of $d'$ at $\eta(z_a)$ is $x'_{e(a)}$, which is $v$ read back in $Y$
+  (Lemma~\ref{lem:cell-to-restrict-inv}).
+
+  Generated cells. Let $z=\gcell Xu$ lie outside $\subon ZA$, with $X\in\pgen Tn$ and
+  $u\colon\trepin{\gext E}T\to Z$, and let $S'=\tpre u{\subon ZA}$. By
+  Lemma~\ref{lem:pair-values-unfold}(c), $\Phi$ is defined at $(X,S')$, the values of
+  $\dpull\eta{d'}$ are compatible at the members $u(e_0)$ for the marks $e_0$ of $S'$, and
+  $v=\cylmor u(\Phi(X,S'))$, where $\cylmor u$ is formed with $\dpull\eta{d'}$. Let
+  $u'\colon\trepin{\gext E'}T\to Z'$ be the factorization of $\eta\circ u$ through $\repcmp\sigma T$
+  (Theorem~\ref{thm:representable-comparison-free}(b)). We proceed in four steps.
+  \begin{enumerate}
+    \item[Step 1.] Since $\psres\sigma{u'}\circ\repcmp\sigma T=\eta\circ u$
+      (Lemma~\ref{lem:free-model-lift}(1)), Lemma~\ref{lem:hom-output} applied to $u'$ shows that
+      $\eta(\gcell Xu)$, read in $Z'$, is $\gcell{\gamma(X)}{u'}$
+      (with Lemma~\ref{lem:cell-to-restrict-inv}). For every cell $e_0$ of $\gs T$, the cell
+      $u'(e_0)$ is $\eta(u(e_0))$ read in $Z'$ (Theorem~\ref{thm:representable-comparison-free}(a),
+      Lemma~\ref{lem:free-model-lift}(1) and Lemmas~\ref{lem:cell-to-restrict-map}
+      and~\ref{lem:cell-to-restrict-inv}). By Lemma~\ref{lem:matching-subcomplexes}, $\eta(z)$ lies
+      outside $\subon{Z'}{A'}$ and $\tpre{u'}{\subon{Z'}{A'}}=S'$, so the marks of $S'$ are the same
+      on both sides.
+    \item[Step 2.] Since $\Phi'$ extends $\Phi$, it is defined at $(\gamma(X),S')$, with
+      $\Phi'(\gamma(X),S')=\cylcmp\sigma{S'}(\Phi(X,S'))$.
+    \item[Step 3.] The proper faces of a member $u(e_0)$ are the members $u(e_1)$ for the proper
+      faces $e_1$ of $e_0$, and the induction hypothesis holds at every member. For every mark $e_0$
+      of $S'$, the values of $\dpull\eta{d'}$ are compatible at $u(e_0)$ and at its proper faces
+      outside $\subon ZA$, and the conclusion of~(a) holds there by the induction hypothesis. By the
+      compatibility at one cell, the values of $d'$ are compatible with $d'$ at
+      $u'(e_0)=\eta(u(e_0))$. So the value of $d'$ at $\eta(z)$ is defined, and it is
+      $\cylmor{u'}(\Phi'(\gamma(X),S'))$, with $\cylmor{u'}$ formed with $d'$.
+    \item[Step 4.] The morphisms $\psres\sigma{\cylmor{u'}}\circ\cylcmp\sigma{S'}$ and $\cylmor u$,
+      from the relative cylinder of $S'$ over $\gext E$ to $\psres\sigma Y$, carry the datum of that
+      relative cylinder to the same datum. The comparison carries the datum of
+      $\relcylin{\gext E}{S'}$ to the restriction of the datum of $\relcylin{\gext E'}{S'}$
+      (Definition~\ref{def:relative-cylinder-comparison}), and $\psres\sigma{\cylmor{u'}}$ carries
+      that restriction to the restriction of the datum pulled back along $u'$
+      (Lemma~\ref{lem:cell-to-restrict-map}(1)). This restriction is the datum pulled back along $u$
+      from $\dpull\eta{d'}$: its bottom is
+      $\psres\sigma{f'_0}\circ\psres\sigma{u'}\circ\repcmp\sigma T=\psres\sigma{f'_0}\circ\eta\circ u$,
+      its top likewise, and its middle cell at a mark $e_0$ is the value of $d'$ at $\eta(u(e_0))$
+      read in $\psres\sigma Y$, which is the value of $\dpull\eta{d'}$ at $u(e_0)$ by the induction
+      hypothesis. By the uniqueness in Lemma~\ref{lem:marking-relative-cylinder}(2) the two
+      morphisms are equal. Applied to $\Phi(X,S')$, and with Step~2, this gives that
+      $\dval{d'}{\eta(z)}$ is $v$ read in $Y$ (Lemma~\ref{lem:cell-of-restrict-map}).
+  \end{enumerate}
+
+  (b) Let $a'\in I'\setminus A'$. Since $e$ is a bijection, $a'=e(a)$ for an index $a$, and
+  $a\notin A$ by the matching. The datum $\dpull\eta{d'}$ is compatible at $z_a$ and its faces. The
+  proper faces of $z'_{a'}=\eta(z_a)$ are the cells $\eta(y)$ for the proper faces $y$ of $z_a$
+  (Lemma~\ref{lem:iterated-face-face}(2) and Lemma~\ref{lem:cell-to-restrict-globe}), and $\eta(y)$
+  lies outside $\subon{Z'}{A'}$ exactly when $y$ lies outside $\subon ZA$, by
+  Lemma~\ref{lem:matching-subcomplexes}. At $z_a$ and at these faces the values of
+  $\dpull\eta{d'}$ are defined, so~(a) holds there, and the compatibility at one cell, applied at
+  $z_a$ and at each of these faces, shows that $d'$ is compatible at $z'_{a'}$ and its faces.
+
+  The passage of compatibility from $u(e_0)$ to $\eta(u(e_0))$ is a separate statement, proved
+  first by induction on the dimension, because Lemma~\ref{lem:matching-conjugates} needs the
+  compatibility of $d'$ at the proper faces of $\eta(u(e_0))$ as a hypothesis. The image of a
+  generated cell is computed with Lemma~\ref{lem:hom-output}.
+\end{proof}
+
+\begin{lemma}[Compatibility of the restriction]
+  \label{lem:persist-values-converse}
+  \lean{HomotopyHypothesis.Globular.FillerSet.isCompatible_restrictAlong}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:complex-pair,
+    def:pair-matching, def:matching-restriction, def:composition-operations, def:ops-image,
+    def:filler-set, def:filler-set-read, def:consistent-filler-set, def:defined-at-faces,
+    def:pair-cylinder-datum, def:pair-compatible}
+  Let $\Theta$ be a globular completion, $\gext E$ and $\gext E'$ presented extensions over
+  $\Theta$, $(\sigma,\gamma)\colon\gext E\to\gext E'$ a morphism of presented extensions, $\cops$
+  and $\cops'$ composition operations on $\gext E$ and on $\gext E'$ with
+  $\opsimg\sigma\cops=\cops'$, $\Phi$ a consistent filler set on $\gext E$ for $\cops$
+  (Definition~\ref{def:consistent-filler-set}), and $\Phi'$ a filler set on $\gext E'$ for $\cops'$
+  that extends $\Phi$ along $(\sigma,\gamma)$. Let $(Z,A)$ be a pair of complexes over $\gext E$
+  such that $\Phi$ is defined at the faces of $(Z,A)$ (Definition~\ref{def:defined-at-faces}),
+  $(Z',A')$ a pair of complexes over $\gext E'$, $\eta\colon Z\to\psres\sigma{Z'}$ a morphism of
+  models of $\gext E$, and $(e,\eta)$ a matching of $(Z,A)$ with $(Z',A')$ along $\eta$. Let $Y$ be
+  a model of $\gext E'$ and $d'$ a cylinder datum for $(Z',A')$ in $Y$. If $d'$ is compatible
+  relative to $\Phi'$, then its restriction $\dpull\eta{d'}$ along the matching is compatible
+  relative to $\Phi$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:presented-cell-induction, lem:subterm-rank, lem:relative-rank-faces,
+    lem:submodel-on-generators, lem:values-generated-compatible, lem:pair-values-unfold,
+    lem:persist-values, lem:matching-subcomplexes, lem:matching-conjugates, lem:iterated-face-face,
+    lem:cell-to-restrict-globe}
+  Write $d=\dpull\eta{d'}$. We show that $d$ is compatible at $z_a$ and its faces for every index
+  $a\notin A$, by strong induction on the rank $\relrank{z_a}$ of the presentation of $Z$
+  (Definition~\ref{def:relative-rank}). Let $a\notin A$, and suppose the claim for every index
+  $b\notin A$ with $\relrank{z_b}<\relrank{z_a}$.
+
+  Step 1, the faces. Let $y$ be a proper face of $z_a$. We show that $d$ is compatible at every
+  subterm $x$ of $y$ that lies outside $\subon ZA$, and at the faces of $x$, by induction on the
+  cell $x$ (Lemma~\ref{lem:presented-cell-induction}). If $x=z_b$ is attached, then $b\notin A$,
+  since otherwise $z_b$ would lie in $\subon ZA$ (Lemma~\ref{lem:submodel-on-generators}(3)), and
+  $\relrank{z_b}\le\relrank y<\relrank{z_a}$ (Lemmas~\ref{lem:subterm-rank}
+  and~\ref{lem:relative-rank-faces}(b); $z_a$ lies outside the base, which is empty), so the
+  induction hypothesis on the rank applies. Let $x=\gcell Xu$ be generated, with
+  $S=\tpre u{\subon ZA}$. Since $\Phi$ is defined at the faces of $(Z,A)$ and $(X,u)$ is an
+  occurrence of $y$, the filler set $\Phi$ is defined at $(X,S)$. The members $u(e)$, $e$ a mark of
+  $S$, are subterms of $y$ outside $\subon ZA$, so by the induction on cells $d$ is compatible at
+  them and their faces. Since $\Phi$ is consistent, Lemma~\ref{lem:values-generated-compatible}
+  shows that $d$ is compatible at $x$ and its faces. In particular $d$ is compatible at every proper
+  face of $z_a$ outside $\subon ZA$ and its faces, and the values of $d$ there are defined.
+
+  Step 2, the cell $z_a$. The value of $d$ at $z_a$ is the component $x'_{e(a)}$, read in
+  $\psres\sigma Y$ (Lemma~\ref{lem:pair-values-unfold}(b)), and $\eta(z_a)=z'_{e(a)}$ lies outside
+  $\subon{Z'}{A'}$ by Lemma~\ref{lem:matching-subcomplexes}. We apply
+  Lemma~\ref{lem:matching-conjugates}(b) at $y=z_a$. Its condition~(i) at $z_a$ and at the proper
+  faces of $z_a$ outside $\subon ZA$ holds because the values of $d$ there are defined, at $z_a$
+  by the first sentence of this step and at the proper faces by Step~1, and are carried to the
+  values of $d'$ at the images under $\eta$, by
+  Lemma~\ref{lem:persist-values}(a). The proper faces of $\eta(z_a)$ are the images of the proper
+  faces of $z_a$ (Lemma~\ref{lem:iterated-face-face}(2) and Lemma~\ref{lem:cell-to-restrict-globe}),
+  so condition~(ii) holds because $d'$ is compatible at $z'_{e(a)}$ and its faces. Since the values
+  of $d'$ are compatible with $d'$ at $z'_{e(a)}=\eta(z_a)$, the ``if'' half of
+  Lemma~\ref{lem:matching-conjugates}(b) shows that $d$ is compatible at $z_a$.
+
+  The induction runs on the rank of the attached cells, not on the steps of the presentation, and
+  no sub-pair is formed: the compatibility at the faces of $z_a$ comes in Step~1 from the fillers
+  that $\Phi$ provides, through Lemma~\ref{lem:values-generated-compatible}.
+\end{proof}
+
+\begin{remark}[Why the converse needs hypotheses]
+  \label{rem:persist-values-converse}
+  Lemma~\ref{lem:persist-values}(b) has no converse without further hypotheses. A filler set $\Phi'$
+  that extends $\Phi$ may be defined at a marked generator $(\gamma(X),S)$ although $\Phi$ is not
+  defined at $(X,S)$. A value of $d'$ at $\eta(y)$ is then defined while the value of
+  $\dpull\eta{d'}$ at $y$ is not, and compatibility at an attached cell requires the values at its
+  proper faces outside the subcomplex. Lemma~\ref{lem:persist-values-converse} adds exactly what the
+  values at these faces need over $\gext E$: that $\Phi$ is consistent and defined at the faces of
+  $(Z,A)$. When $\Phi$ is consistent and $(Z,A)$ has a cylinder relative to $\Phi$, the filler set
+  $\Phi$ is defined at the faces of $(Z,A)$ by the ``only if'' half of
+  Theorem~\ref{thm:pair-cylinder-exists}; this is how the next definition uses the lemma.
+\end{remark}
+
+\begin{definition}[The comparison of cylinders of pairs]
+  \label{def:pair-cylinder-comparison}
+  \lean{HomotopyHypothesis.Globular.FillerSet.pairCylCompare}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:composition-operations,
+    def:ops-image, def:filler-set, def:filler-set-read, def:consistent-filler-set,
+    def:complex-pair, def:pair-matching, def:matching-restriction, def:pair-cylinder,
+    def:pair-cylinder-lift, def:restrict-model}
+  Let $\Theta$ be a globular completion, $\gext E$ and $\gext E'$ presented extensions over
+  $\Theta$, $(\sigma,\gamma)\colon\gext E\to\gext E'$ a morphism of presented extensions, $\cops$
+  and $\cops'$ composition operations on $\gext E$ and on $\gext E'$ with
+  $\opsimg\sigma\cops=\cops'$, $\Phi$ a consistent filler set on $\gext E$ for $\cops$, and $\Phi'$
+  a filler set on $\gext E'$ for $\cops'$ that extends $\Phi$ along $(\sigma,\gamma)$. Let $(Z,A)$
+  be a pair of complexes over $\gext E$, $(Z',A')$ a pair of complexes over $\gext E'$,
+  $\eta\colon Z\to\psres\sigma{Z'}$ a morphism of models of $\gext E$, and $(e,\eta)$ a matching of
+  $(Z,A)$ with $(Z',A')$ along $\eta$. Let $C$ be a cylinder of $(Z,A)$ relative to $\Phi$, with
+  datum $d_C$, and $C'$ a cylinder of $(Z',A')$ relative to $\Phi'$, with datum $d_{C'}$
+  (Definition~\ref{def:pair-cylinder}). The \emph{comparison} of the two cylinders is the morphism
+  of models of $\gext E$
+  \[
+    \pcylcmp C{C'}\colon C\to\psres\sigma{C'}
+  \]
+  that is the lift of the restriction $\dpull\eta{d_{C'}}$ along the matching
+  (Definition~\ref{def:pair-cylinder-lift}), the unique morphism with
+  \[
+    \dimg{\pcylcmp C{C'}}{d_C}=\dpull\eta{d_{C'}} .
+  \]
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:pair-cylinder-exists, lem:persist-values-converse}
+  The lift exists and is unique once $\dpull\eta{d_{C'}}$, a cylinder datum for $(Z,A)$ in
+  $\psres\sigma{C'}$ (Definition~\ref{def:matching-restriction}), is compatible relative to $\Phi$.
+  Since $C$ is a cylinder of $(Z,A)$ relative to the consistent filler set $\Phi$, the filler set
+  $\Phi$ is defined at the faces of $(Z,A)$, by the ``only if'' half of
+  Theorem~\ref{thm:pair-cylinder-exists}. The datum $d_{C'}$ is compatible relative to $\Phi'$, by
+  condition~(i) of Definition~\ref{def:pair-cylinder}. Lemma~\ref{lem:persist-values-converse}
+  gives the compatibility of $\dpull\eta{d_{C'}}$.
+\end{proof}
+
+\begin{lemma}[Cylinders along a matching]
+  \label{lem:persist-cylinder}
+  \lean{HomotopyHypothesis.Globular.FillerSet.definedAtFaces_of_matching,
+    HomotopyHypothesis.Globular.FillerSet.isFreeModel_pairCylCompare}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:composition-operations,
+    def:ops-image, def:filler-set, def:filler-set-read, def:consistent-filler-set,
+    def:complex-pair, def:pair-matching, def:defined-at-faces, def:pair-cylinder,
+    def:pair-cylinder-comparison, def:free-model}
+  Let $\Theta$ be a globular completion, $\gext E$ and $\gext E'$ presented extensions over
+  $\Theta$, $(\sigma,\gamma)\colon\gext E\to\gext E'$ a morphism of presented extensions, $\cops$
+  and $\cops'$ composition operations on $\gext E$ and on $\gext E'$ with
+  $\opsimg\sigma\cops=\cops'$, $\Phi$ a filler set on $\gext E$ for $\cops$, and $\Phi'$ a filler
+  set on $\gext E'$ for $\cops'$ that extends $\Phi$ along $(\sigma,\gamma)$. Let $(Z,A)$ be a pair
+  of complexes over $\gext E$, $(Z',A')$ a pair of complexes over $\gext E'$,
+  $\eta\colon Z\to\psres\sigma{Z'}$ a morphism of models of $\gext E$, and $(e,\eta)$ a matching of
+  $(Z,A)$ with $(Z',A')$ along $\eta$.
+  \begin{enumerate}
+    \item[(a)] If $\Phi$ is defined at the faces of $(Z,A)$, then $\Phi'$ is defined at the faces of
+      $(Z',A')$ (Definition~\ref{def:defined-at-faces}).
+    \item[(b)] Suppose that $\Phi$ is consistent and that $\eta$ exhibits $Z'$ as a free model of
+      $\gext E'$ on $Z$ along $\sigma$ (Definition~\ref{def:free-model}). Let $C$ be a cylinder of
+      $(Z,A)$ relative to $\Phi$ and $C'$ a cylinder of $(Z',A')$ relative to $\Phi'$. Then the
+      comparison $\pcylcmp C{C'}\colon C\to\psres\sigma{C'}$ of
+      Definition~\ref{def:pair-cylinder-comparison} exhibits $C'$ as a free model of $\gext E'$ on
+      $C$ along $\sigma$. That is, for every model $V$ of $\gext E'$ and every morphism of models
+      $f\colon C\to\psres\sigma V$ of $\gext E$ there is exactly one morphism of models
+      $g\colon C'\to V$ of $\gext E'$ with
+      \[
+        \psres\sigma g\circ\pcylcmp C{C'}=f .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:subterms-injective, lem:image-generated, lem:matching-subcomplexes, lem:persist-values,
+    lem:iterated-face-face,
+    lem:cell-to-restrict-globe, thm:pair-cylinder-exists, lem:persist-values-converse,
+    cor:compatible-image, lem:free-model-lift, lem:pair-cylinder-values,
+    lem:cell-to-restrict-map, lem:cell-to-restrict-inv}
+  (a) Let $a'\in I'\setminus A'$, let $y'$ be a proper face of $z'_{a'}$, and let $(X',u')$ be an
+  occurrence of $y'$ whose generated cell lies outside $\subon{Z'}{A'}$. Write $a'=e(a)$, so that
+  $a\notin A$ and $y'=\eta(y)$ for the corresponding proper face $y$ of $z_a$, since $\eta$ commutes
+  with faces (Lemma~\ref{lem:iterated-face-face}(2) and Lemma~\ref{lem:cell-to-restrict-globe}). By
+  Theorem~\ref{thm:subterms-injective}(a), the subterm $\gcell{X'}{u'}$ of $\eta(y)$ is $\eta(z)$
+  for a subterm $z$ of $y$, and by Lemma~\ref{lem:image-generated}, $z=\gcell Xu$ for a generator
+  $X$ with $\gamma(X)=X'$ and a morphism $u$ such that $u'$ is the factorization of $\eta\circ u$
+  through $\repcmp\sigma T$. The cell
+  $\gcell Xu$ lies outside $\subon ZA$ (Lemma~\ref{lem:matching-subcomplexes}), and
+  $\tpre{u'}{\subon{Z'}{A'}}=\tpre u{\subon ZA}$ as in Step~1 of the proof of
+  Lemma~\ref{lem:persist-values}(a). By the hypothesis, $\Phi$ is defined at
+  $(X,\tpre u{\subon ZA})$; since $\Phi'$ extends $\Phi$, it is defined at
+  $(\gamma(X),\tpre u{\subon ZA})=(X',\tpre{u'}{\subon{Z'}{A'}})$. Neither freeness of $\eta$ nor
+  consistency is used.
+
+  (b) The comparison $\pcylcmp C{C'}$ is defined because $\Phi$ is consistent: $\Phi$ is defined at
+  the faces of $(Z,A)$ by the ``only if'' half of Theorem~\ref{thm:pair-cylinder-exists}, so
+  Lemma~\ref{lem:persist-values-converse} makes the restriction of $d_{C'}$ along the matching
+  compatible (Definition~\ref{def:pair-cylinder-comparison}). Let $d_C=(\beta',\theta',\nu)$ and
+  $d_{C'}=(\beta'',\theta'',\nu')$. Let $V$ be a model of $\gext E'$ and
+  $f\colon C\to\psres\sigma V$ a morphism of models.
+
+  Step 1, a datum over $\gext E'$. The image $\dimg f{d_C}$ is compatible relative to $\Phi$
+  (Corollary~\ref{cor:compatible-image}). Since $\eta$ is free, $f\circ\beta'$ and $f\circ\theta'$
+  have factorizations $g_0,g_1\colon Z'\to V$ with $\psres\sigma{g_i}\circ\eta$ equal to
+  $f\circ\beta'$ and to $f\circ\theta'$ (Lemma~\ref{lem:free-model-lift}(1)). Let $d'_V$ be the
+  triple formed by $g_0$, $g_1$ and, at each index $a'=e(a)\notin A'$, the cell $f(\nu_a)$ read in
+  $V$; it is well defined because $e$ is a bijection. It is a cylinder datum for $(Z',A')$ in $V$,
+  and its restriction along the matching is $\dimg f{d_C}$
+  (Lemmas~\ref{lem:free-model-lift}(1), \ref{lem:cell-to-restrict-map}
+  and~\ref{lem:cell-to-restrict-inv}). By Lemma~\ref{lem:persist-values}(b), $d'_V$ is compatible
+  relative to $\Phi'$.
+
+  Step 2, existence. Let $g\colon C'\to V$ be the lift of $d'_V$. The morphisms
+  $\psres\sigma g\circ\pcylcmp C{C'}$ and $f$ out of $C$ agree after composition with $\beta'$: by
+  the defining equation of $\pcylcmp C{C'}$,
+  \[
+    \psres\sigma g\circ\pcylcmp C{C'}\circ\beta'
+      =\psres\sigma g\circ\psres\sigma{\beta''}\circ\eta
+      =\psres\sigma{g_0}\circ\eta=f\circ\beta' .
+  \]
+  They agree after composition with $\theta'$ in the same way, and at the cells $\nu_a$, since
+  $\pcylcmp C{C'}(\nu_a)$ is $\nu'_{e(a)}$ read in $\psres\sigma{C'}$ and $g(\nu'_{e(a)})$ is
+  $f(\nu_a)$ read in $V$. By Lemma~\ref{lem:pair-cylinder-values}(c) they are equal.
+
+  Step 3, uniqueness. Let $g'\colon C'\to V$ satisfy $\psres\sigma{g'}\circ\pcylcmp C{C'}=f$. Then
+  $\psres\sigma{(g'\circ\beta'')}\circ\eta=f\circ\beta'$, so $g'\circ\beta''=g_0$ by
+  Lemma~\ref{lem:free-model-lift}(2); likewise $g'\circ\theta''=g_1$, and $g'(\nu'_{e(a)})$ is
+  $f(\nu_a)$ read in $V$. So $g'$ carries $d_{C'}$ to $d'_V$, and $g'=g$ by
+  Lemma~\ref{lem:pair-cylinder-values}(b).
+
+  The argument is the one used for relative cylinders in
+  Section~\ref{sec:relcylinders-basechange}, with the universal property of cylinders of pairs in
+  place of that of relative cylinders.
+\end{proof}
+
+\begin{remark}[What the comparison of cylinders sends where]
+  \label{rem:persist-cylinder-cells}
+  The comparison $\pcylcmp C{C'}$ sends the cells $\beta'(z_a)$, $\theta'(z_a)$ and $\nu_a$ of $C$
+  to the cells of $C'$ with the index $e(a)$; these three facts are the equation
+  $\dimg{\pcylcmp C{C'}}{d_C}=\dpull\eta{d_{C'}}$. It also sends each defined canonical cell of $C$
+  at a cell $z$ to the canonical cell of $C'$ at $\eta(z)$. This follows from
+  Lemma~\ref{lem:values-natural}(a), which makes $\pcylcmp C{C'}$ of the canonical cell at $z$ the
+  value of $\dpull\eta{d_{C'}}$ at $z$, and from Lemma~\ref{lem:persist-values}(a); the
+  formalization does not state it separately. When $\Phi'$ is consistent, the cylinder of the pair
+  over $\gext E'$ exists by part~(a) and Theorem~\ref{thm:pair-cylinder-exists}. The filler set
+  $\Phi$ is assumed consistent because the comparison $\pcylcmp C{C'}$ is defined through
+  Lemma~\ref{lem:persist-values-converse}; no hypothesis on $\Phi'$ is needed.
+\end{remark}
+
+\subsection{Canonical cells and fillers along a morphism of presented extensions}
+
+For a marking $S$ of a table $T$, the datum of the relative cylinder $\relcylin{\gext E}S$ over
+$(\gext E,\cops)$, read as a cylinder datum for the pair $(\trepin{\gext E}T,\tidx S)$, is
+$\pairdat{\relcylin{\gext E}S}$, and the datum of $\relcylin{\gext E'}S$ over $(\gext E',\cops')$,
+read as a cylinder datum for $(\trepin{\gext E'}T,\tidx S)$, is $\pairdat{\relcylin{\gext E'}S}$
+(Definition~\ref{def:canonical-cells}(1)). Their bottoms are $\beta$ and $\beta'$, and their tops
+$\theta$ and $\theta'$. The canonical cells of $\relcylin{\gext E}S$ are the values of
+$\pairdat{\relcylin{\gext E}S}$ relative to $\Phi$, and those of $\relcylin{\gext E'}S$ the values
+of $\pairdat{\relcylin{\gext E'}S}$ relative to $\Phi'$. For a cell $\psi$ of $\trepin{\gext E}T$,
+$\sigma(\psi)$ is its image in $\trepin{\gext E'}T$ (Definition~\ref{def:repcell-image}).
+
+\begin{lemma}[Canonical cells along a morphism of presented extensions]
+  \label{lem:persist-canonical}
+  \lean{HomotopyHypothesis.Globular.FillerSet.canonicalCell_compare,
+    HomotopyHypothesis.Globular.FillerSet.canonicalConj_compare,
+    HomotopyHypothesis.Globular.FillerSet.isCompatibleAtFaces_compare}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:composition-operations,
+    def:ops-image, def:filler-set, def:filler-set-read, def:table-marking,
+    def:chosen-relative-cylinder, def:canonical-cells, def:pair-compatible,
+    def:relative-cylinder-comparison, def:repcell-image, def:cell-to-restrict}
+  Let $\Theta$ be a globular completion, $\gext E$ and $\gext E'$ presented extensions over
+  $\Theta$, $(\sigma,\gamma)\colon\gext E\to\gext E'$ a morphism of presented extensions, $\cops$
+  and $\cops'$ composition operations on $\gext E$ and on $\gext E'$ with
+  $\opsimg\sigma\cops=\cops'$, $\Phi$ a filler set on $\gext E$ for $\cops$, and $\Phi'$ a filler
+  set on $\gext E'$ for $\cops'$ that extends $\Phi$ along $(\sigma,\gamma)$. Let $S$ be a marking
+  of a table $T$, let $\pairdat{\relcylin{\gext E}S}$ and $\pairdat{\relcylin{\gext E'}S}$ be the
+  data of $\relcylin{\gext E}S$ and of $\relcylin{\gext E'}S$ as cylinder data for pairs, and let
+  $\cylcmp\sigma S$ be the comparison of relative cylinders
+  (Definition~\ref{def:relative-cylinder-comparison}), whose values are read as cells of
+  $\relcylin{\gext E'}S$. Let $\psi$ be a $k$-cell of $\trepin{\gext E}T$.
+  \begin{enumerate}
+    \item[(a)] Let $m$ be a $(k+1)$-cell of $\relcylin{\gext E}S$. If the canonical cell of
+      $\relcylin{\gext E}S$ at $\psi$ relative to $\Phi$ is defined and equals $m$, then the
+      canonical cell of $\relcylin{\gext E'}S$ at $\sigma(\psi)$ relative to $\Phi'$ is defined and
+      equals $\cylcmp\sigma S(m)$:
+      \[
+        \dval{\pairdat{\relcylin{\gext E}S}}\psi=m
+        \quad\text{implies}\quad
+        \dval{\pairdat{\relcylin{\gext E'}S}}{\sigma(\psi)}=\cylcmp\sigma S(m) .
+      \]
+    \item[(b)] Suppose that, for every $i<k$, the datum $\pairdat{\relcylin{\gext E}S}$ is
+      compatible relative to $\Phi$ at $\src_i(\psi)$ and its faces and at $\tgt_i(\psi)$ and its
+      faces. Then the comparison sends the canonical conjugate of $\beta(\psi)$ relative to $\Phi$
+      to the canonical conjugate of $\beta'(\sigma(\psi))$ relative to $\Phi'$:
+      \[
+        \cylcmp\sigma S\bigl(\canconj S\psi\bigr)=\canconj S{\sigma(\psi)},
+      \]
+      where the left side is formed in $\relcylin{\gext E}S$ with the values of
+      $\pairdat{\relcylin{\gext E}S}$ and the right side in $\relcylin{\gext E'}S$ with the values
+      of $\pairdat{\relcylin{\gext E'}S}$.
+    \item[(c)] If $\pairdat{\relcylin{\gext E}S}$ is compatible relative to $\Phi$ at $\psi$ and its
+      faces, then $\pairdat{\relcylin{\gext E'}S}$ is compatible relative to $\Phi'$ at
+      $\sigma(\psi)$ and its faces.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:representable-complex-cells, cor:representable-complex-index, thm:free-complex,
+    thm:representable-comparison-free, lem:cell-to-restrict-face, lem:iterated-face-face,
+    lem:pair-cylinder-datum, lem:values-natural, lem:matching-subcomplexes, lem:persist-values,
+    lem:matching-conjugates, lem:conjugate-natural}
+  Step 1, a matching of the representable pairs. Let $\tidxcell T$ and $\tidxcell T'$ be the
+  bijections from the indices of the representable complexes $\trepin{\gext E}T$ and
+  $\trepin{\gext E'}T$ onto the cells of $\gs T$ (Definition~\ref{def:representable-complex}), and
+  put $e=(\tidxcell T')^{-1}\circ\tidxcell T$, a bijection
+  (Corollary~\ref{cor:representable-complex-index}). Then $(e,\repcmp\sigma T)$ is a matching of
+  $(\trepin{\gext E}T,\tidx S)$ with $(\trepin{\gext E'}T,\tidx S)$. The attached cell of the index
+  $e(a)$ over $\gext E'$ is the generating cell of $\tidxcell T(a)$
+  (Corollary~\ref{cor:representable-complex-index} and Lemma~\ref{lem:representable-complex-cells}).
+  The image under $\repcmp\sigma T$ of the attached cell of $a$ over $\gext E$, read in
+  $\trepin{\gext E'}T$, is the attached cell of $a$ for the presentation of $\trepin{\gext E'}T$ as
+  a free model on $\trepin{\gext E}T$ along $\sigma$
+  (Theorem~\ref{thm:representable-comparison-free}(b) and Theorem~\ref{thm:free-complex}(a)), and it
+  is the same generating cell, since $\repcmp\sigma T$ sends the generating cell of a cell of
+  $\gs T$ over $\gext E$ to its generating cell over $\gext E'$
+  (Theorem~\ref{thm:representable-comparison-free}(a)). An index lies in $\tidx S$ exactly when its
+  cell lies in $S$, on both sides. For a cell $\psi$ of $\trepin{\gext E}T$ we write $\sigma(\psi)$
+  for the cell $\repcmp\sigma T(\psi)$ read in $\trepin{\gext E'}T$; it commutes with faces
+  (Lemma~\ref{lem:iterated-face-face}(2) and Lemma~\ref{lem:cell-to-restrict-face}).
+
+  Step 2, the image of $\pairdat{\relcylin{\gext E}S}$. By the equations of
+  Definition~\ref{def:relative-cylinder-comparison},
+  \[
+    \dimg{(\cylcmp\sigma S)}{\pairdat{\relcylin{\gext E}S}}=\dpull{(\repcmp\sigma
+    T)}{\pairdat{\relcylin{\gext E'}S}},
+  \]
+  the restriction of $\pairdat{\relcylin{\gext E'}S}$ along the matching of Step~1: the bottoms are
+  $\cylcmp\sigma S\circ\beta=\psres\sigma{\beta'}\circ\repcmp\sigma T$, the tops likewise, and the
+  component at the index of a mark $v$ is $\cylcmp\sigma S(\mu_v)=\mu'_v$, read in
+  $\psres\sigma{\relcylin{\gext E'}S}$.
+
+  Step 3, compatibility along the matching at one cell. Write $\rho$ for the restriction of
+  $\pairdat{\relcylin{\gext E'}S}$ along the matching. If $\rho$ is compatible relative to $\Phi$ at a
+  cell $y$ of $\trepin{\gext E}T$ and its faces, then $\pairdat{\relcylin{\gext E'}S}$ is compatible
+  relative to $\Phi'$ at $\sigma(y)$ and its faces. Indeed, by Lemma~\ref{lem:persist-values}(a)
+  for the matching of Step~1, the conclusion of that part holds at every cell, so the compatibility
+  at one cell shown in the proof of Lemma~\ref{lem:persist-values} applies at $y$, when $y$ lies
+  outside $\tgensub S$, and at each proper face of $y$ outside $\tgensub S$. By
+  Lemma~\ref{lem:matching-subcomplexes}, $y$ and $\sigma(y)$ lie outside the subcomplexes together, and
+  the proper faces of $\sigma(y)$ outside the subcomplex are the cells $\sigma(y')$ for the proper
+  faces $y'$ of $y$ outside it.
+
+  (a) By Lemma~\ref{lem:values-natural}(a), the value of
+  $\dimg{(\cylcmp\sigma S)}{\pairdat{\relcylin{\gext E}S}}$ at $\psi$ relative to $\Phi$ is
+  $\cylcmp\sigma S(m)$. By Step~2 and Lemma~\ref{lem:persist-values}(a), applied to the matching of
+  Step~1, the value of $\pairdat{\relcylin{\gext E'}S}$ at $\sigma(\psi)$ relative to $\Phi'$ is
+  this cell, read in $\relcylin{\gext E'}S$.
+
+  (b) By the hypothesis and Lemma~\ref{lem:values-natural}(b), the image datum
+  $\dimg{(\cylcmp\sigma S)}{\pairdat{\relcylin{\gext E}S}}=\rho$ is compatible at the proper faces
+  of $\psi$ and their faces, and by Step~3 the datum $\pairdat{\relcylin{\gext E'}S}$ is compatible
+  at the proper faces of $\sigma(\psi)$ and their faces. The canonical conjugate $\canconj S\psi$ is
+  the conjugate of $\beta(\psi)$ along $\psi$ by the values of $\pairdat{\relcylin{\gext E}S}$,
+  relative to $\tgensub S$. The maps $\beta$ and $\theta$ agree on $\tgensub S$
+  (Lemma~\ref{lem:pair-cylinder-datum}(a)), at the proper faces of $\psi$ outside $\tgensub S$ the
+  values are defined and compatible, and the faces of $\beta(\psi)$ are the images under $\beta$ of
+  the faces of $\psi$. At these faces the values of $\rho$ are the images under $\cylcmp\sigma S$ of
+  the values (Lemma~\ref{lem:values-natural}(a)). So Lemma~\ref{lem:conjugate-natural}, applied to
+  $\cylcmp\sigma S$ with the values of $\rho$, extended by identity cells, as the family in
+  $\psres\sigma{\relcylin{\gext E'}S}$, sends $\canconj S\psi$ to the conjugate of
+  $\cylcmp\sigma S(\beta(\psi))$ along $\psi$ by the values of $\rho$. By Step~2, the cell
+  $\cylcmp\sigma S(\beta(\psi))$ is the bottom
+  of $\rho$ at $\psi$, so this conjugate is the conjugate of the bottom of $\rho$ at $\psi$ by the
+  values of $\rho$. Since $\opsimg\sigma\cops=\cops'$, Lemma~\ref{lem:matching-conjugates}(a)
+  applies to the matching of Step~1, the datum $\pairdat{\relcylin{\gext E'}S}$ and the cell
+  $\psi$. Its condition~(i) holds at the proper faces of $\psi$ outside $\tgensub S$, where the
+  values of $\rho$ are defined and are carried to those of $\pairdat{\relcylin{\gext E'}S}$ by
+  Lemma~\ref{lem:persist-values}(a), and its condition~(ii) is the compatibility of
+  $\pairdat{\relcylin{\gext E'}S}$ at the proper faces of $\sigma(\psi)$ given above. Read in
+  $\relcylin{\gext E'}S$, the conjugate is therefore the conjugate of $\beta'(\sigma(\psi))$ along
+  $\sigma(\psi)$ by the values of $\pairdat{\relcylin{\gext E'}S}$, that is
+  $\canconj S{\sigma(\psi)}$.
+
+  (c) By Lemma~\ref{lem:values-natural}(b), the image datum $\rho$ is compatible at $\psi$ and its
+  faces, and Step~3 carries this to $\pairdat{\relcylin{\gext E'}S}$ at $\sigma(\psi)$.
+
+  The attached-cell condition of the matching is proved through the presentation of
+  $\trepin{\gext E'}T$ as a free model. Part~(c) is derived from Lemma~\ref{lem:values-natural}(b)
+  and Step~3, not from parts~(a) and~(b). In part~(b), Lemma~\ref{lem:matching-conjugates}(a) needs
+  the compatibility of $\pairdat{\relcylin{\gext E'}S}$ at the proper faces of $\sigma(\psi)$, which
+  Step~3 supplies.
+\end{proof}
+
+\begin{lemma}[Fillers along a morphism of presented extensions]
+  \label{lem:persist-fillers}
+  \lean{HomotopyHypothesis.Globular.FillerSet.IsFiller.compare,
+    HomotopyHypothesis.RelCylinders.isConsistent_read}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:composition-operations,
+    def:ops-image, def:filler-set, def:filler-set-read, def:table-marking,
+    def:chosen-relative-cylinder, def:filler-relative, def:consistent-filler-set,
+    def:relative-cylinder-comparison, def:cell-to-restrict}
+  Let $\Theta$ be a globular completion, $\gext E$ and $\gext E'$ presented extensions over
+  $\Theta$, $(\sigma,\gamma)\colon\gext E\to\gext E'$ a morphism of presented extensions, $\cops$
+  and $\cops'$ composition operations on $\gext E$ and on $\gext E'$ with
+  $\opsimg\sigma\cops=\cops'$, and $\Phi$ a filler set on $\gext E$ for $\cops$.
+  \begin{enumerate}
+    \item[(a)] Let $\Phi'$ be a filler set on $\gext E'$ for $\cops'$ that extends $\Phi$ along
+      $(\sigma,\gamma)$. Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$, $S$ a marking of $T$ and $x$
+      an $(n+2)$-cell of $\relcylin{\gext E}S$. If $x$ is a filler of $(X,S)$ relative to $\Phi$
+      (Definition~\ref{def:filler-relative}), then the cell $\cylcmp\sigma S(x)$ of
+      $\relcylin{\gext E'}S$ is a filler of $(\gamma(X),S)$ relative to $\Phi'$.
+    \item[(b)] If $\Phi$ is consistent, then the reading $\fsread\sigma\Phi$ of $\Phi$ along
+      $(\sigma,\gamma)$ (Definition~\ref{def:filler-set-read}) is consistent.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:repcell-image-faces, lem:matching-subcomplexes, lem:persist-canonical,
+    lem:iterated-face-face, lem:cell-to-restrict-face, lem:cell-to-restrict-map,
+    lem:cell-to-restrict-inv, lem:filler-set-read-extends}
+  (a) By Definition~\ref{def:presented-hom}, $\outp{\gamma(X)}=\sigma(\outp X)$. We check the two
+  conditions of Definition~\ref{def:filler-relative} for $\cylcmp\sigma S(x)$.
+
+  Condition~(i). Let $i\le n$ and let $y'$ be $\src_i(\outp{\gamma(X)})$ or
+  $\tgt_i(\outp{\gamma(X)})$, outside $\tgensub S$ over $\gext E'$. By
+  Lemma~\ref{lem:repcell-image-faces}(a), $y'=\sigma(y)$ for the face $y$ of $\outp X$ with the same
+  dimension and label, and $y$ lies outside $\tgensub S$ over $\gext E$ by
+  Lemma~\ref{lem:matching-subcomplexes}, applied to the matching of the representable pairs in Step~1 of
+  the proof of Lemma~\ref{lem:persist-canonical}. Condition~(i) for $x$ makes
+  $\pairdat{\relcylin{\gext E}S}$ compatible at $y$ and its faces, and
+  Lemma~\ref{lem:persist-canonical}(c) makes $\pairdat{\relcylin{\gext E'}S}$ compatible at
+  $\sigma(y)$ and its faces.
+
+  Condition~(ii). Condition~(i) for $x$ gives the hypothesis of
+  Lemma~\ref{lem:persist-canonical}(b) at $\outp X$. At a proper face of $\outp X$ that lies in
+  $\tgensub S$, compatibility at the face and its faces imposes no condition, because the faces of a
+  cell of a submodel lie in the submodel (Lemma~\ref{lem:iterated-face-face}(1)). The comparison
+  commutes with sources and targets (Lemma~\ref{lem:iterated-face-face}(2)), and reading in
+  $\relcylin{\gext E'}S$ does too (Lemmas~\ref{lem:cell-to-restrict-face},
+  \ref{lem:cell-to-restrict-map} and~\ref{lem:cell-to-restrict-inv}). So the source of
+  $\cylcmp\sigma S(x)$ is $\cylcmp\sigma S(\canconj S{\outp X})=\canconj S{\sigma(\outp X)}$, by
+  Lemma~\ref{lem:persist-canonical}(b), and its target is
+  $\cylcmp\sigma S(\theta(\outp X))=\theta'(\sigma(\outp X))$, by
+  Definition~\ref{def:relative-cylinder-comparison}. Since $\sigma(\outp X)=\outp{\gamma(X)}$, this
+  is condition~(ii) for $(\gamma(X),S)$.
+
+  (b) Let $(X',S)$ be a marked generator of $\gext E'$ at which $\fsread\sigma\Phi$ is defined, with
+  value $x'$. We argue by cases on whether $X'$ is the image under $\gamma$ of a generator of
+  $\gext E$. If it is not, $\fsread\sigma\Phi$ is undefined at $(X',S)$
+  (Definition~\ref{def:filler-set-read}(1)), which is excluded. If $X'=\gamma(X)$, the generator
+  chosen in the definition of the reading is $X$, because $\gamma$ is injective; so $\Phi$ is
+  defined at $(X,S)$ and $x'=\cylcmp\sigma S(\Phi(X,S))$. Since $\Phi$ is consistent, $\Phi(X,S)$ is
+  a filler of $(X,S)$ relative to $\Phi$. The reading $\fsread\sigma\Phi$ extends $\Phi$
+  (Lemma~\ref{lem:filler-set-read-extends}), so part~(a) with $\Phi'=\fsread\sigma\Phi$ shows that
+  $x'$ is a filler of $(X',S)$ relative to $\fsread\sigma\Phi$.
+\end{proof}
+
+\begin{remark}[Canonical cells along the matching of representable pairs]
+  \label{rem:persist-fillers-matching}
+  The relative cylinder $\relcylin{\gext E}S$ is not identified with a cylinder of the pair
+  $(\trepin{\gext E}T,\tidx S)$ (Remark~\ref{rem:canonical-cells}). Instead, the comparison
+  $\cylcmp\sigma S$ carries $\pairdat{\relcylin{\gext E}S}$ to the restriction of
+  $\pairdat{\relcylin{\gext E'}S}$ along the matching of the representable pairs, and
+  Lemma~\ref{lem:persist-values} applies to that matching directly. Applied to the values of a
+  consistent filler set $\Phi$, part~(a) of Lemma~\ref{lem:persist-fillers} shows that each of
+  them, read over $\gext E'$, is a filler relative to every filler set $\Phi'$ that extends $\Phi$.
+  Part~(b) applies this to $\Phi'=\fsread\sigma\Phi$.
+\end{remark}

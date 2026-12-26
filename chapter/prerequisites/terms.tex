@@ -1,0 +1,135 @@
+% Lean: HomotopyHypothesis/Prerequisites/Terms.lean.
+\section{Terms over a signature}
+\label{sec:terms}
+
+A signature is a family of sets $V=(V_g)_{g\in G}$: each $g\in G$ is an operation symbol whose
+arguments are indexed by $V_g$. For a set $L$, the terms with leaves in $L$ over $V$ are built
+from the leaves $\sigleaf l$, one for each $l\in L$, by the operation symbols: the node
+$\signode g{t_v}{v\in V_g}$ applies $g$ to a family of terms $t_v$, its children
+(Definition~\ref{def:sig-term}). A leaf has height at most every natural number, and a node has
+height at most $n+1$ when all its children have height at most $n$
+(Definition~\ref{def:term-height}). Height at most $m$ gives height at most every $n\ge m$
+(Lemma~\ref{lem:term-height-mono}), and when every set $V_g$ is finite, every term has height at
+most some natural number (Lemma~\ref{lem:term-height-finite}).
+
+Two points are nonstandard. The sets $V_g$ are arbitrary, so a node may have infinitely many
+children, and a term is then a well-founded tree that may branch infinitely; it is the finiteness
+of the sets $V_g$, and not the inductive definition, that gives every term a finite height. And
+height is a relation, ``height at most $n$'', and not a function (Remark~\ref{rem:term-height}).
+
+Chapter~\ref{ch:normal-forms} describes cells by terms: the cells of a relative cell complex of
+models (Section~\ref{sec:normal-form-cell-terms}), and the cells of a cellular extension at the
+image of an object (Section~\ref{sec:normal-form-morphism-terms}). There the operation symbols
+are the generators of a presentation of a relative cellular morphism, and the node of a generator
+has one child for each long vertex of the zigzag of a table at its arity, so that each set $V_g$
+is finite. No definition or result of this section involves globes.
+
+\begin{definition}[Terms over a signature]
+  \label{def:sig-term}
+  \lean{HomotopyHypothesis.CategoryTheory.Term}
+  \leanok
+  Let $L$ and $G$ be sets and $V=(V_g)_{g\in G}$ a family of sets, the \emph{signature}: the
+  elements $g\in G$ are its \emph{operation symbols}, and $V_g$ indexes the arguments of $g$. The
+  set $\sigterms LV$ of \emph{terms with leaves in $L$ over $V$} is defined inductively by two
+  clauses:
+  \begin{enumerate}
+    \item[(1)] for every $l\in L$ there is the term $\sigleaf l$, the \emph{leaf} of $l$;
+    \item[(2)] for every $g\in G$ and every family $(t_v)_{v\in V_g}$ of terms there is the term
+      $\signode g{t_v}{v\in V_g}$, the \emph{node} of $g$, whose \emph{children} are the terms
+      $t_v$.
+  \end{enumerate}
+  Distinct constructions give distinct terms: two leaves $\sigleaf l$ and $\sigleaf{l'}$ are
+  equal exactly when $l=l'$; two nodes $\signode g{t_v}{v\in V_g}$ and
+  $\signode{g'}{t'_v}{v\in V_{g'}}$ are equal exactly when $g=g'$ and $t_v=t'_v$ for every
+  $v\in V_g$; and no leaf is a node. Statements about all terms are proved by \emph{induction on
+  terms}: a property holds for every term if it holds for every leaf, and holds for every node
+  all of whose children have it.
+\end{definition}
+
+\begin{definition}[Height of a term]
+  \label{def:term-height}
+  \lean{HomotopyHypothesis.CategoryTheory.Term.HeightLE}
+  \leanok
+  \uses{def:sig-term}
+  Let $L$ and $G$ be sets and $V=(V_g)_{g\in G}$ a family of sets. The relation \emph{$t$ has
+  height at most $n$}, between terms $t\in\sigterms LV$ (Definition~\ref{def:sig-term}) and
+  natural numbers $n$, is the least relation with the following two properties:
+  \begin{enumerate}
+    \item[(1)] for every $l\in L$ and every $n\in\mathbb N$, the leaf $\sigleaf l$ has height at
+      most $n$;
+    \item[(2)] for every $g\in G$, every family $(t_v)_{v\in V_g}$ of terms and every
+      $n\in\mathbb N$, if $t_v$ has height at most $n$ for every $v\in V_g$, then the node
+      $\signode g{t_v}{v\in V_g}$ has height at most $n+1$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[Height as a relation]
+  \label{rem:term-height}
+  A leaf has height at most every $n$, and no node has height at most $0$: the relation of
+  Definition~\ref{def:term-height} is the least one with properties~(1) and~(2), and property~(2)
+  gives a node only heights of the form $n+1$. The formalization does not state the second fact
+  separately. Height is a relation and not a function: a function would assign to a node one more
+  than the largest height of its children, and over arbitrary sets $V_g$ these heights need not
+  have a largest element. Every statement that uses heights needs only ``height at most $n$''.
+  The word ``height'' is chosen because ``depth'' already names the depth of a cell of a globular
+  set relative to a sub-globular set (Definition~\ref{def:depth}).
+\end{remark}
+
+\begin{lemma}[Height is monotone]
+  \label{lem:term-height-mono}
+  \lean{HomotopyHypothesis.CategoryTheory.Term.HeightLE.mono}
+  \leanok
+  \uses{def:sig-term, def:term-height}
+  Let $L$ and $G$ be sets, $V=(V_g)_{g\in G}$ a family of sets, $t\in\sigterms LV$ a term with
+  leaves in $L$ over $V$ (Definition~\ref{def:sig-term}), and $m\le n$ natural numbers. If $t$ has
+  height at most $m$ (Definition~\ref{def:term-height}), then $t$ has height at most $n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:term-height}
+  \leanok
+  By induction on the derivation of ``$t$ has height at most $m$'' from properties~(1) and~(2) of
+  Definition~\ref{def:term-height}, for all $n\ge m$ at once. If $t=\sigleaf l$ is a leaf, it has
+  height at most $n$ by property~(1). Otherwise $t=\signode g{t_v}{v\in V_g}$ is a node, and
+  $m=m'+1$ for a natural number $m'$ such that every child $t_v$ has height at most $m'$. Then
+  $n\ge m'+1$, so $n=n'+1$ with $m'\le n'$. By the induction hypothesis, applied to the children
+  and to $n'$, every $t_v$ has height at most $n'$, and $t$ has height at most $n'+1=n$ by
+  property~(2).
+\end{proof}
+
+\begin{lemma}[Finitely many children give a finite height]
+  \label{lem:term-height-finite}
+  \lean{HomotopyHypothesis.CategoryTheory.Term.exists_heightLE}
+  \leanok
+  \uses{def:sig-term, def:term-height, def:finite-set}
+  Let $L$ and $G$ be sets and $V=(V_g)_{g\in G}$ a family of sets such that $V_g$ is finite
+  (Definition~\ref{def:finite-set}) for every $g\in G$. Then for every term $t\in\sigterms LV$
+  (Definition~\ref{def:sig-term}) there is a natural number $n$ such that $t$ has height at most
+  $n$ (Definition~\ref{def:term-height}).
+\end{lemma}
+
+\begin{proof}
+  \uses{def:sig-term, def:term-height, def:finite-set, lem:term-height-mono}
+  \leanok
+  By induction on $t$ (Definition~\ref{def:sig-term}). A leaf has height at most $0$, by
+  property~(1) of Definition~\ref{def:term-height}. Let $t=\signode g{t_v}{v\in V_g}$ be a node.
+  By the induction hypothesis, every child $t_v$ has height at most some natural number; choose
+  one, $n_v$, for every $v\in V_g$. The formalization makes this choice by the axiom of choice.
+  Since $V_g$ is finite, the family $(n_v)_{v\in V_g}$ has an upper bound $N$
+  (Definition~\ref{def:finite-set}). By Lemma~\ref{lem:term-height-mono}, every $t_v$ has height
+  at most $N$, so $t$ has height at most $N+1$ by property~(2) of
+  Definition~\ref{def:term-height}.
+\end{proof}
+
+\begin{remark}[Finite terms]
+  \label{rem:term-height-finite}
+  If every set $V_g$ is finite, a term of height at most $n$ is a finite tree: by induction on
+  $n$, it has finitely many leaves and nodes. So, by Lemma~\ref{lem:term-height-finite}, every
+  term over such a signature is finite. The formalization does not state this, and it does not
+  compare finiteness in the sense of Definition~\ref{def:finite-set} with finiteness in the usual
+  sense (Remark~\ref{rem:finite-set}). The terms of Chapter~\ref{ch:normal-forms} are terms over
+  signatures of this kind: each set $V_g$ is the set $\{0,\dots,m_g\}$ of the indices of the long
+  vertices $\zlong 0,\dots,\zlong{m_g}$ of the zigzag of a table of width $m_g$, and
+  Lemma~\ref{lem:term-height-finite} gives the finiteness of these terms
+  (Theorems~\ref{thm:cell-terms-height} and~\ref{thm:morphism-terms-height}).
+\end{remark}

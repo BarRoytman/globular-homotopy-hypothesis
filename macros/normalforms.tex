@@ -1,0 +1,21 @@
+% Macros added for the chapter "Normal forms".
+% Each macro is the notation fixed in the section named in its comment; the notation section of
+% the conventions chapter lists them, in the subsection for this chapter. The chapter also uses
+% \psres, \yon (macros/prerequisites2.tex, common.tex), \Cells (common.tex), \arity, \gendim,
+% \genfill, \gensys, \towerGens, \celltower (macros/cellular.tex), the cell and presentation
+% macros of macros/models.tex (\modcell, \modcells, \modres, \modidx, \modcellof, \modba,
+% \modrank), \yoncmp (macros/restriction.tex), and \genidx, \genelts, \residx
+% (macros/complexrestriction.tex).
+
+% The ranked normal form of cells (Section "The ranked normal form of cells"): for a presentation
+% P of a relative cellular morphism F : Theta -> D and a presentation Q of a relative cell complex
+% i : X -> Y of models of D, the map from the old cells, the indices of Q and the pairs (g, w) to
+% the cells of Y.
+\newcommand{\ncmap}[2]{\operatorname{nc}_{#1,#2}}       % \ncmap{P}{Q}: Cell(X) \sqcup A_Q \sqcup N(i) -> Cell(Y)
+
+% Morphisms of a cellular extension over a completion (Section "Morphisms of a cellular extension
+% over a completion"): the cells of all dimensions of an object of a globular extension (defined
+% in Definition def:cell of the Globular chapter, first used in this chapter), and the map of the
+% normal form of morphisms.
+\newcommand{\extcells}[2]{\mathrm{Cell}_{#1}(#2)}       % \extcells{\gext E}{Z}: the pairs (k, y) of k >= 0 and a k-cell y of E at the object Z
+\newcommand{\nfmap}[2]{\operatorname{nf}_{#1,#2}}       % \nfmap{P}{Y}: for F : Theta -> D and an object Y of Theta, the map to Cell_D(F(Y))

@@ -1,0 +1,50 @@
+% Section "Fillers relative to a weak equivalence" of the chapter "Cylinders of globes and boundaries".
+% Lean: HomotopyHypothesis/GlobeCylinders/Fillers.lean.
+% Hypothesis ledger: blueprint/ledger/globecylinders-fillers.md.
+\section{Fillers relative to a weak equivalence}
+\label{sec:globecylinders-fillers}
+
+Let $i\colon X\to Y$ be a weak equivalence. For every $n$-cell $c$ of $Y$ whose boundary is the
+image of a boundary datum $\delta$ of $X$, there is an $n$-cell $a$ of $X$ with boundary $\delta$
+such that $Y$ has $(n+1)$-cells from $c$ to $i(a)$ and from $i(a)$ to $c$
+(Definition~\ref{def:weak-equivalence}). If moreover $X$ has fillers
+(Definition~\ref{def:model-fillers}), then for any two $n$-cells $c$, $c'$ of $Y$ with boundary
+$i(\delta)$, $Y$ has an $(n+1)$-cell from $c$ to $c'$.
+
+Throughout the section $\gext E$ is a globular extension with composition operations $\cops$
+(Definition~\ref{def:composition-operations}), and composites in a model are computed with $\cops$
+(Definition~\ref{def:ops-composites}). As in Section~\ref{sec:weakequiv-definition}, an
+$(n+1)$-cell $u$ of a model $Y$ is a cell from $c$ to $c'$ if $\src(u)=c$ and $\tgt(u)=c'$.
+
+\begin{lemma}[Fillers relative to a weak equivalence]
+  \label{lem:weq-relative-fillers}
+  \lean{HomotopyHypothesis.Model.cell_of_isWeakEquivalence_of_hasCellFillers}
+  \leanok
+  \uses{def:composition-operations, def:model-cat, def:weak-equivalence, def:model-fillers,
+    def:presheaf-cell, def:presheaf-bdry, def:presheaf-bdry-of, def:presheaf-bdry-map}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, and
+  $i\colon X\to Y$ a weak equivalence of models of $\gext E$ (Definition~\ref{def:weak-equivalence})
+  such that $X$ has fillers (Definition~\ref{def:model-fillers}). Let $n\ge0$, $\delta\in\Bd Xn$ and
+  $c,c'\in\modcell Yn$ with
+  \[
+    \modbdry c=i(\delta)=\modbdry c' .
+  \]
+  Then $Y$ has an $(n+1)$-cell from $c$ to $c'$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:presheaf-parallel-bdry, lem:presheaf-map-src-tgt, lem:ops-composites-faces}
+  Step 1. The lifting criterion for $i$ at $\delta$ and $c$ gives an $n$-cell $a$ of $X$ with
+  $\modbdry a=\delta$ and an $(n+1)$-cell $u$ of $Y$ from $c$ to $i(a)$. At $\delta$ and $c'$ it
+  gives an $n$-cell $a'$ with $\modbdry a'=\delta$ and an $(n+1)$-cell $v$ from $i(a')$ to $c'$. Each
+  application uses one half of the criterion.
+
+  Step 2. The cells $a$ and $a'$ have the same boundary $\delta$, so they are parallel
+  (Lemma~\ref{lem:presheaf-parallel-bdry}). Since $X$ has fillers, $X$ has an $(n+1)$-cell $k$ from
+  $a$ to $a'$. Its image $i(k)$ runs from $i(a)$ to $i(a')$ (Lemma~\ref{lem:presheaf-map-src-tgt}).
+
+  Step 3. The composite $w=i(k)\whcomp nu$ is defined, since $\src(i(k))=i(a)=\tgt(u)$, and runs from
+  $c$ to $i(a')$; the composite $v\whcomp nw$ is defined, since $\src(v)=i(a')=\tgt(w)$, and runs
+  from $c$ to $c'$ (Lemma~\ref{lem:ops-composites-faces}(1)).
+\end{proof}

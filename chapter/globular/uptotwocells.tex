@@ -1,0 +1,279 @@
+% Lean: HomotopyHypothesis/Globular/Whisker.lean, ClassCat.lean, ClassIso.lean.
+\section{Globular extensions up to two-cells}
+\label{sec:ext-up-to}
+
+Two morphisms of globular extensions are joined when there is a two-cell
+between them. Being joined is an equivalence relation compatible with
+composition, and the classes of morphisms form the category $\ExtUp$ of
+globular extensions up to two-cells, whose hom-sets are quotients
+(Definition~\ref{def:ext-up-to} and Remark~\ref{rem:ext-up-to-quotient}). This
+section proves that the isomorphisms of $\ExtUp$ are the classes of the first
+morphisms of equivalences (Proposition~\ref{prop:iso-up-to-equiv}), and hence, with
+Lemma~\ref{lem:tabular-of-ess-surj}, that a globular extension isomorphic in
+$\ExtUp$ to a tabular one is tabular; that the adjusted unit of an
+equivalence satisfies one triangle identity
+(Lemma~\ref{lem:adjusted-unit}); and that the globular completions are
+exactly the initial objects of $\ExtUp$
+(Proposition~\ref{prop:completion-initial}).
+
+\begin{definition}[Joined morphisms]
+  \label{def:joined}
+  \lean{HomotopyHypothesis.Globular.Joined, HomotopyHypothesis.Globular.joinedSetoid}
+  \leanok
+  \uses{def:two-cell, def:globular-functor}
+  Two morphisms $F, G \colon \gext{E} \to \gext{E}'$ of globular extensions
+  are \emph{joined}, written $F \joined G$, if there is a two-cell
+  $F \natto G$. Being joined is an equivalence relation on the morphisms
+  $\gext{E} \to \gext{E}'$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:two-cell-ops}
+  The relation is reflexive, symmetric and transitive by the identity, the
+  inverse and the composite two-cells of Definition~\ref{def:two-cell-ops}.
+\end{proof}
+
+\begin{lemma}[Joined morphisms compose]
+  \label{lem:joined-comp}
+  \lean{HomotopyHypothesis.Globular.Joined.comp}
+  \leanok
+  \uses{def:joined, def:ext-cat}
+  Let $F, F' \colon \gext{E} \to \gext{E}'$ and
+  $G, G' \colon \gext{E}' \to \gext{E}''$ be morphisms of globular extensions
+  with $G \joined G'$ and $F \joined F'$. Then $G \circ F \joined G' \circ F'$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:two-cell-whiskering, def:two-cell-ops, def:joined}
+  For two-cells $\beta \colon G \natto G'$ and $\alpha \colon F \natto F'$,
+  the composite of the whiskered two-cells
+  $\whiskL{G}{\alpha} \colon G \circ F \natto G \circ F'$ and
+  $\whiskR{\beta}{F'} \colon G \circ F' \natto G' \circ F'$
+  (Definitions~\ref{def:two-cell-whiskering} and~\ref{def:two-cell-ops}) is a
+  two-cell $G \circ F \natto G' \circ F'$.
+\end{proof}
+
+\begin{definition}[Classes of morphisms]
+  \label{def:ext-class}
+  \lean{HomotopyHypothesis.Globular.ExtClass, HomotopyHypothesis.Globular.GlobularFunctor.cls,
+    HomotopyHypothesis.Globular.ExtClass.comp}
+  \leanok
+  \uses{def:joined, def:ext-cat}
+  For globular extensions $\gext{E}$ and $\gext{E}'$, the \emph{class}
+  $\cls{F}$ of a morphism $F \colon \gext{E} \to \gext{E}'$ is its equivalence
+  class under the relation $\joined$ of Definition~\ref{def:joined}: so
+  $\cls{F} = \cls{G}$ if and only if $F \joined G$, and every class is the
+  class of some morphism. For a third globular extension $\gext{E}''$, the
+  \emph{composite} of the classes of morphisms $G \colon \gext{E}' \to \gext{E}''$
+  and $F \colon \gext{E} \to \gext{E}'$ is $\cls{G} \circ \cls{F} = \cls{G \circ F}$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:joined-comp, def:joined}
+  The composite is well defined: if $F \joined F'$ and $G \joined G'$, then
+  $G \circ F \joined G' \circ F'$ (Lemma~\ref{lem:joined-comp}).
+\end{proof}
+
+\begin{definition}[Globular extensions up to two-cells]
+  \label{def:ext-up-to}
+  \lean{HomotopyHypothesis.Globular.extClassCat}
+  \leanok
+  \uses{def:ext-class, def:ext-cat, def:small-category}
+  The category $\ExtUp$ of \emph{globular extensions up to two-cells} is the
+  large category whose objects are the globular extensions, whose morphisms
+  $\gext{E} \to \gext{E}'$ are the classes of the morphisms
+  $\gext{E} \to \gext{E}'$ (Definition~\ref{def:ext-class}), whose composite is
+  the composite of classes, $\cls{G} \circ \cls{F} = \cls{G \circ F}$, and whose
+  identities are the classes $\cls{\id_{\gext{E}}}$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:ext-class, def:ext-cat}
+  The unit and associativity laws hold on representatives
+  (Definition~\ref{def:ext-class}), since those of $\Ext$ hold
+  (Definition~\ref{def:ext-cat}).
+\end{proof}
+
+\begin{remark}[The hom-sets are quotients]
+  \label{rem:ext-up-to-quotient}
+  In the formalization the morphisms $\gext{E} \to \gext{E}'$ of $\ExtUp$ form
+  the quotient of the set of morphisms $\gext{E} \to \gext{E}'$ by the
+  equivalence relation $\joined$ (\texttt{Quotient (joinedSetoid E E')}), and
+  the class $\cls{F}$ is the image of $F$ in it. That equal classes are joined
+  morphisms (\texttt{GlobularFunctor.cls\_eq\_iff}) rests on $\joined$ being
+  an equivalence relation: the core library of Lean proves it for the
+  quotient by an equivalence relation, and not for the quotient by an
+  arbitrary relation. Every class has a representative
+  (\texttt{ExtClass.exists\_rep}), chosen by the axiom of choice where a proof
+  needs one. The unit and associativity laws of $\ExtUp$ hold by definition on
+  representatives, since those of $\Ext$ do (Remark~\ref{rem:ext-cat}).
+\end{remark}
+
+\begin{remark}[Classes out of a tabular extension]
+  \label{rem:ext-up-to-tabular}
+  If $\gext{E}$ is tabular, two morphisms $F, G \colon \gext{E} \to \gext{E}'$
+  are joined by at most one two-cell (Lemma~\ref{lem:two-cell-unique}). So for
+  a tabular source nothing about two-cells is lost in passing to classes:
+  $\cls{F} = \cls{G}$ if and only if there is exactly one two-cell
+  $F \natto G$.
+\end{remark}
+
+\begin{definition}[The quotient functor, on chains and cocones]
+  \label{def:class-functor}
+  \lean{HomotopyHypothesis.Globular.clsFunctor, HomotopyHypothesis.CategoryTheory.ChainFrom.cls, HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.cls}
+  \leanok
+  \uses{def:ext-up-to, def:ext-cat, def:functor, def:chain, def:chain-cocone}
+  The \emph{quotient functor} $\Ext \to \ExtUp$ is the identity on objects and
+  sends a morphism $F$ to its class $\cls{F}$. For a chain $\chain{\gext{E}}$
+  in $\Ext$ starting at $\gext{E}$, with objects $\gext{E}_n$ and steps $x_n$,
+  the \emph{chain of classes} $\cls{\chain{\gext{E}}}$ is the chain in
+  $\ExtUp$ starting at $\gext{E}$ with the objects $\gext{E}_n$ and the steps
+  $\cls{x_n}$. For a cocone $\gamma$ under $\chain{\gext{E}}$ with vertex
+  $\gext{L}$, the \emph{cocone of classes} $\cls{\gamma}$ is the cocone under
+  $\cls{\chain{\gext{E}}}$ with vertex $\gext{L}$ and the legs
+  $\cls{\gamma_n}$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:ext-up-to, def:chain-cocone, def:functor}
+  The quotient is a functor (Definition~\ref{def:functor}), since
+  $\cls{\id_{\gext{E}}}$ is the identity of $\gext{E}$ in $\ExtUp$ and
+  $\cls{G \circ F} = \cls{G} \circ \cls{F}$ (Definition~\ref{def:ext-up-to}).
+  The legs $\cls{\gamma_n}$ satisfy the conditions of
+  Definition~\ref{def:chain-cocone}:
+  $\cls{\gamma_{n+1}} \circ \cls{x_n} = \cls{\gamma_{n+1} \circ x_n}
+  = \cls{\gamma_n}$.
+\end{proof}
+
+\begin{proposition}[Isomorphisms up to two-cells are equivalences]
+  \label{prop:iso-up-to-equiv}
+  \lean{HomotopyHypothesis.Globular.exists_iso_cls_iff, HomotopyHypothesis.Globular.nonempty_globularEquiv_iff}
+  \leanok
+  \uses{def:ext-up-to, def:globular-equiv, def:iso}
+  Let $\gext{E}$ and $\gext{E}'$ be globular extensions.
+  \begin{enumerate}
+    \item[(1)] For a morphism $W \colon \gext{E} \to \gext{E}'$, the class
+      $\cls{W}$ is the forward morphism of an isomorphism of $\ExtUp$ if and
+      only if there is an equivalence $(W, V, \eta, \varepsilon)$ from
+      $\gext{E}$ to $\gext{E}'$ whose first morphism is $W$.
+    \item[(2)] There is an equivalence from $\gext{E}$ to $\gext{E}'$ if and
+      only if there is an isomorphism $\gext{E} \iso \gext{E}'$ in $\ExtUp$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{def:ext-up-to, def:globular-equiv, def:joined, def:iso}
+  An equivalence $(F, G, \eta, \varepsilon)$
+  (Definition~\ref{def:globular-equiv}) gives the isomorphism of $\ExtUp$ with
+  forward morphism $\cls{F}$ and inverse morphism $\cls{G}$: by the two-cells
+  $\eta$ and $\varepsilon$, $\cls{G} \circ \cls{F} = \cls{G \circ F}
+  = \cls{\id_{\gext{E}}}$ and $\cls{F} \circ \cls{G} = \cls{\id_{\gext{E}'}}$
+  (Definition~\ref{def:ext-up-to}). Conversely, for an isomorphism with
+  forward morphism $\cls{W}$, choose a representative $V$ of its inverse
+  morphism. Then $\cls{V \circ W} = \cls{\id_{\gext{E}}}$ and
+  $\cls{W \circ V} = \cls{\id_{\gext{E}'}}$, and equal classes are joined, so
+  there are two-cells $\eta \colon V \circ W \natto \id_{\gext{E}}$ and
+  $\varepsilon \colon W \circ V \natto \id_{\gext{E}'}$. This proves~(1); for
+  (2) the same argument is run with representatives of both morphisms of an
+  isomorphism.
+\end{proof}
+
+By Proposition~\ref{prop:iso-up-to-equiv}(2), a globular extension
+$\gext{E}'$ that is isomorphic in $\ExtUp$ to a tabular globular extension
+$\gext{E}$ is tabular. Indeed, there is an equivalence
+$(F, G, \eta, \varepsilon)$ from $\gext{E}$ to $\gext{E}'$; the components
+$\varepsilon_x \colon F(G(x)) \iso x$ of $\varepsilon$ make the underlying
+functor of $F$ essentially surjective, and
+Lemma~\ref{lem:tabular-of-ess-surj} applies to $F$. The two-cell $\eta$ is
+not used.
+
+\begin{definition}[The adjusted unit]
+  \label{def:adjusted-unit}
+  \lean{HomotopyHypothesis.Globular.TwoCell.adjUnit, HomotopyHypothesis.Globular.TwoCell.adjUnit_app}
+  \leanok
+  \uses{def:two-cell-whiskering, def:two-cell-ops, def:ext-cat}
+  Let $V \colon \gext{X}_0 \to \gext{X}$ and $V' \colon \gext{X} \to \gext{X}_0$
+  be morphisms of globular extensions, and
+  $\eta \colon V' \circ V \natto \id_{\gext{X}_0}$ and
+  $\varepsilon \colon V \circ V' \natto \id_{\gext{X}}$ two-cells. The
+  \emph{adjusted unit} is the two-cell
+  \[
+    \eta' = \eta \circ \whiskL{V'}{(\whiskR{\varepsilon}{V})} \circ
+      \bigl(\whiskR{\eta}{(V' \circ V)}\bigr)^{-1}
+      \colon V' \circ V \natto \id_{\gext{X}_0},
+  \]
+  a composite of whiskered two-cells and the inverse of one
+  (Definitions~\ref{def:two-cell-whiskering} and~\ref{def:two-cell-ops}). Its
+  component at an object $a$ of $\gext{X}_0$ is
+  $\eta'_a = \eta_a \circ V'(\varepsilon_{V(a)}) \circ \eta_{V'(V(a))}^{-1}$.
+\end{definition}
+
+\begin{lemma}[The triangle identity of the adjusted unit]
+  \label{lem:adjusted-unit}
+  \lean{HomotopyHypothesis.Globular.TwoCell.adjUnit_triangle}
+  \leanok
+  \uses{def:adjusted-unit}
+  Let $V \colon \gext{X}_0 \to \gext{X}$ and $V' \colon \gext{X} \to \gext{X}_0$
+  be morphisms of globular extensions, let
+  $\eta \colon V' \circ V \natto \id_{\gext{X}_0}$ and
+  $\varepsilon \colon V \circ V' \natto \id_{\gext{X}}$ be two-cells, and let
+  $\eta'$ be the adjusted unit. Then $\eta'_{V'(x)} = V'(\varepsilon_x)$ for
+  every object $x$ of $\gext{X}$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:adjusted-unit, lem:iso-cancel, def:two-cell, def:nat-iso}
+  First, the naturality of $\varepsilon$ (Definition~\ref{def:nat-iso}) at
+  the morphism $\varepsilon_x \colon V(V'(x)) \to x$ gives
+  \[
+    \varepsilon_x \circ V(V'(\varepsilon_x))
+      = \varepsilon_x \circ \varepsilon_{V(V'(x))},
+  \]
+  and $\varepsilon_x$ is invertible, so
+  $\varepsilon_{V(V'(x))} = V(V'(\varepsilon_x))$
+  (Lemma~\ref{lem:iso-cancel}). By the formula for the components
+  (Definition~\ref{def:adjusted-unit}), it follows that
+  \[
+    \eta'_{V'(x)} = \eta_{V'(x)} \circ V'(V(V'(\varepsilon_x))) \circ
+      \eta_{V'(V(V'(x)))}^{-1}.
+  \]
+  Second, the naturality of $\eta$ at $V'(\varepsilon_x)$ gives
+  \[
+    \eta_{V'(x)} \circ V'(V(V'(\varepsilon_x)))
+      = V'(\varepsilon_x) \circ \eta_{V'(V(V'(x)))},
+  \]
+  and the remaining factors cancel. No hypothesis on $\gext{X}_0$ or
+  $\gext{X}$ is used. This is the classical adjustment by which an equivalence
+  becomes an adjoint equivalence; only the triangle identity above is
+  formalized.
+\end{proof}
+
+\begin{proposition}[The globular completions are the initial objects up to two-cells]
+  \label{prop:completion-initial}
+  \lean{HomotopyHypothesis.Globular.isCompletion_iff_isInitial}
+  \leanok
+  \uses{def:completion, def:initial-object, def:ext-up-to}
+  A globular extension $\Theta$ is a globular completion if and only if it is
+  an initial object of $\ExtUp$.
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:completion-tabular-two, lem:two-cell-unique, def:completion, def:initial-object, def:ext-up-to}
+  By Definitions~\ref{def:initial-object} and~\ref{def:ext-up-to}, $\Theta$ is
+  initial in $\ExtUp$ when every globular extension $\gext{E}$ receives a
+  morphism $\Theta \to \gext{E}$ and any two such morphisms have the same
+  class, that is, are joined. ``Only if'': this is what conditions~1 and~2 of
+  Definition~\ref{def:completion} say. ``If'': conditions~1 and~2 hold, since
+  every class has a representative and equal classes are joined. They make
+  $\Theta$ tabular (Lemma~\ref{lem:completion-tabular-two}), and then any two
+  two-cells between two morphisms out of $\Theta$ are equal
+  (Lemma~\ref{lem:two-cell-unique}), which is condition~3.
+\end{proof}

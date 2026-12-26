@@ -1,0 +1,178 @@
+% Lean: HomotopyHypothesis/Prerequisites/ChainIso.lean.
+\section{Chains up to isomorphism}
+\label{sec:chain-iso}
+
+This section compares chains whose objects agree up to isomorphism. If a
+cocone is read along isomorphisms between the objects of two chains that
+commute with the steps, a colimit cocone stays a colimit cocone
+(Lemma~\ref{lem:chain-colimit-of-chain-iso}): this is
+Lemma~\ref{lem:colimit-of-nat-iso} for the diagrams of the chains
+(Remark~\ref{rem:directed-overlaps}). Precomposing the first step of a chain
+with an isomorphism is the case of the isomorphism at the first object and
+identities after it (Lemma~\ref{lem:chain-precomp-iso-colimit}). The section also records that a
+cocone under a chain is determined by its legs, and that a composite of steps
+that are isomorphisms is an isomorphism. Here a morphism \emph{is an
+isomorphism} if it is the forward morphism of an isomorphism
+(Definition~\ref{def:iso}).
+
+\begin{definition}[A cocone read along isomorphisms of chains]
+  \label{def:chain-cocone-of-chain-iso}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.ofChainIso}
+  \leanok
+  \uses{def:chain, def:chain-cocone, def:iso}
+  Let $\chain{X}$ and $\chain{Y}$ be chains in a category $\cat C$, starting
+  at objects $X$ and $Y$, with objects $X_n$ and $Y_n$ and steps $x_n$ and
+  $y_n$, and let $\varphi_n \colon X_n \iso Y_n$ be isomorphisms with
+  $\varphi_{n+1} \circ x_n = y_n \circ \varphi_n$ for every $n$. For a cocone
+  $\gamma$ under $\chain{Y}$ with vertex $Z$, the cocone
+  $\chpre{\gamma}{\varphi}$ under $\chain{X}$ with vertex $Z$ has the legs
+  $\gamma_n \circ \varphi_n$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:chain-cocone}
+  \leanok
+  The legs satisfy the conditions of Definition~\ref{def:chain-cocone}:
+  $\gamma_{n+1} \circ \varphi_{n+1} \circ x_n
+  = \gamma_{n+1} \circ y_n \circ \varphi_n = \gamma_n \circ \varphi_n$, by the
+  hypothesis on the $\varphi_n$ and the condition of $\gamma$ at $n$.
+\end{proof}
+
+\begin{lemma}[Colimits read along isomorphisms of chains]
+  \label{lem:chain-colimit-of-chain-iso}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.IsColimit.ofChainIso}
+  \leanok
+  \uses{def:chain-cocone-of-chain-iso, def:chain-colimit}
+  Let $\chain{X}$ and $\chain{Y}$ be chains in a category $\cat C$, starting
+  at objects $X$ and $Y$, with objects $X_n$ and $Y_n$ and steps $x_n$ and
+  $y_n$. Let $\varphi_n \colon X_n \iso Y_n$ be isomorphisms with
+  $\varphi_{n+1} \circ x_n = y_n \circ \varphi_n$ for every $n$, and let
+  $\gamma$ be a colimit cocone under $\chain{Y}$ with vertex $Z$. Then
+  $\chpre{\gamma}{\varphi}$ is a colimit cocone under $\chain{X}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-map-composite, lem:chain-diagram-colimit, lem:colimit-of-nat-iso,
+    def:chain-diagram, def:nat-iso, def:nat-iso-ops, def:iso-ops}
+  \leanok
+  First, $\varphi_m \circ \chcomp{x}{n}{m} = \chcomp{y}{n}{m} \circ \varphi_n$ for
+  all $n \le m$, by Lemma~\ref{lem:chain-map-composite}, so the $\varphi_n$ form a
+  natural isomorphism $\theta \colon \chdiag{\chain{X}} \iso \chdiag{\chain{Y}}$ of
+  the diagrams of the two chains (Definitions~\ref{def:chain-diagram}
+  and~\ref{def:nat-iso}). Next, the cocone $\chdiag{\gamma}$ under
+  $\chdiag{\chain{Y}}$ is a colimit (Lemma~\ref{lem:chain-diagram-colimit}), and
+  $\id_Z \circ \gamma_n = (\gamma_n \circ \varphi_n) \circ \varphi_n^{-1}$ for
+  every $n$. So Lemma~\ref{lem:colimit-of-nat-iso}, for the inverse natural
+  isomorphism $\theta^{-1}$ (Definition~\ref{def:nat-iso-ops}), the colimit
+  $\chdiag{\gamma}$, the cocone $\chdiag{(\chpre{\gamma}{\varphi})}$ under
+  $\chdiag{\chain{X}}$ and the identity of $Z$ (Definition~\ref{def:iso-ops}),
+  shows that $\chdiag{(\chpre{\gamma}{\varphi})}$ is a colimit. Finally,
+  $\chpre{\gamma}{\varphi}$ is a colimit by Lemma~\ref{lem:chain-diagram-colimit}.
+\end{proof}
+
+\begin{lemma}[A cocone under a chain is determined by its legs]
+  \label{lem:chain-cocone-ext}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.ext'}
+  \leanok
+  \uses{def:chain-cocone}
+  Let $\gamma$ and $\gamma'$ be cocones with vertex $Z$ under a chain
+  $\chain{X}$ in a category $\cat C$ such that $\gamma_n = \gamma'_n$ for
+  every $n$. Then $\gamma = \gamma'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-cocone}
+  \leanok
+  On paper a cocone is its family of legs (Definition~\ref{def:chain-cocone}),
+  and there is nothing to prove. In the formalization a cocone also carries
+  the proofs of its conditions, and any two proofs of one equation are equal
+  (Section~\ref{sec:foundations}), so the legs determine the cocone.
+\end{proof}
+
+\begin{definition}[Precomposing a chain with an isomorphism]
+  \label{def:chain-precomp-iso}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.precompIso, HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.precompIso}
+  \leanok
+  \uses{def:chain, def:chain-cocone, def:iso}
+  Let $\chain{X}$ be a chain in a category $\cat C$ starting at $X$, with
+  objects $X_n$ and steps $x_n$, and let $v \colon X' \iso X$ be an
+  isomorphism. The chain $\chpre{\chain{X}}{v}$ starts at $X'$; its first step
+  is $x_0 \circ v \colon X' \to X_1$, and its objects $X_n$ and steps $x_n$
+  for $n \ge 1$ are those of $\chain{X}$. For a cocone $\gamma$ under
+  $\chain{X}$ with vertex $Z$, the cocone $\chpre{\gamma}{v}$ under
+  $\chpre{\chain{X}}{v}$ with vertex $Z$ has the first leg $\gamma_0 \circ v$
+  and the legs $\gamma_n$ of $\gamma$ for $n \ge 1$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:chain-cocone}
+  \leanok
+  The legs of $\chpre{\gamma}{v}$ satisfy the conditions of
+  Definition~\ref{def:chain-cocone}: at $0$,
+  $\gamma_1 \circ (x_0 \circ v) = (\gamma_1 \circ x_0) \circ v
+  = \gamma_0 \circ v$, by associativity and the condition of $\gamma$ at $0$;
+  at $n \ge 1$ the conditions are those of $\gamma$.
+\end{proof}
+
+\begin{lemma}[Precomposing a colimit with an isomorphism]
+  \label{lem:chain-precomp-iso-colimit}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.IsColimit.precompIso}
+  \leanok
+  \uses{def:chain-precomp-iso, def:chain-colimit}
+  Let $\chain{X}$ be a chain in a category $\cat C$ starting at $X$, let
+  $v \colon X' \iso X$ be an isomorphism, and let $\gamma$ be a colimit cocone
+  under $\chain{X}$ with vertex $Z$. Then $\chpre{\gamma}{v}$ is a colimit
+  cocone under $\chpre{\chain{X}}{v}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-colimit-of-chain-iso, lem:chain-cocone-ext, def:chain-precomp-iso,
+    def:chain-cocone-of-chain-iso, def:iso-ops}
+  \leanok
+  Let $\varphi_0 = v \colon X' \iso X$, and let $\varphi_n$ be the identity
+  isomorphism of $X_n$ for $n \ge 1$ (Definition~\ref{def:iso-ops}). These are
+  isomorphisms from the objects of $\chpre{\chain{X}}{v}$ to those of
+  $\chain{X}$, and they commute with the steps: at $0$,
+  $\id_{X_1} \circ (x_0 \circ v) = x_0 \circ v$, and at $n \ge 1$,
+  $\id_{X_{n+1}} \circ x_n = x_n \circ \id_{X_n}$
+  (Definition~\ref{def:chain-precomp-iso}). By
+  Lemma~\ref{lem:chain-colimit-of-chain-iso}, the cocone of
+  Definition~\ref{def:chain-cocone-of-chain-iso} with the legs
+  $\gamma_n \circ \varphi_n$ is a colimit cocone under $\chpre{\chain{X}}{v}$.
+  Its legs are $\gamma_0 \circ v$ and $\gamma_n \circ \id_{X_n} = \gamma_n$ for
+  $n \ge 1$, those of $\chpre{\gamma}{v}$, so it is $\chpre{\gamma}{v}$
+  (Lemma~\ref{lem:chain-cocone-ext}).
+\end{proof}
+
+\begin{lemma}[Composites of isomorphisms]
+  \label{lem:chain-composite-iso}
+  \lean{HomotopyHypothesis.CategoryTheory.chainUp_isIso, HomotopyHypothesis.CategoryTheory.climbHom_isIso}
+  \leanok
+  \uses{def:chain-composite, def:climb, def:iso}
+  Let $\cat C$ be a category and $x_i \colon X_i \to X_{i+1}$,
+  $i \in \mathbb N$, morphisms of $\cat C$.
+  \begin{enumerate}
+    \item[(1)] Let $p$ be a climb from $a$ to $b$ such that $x_i$ is an
+      isomorphism for every $i$ with $a \le i < b$. Then the composite
+      $\chalong{x}{p}$ along $p$ is an isomorphism.
+    \item[(2)] Let $a \le b$ be natural numbers such that $x_i$ is an
+      isomorphism for every $i$ with $a \le i < b$. Then the composite
+      $\chcomp{x}{a}{b}$ of the steps from $a$ to $b$ is an isomorphism.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-composite, def:iso-ops, lem:climb-unique, lem:chain-composite-climb}
+  \leanok
+  Part~(1) is proved by induction on $p$. Along the empty climb from $a$ to
+  $a$ the composite is $\id_{X_a}$, the forward morphism of the identity
+  isomorphism (Definition~\ref{def:iso-ops}). Along $\climbstep{p}$, for a
+  climb $p$ from $a$ to $m$, the composite is $x_m \circ \chalong{x}{p}$
+  (Definition~\ref{def:chain-composite}). Here $a \le m$
+  (Lemma~\ref{lem:climb-unique}) and $m < m + 1$, so $x_m$ is an isomorphism;
+  so is $\chalong{x}{p}$, by the induction hypothesis; and $x_m \circ
+  \chalong{x}{p}$ is the forward morphism of their composite isomorphism. For
+  part~(2), let $p$ be the climb from $a$ to $b$
+  (Lemma~\ref{lem:climb-unique}). Then $\chcomp{x}{a}{b} = \chalong{x}{p}$
+  (Lemma~\ref{lem:chain-composite-climb}), and part~(1) applies.
+\end{proof}

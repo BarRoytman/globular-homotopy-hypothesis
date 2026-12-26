@@ -1,0 +1,255 @@
+% Lean: HomotopyHypothesis/Transfinite/ExtOmega.lean, ModelOmega.lean and Main.lean.
+\section{\texorpdfstring{$\omega$}{Omega} suffices}
+\label{sec:omega-suffices}
+
+This section proves that a presentation of any length can be replaced by one indexed by the natural
+numbers, for morphisms of globular extensions and for morphisms of models, so that the notions of
+some length coincide with those of Chapters~\ref{ch:cellular} and~\ref{ch:models}. Let $P$ be a
+presentation of length $I$ of a morphism $F\colon\gext C\to\gext D$ of globular extensions. The
+rounds of $P$ at the top, with their steps and their morphisms to $\gext D$, form a presentation of
+$F$ in the sense of Definition~\ref{def:rel-cellular} (Definition~\ref{def:rounds-ext-omega}); that
+its cocone is a colimit is Lemma~\ref{lem:rounds-ext-colimit-top}. Its generators adjoined at step
+$n$ are the generators of $P$ new at round $n$, each with the same filler in $\gext D$ in both
+presentations (Lemma~\ref{lem:rounds-ext-omega-gens}). Since every generator of $P$ is new at
+exactly one round, sending the generator $(n,g)$ of the new presentation to $g$ is a bijection
+between the generators (Theorem~\ref{thm:omega-suffices-ext}). For models, the rounds at the top
+attach exactly the cells of $P$ (Definition~\ref{def:rounds-model-omega} and
+Theorem~\ref{thm:omega-suffices-models}). With Lemmas~\ref{lem:omega-is-transfinite}
+and~\ref{lem:omega-complex-transfinite}, which read a presentation indexed by the natural numbers as
+a presentation of length $\mathbb N$, this gives Corollary~\ref{cor:transfinite-iff}. Neither theorem
+has a hypothesis on $\gext C$, nor on the globular extension whose models are considered.
+
+The two definitions of this section and Lemma~\ref{lem:rounds-ext-omega-gens}, like the rounds of
+Section~\ref{sec:transfinite-rounds}, are used only in the proofs of its theorems; the later
+sections and chapters use the theorems and the corollary.
+
+\begin{definition}[The presentation of the rounds at the top]
+  \label{def:rounds-ext-omega}
+  \lean{HomotopyHypothesis.Globular.omegaPresentation}
+  \leanok
+  \uses{def:rounds-ext-presentation, def:rel-cellular, def:transfinite-rel-cellular}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set and $P$
+  a presentation of length $I$ of $F$ as a relative cellular morphism
+  (Definition~\ref{def:transfinite-rel-cellular}), with the rounds $S_n$ and the notation of
+  Definition~\ref{def:rounds-ext-next}. The \emph{presentation of the rounds at the top} is the
+  presentation of $F$ as a relative cellular morphism (Definition~\ref{def:rel-cellular}) whose tower
+  is the tower of the rounds at the top $\lvtop$, with chain
+  $\gext C=\gext B^{\lvtop}_0\to\gext B^{\lvtop}_1\to\cdots$, steps $b^{\lvtop}_n$ and filler data
+  $K_{\lvtop}(S_n)$ at $n$, and whose cocone is the cocone of the rounds at the top, with the legs
+  $\pi^{\lvtop}_n\colon\gext B^{\lvtop}_n\to\gext D$ (Definition~\ref{def:rounds-ext-presentation}).
+\end{definition}
+
+\begin{proof}
+  \uses{lem:rounds-ext-colimit-top, lem:chain-of-steps, def:rounds-ext, def:levels-chain-ext,
+    def:transfinite-rel-cellular, def:rel-cellular}
+  \leanok
+  The leg at $0$ is $\pi^{\lvtop}_0=F_{\stagebase,\lvtop}=\lambda_{\stagebase}=F$, by
+  Definitions~\ref{def:rounds-ext}(2), \ref{def:levels-chain-ext}
+  and~\ref{def:transfinite-rel-cellular}(1), and the cocone is a colimit by
+  Lemma~\ref{lem:rounds-ext-colimit-top} and Lemma~\ref{lem:chain-of-steps}. These are the
+  conditions of Definition~\ref{def:rel-cellular}.
+\end{proof}
+
+\begin{lemma}[The generators of the presentation of the rounds, read in the target]
+  \label{lem:rounds-ext-omega-gens}
+  \lean{HomotopyHypothesis.Globular.omegaPresentation_genCell}
+  \leanok
+  \uses{def:rounds-ext-omega, def:rounds-ext-next, def:rounds-ext-new, def:gen-filler-cell,
+    def:transfinite-rel-cellular}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set,
+  $P=(\celltower T,\lambda)$ a presentation of length $I$ of $F$ as a relative cellular morphism,
+  with the rounds $S_n$ and the notation of Definition~\ref{def:rounds-ext-next}, and $R$ the
+  presentation of the rounds at the top (Definition~\ref{def:rounds-ext-omega}). For every
+  $n\in\mathbb N$ and every $g\in\rnew{S_n}{\lvtop}$, the pair $(n,g)$ is a generator of the tower
+  of $R$ (Definition~\ref{def:tower-generator}), and its packaged filler in $\gext D$
+  (Definition~\ref{def:gen-filler-cell}) is the filler of $g$ read in $\gext D$
+  (Definition~\ref{def:transfinite-rel-cellular}(3)): the packaged cells of
+  $\pi^{\lvtop}_{n+1}(\varphi^{\lvtop}_{n,g})$ and of $\lambda_{\tstage g}(h_g)$ are equal.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:rounds-ext-omega, def:rounds-ext-presentation, def:rounds-ext-next-maps,
+    def:levels-chain-ext, def:gen-filler}
+  \leanok
+  The filler data of step $n$ of the tower of $R$ are $K_{\lvtop}(S_n)$, with the index set
+  $\rnew{S_n}{\lvtop}$ (Definitions~\ref{def:rounds-ext-omega}
+  and~\ref{def:rounds-ext-presentation}(1)), so $(n,g)$ is a generator. Its filler in $\gext D$ is
+  the image of the filler $\varphi^{\lvtop}_{n,g}$ under the leg $\pi^{\lvtop}_{n+1}$ of $R$
+  (Definition~\ref{def:gen-filler}), and
+  $\pi^{\lvtop}_{n+1}(\varphi^{\lvtop}_{n,g})=F_{\tstage g,\lvtop}(h_g)=\lambda_{\tstage g}(h_g)$,
+  by Definition~\ref{def:rounds-ext-next-maps}(2) for the round $S_n$ and
+  Definition~\ref{def:levels-chain-ext}. In the formalization the two fillers are compared as
+  packaged cells (Remark~\ref{rem:transfinite-gen-cell}), by cases on $n$, so that the filler data
+  of step $n$ of the tower of $R$ are those of the round $S_n$ by definition
+  (Remark~\ref{rem:rounds-encoding}).
+\end{proof}
+
+\begin{theorem}[$\omega$ suffices for globular extensions]
+  \label{thm:omega-suffices-ext}
+  \lean{HomotopyHypothesis.Globular.TRelCellular.exists_relCellular}
+  \leanok
+  \uses{def:transfinite-rel-cellular, def:transfinite-tower-generator, def:rel-cellular,
+    def:tower-generator, def:gen-filler-cell}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $I$ a well-ordered set and
+  $P=(\celltower T,\lambda)$ a presentation of length $I$ of $F$ as a relative cellular morphism
+  (Definition~\ref{def:transfinite-rel-cellular}). Then there are a presentation
+  $R=(\celltower T',\rho)$ of $F$ as a relative cellular morphism (Definition~\ref{def:rel-cellular})
+  and a bijection $e\colon\towerGens{\celltower T'}\to\towerGens{\celltower T}$ from the generators
+  of $\celltower T'$ onto those of $\celltower T$ (Definitions~\ref{def:tower-generator}
+  and~\ref{def:transfinite-tower-generator}) such that, for every generator $r$ of $\celltower T'$,
+  the packaged filler of $r$ in $\gext D$ (Definition~\ref{def:gen-filler-cell}) is the filler of
+  $e(r)$ read in $\gext D$ (Definition~\ref{def:transfinite-rel-cellular}(3)).
+\end{theorem}
+
+\begin{proof}
+  \uses{def:rounds-ext-omega, lem:rounds-ext-omega-gens, lem:rounds-ext-new-unique,
+    lem:rounds-ext-new-every, def:rounds-ext-next, def:levels}
+  \leanok
+  Let $R$ be the presentation of the rounds at the top (Definition~\ref{def:rounds-ext-omega}), with
+  the rounds $S_n$ of Definition~\ref{def:rounds-ext-next}. Its generators are the pairs $(n,g)$ of
+  $n\in\mathbb N$ and $g\in\rnew{S_n}{\lvtop}$ (Lemma~\ref{lem:rounds-ext-omega-gens}), and
+  $\rnew{S_n}{\lvtop}$ is the set of the generators new at $S_n$, since every level lies at or below
+  the top (Definition~\ref{def:levels}). Let $e(n,g)=g$. Injectivity: if $e(n,g)=e(n',g')$, then
+  $g=g'$ is new at $S_n$ and at $S_{n'}$, so $n=n'$ (Lemma~\ref{lem:rounds-ext-new-unique}(2)), and
+  $(n,g)=(n',g')$. Surjectivity: every generator $g$ of $\celltower T$ is new at some round $S_n$
+  (Lemma~\ref{lem:rounds-ext-new-every}), and then $(n,g)$ is a generator of $R$ with $e(n,g)=g$.
+  The fillers agree by Lemma~\ref{lem:rounds-ext-omega-gens}.
+\end{proof}
+
+\begin{definition}[The presentation of the rounds of models at the top]
+  \label{def:rounds-model-omega}
+  \lean{HomotopyHypothesis.Model.omegaChain, HomotopyHypothesis.Model.omegaBdry,
+    HomotopyHypothesis.Model.omegaCells, HomotopyHypothesis.Model.omegaPresentation}
+  \leanok
+  \uses{def:rounds-model-next, def:rounds-model-step, def:rel-cell-complex,
+    def:transfinite-rel-cell-complex, def:chain-of-steps, def:cell-data, def:levels}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set and $P$ a presentation of length $I$ of $i$ as a relative cell complex
+  (Definition~\ref{def:transfinite-rel-cell-complex}), with the rounds $S_n$ and the notation of
+  Definitions~\ref{def:rounds-model-step} and~\ref{def:rounds-model-next}. The \emph{presentation of
+  the rounds at the top} is the presentation of $i$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}) with
+  \begin{enumerate}
+    \item[(1)] the chain of the stages $\modstage B{\lvtop,n}$ and steps $b^{\lvtop}_n$
+      (Definition~\ref{def:chain-of-steps}), starting at $\modstage B{\lvtop,0}=X$;
+    \item[(2)] at every step $n$, the cell data $K_{\lvtop}(S_n)$ on $\modstage B{\lvtop,n}$, with
+      the set $\rnew{S_n}{\lvtop}$, the dimensions $\dim g$ and the boundary data
+      $t^{\tsrc g,\lvtop}_n(q_{n,g})$, and the cells $\zeta^{\lvtop}_{n,g}$; and
+    \item[(3)] the cocone with the legs $\pi^{\lvtop}_n\colon\modstage B{\lvtop,n}\to X'$
+      (Definition~\ref{def:chain-of-steps}(2)).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:rounds-model-colimit-top, lem:chain-of-steps, lem:attachment-lift,
+    def:rounds-model-step, def:rounds-model-next-maps, def:rounds-model, def:levels-chain-model,
+    def:transfinite-rel-cell-complex, def:rel-cell-complex}
+  \leanok
+  Step $n$ attaches the cells $\zeta^{\lvtop}_{n,g}$ to $\modstage B{\lvtop,n}$ along
+  $K_{\lvtop}(S_n)$ (Definition~\ref{def:rounds-model-step}). The legs satisfy
+  $\pi^{\lvtop}_{n+1}\circ b^{\lvtop}_n=\pi^{\lvtop}_n$ (Lemma~\ref{lem:attachment-lift} for the
+  morphism of Definition~\ref{def:rounds-model-next-maps}(2)), so they form a cocone. Its leg at $0$
+  is $\pi^{\lvtop}_0=i_{\stagebase,\lvtop}=\lambda_{\stagebase}=i$
+  (Definitions~\ref{def:rounds-model}(2), \ref{def:levels-chain-model}
+  and~\ref{def:transfinite-rel-cell-complex}(1)), and it is a colimit cocone by
+  Lemma~\ref{lem:rounds-model-colimit-top} and Lemma~\ref{lem:chain-of-steps}. These are the
+  conditions of Definition~\ref{def:rel-cell-complex}. In the formalization the boundary data of
+  the cell data at step $n$ are given by cases on $n$, so that they are boundary data of the $n$-th
+  object of the chain by definition; the index sets and the dimensions are the same for every $n$
+  (Remark~\ref{rem:rounds-encoding}).
+\end{proof}
+
+\begin{theorem}[$\omega$ suffices for relative cell complexes]
+  \label{thm:omega-suffices-models}
+  \lean{HomotopyHypothesis.Model.TRelCellComplex.exists_relCellComplex}
+  \leanok
+  \uses{def:transfinite-rel-cell-complex, def:transfinite-presentation-index, def:rel-cell-complex,
+    def:attaches-exactly}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models of $\gext E$, $I$ a
+  well-ordered set and $P$ a presentation of length $I$ of $i$ as a relative cell complex
+  (Definition~\ref{def:transfinite-rel-cell-complex}). Then $i$ has a presentation $Q$ as a relative
+  cell complex (Definition~\ref{def:rel-cell-complex}) that attaches exactly the cells
+  $\modcellof Pg$, $g\in\modidx P$, with stage clauses that hold at every step
+  (Definitions~\ref{def:attaches-exactly} and~\ref{def:transfinite-presentation-index}): there is a
+  bijection $e\colon\modidx Q\to\modidx P$ with $\modcellof P{e(r)}=\modcellof Qr$ for every
+  $r\in\modidx Q$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:rounds-model-omega, lem:rounds-model-new-unique, lem:rounds-model-new-every,
+    lem:attachment-lift, def:rounds-model-next-maps, def:rounds-model-next, def:levels-chain-model,
+    def:presentation-index, def:transfinite-presentation-index, def:attaches-exactly, def:levels}
+  \leanok
+  Let $Q$ be the presentation of the rounds at the top (Definition~\ref{def:rounds-model-omega}),
+  with the rounds $S_n$ of Definition~\ref{def:rounds-model-next}. Its index set consists of the
+  pairs $(n,g)$ of $n\in\mathbb N$ and $g\in\rnew{S_n}{\lvtop}$
+  (Definition~\ref{def:presentation-index}), and $\rnew{S_n}{\lvtop}$ is the set of the cells new at
+  $S_n$, since every level lies at or below the top (Definition~\ref{def:levels}). Let $e(n,g)=g$.
+  It is injective, since a cell new at $S_n$ and at $S_{n'}$ has $n=n'$
+  (Lemma~\ref{lem:rounds-model-new-unique}(2)), and surjective, since every cell of $P$ is new at
+  some round (Lemma~\ref{lem:rounds-model-new-every}). The attached cell of $(n,g)$ is
+  \[
+    \begin{aligned}
+      \modcellof Q{n,g}&=\bigl(\dim g,\ \pi^{\lvtop}_{n+1}(\zeta^{\lvtop}_{n,g})\bigr)
+        =\bigl(\dim g,\ i_{\tstage g,\lvtop}(c_g)\bigr)\\
+      &=\bigl(\dim g,\ \lambda_{\tstage g}(c_g)\bigr)=\modcellof Pg,
+    \end{aligned}
+  \]
+  by Lemma~\ref{lem:attachment-lift} for the morphism of
+  Definition~\ref{def:rounds-model-next-maps}(2), Definition~\ref{def:levels-chain-model} and
+  Definition~\ref{def:transfinite-presentation-index}. The stage clauses hold at every step, so
+  $Q$ attaches exactly the cells of $P$ (Definition~\ref{def:attaches-exactly}).
+\end{proof}
+
+\begin{corollary}[The notions of some length are the notions indexed by the natural numbers]
+  \label{cor:transfinite-iff}
+  \lean{HomotopyHypothesis.Globular.isRelativeCellular_iff_transfinite,
+    HomotopyHypothesis.Globular.isCellularOver_iff_transfinite,
+    HomotopyHypothesis.Model.isRelCellComplex_iff_transfinite}
+  \leanok
+  \uses{def:is-rel-cellular, def:transfinite-rel-cellular, def:cellular-over, def:completion,
+    def:rel-cell-complex, def:transfinite-rel-cell-complex}
+  \begin{enumerate}
+    \item[(1)] A morphism $F\colon\gext C\to\gext D$ of globular extensions is relative cellular
+      (Definition~\ref{def:is-rel-cellular}) if and only if it is relative cellular of some length
+      (Definition~\ref{def:transfinite-rel-cellular}(2)).
+    \item[(2)] Let $\Theta$ and $\gext D$ be globular extensions. Then $\gext D$ is cellular over
+      $\Theta$ (Definition~\ref{def:cellular-over}) if and only if $\Theta$ is a globular completion
+      (Definition~\ref{def:completion}) and some morphism of globular extensions $\Theta\to\gext D$
+      is relative cellular of some length.
+    \item[(3)] Let $\gext E$ be a globular extension. A morphism of models $i\colon X\to X'$ of
+      $\gext E$ is a relative cell complex (Definition~\ref{def:rel-cell-complex}) if and only if it
+      is a relative cell complex of some length
+      (Definition~\ref{def:transfinite-rel-cell-complex}(2)).
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \uses{lem:omega-is-transfinite, thm:omega-suffices-ext, lem:omega-complex-transfinite,
+    thm:omega-suffices-models, def:cellular-over}
+  \leanok
+  (1) If $F$ is relative cellular, it is relative cellular of some length by
+  Lemma~\ref{lem:omega-is-transfinite}(2). Conversely, a presentation of length $I$ of $F$, for a
+  well-ordered set $I$, gives a presentation of $F$ as a relative cellular morphism by
+  Theorem~\ref{thm:omega-suffices-ext}, of whose conclusion only the presentation is used.
+  (2) By Definition~\ref{def:cellular-over}, $\gext D$ is cellular over $\Theta$ if and only if
+  $\Theta$ is a globular completion and some morphism $\Theta\to\gext D$ is relative cellular;
+  part~(1), applied to that morphism in each direction, gives the claim. (3) As~(1): one direction
+  is Lemma~\ref{lem:omega-complex-transfinite}(2), the other Theorem~\ref{thm:omega-suffices-models},
+  of whose conclusion only the presentation is used.
+\end{proof}
+
+\begin{remark}[Reading the two theorems]
+  \label{rem:omega-suffices}
+  The bijection of Theorem~\ref{thm:omega-suffices-ext} sends the generator $(n,g)$ of the
+  presentation of the rounds at the top to $g$: the new presentation adjoins $g$ at the step $n$ at
+  which $g$ is new, a round determined by $P$. The fillers are compared as packaged cells
+  (Remark~\ref{rem:transfinite-gen-cell}): the two fillers have the same dimension, lie at objects of
+  $\gext D$ that are equal through equations, and correspond under the transport between them. On
+  paper they are the same cell, so they also fill the same parallel pair of $\gext D$. For models no
+  such comparison is needed, and Theorem~\ref{thm:omega-suffices-models} is stated with
+  Definition~\ref{def:attaches-exactly}, with stage clauses that always hold; the new presentation
+  attaches a cell at the round at which it is new. In the other direction,
+  Lemmas~\ref{lem:omega-is-transfinite} and~\ref{lem:omega-complex-transfinite} keep literally the
+  same set of generators and the same index set.
+\end{remark}

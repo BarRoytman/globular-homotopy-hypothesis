@@ -1,0 +1,450 @@
+\section{Globular completions}
+\label{sec:completions}
+
+This section defines globular completions and equivalences of globular
+extensions, and proves Theorems~\ref{thm:theta-zero-completion},
+\ref{thm:completion-tabular} and~\ref{thm:completions-equivalent}. The proof
+of Theorem~\ref{thm:completion-tabular} rests on
+Lemma~\ref{lem:completion-tabular-two}: a globular extension satisfying the
+first two conditions of a completion is tabular. That lemma compares the
+extension with $\Th$ and applies Lemma~\ref{lem:tabular-of-ess-surj} of
+Section~\ref{sec:cells}, by which tabularity passes along every morphism whose
+underlying functor is essentially surjective. The last subsection shows that in
+a globular completion the cells of a globular sum of a table are exactly the
+cells of the table (Theorem~\ref{thm:completion-table-cells}).
+
+For a morphism of globular extensions $F$ and a cell $y$, $F(y)$ denotes the
+image of the cell $y$ (Definition~\ref{def:image-cell}), and for a morphism
+$u$, $F(u)$ is its image under the underlying functor.
+
+\begin{definition}[Globular completion]
+  \label{def:completion}
+  \lean{HomotopyHypothesis.Globular.IsCompletion}
+  \leanok
+  \uses{def:globular-extension, def:globular-functor, def:two-cell}
+  A globular extension $\Theta$ is a \emph{globular completion} if it satisfies
+  the following three conditions.
+  \begin{enumerate}
+    \item For every globular extension $\gext E$ there is a morphism of
+      globular extensions $\Theta \to \gext E$.
+    \item For every globular extension $\gext E$ and any two morphisms of
+      globular extensions $F, G \colon \Theta \to \gext E$, there is a two-cell
+      $F \natto G$.
+    \item For every globular extension $\gext E$, any two morphisms of globular
+      extensions $F, G \colon \Theta \to \gext E$, and any two two-cells
+      $\alpha, \beta \colon F \natto G$, $\alpha = \beta$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[Bi-initiality, and the third condition]
+  \label{rem:completion-bi-initial}
+  The three conditions say that $\Theta$ is bi-initial among globular
+  extensions, the morphisms between two morphisms of globular extensions being
+  the two-cells: there is a morphism from $\Theta$ to every globular extension,
+  and any two such morphisms are joined by exactly one two-cell. This is the
+  standard notion of a bi-initial object, and the definition keeps all three
+  conditions for that reason, although the third follows from the first two.
+  Indeed, a globular extension satisfying conditions 1 and 2 is tabular
+  (Lemma~\ref{lem:completion-tabular-two}), and two-cells out of a tabular
+  globular extension are unique (Lemma~\ref{lem:two-cell-unique}). Conditions
+  1 and 2 say that $\Theta$ is an initial object of the category of globular
+  extensions up to two-cells, and the globular completions are exactly these
+  initial objects (Proposition~\ref{prop:completion-initial}).
+\end{remark}
+
+\begin{definition}[Transition morphisms between two morphisms out of $\Th$]
+  \label{def:theta-zero-compare}
+  \lean{HomotopyHypothesis.Globular.thetaZeroCompare}
+  \leanok
+  \uses{def:theta-zero, def:globular-functor, def:taut-cocone, def:image-cocone,
+    def:colimit}
+  Let $\gext E$ be a globular extension, $F, G \colon \Th \to \gext E$
+  morphisms of globular extensions, and $T$ a table. Let
+  $\cimg{F}{\thzTaut T}$ and $\cimg{G}{\thzTaut T}$ be the images of the
+  tautological cocone $\thzTaut T$ under $F$ and under $G$
+  (Definition~\ref{def:image-cocone}), with vertices $F(T)$ and $G(T)$; their
+  legs at a vertex $X$ of $\Zig{\width(T)}$ are the images $F(\thzLeg{T}{X})$
+  and $G(\thzLeg{T}{X})$ of the leg $\thzLeg{T}{X}$ of $\thzTaut T$. The \emph{transition morphism from $F$ to $G$ at $T$} is
+  the mediating morphism
+  \[
+    \cplCmp{F}{G}{T} = \desc{\cimg{F}{\thzTaut T}}{\cimg{G}{\thzTaut T}}
+    \colon F(T) \to G(T),
+  \]
+  the unique morphism with
+  $\cplCmp{F}{G}{T} \circ F(\thzLeg{T}{X}) = G(\thzLeg{T}{X})$ for every vertex
+  $X$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:image-cocone, lem:image-cocone, lem:taut-cocone-colimit}
+  The construction is well defined. The images $\cimg{F}{\thzTaut T}$ and
+  $\cimg{G}{\thzTaut T}$ are cocones under $\incl_{\gext E} \circ \diag T$ by
+  Definition~\ref{def:image-cocone}. The tautological cocone $\thzTaut T$ is a
+  colimit (Lemma~\ref{lem:taut-cocone-colimit}), so its image
+  $\cimg{F}{\thzTaut T}$ is a colimit by Lemma~\ref{lem:image-cocone}, and the
+  mediating morphism to $\cimg{G}{\thzTaut T}$ exists and is unique.
+\end{proof}
+
+\begin{lemma}[The transition morphism carries images of cells to images of cells]
+  \label{lem:theta-zero-compare-cell}
+  \lean{HomotopyHypothesis.Globular.thetaZeroCompare_cell}
+  \leanok
+  \uses{def:theta-zero-compare, def:cell, def:image-cell}
+  Let $\gext E$ be a globular extension, $F, G \colon \Th \to \gext E$
+  morphisms of globular extensions, $T$ a table, $n \ge 0$, and
+  $h \in \Cells{(\Th)}{n}{T}$. Then $\cplCmp{F}{G}{T} \circ F(h) = G(h)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:theta-zero-cell, lem:image-cell-globe}
+  By Lemma~\ref{lem:theta-zero-cell}, $h = \thzLeg{T}{X} \circ \incl_{\Th}(y)$
+  for some vertex $X$ and some $y \colon \D n \to \D{T(X)}$. By
+  Lemma~\ref{lem:image-cell-globe},
+  $F(h) = F(\thzLeg{T}{X}) \circ \incl_{\gext E}(y)$ and
+  $G(h) = G(\thzLeg{T}{X}) \circ \incl_{\gext E}(y)$. Hence
+  \[
+    \cplCmp{F}{G}{T} \circ F(h)
+    = \cplCmp{F}{G}{T} \circ F(\thzLeg{T}{X}) \circ \incl_{\gext E}(y)
+    = G(\thzLeg{T}{X}) \circ \incl_{\gext E}(y) = G(h),
+  \]
+  the middle step by the defining property of $\cplCmp{F}{G}{T}$.
+\end{proof}
+
+\begin{lemma}[The transition morphisms in the two directions are inverse]
+  \label{lem:theta-zero-compare-inv}
+  \lean{HomotopyHypothesis.Globular.thetaZeroCompare_inv}
+  \leanok
+  \uses{def:theta-zero-compare}
+  Let $\gext E$ be a globular extension, $F, G \colon \Th \to \gext E$
+  morphisms of globular extensions, and $T$ a table. Then
+  $\cplCmp{G}{F}{T} \circ \cplCmp{F}{G}{T} = \id_{F(T)}$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:image-cocone, lem:taut-cocone-colimit, lem:colimit-hom-ext}
+  Both sides are morphisms out of $F(T)$, the vertex of the colimit
+  $\cimg{F}{\thzTaut T}$ (Lemma~\ref{lem:image-cocone} applied to
+  Lemma~\ref{lem:taut-cocone-colimit}). By Lemma~\ref{lem:colimit-hom-ext} it
+  suffices to compare their composites with each leg $F(\thzLeg{T}{X})$, and
+  by the defining properties of the two transition morphisms
+  \[
+    \cplCmp{G}{F}{T} \circ \cplCmp{F}{G}{T} \circ F(\thzLeg{T}{X})
+    = \cplCmp{G}{F}{T} \circ G(\thzLeg{T}{X})
+    = F(\thzLeg{T}{X}).
+  \]
+\end{proof}
+
+\begin{lemma}[The transition morphisms are natural]
+  \label{lem:theta-zero-compare-natural}
+  \lean{HomotopyHypothesis.Globular.thetaZeroCompare_naturality}
+  \leanok
+  \uses{def:theta-zero-compare}
+  Let $\gext E$ be a globular extension and $F, G \colon \Th \to \gext E$
+  morphisms of globular extensions. For every morphism $\varphi \colon S \to T$
+  of $\Th$,
+  $\cplCmp{F}{G}{T} \circ F(\varphi) = G(\varphi) \circ \cplCmp{F}{G}{S}$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:image-cocone, lem:taut-cocone-colimit, lem:colimit-hom-ext,
+    lem:cell-postcomp, lem:theta-zero-compare-cell}
+  Both sides are morphisms out of $F(S)$, the vertex of the colimit
+  $\cimg{F}{\thzTaut S}$ (Lemma~\ref{lem:image-cocone} applied to
+  Lemma~\ref{lem:taut-cocone-colimit}). By Lemma~\ref{lem:colimit-hom-ext} it
+  suffices to compare their composites with each leg $F(\thzLeg{S}{X})$:
+  \[
+    \begin{aligned}
+      \cplCmp{F}{G}{T} \circ F(\varphi) \circ F(\thzLeg{S}{X})
+      &= \cplCmp{F}{G}{T} \circ F(\varphi \circ \thzLeg{S}{X})
+       = G(\varphi \circ \thzLeg{S}{X}) \\
+      &= G(\varphi) \circ G(\thzLeg{S}{X})
+       = G(\varphi) \circ \cplCmp{F}{G}{S} \circ F(\thzLeg{S}{X}).
+    \end{aligned}
+  \]
+  The first and third steps are Lemma~\ref{lem:cell-postcomp}. The second is
+  Lemma~\ref{lem:theta-zero-compare-cell} applied to the cell
+  $\varphi \circ \thzLeg{S}{X}$ of $\Th$ at $T$. The last is the defining
+  property of $\cplCmp{F}{G}{S}$.
+\end{proof}
+
+\begin{definition}[The two-cell between two morphisms out of $\Th$]
+  \label{def:theta-zero-two-cell}
+  \lean{HomotopyHypothesis.Globular.thetaZeroTwoCell}
+  \leanok
+  \uses{def:theta-zero-compare, def:two-cell}
+  Let $\gext E$ be a globular extension and $F, G \colon \Th \to \gext E$
+  morphisms of globular extensions. The two-cell
+  $\cplTwo{F}{G} \colon F \natto G$ has as its component at a table $T$ the
+  transition morphism $\cplCmp{F}{G}{T}$ from $F$ to $G$ at $T$, with inverse
+  the transition morphism $\cplCmp{G}{F}{T}$ from $G$ to $F$ at $T$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:theta-zero-compare-inv, lem:theta-zero-compare-natural,
+    lem:theta-zero-compare-cell}
+  The construction is a two-cell. The transition morphisms
+  $\cplCmp{F}{G}{T}$ are isomorphisms with the stated inverses by
+  Lemma~\ref{lem:theta-zero-compare-inv}, applied to $F, G$ and to $G, F$.
+  They are natural in $T$ by Lemma~\ref{lem:theta-zero-compare-natural}. They
+  carry the image $F(h)$ of every cell $h$ of $\Th$ to $G(h)$ by
+  Lemma~\ref{lem:theta-zero-compare-cell}.
+\end{proof}
+
+\begin{theorem}[$\Th$ is a globular completion]
+  \label{thm:theta-zero-completion}
+  \lean{HomotopyHypothesis.Globular.isCompletion_thetaZero}
+  \leanok
+  \uses{def:completion, def:theta-zero}
+  The globular extension $\Th$ is a globular completion.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:compare, def:theta-zero-two-cell, lem:theta-zero-tabular,
+    lem:two-cell-unique}
+  The three conditions are checked in turn. First, for every globular
+  extension $\gext E$ the comparison morphism
+  $\thzCmp{\gext E} \colon \Th \to \gext E$ of Definition~\ref{def:compare} is a
+  morphism of globular extensions. Second, for any two morphisms
+  $F, G \colon \Th \to \gext E$, the two-cell $\cplTwo{F}{G} \colon F \natto G$
+  of Definition~\ref{def:theta-zero-two-cell} joins them. Third, $\Th$ is
+  tabular (Lemma~\ref{lem:theta-zero-tabular}), so any two two-cells between
+  two morphisms out of $\Th$ are equal by Lemma~\ref{lem:two-cell-unique}.
+\end{proof}
+
+The first two conditions of a globular completion already make it tabular,
+through the comparison with $\Th$ (Lemma~\ref{lem:completion-tabular-two}).
+Theorem~\ref{thm:completion-tabular} is proved this way, and this form is the
+one that the characterization of the globular completions as the initial
+objects of the category of globular extensions up to two-cells needs
+(Proposition~\ref{prop:completion-initial}). The comparison rests on
+Lemma~\ref{lem:tabular-of-ess-surj}: tabularity passes along every morphism of
+globular extensions whose underlying functor is essentially surjective. In
+particular a retract up to two-cells of a tabular extension is tabular. Let
+$\gext{E}$ be a tabular globular extension,
+$F \colon \gext{E} \to \gext{E}'$ and $G \colon \gext{E}' \to \gext{E}$
+morphisms of globular extensions and
+$\varepsilon \colon F \circ G \natto \id_{\gext{E}'}$ a two-cell. The
+components $\varepsilon_x \colon F(G(x)) \iso x$ make the underlying functor
+of $F$ essentially surjective, so $\gext{E}'$ is tabular by
+Lemma~\ref{lem:tabular-of-ess-surj}. Lemma~\ref{lem:completion-tabular-two}
+is proved this way.
+
+\begin{lemma}[The first two conditions of a completion give tabularity]
+  \label{lem:completion-tabular-two}
+  \lean{HomotopyHypothesis.Globular.isTabular_of_exists_hom_twoCell}
+  \leanok
+  \uses{def:tabular, def:globular-functor, def:two-cell}
+  Let $\Theta$ be a globular extension such that every globular extension
+  $\gext{E}$ receives a morphism of globular extensions $\Theta \to \gext{E}$,
+  and such that for every globular extension $\gext{E}$ and any two morphisms
+  $F, G \colon \Theta \to \gext{E}$ there is a two-cell $F \natto G$. Then
+  $\Theta$ is tabular.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:tabular-of-ess-surj, lem:theta-zero-tabular, def:compare, def:theta-zero, def:ess-surj}
+  Compare with $\Th$ both ways. The first hypothesis gives a morphism
+  $\Psi \colon \Theta \to \Th$; let $\thzCmp{\Theta} \colon \Th \to \Theta$ be
+  the comparison morphism (Definition~\ref{def:compare}). The second
+  hypothesis, for $\thzCmp{\Theta} \circ \Psi$ and $\id_\Theta$, gives a
+  two-cell whose components $\thzCmp{\Theta}(\Psi(X)) \iso X$ make the
+  underlying functor of $\thzCmp{\Theta}$ essentially surjective. Since $\Th$
+  is tabular (Lemma~\ref{lem:theta-zero-tabular}),
+  Lemma~\ref{lem:tabular-of-ess-surj} applies. The first hypothesis is used
+  for $\gext{E} = \Th$ and the second for the pair
+  $(\thzCmp{\Theta} \circ \Psi, \id_\Theta)$; the uniqueness of two-cells, the
+  third condition of Definition~\ref{def:completion}, is not assumed.
+\end{proof}
+
+\begin{theorem}[Globular completions are tabular]
+  \label{thm:completion-tabular}
+  \lean{HomotopyHypothesis.Globular.isTabular_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:tabular}
+  Every globular completion is tabular.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:completion-tabular-two, def:completion}
+  Let $\Theta$ be a globular completion. Conditions 1 and 2 of
+  Definition~\ref{def:completion} are the hypotheses of
+  Lemma~\ref{lem:completion-tabular-two}, which compares $\Theta$ with $\Th$
+  both ways: for a morphism $\Psi \colon \Theta \to \Th$ given by condition~1
+  and the comparison morphism $\thzCmp{\Theta} \colon \Th \to \Theta$
+  (Definition~\ref{def:compare}), condition~2 gives a two-cell
+  $\thzCmp{\Theta} \circ \Psi \natto \id_{\Theta}$, whose component at an
+  object $X$ is an isomorphism to $X$ from the globular sum
+  $\thzCmp{\Theta}(\Psi(X))$ of the table $\Psi(X)$. Condition 3 is not used.
+\end{proof}
+
+\begin{definition}[Equivalence of globular extensions]
+  \label{def:globular-equiv}
+  \lean{HomotopyHypothesis.Globular.GlobularEquiv}
+  \leanok
+  \uses{def:globular-functor, def:ext-cat, def:two-cell}
+  Let $\gext E$ and $\gext E'$ be globular extensions. An \emph{equivalence}
+  from $\gext E$ to $\gext E'$ is a quadruple $(F, G, \eta, \varepsilon)$ of
+  morphisms of globular extensions $F \colon \gext E \to \gext E'$ and
+  $G \colon \gext E' \to \gext E$ and two-cells
+  $\eta \colon G \circ F \natto \id_{\gext E}$ and
+  $\varepsilon \colon F \circ G \natto \id_{\gext E'}$.
+\end{definition}
+
+\begin{remark}[No triangle identities]
+  \label{rem:globular-equiv}
+  No compatibility between $\eta$ and $\varepsilon$, such as the triangle
+  identities, is required. The underlying functors of $F$ and $G$ form an
+  equivalence of categories (Definition~\ref{def:equivalence}), $\eta$ and
+  $\varepsilon$ being natural isomorphisms (Definition~\ref{def:two-cell}); no
+  proof uses this, and it is not formalized. The two-cell $\eta$ can be
+  adjusted so that one triangle identity holds
+  (Lemma~\ref{lem:adjusted-unit}).
+\end{remark}
+
+\begin{theorem}[Any two globular completions are equivalent]
+  \label{thm:completions-equivalent}
+  \lean{HomotopyHypothesis.Globular.nonempty_globularEquiv_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:globular-equiv}
+  Let $\Theta$ and $\Theta'$ be globular completions. There is an equivalence
+  from $\Theta$ to $\Theta'$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:completion, def:ext-cat}
+  By condition 1 of Definition~\ref{def:completion}, for $\Theta$ and for
+  $\Theta'$, there are morphisms $F \colon \Theta \to \Theta'$ and
+  $G \colon \Theta' \to \Theta$. By condition 2 for $\Theta$, applied to the
+  composite $G \circ F$ and the identity of $\Theta$
+  (Definition~\ref{def:ext-cat}), there is a two-cell
+  $\eta \colon G \circ F \natto \id_{\Theta}$. By condition 2 for $\Theta'$,
+  applied to $F \circ G$ and the identity of $\Theta'$, there is a two-cell
+  $\varepsilon \colon F \circ G \natto \id_{\Theta'}$. Then
+  $(F, G, \eta, \varepsilon)$ is an equivalence.
+\end{proof}
+
+\subsection{The cells of a completion}
+\label{sec:completion-cells}
+
+In a globular completion $\Theta$, every cell of a globular sum of a table $T$
+is named by exactly one cell of $T$ (Theorem~\ref{thm:completion-table-cells});
+at the point tables this says that the functor $\incl \colon \Glob \to \Theta$
+is fully faithful (Corollary~\ref{cor:completion-globes-full}). The proof
+carries the case of $\Th$ (Lemma~\ref{lem:theta-zero-table-cells}) to $\Theta$
+along a morphism $\Theta \to \Th$, using that a morphism with a two-cell from a
+round trip to the identity is injective on cells
+(Lemma~\ref{lem:two-cell-cell-injective}).
+
+\begin{lemma}[Morphisms with a two-cell from a round trip are injective on cells]
+  \label{lem:two-cell-cell-injective}
+  \lean{HomotopyHypothesis.Globular.GlobularFunctor.cell_injective_of_twoCell}
+  \leanok
+  \uses{def:two-cell, def:image-cell, def:ext-cat}
+  Let $F \colon \gext E \to \gext E'$ and $G \colon \gext E' \to \gext E$ be
+  morphisms of globular extensions and
+  $\eta \colon G \circ F \natto \id_{\gext E}$ a two-cell. For every object
+  $Z$ of $\gext E$ and every $n \ge 0$, the map
+  $\Cells{\gext E}{n}{Z} \to \Cells{\gext E'}{n}{F(Z)}$, $y \mapsto F(y)$, is
+  injective.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:two-cell, lem:image-cell-composite}
+  Let $y \in \Cells{\gext E}{n}{Z}$. The condition of
+  Definition~\ref{def:two-cell} for $\eta$ at the cell $y$ reads
+  $\eta_Z \circ (G \circ F)(y) = \id_{\gext E}(y)$, both sides being image
+  cells. By Lemma~\ref{lem:image-cell-composite},
+  $(G \circ F)(y) = G(F(y))$ and $\id_{\gext E}(y) = y$. So
+  $y = \eta_Z \circ G(F(y))$ is determined by $F(y)$.
+\end{proof}
+
+\begin{theorem}[The cells of a globular sum in a completion]
+  \label{thm:completion-table-cells}
+  \lean{HomotopyHypothesis.Globular.tableCell_bijective_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:table-cell-map, def:colimit}
+  Let $\Theta$ be a globular completion, $T$ a table, and $c$ a colimit cocone
+  under $\incl \circ \diag T$ in $\Theta$, with vertex $Z$. For every
+  $n \ge 0$, the map
+  \[
+    \tblcell{c} \colon \gs T_n \to \Cells{\Theta}{n}{Z}, \qquad
+    \thzcl{X}{y} \mapsto c_X \circ \incl(y),
+  \]
+  is a bijection.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:completion, lem:image-cocone, lem:table-cell-map-image,
+    lem:theta-zero-table-cells, thm:theta-zero-completion,
+    thm:completions-equivalent, lem:two-cell-cell-injective}
+  Injectivity. By condition~1 of Definition~\ref{def:completion} there is a
+  morphism $F \colon \Theta \to \Th$. The image $\cimg{F}{c}$ is a colimit
+  cocone in $\Th$ (Lemma~\ref{lem:image-cocone}), so
+  $\tblcell{(\cimg{F}{c})}$ is injective
+  (Lemma~\ref{lem:theta-zero-table-cells}). If
+  $\tblcell{c}(x) = \tblcell{c}(x')$, then
+  \[
+    \tblcell{(\cimg{F}{c})}(x) = F(\tblcell{c}(x)) = F(\tblcell{c}(x'))
+    = \tblcell{(\cimg{F}{c})}(x')
+  \]
+  by Lemma~\ref{lem:table-cell-map-image}, and so $x = x'$.
+
+  Surjectivity. Since $\Th$ is a globular completion
+  (Theorem~\ref{thm:theta-zero-completion}),
+  Theorem~\ref{thm:completions-equivalent} gives an equivalence
+  $(F, G, \eta, \varepsilon)$ from $\Theta$ to $\Th$. Let
+  $h \in \Cells{\Theta}{n}{Z}$. The cocone $\cimg{F}{c}$ is a colimit
+  (Lemma~\ref{lem:image-cocone}), so $F(h) = \tblcell{(\cimg{F}{c})}(x)$ for
+  some $x \in \gs T_n$ (Lemma~\ref{lem:theta-zero-table-cells}), and
+  $\tblcell{(\cimg{F}{c})}(x) = F(\tblcell{c}(x))$
+  (Lemma~\ref{lem:table-cell-map-image}). The two-cell
+  $\eta \colon G \circ F \natto \id_{\Theta}$ makes $F$ injective on cells
+  (Lemma~\ref{lem:two-cell-cell-injective}), so $h = \tblcell{c}(x)$. The
+  two-cell $\varepsilon$ is not used.
+\end{proof}
+
+\begin{corollary}[The functor from the globes of a completion is fully faithful]
+  \label{cor:completion-globes-full}
+  \lean{HomotopyHypothesis.Globular.incl_map_bijective_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:globe-category}
+  Let $\Theta$ be a globular completion with functor
+  $\incl \colon \Glob \to \Theta$. For all $k, n \ge 0$, the map
+  \[
+    \Hom_{\Glob}(\D k, \D n) \to \Hom_{\Theta}(\incl(\D k), \incl(\D n)),
+    \qquad y \mapsto \incl(y),
+  \]
+  is a bijection.
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{lem:point-colimit, lem:table-cell-map-point, thm:completion-table-cells,
+    lem:point-table-cells-unique, lem:point-table-cells}
+  Let $c$ be the width-zero cocone of the point table $\pt n$ in $\Theta$, with
+  vertex $\incl(\D n)$. It is a colimit (Lemma~\ref{lem:point-colimit}), and
+  $\tblcell{c}\thzcl{\zlong 0}{y} = \incl(y)$ for every
+  $y \colon \D k \to \D n$ (Lemma~\ref{lem:table-cell-map-point}).
+
+  Injectivity: if $\incl(y) = \incl(y')$, then
+  $\thzcl{\zlong 0}{y} = \thzcl{\zlong 0}{y'}$ by the injectivity of
+  $\tblcell{c}$ (Theorem~\ref{thm:completion-table-cells}), and $y = y'$ by
+  Lemma~\ref{lem:point-table-cells-unique}.
+
+  Surjectivity: a morphism $h \colon \incl(\D k) \to \incl(\D n)$ is a
+  $k$-cell of $\Theta$ at $\incl(\D n)$, so $h = \tblcell{c}(x)$ for some
+  $x \in \gs{\pt n}_k$ (Theorem~\ref{thm:completion-table-cells}). By
+  Lemma~\ref{lem:point-table-cells}, $x = \thzcl{\zlong 0}{y}$ for a morphism
+  $y \colon \D k \to \D n$ of $\Glob$, and then $h = \incl(y)$.
+\end{proof}

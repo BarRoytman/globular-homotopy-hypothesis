@@ -1,0 +1,33 @@
+% Macros added for the chapter "Free models on globular sets".
+% Each macro is the notation fixed in the section named in its comment; the notation subsection
+% of the conventions chapter for this chapter (sec:notation-free-models) lists it. The chapter
+% also uses \psres (macros/prerequisites2.tex) for the underlying globular set \psres{\incl}{X}
+% of a presheaf X, \gs (common.tex) for the globular set of a table, \tblcell
+% (macros/globular2.tex) for the map c_\sharp of a cocone, and the presentation macros of
+% macros/models.tex.
+
+% Attaching ranked generators (Section "Attaching ranked generators"): a system S of ranked
+% generators over a model X, with generators g.
+\newcommand{\rgdim}[1]{\lvert #1\rvert}                % \rgdim{g}: the dimension of the generator g
+\newcommand{\rgrank}[1]{r(#1)}                         % \rgrank{g}: the rank of the generator g
+\newcommand{\rgbd}[1]{\partial_{#1}}                   % \rgbd{g}: the boundary formula of g; \rgbd{g}(f, y) is a boundary datum in Y
+
+% Depth (Section "Depth"): W a globular set and A a sub-globular set.
+\newcommand{\gsdepth}[2]{\operatorname{dp}_{#1}(#2)}   % \gsdepth{A}{w}: the depth of the cell w of W relative to A
+\newcommand{\depthcontrib}[2]{\delta_{#1}(#2)}         % \depthcontrib{A}{v}: the contribution of a face v to the depth, 0 if v lies in A and \gsdepth{A}{v}+1 otherwise
+
+% Free models on globular sets (Section "Free models on globular sets"): F a model free on the
+% globular set W through \eta : W -> \psres{\incl}{F}; A a sub-globular set of W, F_A a model and
+% \eta_A : A -> \psres{\incl}{F_A}, over which the standard system of A \subseteq W is formed.
+% \gslift is drawn with the overline of \landesc (macros/prerequisites2.tex), the morphism out of
+% a left Kan extension given by a morphism into a restriction: both are the morphism out of a
+% free object given by a morphism into the restriction, and apart from the notation tables of the
+% conventions chapter no chapter uses both. It is not \freelift (macros/restriction.tex), which is
+% for the free models along a morphism of globular extensions, a different notion (Remark
+% rem:free-on).
+\newcommand{\gslift}[1]{\overline{#1}}                 % \gslift{\varphi}: for \varphi : W -> \psres{\incl}{Y}, the morphism of models F -> Y with \psres{\incl}{\gslift{\varphi}} \circ \eta = \varphi
+% \parpair takes no argument, as \width (common.tex), so that its parentheses can be sized and the
+% operation can be named alone: \parpair(a,b), \parpair\bigl(a,\ b\bigr), \parpair.
+\newcommand{\parpair}{\operatorname{par}}              % \parpair(a,b): the pair of two m-cells a, b of a presheaf, (a,b) if a \modpar b and (a,a) otherwise
+\newcommand{\stdval}[2]{\gamma_{#1,#2}}                % \stdval{f}{y}(u): the value of the cell u at a morphism of models f : F_A -> Y and a family y, in the standard system
+\newcommand{\solmap}[2]{\eta_{#1,#2}}                  % \solmap{f}{y}: the morphism of globular sets W -> \psres{\incl}{Y} of a solution y at f of the standard system

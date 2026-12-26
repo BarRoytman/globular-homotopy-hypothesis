@@ -1,0 +1,365 @@
+% Lean: HomotopyHypothesis/Coherator/PairSum.lean.
+\section{Binary globular sums}
+\label{sec:pair-sums}
+
+Throughout this section $\gext E$ is a globular extension. For natural numbers $p$, $j$, $q$ with
+$j<p$ and $j<q$, the section introduces the binary globular sum $\pairsum pjq$ of a $p$-globe and a
+$q$-globe glued along a common $j$-dimensional face. The pairs of
+Section~\ref{sec:composition-ops} are pairs of cells at such sums, the whiskering operations that
+fill them are cells at such sums, and the composites of cells of a model are the restrictions,
+along these operations, of the elements of the model at such sums
+(Sections~\ref{sec:composite-cells} and~\ref{sec:aracoherators-composites}). The sum $\pairsum pjq$ is the chosen colimit of the diagram
+of the binary table $\pairtab pjq$ (Definitions~\ref{def:pair-table} and~\ref{def:pair-sum}),
+with two legs $\pleg0$ and $\pleg1$ satisfying one gluing equation (Lemma~\ref{lem:pair-sum-glue});
+a morphism out of it is given by two morphisms satisfying the same equation
+(Definition~\ref{def:pair-sum-desc} and Lemma~\ref{lem:pair-sum-desc}). The extensions $\pext1\varepsilon$ and $\pext0\varepsilon$ send
+the globe at position $1$, respectively $0$, to the face with label $\varepsilon$ of the globe one
+dimension higher, and fix the other globe (Definition~\ref{def:pair-sum-extend}). Two
+consecutive extensions at the same position do not depend on the label of the outer one
+(Lemma~\ref{lem:pair-sum-extend}). This is the relation satisfied by the faces of the globes, read
+in the binary sums; it makes parallel the successor pairs (Section~\ref{sec:composition-ops}) of
+the cells that fill a first pair or a successor pair.
+
+The legs of every binary sum are written $\pleg0$ and $\pleg1$; where several sums occur, the
+statements say which sum each leg belongs to. After Lemma~\ref{lem:pair-sum-desc}, the proofs of
+this section and of Section~\ref{sec:composition-ops} use the chosen colimit only through
+Lemmas~\ref{lem:pair-sum-glue} and~\ref{lem:pair-sum-desc} (Remark~\ref{rem:pair-sum}).
+
+\begin{definition}[Binary tables]
+  \label{def:pair-table}
+  \lean{HomotopyHypothesis.Globular.Table.pair, HomotopyHypothesis.Globular.Table.pairV0,
+    HomotopyHypothesis.Globular.Table.pairV1}
+  \leanok
+  \uses{def:table, def:zigzag}
+  Let $p$, $j$, $q$ be natural numbers with $j<p$ and $j<q$. The \emph{binary table}
+  $\pairtab pjq$ is the table of width $1$ (Definition~\ref{def:table}) with
+  \[
+    \pairtab pjq(\zlong0)=p,\qquad\pairtab pjq(\zlong1)=q,\qquad\pairtab pjq(\zshort0)=j.
+  \]
+  The long vertices $\zlong0$ and $\zlong1$ are the \emph{positions} $0$ and $1$ of the table.
+\end{definition}
+
+\begin{proof}
+  \uses{def:table, def:zigzag}
+  \leanok
+  The zigzag graph $\ZigGr1$ (Definition~\ref{def:zigzag}) has the vertices $\zlong0$, $\zlong1$
+  and $\zshort0$, and the two edges $\zleft0\colon\zshort0\to\zlong0$ and
+  $\zright0\colon\zshort0\to\zlong1$. The condition of Definition~\ref{def:table} for these edges
+  is $j<p$ and $j<q$, which are the hypotheses.
+\end{proof}
+
+\begin{remark}[The diagram of a binary table]
+  \label{rem:pair-table}
+  By Definition~\ref{def:table-path-map}, the diagram of $\pairtab pjq$
+  (Definition~\ref{def:table-diagram}) sends the edge $\zleft0$ to the source face
+  $\sigmaf_{j,p}\colon\D j\to\D p$ and the edge $\zright0$ to the target face
+  $\tauf_{j,q}\colon\D j\to\D q$; it is the diagram
+  $\D p\xleftarrow{\ \sigmaf_{j,p}\ }\D j\xrightarrow{\ \tauf_{j,q}\ }\D q$ of $\Glob$. A cocone
+  $d$ under $\incl\circ\diag{\pairtab pjq}$ with vertex $Z$ is determined by its legs
+  $u=d_{\zlong0}$ and $v=d_{\zlong1}$, a $p$-cell and a $q$-cell at $Z$, which satisfy
+  $u\circ\incl(\sigmaf_{j,p})=v\circ\incl(\tauf_{j,q})$ (Lemmas~\ref{lem:cocone-short-leg}
+  and~\ref{lem:cocone-glue}); every two such cells are the long legs of a cocone
+  (Lemma~\ref{lem:cocone-of-long}). The equation says that the iterated source of $u$ in
+  dimension $j$ is the iterated target of $v$ in dimension $j$. Following the convention of
+  Remark~\ref{rem:table-convention}, the cell at position $0$ is the one applied last: a
+  composite formed on the sum is the cell at position $0$ after the cell at position $1$.
+\end{remark}
+
+\begin{lemma}[Dimension of a binary table]
+  \label{lem:point-pair-table-dim}
+  \lean{HomotopyHypothesis.Globular.Table.dim_pair_le}
+  \leanok
+  \uses{def:table-dim, def:pair-table}
+  Let $p$, $j$, $q$ and $m$ be natural numbers with $j<p$, $j<q$, $p\le m$ and $q\le m$. Then the
+  binary table $\pairtab pjq$ satisfies $\dim\pairtab pjq\le m$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-dim}
+  The long labels of $\pairtab pjq$ are $p$ at position $0$ and $q$ at position $1$
+  (Definition~\ref{def:pair-table}), and both are at most $m$. Lemma~\ref{lem:table-dim}(b)
+  bounds the dimension of a table by every common upper bound of its long labels. The
+  formalization checks the positions of the table of width $1$ one by one.
+\end{proof}
+
+\begin{remark}[Bounds instead of equalities]
+  \label{rem:point-pair-table-dim}
+  By Definition~\ref{def:table-dim} the dimensions are in fact $\dim\pt n=n$ and
+  $\dim\pairtab pjq=\max(p,q)$. Only the bounds of Lemmas~\ref{lem:point-table-dim}
+  and~\ref{lem:point-pair-table-dim} are formalized, since only they are used: they show that the pairs
+  filled by composition operations are admissible (Section~\ref{sec:aracoherators-operations}).
+\end{remark}
+
+\begin{definition}[Binary globular sums]
+  \label{def:pair-sum}
+  \lean{HomotopyHypothesis.Globular.pairSum, HomotopyHypothesis.Globular.pairLeg0,
+    HomotopyHypothesis.Globular.pairLeg1}
+  \leanok
+  \uses{def:globular-extension, def:pair-table, def:chosen-cocone, def:cell}
+  Let $\gext E$ be a globular extension and $p$, $j$, $q$ natural numbers with $j<p$ and $j<q$.
+  The \emph{binary globular sum} $\pairsum pjq$ is the vertex $\thzSum{\gext E}{\pairtab pjq}$ of
+  the chosen cocone $\thzCh{\gext E}{\pairtab pjq}$ of the binary table $\pairtab pjq$
+  (Definitions~\ref{def:pair-table} and~\ref{def:chosen-cocone}), an object of $\gext E$. Its
+  \emph{legs} are the legs of the chosen cocone at the two long vertices,
+  \[
+    \pleg0=\thzCh{\gext E}{\pairtab pjq}(\zlong0)\colon\incl(\D p)\to\pairsum pjq,\qquad
+    \pleg1=\thzCh{\gext E}{\pairtab pjq}(\zlong1)\colon\incl(\D q)\to\pairsum pjq,
+  \]
+  a $p$-cell and a $q$-cell of $\gext E$ at $\pairsum pjq$ (Definition~\ref{def:cell}).
+\end{definition}
+
+\begin{lemma}[The gluing equation of a binary sum]
+  \label{lem:pair-sum-glue}
+  \lean{HomotopyHypothesis.Globular.pairLeg_glue}
+  \leanok
+  \uses{def:pair-sum, def:globe-face}
+  Let $\gext E$ be a globular extension and $p$, $j$, $q$ natural numbers with $j<p$ and $j<q$.
+  The legs of $\pairsum pjq$ satisfy
+  \[
+    \pleg0\circ\incl(\sigmaf_{j,p})=\pleg1\circ\incl(\tauf_{j,q}).
+  \]
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:cocone-glue, def:table-path-map, def:pair-sum}
+  \leanok
+  This is the equation of Lemma~\ref{lem:cocone-glue} for the chosen cocone of $\pairtab pjq$ at
+  its only short vertex $\zshort0$: the diagram of the table sends the edges $\zleft0$ and
+  $\zright0$ to $\sigmaf_{j,p}$ and $\tauf_{j,q}$ (Definition~\ref{def:table-path-map}), and the
+  legs of the chosen cocone at $\zlong0$ and $\zlong1$ are $\pleg0$ and $\pleg1$
+  (Definition~\ref{def:pair-sum}).
+\end{proof}
+
+\begin{definition}[Morphisms out of a binary sum]
+  \label{def:pair-sum-desc}
+  \lean{HomotopyHypothesis.Globular.pairDesc, HomotopyHypothesis.Globular.pairLongLeg}
+  \leanok
+  \uses{def:pair-sum, def:pair-table, def:chosen-cocone, def:table-diagram, def:cocone-of-long,
+    def:colimit, def:globe-face}
+  Let $\gext E$ be a globular extension, $p$, $j$, $q$ natural numbers with $j<p$ and $j<q$, $Z$
+  an object of $\gext E$, and $u\colon\incl(\D p)\to Z$ and $v\colon\incl(\D q)\to Z$ morphisms
+  of $\gext E$ with
+  \[
+    u\circ\incl(\sigmaf_{j,p})=v\circ\incl(\tauf_{j,q}).
+  \]
+  Let $d$ be the cocone of the long legs $c_0=u$ and $c_1=v$
+  (Definition~\ref{def:cocone-of-long}), the cocone under $\incl\circ\diag{\pairtab pjq}$ with
+  vertex $Z$ and legs $d_{\zlong0}=u$, $d_{\zlong1}=v$ and
+  $d_{\zshort0}=u\circ\incl(\sigmaf_{j,p})$. The morphism
+  \[
+    \pairof uv=\desc{\thzCh{\gext E}{\pairtab pjq}}{d}\colon\pairsum pjq\to Z
+  \]
+  is the mediating morphism from the chosen cocone of $\pairtab pjq$ to $d$
+  (Definition~\ref{def:colimit}).
+\end{definition}
+
+\begin{proof}
+  \uses{lem:cocone-of-long, lem:chosen-cocone-colimit, def:colimit}
+  \leanok
+  First, $d$ is a cocone: this is Lemma~\ref{lem:cocone-of-long} for the table $\pairtab pjq$,
+  of width $1$, and the morphisms $c_0=u$ and $c_1=v$, whose hypothesis at the only short vertex
+  $\zshort0$ is the displayed equation. Next, the chosen cocone is a colimit
+  (Lemma~\ref{lem:chosen-cocone-colimit}), so the mediating morphism to $d$ is defined
+  (Definition~\ref{def:colimit}).
+\end{proof}
+
+\begin{lemma}[The universal property of a binary sum]
+  \label{lem:pair-sum-desc}
+  \lean{HomotopyHypothesis.Globular.pairDesc_leg0, HomotopyHypothesis.Globular.pairDesc_leg1,
+    HomotopyHypothesis.Globular.pairSum_hom_ext}
+  \leanok
+  \uses{def:pair-sum, def:pair-sum-desc, def:globe-face}
+  Let $\gext E$ be a globular extension, $p$, $j$, $q$ natural numbers with $j<p$ and $j<q$, and
+  $Z$ an object of $\gext E$; let $\pleg0$ and $\pleg1$ be the legs of $\pairsum pjq$.
+  \begin{enumerate}
+    \item[(1)] For all morphisms $u\colon\incl(\D p)\to Z$ and $v\colon\incl(\D q)\to Z$ of
+      $\gext E$ with $u\circ\incl(\sigmaf_{j,p})=v\circ\incl(\tauf_{j,q})$,
+      \[
+        \pairof uv\circ\pleg0=u\qquad\text{and}\qquad\pairof uv\circ\pleg1=v.
+      \]
+    \item[(2)] For all morphisms $f,g\colon\pairsum pjq\to Z$ of $\gext E$ with
+      $f\circ\pleg0=g\circ\pleg0$ and $f\circ\pleg1=g\circ\pleg1$, $f=g$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:colimit-desc, lem:cocone-of-long, lem:chosen-cocone-colimit, lem:hom-ext-long,
+    def:pair-sum, def:pair-sum-desc}
+  \leanok
+  (1) By Lemma~\ref{lem:colimit-desc}, the mediating morphism $\pairof uv$ composed with the leg
+  of the chosen cocone at a vertex $X$ of $\ZigGr1$ is the leg $d_X$ of the cocone $d$ of
+  Definition~\ref{def:pair-sum-desc}. At $X=\zlong0$ and $X=\zlong1$ the legs of the chosen cocone
+  are $\pleg0$ and $\pleg1$ (Definition~\ref{def:pair-sum}), and those of $d$ are $u$ and $v$
+  (Lemma~\ref{lem:cocone-of-long}).
+  (2) The chosen cocone is a colimit (Lemma~\ref{lem:chosen-cocone-colimit}), and its legs at the
+  long vertices $\zlong0$ and $\zlong1$ of $\ZigGr1$ are $\pleg0$ and $\pleg1$. By hypothesis $f$
+  and $g$ agree after both, so $f=g$ by Lemma~\ref{lem:hom-ext-long}.
+\end{proof}
+
+\begin{remark}[Chosen sums]
+  \label{rem:pair-sum}
+  Since the chosen cocone is a colimit (Lemma~\ref{lem:chosen-cocone-colimit}), the object
+  $\pairsum pjq$ is a globular sum of the table $\pairtab pjq$ in the sense of
+  Definition~\ref{def:globular-sum}. The binary table has width $1$, so its chosen cocone is
+  selected by the axiom of choice among the colimit cocones that exist by
+  Definition~\ref{def:globular-extension} (Definition~\ref{def:chosen-cocone}); the pairs of
+  Section~\ref{sec:composition-ops} are pairs of cells at these chosen sums. After
+  Lemma~\ref{lem:pair-sum-desc}, the proofs of this section and of
+  Section~\ref{sec:composition-ops} use the chosen cocone only through
+  Lemmas~\ref{lem:pair-sum-glue} and~\ref{lem:pair-sum-desc}, not through the construction of the
+  colimit. The notation $\pairsum pjq$ names the globes $\D p$ and $\D q$ of $\Glob$, but it
+  denotes an object of $\gext E$: the vertex of a colimit of
+  $\incl(\D p)\leftarrow\incl(\D j)\rightarrow\incl(\D q)$.
+\end{remark}
+
+\begin{definition}[Extensions of a binary sum]
+  \label{def:pair-sum-extend}
+  \lean{HomotopyHypothesis.Globular.pairExt1, HomotopyHypothesis.Globular.pairExt0}
+  \leanok
+  \uses{def:pair-sum, def:pair-sum-desc, def:globe-face}
+  Let $\gext E$ be a globular extension, $p$, $j$, $q$ natural numbers with $j<p$ and $j<q$, and
+  $\varepsilon\in\{\sigmaf,\tauf\}$ a label.
+  \begin{enumerate}
+    \item[(1)] The \emph{extension at position $1$} with label $\varepsilon$ is the morphism
+      \[
+        \pext1\varepsilon=\pairof{\pleg0}{\pleg1\circ\incl(\varepsilon_{q,q+1})}\colon
+          \pairsum pjq\to\pairsum pj{q+1}
+      \]
+      of Definition~\ref{def:pair-sum-desc}, where $\pleg0\colon\incl(\D p)\to\pairsum pj{q+1}$
+      and $\pleg1\colon\incl(\D{q+1})\to\pairsum pj{q+1}$ are the legs of $\pairsum pj{q+1}$
+      (Definition~\ref{def:pair-sum}).
+    \item[(2)] The \emph{extension at position $0$} with label $\varepsilon$ is the morphism
+      \[
+        \pext0\varepsilon=\pairof{\pleg0\circ\incl(\varepsilon_{p,p+1})}{\pleg1}\colon
+          \pairsum pjq\to\pairsum{p+1}jq,
+      \]
+      where $\pleg0\colon\incl(\D{p+1})\to\pairsum{p+1}jq$ and
+      $\pleg1\colon\incl(\D q)\to\pairsum{p+1}jq$ are the legs of $\pairsum{p+1}jq$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:pair-sum-glue, lem:globe-comp-face, def:pair-sum-desc}
+  \leanok
+  Definition~\ref{def:pair-sum-desc} applies to two morphisms $u$, $v$ with
+  $u\circ\incl(\sigmaf_{j,p})=v\circ\incl(\tauf_{j,q})$, for the sum $\pairsum pjq$; the sums
+  $\pairsum pj{q+1}$ and $\pairsum{p+1}jq$ are defined since $j<q+1$ and $j<p+1$.
+  (1) In $\pairsum pj{q+1}$, Lemma~\ref{lem:pair-sum-glue} gives
+  $\pleg0\circ\incl(\sigmaf_{j,p})=\pleg1\circ\incl(\tauf_{j,q+1})$, and
+  $\incl(\tauf_{j,q+1})=\incl(\varepsilon_{q,q+1})\circ\incl(\tauf_{j,q})$ by
+  Lemma~\ref{lem:globe-comp-face}, applied to the morphism $\varepsilon_{q,q+1}$, and
+  functoriality of $\incl$.
+  (2) In $\pairsum{p+1}jq$, Lemma~\ref{lem:globe-comp-face} and functoriality of $\incl$ give
+  $\pleg0\circ\incl(\varepsilon_{p,p+1})\circ\incl(\sigmaf_{j,p})=\pleg0\circ\incl(\sigmaf_{j,p+1})$,
+  which is $\pleg1\circ\incl(\tauf_{j,q})$ by Lemma~\ref{lem:pair-sum-glue}.
+\end{proof}
+
+\begin{lemma}[The legs of the extensions at position 1]
+  \label{lem:pair-sum-extend-legs-one}
+  \lean{HomotopyHypothesis.Globular.pairExt1_leg0, HomotopyHypothesis.Globular.pairExt1_leg1}
+  \leanok
+  \uses{def:pair-sum-extend, def:pair-sum, def:globe-face}
+  Let $\gext E$ be a globular extension, $p$, $j$, $q$ natural numbers with $j<p$ and $j<q$, and
+  $\varepsilon\in\{\sigmaf,\tauf\}$. Then
+  \[
+    \pext1\varepsilon\circ\pleg0=\pleg0\qquad\text{and}\qquad
+    \pext1\varepsilon\circ\pleg1=\pleg1\circ\incl(\varepsilon_{q,q+1}),
+  \]
+  where on the left $\pleg0$, $\pleg1$ are the legs of $\pairsum pjq$ and on the right those of
+  $\pairsum pj{q+1}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:pair-sum-desc, def:pair-sum-extend}
+  \leanok
+  Lemma~\ref{lem:pair-sum-desc}(1), applied to the two morphisms of which $\pext1\varepsilon$ is
+  formed (Definition~\ref{def:pair-sum-extend}(1)).
+\end{proof}
+
+\begin{lemma}[The legs of the extensions at position 0]
+  \label{lem:pair-sum-extend-legs-zero}
+  \lean{HomotopyHypothesis.Globular.pairExt0_leg0, HomotopyHypothesis.Globular.pairExt0_leg1}
+  \leanok
+  \uses{def:pair-sum-extend, def:pair-sum, def:globe-face}
+  Let $\gext E$ be a globular extension, $p$, $j$, $q$ natural numbers with $j<p$ and $j<q$, and
+  $\varepsilon\in\{\sigmaf,\tauf\}$. Then
+  \[
+    \pext0\varepsilon\circ\pleg0=\pleg0\circ\incl(\varepsilon_{p,p+1})\qquad\text{and}\qquad
+    \pext0\varepsilon\circ\pleg1=\pleg1,
+  \]
+  where on the left $\pleg0$, $\pleg1$ are the legs of $\pairsum pjq$ and on the right those of
+  $\pairsum{p+1}jq$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:pair-sum-desc, def:pair-sum-extend}
+  \leanok
+  Lemma~\ref{lem:pair-sum-desc}(1), applied to the two morphisms of which $\pext0\varepsilon$ is
+  formed (Definition~\ref{def:pair-sum-extend}(2)).
+\end{proof}
+
+\begin{lemma}[Two consecutive extensions]
+  \label{lem:pair-sum-extend}
+  \lean{HomotopyHypothesis.Globular.pairExt1_comp, HomotopyHypothesis.Globular.pairExt0_comp}
+  \leanok
+  \uses{def:pair-sum-extend, def:pair-sum}
+  Let $\gext E$ be a globular extension, $p$, $j$, $q$ natural numbers with $j<p$ and $j<q$, and
+  $\varepsilon,\varepsilon',\varepsilon''\in\{\sigmaf,\tauf\}$.
+  \begin{enumerate}
+    \item[(1)] As morphisms $\pairsum pjq\to\pairsum pj{q+2}$,
+      \[
+        \pext1\varepsilon\circ\pext1{\varepsilon'}=\pext1{\varepsilon''}\circ\pext1{\varepsilon'},
+      \]
+      where $\pext1{\varepsilon'}$ is the extension out of $\pairsum pjq$ and $\pext1\varepsilon$,
+      $\pext1{\varepsilon''}$ are the extensions out of $\pairsum pj{q+1}$.
+    \item[(2)] As morphisms $\pairsum pjq\to\pairsum{p+2}jq$,
+      \[
+        \pext0\varepsilon\circ\pext0{\varepsilon'}=\pext0{\varepsilon''}\circ\pext0{\varepsilon'},
+      \]
+      where $\pext0{\varepsilon'}$ is the extension out of $\pairsum pjq$ and $\pext0\varepsilon$,
+      $\pext0{\varepsilon''}$ are the extensions out of $\pairsum{p+1}jq$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:pair-sum-desc, lem:pair-sum-extend-legs-one, lem:pair-sum-extend-legs-zero,
+    lem:globe-comp-face}
+  \leanok
+  (1) For a label $\varepsilon_0$, consider $g_{\varepsilon_0}=\pext1{\varepsilon_0}\circ
+  \pext1{\varepsilon'}$. By Lemma~\ref{lem:pair-sum-desc}(2), applied to the sum $\pairsum pjq$, it
+  suffices to show that $g_{\varepsilon_0}\circ\pleg0$ and $g_{\varepsilon_0}\circ\pleg1$ do not
+  depend on $\varepsilon_0$; then $g_\varepsilon=g_{\varepsilon''}$. By
+  Lemma~\ref{lem:pair-sum-extend-legs-one}, applied twice, $g_{\varepsilon_0}\circ\pleg0=\pleg0$,
+  the leg of $\pairsum pj{q+2}$. By the same lemma, applied twice, and
+  Lemma~\ref{lem:globe-comp-face} with functoriality of $\incl$,
+  \[
+    g_{\varepsilon_0}\circ\pleg1=\pext1{\varepsilon_0}\circ\pleg1\circ\incl(\varepsilon'_{q,q+1})
+      =\pleg1\circ\incl((\varepsilon_0)_{q+1,q+2})\circ\incl(\varepsilon'_{q,q+1})
+      =\pleg1\circ\incl(\varepsilon'_{q,q+2}),
+  \]
+  where $\pleg1$ is the leg of $\pairsum pjq$ in the first term, of $\pairsum pj{q+1}$ in the
+  second, and of $\pairsum pj{q+2}$ in the last two. Neither composite depends on
+  $\varepsilon_0$.
+  (2) The same argument at position $0$, with Lemma~\ref{lem:pair-sum-extend-legs-zero}:
+  $g_{\varepsilon_0}=\pext0{\varepsilon_0}\circ\pext0{\varepsilon'}$ satisfies
+  $g_{\varepsilon_0}\circ\pleg0=\pleg0\circ\incl(\varepsilon'_{p,p+2})$ and
+  $g_{\varepsilon_0}\circ\pleg1=\pleg1$, with the legs of $\pairsum{p+2}jq$ on the right.
+\end{proof}
+
+\begin{remark}[The coglobular relations, and dimensions in the formalization]
+  \label{rem:pair-sum-extend}
+  For fixed $p$ and $j$, Lemma~\ref{lem:pair-sum-extend}(1) says that the sums $\pairsum pjq$,
+  $q>j$, with the morphisms $\pext1\sigmaf$ and $\pext1\tauf$ satisfy the relations of the faces
+  of the globes: $\incl(\varepsilon_{k+1,k+2})\circ\incl(\varepsilon'_{k,k+1})$ does not depend on
+  $\varepsilon$ either (Lemma~\ref{lem:ext-face-face}). Part~(2) is the same relation at
+  position $0$, for fixed $j$ and $q$. These relations make the left successor pair
+  $(\pext1\sigmaf\circ w,\pext1\tauf\circ w)$ of Section~\ref{sec:composition-ops} parallel
+  whenever $w$ is a filler of a pair of the same form.
+
+  In the formalization the dimensions of the faces of the globes are never computed: the face
+  $\varepsilon_{n,m}$ is written with its dimensions $n$ and $m$ and a proof of $n<m$, so a
+  binary sum carries proofs of $j<p$ and $j<q$, and the sum $\pairsum pj{q+1}$ in the target of
+  $\pext1\varepsilon$ carries the proof of $j<q+1$ obtained from $j<q$. Every dimension thus
+  stays a variable, and no cell is transported along an equation between dimensions.
+\end{remark}

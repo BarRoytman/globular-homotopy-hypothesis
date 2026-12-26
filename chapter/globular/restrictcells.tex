@@ -1,0 +1,384 @@
+\section{Cells of a restricted presheaf}
+\label{sec:presheaf-cells-restrict}
+
+Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, with
+functors $\incl_{\gext C}$ and $\incl_{\gext D}$ from the globes, and let $Y$ be
+a presheaf on $\gext D$. The restriction $\psres FY$ of $Y$ along the
+underlying functor of $F$ is the presheaf on $\gext C$ with
+$\psres FY(c)=Y(F(c))$ and $\psres FY(h)=Y(F(h))$
+(Definition~\ref{def:presheaf-restrict-along}). Since
+$F\circ\incl_{\gext C}=\incl_{\gext D}$, the presheaf $\psres FY$ has the same
+cells as $Y$, with the same restrictions along the morphisms of globes, hence
+the same sources, targets, parallel pairs and boundary data, and a morphism of
+presheaves on $\gext D$ and its restriction take the same values on them. A
+cell $u$ of $\gext C$ acts on $\psres FY$ as its image $F(u)$ acts on $Y$. This
+section states these facts. Cells, faces and boundary data are written as in
+Section~\ref{sec:presheaf-cells}; where it matters whether a restriction or a
+boundary is taken in $Y$ or in $\psres FY$, this is said in words. On paper the
+identifications of this section are identities, and the statements are
+written accordingly; Remark~\ref{rem:cell-to-restrict-encoding} describes them
+in the formalization, where they are not.
+
+\begin{definition}[Cells of a restricted presheaf]
+  \label{def:cell-to-restrict}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.cellToRestrict,
+    HomotopyHypothesis.CategoryTheory.Presheaf.cellOfRestrict}
+  \leanok
+  \uses{def:globular-functor, def:presheaf-restrict-along, def:presheaf-cell, def:transport}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $Y$ a
+  presheaf on $\gext D$ and $n\ge0$. By condition~(1) of
+  Definition~\ref{def:globular-functor},
+  $F(\incl_{\gext C}(\D n))=\incl_{\gext D}(\D n)$, so the set of $n$-cells of
+  $\psres FY$ is
+  \[
+    \modcell{(\psres FY)}n=Y(F(\incl_{\gext C}(\D n)))=Y(\incl_{\gext D}(\D n))
+      =\modcell Yn .
+  \]
+  The \emph{identification} of the $n$-cells of $Y$ with the $n$-cells of
+  $\psres FY$ is the map $\modcell Yn\to\modcell{(\psres FY)}n$ given by this
+  equality, the restriction of $Y$ along the transport morphism of the equation
+  $F(\incl_{\gext C}(\D n))=\incl_{\gext D}(\D n)$
+  (Definition~\ref{def:transport}), and its \emph{reverse} is the map
+  $\modcell{(\psres FY)}n\to\modcell Yn$ given by the reverse equality. Through
+  them every $n$-cell of $Y$ is read as an $n$-cell of $\psres FY$, and every
+  $n$-cell of $\psres FY$ as an $n$-cell of $Y$.
+\end{definition}
+
+\begin{remark}[The identifications in the formalization]
+  \label{rem:cell-to-restrict-encoding}
+  On paper the identification of Definition~\ref{def:cell-to-restrict} and its
+  reverse are the identity of $\modcell Yn$. In the formalization the equation
+  $F(\incl_{\gext C}(\D n))=\incl_{\gext D}(\D n)$ holds by a proof and not by
+  definition (Remark~\ref{rem:strict-morphisms}), so an element of
+  $Y(\incl_{\gext D}(\D n))$ is not literally an element of
+  $Y(F(\incl_{\gext C}(\D n)))$. It is carried across by the restriction along
+  the transport morphism
+  $t^F_n\colon F(\incl_{\gext C}(\D n))\to\incl_{\gext D}(\D n)$ of the
+  equation (Remark~\ref{rem:transport}), and back by the restriction along the
+  transport morphism $\incl_{\gext D}(\D n)\to F(\incl_{\gext C}(\D n))$ of the
+  reverse equation. These two restriction maps are the identification and its
+  reverse, and the identification of boundary data
+  (Definition~\ref{def:bdry-to-restrict}) applies the first to the two members
+  of a parallel pair. The lemmas of this section are the rules for computing
+  with these maps, which keep the identification invisible in the chapters
+  that restrict models along morphisms of globular extensions
+  (Chapter~\ref{ch:restriction}).
+\end{remark}
+
+\begin{lemma}[The identification is a bijection]
+  \label{lem:cell-to-restrict-inv}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.cellOfRestrict_cellToRestrict,
+    HomotopyHypothesis.CategoryTheory.Presheaf.cellToRestrict_cellOfRestrict,
+    HomotopyHypothesis.CategoryTheory.Presheaf.cellToRestrict_injective}
+  \leanok
+  \uses{def:cell-to-restrict}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $Y$ a
+  presheaf on $\gext D$ and $n\ge0$. The identification
+  $\modcell Yn\to\modcell{(\psres FY)}n$ of
+  Definition~\ref{def:cell-to-restrict} and its reverse are mutually inverse
+  bijections. In particular, distinct $n$-cells of $Y$ are distinct as
+  $n$-cells of $\psres FY$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:cell-to-restrict, def:presheaf}
+  \leanok
+  On paper both maps are the identity. In the formalization they are the
+  restrictions along the transport morphisms
+  $t\colon F(\incl_{\gext C}(\D n))\to\incl_{\gext D}(\D n)$ and
+  $t'\colon\incl_{\gext D}(\D n)\to F(\incl_{\gext C}(\D n))$ of the equation
+  and of the reverse equation (Remark~\ref{rem:cell-to-restrict-encoding}). By
+  the composition law of Definition~\ref{def:presheaf}, the two restrictions
+  composed in either order are the restriction along $t\circ t'$ or along
+  $t'\circ t$. Both composites are identities (Remark~\ref{rem:transport}), and
+  the restriction along an identity is the identity. The injectivity of the
+  identification follows: its reverse is a left inverse.
+\end{proof}
+
+\begin{lemma}[Restriction along morphisms of globes]
+  \label{lem:cell-to-restrict-globe}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.cellToRestrict_restrict_incl}
+  \leanok
+  \uses{def:cell-to-restrict, def:presheaf-restrict-along, def:globe-category}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $Y$ a
+  presheaf on $\gext D$, $g\colon\D n\to\D m$ a morphism of $\Glob$ and
+  $y\in\modcell Ym$. The restriction of $y$ along $\incl_{\gext C}(g)$ in
+  $\psres FY$ is the restriction of $y$ along $\incl_{\gext D}(g)$ in $Y$:
+  \[
+    (\psres FY)(\incl_{\gext C}(g))(y)=Y(\incl_{\gext D}(g))(y),
+  \]
+  both sides read as $n$-cells of $\psres FY$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-restrict-along, def:globular-functor, def:presheaf}
+  \leanok
+  By Definition~\ref{def:presheaf-restrict-along},
+  $(\psres FY)(\incl_{\gext C}(g))=Y(F(\incl_{\gext C}(g)))$, and
+  $F(\incl_{\gext C}(g))=\incl_{\gext D}(g)$ by condition~(1) of
+  Definition~\ref{def:globular-functor}. In the formalization the second step
+  is the equation
+  $t^F_m\circ F(\incl_{\gext C}(g))=\incl_{\gext D}(g)\circ t^F_n$ between
+  morphisms $F(\incl_{\gext C}(\D n))\to\incl_{\gext D}(\D m)$, where the
+  $t^F_k$ are the transport morphisms of
+  Remark~\ref{rem:cell-to-restrict-encoding}; it is the equality of functors
+  $F\circ\incl_{\gext C}=\incl_{\gext D}$ read at $g$
+  (Remark~\ref{rem:transport}), and the composition law of
+  Definition~\ref{def:presheaf} turns it into the claim.
+\end{proof}
+
+\begin{lemma}[Faces, sources and targets]
+  \label{lem:cell-to-restrict-face}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.cellToRestrict_restrictCell,
+    HomotopyHypothesis.CategoryTheory.Presheaf.cellToRestrict_src,
+    HomotopyHypothesis.CategoryTheory.Presheaf.cellToRestrict_tgt}
+  \leanok
+  \uses{def:cell-to-restrict, def:presheaf-cell-face, def:presheaf-cell}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $Y$ a
+  presheaf on $\gext D$, $m\ge0$, $y\in\modcell Y{m+1}$ and
+  $\varepsilon\in\{\sigmaf,\tauf\}$ a label. The $\varepsilon$-face of $y$ in
+  $\psres FY$ is the $\varepsilon$-face of $y$ in $Y$, read as an $m$-cell of
+  $\psres FY$. In particular the source and the target of $y$ in $\psres FY$
+  are its source and its target in $Y$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:cell-to-restrict-globe, def:presheaf-cell-face}
+  \leanok
+  The $\varepsilon$-face of an $(m+1)$-cell is its restriction along the image
+  of the face $\varepsilon_{m,m+1}$ (Definition~\ref{def:presheaf-cell-face}),
+  so the claim is Lemma~\ref{lem:cell-to-restrict-globe} for
+  $g=\varepsilon_{m,m+1}$. The source and the target are the $\sigmaf$-face and
+  the $\tauf$-face.
+\end{proof}
+
+\begin{lemma}[Parallel cells]
+  \label{lem:cell-to-restrict-parallel}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.parallel_cellToRestrict}
+  \leanok
+  \uses{def:cell-to-restrict, def:presheaf-parallel}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $Y$ a
+  presheaf on $\gext D$, $m\ge0$ and $a,b\in\modcell Ym$. If $a\modpar b$ in
+  $Y$, then $a\modpar b$ in $\psres FY$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:cell-to-restrict-face, def:presheaf-parallel}
+  \leanok
+  By cases on $m$. If $m=0$, any two $0$-cells of $\psres FY$ are parallel
+  (Definition~\ref{def:presheaf-parallel}). If $m=k+1$, the sources and the
+  targets of $a$ and $b$ in $\psres FY$ are their sources and targets in $Y$
+  (Lemma~\ref{lem:cell-to-restrict-face}), and these are equal because
+  $a\modpar b$ in $Y$.
+\end{proof}
+
+\begin{definition}[Boundary data of a restricted presheaf]
+  \label{def:bdry-to-restrict}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.bdryToRestrict}
+  \leanok
+  \uses{def:cell-to-restrict, def:presheaf-bdry}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $Y$ a
+  presheaf on $\gext D$ and $n\ge0$. The \emph{identification} of the boundary
+  data of $Y$ of dimension $n$ with boundary data of $\psres FY$ is the map
+  $\Bd Yn\to\Bd{(\psres FY)}n$ that sends $\modbdzero$ to $\modbdzero$ if
+  $n=0$, and, if $n=m+1$, sends a parallel pair $(a,b)$ of $m$-cells of $Y$ to
+  the pair $(a,b)$ of $m$-cells of $\psres FY$, its members read as cells of
+  $\psres FY$ by Definition~\ref{def:cell-to-restrict}.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:cell-to-restrict-parallel}
+  \leanok
+  The construction is well defined: for $n=m+1$ the pair $(a,b)$ is parallel in
+  $\psres FY$ by Lemma~\ref{lem:cell-to-restrict-parallel}.
+\end{proof}
+
+\begin{lemma}[Boundaries of cells of a restricted presheaf]
+  \label{lem:bdry-to-restrict-bdry}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.bdryToRestrict_injective,
+    HomotopyHypothesis.CategoryTheory.Presheaf.bdryOf_cellToRestrict,
+    HomotopyHypothesis.CategoryTheory.Presheaf.bdryOf_cellOfRestrict}
+  \leanok
+  \uses{def:bdry-to-restrict, def:cell-to-restrict, def:presheaf-bdry-of}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $Y$ a
+  presheaf on $\gext D$ and $n\ge0$.
+  \begin{enumerate}
+    \item[(1)] Distinct boundary data of $Y$ of dimension $n$ are distinct as
+      boundary data of $\psres FY$.
+    \item[(2)] For every $y\in\modcell Yn$, the boundary of $y$ in $\psres FY$
+      is its boundary in $Y$, read as a boundary datum of $\psres FY$.
+    \item[(3)] Let $\beta\in\Bd Yn$ and $x\in\modcell{(\psres FY)}n$. If the
+      boundary of $x$ in $\psres FY$ is $\beta$, read as a boundary datum of
+      $\psres FY$, then the boundary of $x$ in $Y$, with $x$ read as an
+      $n$-cell of $Y$, is $\beta$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:cell-to-restrict-inv, lem:cell-to-restrict-face, def:presheaf-bdry-of}
+  \leanok
+  (1) By cases on $n$. For $n=0$ there is only one boundary datum. For
+  $n=m+1$, two parallel pairs of $m$-cells of $Y$ that are equal in
+  $\psres FY$ have equal sources and equal targets as cells of $\psres FY$,
+  hence as cells of $Y$, by the injectivity of the identification
+  (Lemma~\ref{lem:cell-to-restrict-inv}).
+
+  (2) By cases on $n$. For $n=0$ both boundaries are $\modbdzero$. For $n=m+1$
+  the boundary of $y$ in $\psres FY$ is the pair of its source and its target
+  in $\psres FY$ (Definition~\ref{def:presheaf-bdry-of}), and these are its
+  source and its target in $Y$ by Lemma~\ref{lem:cell-to-restrict-face}.
+
+  (3) Let $x'$ be $x$ read as an $n$-cell of $Y$. Read back as a cell of
+  $\psres FY$, $x'$ is $x$ (Lemma~\ref{lem:cell-to-restrict-inv}), so by~(2)
+  the boundary of $x$ in $\psres FY$ is the boundary of $x'$ in $Y$, read as a
+  boundary datum of $\psres FY$. By hypothesis it is $\beta$, read in the same
+  way, so the boundary of $x'$ in $Y$ is $\beta$ by~(1).
+\end{proof}
+
+\begin{lemma}[Morphisms of presheaves]
+  \label{lem:cell-to-restrict-map}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.cellToRestrict_map,
+    HomotopyHypothesis.CategoryTheory.Presheaf.bdryToRestrict_map,
+    HomotopyHypothesis.CategoryTheory.Presheaf.bdryOf_cellToRestrict_of_eq_map}
+  \leanok
+  \uses{def:cell-to-restrict, def:bdry-to-restrict, def:presheaf-restrict-along,
+    def:presheaf-bdry-map, def:presheaf-bdry-of}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions,
+  $g\colon Y\to W$ a morphism of presheaves on $\gext D$ with restriction
+  $\psres Fg\colon\psres FY\to\psres FW$, and $n\ge0$. Cells and boundary data
+  of $Y$ and of $W$ are read in $\psres FY$ and in $\psres FW$ by
+  Definitions~\ref{def:cell-to-restrict} and~\ref{def:bdry-to-restrict}.
+  \begin{enumerate}
+    \item[(1)] For every $y\in\modcell Yn$, $(\psres Fg)(y)=g(y)$ in
+      $\modcell{(\psres FW)}n$.
+    \item[(2)] For every $\beta\in\Bd Yn$, $(\psres Fg)(\beta)=g(\beta)$ in
+      $\Bd{(\psres FW)}n$.
+    \item[(3)] Let $\beta\in\Bd Yn$ and $x\in\modcell Wn$ with
+      $\modbdry x=g(\beta)$ in $W$. Then the boundary of $x$ in $\psres FW$ is
+      $(\psres Fg)(\beta)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-restrict-along, def:presheaf-hom, def:presheaf-bdry-map,
+    lem:bdry-to-restrict-bdry}
+  \leanok
+  (1) The component of $\psres Fg$ at $\incl_{\gext C}(\D n)$ is the component
+  of $g$ at $F(\incl_{\gext C}(\D n))=\incl_{\gext D}(\D n)$
+  (Definition~\ref{def:presheaf-restrict-along}). In the formalization, where
+  the identification is the restriction along the transport morphism $t^F_n$
+  (Remark~\ref{rem:cell-to-restrict-encoding}), the claim is the naturality of
+  $g$ at $t^F_n$ (Definition~\ref{def:presheaf-hom}).
+
+  (2) By cases on $n$. For $n=0$ both sides are $\modbdzero$. For $n=m+1$ both
+  sides are parallel pairs, whose sources agree and whose targets agree by~(1)
+  (Definition~\ref{def:presheaf-bdry-map}).
+
+  (3) By Lemma~\ref{lem:bdry-to-restrict-bdry}(2) the boundary of $x$ in
+  $\psres FW$ is its boundary $g(\beta)$ in $W$, read in $\psres FW$, and this
+  is $(\psres Fg)(\beta)$ by~(2).
+\end{proof}
+
+\begin{lemma}[The reverse identification and morphisms of presheaves]
+  \label{lem:cell-of-restrict-map}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.cellOfRestrict_map}
+  \leanok
+  \uses{def:cell-to-restrict, def:presheaf-restrict-along}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions,
+  $g\colon Y\to W$ a morphism of presheaves on $\gext D$, $n\ge0$ and
+  $x\in\modcell{(\psres FY)}n$. Then $g(x)=(\psres Fg)(x)$ in $\modcell Wn$,
+  where on the left $x$ is read as an $n$-cell of $Y$, and on the right the
+  $n$-cell $(\psres Fg)(x)$ of $\psres FW$ is read as an $n$-cell of $W$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-hom, def:presheaf-restrict-along}
+  \leanok
+  The component of $\psres Fg$ at $\incl_{\gext C}(\D n)$ is the component of
+  $g$ at $F(\incl_{\gext C}(\D n))$
+  (Definition~\ref{def:presheaf-restrict-along}). In the formalization the
+  claim is the naturality of $g$ (Definition~\ref{def:presheaf-hom}) at the
+  transport morphism $\incl_{\gext D}(\D n)\to F(\incl_{\gext C}(\D n))$ along
+  which the reverse identification restricts
+  (Remark~\ref{rem:cell-to-restrict-encoding}).
+\end{proof}
+
+\begin{lemma}[Identity and composite morphisms]
+  \label{lem:cell-to-restrict-comp}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.cellToRestrict_id,
+    HomotopyHypothesis.CategoryTheory.Presheaf.cellToRestrict_comp}
+  \leanok
+  \uses{def:cell-to-restrict, def:ext-cat, def:presheaf-restrict-along}
+  Let $n\ge0$.
+  \begin{enumerate}
+    \item[(1)] Let $\gext E$ be a globular extension and $Y$ a presheaf on
+      $\gext E$. The identification of $\modcell Yn$ with the $n$-cells of the
+      restriction of $Y$ along the identity morphism of $\gext E$ is the
+      identity map.
+    \item[(2)] Let $F\colon\gext C\to\gext D$ and $G\colon\gext D\to\gext B$ be
+      morphisms of globular extensions and $Y$ a presheaf on $\gext B$; the
+      presheaves $\psres{(G\circ F)}Y$ and $\psres F{(\psres GY)}$ on $\gext C$
+      are equal, both with the sets $Y(G(F(c)))$ and the restriction maps
+      $Y(G(F(h)))$. For every $y\in\modcell Yn$, the identification for
+      $G\circ F$ sends $y$ to the image of $y$ under the identification for
+      $G$, followed by the identification for $F$ and the presheaf
+      $\psres GY$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf, def:cell-to-restrict}
+  \leanok
+  On paper every identification is an identity. In the formalization each one
+  is the restriction along a transport morphism
+  (Remark~\ref{rem:cell-to-restrict-encoding}).
+
+  (1) For the identity morphism the equation $\incl(\D n)=\incl(\D n)$ holds by
+  definition, its transport morphism is the identity
+  (Remark~\ref{rem:transport}), and the restriction along an identity is the
+  identity (Definition~\ref{def:presheaf}).
+
+  (2) The image of $y$ under the identification for $G$ and then the one for
+  $F$ is the restriction of $y$ along $t^G_n$ followed by the restriction in
+  $\psres GY$ along $t^F_n$, which is the restriction in $Y$ along $G(t^F_n)$.
+  By the composition law of Definition~\ref{def:presheaf} it is the
+  restriction of $y$ along $t^G_n\circ G(t^F_n)$. The functor $G$ carries the
+  transport morphism $t^F_n$ to a transport morphism, and transport morphisms
+  compose to transport morphisms (Remark~\ref{rem:transport}), so
+  $t^G_n\circ G(t^F_n)=t^{G\circ F}_n$, the transport morphism along which the
+  identification for $G\circ F$ restricts.
+\end{proof}
+
+\begin{lemma}[Cells of the source act as their images]
+  \label{lem:cell-to-restrict-restrict-cell}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.cellToRestrict_restrict_cell}
+  \leanok
+  \uses{def:cell-to-restrict, def:image-cell, def:presheaf-restrict-along,
+    def:cell}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $Y$ a
+  presheaf on $\gext D$, $d\ge0$, $S$ an object of $\gext C$,
+  $u\in\Cells{\gext C}dS$ a $d$-cell of $\gext C$ at $S$, and
+  $w\in Y(F(S))=(\psres FY)(S)$. The restriction $Y(F(u))(w)$ of $w$ along the
+  image cell $F(u)\in\Cells{\gext D}d{F(S)}$ is a $d$-cell of $Y$. Read as a
+  $d$-cell of $\psres FY$, it is the restriction $(\psres FY)(u)(w)$ of $w$
+  along $u$ in $\psres FY$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-restrict-along, def:image-cell, def:presheaf}
+  \leanok
+  By Definition~\ref{def:presheaf-restrict-along}, $(\psres FY)(u)(w)$ is the
+  restriction of $w$ along the value of the functor $F$ at $u$, a morphism
+  $F(\incl_{\gext C}(\D d))\to F(S)$, and the image cell $F(u)$ is that value
+  read through $F(\incl_{\gext C}(\D d))=\incl_{\gext D}(\D d)$
+  (Definition~\ref{def:image-cell}). In the formalization the image cell is the
+  transport morphism $\incl_{\gext D}(\D d)\to F(\incl_{\gext C}(\D d))$
+  followed by that value
+  (Remark~\ref{rem:image-cell-encoding}), and the identification restricts
+  along the transport morphism
+  $t^F_d\colon F(\incl_{\gext C}(\D d))\to\incl_{\gext D}(\D d)$
+  (Remark~\ref{rem:cell-to-restrict-encoding}). The first transport morphism
+  after the second is the identity of $F(\incl_{\gext C}(\D d))$
+  (Remark~\ref{rem:transport}), so the composition law of
+  Definition~\ref{def:presheaf} gives the claim.
+\end{proof}

@@ -1,0 +1,391 @@
+\section{Relative cell complexes}
+\label{sec:models-complexes}
+
+Throughout this section $\gext E$ is a globular extension, and the notation of
+the preceding sections is in force. For a chain of models starting at a model
+$X$ (Definition~\ref{def:chain}) we write its objects as
+$X=\modstage X0,\modstage X1,\modstage X2,\dots$ and its steps as
+$i_k\colon\modstage Xk\to\modstage X{k+1}$.
+
+For a presheaf $Y$ on $\gext E$, $\modcells Y$ is the set of its cells of all
+dimensions, the pairs $(m,y)$ of $m\ge0$ and an $m$-cell $y$ of $Y$
+(Definition~\ref{def:presheaf-cell}). A morphism of presheaves $g\colon Y\to Y'$
+acts on them by $g(m,y)=(m,g(y))$.
+
+After the definitions, the section sets up the bookkeeping of a presentation
+that later statements use to say which cells a relative cell complex attaches:
+the index set of the attached cells and the attached cell of each index
+(Definition~\ref{def:presentation-index}), the stages in which an element of
+the target lies (Definition~\ref{def:in-stage}), and the meaning of ``the
+presentation attaches exactly these cells'' (Definition~\ref{def:attaches-exactly}).
+A presentation can be pushed along an isomorphism of its target
+(Definition~\ref{def:presentation-push}). An attachment of cells has a
+presentation with one step (Definition~\ref{def:one-step-presentation}), whose
+attached cells are the cells of the attachment
+(Lemma~\ref{lem:one-step-presentation-cells}), so an attachment is a relative
+cell complex (Lemma~\ref{lem:attachment-complex}). The section ends with the
+boundary of an attached cell, the image of the boundary datum along which it
+was attached (Lemma~\ref{lem:attached-cell-boundary}).
+
+\begin{definition}[Relative cell complex]
+  \label{def:rel-cell-complex}
+  \lean{HomotopyHypothesis.Model.RelCellComplex,
+    HomotopyHypothesis.Model.IsRelCellComplex}
+  \leanok
+  \uses{def:model-cat, def:chain, def:chain-cocone, def:chain-colimit,
+    def:cell-data, def:presheaf-cell, def:is-attachment}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$. A
+  \emph{presentation of $i$ as a relative cell complex} consists of the
+  following data.
+  \begin{enumerate}
+    \item[(1)] A chain
+      $X=\modstage X0\to\modstage X1\to\modstage X2\to\cdots$ in
+      $\Mod{\gext E}$ starting at $X$, with steps
+      $i_k\colon\modstage Xk\to\modstage X{k+1}$.
+    \item[(2)] For every $k\ge0$, cell data $K_k$ on $\modstage Xk$, with set
+      $A_k$, dimensions $\dim_k a$ and boundary data $\beta_{k,a}$, and a
+      family of cells $c_{k,a}\in\modcell{\modstage X{k+1}}{\dim_k a}$,
+      $a\in A_k$, such that $i_k$ attaches the cells $(c_{k,a})_{a\in A_k}$ to
+      $\modstage Xk$ along $K_k$.
+    \item[(3)] A cocone $\lambda$ under the chain with vertex $X'$, with legs
+      $\lambda_k\colon\modstage Xk\to X'$, that is a colimit in $\Mod{\gext E}$
+      and satisfies $\lambda_0=i$.
+  \end{enumerate}
+  The morphism $i$ is a \emph{relative cell complex} if it has a presentation
+  as a relative cell complex.
+\end{definition}
+
+\begin{definition}[Cell complex]
+  \label{def:cell-complex}
+  \lean{HomotopyHypothesis.Model.IsCellComplex}
+  \leanok
+  \uses{def:rel-cell-complex, def:empty-model}
+  A model $X$ of $\gext E$ is a \emph{cell complex} if some morphism
+  $\modempty\to X$ from the empty model is a relative cell complex.
+\end{definition}
+
+\begin{remark}
+  \label{rem:model-cell-complex-unique}
+  A morphism of models $\modempty\to X$ is a morphism of presheaves from the
+  empty presheaf on $\gext E$ to $X$ (Definitions~\ref{def:empty-model}
+  and~\ref{def:model-cat}), and by Lemma~\ref{lem:empty-presheaf-initial}
+  there is exactly one such morphism. So $X$ is a cell complex exactly when
+  that morphism is a relative cell complex.
+\end{remark}
+
+\begin{definition}[Attached cells in the target]
+  \label{def:complex-cell}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.cellAt}
+  \leanok
+  \uses{def:rel-cell-complex, def:presheaf-cell}
+  Let $P$ be a presentation of a morphism $i\colon X\to X'$ of models of
+  $\gext E$ as a relative cell complex, with the notation of
+  Definition~\ref{def:rel-cell-complex}. For $k\ge0$ and $a\in A_k$, the
+  \emph{attached cell} of $P$ at $(k,a)$ is the cell
+  $\lambda_{k+1}(c_{k,a})\in\modcell{X'}{\dim_k a}$, the image in $X'$ of the
+  cell $c_{k,a}$ attached at step $k$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:model-complex-omega}
+  Definition~\ref{def:rel-cell-complex} makes three choices. The chain is
+  indexed by the natural numbers, not by an ordinal. Presentations of length
+  $I$, for a well-ordered set $I$, are defined in Chapter~\ref{ch:transfinite},
+  which proves that the natural numbers suffice: a morphism with a
+  presentation of length $I$ has a presentation in the sense of
+  Definition~\ref{def:rel-cell-complex} that attaches exactly the same cells,
+  read in the target (Theorem~\ref{thm:omega-suffices-models}). A morphism of
+  models is a relative cell complex exactly when it is a relative cell complex
+  of some length (Corollary~\ref{cor:transfinite-iff}). A chain of relative
+  cell complexes indexed by the natural numbers composes to one relative cell
+  complex, whose chain is again indexed by the natural numbers
+  (Theorem~\ref{thm:flatten}); so does the composite of two
+  (Definition~\ref{def:presentation-compose}).
+  The colimit is taken in $\Mod{\gext E}$, not in $\Psh{\gext E}$; such
+  colimits exist and are computed objectwise
+  (Theorem~\ref{thm:model-chain-objectwise}). Finally, a presentation is
+  data, recording the stages, the cell data, the attached cells and the
+  colimit cocone, while being a relative cell complex is the existence of a
+  presentation.
+\end{remark}
+
+\begin{definition}[The index set of a presentation]
+  \label{def:presentation-index}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Idx,
+    HomotopyHypothesis.Model.RelCellComplex.cellOf}
+  \leanok
+  \uses{def:rel-cell-complex, def:complex-cell, def:presheaf-cell}
+  Let $P$ be a presentation of a morphism $i\colon X\to X'$ of models of
+  $\gext E$ as a relative cell complex, with the notation of
+  Definition~\ref{def:rel-cell-complex}. The \emph{index set} of $P$ is the set
+  \[
+    \modidx P=\{(k,a)\;:\;k\ge0,\ a\in A_k\}
+  \]
+  of the pairs of a step $k$ and an index $a$ of the cell data $K_k$ attached
+  at step $k$. The \emph{attached cell} of an index $(k,a)\in\modidx P$, with
+  its dimension, is
+  \[
+    \modcellof P{k,a}=\bigl(\dim_k a,\ \lambda_{k+1}(c_{k,a})\bigr)
+      \in\modcells{X'},
+  \]
+  the attached cell of $P$ at $(k,a)$ (Definition~\ref{def:complex-cell})
+  together with its dimension.
+\end{definition}
+
+\begin{definition}[Elements lying in a stage]
+  \label{def:in-stage}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.InStage}
+  \leanok
+  \uses{def:rel-cell-complex}
+  Let $P$ be a presentation of a morphism $i\colon X\to X'$ of models of
+  $\gext E$ as a relative cell complex, with stages $\modstage Xn$ and legs
+  $\lambda_n$. Let $n\ge0$, $b$ an object of $\gext E$ and $y\in X'(b)$. The
+  element $y$ \emph{lies in stage $n$} of $P$ if $y=\lambda_n(x)$ for some
+  $x\in\modstage Xn(b)$.
+\end{definition}
+
+\begin{definition}[A presentation attaching exactly a family of cells]
+  \label{def:attaches-exactly}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.AttachesExactly}
+  \leanok
+  \uses{def:presentation-index, def:presheaf-cell}
+  Let $P$ be a presentation of a morphism $i\colon X\to X'$ of models of
+  $\gext E$ as a relative cell complex, $S$ a set, $(\sigma_s)_{s\in S}$ a
+  family of cells $\sigma_s\in\modcells{X'}$, and $(R_s)_{s\in S}$ a family of
+  properties of natural numbers, the \emph{stage clauses}. The presentation $P$
+  \emph{attaches exactly the cells $\sigma_s$, $s\in S$, with the stage clauses
+  $R_s$} if there is a bijection $e\colon\modidx P\to S$ such that
+  $\sigma_{e(k,a)}=\modcellof P{k,a}$ and $R_{e(k,a)}(k)$ holds for every
+  $(k,a)\in\modidx P$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:attaches-exactly}
+  If $P$ attaches exactly the cells $\sigma_s$ with the stage clauses $R_s$,
+  every cell $\sigma_s$ is attached by $P$ exactly once, at a step $k$ with
+  $R_s(k)$, and $P$ attaches no other cell. A cell attached at step $k$ is a
+  cell of stage $k+1$. When every $R_s$ holds for every $k$, the definition
+  says only that $P$ attaches exactly the cells $\sigma_s$; the stage clauses
+  used in later chapters say that stage $k$ contains a given element of
+  $X'$, in the sense of Definition~\ref{def:in-stage}.
+\end{remark}
+
+\begin{definition}[Pushing a presentation along an isomorphism]
+  \label{def:presentation-push}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.pushIso}
+  \leanok
+  \uses{def:rel-cell-complex, def:iso, def:model-cat, def:chain-cocone-push}
+  Let $P$ be a presentation of a morphism $i\colon X\to X'$ of models of
+  $\gext E$ as a relative cell complex, with cocone $\lambda$, and let
+  $e\colon X'\iso X''$ be an isomorphism in $\Mod{\gext E}$. The presentation
+  $\modpush eP$ of $e\circ i$, \emph{$P$ pushed along $e$}, has the chain, the
+  cell data and the attached cells of $P$, and the cocone $\pushc e\lambda$
+  with legs $e\circ\lambda_k$ (Definition~\ref{def:chain-cocone-push}).
+\end{definition}
+
+\begin{proof}
+  \uses{lem:chain-colimit-push, def:rel-cell-complex}
+  \leanok
+  The data form a presentation of $e\circ i$
+  (Definition~\ref{def:rel-cell-complex}): the cocone $\pushc e\lambda$ is a
+  colimit by Lemma~\ref{lem:chain-colimit-push}, since $\lambda$ is a colimit
+  and $e$ is an isomorphism, and its leg at $0$ is $e\circ\lambda_0=e\circ i$.
+\end{proof}
+
+The presentation $\modpush eP$ has the cell data of $P$, so its index set
+(Definition~\ref{def:presentation-index}) is that of $P$:
+$\modidx{\modpush eP}=\modidx P$.
+
+\begin{lemma}[Cells and stages of a pushed presentation]
+  \label{lem:presentation-push}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.cellOf_pushIso,
+    HomotopyHypothesis.Model.RelCellComplex.inStage_pushIso}
+  \leanok
+  \uses{def:presentation-push, def:presentation-index, def:in-stage}
+  Let $P$ be a presentation of a morphism $i\colon X\to X'$ of models of
+  $\gext E$ as a relative cell complex and $e\colon X'\iso X''$ an isomorphism
+  in $\Mod{\gext E}$.
+  \begin{enumerate}
+    \item[(1)] For every $(k,a)\in\modidx P$,
+      $\modcellof{\modpush eP}{k,a}=e\bigl(\modcellof P{k,a}\bigr)$.
+    \item[(2)] Let $n\ge0$, $b$ an object of $\gext E$ and $y\in X'(b)$. If $y$
+      lies in stage $n$ of $P$, then $e(y)$ lies in stage $n$ of $\modpush eP$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presentation-push, def:presentation-index, def:in-stage}
+  \leanok
+  (1) By Definitions~\ref{def:presentation-push}
+  and~\ref{def:presentation-index}, the attached cell of $(k,a)$ in
+  $\modpush eP$ is the image of $c_{k,a}$ under the leg $e\circ\lambda_{k+1}$,
+  of dimension $\dim_k a$; that is,
+  $(\dim_k a, e(\lambda_{k+1}(c_{k,a})))=e(\modcellof P{k,a})$.
+  (2) If $y=\lambda_n(x)$ with $x\in\modstage Xn(b)$, then
+  $e(y)=(e\circ\lambda_n)(x)$, where $e\circ\lambda_n$ is the leg of
+  $\modpush eP$ at $n$; so $e(y)$ lies in stage $n$ of $\modpush eP$
+  (Definition~\ref{def:in-stage}).
+\end{proof}
+
+\begin{definition}[The one-step presentation of an attachment]
+  \label{def:one-step-presentation}
+  \lean{HomotopyHypothesis.Model.IsAttachment.oneStep,
+    HomotopyHypothesis.Model.IsAttachment.oneStepChain}
+  \leanok
+  \uses{def:is-attachment, def:rel-cell-complex, def:cell-data-empty-sum-cells}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$ that attaches
+  cells $(c_a)_{a\in A}$ to $X$ along cell data $K$ on $X$. The
+  \emph{one-step presentation} of $i$ is the presentation of $i$ as a relative
+  cell complex (Definition~\ref{def:rel-cell-complex}) with the chain
+  $X\xrightarrow{\ i\ }X'\xrightarrow{\ \id\ }X'\xrightarrow{\ \id\ }\cdots$,
+  whose step $0$ is $i$ and whose steps $k\ge1$ are $\id_{X'}$; with the cell
+  data $K$ and the cells $c_a$ at step $0$, and the empty cell data
+  (Definition~\ref{def:cell-data-empty-sum-cells}) at every step $k\ge1$; and
+  with the cocone whose legs are $\lambda_0=i$ and $\lambda_k=\id_{X'}$ for
+  $k\ge1$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:attachment-empty, def:rel-cell-complex, def:chain-colimit,
+    def:model-cat, lem:chain-colimit-eventually-iso, lem:chain-colimit-unbundled}
+  \leanok
+  First, the data form a presentation (Definition~\ref{def:rel-cell-complex}).
+  Step $0$ attaches the cells $c_a$ to $X$ along $K$, by hypothesis, and every
+  later step $\id_{X'}$ attaches the empty family of cells along the empty cell
+  data (Lemma~\ref{lem:attachment-empty}). The legs form a cocone since
+  $\id_{X'}\circ i=i$ and $\id_{X'}\circ\id_{X'}=\id_{X'}$, and $\lambda_0=i$.
+
+  Next, the cocone is a colimit (Definition~\ref{def:chain-colimit}). Its leg
+  $\lambda_1=\id_{X'}$ is its own inverse, and every step from step $1$ on is
+  $\id_{X'}$, which is its own section. So the legs are a colimit cocone of the
+  stages and steps by Lemma~\ref{lem:chain-colimit-eventually-iso} with $N=1$,
+  and the cocone is a colimit by Lemma~\ref{lem:chain-colimit-unbundled}.
+\end{proof}
+
+\begin{lemma}[The attached cells of the one-step presentation]
+  \label{lem:one-step-presentation-cells}
+  \lean{HomotopyHypothesis.Model.IsAttachment.oneStep_cellOf,
+    HomotopyHypothesis.Model.IsAttachment.exists_oneStep_cellOf}
+  \leanok
+  \uses{def:one-step-presentation, def:presentation-index}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$ that attaches
+  cells $(c_a)_{a\in A}$ to $X$ along cell data $K$ on $X$, with dimensions
+  $\dim a$, and let $P$ be its one-step presentation
+  (Definition~\ref{def:one-step-presentation}).
+  \begin{enumerate}
+    \item[(1)] For every index $s\in\modidx P$ there is an $a\in A$ with
+      $\modcellof Ps=(\dim a,c_a)$.
+    \item[(2)] For every $a\in A$ there is an index $s\in\modidx P$ with
+      $\modcellof Ps=(\dim a,c_a)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:one-step-presentation, def:presentation-index}
+  An index of $P$ is a pair $(k,a)$ of a step $k$ and an index $a$ of the cell
+  data at step $k$ (Definition~\ref{def:presentation-index}). The cell data at
+  the steps $k\ge1$ are empty (Definition~\ref{def:one-step-presentation}), so
+  the indices of $P$ are the pairs $(0,a)$ with $a\in A$, and
+  $\modcellof P{0,a}=(\dim a,\lambda_1(c_a))=(\dim a,c_a)$ since
+  $\lambda_1=\id_{X'}$. This gives~(1), and~(2) with $s=(0,a)$.
+\end{proof}
+
+\begin{lemma}[An attachment is a relative cell complex]
+  \label{lem:attachment-complex}
+  \lean{HomotopyHypothesis.Model.IsAttachment.isRelCellComplex}
+  \leanok
+  \uses{def:is-attachment, def:rel-cell-complex}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$ that attaches
+  cells $(c_a)_{a\in A}$ to $X$ along cell data $K$ on $X$. Then $i$ is a
+  relative cell complex.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:one-step-presentation}
+  \leanok
+  The one-step presentation of $i$ (Definition~\ref{def:one-step-presentation})
+  is a presentation of $i$ as a relative cell complex.
+\end{proof}
+
+\begin{definition}[Base cells and attached cells on one index set]
+  \label{def:base-or-attached-map}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.baseOrAttached}
+  \leanok
+  \uses{def:presentation-index, def:presheaf-cell}
+  Let $P$ be a presentation of a morphism $i\colon X\to X'$ of models of
+  $\gext E$ as a relative cell complex. The map
+  \[
+    \modba P\colon\modcells X\sqcup\modidx P\to\modcells{X'}
+  \]
+  sends a cell $(m,x)$ of $X$ to $(m,i(x))$, and an index $(k,a)\in\modidx P$
+  to its attached cell $\modcellof P{k,a}$.
+\end{definition}
+
+\begin{lemma}[An element of a stage, read through a later step]
+  \label{lem:complex-leg-step}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.leg_eq_leg_step}
+  \leanok
+  \uses{def:rel-cell-complex, def:chain-composite}
+  Let $P$ be a presentation of a morphism $i\colon X\to X'$ of models of
+  $\gext E$ as a relative cell complex, with stages $\modstage Xn$, steps
+  $i_n$ and legs $\lambda_n$. Let $k\le M$, $b$ an object of $\gext E$ and
+  $z\in\modstage Xk(b)$. Then
+  \[
+    \lambda_k(z)=\lambda_{M+1}\bigl(i_M(\chcomp ikM(z))\bigr),
+  \]
+  where $\chcomp ikM$ is the composite of the steps from $k$ to $M$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-cocone-step}
+  \leanok
+  By Lemma~\ref{lem:chain-cocone-step},
+  $\lambda_{M+1}\circ i_M\circ\chcomp ikM=\lambda_k$; the claim is this
+  equation evaluated at $z$.
+\end{proof}
+
+\begin{lemma}[The boundary of an attached cell]
+  \label{lem:attached-cell-boundary}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.bdryOf_cellAt,
+    HomotopyHypothesis.Model.RelCellComplex.inStage_src_tgt}
+  \leanok
+  \uses{def:rel-cell-complex, def:complex-cell, def:presentation-index,
+    def:presheaf-bdry-of, def:presheaf-bdry-map, def:in-stage}
+  Let $P$ be a presentation of a morphism $i\colon X\to X'$ of models of
+  $\gext E$ as a relative cell complex, with the notation of
+  Definition~\ref{def:rel-cell-complex}.
+  \begin{enumerate}
+    \item[(1)] For every $k\ge0$ and every $a\in A_k$, the attached cell
+      $\lambda_{k+1}(c_{k,a})$ (Definition~\ref{def:complex-cell}) has the
+      boundary $\modbdry\lambda_{k+1}(c_{k,a})=\lambda_k(\beta_{k,a})$
+      (Definitions~\ref{def:presheaf-bdry-of} and~\ref{def:presheaf-bdry-map}).
+    \item[(2)] For every index $(k,a)\in\modidx P$, every $m\ge0$ and every
+      $(m+1)$-cell $y$ of $X'$ with $\modcellof P{k,a}=(m+1,y)$, the source and
+      the target of $y$ lie in stage $k$ of $P$
+      (Definition~\ref{def:in-stage}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:is-attachment, lem:presheaf-bdry-of-map,
+    lem:presheaf-bdry-map-comp, def:chain-cocone, def:presentation-index,
+    def:presheaf-bdry-of, def:presheaf-bdry-map, def:in-stage}
+  (1) Step $k$ attaches $c_{k,a}$ along $\beta_{k,a}$, so
+  $\modbdry c_{k,a}=i_k(\beta_{k,a})$ (Definition~\ref{def:is-attachment}(1)).
+  By Lemma~\ref{lem:presheaf-bdry-of-map},
+  $\modbdry\lambda_{k+1}(c_{k,a})=\lambda_{k+1}(\modbdry c_{k,a})
+  =\lambda_{k+1}(i_k(\beta_{k,a}))$, which is
+  $(\lambda_{k+1}\circ i_k)(\beta_{k,a})$ by
+  Lemma~\ref{lem:presheaf-bdry-map-comp}, and
+  $\lambda_{k+1}\circ i_k=\lambda_k$ since $\lambda$ is a cocone
+  (Definition~\ref{def:chain-cocone}).
+  (2) Here $\dim_k a=m+1$ and $y=\lambda_{k+1}(c_{k,a})$
+  (Definition~\ref{def:presentation-index}). The boundary datum $\beta_{k,a}$
+  is a parallel pair $(y_1,y_2)$ of $m$-cells of $\modstage Xk$, and by~(1) the
+  boundary $\modbdry y=(\src(y),\tgt(y))$ (Definition~\ref{def:presheaf-bdry-of})
+  is its image $(\lambda_k(y_1),\lambda_k(y_2))$
+  (Definition~\ref{def:presheaf-bdry-map}). So $\src(y)=\lambda_k(y_1)$ and
+  $\tgt(y)=\lambda_k(y_2)$ lie in stage $k$ (Definition~\ref{def:in-stage}).
+\end{proof}

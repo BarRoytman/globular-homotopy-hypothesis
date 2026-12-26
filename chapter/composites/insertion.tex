@@ -1,0 +1,455 @@
+% Lean: HomotopyHypothesis/Composites/Insert.lean, InsertLegs.lean, InsertIso.lean, InsertDesc.lean, InsertColimit.lean.
+\section{Inserting a filling step}
+\label{sec:insertion}
+
+From this section on, several presentations of morphisms out of one globular extension occur at
+once, so the stages, steps and legs of a presentation are written with its letter. Throughout
+the section, $h\colon\gext A\to\gext X$ is a morphism of globular extensions and $R$ a
+presentation of $h$ as a relative cellular morphism (Definition~\ref{def:rel-cellular}), with
+stages $\gext R_n$, so that $\gext R_0=\gext A$, steps $r_n\colon\gext R_n\to\gext R_{n+1}$
+adjoining exactly the fillers of filler data $K_n=(I_n,p_n,\varphi_n)\in\Fill(r_n)$, and legs
+$\rho_n\colon\gext R_n\to\gext X$, so that $\rho_0=h$. Further, $J\colon\gext X\to\gext X'$ is a
+morphism of globular extensions, $L=(I,q,\psi)\in\Fill(J)$ filler data over $J$, and $k$ a
+natural number, the threshold.
+
+When $J$ adjoins exactly the fillers of $L$, a presentation of $J\circ h$ is obtained by inserting
+$L$ into $R$: its tower adjoins, at step $n$, fillers for the images of the pairs of $K_n$ and for
+the pairs $q_i$ scheduled at $n$ (Theorem~\ref{thm:insert-filling}). Each pair $q_i$ is scheduled
+at a stage $s_i\ge k$ of $R$ at which it is the image of a parallel pair of the stage, as
+Lemma~\ref{lem:union-stage-pair} allows; since nothing is scheduled before the threshold, the
+comparisons $\theta_n\colon\gext R_n\to\gext R'_n$ between the old and the new stages are
+isomorphisms for $n\le k$ (Lemma~\ref{lem:insert-iso}). The construction
+(Definitions~\ref{def:insertion-schedule} to~\ref{def:insertion-legs}
+and~\ref{def:insertion-presentation}) takes its filling extensions to be the chosen filling
+extensions of Definition~\ref{def:chosen-filling} and chooses its morphisms by the universal
+properties of the steps. It is used only in this section; the later sections use
+Theorem~\ref{thm:insert-filling}.
+
+\begin{definition}[The schedule of an insertion]
+  \label{def:insertion-schedule}
+  \lean{HomotopyHypothesis.Globular.RelCellular.sched,
+    HomotopyHypothesis.Globular.RelCellular.schedPair}
+  \leanok
+  \uses{def:rel-cellular, def:filler-data, def:parallel-pair, def:image-pair}
+  Let $h\colon\gext A\to\gext X$ be a morphism of globular extensions and $R$ a presentation of
+  $h$ as a relative cellular morphism, with stages $\gext R_n$ and legs $\rho_n$. Let
+  $J\colon\gext X\to\gext X'$ be a morphism of globular extensions, $L=(I,q,\psi)\in\Fill(J)$,
+  and $k$ a natural number. The \emph{schedule} of $L$ in $R$ above $k$ assigns to every $i\in I$
+  a natural number $s_i\ge k$, the \emph{stage} of $i$, and a parallel pair $q'_i$ of
+  $\gext R_{s_i}$ with $\rho_{s_i}(q'_i)=q_i$, chosen.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:union-stage-pair}
+  \leanok
+  For every $i\in I$, Lemma~\ref{lem:union-stage-pair}, applied to $R$, to the threshold $k$ and
+  to the pair $q_i$, gives a natural number $s_i\ge k$ and a pair $q'_i$ as required.
+\end{proof}
+
+\begin{definition}[The pairs adjoined at a step of an insertion]
+  \label{def:insertion-pairs}
+  \lean{HomotopyHypothesis.Globular.InsStage, HomotopyHypothesis.Globular.RelCellular.insIndex,
+    HomotopyHypothesis.Globular.RelCellular.insPair}
+  \leanok
+  \uses{def:insertion-schedule, def:rel-cellular, def:filler-data, def:parallel-pair,
+    def:image-pair, def:tower-composite}
+  Let $h\colon\gext A\to\gext X$ be a morphism of globular extensions and $R$ a presentation of
+  $h$ as a relative cellular morphism, with stages $\gext R_n$, steps $r_n$ adjoining exactly the
+  fillers of $K_n=(I_n,p_n,\varphi_n)\in\Fill(r_n)$, and legs $\rho_n$. Let
+  $J\colon\gext X\to\gext X'$ be a morphism of globular extensions, $L=(I,q,\psi)\in\Fill(J)$,
+  $k$ a natural number, and $(s_i,q'_i)_{i\in I}$ the schedule of $L$ in $R$ above $k$
+  (Definition~\ref{def:insertion-schedule}). Let $n$ be a natural number.
+  \begin{enumerate}
+    \item[(1)] A \emph{stage datum at $n$} is a pair $(\gext D,\theta)$ of a globular extension
+      $\gext D$ and a morphism of globular extensions $\theta\colon\gext R_n\to\gext D$.
+    \item[(2)] The set $I'_n$ of the \emph{indices adjoined at step $n$} is the disjoint union of
+      $I_n$ and of the set of the $i\in I$ with $s_i=n$.
+    \item[(3)] For a stage datum $(\gext D,\theta)$ at $n$, the family $p'_{(\gext D,\theta)}$ of
+      the \emph{pairs adjoined at step $n$} is the family of parallel pairs of $\gext D$ indexed
+      by $I'_n$ formed by the pairs $\theta(p_{n,j})$, $j\in I_n$, and $\theta(q'_i)$, $s_i=n$.
+      Here $q'_i$ is a pair of $\gext R_{s_i}$, read in $\gext R_n$ through the composite
+      $\chcomp r{s_i}n$ of the steps of $R$ from $s_i$ to $n$
+      (Definition~\ref{def:tower-composite}), which is the identity since $s_i=n$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[The next stage of an insertion]
+  \label{def:insertion-next-stage}
+  \lean{HomotopyHypothesis.Globular.RelCellular.insOldFillers,
+    HomotopyHypothesis.Globular.RelCellular.insNext}
+  \leanok
+  \uses{def:insertion-pairs, def:chosen-filling, def:filler-family, def:filler-composite-image,
+    def:extends, def:rel-cellular, def:filler-data, def:ext-cat}
+  Let $h\colon\gext A\to\gext X$, $R$, $K_n=(I_n,p_n,\varphi_n)$, $J\colon\gext X\to\gext X'$,
+  $L\in\Fill(J)$ and $k$ be as in Definition~\ref{def:insertion-pairs}. Let $n$ be a natural
+  number and $(\gext D,\theta)$ a stage datum at $n$, let $p'=p'_{(\gext D,\theta)}$ be the family
+  of the pairs adjoined at step $n$, and let $\gext D_{p'}$, $\iota_{p'}\colon\gext D\to\gext D_{p'}$
+  and $\chi_{p'}$ be the chosen filling extension of $p'$ (Definition~\ref{def:chosen-filling}).
+  \begin{enumerate}
+    \item[(1)] The fillers $\chi_{p',j}$, $j\in I_n$, adjoined for the pairs $\theta(p_{n,j})$,
+      each read as a filler of the image of $p_{n,j}$ under $\iota_{p'}\circ\theta$
+      (Definition~\ref{def:filler-composite-image}), form a family of fillers for $K_n$ along
+      $\iota_{p'}\circ\theta$ (Definition~\ref{def:filler-family}).
+    \item[(2)] The \emph{next stage datum} after $(\gext D,\theta)$ is the stage datum
+      $(\gext D_{p'},\theta_+)$ at $n+1$, where $\theta_+\colon\gext R_{n+1}\to\gext D_{p'}$ is a
+      morphism of globular extensions that extends $\iota_{p'}\circ\theta$ along $r_n$, carrying
+      $\varphi_n$ to the family of~(1) (Definition~\ref{def:extends}), chosen.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:image-cell-composite, def:is-filling-by, def:rel-cellular}
+  \leanok
+  (1) Each $\chi_{p',j}$ fills $\iota_{p'}(\theta(p_{n,j}))$, which is the image of $p_{n,j}$
+  under $\iota_{p'}\circ\theta$ (Lemma~\ref{lem:image-cell-composite}(2)); this is
+  Definition~\ref{def:filler-composite-image}. (2) The morphism
+  $\theta_+$ exists by condition~(i) of Definition~\ref{def:is-filling-by} for $r_n$, which
+  adjoins exactly the fillers of $K_n$ (Definition~\ref{def:rel-cellular}).
+\end{proof}
+
+\begin{definition}[The stages and steps of an insertion]
+  \label{def:insertion-stages}
+  \lean{HomotopyHypothesis.Globular.RelCellular.insStage,
+    HomotopyHypothesis.Globular.RelCellular.insStep}
+  \leanok
+  \uses{def:insertion-next-stage, def:insertion-pairs, def:chosen-filling, def:ext-cat}
+  Let $h\colon\gext A\to\gext X$, $R$, $J\colon\gext X\to\gext X'$, $L\in\Fill(J)$ and $k$ be as in
+  Definition~\ref{def:insertion-pairs}, and let $\gext R_0=\gext A$ be the stage $0$ of $R$.
+  \begin{enumerate}
+    \item[(1)] The \emph{stage data} $(\gext R'_n,\theta_n)$ of the insertion of $L$ into $R$
+      above $k$, a stage datum at $n$ for every natural number $n$, are defined by recursion on
+      $n$: $(\gext R'_0,\theta_0)=(\gext A,\id_{\gext A})$, and $(\gext R'_{n+1},\theta_{n+1})$ is
+      the next stage datum after $(\gext R'_n,\theta_n)$ (Definition~\ref{def:insertion-next-stage}).
+    \item[(2)] For every $n$, let $p'_n=p'_{(\gext R'_n,\theta_n)}$, a family indexed by $I'_n$
+      (Definition~\ref{def:insertion-pairs}). The \emph{step}
+      $r'_n=\iota_{p'_n}\colon\gext R'_n\to\gext R'_{n+1}$ is the morphism of the chosen filling
+      extension of $p'_n$ (Definition~\ref{def:chosen-filling}); its fillers are written
+      $\chi_{n,\iota}=\chi_{p'_n,\iota}$, $\iota\in I'_n$, and $K'_n=(I'_n,p'_n,\chi_n)\in\Fill(r'_n)$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[The insertion of a filling step above a threshold]
+  \label{def:insertion}
+  \lean{HomotopyHypothesis.Globular.RelCellular.insTower,
+    HomotopyHypothesis.Globular.RelCellular.insTheta}
+  \leanok
+  \uses{def:insertion-stages, def:insertion-pairs, def:chosen-filling, def:cellular-tower,
+    def:rel-cellular, def:filler-data, def:ext-cat}
+  Let $h\colon\gext A\to\gext X$ be a morphism of globular extensions and $R$ a presentation of
+  $h$ as a relative cellular morphism, with stages $\gext R_n$. Let $J\colon\gext X\to\gext X'$ be
+  a morphism of globular extensions, $L\in\Fill(J)$, and $k$ a natural number, and let
+  $(\gext R'_n,\theta_n)$, $r'_n$ and $K'_n$ be the stage data, the steps and the filler data of
+  Definition~\ref{def:insertion-stages}. The \emph{insertion of $L$ into $R$ above $k$} consists
+  of
+  \begin{enumerate}
+    \item[(1)] the \emph{tower} $\celltower R'$: the cellular tower from $\gext A$ with chain
+      $\gext A=\gext R'_0\to\gext R'_1\to\cdots$, steps $r'_n$ and filler data $K'_n$; and
+    \item[(2)] the \emph{comparisons} $\theta_n\colon\gext R_n\to\gext R'_n$, $n\in\mathbb N$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:chosen-filling, def:cellular-tower}
+  \leanok
+  Every step $r'_n$ adjoins exactly the fillers of $K'_n$ (Definition~\ref{def:chosen-filling}),
+  so $\celltower R'$ is a cellular tower (Definition~\ref{def:cellular-tower}).
+\end{proof}
+
+\begin{definition}[The next leg of an insertion]
+  \label{def:insertion-next-leg}
+  \lean{HomotopyHypothesis.Globular.RelCellular.insNewFillers,
+    HomotopyHypothesis.Globular.RelCellular.insLegNext}
+  \leanok
+  \uses{def:insertion-stages, def:insertion-pairs, def:insertion-schedule, def:chosen-filling,
+    def:carried-fillers, def:filler-composite-image, def:filler-along-equations, def:extends,
+    def:rel-cellular, def:filler-data, def:filler, def:image-pair, def:ext-cat}
+  Let $h\colon\gext A\to\gext X$ be a morphism of globular extensions and $R$ a presentation of
+  $h$ as a relative cellular morphism, with steps $r_n$ adjoining exactly the fillers of
+  $K_n=(I_n,p_n,\varphi_n)\in\Fill(r_n)$ and legs $\rho_n$. Let $J\colon\gext X\to\gext X'$ be a
+  morphism of globular extensions, $L=(I,q,\psi)\in\Fill(J)$, $k$ a natural number, $s_i$ the
+  stages of the schedule of $L$ in $R$ above $k$ (Definition~\ref{def:insertion-schedule}), and
+  $(\gext R'_n,\theta_n)$, $r'_n$, $p'_n$ and $\chi_n$ as in Definition~\ref{def:insertion-stages}.
+  Let $n$ be a natural number and $G\colon\gext R'_n\to\gext X'$ a morphism of globular extensions
+  with $G\circ\theta_n=J\circ\rho_n$.
+  \begin{enumerate}
+    \item[(1)] The \emph{prescribed fillers} after $G$ are the family, indexed by $I'_n$, of the
+      fillers of the pairs $G(p'_{n,\iota})$ given by the carried filler
+      $(J\circ\rho_{n+1})(\varphi_{n,j})$ (Definition~\ref{def:carried-fillers}) at $j\in I_n$,
+      and by $\psi_i$ at $i\in I$ with $s_i=n$. Each is read as a filler of the pair
+      $G(p'_{n,\iota})$ through the equations of pairs and of morphisms given in the proof below
+      (Definitions~\ref{def:filler-composite-image} and~\ref{def:filler-along-equations}).
+    \item[(2)] The \emph{next leg} after $G$ is a morphism of globular extensions
+      $\gext R'_{n+1}\to\gext X'$ that extends $G$ along $r'_n$, carrying $\chi_n$ to the
+      prescribed fillers (Definition~\ref{def:extends}), chosen.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:image-cell-composite, def:rel-cellular, def:chain-cocone, def:chosen-filling,
+    def:is-filling-by}
+  \leanok
+  (1) The cells are fillers of the stated pairs. For $j\in I_n$, the cell
+  $(J\circ\rho_{n+1})(\varphi_{n,j})$ fills
+  $(J\circ\rho_{n+1})(r_n(p_{n,j}))=(J\circ\rho_n)(p_{n,j})=G(\theta_n(p_{n,j}))$, by the cocone
+  equation $\rho_{n+1}\circ r_n=\rho_n$ (Definitions~\ref{def:rel-cellular}
+  and~\ref{def:chain-cocone}), the equation $G\circ\theta_n=J\circ\rho_n$ and
+  Lemma~\ref{lem:image-cell-composite}(2). For $s_i=n$, $\psi_i$ fills
+  $J(q_i)=(J\circ\rho_n)(q'_i)=G(\theta_n(q'_i))$, since $\rho_{s_i}(q'_i)=q_i$.
+  (2) The next leg exists by condition~(i) of Definition~\ref{def:is-filling-by} for $r'_n$,
+  which adjoins exactly the fillers of $K'_n$ (Definition~\ref{def:chosen-filling}).
+\end{proof}
+
+\begin{definition}[The legs of an insertion]
+  \label{def:insertion-legs}
+  \lean{HomotopyHypothesis.Globular.RelCellular.insLegData,
+    HomotopyHypothesis.Globular.RelCellular.insLeg,
+    HomotopyHypothesis.Globular.RelCellular.insCocone}
+  \leanok
+  \uses{def:insertion-next-leg, def:insertion, def:chain-cocone, def:rel-cellular,
+    def:filler-data, def:ext-cat}
+  Let $h\colon\gext A\to\gext X$ be a morphism of globular extensions and $R$ a presentation of
+  $h$ as a relative cellular morphism, with legs $\rho_n$. Let $J\colon\gext X\to\gext X'$ be a
+  morphism of globular extensions, $L\in\Fill(J)$, and $k$ a natural number, and let
+  $\celltower R'$ and $\theta_n$ be the tower and the comparisons of the insertion of $L$ into $R$
+  above $k$ (Definition~\ref{def:insertion}). The \emph{legs} $\rho'_n\colon\gext R'_n\to\gext X'$
+  of the insertion are defined by recursion on $n$, together with the equation
+  $\rho'_n\circ\theta_n=J\circ\rho_n$, which the recursion needs: $\rho'_0=J\circ h$, and
+  $\rho'_{n+1}$ is the next leg after $\rho'_n$ (Definition~\ref{def:insertion-next-leg}). They
+  form a cocone $\rho'$ under the chain of $\celltower R'$ with vertex $\gext X'$
+  (Definition~\ref{def:chain-cocone}).
+\end{definition}
+
+\begin{proof}
+  \uses{lem:extends-image-fillers, def:insertion-next-stage, def:insertion-next-leg,
+    def:is-filling-by, def:extends, def:rel-cellular, def:chain-cocone}
+  \leanok
+  At $0$, $\rho'_0\circ\theta_0=J\circ h=J\circ\rho_0$, since $\theta_0=\id_{\gext A}$ and
+  $\rho_0=h$ (Definition~\ref{def:rel-cellular}). Let $\rho'_n$ satisfy
+  $\rho'_n\circ\theta_n=J\circ\rho_n$, so that the next leg $\rho'_{n+1}$ after $\rho'_n$ is
+  defined. It satisfies $\rho'_{n+1}\circ\theta_{n+1}=J\circ\rho_{n+1}$, because both sides extend
+  $J\circ\rho_n$ along $r_n$, carrying each $\varphi_{n,j}$ to $(J\circ\rho_{n+1})(\varphi_{n,j})$.
+  For $J\circ\rho_{n+1}$ this is Lemma~\ref{lem:extends-image-fillers}, with
+  $(J\circ\rho_{n+1})\circ r_n=J\circ\rho_n$. For $\rho'_{n+1}\circ\theta_{n+1}$, condition~(i)
+  of Definition~\ref{def:extends} for $\theta_{n+1}$ (Definition~\ref{def:insertion-next-stage}(2))
+  and for $\rho'_{n+1}$ (Definition~\ref{def:insertion-next-leg}(2)) gives
+  $\rho'_{n+1}\circ\theta_{n+1}\circ r_n=\rho'_{n+1}\circ r'_n\circ\theta_n=\rho'_n\circ\theta_n
+  =J\circ\rho_n$, and condition~(ii) gives
+  $\rho'_{n+1}(\theta_{n+1}(\varphi_{n,j}))=\rho'_{n+1}(\chi_{n,j})
+  =(J\circ\rho_{n+1})(\varphi_{n,j})$. Condition~(ii) of Definition~\ref{def:is-filling-by} for
+  $r_n$ concludes. Finally, $\rho'_{n+1}\circ r'_n=\rho'_n$ by condition~(i) of
+  Definition~\ref{def:extends}, so the legs form a cocone (Definition~\ref{def:chain-cocone}).
+\end{proof}
+
+\begin{remark}[The insertion in the formalization]
+  \label{rem:insertion-encoding}
+  The stage $n$ of the chain of the tower $\celltower R'$ is $\gext A$ at $n=0$ and the globular
+  extension of the stage datum at $n+1$ otherwise, so the steps of the tower, the comparisons and
+  the legs are read off the stage data at $0$ and at $n+1$ separately, and then agree with the
+  recursion by definition. The fillers are compared as packaged cells
+  (Remarks~\ref{rem:packaged-cells} and~\ref{rem:extends-packaged}), so that the filler
+  computations of this section are equations between packaged cells.
+\end{remark}
+
+\begin{lemma}[The comparisons commute with the steps]
+  \label{lem:insert-comparison}
+  \lean{HomotopyHypothesis.Globular.RelCellular.insTheta_step}
+  \leanok
+  \uses{def:insertion, def:rel-cellular, def:filler-data, def:ext-cat}
+  Let $h\colon\gext A\to\gext X$ be a morphism of globular extensions and $R$ a presentation of
+  $h$ as a relative cellular morphism, with stages $\gext R_n$ and steps $r_n$. Let
+  $J\colon\gext X\to\gext X'$ be a morphism of globular extensions, $L\in\Fill(J)$, and $k$ a
+  natural number. Then the comparisons $\theta_n$ and the steps $r'_n$ of the insertion of $L$
+  into $R$ above $k$ (Definition~\ref{def:insertion}) satisfy
+  $\theta_{n+1}\circ r_n=r'_n\circ\theta_n$ for every natural number $n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:insertion-stages, def:insertion-next-stage, def:extends}
+  \leanok
+  By Definitions~\ref{def:insertion-stages}(1) and~\ref{def:insertion-next-stage}(2),
+  $\theta_{n+1}$ extends $r'_n\circ\theta_n$ along $r_n$, and condition~(i) of
+  Definition~\ref{def:extends} is the stated equation.
+\end{proof}
+
+\begin{lemma}[The legs after the comparisons]
+  \label{lem:insert-legs}
+  \lean{HomotopyHypothesis.Globular.RelCellular.insLeg_theta}
+  \leanok
+  \uses{def:insertion-legs, def:insertion, def:rel-cellular, def:filler-data, def:ext-cat}
+  Let $h\colon\gext A\to\gext X$ be a morphism of globular extensions and $R$ a presentation of
+  $h$ as a relative cellular morphism, with legs $\rho_n$. Let $J\colon\gext X\to\gext X'$ be a
+  morphism of globular extensions, $L\in\Fill(J)$, and $k$ a natural number. Then the legs
+  $\rho'_n$ and the comparisons $\theta_n$ of the insertion of $L$ into $R$ above $k$
+  (Definitions~\ref{def:insertion-legs} and~\ref{def:insertion}) satisfy
+  $\rho'_n\circ\theta_n=J\circ\rho_n$ for every natural number $n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:insertion-legs, def:rel-cellular}
+  \leanok
+  The legs are defined in Definition~\ref{def:insertion-legs} by recursion on $n$ together with
+  this equation, and the proof of that definition establishes it at every $n$. At $0$ it reads
+  $(J\circ h)\circ\id_{\gext A}=J\circ\rho_0$, which holds since $\rho_0=h$
+  (Definition~\ref{def:rel-cellular}). At $n+1$ it follows from the equation at $n$ by the
+  uniqueness in the universal property of $r_n$.
+\end{proof}
+
+\begin{lemma}[The comparisons up to the threshold are isomorphisms]
+  \label{lem:insert-iso}
+  \lean{HomotopyHypothesis.Globular.RelCellular.insTheta_iso}
+  \leanok
+  \uses{def:insertion, def:rel-cellular, def:filler-data, def:ext-cat, def:iso}
+  Let $h\colon\gext A\to\gext X$ be a morphism of globular extensions and $R$ a presentation of
+  $h$ as a relative cellular morphism, with stages $\gext R_n$. Let $J\colon\gext X\to\gext X'$ be
+  a morphism of globular extensions, $L\in\Fill(J)$, and $k$ a natural number. Then for every
+  natural number $n\le k$ the comparison $\theta_n\colon\gext R_n\to\gext R'_n$ of the insertion
+  of $L$ into $R$ above $k$ (Definition~\ref{def:insertion}) is an isomorphism of $\Ext$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:insert-comparison, lem:image-cell-composite, def:insertion, def:insertion-next-stage,
+    def:is-filling-by, def:extends, def:iso, def:ext-cat}
+  \leanok
+  Induction on $n\le k$, constructing morphisms $\bar\theta_n\colon\gext R'_n\to\gext R_n$ with
+  $\bar\theta_n\circ\theta_n=\id$ and $\theta_n\circ\bar\theta_n=\id$. At $0$,
+  $\theta_0=\id_{\gext A}$, and $\bar\theta_0=\id_{\gext A}$.
+
+  Let $n+1\le k$, and let $\bar\theta_n$ be constructed. Every scheduled stage is $s_i\ge k>n$, so
+  no index $i\in I$ has $s_i=n$, and $r'_n$ adjoins exactly the fillers $\chi_{n,j}$ of the pairs
+  $r'_n(\theta_n(p_{n,j}))$, $j\in I_n$. Each $\varphi_{n,j}$ fills
+  $r_n(p_{n,j})=(r_n\circ\bar\theta_n)(\theta_n(p_{n,j}))$, so by condition~(i) of
+  Definition~\ref{def:is-filling-by} for $r'_n$ there is a morphism
+  $\bar\theta_{n+1}\colon\gext R'_{n+1}\to\gext R_{n+1}$ that extends $r_n\circ\bar\theta_n$ along
+  $r'_n$, carrying each $\chi_{n,j}$ to $\varphi_{n,j}$.
+
+  First, $\bar\theta_{n+1}\circ\theta_{n+1}$ and $\id_{\gext R_{n+1}}$ both extend $r_n$ along
+  $r_n$, carrying each $\varphi_{n,j}$ to itself. Indeed, by Lemma~\ref{lem:insert-comparison},
+  $\bar\theta_{n+1}\circ\theta_{n+1}\circ r_n=\bar\theta_{n+1}\circ r'_n\circ\theta_n
+  =r_n\circ\bar\theta_n\circ\theta_n=r_n$, and
+  $\bar\theta_{n+1}(\theta_{n+1}(\varphi_{n,j}))=\bar\theta_{n+1}(\chi_{n,j})=\varphi_{n,j}$
+  (Definitions~\ref{def:insertion-next-stage}(2) and~\ref{def:extends}); the identity carries every cell to
+  itself (Lemma~\ref{lem:image-cell-composite}(1)). So
+  $\bar\theta_{n+1}\circ\theta_{n+1}=\id_{\gext R_{n+1}}$ by condition~(ii) of
+  Definition~\ref{def:is-filling-by} for $r_n$.
+
+  Second, in the same way $\theta_{n+1}\circ\bar\theta_{n+1}$ and $\id_{\gext R'_{n+1}}$ both
+  extend $r'_n$ along $r'_n$, carrying each $\chi_{n,j}$ to itself:
+  $\theta_{n+1}\circ\bar\theta_{n+1}\circ r'_n=\theta_{n+1}\circ r_n\circ\bar\theta_n
+  =r'_n\circ\theta_n\circ\bar\theta_n=r'_n$, and
+  $\theta_{n+1}(\bar\theta_{n+1}(\chi_{n,j}))=\theta_{n+1}(\varphi_{n,j})=\chi_{n,j}$. So
+  $\theta_{n+1}\circ\bar\theta_{n+1}=\id_{\gext R'_{n+1}}$ by the uniqueness for $r'_n$, and
+  $\theta_{n+1}$ is an isomorphism of $\Ext$ with inverse $\bar\theta_{n+1}$
+  (Definition~\ref{def:iso}).
+\end{proof}
+
+\begin{lemma}[The legs of the insertion form a colimit cocone]
+  \label{lem:insert-colimit}
+  \lean{HomotopyHypothesis.Globular.RelCellular.insCocone_isColimit}
+  \leanok
+  \uses{def:insertion-legs, def:insertion, def:rel-cellular, def:is-filling-by, def:filler-data,
+    def:chain-colimit, def:ext-cat}
+  Let $h\colon\gext A\to\gext X$ be a morphism of globular extensions and $R$ a presentation of
+  $h$ as a relative cellular morphism. Let $J\colon\gext X\to\gext X'$ be a morphism of globular
+  extensions that adjoins exactly the fillers of filler data $L\in\Fill(J)$, and let $k$ be a
+  natural number. Then the cocone $\rho'$ of the legs of the insertion of $L$ into $R$ above $k$
+  (Definition~\ref{def:insertion-legs}) is a colimit cocone in $\Ext$ under the chain of its tower
+  $\celltower R'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:insert-comparison, lem:insert-legs, lem:chain-colimit-desc,
+    lem:chain-colimit-hom-ext, lem:extends-image-fillers, def:insertion, def:insertion-next-stage,
+    def:insertion-next-leg, def:insertion-legs, def:is-filling-by, def:extends, def:chain-colimit,
+    def:chain-cocone, def:rel-cellular}
+  \leanok
+  Let $e$ be a cocone in $\Ext$ under the chain of $\celltower R'$ with vertex $\gext W$
+  (Definition~\ref{def:chain-colimit}).
+
+  Step 1: a morphism out of $\gext X$. The morphisms $e_n\circ\theta_n\colon\gext R_n\to\gext W$
+  form a cocone under the chain of $R$, since
+  $e_{n+1}\circ\theta_{n+1}\circ r_n=e_{n+1}\circ r'_n\circ\theta_n=e_n\circ\theta_n$ by
+  Lemma~\ref{lem:insert-comparison}. The legs $\rho_n$ of $R$ form a colimit cocone
+  (Definition~\ref{def:rel-cellular}), so there is a morphism $m\colon\gext X\to\gext W$ with
+  $m\circ\rho_n=e_n\circ\theta_n$ for every $n$ (Lemma~\ref{lem:chain-colimit-desc}).
+
+  Step 2: fillers along $m$. For $i\in I$, the image $e_{s_i+1}(\chi_{s_i,i})$ of the filler
+  adjoined at step $s_i$ for the pair $\theta_{s_i}(q'_i)$ fills
+  $e_{s_i+1}(r'_{s_i}(\theta_{s_i}(q'_i)))=e_{s_i}(\theta_{s_i}(q'_i))=m(\rho_{s_i}(q'_i))
+  =m(q_i)$. So these images form a family of fillers for $L$ along $m$.
+
+  Step 3: existence. Since $J$ adjoins exactly the fillers of $L$, there is a morphism
+  $u\colon\gext X'\to\gext W$ that extends $m$ along $J$, carrying each $\psi_i$ to
+  $e_{s_i+1}(\chi_{s_i,i})$ (condition~(i) of Definition~\ref{def:is-filling-by}). Then
+  $u\circ\rho'_n=e_n$ for every $n$, by induction on $n$. At $0$,
+  $u\circ\rho'_0=u\circ J\circ h=m\circ\rho_0=e_0\circ\theta_0=e_0$. At $n+1$, the morphisms
+  $u\circ\rho'_{n+1}$ and $e_{n+1}$ both extend $e_n$ along $r'_n$, carrying each adjoined filler
+  $\chi_{n,\iota}$ to $e_{n+1}(\chi_{n,\iota})$. For $e_{n+1}$ this is
+  Lemma~\ref{lem:extends-image-fillers}, with the cocone equation $e_{n+1}\circ r'_n=e_n$. For
+  $u\circ\rho'_{n+1}$, the induction hypothesis gives
+  $u\circ\rho'_{n+1}\circ r'_n=u\circ\rho'_n=e_n$, and
+  Definitions~\ref{def:insertion-next-stage}(2) and~\ref{def:insertion-next-leg}(2), with
+  $u\circ J=m$ and Step~1, give
+  $u(\rho'_{n+1}(\chi_{n,j}))=u(J(\rho_{n+1}(\varphi_{n,j})))=m(\rho_{n+1}(\varphi_{n,j}))
+  =e_{n+1}(\theta_{n+1}(\varphi_{n,j}))=e_{n+1}(\chi_{n,j})$ for $j\in I_n$, and
+  $u(\rho'_{n+1}(\chi_{n,i}))=u(\psi_i)=e_{s_i+1}(\chi_{s_i,i})=e_{n+1}(\chi_{n,i})$ for $s_i=n$.
+  The two morphisms are equal by condition~(ii) of Definition~\ref{def:is-filling-by} for $r'_n$.
+
+  Step 4: uniqueness. Let $u'\colon\gext X'\to\gext W$ satisfy $u'\circ\rho'_n=e_n$ for every
+  $n$. By Lemma~\ref{lem:insert-legs},
+  $u'\circ J\circ\rho_n=u'\circ\rho'_n\circ\theta_n=e_n\circ\theta_n=m\circ\rho_n$ for every $n$,
+  so $u'\circ J=m$ (Lemma~\ref{lem:chain-colimit-hom-ext}). Moreover
+  $u'(\psi_i)=u'(\rho'_{s_i+1}(\chi_{s_i,i}))=e_{s_i+1}(\chi_{s_i,i})$ for every $i\in I$. So $u'$
+  extends $m$ along $J$, carrying the $\psi_i$ to the same fillers as $u$, and $u'=u$ by
+  condition~(ii) of Definition~\ref{def:is-filling-by} for $J$.
+\end{proof}
+
+\begin{definition}[The insertion as a presentation]
+  \label{def:insertion-presentation}
+  \lean{HomotopyHypothesis.Globular.RelCellular.insert}
+  \leanok
+  \uses{def:insertion, def:insertion-legs, def:rel-cellular, def:is-filling-by, def:filler-data,
+    def:ext-cat}
+  Let $h\colon\gext A\to\gext X$ be a morphism of globular extensions and $R$ a presentation of
+  $h$ as a relative cellular morphism. Let $J\colon\gext X\to\gext X'$ be a morphism of globular
+  extensions that adjoins exactly the fillers of filler data $L\in\Fill(J)$, and let $k$ be a
+  natural number. The insertion of $L$ into $R$ above $k$ is the presentation
+  $(\celltower R',\rho')$ of $J\circ h$ as a relative cellular morphism formed by the tower
+  $\celltower R'$ (Definition~\ref{def:insertion}) and the cocone $\rho'$ of its legs
+  (Definition~\ref{def:insertion-legs}).
+\end{definition}
+
+\begin{proof}
+  \uses{lem:insert-colimit, def:rel-cellular}
+  \leanok
+  It is a presentation of $J\circ h$ (Definition~\ref{def:rel-cellular}): its leg at $0$ is
+  $\rho'_0=J\circ h$ by definition, and $\rho'$ is a colimit cocone by
+  Lemma~\ref{lem:insert-colimit}.
+\end{proof}
+
+\begin{theorem}[Inserting a filling step above a threshold]
+  \label{thm:insert-filling}
+  \lean{HomotopyHypothesis.Globular.RelCellular.exists_insert}
+  \leanok
+  \uses{def:rel-cellular, def:is-filling-by, def:filler-data, def:ext-cat, def:iso}
+  Let $h\colon\gext A\to\gext X$ be a morphism of globular extensions and $R$ a presentation of
+  $h$ as a relative cellular morphism, with stages $\gext R_n$, steps $r_n$ and legs $\rho_n$. Let
+  $J\colon\gext X\to\gext X'$ be a morphism of globular extensions that adjoins exactly the
+  fillers of filler data $L\in\Fill(J)$, and let $k$ be a natural number. Then there are a
+  presentation $R'$ of $J\circ h$ as a relative cellular morphism, with stages $\gext R'_n$, steps
+  $r'_n$ and legs $\rho'_n$, and morphisms of globular extensions
+  $\theta_n\colon\gext R_n\to\gext R'_n$, $n\in\mathbb N$, such that
+  \begin{enumerate}
+    \item[(1)] $\theta_{n+1}\circ r_n=r'_n\circ\theta_n$ for every $n$;
+    \item[(2)] $\rho'_n\circ\theta_n=J\circ\rho_n$ for every $n$; and
+    \item[(3)] $\theta_n$ is an isomorphism of $\Ext$ for every $n\le k$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{def:insertion-presentation, lem:insert-comparison, lem:insert-legs, lem:insert-iso}
+  \leanok
+  Take for $R'$ the insertion of $L$ into $R$ above $k$
+  (Definition~\ref{def:insertion-presentation}) and for $\theta_n$ its comparisons. Then~(1) is
+  Lemma~\ref{lem:insert-comparison}, (2) is Lemma~\ref{lem:insert-legs} and~(3) is
+  Lemma~\ref{lem:insert-iso}.
+\end{proof}

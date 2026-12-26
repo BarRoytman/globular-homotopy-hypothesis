@@ -1,0 +1,667 @@
+% Section "Homotopy extension and gluing" of the chapter "Cylinders of globes and boundaries".
+% Lean: HomotopyHypothesis/GlobeCylinders/ExtensionLabels.lean, BoundaryConjugate.lean,
+% BoundaryConjugateFaces.lean, Extension.lean, ExtensionCompatible.lean, ExtensionMorphisms.lean,
+% ExtensionEquations.lean, BoundaryPushout.lean, BoundaryPushoutUniv.lean.
+% Hypothesis ledger: blueprint/ledger/globecylinders-extension.md.
+\section{Homotopy extension and gluing}
+\label{sec:globecylinders-extension}
+
+This section describes the morphisms out of the cylinders of Section~\ref{sec:globecylinders-cylinders}.
+A morphism of models $K$ from $\pcyl{\modbdmodel n}\varnothing$ to a model $Y$ is a boundary homotopy
+(Subsection ``Conjugation by a boundary homotopy'' below). Its values at
+the attached cells of $\modbdmodel n$, read at the proper faces of the generic cell, define the
+conjugate $\bdconj xK$ of a cell $x$ of $Y$ by $K$ (Definition~\ref{def:boundary-conjugate}); if the
+boundary of $x$ is the bottom of $K$, the boundary of $\bdconj xK$ is its top
+(Lemma~\ref{lem:boundary-conjugate}). A morphism out of the cylinder of the globe is the same as a
+bottom $p$, a top $t$, a boundary homotopy $K$ between their restrictions to the boundary, and a middle
+cell from $\bdconj{(p(\modgen n))}K$ to $t(\modgen n)$ (Lemmas~\ref{lem:globe-datum-of-homotopy}
+and~\ref{lem:globe-datum-of-morphism}). Taking
+for the top the conjugate of the bottom and for the middle cell an identity cell gives homotopy
+extension: a boundary homotopy $K$ that starts at $p\circ\bdinc n$ extends to a homotopy $\hext pK$
+of the globe that starts at $p$ (Lemma~\ref{lem:globe-homotopy-extension}). Two homotopies of the globe
+that agree on the boundary glue to a boundary homotopy one dimension up: the cylinder of
+$\modbdmodel{n+1}$ is a pushout of two copies of the cylinder of $\Dm n$ along the cylinder of
+$\modbdmodel n$ (Lemma~\ref{lem:sphere-cylinder-pushout}). These results need the labels of the faces of
+the generic cell to be determined by the faces, which holds over a presented extension
+(Lemma~\ref{lem:globe-face-labels}).
+
+The statements on cylinders take $\Theta$ a globular completion, $\gext E$ a presented extension
+over $\Theta$ with composition operations $\cops$ on its globular extension, and $\Phi$ a consistent
+filler set on $\gext E$ defined at every marked generator; values and compatibility are relative to
+$\Phi$, and each statement states its hypotheses. The data of the cylinders are written as in
+Definition~\ref{def:complex-cylinders}: $(\beta_{\Dm n},\theta_{\Dm n},\nu_{\Dm n})$ for
+$\pcyl{\Dm n}\varnothing$ and $(\beta_{\modbdmodel n},\theta_{\modbdmodel n},\nu_{\modbdmodel n})$
+for $\pcyl{\modbdmodel n}\varnothing$. For a cylinder $Q$ with datum $d_Q$ and a morphism of models
+$H\colon Q\to Y$, the value $\dval Hz$ of $H$ at a cell $z$ is the value of $\dimg H{d_Q}$ at $z$
+(Lemma~\ref{lem:pair-cylinder-homotopy-values}). An $(n+1)$-cell $h$ of a model is a cell from $x$ to
+$x'$, written $h\colon x\Rightarrow x'$, if $\src(h)=x$ and $\tgt(h)=x'$.
+
+\subsection{The faces of the generic cell}
+
+\begin{lemma}[The faces of the generic cell determine their labels]
+  \label{lem:globe-face-labels}
+  \lean{HomotopyHypothesis.GlobeCylinders.cellFace_globeCell_inj,
+    HomotopyHypothesis.GlobeCylinders.bdryGlobCell_inj}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:globe-cell, def:iterated-face,
+    def:boundary-complex}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $k<n$, and
+  $\varepsilon$, $\varepsilon'$ labels.
+  \begin{enumerate}
+    \item[(1)] If $\modres{\varepsilon_{k,n}}{\modgen n}=\modres{\varepsilon'_{k,n}}{\modgen n}$ in
+      $\Dm n$, then $\varepsilon=\varepsilon'$.
+    \item[(2)] If $\bdcell k\varepsilon n=\bdcell k{\varepsilon'}n$ in $\modbdmodel n$, then
+      $\varepsilon=\varepsilon'$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:complex-attached-cells, lem:presented-cellular, cor:representable-complex-index,
+    lem:table-cell-map-point, lem:point-table-cells-unique, lem:globe-face-label}
+  The globular extension of $\gext E$ is cellular (Lemma~\ref{lem:presented-cellular}), so two
+  indices of a complex over it with the same attached cell are equal
+  (Lemma~\ref{lem:complex-attached-cells}).
+
+  (1) In the representable complex of the point table $\pt n$, whose model is $\Dm n$, the attached
+  cell of the index of the cell $[L_0,\varepsilon_{k,n}]$ of $\gs{\pt n}$ is
+  $\iota(\varepsilon_{k,n})=\modres{\varepsilon_{k,n}}{\modgen n}$
+  (Corollary~\ref{cor:representable-complex-index} and Lemma~\ref{lem:table-cell-map-point}). If the
+  two faces are equal, the indices of $[L_0,\varepsilon_{k,n}]$ and $[L_0,\varepsilon'_{k,n}]$ are
+  equal, hence so are the two cells of $\gs{\pt n}$, hence
+  $\varepsilon_{k,n}=\varepsilon'_{k,n}$ (Lemma~\ref{lem:point-table-cells-unique}), hence
+  $\varepsilon=\varepsilon'$ (Lemma~\ref{lem:globe-face-label}).
+
+  (2) The cells $\bdcell k\varepsilon n$ and $\bdcell k{\varepsilon'}n$ are the attached cells of the
+  indices at the positions $(k,\varepsilon)$ and $(k,\varepsilon')$
+  (Definition~\ref{def:boundary-complex}). If they are equal, so are the indices, and so are their
+  positions.
+\end{proof}
+
+\begin{definition}[The boundary lift]
+  \label{def:boundary-lift}
+  \lean{HomotopyHypothesis.GlobeCylinders.bdryLift}
+  \leanok
+  \uses{def:boundary-complex, def:globe-cell, def:iterated-face}
+  Let $\gext E$ be a globular extension, $k<n$ and $v$ a $k$-cell of $\Dm n$. The \emph{boundary
+  lift} of $v$ is the $k$-cell of $\modbdmodel n$
+  \[
+    \bdlift n(v)=\begin{cases}\bdcell k\varepsilon n&\text{if }v=\modres{\varepsilon_{k,n}}{\modgen n}
+      \text{ for a label }\varepsilon,\\
+      \bdcell k\sigmaf n&\text{otherwise},\end{cases}
+  \]
+  where in the first case a label $\varepsilon$ with $v=\modres{\varepsilon_{k,n}}{\modgen n}$ is
+  chosen.
+\end{definition}
+
+Over a presented extension the label in the first case is unique
+(Lemma~\ref{lem:globe-face-labels}(1)), so no choice is made there. The second case only makes the
+boundary lift defined at every $k$-cell: every use below is at a proper face of $\modgen n$
+(Lemma~\ref{lem:boundary-lift}).
+
+\begin{lemma}[The boundary lift at the faces]
+  \label{lem:boundary-lift}
+  \lean{HomotopyHypothesis.GlobeCylinders.bdryLift_cellFace}
+  \leanok
+  \uses{def:boundary-lift, def:completion, def:presented-extension}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $k<n$ and
+  $\varepsilon$ a label. Then
+  \[
+    \bdlift n\bigl(\modres{\varepsilon_{k,n}}{\modgen n}\bigr)=\bdcell k\varepsilon n .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:globe-face-labels}
+  The label chosen in Definition~\ref{def:boundary-lift} for $\modres{\varepsilon_{k,n}}{\modgen n}$
+  is $\varepsilon$ by Lemma~\ref{lem:globe-face-labels}(1).
+\end{proof}
+
+Since the boundary inclusion sends $\bdcell k\varepsilon n$ to $\modres{\varepsilon_{k,n}}{\modgen n}$
+(Lemma~\ref{lem:boundary-complex-cells}(2)), $\bdinc n\circ\bdlift n$ is the identity on the proper
+faces of $\modgen n$, and $\bdlift n\circ\bdinc n$ is the identity on the attached cells of
+$\modbdmodel n$.
+
+\subsection{Conjugation by a boundary homotopy}
+
+A morphism of models $K\colon\pcyl{\modbdmodel n}\varnothing\to Y$ is a \emph{boundary homotopy} in
+$Y$, with bottom $K\circ\beta_{\modbdmodel n}$ and top $K\circ\theta_{\modbdmodel n}$. Read at the
+proper faces of the generic cell $\modgen n$ through the boundary lift, the images under $K$ of the
+canonical cells of $\pcyl{\modbdmodel n}\varnothing$ form a family of middle cells on the cells of
+$\Dm n$. Conjugation along $\modgen n$ by this family carries an $n$-cell whose boundary is the
+bottom of $K$ to an $n$-cell whose boundary is the top of $K$, and it commutes with faces in the
+dimensions from $n$ on (Lemma~\ref{lem:boundary-conjugate}) and with morphisms of models
+(Lemma~\ref{lem:boundary-conjugate-natural}). The cylinder of the globe carries its own boundary
+homotopy and middle cell (Definition~\ref{def:globe-cylinder-generic}), related by conjugation
+(Lemma~\ref{lem:generic-middle-cell}).
+
+\begin{definition}[The canonical boundary homotopy and the generic middle cell]
+  \label{def:globe-cylinder-generic}
+  \lean{HomotopyHypothesis.GlobeCylinders.bdryCylIncl, HomotopyHypothesis.GlobeCylinders.globeMid}
+  \leanok
+  \uses{def:globe-cylinders, def:complex-cylinders, def:boundary-inclusion-family, def:pair-values,
+    def:globe-cell}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a consistent filler set on
+  $\gext E$ defined at every marked generator, and $n\ge0$. The \emph{canonical boundary homotopy} of
+  $\pcyl{\Dm n}\varnothing$ is the map $\pcylmap{(\bdinc n)}\colon\pcyl{\modbdmodel n}\varnothing\to
+  \pcyl{\Dm n}\varnothing$ along the boundary inclusion (Definition~\ref{def:complex-cylinders}(2)),
+  and its \emph{generic middle cell} is the canonical cell $\gmid n=\dval{d_{\Dm n}}{\modgen n}$ of
+  $\pcyl{\Dm n}\varnothing$ at $\modgen n$, for its datum $d_{\Dm n}$
+  (Definition~\ref{def:pair-values}).
+\end{definition}
+
+The canonical cell $\gmid n$ is defined, since $\modgen n$ is an attached cell of $\Dm n$
+(Lemmas~\ref{lem:globe-complex-cells} and~\ref{lem:pair-values-unfold}(b)): it is the component of
+$d_{\Dm n}$ at the index with attached cell $\modgen n$.
+
+\begin{definition}[Conjugation by a boundary homotopy]
+  \label{def:boundary-conjugate}
+  \lean{HomotopyHypothesis.GlobeCylinders.globeSub, HomotopyHypothesis.GlobeCylinders.bdryConjFamily,
+    HomotopyHypothesis.GlobeCylinders.bdryConj}
+  \leanok
+  \uses{def:globe-cylinders, def:boundary-lift, def:pair-values, def:middle-cells,
+    def:conjugate-along, def:representable-complex, def:point-table, def:globe-cell, def:submodel-on,
+    def:sub-presheaf-globes}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a consistent filler set on
+  $\gext E$ defined at every marked generator, $n\ge0$, $Y$ a model of $\gext E$ and
+  $K\colon\pcyl{\modbdmodel n}\varnothing\to Y$ a morphism of models. Write $d_{\modbdmodel n}$ for
+  the datum of $\pcyl{\modbdmodel n}\varnothing$.
+  \begin{enumerate}
+    \item[(1)] The family $\bdfam K$ is the family of middle cells below $n$ on the cells of $\Dm n$,
+      relative to the subcomplex of $(\Dm n,\varnothing)$, which has no cell
+      (Definition~\ref{def:middle-cells}), with
+      \[
+        \bdfam K(v)=K\bigl(\dval{d_{\modbdmodel n}}{\bdlift n(v)}\bigr)
+      \]
+      for every $k$-cell $v$ of $\Dm n$ with $k<n$: the image under $K$ of the canonical cell of
+      $\pcyl{\modbdmodel n}\varnothing$ at the attached cell $\bdlift n(v)$.
+    \item[(2)] For $\ell\ge n$ and an $\ell$-cell $x$ of $Y$, the \emph{conjugate of $x$ by $K$} is the
+      conjugate of $x$ along the generic cell $\modgen n$ by $\bdfam K$ below $n$
+      (Definition~\ref{def:conjugate-along}):
+      \[
+        \bdconj xK=\cnj x{\bdfam K}{\modgen n}n .
+      \]
+  \end{enumerate}
+\end{definition}
+
+The canonical cell in~(1) is defined, since $\bdlift n(v)$ is an attached cell of $\modbdmodel n$
+(Lemma~\ref{lem:pair-values-unfold}(b)), and $K(\dval{d_{\modbdmodel n}}u)$ is the value $\dval Ku$ of
+$K$ at $u$ (Lemma~\ref{lem:pair-cylinder-homotopy-values}). Conjugates along $\modgen n$ read
+$\bdfam K$ only at the proper faces of $\modgen n$ (Lemma~\ref{lem:conjugate-congr}), where $\bdlift n$
+is given by Lemma~\ref{lem:boundary-lift}.
+
+\begin{remark}
+  \label{rem:boundary-conjugate-encoding}
+  In the formalization a canonical cell is an optional cell, and in the family $\bdfam K$ the identity
+  cell of the bottom stands where the canonical cell would be undefined, which does not happen. The
+  composites and reversals of the composition operations are total functions
+  (Remark~\ref{rem:ops-composites-encoding}), and so are the conjugates; the definitions of this
+  chapter that compose cells (Definitions~\ref{def:backward-transport}
+  and~\ref{def:prescribed-end-cells}) therefore take no hypothesis that the cells are composable, and
+  the lemmas that follow them state that they are.
+\end{remark}
+
+\begin{lemma}[Conjugates by a boundary homotopy]
+  \label{lem:boundary-conjugate}
+  \lean{HomotopyHypothesis.GlobeCylinders.isCompatibleAt_bdryConjFamily,
+    HomotopyHypothesis.GlobeCylinders.bdryConj_bdry, HomotopyHypothesis.GlobeCylinders.bdryConj_src_tgt}
+  \leanok
+  \uses{def:boundary-conjugate, def:family-extension, def:compatible-at, def:globe-model-maps,
+    def:boundary-inclusion-family}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $n$, $Y$ and $K$ be as in
+  Definition~\ref{def:boundary-conjugate}.
+  \begin{enumerate}
+    \item[(o)] Let $p\colon\Dm n\to Y$ be a morphism of models with $K\circ\beta_{\modbdmodel n}=
+      p\circ\bdinc n$. Then the extension of $\bdfam K$ by identity cells for the graded map $p$
+      (Definition~\ref{def:family-extension}) is compatible at every proper face of $\modgen n$ with
+      the graded maps $p$ and $f_1$ (Definition~\ref{def:compatible-at}), where
+      $f_1(v)=K(\theta_{\modbdmodel n}(\bdlift n(v)))$ for a $k$-cell $v$ of $\Dm n$ with $k<n$ and
+      $f_1(v)=p(v)$ otherwise.
+    \item[(a)] For every $n$-cell $x$ of $Y$ with $K\circ\beta_{\modbdmodel n}=g_x\circ\bdinc n$,
+      \[
+        g_{\bdconj xK}\circ\bdinc n=K\circ\theta_{\modbdmodel n} :
+      \]
+      the boundary of $\bdconj xK$ is the image of $\modbdu n$ under the top of $K$.
+    \item[(b)] For every $(n+1)$-cell $h$ of $Y$,
+      $\src(\bdconj hK)=\bdconj{(\src h)}K$ and $\tgt(\bdconj hK)=\bdconj{(\tgt h)}K$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:boundary-lift, lem:boundary-complex-cells, cor:compatible-image,
+    lem:pair-cylinder-homotopy-values, lem:pair-values-unfold, lem:compatible-transport,
+    lem:conjugate-faces, lem:conjugate-family-extension, thm:boundary-model-exists,
+    lem:globe-model-represents, lem:iterated-face-face, lem:conjugate-faces-above}
+  Write $d_K=\dimg K{d_{\modbdmodel n}}$ for the image of the datum of $\pcyl{\modbdmodel n}\varnothing$;
+  it is compatible (Corollary~\ref{cor:compatible-image}), and its value at an attached cell $u$ is
+  $\dval Ku=K(\dval{d_{\modbdmodel n}}u)$ (Lemma~\ref{lem:pair-cylinder-homotopy-values}). Conjugates by
+  the extension of $\bdfam K$ by identity cells along $\modgen n$ are conjugates by $\bdfam K$
+  (Lemma~\ref{lem:conjugate-family-extension}).
+
+  (o) Let $v=\modres{\varepsilon_{k,n}}{\modgen n}$ with $k<n$, and $u=\bdcell k\varepsilon n$, so that
+  $\bdlift n(v)=u$ and $\bdinc n(u)=v$ (Lemmas~\ref{lem:boundary-lift}
+  and~\ref{lem:boundary-complex-cells}(2)). The datum $d_K$ is compatible at the attached cell $u$: the
+  values of $K$, extended by identity cells, are compatible at $u$ with the graded maps underlying its
+  bottom $K\circ\beta_{\modbdmodel n}=p\circ\bdinc n$ and its top $K\circ\theta_{\modbdmodel n}$. Along
+  $\bdinc n$ these correspond to $p$, to $f_1$ and to the extended family: $f_1(\bdinc n(u))=
+  K(\theta_{\modbdmodel n}(u))$, and the cell of the family at $\bdinc n(u)$, and at
+  $\bdinc n(\bdcell i{\varepsilon'}n)$ for the proper faces $\bdcell i{\varepsilon'}n$ of $u$
+  (Lemma~\ref{lem:boundary-complex-cells}(1)), is the value of $K$ there
+  (Lemmas~\ref{lem:boundary-lift} and~\ref{lem:pair-values-unfold}(b)). So
+  Lemma~\ref{lem:compatible-transport}, applied to $\bdinc n$ read as a morphism of globular sets
+  (neither pair has a cell in its subcomplex), carries the compatibility at $u$ to the compatibility
+  of the family at $\bdinc n(u)=v$.
+
+  (a) For $n=0$ both sides are morphisms out of the empty model. Let $n=j+1$. A morphism out of
+  $\modbdmodel{j+1}$ is determined by its value at $\modbdu{j+1}$
+  (Theorem~\ref{thm:boundary-model-exists}), whose members are the cells $\bdcell j\varepsilon{j+1}$.
+  The morphism $g_{\bdconj xK}$ sends $\bdinc{j+1}(\bdcell j\varepsilon{j+1})=\modres{\varepsilon_{j,j+1}}
+  {\modgen{j+1}}$ to the face of $\bdconj xK$ with label $\varepsilon$
+  (Lemmas~\ref{lem:globe-model-represents} and~\ref{lem:iterated-face-face}). By
+  Lemma~\ref{lem:conjugate-faces}(a) for $p=g_x$, whose hypothesis (i) is part~(o) and whose
+  hypothesis (ii) holds because the faces of $x$ are the images under $g_x$ of the faces of
+  $\modgen n$, this face is $f_1(\modres{\varepsilon_{j,j+1}}{\modgen{j+1}})=
+  K(\theta_{\modbdmodel{j+1}}(\bdcell j\varepsilon{j+1}))$.
+
+  (b) Lemma~\ref{lem:conjugate-faces-above} with $i=n<n+1$, which has no hypothesis, gives the faces of
+  $\bdconj hK$ in dimension $n$.
+\end{proof}
+
+\begin{lemma}[Conjugates by a boundary homotopy are natural]
+  \label{lem:boundary-conjugate-natural}
+  \lean{HomotopyHypothesis.GlobeCylinders.map_bdryConj,
+    HomotopyHypothesis.GlobeCylinders.map_bdryConj_succ}
+  \leanok
+  \uses{def:boundary-conjugate, def:globe-model-maps, def:boundary-inclusion-family}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $n$, $Y$ and $K$ be as in
+  Definition~\ref{def:boundary-conjugate}, and $g\colon Y\to Y'$ a morphism of models.
+  \begin{enumerate}
+    \item[(1)] For every $n$-cell $x$ of $Y$ with $K\circ\beta_{\modbdmodel n}=g_x\circ\bdinc n$,
+      $g(\bdconj xK)=\bdconj{(g(x))}{g\circ K}$.
+    \item[(2)] For every $(n+1)$-cell $h$ of $Y$ with $K\circ\beta_{\modbdmodel n}=
+      g_{\src h}\circ\bdinc n$, $g(\bdconj hK)=\bdconj{(g(h))}{g\circ K}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:conjugate-natural, lem:boundary-conjugate, lem:conjugate-family-extension,
+    lem:iterated-face-face, lem:globe-model-represents}
+  Lemma~\ref{lem:conjugate-natural} for $g$, with the graded maps $p$ and $f_1$ of
+  Lemma~\ref{lem:boundary-conjugate}(o) for $p=g_x$, respectively $p=g_{\src h}$, and the extension of
+  $\bdfam K$ by identity cells, whose conjugates along $\modgen n$ are those by $\bdfam K$
+  (Lemma~\ref{lem:conjugate-family-extension}). Its hypothesis (i) is Lemma~\ref{lem:boundary-conjugate}(o);
+  (ii) holds for $x$ because the faces of $x$ are the images under $g_x$ of the faces of $\modgen n$
+  (Lemmas~\ref{lem:globe-model-represents} and~\ref{lem:iterated-face-face}(2)), and for $h$ because its
+  faces below $n$ are those of $\src h$ (Lemma~\ref{lem:iterated-face-face}(1)); (iii) holds because
+  $\bdfam{g\circ K}(v)=g(K(\dval{d_{\modbdmodel n}}{\bdlift n(v)}))=g(\bdfam K(v))$.
+\end{proof}
+
+\begin{lemma}[The generic middle cell]
+  \label{lem:generic-middle-cell}
+  \lean{HomotopyHypothesis.GlobeCylinders.globeMid_src, HomotopyHypothesis.GlobeCylinders.globeMid_tgt}
+  \leanok
+  \uses{def:globe-cylinder-generic, def:boundary-conjugate}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$ and $n$ be as in Definition~\ref{def:globe-cylinder-generic}.
+  The generic middle cell runs from the conjugate of the bottom of $\modgen n$ by the canonical boundary
+  homotopy to the top of $\modgen n$:
+  \[
+    \gmid n\colon\bdconj{(\beta_{\Dm n}(\modgen n))}{\pcylmap{(\bdinc n)}}\Rightarrow
+    \theta_{\Dm n}(\modgen n) .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:globe-complex-cells, lem:complex-cylinder-maps, lem:boundary-lift,
+    lem:boundary-complex-cells, lem:conjugate-congr}
+  The datum $d_{\Dm n}$ of the cylinder is compatible at $\modgen n$, an attached cell
+  (Lemma~\ref{lem:globe-complex-cells}): its canonical cell there runs from the conjugate of
+  $\beta_{\Dm n}(\modgen n)$ by the canonical cells at the proper faces to $\theta_{\Dm n}(\modgen n)$.
+  At a proper face $v=\modres{\varepsilon_{k,n}}{\modgen n}=\bdinc n(\bdcell k\varepsilon n)$
+  (Lemma~\ref{lem:boundary-complex-cells}(2)) the canonical cell of $\pcyl{\Dm n}\varnothing$ is
+  $\pcylmap{(\bdinc n)}(\dval{d_{\modbdmodel n}}{\bdcell k\varepsilon n})$
+  (Lemma~\ref{lem:complex-cylinder-maps}(b)), which is $\bdfam{\pcylmap{(\bdinc n)}}(v)$
+  (Lemma~\ref{lem:boundary-lift}). So the conjugate is $\bdconj{(\beta_{\Dm n}(\modgen n))}{\pcylmap{(\bdinc n)}}$
+  (Lemma~\ref{lem:conjugate-congr}).
+\end{proof}
+
+\subsection{Cylinder data of a globe}
+
+A morphism out of the cylinder of the globe is given by a bottom, a top, a boundary homotopy and a
+middle cell (Lemmas~\ref{lem:globe-datum-of-homotopy} and~\ref{lem:globe-datum-of-morphism}); the
+homotopy extension of the next subsection is the case in which the top is the conjugate of the bottom
+and the middle cell is an identity cell.
+
+\begin{definition}[Cylinder data of a globe over a boundary homotopy]
+  \label{def:globe-extension-datum}
+  \lean{HomotopyHypothesis.GlobeCylinders.extensionComp,
+    HomotopyHypothesis.GlobeCylinders.extensionDatum,
+    HomotopyHypothesis.GlobeCylinders.globeExtensionDatum}
+  \leanok
+  \uses{def:boundary-conjugate, def:family-extension, def:pair-cylinder-datum, def:globe-cylinders,
+    def:representable-complex, def:point-table, def:globe-model-maps, def:ops-identity-cells}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $n$ and $Y$ be as in
+  Definition~\ref{def:boundary-conjugate}, $p,t\colon\Dm n\to Y$ and
+  $K\colon\pcyl{\modbdmodel n}\varnothing\to Y$ morphisms of models, and $m$ an $(n+1)$-cell of $Y$.
+  \begin{enumerate}
+    \item[(1)] The datum $\gdatum ptKm=(p,t,x)$ is the cylinder datum for $(\Dm n,\varnothing)$ in $Y$
+      whose component at an index with attached cell $z$ of dimension $k$ is $x=m$ if $k=n$, and
+      otherwise the cell at $z$ of the extension of $\bdfam K$ by identity cells for the graded map
+      $p$ (Definition~\ref{def:family-extension}), which is $\bdfam K(z)$ if $k<n$.
+    \item[(2)] For $y=\bdconj{(p(\modgen n))}K$, the \emph{extension datum} of $p$ and $K$ is
+      $\hextdatum pK=\gdatum p{g_y}K{\idcell y}$.
+  \end{enumerate}
+\end{definition}
+
+The attached cells of $\Dm n$ are $\modgen n$ and its proper faces
+(Lemma~\ref{lem:globe-complex-cells}), so the components of $\gdatum ptKm$ are $m$ at $\modgen n$ and
+$\bdfam K(z)$ at the proper faces $z$; the identity cells of the extension are never used.
+
+\begin{lemma}[Cylinder data of a globe are compatible]
+  \label{lem:globe-extension-datum}
+  \lean{HomotopyHypothesis.GlobeCylinders.value_extensionDatum_bdryIncl,
+    HomotopyHypothesis.GlobeCylinders.isCompatible_extensionDatum}
+  \leanok
+  \uses{def:globe-extension-datum, def:boundary-conjugate, def:boundary-inclusion-family,
+    def:pair-values, def:pair-compatible}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $n$, $Y$, $p$, $t$, $K$ and $m$ be as in
+  Definition~\ref{def:globe-extension-datum}.
+  \begin{enumerate}
+    \item[(a)] For every attached cell $u$ of $\modbdmodel n$, the value of $\gdatum ptKm$ at
+      $\bdinc n(u)$ is defined if and only if $\dval Ku$ is defined, and then the two are equal.
+    \item[(b)] Suppose that
+      \begin{enumerate}
+        \item[(i)] $K\circ\beta_{\modbdmodel n}=p\circ\bdinc n$ and $K\circ\theta_{\modbdmodel n}=
+          t\circ\bdinc n$, and
+        \item[(ii)] $m\colon\bdconj{(p(\modgen n))}K\Rightarrow t(\modgen n)$.
+      \end{enumerate}
+      Then $\gdatum ptKm$ is compatible.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:boundary-lift, lem:boundary-complex-cells, lem:globe-complex-cells, cor:compatible-image,
+    lem:pair-cylinder-homotopy-values, lem:pair-values-unfold, lem:conjugate-congr,
+    lem:values-pair-morphism, lem:boundary-conjugate, lem:compatible-transport}
+  (a) Let $u=\bdcell k\varepsilon n$ be an attached cell of $\modbdmodel n$, so that
+  $\bdinc n(u)=\modres{\varepsilon_{k,n}}{\modgen n}$ (Lemma~\ref{lem:boundary-complex-cells}(2)), an
+  attached cell of $\Dm n$ of dimension $k<n$ (Lemma~\ref{lem:globe-complex-cells}(2)). The value of
+  $\gdatum ptKm$ there is its component $\bdfam K(\bdinc n(u))$ (Lemma~\ref{lem:pair-values-unfold}(b)),
+  which is $K(\dval{d_{\modbdmodel n}}u)$ (Lemma~\ref{lem:boundary-lift}), the value $\dval Ku$
+  (Lemma~\ref{lem:pair-cylinder-homotopy-values}); it is defined, since $u$ is an attached cell.
+
+  (b) Step 1 (the proper faces of $\modgen n$). The boundary inclusion is a morphism of pairs from
+  $(\modbdmodel n,\varnothing)$ to $(\Dm n,\varnothing)$. The datum $\gdatum ptKm$ has the bottom $p$
+  and the top $t$, with $p\circ\bdinc n=K\circ\beta_{\modbdmodel n}$ and $t\circ\bdinc n=
+  K\circ\theta_{\modbdmodel n}$ by~(i), and at $\bdinc n(u)$, for an attached cell $u$ of
+  $\modbdmodel n$, the value $\dval Ku$ by~(a), the component of the compatible datum
+  $\dimg K{d_{\modbdmodel n}}$ at $u$ (Corollary~\ref{cor:compatible-image}). So
+  Lemma~\ref{lem:values-pair-morphism}(b) shows that $\gdatum ptKm$ is compatible at $\bdinc n(u)$ and
+  its faces. Every proper face of $\modgen n$ is such a cell $\bdinc n(u)$. This step is the form for
+  cylinder data of Lemma~\ref{lem:boundary-conjugate}(o), which transports the same compatibility of
+  $\dimg K{d_{\modbdmodel n}}$ along $\bdinc n$ to the family $\bdfam K$
+  (Lemma~\ref{lem:compatible-transport}); here Lemma~\ref{lem:values-pair-morphism}(b), the form of that
+  transport for cylinder data, gives the datum directly, while a derivation from part~(o) would read the
+  values of the datum as the family and back again through the same transport.
+
+  Step 2 (the generic cell). The value of $\gdatum ptKm$ at $\modgen n$ is $m$, and its values at the
+  proper faces $v$ of $\modgen n$ are the cells $\bdfam K(v)$. So the conjugate of $p(\modgen n)$ by the
+  values at the proper faces is $\bdconj{(p(\modgen n))}K$ (Lemma~\ref{lem:conjugate-congr}), and~(ii) is
+  the compatibility at $\modgen n$. With Step 1 this is compatibility at $\modgen n$ and its faces, and
+  the attached cells of $\Dm n$ are $\modgen n$ and its proper faces
+  (Lemma~\ref{lem:globe-complex-cells}).
+\end{proof}
+
+\begin{lemma}[Morphisms out of the cylinder of a globe]
+  \label{lem:globe-datum-of-homotopy}
+  \lean{HomotopyHypothesis.GlobeCylinders.extensionLift_comp_bot_top,
+    HomotopyHypothesis.GlobeCylinders.extensionLift_comp_bdry,
+    HomotopyHypothesis.GlobeCylinders.extensionLift_globeMid}
+  \leanok
+  \uses{def:globe-extension-datum, def:globe-cylinder-generic, def:pair-cylinder-lift,
+    def:pair-compatible, def:globe-cylinders, def:boundary-inclusion-family}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $n$, $Y$, $p$, $t$, $K$ and $m$ be as in
+  Definition~\ref{def:globe-extension-datum}, such that $\gdatum ptKm$ is compatible, and let $G$ be
+  its lift
+  (Definition~\ref{def:pair-cylinder-lift}). Then
+  \[
+    G\circ\beta_{\Dm n}=p,\qquad G\circ\theta_{\Dm n}=t,\qquad G(\gmid n)=m ,
+  \]
+  and if moreover $K\circ\beta_{\modbdmodel n}=p\circ\bdinc n$ and $K\circ\theta_{\modbdmodel n}=
+  t\circ\bdinc n$, then $G\circ\pcylmap{(\bdinc n)}=K$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-cylinder-values, lem:pair-cylinder-map-lift, lem:globe-extension-datum,
+    lem:pair-values-unfold, lem:globe-complex-cells}
+  The lift carries the datum of the cylinder to $\gdatum ptKm$ (Lemma~\ref{lem:pair-cylinder-values}(a)):
+  this gives the bottom, the top, and $G(\gmid n)=m$, since $\gmid n$ is the component of the datum at
+  the index with attached cell $\modgen n$ (Lemmas~\ref{lem:globe-complex-cells}
+  and~\ref{lem:pair-values-unfold}(b)) and the component of $\gdatum ptKm$ there is $m$. By
+  Lemma~\ref{lem:pair-cylinder-map-lift}(b), $G\circ\pcylmap{(\bdinc n)}$ is the lift out of
+  $\pcyl{\modbdmodel n}\varnothing$ of $\gdatum ptKm$ pulled back along $\bdinc n$; by the uniqueness of
+  Lemma~\ref{lem:pair-cylinder-values}(b) it suffices that $K$ carries the datum of
+  $\pcyl{\modbdmodel n}\varnothing$ to it. On the bottom and the top this is the hypothesis. At an index
+  with attached cell $u$, the component of the pulled-back datum is the value of $\gdatum ptKm$ at
+  $\bdinc n(u)$, which is $\dval Ku$ (Lemma~\ref{lem:globe-extension-datum}(a)), the image under $K$ of
+  the component of the cylinder there.
+\end{proof}
+
+\begin{lemma}[Every morphism out of the cylinder of a globe is a lift]
+  \label{lem:globe-datum-of-morphism}
+  \lean{HomotopyHypothesis.GlobeCylinders.comp_bdryCylIncl,
+    HomotopyHypothesis.GlobeCylinders.globeMid_map,
+    HomotopyHypothesis.GlobeCylinders.eq_lift_extensionDatum}
+  \leanok
+  \uses{def:globe-extension-datum, def:globe-cylinder-generic, def:boundary-conjugate,
+    def:pair-cylinder-lift, def:globe-cylinders, def:boundary-inclusion-family}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $n$ and $Y$ be as in
+  Definition~\ref{def:globe-extension-datum}, and $G\colon\pcyl{\Dm n}\varnothing\to Y$ a morphism of
+  models. The data $p=G\circ\beta_{\Dm n}$,
+  $t=G\circ\theta_{\Dm n}$, $K=G\circ\pcylmap{(\bdinc n)}$ and $m=G(\gmid n)$ satisfy the hypotheses
+  (i) and (ii) of Lemma~\ref{lem:globe-extension-datum}(b), and $G$ is the lift of $\gdatum ptKm$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:complex-cylinder-maps, lem:generic-middle-cell, lem:boundary-conjugate-natural,
+    lem:presheaf-map-src-tgt, lem:globe-model-represents, lem:globe-extension-datum,
+    lem:globe-complex-cells, lem:boundary-complex-cells, lem:boundary-lift, lem:pair-cylinder-values}
+  Hypothesis (i): $\pcylmap{(\bdinc n)}\circ\beta_{\modbdmodel n}=\beta_{\Dm n}\circ\bdinc n$ and
+  likewise for the tops (Lemma~\ref{lem:complex-cylinder-maps}(a)). Hypothesis (ii): apply $G$ to
+  Lemma~\ref{lem:generic-middle-cell} (Lemma~\ref{lem:presheaf-map-src-tgt}), and use
+  Lemma~\ref{lem:boundary-conjugate-natural}(1) for $G$ at the $n$-cell $\beta_{\Dm n}(\modgen n)$, whose
+  naming morphism is $\beta_{\Dm n}$ (Lemma~\ref{lem:globe-model-represents}). So $\gdatum ptKm$ is
+  compatible (Lemma~\ref{lem:globe-extension-datum}(b)), and $G$ carries the datum of the cylinder to
+  it: on the bottom and the top by definition; at $\modgen n$ the canonical cell is $\gmid n$; at a
+  proper face $v=\bdinc n(\bdcell k\varepsilon n)$ of $\modgen n$ (Lemmas~\ref{lem:globe-complex-cells}
+  and~\ref{lem:boundary-complex-cells}(2)) the canonical cell is
+  $\pcylmap{(\bdinc n)}(\dval{d_{\modbdmodel n}}{\bdcell k\varepsilon n})$
+  (Lemma~\ref{lem:complex-cylinder-maps}(b)), which $G$ sends to $\bdfam K(v)$
+  (Lemma~\ref{lem:boundary-lift}). The uniqueness of Lemma~\ref{lem:pair-cylinder-values}(b) concludes.
+\end{proof}
+
+\begin{lemma}[Lifts of cylinder data of a globe are natural]
+  \label{lem:globe-datum-natural}
+  \lean{HomotopyHypothesis.GlobeCylinders.isCompatible_extensionDatum_map,
+    HomotopyHypothesis.GlobeCylinders.comp_lift_extensionDatum}
+  \leanok
+  \uses{def:globe-extension-datum, def:boundary-conjugate, def:pair-cylinder-lift, def:pair-compatible,
+    def:globe-cylinders, def:boundary-inclusion-family}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $n$, $Y$, $p$, $t$, $K$ and $m$ be as in
+  Definition~\ref{def:globe-extension-datum}, satisfying the hypotheses (i) and (ii) of
+  Lemma~\ref{lem:globe-extension-datum}(b), and let $g\colon Y\to Y'$ be a morphism of models. Then
+  $g\circ p$, $g\circ t$, $g\circ K$ and $g(m)$ satisfy (i) and (ii), so that
+  $\gdatum{g\circ p}{g\circ t}{g\circ K}{g(m)}$ is compatible, and
+  \[
+    g\circ\rclift{\pcyl{\Dm n}\varnothing}{\gdatum ptKm}
+      =\rclift{\pcyl{\Dm n}\varnothing}{\gdatum{g\circ p}{g\circ t}{g\circ K}{g(m)}} .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:boundary-conjugate-natural, lem:globe-model-represents, lem:presheaf-map-src-tgt,
+    lem:globe-extension-datum, lem:globe-datum-of-homotopy, lem:ops-identity-faces,
+    lem:pair-cylinder-values}
+  Hypothesis (i) for the images follows from (i) by composing with $g$. Hypothesis (ii): $g(m)$ runs
+  from $g(\bdconj{(p(\modgen n))}K)=\bdconj{(g(p(\modgen n)))}{g\circ K}$
+  (Lemma~\ref{lem:boundary-conjugate-natural}(1), whose hypothesis is~(i) for the cell $p(\modgen n)$,
+  named by $p$ by Lemma~\ref{lem:globe-model-represents}) to $g(t(\modgen n))$
+  (Lemma~\ref{lem:presheaf-map-src-tgt}). So the image datum is compatible
+  (Lemma~\ref{lem:globe-extension-datum}(b)). The composite $g\circ G$ of $g$ with the lift $G$ of
+  $\gdatum ptKm$ carries the datum of the cylinder to $\gdatum{g\circ p}{g\circ t}{g\circ K}{g(m)}$: on
+  the bottom and the top by Lemma~\ref{lem:globe-datum-of-homotopy}, and at a component because $g$
+  carries $m$ to $g(m)$, $\bdfam K(z)$ to $\bdfam{g\circ K}(z)$, and identity cells to identity cells
+  (Lemma~\ref{lem:ops-identity-faces}). The uniqueness of Lemma~\ref{lem:pair-cylinder-values}(b)
+  concludes.
+\end{proof}
+
+\subsection{Homotopy extension}
+
+\begin{definition}[The homotopy extension]
+  \label{def:globe-extension}
+  \lean{HomotopyHypothesis.GlobeCylinders.globeExtension}
+  \leanok
+  \uses{def:globe-extension-datum, def:pair-cylinder-lift, def:globe-cylinders,
+    def:boundary-inclusion-family}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $n$ and $Y$ be as in
+  Definition~\ref{def:globe-extension-datum}, and $p\colon\Dm n\to Y$ and
+  $K\colon\pcyl{\modbdmodel n}\varnothing\to Y$ morphisms of models with $K\circ\beta_{\modbdmodel n}=
+  p\circ\bdinc n$. The \emph{homotopy extension} of $(p,K)$ is the lift
+  \[
+    \hext pK=\rclift{\pcyl{\Dm n}\varnothing}{\hextdatum pK}\colon\pcyl{\Dm n}\varnothing\to Y
+  \]
+  of the extension datum (Definition~\ref{def:globe-extension-datum}(2)).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:globe-extension-datum, lem:boundary-conjugate, lem:globe-model-represents,
+    lem:ops-identity-faces}
+  Let $y=\bdconj{(p(\modgen n))}K$. The morphism naming $p(\modgen n)$ is $p$
+  (Lemma~\ref{lem:globe-model-represents}), so Lemma~\ref{lem:boundary-conjugate}(a) gives
+  $g_y\circ\bdinc n=K\circ\theta_{\modbdmodel n}$; with the hypothesis this is~(i) of
+  Lemma~\ref{lem:globe-extension-datum}(b) for $t=g_y$. The identity cell $\idcell y$ runs from $y$ to
+  $y=g_y(\modgen n)$ (Lemma~\ref{lem:ops-identity-faces}), which is~(ii). So the extension datum is
+  compatible, and its lift is defined.
+\end{proof}
+
+\begin{lemma}[Homotopy extension]
+  \label{lem:globe-homotopy-extension}
+  \lean{HomotopyHypothesis.GlobeCylinders.globeExtension_comp_bot,
+    HomotopyHypothesis.GlobeCylinders.globeExtension_comp_top,
+    HomotopyHypothesis.GlobeCylinders.globeExtension_comp_bdry}
+  \leanok
+  \uses{def:globe-extension, def:globe-cylinder-generic, def:complex-cylinders,
+    def:boundary-conjugate}
+  Under the hypotheses of Definition~\ref{def:globe-extension}, with $y=\bdconj{(p(\modgen n))}K$,
+  \[
+    \hext pK\circ\beta_{\Dm n}=p,\qquad\hext pK\circ\theta_{\Dm n}=g_y,\qquad
+    \hext pK\circ\pcylmap{(\bdinc n)}=K .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:globe-datum-of-homotopy, lem:boundary-conjugate, lem:globe-model-represents}
+  This is Lemma~\ref{lem:globe-datum-of-homotopy} for the extension datum $\gdatum p{g_y}K{\idcell y}$.
+  For the last equation its hypothesis on the top is $g_y\circ\bdinc n=K\circ\theta_{\modbdmodel n}$,
+  which is Lemma~\ref{lem:boundary-conjugate}(a) for $x=p(\modgen n)$, whose naming morphism is $p$
+  (Lemma~\ref{lem:globe-model-represents}).
+\end{proof}
+
+\subsection{Gluing cylinders of hemispheres}
+
+\begin{lemma}[The cylinder of a boundary is a pushout]
+  \label{lem:sphere-cylinder-pushout}
+  \lean{HomotopyHypothesis.GlobeCylinders.isPushout_bdryCyl}
+  \leanok
+  \uses{def:complex-cylinders, def:representable-complex, def:point-table, def:boundary-complex,
+    def:hemispheres-by-label, def:boundary-inclusion-family, def:pushout}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a consistent filler set on
+  $\gext E$ defined at every marked generator, and $n\ge0$. Then
+  \[
+    \pcylmap{(\bdhemi\sigmaf n)}\circ\pcylmap{(\bdinc n)}=\pcylmap{(\bdhemi\tauf n)}\circ
+    \pcylmap{(\bdinc n)},
+  \]
+  and $\pcyl{\modbdmodel{n+1}}\varnothing$ with $\pcylmap{(\bdhemi\sigmaf n)}$ and
+  $\pcylmap{(\bdhemi\tauf n)}$ is a pushout of $\pcylmap{(\bdinc n)}$ and $\pcylmap{(\bdinc n)}$
+  (Definition~\ref{def:pushout}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:boundary-model-pushout, lem:complex-cylinder-functor, lem:complex-cylinder-maps,
+    lem:hemisphere-cells, lem:globe-complex-cells, lem:globe-face-labels, lem:boundary-complex-cells,
+    lem:values-pair-morphism, cor:compatible-image, lem:pair-cylinder-homotopy-values,
+    lem:pair-values-unfold, lem:pair-cylinder-values, lem:pair-cylinder-map-lift}
+  Write $d_{\Dm n}$ for the datum of $\pcyl{\Dm n}\varnothing$.
+
+  Commutativity. The hemispheres satisfy $\bdhemi\sigmaf n\circ\bdinc n=\bdhemi\tauf n\circ\bdinc n$
+  (Lemma~\ref{lem:boundary-model-pushout}), and $f\mapsto\pcylmap f$ is functorial
+  (Lemma~\ref{lem:complex-cylinder-functor}).
+
+  Existence. Let $G^\sigmaf,G^\tauf\colon\pcyl{\Dm n}\varnothing\to Z$ with
+  $G^\sigmaf\circ\pcylmap{(\bdinc n)}=G^\tauf\circ\pcylmap{(\bdinc n)}$. By
+  Lemma~\ref{lem:complex-cylinder-maps}(a), $G^\varepsilon\circ\beta_{\Dm n}\circ\bdinc n=
+  G^\varepsilon\circ\pcylmap{(\bdinc n)}\circ\beta_{\modbdmodel n}$, so
+  $G^\sigmaf\circ\beta_{\Dm n}\circ\bdinc n=G^\tauf\circ\beta_{\Dm n}\circ\bdinc n$, and likewise for
+  the tops. Lemma~\ref{lem:boundary-model-pushout} gives $f_0,f_1\colon\modbdmodel{n+1}\to Z$ with
+  $f_0\circ\bdhemi\varepsilon n=G^\varepsilon\circ\beta_{\Dm n}$ and $f_1\circ\bdhemi\varepsilon n=
+  G^\varepsilon\circ\theta_{\Dm n}$ for both labels. Let $L$ be the lift of the cylinder datum
+  $(f_0,f_1,x)$ for $(\modbdmodel{n+1},\varnothing)$ in $Z$ whose component at the index at position
+  $(k,\varepsilon)$, attached cell $\bdcell k\varepsilon{n+1}$, is
+  \[
+    x=\begin{cases}\dval{G^\varepsilon}{\modgen n}&\text{if }k=n,\\
+      \dval{G^\sigmaf}{\modres{\varepsilon_{k,n}}{\modgen n}}&\text{if }k<n,\end{cases}
+  \]
+  the values being defined since $\modgen n$ and its faces are attached cells of $\Dm n$
+  (Lemma~\ref{lem:pair-values-unfold}(b)).
+
+  At a proper face $w=\modres{\varepsilon_{k,n}}{\modgen n}=\bdinc n(\bdcell k\varepsilon n)$
+  (Lemma~\ref{lem:boundary-complex-cells}(2)), the canonical cell of $\pcyl{\Dm n}\varnothing$ is the
+  image under $\pcylmap{(\bdinc n)}$ of the canonical cell of $\pcyl{\modbdmodel n}\varnothing$ at
+  $\bdcell k\varepsilon n$ (Lemma~\ref{lem:complex-cylinder-maps}(b)), so $\dval{G^\sigmaf}w=
+  \dval{G^\tauf}w$, since $G^\sigmaf$ and $G^\tauf$ agree after $\pcylmap{(\bdinc n)}$
+  (Lemma~\ref{lem:pair-cylinder-homotopy-values}). The hemisphere $\bdhemi\varepsilon n$ sends
+  $\modgen n$ to $\bdcell n\varepsilon{n+1}$ and $w$ to $\bdcell k{\varepsilon'}{n+1}$ when
+  $w=\modres{\varepsilon'_{k,n}}{\modgen n}$ (Lemma~\ref{lem:hemisphere-cells}); the positions of the
+  indices of these cells are determined by the cells (Lemma~\ref{lem:globe-face-labels}(2)). So, for
+  both labels $\varepsilon$ and every attached cell $w$ of $\Dm n$, the value of $(f_0,f_1,x)$ at
+  $\bdhemi\varepsilon n(w)$ is $\dval{G^\varepsilon}w$ (Lemma~\ref{lem:pair-values-unfold}(b)). The
+  hemisphere $\bdhemi\varepsilon n$ is a morphism of pairs, and $\dimg{G^\varepsilon}{d_{\Dm n}}$ is
+  compatible (Corollary~\ref{cor:compatible-image}); Lemma~\ref{lem:values-pair-morphism}(b) gives
+  the compatibility of $(f_0,f_1,x)$ at $\bdhemi\varepsilon n(w)$ and its faces. Every attached cell
+  of $\modbdmodel{n+1}$ is such a cell: $\bdcell n\varepsilon{n+1}=\bdhemi\varepsilon n(\modgen n)$
+  and $\bdcell k\varepsilon{n+1}=\bdhemi\sigmaf n(\modres{\varepsilon_{k,n}}{\modgen n})$ for $k<n$
+  (Lemmas~\ref{lem:hemisphere-cells} and~\ref{lem:globe-complex-cells}). So the datum is compatible,
+  and its lift $L$ is defined.
+
+  Then $L\circ\pcylmap{(\bdhemi\varepsilon n)}=G^\varepsilon$: by
+  Lemma~\ref{lem:pair-cylinder-map-lift}(b), the left side is the lift out of $\pcyl{\Dm n}\varnothing$
+  of the datum $(f_0,f_1,x)$ pulled back along $\bdhemi\varepsilon n$, and $G^\varepsilon$ carries
+  $d_{\Dm n}$ to it: on the bottoms $G^\varepsilon\circ\beta_{\Dm n}=f_0\circ\bdhemi\varepsilon n$,
+  likewise on the tops, and at an index with attached cell $w$ the component of the pulled-back datum
+  is the value of $(f_0,f_1,x)$ at $\bdhemi\varepsilon n(w)$, that is, $\dval{G^\varepsilon}w$, the
+  image under $G^\varepsilon$ of the component of $d_{\Dm n}$ there. The uniqueness of
+  Lemma~\ref{lem:pair-cylinder-values}(b) concludes.
+
+  Uniqueness. Let $L'\colon\pcyl{\modbdmodel{n+1}}\varnothing\to Z$ with $L'\circ\pcylmap{(\bdhemi
+  \varepsilon n)}=G^\varepsilon$ for both labels. Then $L'\circ\beta_{\modbdmodel{n+1}}\circ
+  \bdhemi\varepsilon n=G^\varepsilon\circ\beta_{\Dm n}$, so $L'\circ\beta_{\modbdmodel{n+1}}=f_0=L\circ
+  \beta_{\modbdmodel{n+1}}$ by the uniqueness in Lemma~\ref{lem:boundary-model-pushout}, and likewise
+  $L'\circ\theta_{\modbdmodel{n+1}}=L\circ\theta_{\modbdmodel{n+1}}$. Every attached cell of
+  $\modbdmodel{n+1}$ is $\bdhemi\varepsilon n(w)$ for an attached cell $w$ of $\Dm n$, and the
+  canonical cell there is $\pcylmap{(\bdhemi\varepsilon n)}(\dval{d_{\Dm n}}w)$
+  (Lemma~\ref{lem:complex-cylinder-maps}(b)); both $L'$ and $L$ send it to
+  $G^\varepsilon(\dval{d_{\Dm n}}w)$. So $L'=L$ by Lemma~\ref{lem:pair-cylinder-values}(c).
+\end{proof}

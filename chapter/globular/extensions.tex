@@ -1,0 +1,177 @@
+\section{Globular extensions}
+\label{sec:extensions}
+
+A globular extension is a small category with a functor from $\Glob$ under whose
+composite with the diagram of every table there is a colimit cocone; the
+vertices of these colimits are its globular sums. A globular sum structure on
+an object is a table together with a colimit cocone of its diagram with that
+object as vertex; unlike being a globular sum, it is data, and it is defined in
+Section~\ref{sec:cells}, since its legs are cells
+(Definition~\ref{def:globular-sum-structure}). A morphism of globular
+extensions commutes with the functors from $\Glob$ strictly, as an equality of
+functors, and carries colimit cocones under table diagrams to colimit cocones.
+Globular extensions and their morphisms form a category.
+
+\begin{definition}[Globular extension]
+  \label{def:globular-extension}
+  \lean{HomotopyHypothesis.Globular.GlobularExtension, HomotopyHypothesis.Globular.GlobularExtension.incl}
+  \leanok
+  \uses{def:small-category, def:functor, def:globe-category, def:table, def:table-diagram, def:cocone, def:colimit}
+  A \emph{globular extension} $\gext{E}$ consists of a small category, also
+  written $\gext{E}$, and a functor $\incl \colon \Glob \to \gext{E}$ such that,
+  for every table $T$, there is a colimit cocone under the functor
+  $\incl \circ \diag{T} \colon \Zig{\width(T)} \to \gext{E}$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:extension-existence}
+  A globular extension asks only that colimits of table diagrams exist; it does
+  not choose them, and none of the notions defined from it in this section and
+  in Sections~\ref{sec:cells} and~\ref{sec:twocells} depends on a choice.
+  Accordingly an object is a globular sum of a table
+  (Definition~\ref{def:globular-sum}) when it is the vertex of some colimit
+  cocone, and a morphism of globular extensions
+  (Definition~\ref{def:globular-functor}) is required to carry every colimit
+  cocone under a table diagram to a colimit cocone, not a chosen colimit to a
+  chosen colimit. The comparison of a globular extension with $\Th$ in
+  Section~\ref{sec:theta-zero-compare} does choose colimits: it is built from
+  the chosen cocones of Definition~\ref{def:chosen-cocone}, which for tables of
+  positive width are selected by the axiom of choice among the colimit cocones
+  whose existence Definition~\ref{def:globular-extension} asserts. The same
+  chosen cocones form the cocone data of the globular extension
+  (Definition~\ref{def:chosen-cocone-data}), and no further choice of colimits
+  is made.
+\end{remark}
+
+\begin{definition}[Globular sum]
+  \label{def:globular-sum}
+  \lean{HomotopyHypothesis.Globular.IsTableColimit}
+  \leanok
+  \uses{def:globular-extension, def:table, def:table-diagram, def:cocone, def:colimit}
+  Let $\gext{E}$ be a globular extension, $T$ a table and $X$ an object of
+  $\gext{E}$. Then $X$ is a \emph{globular sum} of $T$ if there is a colimit
+  cocone under $\incl \circ \diag{T}$ with vertex $X$.
+\end{definition}
+
+\begin{definition}[Tabular globular extension]
+  \label{def:tabular}
+  \lean{HomotopyHypothesis.Globular.IsTabular}
+  \leanok
+  \uses{def:globular-extension, def:globular-sum}
+  A globular extension $\gext{E}$ is \emph{tabular} if every object of
+  $\gext{E}$ is a globular sum of some table.
+\end{definition}
+
+\begin{lemma}[Globular sums are invariant under isomorphism]
+  \label{lem:table-colimit-iso}
+  \lean{HomotopyHypothesis.Globular.IsTableColimit.of_iso}
+  \leanok
+  \uses{def:globular-sum, def:iso}
+  Let $\gext{E}$ be a globular extension, $T$ a table and $X$, $Y$ objects of
+  $\gext{E}$. If $X$ is a globular sum of $T$ and $e \colon X \iso Y$ is an
+  isomorphism of $\gext{E}$, then $Y$ is a globular sum of $T$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:cocone-push, lem:colimit-push}
+  Let $c$ be a colimit cocone under $\incl \circ \diag{T}$ with vertex $X$. The
+  cocone $\pushc{e}{c}$ of Definition~\ref{def:cocone-push} has vertex $Y$ and
+  legs $e \circ c_V$, for the vertices $V$ of the zigzag graph, and it is a
+  colimit by Lemma~\ref{lem:colimit-push}.
+\end{proof}
+
+\begin{definition}[Morphism of globular extensions]
+  \label{def:globular-functor}
+  \lean{HomotopyHypothesis.Globular.GlobularFunctor, HomotopyHypothesis.Globular.GlobularFunctor.functor,
+    HomotopyHypothesis.Globular.GlobularFunctor.obj}
+  \leanok
+  \uses{def:globular-extension, def:functor, def:table-diagram, def:cocone, def:colimit}
+  Let $\gext{E}$ and $\gext{E}'$ be globular extensions, with functors
+  $\incl \colon \Glob \to \gext{E}$ and $\incl' \colon \Glob \to \gext{E}'$. A
+  \emph{morphism} $F \colon \gext{E} \to \gext{E}'$ is a functor
+  $F \colon \gext{E} \to \gext{E}'$ such that
+  \begin{enumerate}
+    \item[(1)] $F \circ \incl = \incl'$, as an equality of functors
+      $\Glob \to \gext{E}'$;
+    \item[(2)] for every table $T$ and every colimit cocone $c$ under
+      $\incl \circ \diag{T}$, the image $\mapc{F}{c}$ of $c$ under the functor
+      $F$, a cocone under $F \circ \incl \circ \diag{T}$, is a colimit.
+  \end{enumerate}
+  The functor $F$ is the \emph{underlying functor} of the morphism, and for an
+  object $X$ of $\gext{E}$ the object $F(X)$ of $\gext{E}'$ is its
+  \emph{image} under the morphism.
+\end{definition}
+
+\begin{remark}
+  \label{rem:strict-morphisms}
+  Condition~(1) is an equality of functors, not a natural isomorphism: the
+  objects $F(\incl(\D{n}))$ and $\incl'(\D{n})$ are equal for every $n$, and
+  $F(\incl(g)) = \incl'(g)$ for every morphism $g$ of $\Glob$. An $n$-cell of
+  $\gext{E}$ at $Z$ is a morphism $\incl(\D{n}) \to Z$
+  (Definition~\ref{def:cell}); $F$ sends it to a morphism
+  $F(\incl(\D{n})) \to F(Z)$, which is an $n$-cell of $\gext{E}'$ at $F(Z)$ by
+  way of the identification $F(\incl(\D{n})) = \incl'(\D{n})$.
+  Definition~\ref{def:image-cell} makes this precise. In the formalization the
+  equation $F(\incl(\D{n})) = \incl'(\D{n})$ does not hold by definition, so a
+  morphism out of $F(\incl(\D{n}))$ is not literally a morphism out of
+  $\incl'(\D{n})$; the identification is applied explicitly, by composing with
+  the transport morphism $\incl'(\D{n}) \to F(\incl(\D{n}))$ of
+  Remark~\ref{rem:transport}, an identity on paper.
+
+  Conditions (1) and (2) are properties of the functor $F$, so a morphism of
+  globular extensions is determined by its underlying functor.
+\end{remark}
+
+\begin{definition}[The category of globular extensions]
+  \label{def:ext-cat}
+  \lean{HomotopyHypothesis.Globular.GlobularFunctor.id, HomotopyHypothesis.Globular.GlobularFunctor.comp, HomotopyHypothesis.Globular.extCat}
+  \leanok
+  \uses{def:globular-functor, def:small-category, def:functor}
+  The \emph{identity} morphism of a globular extension $\gext{E}$ is the
+  identity functor of $\gext{E}$. The \emph{composite} of morphisms
+  $F \colon \gext{E} \to \gext{E}'$ and $F' \colon \gext{E}' \to \gext{E}''$ is the
+  composite functor $F' \circ F$. The \emph{category of globular extensions}
+  $\Ext$ is the large category whose objects are the globular extensions and
+  whose morphisms are their morphisms, with these identities and composites.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:globular-functor, def:functor, def:cocone}
+  The identity and the composites are morphisms of globular extensions, and
+  they satisfy the laws of a category.
+
+  Identity. The identity functor satisfies conditions~(1) and~(2) of
+  Definition~\ref{def:globular-functor}: $\id_{\gext{E}} \circ \incl = \incl$,
+  and the image of a colimit cocone under the identity functor is that cocone
+  itself.
+
+  Composite. Condition~(1) holds since
+  $(F' \circ F) \circ \incl = F' \circ (F \circ \incl) = F' \circ \incl'
+  = \incl''$, by~(1) for $F$ and for $F'$. For~(2), let $c$ be a colimit
+  cocone under $\incl \circ \diag{T}$. By~(2) for $F$, the image
+  $\mapc{F}{c}$ is a colimit cocone under $F \circ \incl \circ \diag{T}$,
+  which is the functor $\incl' \circ \diag{T}$ by~(1) for $F$. So by~(2) for
+  $F'$ its image $\mapc{F'}{\mapc{F}{c}}$ is a colimit, and this is the image
+  $\mapc{(F' \circ F)}{c}$ of $c$ under the composite functor
+  (Definitions~\ref{def:functor} and~\ref{def:cocone}).
+
+  Laws. The two sides of each unit law and of the associativity law have the
+  same underlying functor: they have the same values on objects and on
+  morphisms (Definition~\ref{def:functor}); for instance
+  $(F'' \circ F') \circ F$ and $F'' \circ (F' \circ F)$ both send $X$ to
+  $F''(F'(F(X)))$ and $f$ to $F''(F'(F(f)))$. A morphism of globular
+  extensions is determined by its underlying functor, since conditions~(1)
+  and~(2) are properties of it (Remark~\ref{rem:strict-morphisms}).
+\end{proof}
+
+\begin{remark}
+  \label{rem:ext-cat}
+  The formal proof of condition~(2) for a composite rewrites condition~(2)
+  for $F'$ along the equality $F \circ \incl = \incl'$ before applying it to
+  $\mapc{F}{c}$. In the formalization the unit and associativity laws of
+  $\Ext$ hold by definition. Each globular extension is built from a small
+  category, so the globular extensions form a collection of level~$1$
+  (Remark~\ref{rem:universes}), and $\Ext$ is a large category.
+\end{remark}

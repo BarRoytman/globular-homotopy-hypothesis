@@ -1,0 +1,660 @@
+% Section "Representables of tables" of the chapter "Complexes over a presented extension".
+% Lean: HomotopyHypothesis/PresentedComplexes/Representables.lean and SumCompare.lean.
+\section{Representables of tables}
+\label{sec:presentedcomplexes-representables}
+
+This section defines the representable of a table, describes the morphisms of models out of the
+representable model on the vertex of a globular sum of the table by families, compares the
+representable models on the vertices of two globular sums of one table, treats fillers, and shows
+that a table has finitely many cells. If a globular extension has fillers, then so has the
+representable model on each of its objects (Lemma~\ref{lem:representable-fillers}). By the
+comparison, a tabular globular extension has fillers as soon as the parallel pairs of cells at the
+vertices of the chosen cocones of tables, the cells of its representables, have fillers
+(Lemma~\ref{lem:fillers-of-representables}).
+
+Throughout the section, $\gext E$ is a globular extension and $T$ is a table of width $k$ with long
+labels $a_i=T(\zlong i)$. A family over $T$ in a model $Y$ of $\gext E$ is a family over $T$ in its
+underlying globular set $\psres\incl Y$ (Definitions~\ref{def:table-family}
+and~\ref{def:underlying-globular-set}). For an object $Z$ of $\gext E$ and $n\ge0$, the $n$-cells of
+the representable model $\yon(Z)$ are the $n$-cells of $\gext E$ at $Z$, that is, the morphisms
+$\incl(\D n)\to Z$ (Definitions~\ref{def:representable-model} and~\ref{def:cell}), and the restriction
+of such a cell along a morphism of globes $f$ is its composite with $\incl(f)$
+(Definition~\ref{def:representable}). In particular, for a cocone $c$ under $\incl\circ\diag T$ with
+vertex $Z$, the leg $c_{\zlong i}\colon\incl(\D{a_i})\to Z$ at a long vertex is an $a_i$-cell of
+$\yon(Z)$.
+
+\subsection{The representable of a table}
+
+\begin{definition}[The representable of a table]
+  \label{def:table-representable}
+  \lean{HomotopyHypothesis.Model.tableRep, HomotopyHypothesis.Model.tableGen,
+    HomotopyHypothesis.Model.tableDisk}
+  \leanok
+  \uses{def:globular-extension, def:table, def:chosen-cocone, def:representable-model,
+    def:table-globular-set, def:table-cell-hom, def:underlying-globular-set, def:presheaf-cell}
+  Let $\gext E$ be a globular extension and $T$ a table of width $k$ with long labels
+  $a_0,\dots,a_k$. Let $c=\thzCh{\gext E}T$ be the chosen cocone of $T$ in $\gext E$, with vertex
+  $\thzSum{\gext E}T$ and legs $c_X$ (Definition~\ref{def:chosen-cocone}). The
+  \emph{representable of $T$ over $\gext E$} is the representable model
+  \[
+    \trepin{\gext E}T=\yon\bigl(\thzSum{\gext E}T\bigr)
+  \]
+  (Definition~\ref{def:representable-model}). It is written $\trep T$ when the globular extension
+  is fixed by the context. The \emph{generating cells} of $\trepin{\gext E}T$ are the cells
+  $\tblcell c(e)$ for the cells $e$ of $\gs T$, the values of the morphism of globular sets
+  \[
+    \tblcell c\colon\gs T\to\psres\incl{\trepin{\gext E}T}
+  \]
+  of Definition~\ref{def:table-cell-hom}. For a position $i\le k$, the \emph{main disk} of
+  $\trepin{\gext E}T$ at $i$ is the $a_i$-cell
+  \[
+    c_{\zlong i}\colon\incl(\D{a_i})\to\thzSum{\gext E}T
+  \]
+  of $\trepin{\gext E}T$ (Definition~\ref{def:presheaf-cell}), the leg of $c$ at the long vertex
+  $\zlong i$. For a model $Y$ of
+  $\gext E$, a morphism of models $u\colon\trepin{\gext E}T\to Y$ and a cell $e$ of $\gs T$, we
+  write $u(e)=u(\tblcell c(e))$ for the image of the generating cell of $e$.
+\end{definition}
+
+For a globular sum $c$ of $T$ in $\gext E$ with vertex $Z$, the same words are used for the
+representable model $\yon(Z)$: its generating cells are the cells $\tblcell c(e)$, and its main
+disk at $i$ is the leg $c_{\zlong i}$.
+
+\begin{remark}[One representable for each table]
+  \label{rem:table-representable}
+  A table has many globular sums, and the representable models on their vertices are isomorphic. The
+  representable $\trepin{\gext E}T$ is the one on the vertex of the chosen cocone, so that every
+  table has exactly one representable over every globular extension. For a binary
+  table it is the representable model on the binary globular sum of the chapter on coherators
+  (Lemma~\ref{lem:table-representable-point}). The representable models on the vertices of the
+  other globular sums of $T$ are compared with it by the comparison of
+  Definition~\ref{def:globular-sum-comparison}, which is an isomorphism of models that is the
+  identity on the generating cells (Lemma~\ref{lem:globular-sum-comparison} and
+  Remark~\ref{rem:globular-sum-comparison}). Main disks are defined as legs rather than as the
+  generating cells of the main disks $\mdisk i$ of $\gs T$, and Lemma~\ref{lem:table-cell-leg} shows
+  that the two agree.
+\end{remark}
+
+\begin{lemma}[The generating cell of a main disk is a leg]
+  \label{lem:table-cell-leg}
+  \lean{HomotopyHypothesis.Model.tableCell_leg, HomotopyHypothesis.Model.tableGen_disk}
+  \leanok
+  \uses{def:table-cell-map, def:table-main-disk, def:cocone, def:table-diagram,
+    def:table-representable}
+  Let $\gext E$ be a globular extension, $T$ a table of width $k$ and $c$ a cocone under
+  $\incl\circ\diag T$. Then
+  \[
+    \tblcell c(\mdisk i)=c_{\zlong i}\qquad\text{for every position }i\le k.
+  \]
+  In particular, for every position $i\le k$, the generating cell $\tblcell{\thzCh{\gext E}T}(\mdisk i)$
+  of the main disk $\mdisk i$ of $\gs T$ is the main disk of $\trepin{\gext E}T$ at $i$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-main-disk, def:table-cell-map, def:functor}
+  The main disk is the class $\mdisk i=\thzcl{\zlong i}{\id_{a_i}}$
+  (Definition~\ref{def:table-main-disk}), so
+  $\tblcell c(\mdisk i)=c_{\zlong i}\circ\incl(\id_{a_i})$ by Definition~\ref{def:table-cell-map}.
+  The functor $\incl$ sends the identity of $\D{a_i}$ to the identity of $\incl(\D{a_i})$
+  (Definition~\ref{def:functor}), and $c_{\zlong i}\circ\id=c_{\zlong i}$. The second sentence is
+  the case where $c$ is the chosen cocone $\thzCh{\gext E}T$
+  (Definition~\ref{def:table-representable}).
+\end{proof}
+
+\begin{lemma}[The representable of a table is free on its globular set]
+  \label{lem:table-representable-free}
+  \lean{HomotopyHypothesis.Model.isFreeOn_tableRep}
+  \leanok
+  \uses{def:table-representable, def:free-on, def:table-globular-set}
+  Let $\gext E$ be a globular extension and $T$ a table. The representable $\trepin{\gext E}T$ is
+  free on the globular set $\gs T$ through the morphism of globular sets
+  $\tblcell{\thzCh{\gext E}T}\colon\gs T\to\psres\incl{\trepin{\gext E}T}$
+  (Definition~\ref{def:free-on}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:chosen-cocone-colimit, thm:representable-free}
+  The chosen cocone $\thzCh{\gext E}T$ is a colimit cocone under $\incl\circ\diag T$
+  (Lemma~\ref{lem:chosen-cocone-colimit}), so Theorem~\ref{thm:representable-free} applies to it.
+\end{proof}
+
+By Lemma~\ref{lem:table-representable-free}, the generating cells of $\trepin{\gext E}T$ in the
+sense of Definition~\ref{def:table-representable} are its generating cells in the sense of
+Definition~\ref{def:free-on}.
+
+\begin{lemma}[Representables of point tables and of binary tables]
+  \label{lem:table-representable-point}
+  \lean{HomotopyHypothesis.Model.tableRep_point, HomotopyHypothesis.Model.tableRep_pair}
+  \leanok
+  \uses{def:table-representable, def:point-table, def:globe-model, def:pair-table, def:pair-sum,
+    def:representable-model}
+  Let $\gext E$ be a globular extension.
+  \begin{enumerate}
+    \item[(a)] For every $n\ge0$, the representable of the point table $\pt n$ is the $n$-globe
+      model: $\trepin{\gext E}{\pt n}=\Dm n$.
+    \item[(b)] For all natural numbers $p$, $j$, $q$ with $j<p$ and $j<q$, the representable of
+      the binary table $\pairtab pjq$ is the representable model on the binary globular sum:
+      \[
+        \trepin{\gext E}{\pairtab pjq}=\yon\bigl(\pairsum pjq\bigr).
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:chosen-cocone, def:table-representable, def:globe-model, def:pair-sum}
+  Both equations hold by the definitions, and the formalization proves each of them by unfolding.
+  (a) The point table $\pt n$ has width $0$, so its chosen cocone is the width-zero cocone, with
+  vertex $\incl(\D n)$ (Definition~\ref{def:chosen-cocone}). Hence
+  $\trepin{\gext E}{\pt n}=\yon(\incl(\D n))$, which is $\Dm n$ by
+  Definition~\ref{def:globe-model}. (b) The binary globular sum $\pairsum pjq$ is defined as the
+  vertex of the chosen cocone of $\pairtab pjq$ (Definition~\ref{def:pair-sum}), so both sides are
+  the representable model on that vertex (Definition~\ref{def:table-representable}).
+\end{proof}
+
+\subsection{Morphisms of models named by families}
+
+\begin{definition}[The morphism of models named by a family]
+  \label{def:family-morphism}
+  \lean{HomotopyHypothesis.Model.familyMap, HomotopyHypothesis.Model.globeMap}
+  \leanok
+  \uses{def:table-family, def:table-family-map, def:free-on, def:table-cell-hom, def:colimit,
+    def:cocone, def:table-diagram, def:representable-model, def:underlying-globular-set,
+    def:model-cat, def:table-representable, def:point-table}
+  Let $\gext E$ be a globular extension, $T$ a table of width $k$, $c$ a globular sum of $T$ in
+  $\gext E$ (a colimit cocone under $\incl\circ\diag T$) with vertex $Z$, $Y$ a model of
+  $\gext E$, and $y=(y_0,\dots,y_k)$ a family over $T$ in $Y$. The \emph{morphism of models named
+  by $y$ through $c$} is the morphism
+  \[
+    \fmc cy=\gslift{\famgs y}\colon\yon(Z)\to Y
+  \]
+  that the freeness of $\yon(Z)$ on $\gs T$ through $\tblcell c$ (Definition~\ref{def:free-on})
+  assigns to the morphism of globular sets $\famgs y\colon\gs T\to\psres\incl Y$ named by $y$
+  (Definition~\ref{def:table-family-map}). When $c$ is the chosen cocone $\thzCh{\gext E}T$, so that
+  $\yon(Z)=\trepin{\gext E}T$, it is written
+  \[
+    \fm y=\fm{y_0,\dots,y_k}\colon\trepin{\gext E}T\to Y .
+  \]
+  For $n\ge0$ and an $n$-cell $x$ of $Y$, the morphism of models named by the family $(x)$ over the point
+  table $\pt n$ is written $\fm x\colon\trepin{\gext E}{\pt n}\to Y$.
+
+  For a morphism of models $u\colon\yon(Z)\to Y$ and a cell $e$ of $\gs T$, we write
+  $u(e)=u(\tblcell c(e))$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:representable-free, lem:table-family-point, lem:chosen-cocone-colimit}
+  Since $c$ is a colimit cocone, $\yon(Z)$ is free on $\gs T$ through $\tblcell c$
+  (Theorem~\ref{thm:representable-free}), so $\gslift{\famgs y}$ is defined. For the point table,
+  $(x)$ is a family over $\pt n$ in $Y$ by Lemma~\ref{lem:table-family-point}, and the chosen
+  cocone of $\pt n$ is a colimit cocone by Lemma~\ref{lem:chosen-cocone-colimit}.
+\end{proof}
+
+\begin{remark}[The choice in the named morphism]
+  \label{rem:family-morphism}
+  As in Remark~\ref{rem:free-on}, the formalization obtains $\gslift{\famgs y}$ from the freeness of
+  $\yon(Z)$ by a choice. Theorem~\ref{thm:table-representable-families} below shows that the choice
+  does not matter: $\fmc cy$ is the only morphism of models $\yon(Z)\to Y$ that sends the leg
+  $c_{\zlong i}$ to $y_i$ for every position $i$. The morphism $\fmc cy$ depends on the colimit
+  cocone $c$, not only on its vertex, through the cells $c_{\zlong i}$ that it sends to the $y_i$.
+\end{remark}
+
+\begin{theorem}[Morphisms out of the representable on the vertex of a cocone are families]
+  \label{thm:table-representable-families}
+  \lean{HomotopyHypothesis.Model.isFamily_legs, HomotopyHypothesis.Model.familyMap_leg,
+    HomotopyHypothesis.PresentedComplexes.hom_ext_legs}
+  \leanok
+  \uses{def:table-family, def:family-morphism, def:cocone, def:colimit, def:table-diagram,
+    def:representable-model, def:model-cat}
+  Let $\gext E$ be a globular extension, $T$ a table of width $k$, $c$ a cocone under
+  $\incl\circ\diag T$ with vertex $Z$, and $Y$ a model of $\gext E$.
+  \begin{enumerate}
+    \item[(a)] For every morphism of models $u\colon\yon(Z)\to Y$, the tuple
+      $\bigl(u(c_{\zlong 0}),\dots,u(c_{\zlong k})\bigr)$ is a family over $T$ in $Y$.
+    \item[(b)] If $c$ is a colimit cocone, then for every family $y$ over $T$ in $Y$,
+      \[
+        \fmc cy(c_{\zlong i})=y_i\qquad\text{for every position }i\le k.
+      \]
+    \item[(c)] If $c$ is a colimit cocone, and $u,u'\colon\yon(Z)\to Y$ are morphisms of models
+      with $u(c_{\zlong i})=u'(c_{\zlong i})$ for every position $i\le k$, then $u=u'$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:cocone-glue, lem:table-cell-leg, thm:representable-free, lem:free-on-lift,
+    lem:table-family-hom}
+  (a) Let $j<k$, and write $b_j=T(\zshort j)$. Lemma~\ref{lem:cocone-glue} gives
+  \[
+    c_{\zlong j}\circ\incl(\sigmaf_{b_j,a_j})=c_{\zlong{j+1}}\circ\incl(\tauf_{b_j,a_{j+1}}).
+  \]
+  In $\yon(Z)$ the two sides are the restrictions $\modres{\sigmaf_{b_j,a_j}}{c_{\zlong j}}$ and
+  $\modres{\tauf_{b_j,a_{j+1}}}{c_{\zlong{j+1}}}$. Applying $u$, which commutes with restriction
+  because it is a morphism of presheaves, gives
+  $\modres{\sigmaf_{b_j,a_j}}{u(c_{\zlong j})}=\modres{\tauf_{b_j,a_{j+1}}}{u(c_{\zlong{j+1}})}$,
+  the gluing equation at $j$. This part does not use that $c$ is a colimit.
+
+  For (b) and (c), the cocone $c$ is a colimit, so $\yon(Z)$ is free on $\gs T$ through
+  $\tblcell c$ by Theorem~\ref{thm:representable-free}. Moreover
+  $c_{\zlong i}=\tblcell c(\mdisk i)$ for every position $i$, by Lemma~\ref{lem:table-cell-leg}.
+
+  (b) By part~(1) of Lemma~\ref{lem:free-on-lift}, the morphism $\fmc cy=\gslift{\famgs y}$ sends
+  $\tblcell c(\mdisk i)$ to $\famgs y(\mdisk i)$, which is $y_i$ by part~(a) of
+  Lemma~\ref{lem:table-family-hom}.
+
+  (c) The morphisms of globular sets $\psres\incl u\circ\tblcell c$ and
+  $\psres\incl{u'}\circ\tblcell c$ from $\gs T$ to $\psres\incl Y$ agree at every main disk
+  $\mdisk i$, by the hypothesis. By part~(b) of Lemma~\ref{lem:table-family-hom} they are equal, and
+  part~(3) of Lemma~\ref{lem:free-on-lift} gives $u=u'$.
+\end{proof}
+
+\begin{remark}[Families as morphisms of models]
+  \label{rem:table-representable-families}
+  Let $c$ be a globular sum of $T$ with vertex $Z$. By Theorem~\ref{thm:table-representable-families}
+  and Lemma~\ref{lem:family-morphism-values}(b) below, the assignment
+  $u\mapsto\bigl(u(c_{\zlong 0}),\dots,u(c_{\zlong k})\bigr)$ is a bijection from the set of
+  morphisms of models $\yon(Z)\to Y$ to the set of families over $T$ in $Y$, with inverse
+  $y\mapsto\fmc cy$. This is the analogue for models of Remark~\ref{rem:table-family-hom}.
+  For a binary table and the chosen cocone, the Yoneda lemma (Lemma~\ref{lem:yoneda}) turns it into
+  the description of the elements of $Y$ at a binary globular sum by their components
+  (Definition~\ref{def:pair-element} and Lemma~\ref{lem:pair-element}).
+\end{remark}
+
+\begin{lemma}[The values of a named morphism]
+  \label{lem:family-morphism-values}
+  \lean{HomotopyHypothesis.Model.familyMap_tableCell, HomotopyHypothesis.Model.eq_familyMap}
+  \leanok
+  \uses{def:family-morphism, def:table-family-map, def:table-family, def:table-cell-map,
+    def:colimit, def:cocone, def:table-diagram, def:representable-model, def:model-cat}
+  Let $\gext E$ be a globular extension, $T$ a table of width $k$, $c$ a globular sum of $T$ in
+  $\gext E$ with vertex $Z$, and $Y$ a model of $\gext E$.
+  \begin{enumerate}
+    \item[(a)] For every family $y$ over $T$ in $Y$, every $n\ge0$ and every $e\in\gs T_n$,
+      \[
+        \fmc cy\bigl(\tblcell c(e)\bigr)=\famgs y(e).
+      \]
+    \item[(b)] For every morphism of models $u\colon\yon(Z)\to Y$, the tuple
+      $\bigl(u(c_{\zlong 0}),\dots,u(c_{\zlong k})\bigr)$, a family over $T$ in $Y$ by part~(a) of
+      Theorem~\ref{thm:table-representable-families}, satisfies
+      \[
+        u=\fmc c{\bigl(u(c_{\zlong 0}),\dots,u(c_{\zlong k})\bigr)} .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:representable-free, lem:free-on-lift, thm:table-representable-families}
+  (a) The model $\yon(Z)$ is free on $\gs T$ through $\tblcell c$
+  (Theorem~\ref{thm:representable-free}), and the equation is part~(1) of
+  Lemma~\ref{lem:free-on-lift} for $\gslift{\famgs y}$, read at the cell $e$.
+
+  (b) By part~(b) of Theorem~\ref{thm:table-representable-families}, the right side sends
+  $c_{\zlong i}$ to $u(c_{\zlong i})$ for every position $i$, as $u$ does. Part~(c) of the same
+  theorem gives the equation.
+\end{proof}
+
+\begin{lemma}[Composing a named morphism]
+  \label{lem:family-morphism-comp}
+  \lean{HomotopyHypothesis.Model.comp_familyMap}
+  \leanok
+  \uses{def:family-morphism, def:table-family, def:model-cat, def:colimit, def:cocone,
+    def:table-diagram, def:representable-model}
+  Let $\gext E$ be a globular extension, $T$ a table of width $k$, $c$ a globular sum of $T$ in
+  $\gext E$ with vertex $Z$, $Y$ and $Y'$ models of $\gext E$, $g\colon Y\to Y'$ a morphism of
+  models, and $y$ a family over $T$ in $Y$. Then the tuple
+  $g(y)=\bigl(g(y_0),\dots,g(y_k)\bigr)$ is a family over $T$ in $Y'$, and
+  \[
+    g\circ\fmc cy=\fmc c{g(y)} .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-family-natural, thm:table-representable-families}
+  The tuple $g(y)$ is a family by part~(a) of Lemma~\ref{lem:table-family-natural}, applied to the
+  morphism of globular sets $\psres\incl g\colon\psres\incl Y\to\psres\incl{Y'}$. By part~(b) of
+  Theorem~\ref{thm:table-representable-families}, applied to $y$ and to $g(y)$, both sides send
+  $c_{\zlong i}$ to $g(y_i)$ for every position $i$. Part~(c) of the same theorem gives the
+  equation.
+\end{proof}
+
+For instance, let $Y=\yon(Z')$ for the vertex $Z'$ of a second globular sum $c'$ of a table $T'$,
+let $u\colon\yon(Z')\to Y'$ be a morphism of models and let $P$ be a family over $T$ in $\yon(Z')$.
+Then Lemma~\ref{lem:family-morphism-comp} reads $u\circ\fmc cP=\fmc c{u(P)}$: a morphism of models
+named by a family of cells of a representable model, followed by $u$, is named by the images of these cells
+under $u$.
+
+\begin{lemma}[Cells as morphisms out of a globe]
+  \label{lem:family-morphism-point}
+  \lean{HomotopyHypothesis.Model.globeMap_disk, HomotopyHypothesis.Model.eq_globeMap}
+  \leanok
+  \uses{def:family-morphism, def:table-representable, def:point-table, def:model-cat}
+  Let $\gext E$ be a globular extension, $Y$ a model of $\gext E$ and $n\ge0$. Let $d$ be the main
+  disk of $\trepin{\gext E}{\pt n}$ at its only position $0$
+  (Definition~\ref{def:table-representable}).
+  \begin{enumerate}
+    \item[(a)] For every $n$-cell $x$ of $Y$, the morphism $\fm x\colon\trepin{\gext E}{\pt n}\to Y$
+      satisfies $\fm x(d)=x$.
+    \item[(b)] Every morphism of models $u\colon\trepin{\gext E}{\pt n}\to Y$ satisfies
+      $u=\fm{u(d)}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:chosen-cocone-colimit, lem:table-family-point, thm:table-representable-families}
+  The chosen cocone of $\pt n$ is a colimit cocone (Lemma~\ref{lem:chosen-cocone-colimit}), and
+  the point table has width $0$, so its only position is $0$. (a) The tuple $(x)$ is a family over
+  $\pt n$ in $Y$ by Lemma~\ref{lem:table-family-point}, and the equation is part~(b) of
+  Theorem~\ref{thm:table-representable-families} for this family at the position $0$.
+  (b) By (a), the morphism $\fm{u(d)}$ sends $d$ to $u(d)$, as $u$ does. Since $0$ is the only
+  position, part~(c) of Theorem~\ref{thm:table-representable-families} gives $u=\fm{u(d)}$.
+\end{proof}
+
+\begin{remark}[Cells as morphisms out of the globe model]
+  \label{rem:family-morphism-point}
+  By Lemma~\ref{lem:table-representable-point}(a), the domain $\trepin{\gext E}{\pt n}$ of
+  Lemma~\ref{lem:family-morphism-point} is the $n$-globe model $\Dm n$, and its main disk $d$ is the
+  identity of $\incl(\D n)$ (Lemma~\ref{lem:chosen-cocone-point}). So the lemma says that
+  $x\mapsto\fm x$ is a bijection from $\modcell Yn$ to the set of morphisms of models $\Dm n\to Y$,
+  with inverse $u\mapsto u(\id_{\incl(\D n)})$. This is the Yoneda lemma (Lemma~\ref{lem:yoneda})
+  for the representable model $\Dm n$, read through families. The formalization states the lemma
+  with the domain $\trepin{\gext E}{\pt n}$, which is $\Dm n$ by definition. The notation $\fm x$
+  looks like the notation $\pt n$ of a point table, but it always denotes a morphism of models.
+\end{remark}
+
+\subsection{Comparing two globular sums of one table}
+
+\begin{definition}[The comparison of two globular sums]
+  \label{def:globular-sum-comparison}
+  \lean{HomotopyHypothesis.Model.sumCompare}
+  \leanok
+  \uses{def:family-morphism, def:cocone, def:colimit, def:table-diagram, def:representable-model,
+    def:model-cat}
+  Let $\gext E$ be a globular extension, $T$ a table of width $k$, $c$ a globular sum of $T$ in
+  $\gext E$ with vertex $Z$, and $c'$ a cocone under $\incl\circ\diag T$ with vertex $Z'$. The
+  \emph{comparison} of $c$ with $c'$ is the morphism of models
+  \[
+    \sumcmp c{c'}=\fmc c{\bigl(c'_{\zlong 0},\dots,c'_{\zlong k}\bigr)}\colon\yon(Z)\to\yon(Z')
+  \]
+  named through $c$ by the family of the legs of $c'$ at the long vertices.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:table-representable-families}
+  The tuple $\bigl(c'_{\zlong 0},\dots,c'_{\zlong k}\bigr)$ is a family over $T$ in $\yon(Z')$ by
+  part~(a) of Theorem~\ref{thm:table-representable-families}, applied to the cocone $c'$ and to the
+  identity of $\yon(Z')$.
+\end{proof}
+
+Only $c$ needs to be a colimit cocone for the definition. In the later sections $c'$ is a globular
+sum as well, most often the chosen cocone of $T$, so that the comparison is a morphism of models
+$\yon(Z)\to\trepin{\gext E}T$.
+
+\begin{lemma}[The comparison on legs and on cells]
+  \label{lem:globular-sum-comparison-desc}
+  \lean{HomotopyHypothesis.Model.sumCompare_leg, HomotopyHypothesis.Model.sumCompare_app}
+  \leanok
+  \uses{def:globular-sum-comparison, def:colimit, def:cocone, def:table-diagram, def:cell}
+  Let $\gext E$ be a globular extension, $T$ a table of width $k$, $c$ a globular sum of $T$ in
+  $\gext E$ with vertex $Z$, and $c'$ a cocone under $\incl\circ\diag T$ with vertex $Z'$. Let
+  $h=\desc c{c'}\colon Z\to Z'$ be the mediating morphism from $c$ to $c'$
+  (Definition~\ref{def:colimit}).
+  \begin{enumerate}
+    \item[(a)] For every position $i\le k$, $\sumcmp c{c'}(c_{\zlong i})=c'_{\zlong i}$.
+    \item[(b)] For every $n\ge0$ and every $n$-cell $y\colon\incl(\D n)\to Z$ of $\gext E$ at $Z$,
+      \[
+        \sumcmp c{c'}(y)=h\circ y .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:table-representable-families, lem:colimit-desc}
+  (a) This is part~(b) of Theorem~\ref{thm:table-representable-families} for the family of the legs
+  of $c'$.
+
+  (b) The morphism of presheaves $\yon(h)\colon\yon(Z)\to\yon(Z')$ is a morphism of models, since
+  models form a full subcategory of presheaves (Definition~\ref{def:model-cat}). It sends
+  $c_{\zlong i}$ to $h\circ c_{\zlong i}$, which is $c'_{\zlong i}$ by
+  Lemma~\ref{lem:colimit-desc}. By (a), $\sumcmp c{c'}$ sends $c_{\zlong i}$ to $c'_{\zlong i}$ as
+  well, for every position $i$. Part~(c) of Theorem~\ref{thm:table-representable-families}, for the
+  colimit cocone $c$, gives $\sumcmp c{c'}=\yon(h)$, and the equation of (b) is this equality read
+  at the cell $y$.
+\end{proof}
+
+\begin{lemma}[The comparison is the identity on generating cells]
+  \label{lem:globular-sum-comparison}
+  \lean{HomotopyHypothesis.Model.sumCompare_tableCell, HomotopyHypothesis.Model.sumCompare_comp,
+    HomotopyHypothesis.Model.sumCompare_self}
+  \leanok
+  \uses{def:globular-sum-comparison, def:table-cell-map, def:cocone, def:colimit,
+    def:table-diagram, def:model-cat}
+  Let $\gext E$ be a globular extension and $T$ a table.
+  \begin{enumerate}
+    \item[(a)] Let $c$ be a globular sum of $T$ in $\gext E$ and $c'$ a cocone under
+      $\incl\circ\diag T$. Then
+      \[
+        \sumcmp c{c'}\bigl(\tblcell c(e)\bigr)=\tblcell{c'}(e)\qquad\text{for every }n\ge0\text{ and
+        every }e\in\gs T_n .
+      \]
+    \item[(b)] Let $c$ and $c'$ be globular sums of $T$ in $\gext E$ and $c''$ a cocone under
+      $\incl\circ\diag T$. Then
+      \[
+        \sumcmp{c'}{c''}\circ\sumcmp c{c'}=\sumcmp c{c''} .
+      \]
+      Moreover, $\sumcmp cc$ is the identity of $\yon(Z)$, for $Z$ the vertex of $c$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:family-morphism-values, lem:table-family-hom, lem:table-cell-leg,
+    lem:globular-sum-comparison-desc, thm:table-representable-families}
+  (a) By part~(a) of Lemma~\ref{lem:family-morphism-values}, the left side is $\famgs{x}(e)$ for the
+  family $x=\bigl(c'_{\zlong 0},\dots,c'_{\zlong k}\bigr)$. The morphisms of globular sets
+  $\famgs x$ and $\tblcell{c'}$ from $\gs T$ to $\psres\incl{\yon(Z')}$ both send the main disk
+  $\mdisk i$ to $c'_{\zlong i}$, the first by part~(a) of Lemma~\ref{lem:table-family-hom} and the
+  second by Lemma~\ref{lem:table-cell-leg}. By part~(b) of Lemma~\ref{lem:table-family-hom} they are
+  equal.
+
+  (b) By part~(a) of Lemma~\ref{lem:globular-sum-comparison-desc}, $\sumcmp c{c'}$ sends
+  $c_{\zlong i}$ to $c'_{\zlong i}$, $\sumcmp{c'}{c''}$ sends $c'_{\zlong i}$ to
+  $c''_{\zlong i}$, and $\sumcmp c{c''}$ sends $c_{\zlong i}$ to $c''_{\zlong i}$, for every
+  position $i$. So both sides of the equation send $c_{\zlong i}$ to
+  $c''_{\zlong i}$, and part~(c) of Theorem~\ref{thm:table-representable-families}, for the
+  colimit cocone $c$, gives the equation. In the same way, $\sumcmp cc$ and the identity both send $c_{\zlong i}$ to
+  $c_{\zlong i}$, so they are equal.
+\end{proof}
+
+\begin{remark}[The comparison is an isomorphism]
+  \label{rem:globular-sum-comparison}
+  Let $c$ and $c'$ be globular sums of $T$ in $\gext E$. Part~(b) of
+  Lemma~\ref{lem:globular-sum-comparison}, applied to $(c,c',c)$ and to $(c',c,c')$, gives
+  \[
+    \sumcmp{c'}c\circ\sumcmp c{c'}=\sumcmp cc=\id,\qquad
+    \sumcmp c{c'}\circ\sumcmp{c'}c=\sumcmp{c'}{c'}=\id,
+  \]
+  so $\sumcmp c{c'}$ is an isomorphism of models with inverse $\sumcmp{c'}c$. By part~(a) and
+  part~(2) of Lemma~\ref{lem:free-on-lift}, it is the only morphism of models
+  $g\colon\yon(Z)\to\yon(Z')$ with $\psres\incl g\circ\tblcell c=\tblcell{c'}$. So the
+  representable models on the vertices of two globular sums of one table are identified by a unique
+  isomorphism
+  that respects the generating cells. The formalization does not state the isomorphism as a
+  separate result.
+\end{remark}
+
+Part~(b) of Lemma~\ref{lem:globular-sum-comparison-desc} could serve as the definition of the
+comparison. The definition through a family is used because it gives part~(a) of
+Lemma~\ref{lem:globular-sum-comparison} directly from the values of named morphisms.
+
+\subsection{Fillers}
+
+A globular extension has fillers when every parallel pair of its cells has a filler
+(Definition~\ref{def:has-fillers}). The same condition on the cells of one model reads as follows.
+
+\begin{definition}[Models with fillers]
+  \label{def:model-fillers}
+  \lean{HomotopyHypothesis.Model.HasCellFillers}
+  \leanok
+  \uses{def:model-cat, def:presheaf-cell, def:presheaf-parallel}
+  Let $\gext E$ be a globular extension and $Y$ a model of $\gext E$. The model $Y$ \emph{has
+  fillers} if for every $n\ge0$ and every parallel pair $(c,c')\in\modPar Yn$ of $n$-cells of $Y$
+  (Definition~\ref{def:presheaf-parallel}) there is an $(n+1)$-cell $h$ of $Y$ with
+  \[
+    \src(h)=c\qquad\text{and}\qquad\tgt(h)=c' .
+  \]
+\end{definition}
+
+\begin{lemma}[Representable models have fillers]
+  \label{lem:representable-fillers}
+  \lean{HomotopyHypothesis.Globular.hasCellFillers_yonedaModel}
+  \leanok
+  \uses{def:has-fillers, def:representable-model, def:model-fillers}
+  Let $\gext E$ be a globular extension with fillers (Definition~\ref{def:has-fillers}). For every
+  object $Z$ of $\gext E$, the representable model $\yon(Z)$ (Definition~\ref{def:representable-model})
+  has fillers (Definition~\ref{def:model-fillers}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:parallel-pair, def:filler}
+  The $n$-cells of $\yon(Z)$ are the $n$-cells of $\gext E$ at $Z$, and the source and the target of
+  such a cell in $\yon(Z)$ are its source and its target in $\gext E$
+  (Definition~\ref{def:representable-model}). So a parallel pair $(c,c')$ of $n$-cells of $\yon(Z)$
+  is a parallel pair of $\gext E$ of dimension $n$ at $Z$ (Definition~\ref{def:parallel-pair}). Since
+  $\gext E$ has fillers, it has a filler $h$ (Definition~\ref{def:filler}), an $(n+1)$-cell at $Z$
+  with $\src(h)=c$ and $\tgt(h)=c'$, and $h$ is an $(n+1)$-cell of $\yon(Z)$.
+\end{proof}
+
+No tabularity is assumed in Lemma~\ref{lem:representable-fillers}. For a globe $\D n$ it says
+that the globe model $\Dm n=\yon(\incl(\D n))$ (Definition~\ref{def:globe-model}) has fillers, and
+for a table $U$ that the representable $\trepin{\gext E}U$ has fillers. For a tabular globular
+extension the second statement has a converse.
+
+\begin{lemma}[Fillers at representables suffice]
+  \label{lem:fillers-of-representables}
+  \lean{HomotopyHypothesis.Globular.hasFillers_iff_representables}
+  \leanok
+  \uses{def:tabular, def:has-fillers, def:parallel-pair, def:filler, def:chosen-cocone}
+  Let $\gext E$ be a tabular globular extension. Then $\gext E$ has fillers if and only if, for
+  every table $U$, every $m\ge0$ and every pair $(y,y')$ of parallel $m$-cells of $\gext E$ at
+  the vertex $\thzSum{\gext E}U$ of the chosen cocone of $U$, the parallel pair $(y,y')$ has a
+  filler.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:chosen-cocone-colimit, lem:presheaf-map-parallel, lem:presheaf-map-src-tgt,
+    lem:globular-sum-comparison}
+  The condition is necessary: it is the definition of having fillers
+  (Definition~\ref{def:has-fillers}) at the object $\thzSum{\gext E}U$.
+
+  For the converse, let $(s,t)$ be a parallel pair of $\gext E$ of dimension $n$ at an object
+  $Z$. Since $\gext E$ is tabular, $Z$ is the vertex of a globular sum $c$ of some table $U$. Let
+  $\bar c=\thzCh{\gext E}U$ be the chosen cocone of $U$, a globular sum of $U$ with vertex
+  $\thzSum{\gext E}U$ (Lemma~\ref{lem:chosen-cocone-colimit}). The $n$-cells of $\gext E$ at $Z$
+  are the $n$-cells of the representable model $\yon(Z)$, and the comparisons of
+  Definition~\ref{def:globular-sum-comparison} are morphisms of models
+  \[
+    \sumcmp c{\bar c}\colon\yon(Z)\to\trepin{\gext E}U
+    \qquad\text{and}\qquad
+    \sumcmp{\bar c}c\colon\trepin{\gext E}U\to\yon(Z).
+  \]
+  The cells $\sumcmp c{\bar c}(s)$ and $\sumcmp c{\bar c}(t)$ are parallel
+  (Lemma~\ref{lem:presheaf-map-parallel}), so by hypothesis they have a filler $f$ at
+  $\thzSum{\gext E}U$. Put $h=\sumcmp{\bar c}c(f)$, an $(n+1)$-cell at $Z$. By
+  Lemma~\ref{lem:globular-sum-comparison}(b),
+  \[
+    \sumcmp{\bar c}c\circ\sumcmp c{\bar c}=\sumcmp cc=\id_{\yon(Z)} .
+  \]
+  Since $\sumcmp{\bar c}c$ commutes with sources and targets
+  (Lemma~\ref{lem:presheaf-map-src-tgt}), the source of $h$ is
+  $\sumcmp{\bar c}c(\sumcmp c{\bar c}(s))=s$, and its target is $t$ likewise. So $h$ fills
+  $(s,t)$.
+\end{proof}
+
+\begin{remark}[Fillers at representables]
+  \label{rem:fillers-of-representables}
+  A coherator has fillers of parallel pairs at every object (Definition~\ref{def:coherator}).
+  Lemma~\ref{lem:fillers-of-representables} shows that, for a tabular globular extension, it
+  suffices to fill the parallel pairs of cells of its representables. The proof that an Ara
+  coherator is a coherator (Theorem~\ref{thm:ara-is-coherator}) uses it in this form.
+\end{remark}
+
+\subsection{A table has finitely many cells}
+
+The proof that a table has finitely many cells uses the following fact about finite sets in the
+sense of Definition~\ref{def:finite-set}.
+
+\begin{lemma}[Surjective images of finite sets are finite]
+  \label{lem:finite-set-image}
+  \lean{HomotopyHypothesis.CategoryTheory.IsFinite.of_surjective}
+  \leanok
+  \uses{def:finite-set}
+  Let $V$ and $W$ be sets, with $V$ finite, and let $f\colon V\to W$ be a surjective map. Then $W$
+  is finite.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:finite-set}
+  Let $(g_w)_{w\in W}$ be a family of natural numbers. Since $V$ is finite
+  (Definition~\ref{def:finite-set}), the family $(g_{f(v)})_{v\in V}$ has an upper bound $N$. Every
+  $w\in W$ is $f(v)$ for some $v\in V$, because $f$ is surjective, and then $g_w=g_{f(v)}\le N$.
+\end{proof}
+
+\begin{lemma}[A table has finitely many cells]
+  \label{lem:table-cells-finite}
+  \lean{HomotopyHypothesis.Globular.Table.isFinite_cells}
+  \leanok
+  \uses{def:table, def:table-cells, def:finite-set}
+  Let $T$ be a table. The set of cells of $T$ of all dimensions, that is, of pairs $(n,x)$ of a
+  natural number $n$ and an $n$-cell $x\in\gs T_n$ of $T$ (Definition~\ref{def:table-cells}), is
+  finite (Definition~\ref{def:finite-set}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:zigzag-bound, lem:table-cell-main-disk, lem:globe-hom, lem:table-dim,
+    lem:table-cell-dim, lem:finite-set-image}
+  Let $k$ be the width of $T$ and $\delta=\dim T$ its dimension. The proof names every cell by a
+  triple $(i,n,\varepsilon)$ of a position $i\le k$, a natural number $n\le\delta$ and a label
+  $\varepsilon\in\{\sigmaf,\tauf\}$.
+
+  First, the set $V$ of these triples is finite. The set $\{0,\dots,m-1\}$ is finite for every
+  $m$, since the sum $\zbound m g$ bounds a family $g$ indexed by it
+  (Lemma~\ref{lem:zigzag-bound}(i)), and the set $\{\sigmaf,\tauf\}$ is finite, since
+  $g(\sigmaf)+g(\tauf)$ bounds a family $g$ indexed by it. A product $A\times B$ of finite sets is
+  finite: for a family $g$ on $A\times B$, choose for each $a\in A$ a bound $N_a$ of the family
+  $b\mapsto g(a,b)$; a bound of the family $(N_a)_{a\in A}$ bounds $g$. Apply this twice.
+
+  Second, define $f\colon V\to\coprod_n\gs T_n$ by
+  $f(i,n,\varepsilon)=(n,\modres{\varepsilon_{n,a_i}}{\mdisk i})$ if $n<a_i$, and
+  $f(i,n,\varepsilon)=(a_i,\mdisk i)$ otherwise.
+
+  Third, $f$ is surjective. Let $(n,x)$ be a cell. Part~(b) of
+  Lemma~\ref{lem:table-cell-main-disk} gives a position $i$ with one of two properties. In the
+  first case $a_i=n$ and $x=\mdisk i$. The formalized form of that lemma gives
+  $x=\modres y{\mdisk i}$ for a morphism $y\colon\D n\to\D n$ instead, and $y$ is the identity by
+  Lemma~\ref{lem:globe-hom}(1). Then $x$ is the value of $f$ at $(i,a_i,\sigmaf)$, a triple of $V$
+  since $a_i\le\delta$ by part~(a) of Lemma~\ref{lem:table-dim}. In the second case $n<a_i$ and
+  $x=\modres{\varepsilon_{n,a_i}}{\mdisk i}$ for a label $\varepsilon$; then $n\le\delta$ by
+  Lemma~\ref{lem:table-cell-dim}, and $x$ is the value of $f$ at $(i,n,\varepsilon)$.
+  Lemma~\ref{lem:finite-set-image} now shows that the set of all cells is finite.
+\end{proof}
+
+\begin{remark}[Cells of all dimensions]
+  \label{rem:table-cells-finite}
+  As for the cells of all dimensions of a globular extension (Definition~\ref{def:cell}), two cells
+  of $\gs T$ of different dimensions are different elements of the set of
+  Lemma~\ref{lem:table-cells-finite}; in the formalization it is the set of dependent pairs
+  $(n,x)$. The lemma is used to show that a cell of a complex has finitely many subterms
+  (Section~\ref{sec:presentedcomplexes-subterms}).
+\end{remark}

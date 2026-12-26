@@ -1,0 +1,29 @@
+% Macros added for the chapter "Relative cylinders over Ara coherators"
+% (ch:coheratorfillers).
+% Each macro is the notation fixed in the section named in its comment. Throughout the chapter
+% \Theta is a globular completion, \gext A a presented extension over \Theta whose generators have
+% the dimension property, \chi an admissible contraction of \gext A, with the composition
+% operations \extops{\id} of \gext A along its identity (def:coherator-ops), (X,S) a marked
+% generator of \gext A (X a generator of dimension n, so that \outp{X} is an (n+1)-cell, and S a
+% marking of \artab{X}), and \Phi a filler set on \gext A. The chapter also uses \lexst{\mathbb N}
+% (wellorders.tex), \leastdim, \lowmarks, \enlarged (tablecells.tex), \trep, \artab, \outp,
+% \gcell, \tgensub, \tpre, \pgenof, \tidx (presentedcomplexes.tex), \subon (supports.tex), \gs
+% (common.tex), \modcellof (models.tex), \idcell (coherators.tex), \opsof, \extops (aracoherators.tex),
+% \relcyl, \dval, \cancell, \canconj, \pcyl, \cylmor, \pairdat, \rclift, \fsres, \emptyfs,
+% \cylidx, \pends (relcylinders.tex) and \vtab, \vunfold, \vfold, \shtpy, \chtpy, \fourthside,
+% \fthrough (verticaltable.tex).
+% No macro needs a renderer-specific form: each expands to plain TeX that MathJax renders.
+
+% The order on marked generators (Section "The order on marked generators").
+\newcommand{\mkeyat}[2]{\operatorname{key}_{#1}(#2)}  % \mkeyat{n}{S}: the key of the marking S in dimension n, the lexicographic stage (n+1, n+1-\leastdim{S}) of \lexst{\mathbb N} (second entry 0 if \leastdim{S} > n+1), def:marked-key (1)
+\newcommand{\mkey}[2]{\operatorname{key}(#1,#2)}        % \mkey{X}{S}: the key of the marked generator (X,S), the key \mkeyat{n}{S} of S in the dimension n of X (rem:marked-key-coherator)
+
+% The vertical cell and the filler of \gext A (Section "The vertical cell and the filler of \gext A").
+\newcommand{\vcell}[3]{w_{#1}(#2,#3)}                   % \vcell{\Phi}{X}{S}: the vertical cell of (X,S) relative to \Phi, the value \chi_{\vtab S}(y,y') of the admissible contraction at the vertical pair (y,y') when that pair is admissible, and the identity cell of y otherwise (def:coherator-filler (1))
+\newcommand{\cfill}[3]{F_{#1}(#2,#3)}                   % \cfill{\Phi}{X}{S}: the filler of \gext A at (X,S) relative to \Phi, the filler \fthrough{\Phi}{X}{S}{\vcell{\Phi}{X}{S}} through the vertical cell (def:coherator-filler (2))
+
+% The filler set of \gext A (Section "The filler set of \gext A").
+\newcommand{\fsbefore}[3]{#1_{<(#2,#3)}}                % \fsbefore{\Phi}{X}{S}: the restriction of the filler set \Phi to the marked generators whose key is less than the key of S in the dimension of X (def:filler-set-before)
+\newcommand{\fsextat}[3]{\operatorname{ext}_{(#2,#3)}(#1)} % \fsextat{\Phi}{D}{e}: the extension of the filler set \Phi at the pair (D,e), with the filler of \gext A relative to \Phi at the marked generators (X,S) with X of dimension n, n+1 = D and (n+1)-\leastdim{S} = e (def:fillers-below (1))
+\newcommand{\cohfillers}{\Phi^{\gext A}}                % \cohfillers: the filler set of \gext A, defined at every marked generator of \gext A (def:coherator-filler-set)
+\newcommand{\fbelow}[2]{\Phi^{\gext A}_{<(#1,#2)}}      % \fbelow{D}{e}: the filler set below the pair (D,e) (def:fillers-below (2)), the restriction of \cohfillers to the marked generators of key less than (D,e) (lem:coherator-filler-set-recursion (a))

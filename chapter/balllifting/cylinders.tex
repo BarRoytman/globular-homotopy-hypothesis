@@ -1,0 +1,402 @@
+% Lean: HomotopyHypothesis/BallLifting/Cylinders.lean, HomotopyHypothesis/BallLifting/SphereChains.lean and
+% HomotopyHypothesis/BallLifting/KeyLemma.lean.
+% Hypothesis ledger: blueprint/ledger/balllifting-cylinders.md.
+\section{Cylinders and the key lemma}
+\label{sec:balllifting-cylinders}
+
+This section adds cylinders to ball shapes: cylinders on the balls and on the spheres with their
+bottom and top inclusions, the cylinders on the boundary inclusions and on the hemispheres, a
+projection and a collapse, with homotopy extension along the boundary inclusions
+(Definition~\ref{def:ball-cylinders}). A morphism out of the cylinder on a ball is a homotopy of
+a ball, and a morphism out of the cylinder on a sphere a sphere homotopy. Prescribed-end lifting
+(Definition~\ref{def:prescribed-end-lifting}) is a further property of cylinders: a homotopy of a
+ball lifts against a $\Jsh\bshapes$-injective morphism once its top and its restriction to the
+cylinder on the sphere are lifted compatibly. Two morphisms out of a sphere are connected by
+sphere homotopies if a finite sequence of sphere homotopies leads from the first to the second
+(Definition~\ref{def:sphere-chain} and Remark~\ref{rem:sphere-chain}). The section proves that if
+the equator of a morphism $v$ out of $\ssp{n+1}$ is connected to $c'$, then $v$ is connected to a
+morphism with equator $c'$ (Lemma~\ref{lem:sphere-chain-extend}), and that for a morphism
+$i\colon X\to Z$ of $\Wshto\bshapes$ every morphism $\ssp n\to Z$ is connected to one that factors
+through $i$ (Lemma~\ref{lem:sphere-chain-of-ball-lifting}). Neither lemma uses prescribed-end
+lifting.
+
+With prescribed-end lifting, let $q\colon E\to Y$ be a $\Jsh\bshapes$-injective morphism and
+$u\colon\ssp n\to E$ connected to $u'$. A morphism $\sbl n\to Y$ with boundary $q\circ u$ is
+carried forward along the sphere homotopies to one with boundary $q\circ u'$, and a lift of the
+latter with boundary $u'$ is carried back to a lift of the former with boundary $u$
+(Lemma~\ref{lem:sphere-chain-lift-back}). This gives the key lemma
+(Theorem~\ref{thm:ball-key-lemma}): a $\Jsh\bshapes$-injective morphism $q$ for which there is a
+morphism $i$ of $\Wshto\bshapes$ with $q\circ i$ in $\Wshfrom\bshapes$ is $\Ish\bshapes$-injective.
+From it follows the implication of two-out-of-three that the earlier sections do not prove: $g$
+lies in $\Wsh\bshapes$ when $g\circ f$ and $f$ do (Lemma~\ref{lem:ball-lifting-cancel-right}).
+
+For a morphism $v\colon\ssp{n+1}\to Z$, the morphism $v\circ\shemis n\circ\sbd n\colon\ssp n\to Z$
+is the \emph{equator} of $v$; it equals $v\circ\shemit n\circ\sbd n$ by condition (3) of
+Definition~\ref{def:ball-shapes}. In this section $\varepsilon$ ranges over $\{\sigma,\tau\}$,
+$\shemi\varepsilon n$ is the hemisphere $\shemis n$ or $\shemit n$, and $\cylhemi\varepsilon n$ is
+its cylinder $\cylhemis n$ or $\cylhemit n$ of Definition~\ref{def:ball-cylinders}.
+
+\begin{definition}[Cylinders on ball shapes]
+  \label{def:ball-cylinders}
+  \lean{HomotopyHypothesis.CategoryTheory.BallCylinders}
+  \leanok
+  \uses{def:ball-shapes, def:pushout}
+  Let $\bshapes$ be ball shapes in $\cat M$ (Definition~\ref{def:ball-shapes}). \emph{Cylinders}
+  on $\bshapes$ consist of, for every $n\ge0$, objects $\cylball n$ and $\cylsph n$ of $\cat M$
+  and morphisms
+  \[
+    \cylbend n0,\ \cylbend n1\colon\sbl n\to\cylball n,\qquad
+    \cylsend n0,\ \cylsend n1\colon\ssp n\to\cylsph n,\qquad
+    \cylbd n\colon\cylsph n\to\cylball n,
+  \]
+  \[
+    \cylhemis n,\ \cylhemit n\colon\cylball n\to\cylsph{n+1},\qquad
+    \cylproj n\colon\cylsph n\to\ssp n,\qquad
+    \cylcoll n\colon\cylball n\to\sbl{n+1},
+  \]
+  the \emph{bottom} and \emph{top inclusions}, the \emph{cylinders on the boundary inclusion and on
+  the hemispheres}, the \emph{projection} and the \emph{collapse}, such that for every $n\ge0$ and
+  every $e\in\{0,1\}$:
+  \begin{enumerate}
+    \item[(1)] the three equations
+      \[
+        \cylbd n\circ\cylsend ne=\cylbend ne\circ\sbd n,\qquad
+        \cylhemis n\circ\cylbend ne=\cylsend{n+1}e\circ\shemis n,\qquad
+        \cylhemit n\circ\cylbend ne=\cylsend{n+1}e\circ\shemit n
+      \]
+      hold;
+    \item[(2)] the object $\cylsph{n+1}$ with the morphisms $\cylhemis n$ and $\cylhemit n$ is a
+      pushout of $\cylbd n$ and $\cylbd n$ (Definition~\ref{def:pushout});
+    \item[(3)] $\cylcoll n\circ\cylbend n0=\ssrc n$, $\cylcoll n\circ\cylbend n1=\stgt n$ and
+      $\cylcoll n\circ\cylbd n=\ssrc n\circ\sbd n\circ\cylproj n$;
+    \item[(4)] homotopy extension: for every object $Z$ of $\cat M$, every morphism
+      $b\colon\sbl n\to Z$ and every morphism $K\colon\cylsph n\to Z$ such that
+      \[
+        K\circ\cylsend n0=b\circ\sbd n
+      \]
+      there is a morphism $G\colon\cylball n\to Z$ with
+      \[
+        G\circ\cylbend n0=b,\qquad G\circ\cylbd n=K .
+      \]
+  \end{enumerate}
+  A morphism $G\colon\cylball n\to Z$ is a \emph{homotopy of a ball} from $G\circ\cylbend n0$ to
+  $G\circ\cylbend n1$, and a morphism $K\colon\cylsph n\to Z$ is a \emph{sphere homotopy} from
+  $K\circ\cylsend n0$ to $K\circ\cylsend n1$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:ball-cylinders}
+  Condition (3) says that the collapse $\cylcoll n$ is a homotopy from $\ssrc n$ to $\stgt n$ whose
+  restriction to the cylinder on the boundary factors through the projection $\cylproj n$: the
+  homotopy is constant on the boundary sphere. The definition asks nothing more of $\cylproj n$; in
+  particular it does not ask $\cylproj n\circ\cylsend ne=\id_{\ssp n}$, which no proof in this
+  chapter uses. Nor does it contain a reversal of sphere homotopies: the sequences of sphere
+  homotopies of Remark~\ref{rem:sphere-chain} run forward only.
+\end{remark}
+
+\begin{definition}[Prescribed-end lifting]
+  \label{def:prescribed-end-lifting}
+  \lean{HomotopyHypothesis.CategoryTheory.BallCylinders.HasPrescribedEndLifting}
+  \leanok
+  \uses{def:ball-cylinders, def:ball-families, def:injective}
+  Let $\bshapes$ be ball shapes in $\cat M$ with cylinders (Definition~\ref{def:ball-cylinders}).
+  The cylinders have \emph{prescribed-end lifting} if for every $\Jsh\bshapes$-injective morphism
+  $q\colon E\to Y$ of $\cat M$ (Definitions~\ref{def:ball-families} and~\ref{def:injective}),
+  every $n\ge0$ and all morphisms $G\colon\cylball n\to Y$, $K\colon\cylsph n\to E$ and
+  $a\colon\sbl n\to E$ with
+  \[
+    q\circ K=G\circ\cylbd n,\qquad q\circ a=G\circ\cylbend n1,\qquad
+    K\circ\cylsend n1=a\circ\sbd n,
+  \]
+  there is a morphism $G'\colon\cylball n\to E$ with
+  \[
+    q\circ G'=G,\qquad G'\circ\cylbd n=K,\qquad G'\circ\cylbend n1=a .
+  \]
+\end{definition}
+
+\begin{remark}
+  \label{rem:prescribed-end-lifting}
+  The prescribed end is the top: the homotopy of a ball $G$ lifts with the given top $a$ and the
+  given sphere homotopy $K$ on the boundary, and the bottom $G'\circ\cylbend n0$ of the lift is not
+  prescribed. Prescribed-end lifting is not a condition of
+  Definition~\ref{def:ball-cylinders}, so that the results that do not use it, such as
+  Lemmas~\ref{lem:sphere-chain-extend} and~\ref{lem:sphere-chain-of-ball-lifting}, hold for every
+  choice of cylinders. It is used to carry lifts back along sphere homotopies
+  (Lemma~\ref{lem:sphere-chain-lift-back}), and through that lemma by the key lemma
+  (Theorem~\ref{thm:ball-key-lemma}), by cancellation on the right
+  (Lemma~\ref{lem:ball-lifting-cancel-right}) and by the recognition theorem for ball shapes
+  (Theorem~\ref{thm:ball-recognition}).
+\end{remark}
+
+\begin{definition}[Morphisms connected by sphere homotopies]
+  \label{def:sphere-chain}
+  \lean{HomotopyHypothesis.CategoryTheory.BallCylinders.IsConnected}
+  \leanok
+  \uses{def:ball-cylinders}
+  Let $\bshapes$ be ball shapes in $\cat M$ with cylinders (Definition~\ref{def:ball-cylinders}),
+  $Z$ an object of $\cat M$ and $n\ge0$. The relation \emph{connected by sphere homotopies} on the
+  morphisms $\ssp n\to Z$ is the smallest relation such that:
+  \begin{enumerate}
+    \item[(1)] every morphism $u\colon\ssp n\to Z$ is connected to $u$;
+    \item[(2)] if $u$ is connected to $u'$ and $K\colon\cylsph n\to Z$ is a sphere homotopy with
+      $K\circ\cylsend n0=u'$, then $u$ is connected to $K\circ\cylsend n1$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}
+  \label{rem:sphere-chain}
+  A \emph{sequence of sphere homotopies from $u$ to $u'$} consists of $m\ge1$ sphere homotopies
+  $K_1,\dots,K_m\colon\cylsph n\to Z$ with
+  \[
+    K_1\circ\cylsend n0=u,\qquad K_j\circ\cylsend n1=K_{j+1}\circ\cylsend n0\ \ (1\le j<m),
+    \qquad K_m\circ\cylsend n1=u'.
+  \]
+  Unwinding the two clauses of Definition~\ref{def:sphere-chain}, $u$ is connected to $u'$
+  exactly when $u=u'$ or there is a sequence of sphere homotopies from $u$ to $u'$. Every sphere
+  homotopy runs from its bottom to its top, and the relation need not be symmetric.
+\end{remark}
+
+\begin{lemma}[Extending sphere homotopies over the two hemispheres]
+  \label{lem:sphere-chain-extend}
+  \lean{HomotopyHypothesis.CategoryTheory.BallCylinders.IsConnected.extend}
+  \leanok
+  \uses{def:ball-cylinders, def:sphere-chain}
+  Let $\bshapes$ be ball shapes in $\cat M$ with cylinders, $Z$ an object of $\cat M$, $n\ge0$,
+  $c,c'\colon\ssp n\to Z$ morphisms such that $c$ is connected to $c'$ by sphere homotopies
+  (Definition~\ref{def:sphere-chain}), and $v\colon\ssp{n+1}\to Z$ a morphism with
+  $v\circ\shemis n\circ\sbd n=c$. Then there is a morphism $v'\colon\ssp{n+1}\to Z$ such that $v$
+  is connected to $v'$ and $v'\circ\shemis n\circ\sbd n=c'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:sphere-chain, def:ball-cylinders, def:ball-shapes}
+  \leanok
+  We induct along the two clauses of Definition~\ref{def:sphere-chain}, for the morphisms $c'$ to
+  which $c$ is connected. For clause (1), $c'=c$, take $v'=v$.
+
+  For clause (2), $c$ is connected to $c_1$, $K\colon\cylsph n\to Z$ is a sphere homotopy with
+  $K\circ\cylsend n0=c_1$, and $c'=K\circ\cylsend n1$. By the induction hypothesis $v$ is
+  connected to some $v_1$ with $v_1\circ\shemis n\circ\sbd n=c_1$.
+
+  Step 1: extension over both hemispheres. Since $\shemis n\circ\sbd n=\shemit n\circ\sbd n$
+  (Definition~\ref{def:ball-shapes}(3)), $K\circ\cylsend n0=v_1\circ\shemi\varepsilon n\circ\sbd n$
+  for both $\varepsilon$. Homotopy extension (Definition~\ref{def:ball-cylinders}(4)) gives
+  $G^\varepsilon\colon\cylball n\to Z$ with $G^\varepsilon\circ\cylbend n0=v_1\circ\shemi\varepsilon n$
+  and $G^\varepsilon\circ\cylbd n=K$.
+
+  Step 2: gluing. Since $G^\sigma\circ\cylbd n=K=G^\tau\circ\cylbd n$, condition (2) gives
+  $L\colon\cylsph{n+1}\to Z$ with $L\circ\cylhemi\varepsilon n=G^\varepsilon$ for both
+  $\varepsilon$.
+
+  Step 3: $L$ starts at $v_1$. By condition (1), for both $\varepsilon$,
+  \[
+    L\circ\cylsend{n+1}0\circ\shemi\varepsilon n=L\circ\cylhemi\varepsilon n\circ\cylbend n0
+    =G^\varepsilon\circ\cylbend n0=v_1\circ\shemi\varepsilon n,
+  \]
+  so $L\circ\cylsend{n+1}0=v_1$ by the uniqueness clause of Definition~\ref{def:ball-shapes}(3).
+  Clause (2) of Definition~\ref{def:sphere-chain}, for the sphere homotopy $L$, connects $v$ to
+  $v'=L\circ\cylsend{n+1}1$.
+
+  Step 4: the equator of $v'$. By condition (1), used twice,
+  \[
+    v'\circ\shemis n\circ\sbd n=L\circ\cylhemis n\circ\cylbend n1\circ\sbd n
+    =G^\sigma\circ\cylbend n1\circ\sbd n=G^\sigma\circ\cylbd n\circ\cylsend n1
+    =K\circ\cylsend n1=c'.
+  \]
+\end{proof}
+
+\begin{lemma}[Spheres in the target of a morphism with cells to the image]
+  \label{lem:sphere-chain-of-ball-lifting}
+  \lean{HomotopyHypothesis.CategoryTheory.BallCylinders.exists_isConnected_of_hasBallLifting}
+  \leanok
+  \uses{def:ball-cylinders, def:sphere-chain, def:ball-lifting-halves}
+  Let $\bshapes$ be ball shapes in $\cat M$ with cylinders (Definition~\ref{def:ball-cylinders})
+  and $i\colon X\to Z$ a morphism of $\cat M$ in $\Wshto\bshapes$
+  (Definition~\ref{def:ball-lifting-halves}). For every $n\ge0$ and every morphism
+  $u\colon\ssp n\to Z$ there is a morphism $u'\colon\ssp n\to X$ such that $u$ is connected to
+  $i\circ u'$ by sphere homotopies (Definition~\ref{def:sphere-chain}).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:sphere-chain-extend, def:ball-shapes, def:ball-cylinders, def:ball-lifting-halves,
+    def:ball-cell, def:sphere-chain}
+  \leanok
+  Induction on $n$, for all $u$ at once.
+
+  Case $n=0$. The sphere $\ssp 0$ is initial (Definition~\ref{def:ball-shapes}(2)). Let
+  $u'\colon\ssp 0\to X$ be the unique morphism; then $u=i\circ u'$, both being morphisms
+  $\ssp 0\to Z$, and $u$ is connected to $u$ by clause (1) of Definition~\ref{def:sphere-chain}.
+
+  Case $n+1$. Let $u\colon\ssp{n+1}\to Z$.
+
+  Step 1: the equator. By the induction hypothesis, applied to $u\circ\shemis n\circ\sbd n$, there
+  is $c\colon\ssp n\to X$ such that $u\circ\shemis n\circ\sbd n$ is connected to $i\circ c$.
+  Lemma~\ref{lem:sphere-chain-extend}, for $c'=i\circ c$ and $v=u$, gives $u_1\colon\ssp{n+1}\to Z$
+  such that $u$ is connected to $u_1$ and $u_1\circ\shemis n\circ\sbd n=i\circ c$; then also
+  $u_1\circ\shemit n\circ\sbd n=i\circ c$, by Definition~\ref{def:ball-shapes}(3).
+
+  Step 2: the hemispheres. For both $\varepsilon$, the pair $(c,u_1\circ\shemi\varepsilon n)$ is a
+  lifting problem for $i$, and $i$ lies in $\Wshto\bshapes$: there are
+  $a_\varepsilon\colon\sbl n\to X$ with $a_\varepsilon\circ\sbd n=c$ and a cell $H_\varepsilon$
+  from $u_1\circ\shemi\varepsilon n$ to $i\circ a_\varepsilon$ (Definition~\ref{def:ball-cell}).
+
+  Step 3: gluing along the collapse. By condition (3) of Definition~\ref{def:ball-cylinders}, for
+  both $\varepsilon$,
+  \[
+    H_\varepsilon\circ\cylcoll n\circ\cylbd n=H_\varepsilon\circ\ssrc n\circ\sbd n\circ\cylproj n
+    =u_1\circ\shemi\varepsilon n\circ\sbd n\circ\cylproj n=i\circ c\circ\cylproj n,
+  \]
+  so condition (2) gives $L\colon\cylsph{n+1}\to Z$ with
+  $L\circ\cylhemi\varepsilon n=H_\varepsilon\circ\cylcoll n$ for both $\varepsilon$.
+
+  Step 4: the ends of $L$. Since $a_\sigma\circ\sbd n=c=a_\tau\circ\sbd n$,
+  Definition~\ref{def:ball-shapes}(3) gives $u'\colon\ssp{n+1}\to X$ with
+  $u'\circ\shemi\varepsilon n=a_\varepsilon$. By conditions (1) and (3) of
+  Definition~\ref{def:ball-cylinders}, for both $\varepsilon$,
+  \[
+    L\circ\cylsend{n+1}0\circ\shemi\varepsilon n=H_\varepsilon\circ\cylcoll n\circ\cylbend n0
+    =H_\varepsilon\circ\ssrc n=u_1\circ\shemi\varepsilon n,
+  \]
+  \[
+    L\circ\cylsend{n+1}1\circ\shemi\varepsilon n=H_\varepsilon\circ\cylcoll n\circ\cylbend n1
+    =H_\varepsilon\circ\stgt n=i\circ a_\varepsilon=i\circ u'\circ\shemi\varepsilon n,
+  \]
+  so $L\circ\cylsend{n+1}0=u_1$ and $L\circ\cylsend{n+1}1=i\circ u'$, by the uniqueness clause of
+  Definition~\ref{def:ball-shapes}(3). Clause (2) of Definition~\ref{def:sphere-chain}, applied to
+  $u$ connected to $u_1$ and the sphere homotopy $L$, connects $u$ to $i\circ u'$.
+\end{proof}
+
+\begin{lemma}[Lifts carried back along sphere homotopies]
+  \label{lem:sphere-chain-lift-back}
+  \lean{HomotopyHypothesis.CategoryTheory.BallCylinders.IsConnected.lift_back}
+  \leanok
+  \uses{def:ball-cylinders, def:prescribed-end-lifting, def:sphere-chain, def:ball-families,
+    def:injective}
+  Let $\bshapes$ be ball shapes in $\cat M$ with cylinders that have prescribed-end lifting
+  (Definitions~\ref{def:ball-cylinders} and~\ref{def:prescribed-end-lifting}), $q\colon E\to Y$ a
+  $\Jsh\bshapes$-injective morphism of $\cat M$ (Definitions~\ref{def:ball-families}
+  and~\ref{def:injective}), $n\ge0$, $u,u'\colon\ssp n\to E$ morphisms such that $u$ is connected
+  to $u'$ by sphere homotopies (Definition~\ref{def:sphere-chain}), and $b\colon\sbl n\to Y$ a
+  morphism with $b\circ\sbd n=q\circ u$. Then there is a morphism $b'\colon\sbl n\to Y$ with
+  $b'\circ\sbd n=q\circ u'$ such that for every morphism $a'\colon\sbl n\to E$ with
+  $a'\circ\sbd n=u'$ and $q\circ a'=b'$ there is a morphism $a\colon\sbl n\to E$ with
+  $a\circ\sbd n=u$ and $q\circ a=b$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:sphere-chain, def:ball-cylinders, def:prescribed-end-lifting}
+  \leanok
+  We induct along the two clauses of Definition~\ref{def:sphere-chain}, for the morphisms $u'$ to
+  which $u$ is connected, with $b$ fixed. For clause (1), $u'=u$: take $b'=b$, and for $a'$ as in
+  the statement take $a=a'$.
+
+  For clause (2), $u$ is connected to $u_1$, $K\colon\cylsph n\to E$ is a sphere homotopy with
+  $K\circ\cylsend n0=u_1$, and $u'=K\circ\cylsend n1$. By the induction hypothesis there is
+  $b_1\colon\sbl n\to Y$ with $b_1\circ\sbd n=q\circ u_1$ such that every
+  $a_1\colon\sbl n\to E$ with $a_1\circ\sbd n=u_1$ and $q\circ a_1=b_1$ gives a morphism $a$ as in
+  the statement.
+
+  Step 1: forward, in $Y$. Since $q\circ K\circ\cylsend n0=q\circ u_1=b_1\circ\sbd n$, homotopy
+  extension (Definition~\ref{def:ball-cylinders}(4)) gives $G\colon\cylball n\to Y$ with
+  $G\circ\cylbend n0=b_1$ and $G\circ\cylbd n=q\circ K$. Put $b'=G\circ\cylbend n1$. By
+  condition (1) of Definition~\ref{def:ball-cylinders},
+  \[
+    b'\circ\sbd n=G\circ\cylbd n\circ\cylsend n1=q\circ K\circ\cylsend n1=q\circ u'.
+  \]
+
+  Step 2: back, in $E$. Let $a'\colon\sbl n\to E$ with $a'\circ\sbd n=u'$ and $q\circ a'=b'$. The
+  three equations $q\circ K=G\circ\cylbd n$, $q\circ a'=G\circ\cylbend n1$ and
+  $K\circ\cylsend n1=a'\circ\sbd n$ hold, so prescribed-end lifting
+  (Definition~\ref{def:prescribed-end-lifting}) gives $G'\colon\cylball n\to E$ with
+  $q\circ G'=G$ and $G'\circ\cylbd n=K$; its third property, $G'\circ\cylbend n1=a'$, is not used.
+  The bottom $a_1=G'\circ\cylbend n0$ of $G'$ satisfies, by condition (1),
+  \[
+    a_1\circ\sbd n=G'\circ\cylbd n\circ\cylsend n0=K\circ\cylsend n0=u_1,\qquad
+    q\circ a_1=G\circ\cylbend n0=b_1,
+  \]
+  and the property of $b_1$ gives $a$.
+\end{proof}
+
+\begin{theorem}[The key lemma]
+  \label{thm:ball-key-lemma}
+  \lean{HomotopyHypothesis.CategoryTheory.BallCylinders.inj_bdryFamily_of_hasBallLifting_comp}
+  \leanok
+  \uses{def:ball-cylinders, def:prescribed-end-lifting, def:ball-families, def:injective,
+    def:ball-lifting-halves}
+  Let $\bshapes$ be ball shapes in $\cat M$ with cylinders that have prescribed-end lifting
+  (Definitions~\ref{def:ball-cylinders} and~\ref{def:prescribed-end-lifting}), $q\colon E\to Y$ a
+  $\Jsh\bshapes$-injective morphism of $\cat M$ (Definitions~\ref{def:ball-families}
+  and~\ref{def:injective}) and $i\colon X\to E$ a morphism of $\cat M$ such that $i$ lies in
+  $\Wshto\bshapes$ and $q\circ i$ lies in $\Wshfrom\bshapes$
+  (Definition~\ref{def:ball-lifting-halves}). Then $q$ is $\Ish\bshapes$-injective.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:sphere-chain-of-ball-lifting, lem:sphere-chain-lift-back,
+    lem:ball-lifting-trivial-fibration}
+  \leanok
+  Let $(u,b)$ be a square from $\sbd n$ to $q$: morphisms $u\colon\ssp n\to E$ and
+  $b\colon\sbl n\to Y$ with $q\circ u=b\circ\sbd n$. We find $a\colon\sbl n\to E$ with
+  $a\circ\sbd n=u$ and $q\circ a=b$.
+
+  Step 1: sphere homotopies to the image of $i$. Lemma~\ref{lem:sphere-chain-of-ball-lifting}, for
+  $i$, gives $u'\colon\ssp n\to X$ such that $u$ is connected to $i\circ u'$ by sphere homotopies.
+
+  Step 2: forward. Lemma~\ref{lem:sphere-chain-lift-back}, for $u$ connected to $i\circ u'$ and for
+  $b$, gives $b'\colon\sbl n\to Y$ with $b'\circ\sbd n=q\circ i\circ u'$ such that every
+  $a''\colon\sbl n\to E$ with $a''\circ\sbd n=i\circ u'$ and $q\circ a''=b'$ gives a morphism $a$
+  as required.
+
+  Step 3: a lift at $i\circ u'$. Lemma~\ref{lem:ball-lifting-trivial-fibration}(1), for $q$, $i$
+  and the pair $(u',b')$, gives $a''\colon\sbl n\to E$ with $a''\circ\sbd n=i\circ u'$ and
+  $q\circ a''=b'$.
+
+  Step 4: back. Step 2, applied to $a''$, gives $a$ with $a\circ\sbd n=u$ and $q\circ a=b$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:ball-key-lemma}
+  The key lemma uses no degeneracies and no concatenation or reversal of cells, and $q$ is lifted
+  against the source inclusions only. This is why $q\circ i$ is asked to lie in $\Wshfrom\bshapes$:
+  in Lemma~\ref{lem:ball-lifting-trivial-fibration}(1) the cell runs from the image
+  $q\circ i\circ a'$ to $b'$, so the square to be lifted is a square from $\ssrc n$, and its lift
+  ends at a lift of $(i\circ u',b')$. With a cell from $b'$ to $q\circ i\circ a'$ only, the square
+  would be one from $\stgt n$, and $q$ would need the right lifting property against the target
+  inclusions.
+\end{remark}
+
+\begin{lemma}[Cancellation on the right]
+  \label{lem:ball-lifting-cancel-right}
+  \lean{HomotopyHypothesis.CategoryTheory.BallCylinders.hasBallLifting_cancel_right}
+  \leanok
+  \uses{def:ball-degeneracies, def:ball-concatenation, def:ball-cylinders,
+    def:prescribed-end-lifting, def:ball-families, def:cell-factorizations,
+    def:family-cell-complex, def:ball-lifting}
+  Let $\bshapes$ be ball shapes in $\cat M$ with degeneracies and concatenation of cells
+  (Definitions~\ref{def:ball-degeneracies} and~\ref{def:ball-concatenation}) and with cylinders
+  that have prescribed-end lifting (Definitions~\ref{def:ball-cylinders}
+  and~\ref{def:prescribed-end-lifting}), such that $\Jsh\bshapes$ has cell factorizations
+  (Definitions~\ref{def:ball-families} and~\ref{def:cell-factorizations}) and every relative
+  $\Jsh\bshapes$-cell complex (Definition~\ref{def:family-cell-complex}) lies in $\Wsh\bshapes$
+  (Definition~\ref{def:ball-lifting}). If $f\colon X\to Y$ and $g\colon Y\to Z$ are morphisms of
+  $\cat M$ such that $g\circ f$ and $f$ lie in $\Wsh\bshapes$, then $g$ lies in $\Wsh\bshapes$.
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:ball-key-lemma, lem:ball-lifting-halves, lem:ball-lifting-comp,
+    lem:ball-lifting-injective, def:cell-factorizations}
+  \leanok
+  Step 1: the factorization. Since $\Jsh\bshapes$ has cell factorizations, $g=p\circ j$ with
+  $j\colon Y\to V$ a relative $\Jsh\bshapes$-cell complex and $p\colon V\to Z$ a
+  $\Jsh\bshapes$-injective morphism. By hypothesis $j$ lies in $\Wsh\bshapes$, so $j\circ f$ does,
+  by concatenation (Lemma~\ref{lem:ball-lifting-comp}); and $p\circ(j\circ f)=g\circ f$ lies in
+  $\Wsh\bshapes$.
+
+  Step 2: the key lemma. By Lemma~\ref{lem:ball-lifting-halves}, $j\circ f$ lies in
+  $\Wshto\bshapes$ and $p\circ(j\circ f)$ in $\Wshfrom\bshapes$. Theorem~\ref{thm:ball-key-lemma},
+  for $q=p$ and $i=j\circ f$, makes $p$ $\Ish\bshapes$-injective, so $p$ lies in $\Wsh\bshapes$, by
+  the degeneracies (Lemma~\ref{lem:ball-lifting-injective}).
+
+  Step 3: the composite. $g=p\circ j$ lies in $\Wsh\bshapes$, by
+  Lemma~\ref{lem:ball-lifting-comp}.
+\end{proof}

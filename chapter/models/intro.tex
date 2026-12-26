@@ -1,0 +1,121 @@
+% Chapter "Models": opening prose. The sections follow in models.tex,
+% attaching.tex, complexes.tex, boundaries.tex, submodels.tex, limits.tex, chains.tex,
+% reflection.tex, colimits.tex, presentable.tex, existence.tex, flatten.tex and completion.tex.
+
+This chapter defines the models of a globular extension, attachments of cells
+to a model, relative cell complexes and boundary models, and proves four
+existence theorems: every presheaf has a reflection into models
+(Theorem~\ref{thm:reflection}); every chain of models has a colimit in the
+category of models, and every such colimit is computed objectwise
+(Theorem~\ref{thm:model-chain-objectwise}); cells can be attached to every
+model along any cell data (Theorem~\ref{thm:attachment-exists}); and boundary
+models exist in every dimension (Theorem~\ref{thm:boundary-model-exists}).
+The category of models is complete and cocomplete
+(Theorems~\ref{thm:model-limits} and~\ref{thm:model-colimits}), its
+colimits over a directed set are computed objectwise
+(Theorem~\ref{thm:model-directed-colimit}), and it is locally finitely
+presentable (Theorem~\ref{thm:models-lfp}): globe models, boundary models and
+the models presented by finite systems of generators and relations are finitely
+presentable, and every model is a colimit over a directed set of presented
+models (Section~\ref{sec:models-presentable}).
+It then proves two theorems about relative cell complexes. A chain of relative
+cell complexes indexed by the natural numbers composes to one relative cell
+complex, with control of the stage at which each cell is attached
+(Theorem~\ref{thm:flatten}). Over a globular completion, attaching cells adds
+exactly the attached cells: every relative cell complex is injective at every
+object, and every cell of its target is exactly one cell of the base or one
+attached cell (Theorems~\ref{thm:completion-complex-injective}
+and~\ref{thm:completion-complex-cells}).
+Throughout, $\gext E$ is a globular extension
+(Definition~\ref{def:globular-extension}) with functor
+$\incl\colon\Glob\to\gext E$, and the letter $\gext E$ also denotes its
+underlying small category. A model of $\gext E$ is a presheaf on $\gext E$
+that sends every globular sum to the corresponding globular product: the
+vertex of a colimit of a table diagram in $\gext E$ goes to the limit of the
+sets over that diagram (Definition~\ref{def:model}). When $\gext E$ is a
+coherator, its models are Grothendieck $\infty$-groupoids. No property of
+$\gext E$ beyond its being a globular extension is used in this chapter,
+except in Lemma~\ref{lem:tabular-injective-cells}, which assumes $\gext E$
+tabular, and in Section~\ref{sec:models-completion}, about globular
+completions.
+
+The cells, parallel pairs and boundary data of a model are those of its
+underlying presheaf (Section~\ref{sec:presheaf-cells}): an $n$-cell is an
+element at the $n$-globe, and its boundary datum is the point $\modbdzero$
+when $n=0$ and the parallel pair formed by its source and its target when
+$n>0$. Cells are attached to a model along boundary data
+(Section~\ref{sec:models-attaching}), and a relative cell complex is a chain
+of attachments, indexed by the natural numbers, together with a colimit of
+the chain in the category of models (Section~\ref{sec:models-complexes}).
+A presentation of a relative cell complex comes with the index set of its
+attached cells and with its stages, in which the elements of the target lie;
+later chapters state with them which cells a relative cell complex attaches,
+and at which stage.
+Globe models, which represent cells, and boundary models, which represent
+boundary data, are treated in Section~\ref{sec:models-boundaries}. A
+sub-presheaf of a presheaf on $\gext E$ is closed under amalgamation if it
+contains every element whose restrictions along the legs of a colimit cocone
+of a table diagram lie in it; the sub-presheaves of a model closed under
+amalgamation are its submodels, and they are exactly its sub-presheaves that
+are models (Section~\ref{sec:models-submodels}).
+
+The existence theorems rest on one characterization: the models of $\gext E$
+are the presheaves that send the finite cocone data $\modtabdata{\gext E}$,
+formed by the chosen colimit cocones of the table diagrams, to limits
+(Lemma~\ref{lem:model-iff-sends-to-limits}). For finite cocone data in a small
+category, Chapter~\ref{ch:prerequisites} proves that the colimit of a diagram of
+presheaves over a directed set sends them to limits when the diagram satisfies
+two conditions, and that every presheaf has a reflection into the presheaves
+that send them to limits, constructed by the small object argument for orthogonality. At the
+cocone data $\modtabdata{\gext E}$ the first result shows that the colimit in
+presheaves of a diagram of models over a directed set, in particular of a chain
+of models, is a model (Sections~\ref{sec:models-limits}
+and~\ref{sec:models-chains}), and the second gives the reflection into models
+(Section~\ref{sec:models-reflection}), through which arbitrary colimits of
+models are formed (Section~\ref{sec:models-colimits}). Limits of models are
+those of presheaves (Section~\ref{sec:models-limits}).
+Cells are attached to a model $X$ along cell data $K$ by adjoining formal
+cells to $X$ in the category of presheaves, which gives an auxiliary presheaf
+$\modfcpsh XK$, and reflecting $\modfcpsh XK$ into models. The boundary model
+of dimension $n+1$ is obtained from the boundary model of dimension $n$ by
+attaching two $n$-cells along its universal boundary datum
+(Section~\ref{sec:models-existence}), so the boundary model of dimension $n$ is
+a relative cell complex over the empty model that attaches two $k$-cells at
+each step $k<n$ (Lemma~\ref{lem:boundary-model-complex}). Composites of relative cell complexes
+are built from enlargements of a presentation, which attach the old cells
+together with new ones: a union of a sequence of enlargements, the insertion
+of an attachment made at the target, and the scheduling of its cells on the
+stages (Section~\ref{sec:models-flatten}). Over a globular completion, an
+attachment is tested against a single model, the nerve of a globular set, and
+the base and attached cells generate a submodel onto which the attachment
+retracts (Section~\ref{sec:models-completion}).
+
+Five features of the treatment are design choices. First, an attachment of
+cells is defined by a universal property of the morphisms out of it, stated
+with boundary data in the base model, and not as a pushout of a coproduct of
+boundary inclusions $S\to\Dm n$ of boundary models
+(Definition~\ref{def:boundary-inclusion}). Boundary models exist
+(Theorem~\ref{thm:boundary-model-exists}), and when coproducts of them and of
+globe models exist in the category of models, the two definitions agree
+(Remark~\ref{rem:model-attachment-pushout}); this agreement is not
+formalized. Second, no limit of sets is constructed: the model condition is
+the universal property of a limit of sets
+(Remark~\ref{rem:model-globular-product}). In the category of models the
+chapter constructs the colimits of chains, the reflections of presheaves, the
+attachments and the boundary models, each as a presheaf together with a proof
+of its universal property; it constructs no pushout and no coproduct of
+models. The colimit of a relative cell complex is part of its data, and a
+boundary model of dimension $n$ is defined by the universal property of
+representing boundary data of dimension $n$
+(Remark~\ref{rem:model-boundary-model}). Third, the presheaf $\modfcpsh XK$
+with formal cells adjoined is auxiliary: its universal property is among all
+presheaves, it is not shown to be a model, and the attachment of the cells of $K$ to
+$X$ is its reflection (Remark~\ref{rem:formal-cell-presheaf}). Fourth,
+relative cell complexes are indexed by the natural numbers, not by ordinals
+(Remark~\ref{rem:model-complex-omega}), and so are their composites
+(Theorem~\ref{thm:flatten}); the presentations of ordinal length of
+Chapter~\ref{ch:transfinite} give the same relative cell complexes
+(Corollary~\ref{cor:transfinite-iff}). Fifth, the results about models of a globular
+completion are proved without an equivalence between these models and
+globular sets: globular sets appear only in the nerve, the test model
+(Section~\ref{sec:models-completion}).

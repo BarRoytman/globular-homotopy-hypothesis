@@ -1,0 +1,1688 @@
+% Section "Cylinders of pairs" of the chapter "Relative cylinders".
+% Lean: HomotopyHypothesis/RelativeCylinder/PairCylinder.lean, PairCylinderStages.lean,
+% SubPairSubterms.lean, PairStageIncl.lean, PairStageCells.lean, PairCylStage.lean,
+% PairCylStageStepCells.lean, PairCylStageStepFaces.lean, PairCylStageSources.lean,
+% PairCylStageStepDef.lean, PairCylStageStep.lean, PairCylStageStepUniv.lean,
+% PairCylStageChain.lean, PairCylStageColimit.lean, PairCylStageColimitUniv.lean,
+% PairCylStageColimitPres.lean, PairCylinderExists.lean, PairCylinderMap.lean, PairCylinderSub.lean.
+% The lemmas on sub-pairs and morphisms of pairs that this section cites (lem:pair-datum-restrict,
+% lem:pair-datum-extend, lem:values-pair-morphism) are stated in Section sec:relcylinders-values
+% (SubPairRestrict.lean, SubPairs.lean, ValuesAlong.lean).
+\section{Cylinders of pairs}
+\label{sec:relcylinders-paircylinders}
+
+This section defines the cylinder of a pair relative to a filler set, states that for a consistent
+filler set it exists exactly when the filler set is defined at the occurrences in the proper faces
+of the attached cells outside the subcomplex, defines the maps of cylinders along morphisms of
+pairs, and compares the cylinder of a pair with the cylinder of a sub-pair through such a map. A pair is relative to a model $B$, its base; the cylinder is a complex relative to
+$B$, constructed as the colimit of the chain $B\to Z=C_0\to C_1\to\cdots$, whose members $C_i$ are
+the cylinder stages, one for each step of the presentation of $Z$. Pairs of complexes are the pairs
+relative to the empty model.
+
+Throughout the section, $\Theta$ is a globular completion, $\gext E$ a presented extension over
+$\Theta$ with composition operations $\cops$ on its globular extension,
+and $\Phi$ a filler set on $\gext E$
+(Definition~\ref{def:filler-set}); each statement repeats these hypotheses. For a model $B$ of
+$\gext E$ and a pair $(Z,A)$ over $\gext E$ relative to $B$ (Definition~\ref{def:complex-pair}),
+with base map $i_Z\colon B\to Z$, we write $I$ for the set of indices of the presentation of $i_Z$
+(Definition~\ref{def:presented-complex}), so that $A\subseteq I$, and $z_a$ for the attached cell of
+an index $a\in I$. A cylinder datum $d=(f_0,f_1,x)$ for $(Z,A)$ in a model $Y$ has bottom $f_0$, top
+$f_1$, with $f_0\circ i_Z=f_1\circ i_Z$, and components $x_a$, $a\in I\setminus A$
+(Definition~\ref{def:pair-cylinder-datum}); its image
+under a morphism of models $g\colon Y\to Y'$ is
+\[
+  \dimg gd=\bigl(g\circ f_0,\ g\circ f_1,\ (g(x_a))_{a\in I\setminus A}\bigr).
+\]
+Values $\dval dz$ and compatibility are taken relative to $\Phi$
+(Definitions~\ref{def:pair-values} and~\ref{def:pair-compatible}).
+
+\subsection{The definition}
+
+\begin{definition}[Cylinders of pairs]
+  \label{def:pair-cylinder}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylinder}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:complex-pair, def:presented-complex, def:pair-cylinder-datum, def:pair-compatible,
+    def:pair-datum-cells, def:attaches-exactly}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension,
+  $\Phi$ a filler set on $\gext E$, $B$ a model of $\gext E$, and $(Z,A)$ a pair over $\gext E$
+  relative to $B$, with base map $i_Z\colon B\to Z$, where $Z$ has the set of indices $I$ and the
+  attached cells $z_a$, $a\in I$. A \emph{cylinder of $(Z,A)$ relative to $\Phi$} consists of a
+  complex $C$ over $\gext E$ relative to $B$, with base map $i_C\colon B\to C$ and presentation
+  $Q_C$ of $i_C$, and a cylinder datum $d_C=(\beta',\theta',\nu)$ for $(Z,A)$ in $C$, such that the
+  following conditions hold.
+  \begin{enumerate}
+    \item[(o)] The base map of $C$ is $i_C=\beta'\circ i_Z$.
+    \item[(i)] The datum $d_C$ is compatible relative to $\Phi$.
+    \item[(ii)] For every model $Y$ of $\gext E$ and every cylinder datum $d=(f_0,f_1,x)$ for
+      $(Z,A)$ in $Y$ that is compatible relative to $\Phi$, there is exactly one morphism of models
+      $g\colon C\to Y$ that carries $d_C$ to $d$ (Definition~\ref{def:pair-cylinder-datum}(3)),
+      that is, with
+      \[
+        g\circ\beta'=f_0,\qquad g\circ\theta'=f_1,\qquad g(\nu_a)=x_a\quad\text{for every }a\in
+        I\setminus A.
+      \]
+    \item[(iii)] The presentation $Q_C$ attaches exactly
+      (Definition~\ref{def:attaches-exactly}), with stage clauses that hold at every step, the
+      family of cells of $d_C$ (Definition~\ref{def:pair-datum-cells}), indexed by the disjoint
+      union of $I$ and two copies of $I\setminus A$, whose members are the cells $\beta'(z_a)$ for
+      $a\in I$, and the cells $\theta'(z_a)$ and $\nu_a$ for $a\in I\setminus A$.
+  \end{enumerate}
+  Let $C$ be a cylinder of $(Z,A)$ relative to $\Phi$. For a cell $z$ of $Z$, the \emph{canonical
+  cell} of $C$ at $z$ is the value $\dval{d_C}z$ when it is defined. A morphism of models
+  $H\colon C\to Y$ is called a \emph{homotopy from $H\circ\beta'$ to $H\circ\theta'$ fixing $A$}
+  relative to $\Phi$, and its \emph{value} at a cell $z$ of $Z$ is the value of $\dimg H{d_C}$ at
+  $z$, written $\dval Hz$, when it is defined.
+\end{definition}
+
+\begin{remark}[The base and the attached cells of a cylinder of a pair]
+  \label{rem:pair-cylinder-cells}
+  By condition~(o), the base $B$ enters $C$ through the bottom; since
+  $\beta'\circ i_Z=\theta'\circ i_Z$ (Definition~\ref{def:pair-cylinder-datum}), also
+  $i_C=\theta'\circ i_Z$. For a pair of complexes, $B$ is the empty model, and condition~(o) holds
+  for every complex $C$, since there is exactly one morphism of models out of the empty model
+  (Remark~\ref{rem:empty-model-initial}). For $a\in A$ the bottom and the top of a cylinder datum
+  agree at $z_a$ (Definition~\ref{def:pair-cylinder-datum}), so $\theta'(z_a)=\beta'(z_a)$.
+  Condition~(iii) attaches this cell once, under the index $a$ of the first summand. The cells of
+  the family in condition~(iii) are indexed: the bijection of Definition~\ref{def:attaches-exactly}
+  is a bijection between the indices of $Q_C$ and the disjoint union, so a cell that happened to
+  occur under two members of the disjoint union would be attached twice. A morphism $g$ carries
+  $d_C$ to $d$ exactly when $\dimg g{d_C}=d$. The values $\dval{d_C}z$ use the normal form of the
+  cells of $Z$ relative to the base (Theorem~\ref{thm:relative-normal-form}); this is where the
+  hypothesis that $\Theta$ is a globular completion enters the definition.
+\end{remark}
+
+\begin{remark}[Cylinders defined by a universal property]
+  \label{rem:pair-cylinder-universal}
+  A cylinder of a pair is defined by its universal property~(ii) together with a
+  presentation~(iii). Its existence is Theorem~\ref{thm:pair-cylinder-exists}. The construction
+  occurs only in Definition~\ref{def:cylinder-stage-zero} and in the proofs of
+  Lemmas~\ref{lem:cylinder-stage-step} and~\ref{lem:cylinder-of-stages}; later results read it
+  only through the statements of the subsection ``Existence'': the proof of
+  Lemma~\ref{lem:cylinder-bottom-source-complex} of Chapter~\ref{ch:globecylinders} uses
+  Definitions~\ref{def:cylinder-stage-zero} and~\ref{def:cylinder-stage-step} and
+  Lemmas~\ref{lem:cylinder-stage-step} and~\ref{lem:cylinder-of-stages}
+  (Remark~\ref{rem:cylinder-stages}), and every other result uses only~(ii) and~(iii). Two cylinders
+  of a pair are isomorphic through their lifts (Lemma~\ref{lem:pair-cylinder-compare}). The
+  canonical cells are
+  the values of the datum $d_C$, which are defined for every cylinder datum
+  (Definition~\ref{def:pair-values}). Read with Definition~\ref{def:pair-compatible},
+  condition~(ii) says that a morphism of models out of the cylinder is the same as a bottom, a top
+  and components subject to a condition on each component. The values of a homotopy $H$ are the
+  values of $\dimg H{d_C}$, and Lemma~\ref{lem:pair-cylinder-homotopy-values} shows that they are
+  the images under $H$ of the canonical cells.
+\end{remark}
+
+\begin{definition}[The lift of a compatible datum]
+  \label{def:pair-cylinder-lift}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylinder.lift}
+  \leanok
+  \uses{def:pair-cylinder, def:pair-cylinder-datum, def:pair-compatible}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$, and $C$ a cylinder of $(Z,A)$
+  relative to $\Phi$ with datum $d_C$. Let $Y$ be a model of $\gext E$ and $d$ a cylinder datum for
+  $(Z,A)$ in $Y$ that is compatible relative to $\Phi$. The \emph{lift} of $d$ is the morphism of
+  models $\rclift Cd\colon C\to Y$ that condition~(ii) of Definition~\ref{def:pair-cylinder}
+  provides, the morphism $g$ that carries $d_C$ to $d$.
+\end{definition}
+
+\begin{lemma}[Morphisms out of a cylinder of a pair]
+  \label{lem:pair-cylinder-values}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylinder.lift_carries,
+    HomotopyHypothesis.Globular.FillerSet.PairCylinder.lift_unique,
+    HomotopyHypothesis.Globular.FillerSet.PairCylinder.hom_ext}
+  \leanok
+  \uses{def:pair-cylinder, def:pair-cylinder-lift, def:pair-cylinder-datum, def:pair-compatible}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ with the set of indices $I$, $C$
+  a cylinder of $(Z,A)$ relative to $\Phi$ with datum $d_C=(\beta',\theta',\nu)$, and $Y$ a model of
+  $\gext E$.
+  \begin{enumerate}
+    \item[(a)] For every cylinder datum $d$ for $(Z,A)$ in $Y$ that is compatible relative to
+      $\Phi$, the lift $\rclift Cd$ of $d$ carries $d_C$ to $d$.
+    \item[(b)] For every cylinder datum $d$ for $(Z,A)$ in $Y$ that is compatible relative to
+      $\Phi$ and every morphism of models $g\colon C\to Y$ that carries $d_C$ to $d$, we have
+      $g=\rclift Cd$.
+    \item[(c)] Let $g,g'\colon C\to Y$ be morphisms of models with
+      \[
+        g\circ\beta'=g'\circ\beta',\qquad g\circ\theta'=g'\circ\theta',\qquad
+        g(\nu_a)=g'(\nu_a)\quad\text{for every }a\in I\setminus A.
+      \]
+      Then $g=g'$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{cor:compatible-image, lem:pair-cylinder-datum}
+  Parts~(a) and~(b) restate condition~(ii) of Definition~\ref{def:pair-cylinder} for the lift of
+  Definition~\ref{def:pair-cylinder-lift}: the lift is the morphism that condition~(ii) provides,
+  and condition~(ii) says that it is the only morphism carrying $d_C$ to $d$.
+
+  For~(c), put $d=\dimg g{d_C}$. The datum $d_C$ is compatible by condition~(i), so $d$ is
+  compatible by Corollary~\ref{cor:compatible-image}; this is where condition~(i) is used. The
+  morphism $g$ carries $d_C$ to $d$ (Lemma~\ref{lem:pair-cylinder-datum}(b)), and $g'$ carries $d_C$
+  to $d$ because the three hypotheses say that $g'$ and $g$ agree on the bottom, the top and the
+  components of $d_C$. By~(b), $g=\rclift Cd$ and $g'=\rclift Cd$.
+\end{proof}
+
+\begin{lemma}[Two cylinders of a pair are isomorphic]
+  \label{lem:pair-cylinder-compare}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylinder.lift_self,
+    HomotopyHypothesis.Globular.FillerSet.PairCylinder.lift_comp_lift}
+  \leanok
+  \uses{def:pair-cylinder, def:pair-cylinder-lift}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, and $(Z,A)$ a pair over $\gext E$ relative to $B$.
+  \begin{enumerate}
+    \item[(1)] For every cylinder $C$ of $(Z,A)$ relative to $\Phi$ with datum $d_C$, the lift
+      $\rclift C{d_C}$ is the identity of $C$.
+    \item[(2)] For all cylinders $C$ and $C'$ of $(Z,A)$ relative to $\Phi$ with data $d_C$ and
+      $d_{C'}$,
+      \[
+        \rclift{C'}{d_C}\circ\rclift C{d_{C'}}=\id_C .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-cylinder-values}
+  The data $d_C$ and $d_{C'}$ are compatible by condition~(i) of
+  Definition~\ref{def:pair-cylinder}, so their lifts are defined. Both parts use the uniqueness of
+  Lemma~\ref{lem:pair-cylinder-values}(b). (1) The identity of $C$ carries $d_C$ to $d_C$. (2) By
+  Lemma~\ref{lem:pair-cylinder-values}(a), the lift $\rclift C{d_{C'}}$ carries $d_C$ to $d_{C'}$
+  and the lift $\rclift{C'}{d_C}$ carries $d_{C'}$ to $d_C$, so their composite carries $d_C$ to
+  $d_C$. It is therefore $\rclift C{d_C}$, which is $\id_C$ by~(1).
+\end{proof}
+
+Applied to $(C,C')$ and to $(C',C)$, part~(2) of Lemma~\ref{lem:pair-cylinder-compare} shows that
+the lifts $\rclift C{d_{C'}}$ and $\rclift{C'}{d_C}$ are inverse isomorphisms of models, which
+carry the data of $C$ and $C'$ to each other.
+
+\begin{lemma}[Values of a homotopy]
+  \label{lem:pair-cylinder-homotopy-values}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylinder.value_lift}
+  \leanok
+  \uses{def:pair-cylinder, def:pair-values, def:pair-cylinder-datum}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$, $C$ a cylinder of $(Z,A)$
+  relative to $\Phi$ with datum $d_C$, $Y$ a model of $\gext E$ and $H\colon C\to Y$ a morphism of
+  models. Let $z$ be a $k$-cell of $Z$, and suppose that the canonical cell of $C$ at $z$ is
+  defined, $\dval{d_C}z=c$ for a $(k+1)$-cell $c$ of $C$. Then the value of $H$ at $z$ is defined,
+  and
+  \[
+    \dval Hz=H(c).
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:values-natural}
+  The value of $H$ at $z$ is the value of $\dimg H{d_C}$ at $z$
+  (Definition~\ref{def:pair-cylinder}). Lemma~\ref{lem:values-natural}(a), applied to the datum
+  $d_C$ and the morphism $H$, says that this value is defined and equals $H(\dval{d_C}z)=H(c)$.
+\end{proof}
+
+\begin{remark}[Values of a homotopy for a consistent filler set]
+  \label{rem:pair-cylinder-homotopy-values}
+  When $\Phi$ is consistent, the value $\dval Hz$ runs from the conjugate of $H(\beta'(z))$ by the
+  values of $H$ to $H(\theta'(z))$. In other words, $\dimg H{d_C}$ is compatible at $z$ and its
+  faces. This follows from
+  Theorem~\ref{thm:values-defined}(b), which makes the compatible datum $d_C$ compatible at $z$ and
+  its faces when $\dval{d_C}z$ is defined, and from Lemma~\ref{lem:values-natural}(b), which carries
+  this compatibility along $H$. The formalization does not
+  state it as a separate result.
+\end{remark}
+
+\subsection{Existence}
+
+The condition of the existence theorem concerns the occurrences in the proper faces of the attached
+cells outside the subcomplex.
+
+\begin{definition}[Filler sets defined at the faces of a pair]
+  \label{def:defined-at-faces}
+  \lean{HomotopyHypothesis.Globular.FillerSet.DefinedAtFaces}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:complex-pair, def:iterated-face, def:defined-at-occurrences}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, and $(Z,A)$ a pair over $\gext E$ relative to $B$ with the set of indices $I$.
+  The filler set $\Phi$ is \emph{defined at the faces of $(Z,A)$} if the following holds. Let
+  $a\in I\setminus A$, let $k$ be the dimension of $z_a$, let $i<k$, and let $y$ be the source
+  $\src_i(z_a)$ or the target $\tgt_i(z_a)$ of $z_a$ in dimension $i$
+  (Definition~\ref{def:iterated-face}). Then $\Phi$ is defined at the occurrences of $y$
+  (Definition~\ref{def:defined-at-occurrences}).
+\end{definition}
+
+\begin{remark}[The condition on faces]
+  \label{rem:defined-at-faces}
+  The condition looks at the proper faces of the attached cells $z_a$, $a\notin A$, and not at the
+  cells $z_a$ themselves: an attached cell is its own only subterm
+  (Lemma~\ref{lem:subterm-basic}(b)), so it has no occurrence. A face that lies in $\subon ZA$ has
+  no occurrence outside $\subon ZA$ (Theorem~\ref{thm:membership}), so only the faces outside
+  $\subon ZA$ contribute. For a consistent filler set and a compatible cylinder datum,
+  Theorem~\ref{thm:values-defined} turns the condition into the statement that the values at the
+  proper faces of the cells $z_a$, $a\notin A$, outside $\subon ZA$ are defined. In the
+  formalization the faces are indexed by a dimension $i<k$ and a label, source or target, as in
+  Definition~\ref{def:iterated-face}.
+\end{remark}
+
+The construction compares occurrences in a sub-pair with occurrences in the pair. For a closed set
+$G$ of indices of a complex $Z$ relative to $B$, the subcomplex $\subon ZG$ of the pair $(Z,G)$ is
+regarded as a complex relative to $B$, with inclusion $j_G\colon\subon ZG\to Z$
+(Definition~\ref{def:complex-subcomplex}).
+
+\begin{lemma}[Occurrences in a subcomplex]
+  \label{lem:sub-pair-subterms}
+  \lean{HomotopyHypothesis.Globular.FillerSet.exists_eq_subcomplexIncl_of_isSubterm,
+    HomotopyHypothesis.Globular.FillerSet.isSubterm_subPairIncl_iff}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-complex, def:closed-index-set,
+    def:complex-subcomplex, def:subterm, def:generated-cell}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $B$ a model
+  of $\gext E$, $Z$ a complex over $\gext E$ relative to $B$ and $G$ a closed set of indices of $Z$.
+  Let $\subon ZG$ be the subcomplex of the pair $(Z,G)$ regarded as a complex relative to $B$, with
+  inclusion $j_G\colon\subon ZG\to Z$ (Definition~\ref{def:complex-subcomplex}), and let $z$ be a
+  cell of $\subon ZG$.
+  \begin{enumerate}
+    \item[(a)] Every subterm of $j_G(z)$ in $Z$ is $j_G(y)$ for a subterm $y$ of $z$ in
+      $\subon ZG$.
+    \item[(b)] Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$ a generator and
+      $u\colon\trep T\to\subon ZG$ a morphism of models. Then $\gcell Xu$ is a subterm of $z$ in
+      $\subon ZG$ if and only if $\gcell X{j_G\circ u}$ is a subterm of $j_G(z)$ in $Z$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:presented-cellular, thm:membership, lem:factor-through-base}
+  The extension $\gext E$ is cellular (Lemma~\ref{lem:presented-cellular}), so the subcomplex is a
+  complex. The inclusion $j_G$ sends every element to itself, so it is injective, and its image is
+  $\subon ZG$. Since $\gcell Xu=u(\outp X)$ (Definition~\ref{def:generated-cell}),
+  $j_G(\gcell Xu)=\gcell X{j_G\circ u}$ for every morphism of models $u\colon\trep T\to\subon ZG$.
+
+  (a) By induction on the derivation of the subterm (Definition~\ref{def:subterm}). For the first
+  rule, $j_G(z)$ is the image of the subterm $z$ of $z$. For the second rule, let $\gcell Xf$ be a
+  subterm of $j_G(z)$, with $f\colon\trep T\to Z$, such that $\gcell Xf=j_G(y)$ for a subterm $y$ of
+  $z$, and let $f(e)$ be one of its members. The cell $\gcell Xf$ lies in $\subon ZG$, so every
+  member $f(e')$ lies in $\subon ZG$ (Theorem~\ref{thm:membership}(2) for the pair $(Z,G)$), and
+  $f=j_G\circ f'$ for a morphism of models $f'\colon\trep T\to\subon ZG$
+  (Lemma~\ref{lem:factor-through-base}, $j_G$ being injective with image $\subon ZG$). Then
+  $j_G(\gcell X{f'})=\gcell Xf=j_G(y)$, so $\gcell X{f'}=y$ is a subterm of $z$, its member $f'(e)$
+  is a subterm of $z$, and $f(e)=j_G(f'(e))$.
+
+  (b) ``Only if'': by induction on the derivation, $j_G$ sends subterms of $z$ to subterms of
+  $j_G(z)$, since it sends a generated cell $\gcell{X'}{f'}$ to $\gcell{X'}{j_G\circ f'}$ and its
+  members $f'(e)$ to the members $j_G(f'(e))$. ``If'': by~(a), $\gcell X{j_G\circ u}=j_G(y)$ for a
+  subterm $y$ of $z$, and $y=\gcell Xu$ since $j_G$ is injective.
+\end{proof}
+
+For a pair $(Z,A)$ and a closed set $G\supseteq A$, the next lemma reads
+Lemma~\ref{lem:sub-pair-subterms} for the filler set: it compares the occurrences of a cell of the
+sub-pair $(\subon ZG,\idxrestr AG)$ (Definition~\ref{def:sub-pair}) with those of its image in $Z$.
+
+\begin{lemma}[Occurrences on a sub-pair]
+  \label{lem:sub-pair-occurrences}
+  \lean{HomotopyHypothesis.Globular.FillerSet.definedAtOccurrences_subPair_iff}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:complex-pair, def:closed-index-set, def:sub-pair, def:defined-at-occurrences}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$, and $G$ a closed set of indices
+  of $Z$ containing $A$, with sub-pair $(\subon ZG,\idxrestr AG)$ and inclusion
+  $j_G\colon\subon ZG\to Z$. For every cell $z$ of $\subon ZG$, the filler set $\Phi$ is defined at
+  the occurrences of $z$ relative to the sub-pair if and only if it is defined at the occurrences of
+  $j_G(z)$ relative to $(Z,A)$ (Definition~\ref{def:defined-at-occurrences}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:sub-pair-subterms, thm:membership, lem:factor-through-base,
+    lem:complex-subcomplex-closed}
+  The occurrences of $z$ in $\subon ZG$ and of $j_G(z)$ in $Z$ correspond under
+  $(X,u)\mapsto(X,j_G\circ u)$. This map sends occurrences to occurrences
+  (Lemma~\ref{lem:sub-pair-subterms}(b)). It is onto. Let $(X,u)$ be an occurrence of $j_G(z)$.
+  Then $\gcell Xu=j_G(y)$ for a subterm $y$ of $z$ (Lemma~\ref{lem:sub-pair-subterms}(a)), so
+  $\gcell Xu$ lies in $\subon ZG$. Every member of $\gcell Xu$ then lies in $\subon ZG$
+  (Theorem~\ref{thm:membership}(2) for the pair $(Z,G)$), and $u=j_G\circ u'$ for a morphism of
+  models $u'\colon\trep T\to\subon ZG$ (Lemma~\ref{lem:factor-through-base}, $j_G$ being
+  injective with image $\subon ZG$); by Lemma~\ref{lem:sub-pair-subterms}(b), $(X,u')$ is an
+  occurrence of $z$. For corresponding occurrences $(X,u')$ and $(X,j_G\circ u')$, a cell $u'(e)$
+  lies in the subcomplex of the sub-pair if and only if $j_G(u'(e))$ lies in $\subon ZA$
+  (Lemma~\ref{lem:complex-subcomplex-closed}(2), which uses $A\subseteq G$). Applied to
+  $\gcell X{u'}$, whose image is $\gcell X{j_G\circ u'}$, this shows that the one lies outside the
+  subcomplex of the sub-pair exactly when the other lies outside $\subon ZA$; applied to the cells
+  $u'(e)$, it shows that their markings $\tpre{u'}{\subon{(\subon ZG)}{\idxrestr AG}}$ and
+  $\tpre{(j_G\circ u')}{\subon ZA}$ are the same marking of $T$. So $\Phi$ is defined at the marked
+  generators of the occurrences of $z$ outside the subcomplex of the sub-pair if and only if it is
+  defined at those of the occurrences of $j_G(z)$ outside $\subon ZA$.
+\end{proof}
+
+The cylinder of a pair is obtained as the colimit of a chain with one member for each step of the
+presentation of $Z$. For $i\ge0$, let $G_i$ be the set formed by $A$ and the indices of step less
+than $i$ (Definition~\ref{def:pair-stage-set}); Lemma~\ref{lem:pair-stage-closed} shows that it is
+closed, and the sub-pair on $G_i$ is the stage of $(Z,A)$ at $i$ (Definition~\ref{def:pair-stage}).
+The member of the chain at $i$ is a cylinder stage (Definition~\ref{def:cylinder-stage}): a model
+$C_i$ with a morphism $\iota_i\colon Z\to C_i$ and a compatible datum for the stage at $i$ whose
+bottom is $\iota_i$ read on $\subon Z{G_i}$, universal among such data. So the whole of $Z$ is in
+the bottom from the start, and a step adds the top cells and the middle cells of the indices of one
+step of the presentation of $Z$. Definition~\ref{def:stage-inclusion},
+Corollary~\ref{cor:stage-restriction} and Lemmas~\ref{lem:pair-stage-union}
+and~\ref{lem:stage-new-cells} compare consecutive stages. Definition~\ref{def:cylinder-stage-zero}
+gives the first cylinder stage, $Z$ itself. Definition~\ref{def:cylinder-stage-sources} forms, in a
+cylinder stage at $i$, the sources of the middle cells of step $i$, and a step between cylinder
+stages (Definition~\ref{def:cylinder-stage-step}) attaches the top cells and then the middle cells
+along these sources. Lemma~\ref{lem:cylinder-stage-step} gives each cylinder stage from the previous
+one, and Lemma~\ref{lem:cylinder-of-stages} gives the cylinder from the chain.
+
+\begin{definition}[The sets of the stages]
+  \label{def:pair-stage-set}
+  \lean{HomotopyHypothesis.Globular.FillerSet.stageSet}
+  \leanok
+  \uses{def:presented-extension, def:complex-pair, def:index-truncation}
+  Let $\Theta$ be a globular extension, $\gext E$ a presented extension over $\Theta$, $B$ a model
+  of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ with presentation $Q$ and set of
+  indices $I=\modidx Q$, and $i\ge0$. The \emph{set of the stage $i$} of $(Z,A)$ is the union
+  \[
+    G_i=A\cup\idxbelow i=A\cup\{\,a\in I\mid\stepof a<i\,\}
+  \]
+  of $A$ and the set of the indices of step less than $i$ (Definition~\ref{def:index-truncation}).
+\end{definition}
+
+\begin{lemma}[The sets $G_i$ are closed]
+  \label{lem:pair-stage-closed}
+  \lean{HomotopyHypothesis.Globular.FillerSet.isClosedSet_stageSet,
+    HomotopyHypothesis.Globular.FillerSet.sub_stageSet}
+  \leanok
+  \uses{def:presented-extension, def:complex-pair, def:pair-stage-set, def:closed-index-set}
+  Let $\Theta$ be a globular extension, $\gext E$ a presented extension over $\Theta$, $B$ a model
+  of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$, and $i\ge0$. Then the set $G_i$ of
+  the stage $i$ of $(Z,A)$ (Definition~\ref{def:pair-stage-set}) is closed
+  (Definition~\ref{def:closed-index-set}) and contains $A$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:closed-union-truncation, lem:stages-submodels}
+  The set $A$ is closed because $(Z,A)$ is a pair (Definition~\ref{def:complex-pair}), and the set
+  of indices of step less than $i$ is closed by Lemma~\ref{lem:stages-submodels}(2). A union of
+  closed sets is closed (Lemma~\ref{lem:closed-union-truncation}(1)). The inclusion
+  $A\subseteq G_i$ holds by definition.
+\end{proof}
+
+\begin{remark}[The sets $G_i$ in the formalization]
+  \label{rem:pair-stage-sets}
+  The formalization writes $G_i$ as the union of the family of two sets indexed by the truth values,
+  so that Lemma~\ref{lem:closed-union-truncation}(1), stated for families, applies directly. For
+  $i=0$ no index has step less than $0$, so $G_0=A$. Every index $a$ lies in $G_{\stepof a+1}$, and
+  $G_i\subseteq G_{i+1}$.
+\end{remark}
+
+\begin{definition}[The stages of a pair]
+  \label{def:pair-stage}
+  \lean{HomotopyHypothesis.Globular.FillerSet.stagePair,
+    HomotopyHypothesis.Globular.FillerSet.stagePairIdxOf}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:complex-pair, def:pair-stage-set,
+    def:sub-pair}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $B$ a model
+  of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ with presentation $Q$, and $i\ge0$.
+  \begin{enumerate}
+    \item[(1)] The \emph{stage} of $(Z,A)$ at $i$ is the sub-pair $(\subon Z{G_i},\idxrestr A{G_i})$
+      of $(Z,A)$ on the set $G_i$ (Definitions~\ref{def:pair-stage-set} and~\ref{def:sub-pair}),
+      with inclusion $j_{G_i}\colon\subon Z{G_i}\to Z$ and index map $k_{G_i}$ from the indices of
+      $\subpres Q{G_i}$ to those of $Q$.
+    \item[(2)] For an index $a\in G_i$, the index $a$ \emph{read in the stage} is the index $t_a$ of
+      $\subpres Q{G_i}$ with $k_{G_i}(t_a)=a$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:presented-cellular, lem:pair-stage-closed, lem:complex-subcomplex-indices}
+  The extension $\gext E$ is cellular (Lemma~\ref{lem:presented-cellular}) and $G_i$ is closed
+  (Lemma~\ref{lem:pair-stage-closed}), so the sub-pair on $G_i$ is defined. The index map
+  $k_{G_i}$ is a bijection onto $G_i$ (Lemma~\ref{lem:complex-subcomplex-indices}(2)), so $t_a$
+  exists and is unique.
+\end{proof}
+
+\begin{definition}[Cylinder stages]
+  \label{def:cylinder-stage}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylStage}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:complex-pair, def:pair-stage, def:sub-pair, def:pair-cylinder-datum, def:pair-compatible}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$, and $i\ge0$, with the stage
+  $(\subon Z{G_i},\idxrestr A{G_i})$ of $(Z,A)$ at $i$ and its inclusion $j_{G_i}\colon\subon
+  Z{G_i}\to Z$ (Definition~\ref{def:pair-stage}). A \emph{cylinder stage at $i$} of $(Z,A)$
+  relative to $\Phi$ consists of a model $C$ of $\gext E$, a morphism of models
+  $\iota\colon Z\to C$ and a cylinder datum $d$ for the sub-pair on $G_i$ in $C$ with bottom
+  $\iota\circ j_{G_i}$ (Definition~\ref{def:pair-cylinder-datum}), such that the following two
+  conditions hold.
+  \begin{enumerate}
+    \item[(i)] The datum $d$ is compatible relative to $\Phi$.
+    \item[(ii)] For every model $Y$ of $\gext E$, every morphism of models $f_0\colon Z\to Y$ and
+      every cylinder datum $e$ for the sub-pair on $G_i$ in $Y$ with bottom $f_0\circ j_{G_i}$ that
+      is compatible relative to $\Phi$, there is exactly one morphism of models $g\colon C\to Y$ with
+      $g\circ\iota=f_0$ that carries $d$ to $e$.
+  \end{enumerate}
+\end{definition}
+
+A cylinder stage carries no presentation of its model. Its bottom is all of $Z$, through $\iota$,
+while its top and its components are those of the stage at $i$, the sub-pair on $G_i$.
+
+\begin{definition}[The first cylinder stage]
+  \label{def:cylinder-stage-zero}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylStage.zero,
+    HomotopyHypothesis.Globular.FillerSet.stageZeroDatumIn}
+  \leanok
+  \uses{def:cylinder-stage, def:pair-stage, def:sub-pair, def:pair-cylinder-datum, def:filler-set}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, and $(Z,A)$ a pair over $\gext E$ relative to $B$. The \emph{first cylinder
+  stage} is $Z$, with $\iota=\id_Z$ and the datum $(j_{G_0},j_{G_0},\varnothing)$ for the sub-pair on
+  $G_0=A$; it is a cylinder stage at $0$ (Definition~\ref{def:cylinder-stage}).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:complex-subcomplex-indices, lem:agree-on-submodel-on, lem:presheaf-hom-ext,
+    lem:model-chain-elt, lem:stages-submodels, lem:submodel-on-least}
+  The sub-pair on $A$ is $(\subon ZA,\idxrestr AA)$. Every index of $\subon ZA$ is mapped into $A$
+  by the index map (Lemma~\ref{lem:complex-subcomplex-indices}(1)), so $\idxrestr AA$ is the set of
+  all indices of $\subon ZA$, and a cylinder datum for the sub-pair has no components. So
+  $(j_{G_0},j_{G_0},\varnothing)$ is a cylinder datum, with bottom $\id_Z\circ j_{G_0}$, and
+  condition~(i) of Definition~\ref{def:cylinder-stage} holds vacuously.
+
+  For condition~(ii), let $f_0\colon Z\to Y$ and let $e=(f_0\circ j_{G_0},f_1,\varnothing)$ be a
+  cylinder datum for the sub-pair in a model $Y$. Its bottom and top agree on the base and at the
+  attached cell of every index of $\idxrestr AA$ (Definition~\ref{def:pair-cylinder-datum}), hence on
+  the subcomplex $\subon{(\subon ZA)}{\idxrestr AA}$ of the sub-pair
+  (Lemma~\ref{lem:agree-on-submodel-on}). That subcomplex contains every cell of $\subon ZA$: every
+  cell lies in some stage of the presentation (Lemma~\ref{lem:model-chain-elt}), the elements of a
+  stage lie in the submodel on the indices of the earlier steps (Lemma~\ref{lem:stages-submodels}(1)),
+  and that submodel is contained in the submodel on all indices, which is the subcomplex
+  (Lemma~\ref{lem:submodel-on-least}). Hence $f_1=f_0\circ j_{G_0}$
+  (Lemma~\ref{lem:presheaf-hom-ext}), and $f_0$ carries the datum to $e$. A morphism $g$ with
+  $g\circ\id_Z=f_0$ is $f_0$. Compatibility of $e$ is not used.
+\end{proof}
+
+\begin{definition}[Consecutive stages]
+  \label{def:stage-inclusion}
+  \lean{HomotopyHypothesis.Globular.FillerSet.stagePairIncl,
+    HomotopyHypothesis.Globular.FillerSet.stagePairIdx,
+    HomotopyHypothesis.Model.PairCylDatum.stageRestrict}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:complex-pair, def:pair-stage, def:sub-pair,
+    def:pair-cylinder-datum}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $B$ a model
+  of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ with presentation $Q$ and set of
+  indices $I$, and $i\ge0$. Let $G_i$ and $G_{i+1}$ be the sets of the stages $i$ and $i+1$, and for
+  $G\in\{G_i,G_{i+1}\}$ let $(\subon ZG,\idxrestr AG)$ be the sub-pair of $(Z,A)$ on $G$, the stage
+  at $i$ or at $i+1$, with inclusion $j_G\colon\subon ZG\to Z$ and index map $k_G$ from the indices
+  of the presentation $\subpres QG$ of $\subon ZG$ to $I$ (Definitions~\ref{def:pair-stage}
+  and~\ref{def:sub-pair}).
+  \begin{enumerate}
+    \item[(1)] The \emph{inclusion of consecutive stages} is the morphism of models
+      $\stincl i\colon\subon Z{G_i}\to\subon Z{G_{i+1}}$ that sends every element to itself.
+    \item[(2)] For an index $t$ of $\subpres Q{G_i}$, the index $t$ \emph{read in
+      $\subon Z{G_{i+1}}$} is the index $\bar t$ of $\subpres Q{G_{i+1}}$ with
+      $k_{G_{i+1}}(\bar t)=k_{G_i}(t)$.
+    \item[(3)] Let $Y$ be a model of $\gext E$ and $d=(f_0,f_1,x)$ a cylinder datum for the sub-pair
+      on $G_{i+1}$ in $Y$. The \emph{restriction} of $d$ to the sub-pair on $G_i$ is the cylinder
+      datum
+      \[
+        \dres d{G_i}=\bigl(f_0\circ\stincl i,\ f_1\circ\stincl i,\
+        (x_{\bar t})_{t\notin\idxrestr A{G_i}}\bigr)
+      \]
+      for $(\subon Z{G_i},\idxrestr A{G_i})$ in $Y$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-stage-closed, lem:submodel-on-least, lem:complex-subcomplex-indices}
+  The sets $G_i$ and $G_{i+1}$ are closed and contain $A$ (Lemma~\ref{lem:pair-stage-closed}), so
+  the two sub-pairs are defined, and $G_i\subseteq G_{i+1}$ (Remark~\ref{rem:pair-stage-sets}).
+  Hence $\subon Z{G_i}\subseteq\subon Z{G_{i+1}}$ by Lemma~\ref{lem:submodel-on-least}(2), so
+  $\stincl i$ is a morphism of models, and $j_{G_{i+1}}\circ\stincl i=j_{G_i}$. In~(2), the index
+  $k_{G_i}(t)$ lies in $G_i$ (Lemma~\ref{lem:complex-subcomplex-indices}(1)), hence in $G_{i+1}$,
+  and $k_{G_{i+1}}$ is a bijection onto $G_{i+1}$ (part~(2) of the same lemma); so $\bar t$ exists
+  and is unique. Write $z_t$ and $z_{\bar t}$ for the attached cells of $t$ and of $\bar t$. By
+  part~(3) of the same lemma,
+  \[
+    j_{G_{i+1}}\bigl(\stincl i(z_t)\bigr)=j_{G_i}(z_t)=z_{k_{G_i}(t)}=j_{G_{i+1}}(z_{\bar t}).
+  \]
+  Since $j_{G_{i+1}}$ sends every element to itself, $\stincl i(z_t)=z_{\bar t}$, and the two cells
+  have the same dimension. Moreover $t\in\idxrestr A{G_i}$ if and only if $k_{G_i}(t)\in A$, that
+  is, if and only if $\bar t\in\idxrestr A{G_{i+1}}$ (Definition~\ref{def:complex-subcomplex-set}).
+  So in~(3) the component $x_{\bar t}$ is defined for every $t\notin\idxrestr A{G_i}$ and has the
+  dimension of a component at $t$, and for $t\in\idxrestr A{G_i}$ the equation
+  $f_0(\stincl i(z_t))=f_1(\stincl i(z_t))$ is the equation of $d$ at $\bar t$.
+\end{proof}
+
+\begin{corollary}[Values of the restriction to the previous stage]
+  \label{cor:stage-restriction}
+  \lean{HomotopyHypothesis.Globular.FillerSet.value_stageRestrict,
+    HomotopyHypothesis.Globular.FillerSet.isCompatibleAtFaces_stageRestrict_iff,
+    HomotopyHypothesis.Globular.FillerSet.isCompatible_stageRestrict}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:complex-pair, def:pair-stage, def:stage-inclusion, def:pair-cylinder-datum, def:pair-values,
+    def:pair-compatible}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$, $i\ge0$, $Y$ a model of
+  $\gext E$ and $d$ a cylinder datum for the stage of $(Z,A)$ at $i+1$
+  (Definition~\ref{def:pair-stage}) in $Y$; values and compatibility are relative to $\Phi$. Let
+  $\stincl i\colon\subon Z{G_i}\to\subon Z{G_{i+1}}$ be the inclusion of consecutive stages and
+  $\dres d{G_i}$ the restriction of $d$ to the sub-pair on $G_i$
+  (Definition~\ref{def:stage-inclusion}).
+  \begin{enumerate}
+    \item[(a)] For every cell $z$ of $\subon Z{G_i}$, the value of $\dres d{G_i}$ at $z$ is defined
+      if and only if $\dval d{\stincl i(z)}$ is defined, and then the two are equal.
+    \item[(b)] For every cell $z$ of $\subon Z{G_i}$, the datum $\dres d{G_i}$ is compatible at $z$
+      and its faces if and only if $d$ is compatible at $\stincl i(z)$ and its faces.
+    \item[(c)] If $d$ is compatible, then so is $\dres d{G_i}$.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{lem:values-pair-morphism, lem:complex-subcomplex-closed, lem:pair-values-unfold}
+  Parts~(a) and~(b) are Lemma~\ref{lem:values-pair-morphism} for the morphism $\stincl i$ and the
+  data $\dres d{G_i}$ and $d$; we check its hypotheses. First, $\stincl i$ is a morphism of pairs. A
+  cell $z$ of $\subon Z{G_i}$ lies in the subcomplex of the sub-pair on $G_i$ if and only if
+  $j_{G_i}(z)$ lies in $\subon ZA$, by Lemma~\ref{lem:complex-subcomplex-closed}(2) and
+  $A\subseteq G_i$. For the same reason $\stincl i(z)$ lies in the subcomplex of the sub-pair on
+  $G_{i+1}$ if and only if $j_{G_{i+1}}(\stincl i(z))=j_{G_i}(z)$ lies in $\subon ZA$. Second, the
+  bottom and the top of $\dres d{G_i}$ are those of $d$ composed with $\stincl i$. Third, let
+  $t\notin\idxrestr A{G_i}$. Then $\stincl i(z_t)=z_{\bar t}$ with
+  $\bar t\notin\idxrestr A{G_{i+1}}$ (Definition~\ref{def:stage-inclusion}), so the value of $d$ at
+  $\stincl i(z_t)$ is defined and is the component $x_{\bar t}$ of $d$
+  (Lemma~\ref{lem:pair-values-unfold}(b)), which is the component of $\dres d{G_i}$ at $t$.
+
+  For~(c), let $t\notin\idxrestr A{G_i}$. Since $\bar t\notin\idxrestr A{G_{i+1}}$, the compatible
+  datum $d$ is compatible at $z_{\bar t}=\stincl i(z_t)$ and its faces
+  (Definition~\ref{def:pair-compatible}(2)). By~(b), $\dres d{G_i}$ is compatible at $z_t$ and its
+  faces.
+\end{proof}
+
+\begin{lemma}[The model $Z$ is the union of the stages]
+  \label{lem:pair-stage-union}
+  \lean{HomotopyHypothesis.Globular.FillerSet.isChainColimit_stagePairIncl}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:complex-pair, def:sub-pair,
+    def:stage-inclusion, def:chain-colimit-unbundled}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $B$ a model
+  of $\gext E$, and $(Z,A)$ a pair over $\gext E$ relative to $B$. For $i\ge0$ let
+  $j_{G_i}\colon\subon Z{G_i}\to Z$ be the inclusion of the sub-pair on $G_i$ and
+  $\stincl i\colon\subon Z{G_i}\to\subon Z{G_{i+1}}$ the inclusion of consecutive stages
+  (Definition~\ref{def:stage-inclusion}). Then the morphisms $j_{G_i}$, $i\ge0$, are a colimit
+  cocone with vertex $Z$ of the chain $(\subon Z{G_i},\stincl i)_i$
+  (Definition~\ref{def:chain-colimit-unbundled}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:model-chain-elt, lem:stages-submodels, lem:submodel-on-least, lem:presheaf-hom-ext}
+  The equations $j_{G_{i+1}}\circ\stincl i=j_{G_i}$ hold because all three morphisms send every
+  element to itself. First, every element $z\in Z(b)$, for an object $b$ of $\gext E$, lies in
+  $\subon Z{G_n}(b)$ for some $n\ge0$. Indeed $z$ lies in some stage $n$ of the presentation of $Z$
+  (Lemma~\ref{lem:model-chain-elt}), hence in the submodel on the indices of step less than $n$
+  (Lemma~\ref{lem:stages-submodels}(1)), and this submodel is contained in $\subon Z{G_n}$
+  (Lemma~\ref{lem:submodel-on-least}(2)).
+
+  Let $W$ be a model of $\gext E$ and $e_n\colon\subon Z{G_n}\to W$, $n\ge0$, morphisms of models
+  with $e_{n+1}\circ\stincl n=e_n$ for every $n$. If $z$ lies in $\subon Z{G_n}$ and in
+  $\subon Z{G_{n'}}$, then $e_n(z)=e_{n+n'}(z)=e_{n'}(z)$, by the equations from $n$ and from $n'$
+  to $n+n'$; here $G_n$ and $G_{n'}$ are contained in $G_{n+n'}$
+  (Remark~\ref{rem:pair-stage-sets}). So the map $m$ with $m(z)=e_n(z)$ for every $n$ with
+  $z\in\subon Z{G_n}(b)$ is well defined at every element. It is a morphism of presheaves, because
+  each $\subon Z{G_n}$ is a sub-presheaf of $Z$ and each $e_n$ is a morphism of presheaves, and it
+  satisfies $m\circ j_{G_n}=e_n$ by definition. A morphism $m'\colon Z\to W$ with
+  $m'\circ j_{G_n}=e_n$ for every $n$ agrees with $m$ at every element, since every element lies in
+  some $\subon Z{G_n}$; so $m'=m$ (Lemma~\ref{lem:presheaf-hom-ext}).
+\end{proof}
+
+\begin{definition}[The cells of step $i$]
+  \label{def:stage-cell-data}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairStepIdx,
+    HomotopyHypothesis.Globular.FillerSet.newStageCell,
+    HomotopyHypothesis.Globular.FillerSet.stageNewCells}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:complex-pair, def:index-truncation,
+    def:pair-stage, def:presheaf-bdry-of, def:cell-data}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $B$ a model
+  of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ with the set of indices $I$ and
+  attached cells $z_a$, and $i\ge0$.
+  \begin{enumerate}
+    \item[(1)] The set of the \emph{new indices of step $i$} is the set $N_i$ of the indices
+      $a\in I\setminus A$ with $\stepof a=i$ (Definition~\ref{def:index-truncation}).
+    \item[(2)] For $a\in N_i$, the cell $z_a$ \emph{read in the stage at $i+1$} is the attached
+      cell of the index $a$ read in the stage at $i+1$ (Definition~\ref{def:pair-stage}(2)), a cell
+      of $\subon Z{G_{i+1}}$.
+    \item[(3)] For $a\in N_i$ such that $z_a$ has positive dimension, the source and the target of
+      $z_a$ lie in $\subon Z{G_i}$, so the boundary $\modbdry z_a$
+      (Definition~\ref{def:presheaf-bdry-of}) is a boundary datum of $\subon Z{G_i}$. The
+      \emph{cell data of step $i$} are the cell data $K_i$ on $\subon Z{G_i}$ with set $N_i$, the
+      dimension of $z_a$ and the boundary datum $\modbdry z_a$ at $a\in N_i$
+      (Definition~\ref{def:cell-data}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-stage-closed, lem:submodel-on-least}
+  An index $a\in N_i$ has step less than $i+1$, so $a\in G_{i+1}$ and $a$ can be read in the stage
+  at $i+1$. Let $a\in N_i$, with $z_a$ of positive dimension. The set $G_{i+1}$ is closed
+  (Lemma~\ref{lem:pair-stage-closed}) and contains $a$, so the source and the target of $z_a$ lie in
+  the submodel on the members of $G_{i+1}$ of step less than $i$
+  (Definition~\ref{def:closed-index-set}). Each such member lies in $A$ or has step less than $i$,
+  so it lies in $G_i$, and that submodel is contained in $\subon Z{G_i}$
+  (Lemma~\ref{lem:submodel-on-least}(2)).
+\end{proof}
+
+\begin{lemma}[The step $i$ is an attachment]
+  \label{lem:stage-new-cells}
+  \lean{HomotopyHypothesis.Globular.FillerSet.isAttachment_stagePairIncl}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:complex-pair, def:stage-inclusion,
+    def:stage-cell-data, def:is-attachment}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $B$ a model
+  of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ with attached cells $z_a$, and
+  $i\ge0$. Let $N_i$ be the set of the new indices of step $i$ and $K_i$ the cell data of step $i$
+  (Definition~\ref{def:stage-cell-data}). Then the inclusion of consecutive stages
+  $\stincl i\colon\subon Z{G_i}\to\subon Z{G_{i+1}}$ (Definition~\ref{def:stage-inclusion}) attaches
+  the cells $z_a$, $a\in N_i$, read in the stage at $i+1$, to $\subon Z{G_i}$ along $K_i$
+  (Definition~\ref{def:is-attachment}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:attach-to-submodel}
+  The members of $G_{i+1}$ outside $G_i$ are the members of $N_i$: an index $a\notin A$ with
+  $\stepof a<i+1$ and $\stepof a\not<i$ has $\stepof a=i$. Apply
+  Theorem~\ref{thm:attach-to-submodel} to the presentation of $Z$, the closed set $S'=G_i$, the set
+  $S''=G_{i+1}$, the model $V=\subon Z{G_i}$ with $v=j_{G_i}$, which is injective at every object
+  and has image $\subon Z{G_i}$, the cell data $K_i$, the inclusion of $N_i$ into $I$, and the cells
+  $z_a$, whose boundaries are $j_{G_i}(\modbdry z_a)$. The theorem says that the corestriction of
+  $j_{G_i}$ to $\subon Z{G_{i+1}}$, which is $\stincl i$, attaches the cells $z_a$, read as cells
+  of $\subon Z{G_{i+1}}$, to $\subon Z{G_i}$ along $K_i$.
+\end{proof}
+
+\begin{definition}[The cells attached by step $i$]
+  \label{def:cylinder-stage-cells}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairStageCell,
+    HomotopyHypothesis.Globular.FillerSet.PairStageCell.cellIn}
+  \leanok
+  \uses{def:stage-cell-data, def:pair-stage, def:pair-cylinder-datum, def:pair-datum-cells}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $B$ a model
+  of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ with attached cells $z_a$, $i\ge0$,
+  and $N_i$ the set of the new indices of step $i$ (Definition~\ref{def:stage-cell-data}). For
+  $a\in N_i$ let $t_a$ be the index $a$ read in the stage at $i+1$
+  (Definition~\ref{def:pair-stage}(2)).
+  \begin{enumerate}
+    \item[(1)] The \emph{cylinder indices of step $i$} are the members of the disjoint union of two
+      copies of $N_i$.
+    \item[(2)] Let $Y$ be a model of $\gext E$ and $d'=(f'_0,f'_1,x')$ a cylinder datum for the
+      stage of $(Z,A)$ at $i+1$ in $Y$. The \emph{cells of step $i$} of $d'$ form the family of
+      cells of $Y$ indexed by the cylinder indices of step $i$ whose members at $a\in N_i$, in the two
+      copies, are $f'_1(z_a)$ and $x'_{t_a}$: the members of the family of cells of $d'$
+      (Definition~\ref{def:pair-datum-cells}) at the two cylinder indices of the second kind given
+      by $t_a$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[The sources of step $i$]
+  \label{def:cylinder-stage-sources}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylStage.source,
+    HomotopyHypothesis.Globular.FillerSet.PairCylStage.srcFamily}
+  \leanok
+  \uses{def:cylinder-stage, def:stage-cell-data, def:pair-stage, def:middle-cells,
+    def:conjugate-along, def:pair-values, def:ops-identity-cells}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ with attached cells $z_a$,
+  $i\ge0$, $N_i$ the set of the new indices of step $i$ (Definition~\ref{def:stage-cell-data}), and
+  $(C,\iota,d)$ a cylinder stage at $i$ (Definition~\ref{def:cylinder-stage}). Let $W_{i+1}$ be the
+  globular set of the cells of $\subon Z{G_{i+1}}$ and $A_{i+1}\subseteq W_{i+1}$ the cells of the
+  subcomplex of the sub-pair on $G_{i+1}$.
+  \begin{enumerate}
+    \item[(1)] The \emph{family of step $i$} is the family of middle cells $h_i$ for
+      $A_{i+1}\subseteq W_{i+1}$ in $C$ without bound (Definition~\ref{def:middle-cells}) whose
+      member at a cell $v$ outside $A_{i+1}$ is $\dvals d(v)$, the value of $d$ at $v$ extended by
+      identity cells (Definition~\ref{def:pair-values}(2)), when $v$ lies in $\subon Z{G_i}$, and the
+      identity cell $\idcell{\iota(v)}$ (Definition~\ref{def:ops-identity-cells}) when it does not.
+    \item[(2)] For $a\in N_i$, the \emph{source} of step $i$ at $a$ is the conjugate
+      \[
+        w_a=\cnjf{\iota(z_a)}{h_i}
+      \]
+      of $\iota(z_a)$ along $z_a$, read as a cell of $\subon Z{G_{i+1}}$, by $h_i$
+      (Definition~\ref{def:conjugate-along}). It is a cell of $C$ of the dimension of $z_a$.
+  \end{enumerate}
+\end{definition}
+
+The source $w_a$ is formed in the cylinder stage $C$, before the cells of step $i$ are attached.
+It reads $h_i$ only at the proper faces of $z_a$ (Lemma~\ref{lem:conjugate-congr}), which lie in
+$\subon Z{G_i}$ (Definition~\ref{def:stage-cell-data}), where $h_i$ is given by the values of $d$.
+At a cell $v$ of $\subon Z{G_i}$ where the value of $d$ is undefined, $\dvals d(v)$ is the identity
+cell of $\beta(v)=\iota(v)$.
+
+\begin{lemma}[The faces of the new cells and the sources]
+  \label{lem:cylinder-stage-sources}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylStage.isCompatibleAtFaces_face_new,
+    HomotopyHypothesis.Globular.FillerSet.PairCylStage.bdryOf_source,
+    HomotopyHypothesis.Globular.FillerSet.PairCylStage.map_source}
+  \leanok
+  \uses{def:cylinder-stage-sources, def:consistent-filler-set, def:defined-at-faces,
+    def:stage-cell-data, def:stage-inclusion, def:pair-compatible, def:pair-values,
+    def:presheaf-bdry-of, def:presheaf-bdry-map}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a consistent filler set on
+  $\gext E$ (Definition~\ref{def:consistent-filler-set}), $B$ a model of $\gext E$, and $(Z,A)$ a
+  pair over $\gext E$ relative to $B$ with attached cells $z_a$ such that $\Phi$ is defined at the
+  faces of $(Z,A)$ (Definition~\ref{def:defined-at-faces}). Let $i\ge0$, $N_i$ the set of the new
+  indices of step $i$, $(C,\iota,d)$ a cylinder stage at $i$ with $d=(\beta,\theta,\nu)$, and
+  $w_a$, $a\in N_i$, the sources of step $i$ (Definition~\ref{def:cylinder-stage-sources}); values
+  and compatibility are relative to $\Phi$. Let $a\in N_i$.
+  \begin{enumerate}
+    \item[(a)] Every proper face of $z_a$ is $\stincl i(y)$ for a cell $y$ of $\subon Z{G_i}$ at
+      which, with its faces, $d$ is compatible (Definition~\ref{def:pair-compatible}).
+    \item[(b)] The boundary of $w_a$ is the image under $\theta$ of the boundary datum
+      $\modbdry z_a$ of $\subon Z{G_i}$ (Definition~\ref{def:stage-cell-data}(3)):
+      \[
+        \modbdry w_a=\theta(\modbdry z_a).
+      \]
+    \item[(c)] Let $Y$ be a model of $\gext E$, $g\colon C\to Y$ a morphism of models and $D$ a
+      cylinder datum for the sub-pair on $G_{i+1}$ in $Y$ with bottom $D_0=g\circ\iota\circ
+      j_{G_{i+1}}$ such that $g$ carries $d$ to the restriction $\dres D{G_i}$
+      (Definition~\ref{def:stage-inclusion}(3)). Then $g(w_a)$ is the conjugate of $D_0(z_a)$
+      along $z_a$ by the values of $D$:
+      \[
+        g(w_a)=\cnjf{D_0(z_a)}{\dvals D}.
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:values-defined, lem:sub-pair-occurrences, cor:stage-restriction,
+    lem:values-natural, lem:pair-cylinder-datum, lem:compatible-transport,
+    lem:conjugate-faces, lem:conjugate-natural, lem:complex-subcomplex-closed, def:graded-map,
+    def:compatible-at}
+  (a) A proper face of $z_a$ is a face of its source or of its target, which lie in
+  $\subon Z{G_i}$ (Definition~\ref{def:stage-cell-data}(3)), a sub-presheaf of $Z$; so it is
+  $\stincl i(y)$ for a cell $y$ of $\subon Z{G_i}$. If $y$ lies in the subcomplex of the sub-pair on
+  $G_i$, then so do its faces, and there is nothing to show. Otherwise $\dval dy$ is defined. Indeed,
+  by Theorem~\ref{thm:values-defined}(a), which applies because $\Phi$ is consistent and $d$ is
+  compatible, it suffices that $\Phi$ be defined at the occurrences of $y$ relative to the sub-pair
+  on $G_i$, which by Lemma~\ref{lem:sub-pair-occurrences} means that $\Phi$ is defined at the
+  occurrences of the proper face $j_{G_i}(y)$ of $z_a$ relative to $(Z,A)$; this holds since $\Phi$
+  is defined at the faces of $(Z,A)$. By Theorem~\ref{thm:values-defined}(b), $d$ is compatible at
+  $y$ and its faces.
+
+  (b) Let $f_0$ and $f_1$ be the graded maps from $W_{i+1}$ to $C$ with $f_0(v)=\iota(v)$ for every
+  cell $v$, and $f_1(v)=\theta(v)$ for a cell $v$ of $\subon Z{G_i}$ and $f_1(v)=\iota(v)$ for the
+  other cells (Definition~\ref{def:graded-map}). They agree on $A_{i+1}$: a cell there lies in
+  $\subon ZA\subseteq\subon Z{G_i}$ (Lemma~\ref{lem:complex-subcomplex-closed}(2)), where
+  $\beta=\iota\circ j_{G_i}$ and $\theta$ agree (Lemma~\ref{lem:pair-cylinder-datum}(a)). The family
+  $h_i$ is compatible with $f_0$ and $f_1$ at every proper face $\stincl i(y)$ of $z_a$ outside
+  $A_{i+1}$ (Definition~\ref{def:compatible-at}). Indeed, $y$ lies outside the subcomplex of the
+  sub-pair on $G_i$, so by~(a) the family $\dvals d$ is compatible at $y$ with the graded maps
+  underlying $\beta$ and $\theta$. Along the inclusion $\stincl i$, which preserves and reflects the
+  subcomplexes, $f_0(\stincl i(v))=\beta(v)$, $f_1(\stincl i(v))=\theta(v)$ and
+  $h_i(\stincl i(v))=\dvals d(v)$ for every cell $v$ of $\subon Z{G_i}$ (outside the subcomplex, for
+  $h_i$). So Lemma~\ref{lem:compatible-transport}, applied to $\stincl i$, carries the compatibility
+  at $y$ to $h_i$ at $\stincl i(y)$. The faces of $\iota(z_a)$ are the values of $f_0$ at the faces
+  of $z_a$, so Lemma~\ref{lem:conjugate-faces}(a) gives that the faces of $w_a$ are the values of
+  $f_1$ at the faces of $z_a$. The source and the target of $z_a$ lie in $\subon Z{G_i}$, where
+  $f_1$ is $\theta$; so $\modbdry w_a=\theta(\modbdry z_a)$.
+
+  (c) Let $y$ be a cell of $\subon Z{G_i}$ with $\stincl i(y)$ a proper face of $z_a$ outside
+  $A_{i+1}$. Since $g$ carries $d$ to $\dres D{G_i}$, the restriction $\dres D{G_i}$ is $\dimg gd$
+  (Lemma~\ref{lem:pair-cylinder-datum}(c)); so the value of $D$ at $\stincl i(y)$ is the value of
+  $\dimg gd$ at $y$ (Corollary~\ref{cor:stage-restriction}(a)), which is $g(\dval dy)$
+  (Lemma~\ref{lem:values-natural}(a)), $\dval dy$ being defined by~(a). Hence
+  $\dvals D(\stincl i(y))=g(h_i(\stincl i(y)))$. Lemma~\ref{lem:conjugate-natural}, applied to $g$
+  with the graded maps $f_0$, $f_1$ of~(b), the family $h_i$ in $C$ and the family $\dvals D$ in
+  $Y$, shows that $g(w_a)$ is the conjugate of $g(\iota(z_a))=D_0(z_a)$ along $z_a$ by $\dvals D$.
+\end{proof}
+
+\begin{definition}[The cell data of a step]
+  \label{def:cylinder-stage-step-cells}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylStage.topCells,
+    HomotopyHypothesis.Globular.FillerSet.PairCylStage.midCells}
+  \leanok
+  \uses{def:cylinder-stage, def:cylinder-stage-sources, def:cell-data, def:presheaf-bdry-of,
+    def:is-attachment}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ with attached cells $z_a$,
+  $i\ge0$, $N_i$ the set of the new indices of step $i$, and $(C,\iota,d)$ a cylinder stage at $i$
+  with the sources $w_a$, $a\in N_i$, of step $i$ (Definition~\ref{def:cylinder-stage-sources}).
+  \begin{enumerate}
+    \item[(1)] The \emph{boundaries of the sources} of step $i$ are the cell data on $C$
+      (Definition~\ref{def:cell-data}) with set $N_i$, the dimension of $z_a$ and the boundary
+      datum $\modbdry w_a$ at $a$ (Definition~\ref{def:presheaf-bdry-of}).
+    \item[(2)] Let $\alpha_1\colon C\to C_1$ be a morphism of models that attaches cells $q_a$,
+      $a\in N_i$, to $C$ along the boundaries of the sources (Definition~\ref{def:is-attachment}).
+      The \emph{pairs of the sources and the top cells} are the cell data on $C_1$ with set $N_i$,
+      the dimension of $z_a$ plus one and the parallel pair $(\alpha_1(w_a),q_a)$ at $a$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:presheaf-bdry-of-map, lem:presheaf-parallel-bdry}
+  The pairs of~(2) are parallel. By condition~(1) of Definition~\ref{def:is-attachment} for
+  $\alpha_1$, $\modbdry q_a=\alpha_1(\modbdry w_a)$, which is $\modbdry\alpha_1(w_a)$
+  (Lemma~\ref{lem:presheaf-bdry-of-map}); cells with the same boundary are parallel
+  (Lemma~\ref{lem:presheaf-parallel-bdry}).
+\end{proof}
+
+\begin{definition}[Steps between cylinder stages]
+  \label{def:cylinder-stage-step}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylStage.Step,
+    HomotopyHypothesis.Globular.FillerSet.PairCylStage.Step.mor}
+  \leanok
+  \uses{def:cylinder-stage, def:cylinder-stage-step-cells, def:stage-inclusion,
+    def:pair-cylinder-datum, def:is-attachment}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ with attached cells $z_a$, and
+  $i\ge0$. Let $N_i$ be the set of the new indices of step $i$ and, for $a\in N_i$, let $t_a$ be the
+  index $a$ read in the stage at $i+1$. Let $(C,\iota,d)$ be a cylinder stage at $i$, with the
+  sources $w_a$, $a\in N_i$, of step $i$, and $(C',\iota',d')$, with $d'=(f'_0,f'_1,x')$, a
+  cylinder stage at $i+1$ (Definition~\ref{def:cylinder-stage}). A \emph{step} from $(C,\iota,d)$ to
+  $(C',\iota',d')$ consists of a model $C_1$ of $\gext E$ and morphisms of models
+  $\alpha_1\colon C\to C_1$ and $\alpha_2\colon C_1\to C'$ such that the following three
+  conditions hold.
+  \begin{enumerate}
+    \item[(1)] The morphism $\alpha_1$ attaches cells $q_a$, $a\in N_i$, to $C$ along the
+      boundaries of the sources of step $i$ (Definitions~\ref{def:cylinder-stage-step-cells}(1)
+      and~\ref{def:is-attachment}).
+    \item[(2)] The morphism $\alpha_2$ attaches the cells $x'_{t_a}$, $a\in N_i$, to $C_1$ along
+      the pairs $(\alpha_1(w_a),q_a)$ of the sources and the top cells
+      (Definition~\ref{def:cylinder-stage-step-cells}(2)).
+    \item[(3)] The composite $m=\alpha_2\circ\alpha_1$, the \emph{morphism} of the step, satisfies
+      $m\circ\iota=\iota'$ and carries $d$ to the restriction $\dres{d'}{G_i}$
+      (Definition~\ref{def:stage-inclusion}(3)).
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[The presentation of a step]
+  \label{lem:cylinder-stage-step-presentation}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylStage.Step.exists_pres}
+  \leanok
+  \uses{def:cylinder-stage-step, def:cylinder-stage-cells, def:rel-cell-complex,
+    def:attaches-exactly}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ with attached cells $z_a$, and
+  $i\ge0$. Let $(C,\iota,d)$ be a cylinder stage at $i$, $(C',\iota',d')$, with
+  $d'=(f'_0,f'_1,x')$, a cylinder stage at $i+1$, and $(C_1,\alpha_1,\alpha_2)$ a step from the
+  first to the second with morphism $m=\alpha_2\circ\alpha_1$ (Definition~\ref{def:cylinder-stage-step}).
+  Then $m$ has a presentation as a relative cell complex (Definition~\ref{def:rel-cell-complex})
+  that attaches exactly (Definition~\ref{def:attaches-exactly}), with stage clauses that hold at
+  every step, the cells of step $i$ of $d'$ (Definition~\ref{def:cylinder-stage-cells}): the cells
+  $f'_1(z_a)$ and $x'_{t_a}$ for $a\in N_i$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:one-step-presentation, thm:flatten, lem:pair-values-unfold, def:pair-compatible,
+    def:family-compatible-at}
+  The one-step presentations of $\alpha_1$ and of $\alpha_2$
+  (Definition~\ref{def:one-step-presentation}) compose to a presentation of $m$
+  (Theorem~\ref{thm:flatten}), whose indices correspond bijectively to those of the two one-step
+  presentations, two copies of $N_i$, and whose attached cells are $\alpha_2(q_a)$ and $x'_{t_a}$.
+  It remains to see that $\alpha_2(q_a)=f'_1(z_a)$. By condition~(1) of
+  Definition~\ref{def:is-attachment} for $\alpha_2$, $\tgt(x'_{t_a})=\alpha_2(q_a)$. The value of
+  $d'$ at $z_a$ is $x'_{t_a}$ (Lemma~\ref{lem:pair-values-unfold}(b)), so $z_a$ lies outside the
+  subcomplex, and $d'$ is compatible at $z_a$ (condition~(i) of Definition~\ref{def:cylinder-stage}
+  and Definition~\ref{def:pair-compatible}); so $\tgt(x'_{t_a})=f'_1(z_a)$
+  (Definition~\ref{def:family-compatible-at}).
+\end{proof}
+
+\begin{lemma}[One step of the construction]
+  \label{lem:cylinder-stage-step}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylStage.exists_next}
+  \leanok
+  \uses{def:cylinder-stage, def:cylinder-stage-step, def:consistent-filler-set,
+    def:defined-at-faces}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a consistent filler set on
+  $\gext E$ (Definition~\ref{def:consistent-filler-set}), $B$ a model of $\gext E$, and $(Z,A)$ a
+  pair over $\gext E$ relative to $B$ such that $\Phi$ is defined at the faces of $(Z,A)$
+  (Definition~\ref{def:defined-at-faces}). Let $i\ge0$ and let $(C,\iota,d)$ be a cylinder stage at
+  $i$ (Definition~\ref{def:cylinder-stage}). Then there are a cylinder stage $(C',\iota',d')$ at
+  $i+1$ and a step from $(C,\iota,d)$ to $(C',\iota',d')$ (Definition~\ref{def:cylinder-stage-step}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:cylinder-stage-sources, lem:stage-new-cells, thm:attachment-exists,
+    cor:stage-restriction, lem:pair-cylinder-datum, lem:values-natural, lem:pair-values-unfold,
+    lem:attachment-hom-ext, def:is-attachment, def:pair-compatible, def:family-compatible-at}
+  Let $Q$ be the presentation of $Z$ and $I$ its set of indices. Write $d=(\beta,\theta,\nu)$, with
+  $\beta=\iota\circ j_{G_i}$, let $N_i$ be the set of the indices $a\notin A$ of step $i$, let
+  $\stincl i\colon\subon Z{G_i}\to\subon Z{G_{i+1}}$ be the inclusion of consecutive stages, and
+  let $w_a$, $a\in N_i$, be the sources of step $i$. For $a\in N_i$ the cell $z_a$ lies in
+  $\subon Z{G_{i+1}}$, with index $t_a$ there. An index of $\subpres Q{G_{i+1}}$ outside
+  $\idxrestr A{G_{i+1}}$ is either $\bar s$ for an index $s$ of $\subpres Q{G_i}$ outside
+  $\idxrestr A{G_i}$, when its image in $I$ has step less than $i$, or $t_a$ for some $a\in N_i$
+  (Definition~\ref{def:stage-inclusion}(2)). A cylinder datum for the sub-pair on $G_{i+1}$ is
+  given by its bottom, its top, and its components at these two kinds of indices.
+
+  Step 1 (the top cells). By Theorem~\ref{thm:attachment-exists} there is a morphism of models
+  $\alpha_1\colon C\to C_1$ that attaches cells $q_a$, $a\in N_i$, to $C$ along the boundaries
+  $\modbdry w_a$. By Lemma~\ref{lem:cylinder-stage-sources}(b),
+  $\modbdry q_a=\alpha_1(\modbdry w_a)=\alpha_1(\theta(\modbdry z_a))$. So the universal property of
+  the attachment $\stincl i$ (Lemma~\ref{lem:stage-new-cells} and
+  Definition~\ref{def:is-attachment}(2)) gives a morphism of models
+  $\theta_1\colon\subon Z{G_{i+1}}\to C_1$ with
+  \[
+    \theta_1\circ\stincl i=\alpha_1\circ\theta,\qquad\theta_1(z_a)=q_a .
+  \]
+
+  Step 2 (the middle cells). By Theorem~\ref{thm:attachment-exists} there is a morphism of models
+  $\alpha_2\colon C_1\to C'$ that attaches cells $n_a$, $a\in N_i$, to $C_1$ along the parallel
+  pairs $(\alpha_1(w_a),q_a)$ (Definition~\ref{def:cylinder-stage-step-cells}(2)).
+
+  Step 3 (the next cylinder stage). Let $m=\alpha_2\circ\alpha_1$ and $\iota'=m\circ\iota$, and
+  let $d'$ be the cylinder datum for the sub-pair on $G_{i+1}$ in $C'$ with bottom
+  $\iota'\circ j_{G_{i+1}}$, top $\alpha_2\circ\theta_1$, component $m(\nu_s)$ at $\bar s$ and
+  component $n_a$ at $t_a$. Its bottom and top agree on the base and at the attached cells of the
+  indices in $\idxrestr A{G_{i+1}}$, which lie in $\subon Z{G_i}$, because $\beta$ and $\theta$ do.
+  The morphism $m$ carries $d$ to $\dres{d'}{G_i}$: the bottom and the top of $\dres{d'}{G_i}$ are
+  $m\circ\beta$ and $\alpha_2\circ\theta_1\circ\stincl i=m\circ\theta$, and its components are the
+  $m(\nu_s)$. So $\dres{d'}{G_i}=\dimg md$ (Lemma~\ref{lem:pair-cylinder-datum}(c)), and $d'$ is
+  compatible at $\stincl i(y)$ and its faces whenever $d$ is compatible at $y$ and its faces
+  (Lemma~\ref{lem:values-natural}(b) and Corollary~\ref{cor:stage-restriction}(b)). This covers the
+  cells $z_{\bar s}=\stincl i(z_s)$ and, by Lemma~\ref{lem:cylinder-stage-sources}(a), the proper
+  faces of the cells $z_a$, $a\in N_i$. At $z_a$ itself the value of $d'$ is $n_a$
+  (Lemma~\ref{lem:pair-values-unfold}(b)). Its target is $\alpha_2(q_a)=\alpha_2(\theta_1(z_a))$,
+  the top of $d'$ at $z_a$. Its source is $m(w_a)$, which is the conjugate of the bottom of $d'$ at
+  $z_a$ by the values of $d'$ by Lemma~\ref{lem:cylinder-stage-sources}(c), applied to $g=m$ and
+  $D=d'$. So $d'$ is compatible at $z_a$. Hence $d'$ is compatible, which is condition~(i) of
+  Definition~\ref{def:cylinder-stage}.
+
+  Step 4 (the universal property). Let $f_0\colon Z\to Y$ and let $e$ be a compatible cylinder
+  datum for the sub-pair on $G_{i+1}$ in a model $Y$, with bottom $e_0=f_0\circ j_{G_{i+1}}$, top
+  $e_1$ and components $e_t$. Its restriction $\dres e{G_i}$ is compatible
+  (Corollary~\ref{cor:stage-restriction}(c)) and has bottom $f_0\circ j_{G_i}$, so exactly one
+  morphism of models $g_0\colon C\to Y$ satisfies $g_0\circ\iota=f_0$ and carries $d$ to it. Then
+  $e_1\circ\stincl i=g_0\circ\theta$, so the cells $e_1(z_a)$ have the boundaries
+  $g_0(\theta(\modbdry z_a))=g_0(\modbdry w_a)$, and exactly one morphism of models
+  $g_1\colon C_1\to Y$ satisfies $g_1\circ\alpha_1=g_0$ and $g_1(q_a)=e_1(z_a)$. Then
+  $g_1\circ\theta_1=e_1$ by Lemma~\ref{lem:attachment-hom-ext}, since the two agree after
+  $\stincl i$ and at the cells $z_a$. The cell $e_{t_a}$ has target $e_1(z_a)=g_1(q_a)$, and, since
+  $e$ is compatible at $z_a$, its source is the conjugate of $e_0(z_a)$ by the values of $e$, which
+  is $g_0(w_a)=g_1(\alpha_1(w_a))$ by Lemma~\ref{lem:cylinder-stage-sources}(c), applied to
+  $g=g_0$ and $D=e$. Hence exactly one morphism of models $g_2\colon C'\to Y$ satisfies
+  $g_2\circ\alpha_2=g_1$ and $g_2(n_a)=e_{t_a}$, and $g_2$ satisfies $g_2\circ\iota'=f_0$ and
+  carries $d'$ to $e$. Conversely, let $g'\colon C'\to Y$ satisfy $g'\circ\iota'=f_0$ and carry
+  $d'$ to $e$. Then $g'\circ m$ satisfies $g'\circ m\circ\iota=f_0$ and carries $d$ to
+  $\dres e{G_i}$, so $g'\circ m=g_0$; next $g'\circ\alpha_2$ sends $q_a=\theta_1(z_a)$ to
+  $e_1(z_a)$, so $g'\circ\alpha_2=g_1$ by the uniqueness for $\alpha_1$; finally $g'=g_2$ by the
+  uniqueness for $\alpha_2$. So $(C',\iota',d')$ is a cylinder stage at $i+1$.
+
+  Step 5 (the step). The model $C_1$ with $\alpha_1$ and $\alpha_2$ is a step from $(C,\iota,d)$ to
+  $(C',\iota',d')$: $\alpha_1$ attaches the cells $q_a$ along the boundaries $\modbdry w_a$,
+  $\alpha_2$ attaches the components $n_a=x'_{t_a}$ of $d'$ at the new indices along the pairs
+  $(\alpha_1(w_a),q_a)$, and $m$ satisfies $m\circ\iota=\iota'$ and carries $d$ to
+  $\dres{d'}{G_i}$ (Step~3).
+\end{proof}
+
+\begin{definition}[Chains of cylinder stages]
+  \label{def:cylinder-stage-chain}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylStageChain,
+    HomotopyHypothesis.Globular.FillerSet.PairCylStageChain.chain}
+  \leanok
+  \uses{def:cylinder-stage, def:cylinder-stage-step, def:rel-cell-complex,
+    def:attaches-exactly, def:presentation-index, def:chain}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, and $(Z,A)$ a pair over $\gext E$ relative to $B$, with base map
+  $i_Z\colon B\to Z$, presentation $Q$ and attached cells $z_a$. A \emph{chain of cylinder stages}
+  for $(Z,A)$ relative to $\Phi$ consists of
+  \begin{enumerate}
+    \item[(1)] for every $i\ge0$, a cylinder stage $(C_i,\iota_i,d_i)$ at $i$
+      (Definition~\ref{def:cylinder-stage});
+    \item[(2)] a presentation $R$ of the morphism $\iota_0\circ i_Z\colon B\to C_0$ as a relative
+      cell complex (Definition~\ref{def:rel-cell-complex}) that attaches exactly
+      (Definition~\ref{def:attaches-exactly}), with stage clauses that hold at every step, the cells
+      $\iota_0(z_a)$, indexed by the indices $a$ of $Q$;
+    \item[(3)] for every $i\ge0$, a step from $(C_i,\iota_i,d_i)$ to $(C_{i+1},\iota_{i+1},d_{i+1})$
+      (Definition~\ref{def:cylinder-stage-step}), with morphism $m_i\colon C_i\to C_{i+1}$.
+  \end{enumerate}
+  The \emph{chain of the cylinder stages} is the chain $B\to C_0\to C_1\to\cdots$ of models
+  starting at $B$ (Definition~\ref{def:chain}) whose first step is $\iota_0\circ i_Z$ and whose step
+  from $C_i$ to $C_{i+1}$ is $m_i$.
+\end{definition}
+
+\begin{definition}[The datum on the colimit of the cylinder stages]
+  \label{def:cylinder-stage-colimit-datum}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylStageChain.colimBot,
+    HomotopyHypothesis.Globular.FillerSet.PairCylStageChain.colimTop,
+    HomotopyHypothesis.Globular.FillerSet.PairCylStageChain.colimDatum}
+  \leanok
+  \uses{def:cylinder-stage-chain, def:pair-cylinder-datum, def:pair-stage, def:pair-stage-set}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, and $(Z,A)$ a pair over $\gext E$ relative to $B$ with base map
+  $i_Z\colon B\to Z$. Let $(C_i,\iota_i,d_i)$, $i\ge0$, with steps of morphisms $m_i$, be a chain of
+  cylinder stages for $(Z,A)$ relative to $\Phi$ (Definition~\ref{def:cylinder-stage-chain}), with
+  $d_i=(\beta_i,\theta_i,\nu^i)$; for $a\in G_i\setminus A$ write $\nu^i_a$ for the component of
+  $d_i$ at the index $a$ read in the stage at $i$ (Definition~\ref{def:pair-stage}(2)). Let
+  $\lambda_B\colon B\to C_\omega$ and $\lambda_i\colon C_i\to C_\omega$, $i\ge0$, be morphisms of
+  models with $\lambda_0\circ\iota_0\circ i_Z=\lambda_B$ and $\lambda_{i+1}\circ m_i=\lambda_i$ for
+  every $i$, the legs of a cocone under the chain of the cylinder stages. The \emph{datum on
+  $C_\omega$} is the cylinder datum $D=(\beta,\theta,\nu)$ for $(Z,A)$ in $C_\omega$ with bottom
+  $\beta=\lambda_0\circ\iota_0$, top the morphism of models $\theta\colon Z\to C_\omega$ with
+  \[
+    \theta\circ j_{G_i}=\lambda_i\circ\theta_i\qquad\text{for every }i\ge0,
+  \]
+  and component $\nu_a=\lambda_{\stepof a+1}(\nu^{\stepof a+1}_a)$ at an index $a\notin A$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-stage-union, def:stage-inclusion}
+  The morphism $\theta$ exists and is unique. Since $m_i$ carries $d_i$ to
+  $\dres{d_{i+1}}{G_i}$, whose top is $\theta_{i+1}\circ\stincl i$
+  (Definition~\ref{def:stage-inclusion}),
+  \[
+    \lambda_{i+1}\circ\theta_{i+1}\circ\stincl i=\lambda_{i+1}\circ m_i\circ\theta_i
+    =\lambda_i\circ\theta_i .
+  \]
+  So the morphisms $\lambda_i\circ\theta_i$ form a cocone under the chain
+  $(\subon Z{G_i},\stincl i)_i$, and by Lemma~\ref{lem:pair-stage-union} exactly one morphism of
+  models $\theta\colon Z\to C_\omega$ satisfies $\theta\circ j_{G_i}=\lambda_i\circ\theta_i$ for
+  every $i$. An index $a\notin A$ lies in $G_{\stepof a+1}$ (Remark~\ref{rem:pair-stage-sets}), so
+  $\nu_a$ is defined. Since $m_i\circ\iota_i=\iota_{i+1}$, induction on $i$ gives
+  $\lambda_i\circ\iota_i=\lambda_0\circ\iota_0$ for every $i$, so
+  $\beta\circ j_{G_i}=\lambda_i\circ\beta_i$. For $a\in A$, which lies in $G_0$,
+  $\beta(z_a)=\lambda_0(\beta_0(z_a))=\lambda_0(\theta_0(z_a))=\theta(z_a)$, and
+  $\beta\circ i_Z=\theta\circ i_Z$ in the same way, since $i_Z$ factors through $j_{G_0}$. So $D$ is
+  a cylinder datum (Definition~\ref{def:pair-cylinder-datum}). In the formalization $\theta$ is
+  picked by the axiom of choice from the existence clause.
+\end{proof}
+
+\begin{lemma}[The datum on the colimit is compatible and universal]
+  \label{lem:cylinder-stage-colimit-universal}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylStageChain.restrict_colimDatum,
+    HomotopyHypothesis.Globular.FillerSet.PairCylStageChain.isCompatible_colimDatum,
+    HomotopyHypothesis.Globular.FillerSet.PairCylStageChain.universal_colimDatum}
+  \leanok
+  \uses{def:cylinder-stage-chain, def:cylinder-stage-colimit-datum, def:chain-colimit-unbundled,
+    def:pair-compatible, def:pair-cylinder-datum, def:sub-pair}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$, and a chain of cylinder stages
+  for $(Z,A)$ relative to $\Phi$ (Definition~\ref{def:cylinder-stage-chain}).
+  Write $d_i$ for the datum of the cylinder stage at $i$.
+  \begin{enumerate}
+    \item[(a)] For every cocone $\lambda_B,\lambda_0,\lambda_1,\dots$ with vertex $C_\omega$ under
+      the chain of the cylinder stages and the datum $D$ on $C_\omega$
+      (Definition~\ref{def:cylinder-stage-colimit-datum}), the restriction of $D$ to the stage at $i$,
+      the sub-pair on $G_i$ (Definition~\ref{def:sub-pair}(3)), is the image of $d_i$:
+      \[
+        \dres D{G_i}=\dimg{\lambda_i}{d_i}\qquad\text{for every }i\ge0 .
+      \]
+    \item[(b)] For every cocone as in~(a), the datum $D$ on $C_\omega$ is compatible relative to
+      $\Phi$.
+    \item[(c)] Let $\lambda_B,\lambda_0,\lambda_1,\dots$ be a colimit cocone with vertex $C_\omega$
+      of the chain of the cylinder stages (Definition~\ref{def:chain-colimit-unbundled}). For every
+      model $Y$ of $\gext E$ and every cylinder datum $e$ for $(Z,A)$ in $Y$ that is compatible
+      relative to $\Phi$, exactly one morphism of models $g\colon C_\omega\to Y$ carries the datum
+      $D$ on $C_\omega$ to $e$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-stage-union, lem:pair-cylinder-datum, cor:compatible-image,
+    lem:pair-datum-restrict, lem:pair-stage-closed, def:stage-inclusion, def:sub-pair}
+  Write $d_i=(\beta_i,\theta_i,\nu^i)$, with $\beta_i=\iota_i\circ j_{G_i}$, and
+  $D=(\beta,\theta,\nu)$.
+
+  (a) By induction on $n$, with the equations $m_n(\nu^n_a)=\nu^{n+1}_a$ and
+  $\lambda_{n+1}\circ m_n=\lambda_n$, we get $\lambda_n(\nu^n_a)=\nu_a$ for every $n>\stepof a$.
+  The bottoms agree since $\beta\circ j_{G_i}=\lambda_i\circ\beta_i$, and the tops by the definition
+  of $\theta$ (Definition~\ref{def:cylinder-stage-colimit-datum}).
+
+  (b) Let $a\notin A$ and $i=\stepof a+1$. The datum $\dimg{\lambda_i}{d_i}$ is compatible
+  (Corollary~\ref{cor:compatible-image}), so by~(a) and
+  Lemma~\ref{lem:pair-datum-restrict}(c), applied to the closed set $G_i\supseteq A$
+  (Lemma~\ref{lem:pair-stage-closed}), $D$ is compatible at $z_a$ and its faces.
+
+  (c) Let $e$ be a compatible cylinder datum for $(Z,A)$ in a model $Y$, with bottom $e_0$, top
+  $e_1$ and components $e_a$. Each restriction $\dres e{G_i}$ is compatible
+  (Lemma~\ref{lem:pair-datum-restrict}(c)) and has bottom $e_0\circ j_{G_i}$, so exactly one
+  morphism of models $g_i\colon C_i\to Y$ satisfies $g_i\circ\iota_i=e_0$ and carries $d_i$ to
+  $\dres e{G_i}$. The morphism $g_{i+1}\circ m_i$ satisfies $g_{i+1}\circ m_i\circ\iota_i=e_0$ and
+  carries $d_i$ to the restriction of $\dres e{G_{i+1}}$ to the sub-pair on $G_i$, which is
+  $\dres e{G_i}$ (Definitions~\ref{def:sub-pair}(3) and~\ref{def:stage-inclusion}(3)); so
+  $g_{i+1}\circ m_i=g_i$. Moreover $g_0\circ\iota_0\circ i_Z=e_0\circ i_Z$. So $e_0\circ i_Z\colon
+  B\to Y$ and the $g_i$ form a cocone, and exactly one morphism of models $g\colon C_\omega\to Y$
+  satisfies $g\circ\lambda_B=e_0\circ i_Z$ and $g\circ\lambda_i=g_i$ for every $i$. It carries $D$ to
+  $e$: $g\circ\beta=g_0\circ\iota_0=e_0$; $g\circ\theta\circ j_{G_i}=g_i\circ\theta_i=e_1\circ
+  j_{G_i}$ for every $i$, so $g\circ\theta=e_1$ by the uniqueness in Lemma~\ref{lem:pair-stage-union};
+  and $g(\nu_a)=g_i(\nu^i_a)=e_a$ for $i=\stepof a+1$. Conversely, if $g'\colon C_\omega\to Y$
+  carries $D$ to $e$, then $g'\circ\lambda_i$ satisfies $g'\circ\lambda_i\circ\iota_i=g'\circ\beta=e_0$
+  and carries $d_i$ to $\dres e{G_i}$, by~(a) and Lemma~\ref{lem:pair-cylinder-datum}(c); so $g'\circ\lambda_i=g_i=g\circ\lambda_i$ for every $i$.
+  Then also $g'\circ\lambda_B=g'\circ\lambda_0\circ\iota_0\circ i_Z=g\circ\lambda_B$, and $g'=g$ by
+  the uniqueness in the colimit.
+\end{proof}
+
+\begin{lemma}[The colimit of the cylinder stages]
+  \label{lem:cylinder-of-stages}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylStageChain.exists_colimPres,
+    HomotopyHypothesis.Globular.FillerSet.PairCylStageChain.colimCylinder,
+    HomotopyHypothesis.Globular.FillerSet.PairCylStageChain.nonempty_pairCylinder}
+  \leanok
+  \uses{def:pair-cylinder, def:cylinder-stage-chain, def:cylinder-stage-colimit-datum,
+    def:chain-colimit-unbundled, def:rel-cell-complex, def:attaches-exactly, def:pair-datum-cells}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, and $(Z,A)$ a pair over $\gext E$ relative to $B$, and let a chain of
+  cylinder stages for $(Z,A)$ relative to $\Phi$ be given (Definition~\ref{def:cylinder-stage-chain}).
+  Then $(Z,A)$ has a cylinder relative to $\Phi$. More precisely, let
+  $\lambda_B,\lambda_0,\lambda_1,\dots$ be a colimit cocone, with vertex $C_\omega$, of the chain of
+  the cylinder stages (Definition~\ref{def:chain-colimit-unbundled}), and $D$ the datum on
+  $C_\omega$ (Definition~\ref{def:cylinder-stage-colimit-datum}).
+  \begin{enumerate}
+    \item[(a)] The morphism $\lambda_B$ has a presentation as a relative cell complex that attaches
+      exactly, with stage clauses that hold at every step, the family of cells of $D$
+      (Definition~\ref{def:pair-datum-cells}).
+    \item[(b)] The model $C_\omega$, as a complex relative to $B$ with base map $\lambda_B$ and a
+      presentation as in~(a), with the datum $D$, is a cylinder of $(Z,A)$ relative to $\Phi$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:model-chain-objectwise, lem:chain-colimit-unbundled,
+    lem:cylinder-stage-colimit-universal, lem:cylinder-stage-step-presentation, thm:flatten}
+  A colimit cocone of the chain of the cylinder stages exists by
+  Theorem~\ref{thm:model-chain-objectwise}(1), and its legs form a colimit cocone in the sense of
+  Definition~\ref{def:chain-colimit-unbundled} (Lemma~\ref{lem:chain-colimit-unbundled}); so the
+  first assertion follows from~(b). Write $d_i=(\beta_i,\theta_i,\nu^i)$ and $D=(\beta,\theta,\nu)$.
+
+  (a) Theorem~\ref{thm:flatten}, applied to the chain of the cylinder stages, its colimit cocone,
+  the presentation $R$ of its first step and presentations $R_i$ of its steps $m_i$ that attach
+  exactly the cells of step $i$ of $d_{i+1}$ (Lemma~\ref{lem:cylinder-stage-step-presentation}),
+  gives a presentation of $\lambda_B\colon B\to C_\omega$, with a bijection from its indices onto
+  the disjoint union of the indices of $R$ and of the $R_i$; the attached cell of an index is the
+  image, under the leg at the target of its step, of the attached cell of the corresponding index of
+  $R$ or of $R_i$. The indices of $R$ correspond to the cells $\iota_0(z_a)$, one for every index $a$
+  of $Z$, which $\lambda_0$ carries to $\beta(z_a)$; the indices of $R_i$ correspond to the cells
+  $\theta_{i+1}(z_a)$ and $\nu^{i+1}_a$ for the indices $a\notin A$ of step $i$, which
+  $\lambda_{i+1}$ carries to $\theta(z_a)$ and $\nu_a$, since $\dres D{G_{i+1}}=\dimg{\lambda_{i+1}}
+  {d_{i+1}}$ (Lemma~\ref{lem:cylinder-stage-colimit-universal}(a)). Every $a\in I\setminus A$ has exactly one step,
+  so these labels form a bijection onto the family of the cells of $D$.
+
+  (b) Condition~(o) of Definition~\ref{def:pair-cylinder} is $\lambda_B=\lambda_0\circ\iota_0\circ
+  i_Z=\beta\circ i_Z$; conditions~(i) and~(ii) are parts~(b) and~(c) of
+  Lemma~\ref{lem:cylinder-stage-colimit-universal}, and condition~(iii) is~(a).
+\end{proof}
+
+\begin{remark}[The form of the cylinder stages]
+  \label{rem:cylinder-stages}
+  A cylinder stage has the whole of $Z$ in its bottom, through $\iota_i$, and only its top and its
+  components are built step by step: a step attaches the top cells and then the middle cells of the
+  indices of one step of the presentation of $Z$, the middle cells along the pairs formed by the
+  sources of step $i$, which lie in the cylinder stage $C_i$ itself, and the new top cells. So the
+  chain $C_0=Z\to C_1\to C_2\to\cdots$ starts at $Z$, and by
+  Lemma~\ref{lem:source-attachment-two-steps} each of its steps attaches the middle cells along
+  their sources, with new targets. This is how the bottom of a cylinder becomes a relative
+  $\Jsig$-cell complex in Chapter~\ref{ch:globecylinders}
+  (Lemma~\ref{lem:cylinder-bottom-source-complex}), which reads the construction only through
+  Definitions~\ref{def:cylinder-stage-zero} and~\ref{def:cylinder-stage-step} and
+  Lemmas~\ref{lem:cylinder-stage-step} and~\ref{lem:cylinder-of-stages}. The cylinder stages carry
+  no presentation of their models. The colimit needs presentations only of the morphism from the
+  base $B$ to the first cylinder stage, which is the presentation of $Z$, and of the morphisms of
+  the steps, which Lemma~\ref{lem:cylinder-stage-step-presentation} gives. The values of
+  consecutive cylinder stages are compared along the inclusion $\stincl i$. The sub-pair on $G_i$
+  corresponds to the sub-pair of the sub-pair on $G_{i+1}$ on the indices that lie over $G_i$, but
+  the two are different pairs: the indices of the first are indices of $Z$, and those of the second
+  are indices of $\subon Z{G_{i+1}}$. Lemma~\ref{lem:pair-datum-restrict} compares a pair with its
+  own sub-pairs, so it would need this correspondence of indices. The inclusion $\stincl i$ is a
+  morphism of pairs, so Lemma~\ref{lem:values-pair-morphism} applies to it directly, and
+  Corollary~\ref{cor:stage-restriction} rests on that lemma.
+\end{remark}
+
+\begin{theorem}[Existence of cylinders of pairs]
+  \label{thm:pair-cylinder-exists}
+  \lean{HomotopyHypothesis.RelCylinders.nonempty_pairCylinder_iff,
+    HomotopyHypothesis.Globular.FillerSet.definedAtFaces_of_pairCylinder}
+  \leanok
+  \uses{def:pair-cylinder, def:consistent-filler-set, def:defined-at-faces}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a consistent filler set on
+  $\gext E$ (Definition~\ref{def:consistent-filler-set}), $B$ a model of $\gext E$, and $(Z,A)$ a
+  pair over $\gext E$ relative to $B$. Then $(Z,A)$ has a cylinder relative to $\Phi$ if and only if
+  $\Phi$ is defined at the faces of $(Z,A)$ (Definition~\ref{def:defined-at-faces}).
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:subterm-basic, thm:membership, thm:values-defined, def:cylinder-stage-zero,
+    def:cylinder-stage-chain, lem:cylinder-stage-step, lem:cylinder-of-stages}
+  ``Only if''. Let $C$ be a cylinder of $(Z,A)$ with datum $d_C$. Let $a\notin A$, let $y$ be a
+  proper face of $z_a$, and let $(X,u)$ be an occurrence of $y$ with $\gcell Xu$ outside
+  $\subon ZA$. We argue by cases on whether $y$ lies in $\subon ZA$. If it does, every attached
+  subterm of $\gcell Xu$ is an attached subterm of $y$ (Lemma~\ref{lem:subterm-basic}(a)) and so
+  lies in $A$ (Theorem~\ref{thm:membership}(1)); then $\gcell Xu$ lies in $\subon ZA$, which is
+  excluded. If it does not, then $d_C$ is compatible at $z_a$ and its faces (condition~(i) of
+  Definition~\ref{def:pair-cylinder}), so the values of $d_C$ are compatible with $d_C$ at the face
+  $y$, and in particular the value of $d_C$ at $y$ is defined
+  (Definition~\ref{def:family-compatible-at}). Since $\Phi$ is consistent and $d_C$ is compatible,
+  Theorem~\ref{thm:values-defined}(a) turns this into the statement that $\Phi$ is defined at
+  $(X,\tpre u{\subon ZA})$.
+
+  ``If''. We build, by recursion on $i$, a chain of cylinder stages
+  (Definition~\ref{def:cylinder-stage-chain}). Definition~\ref{def:cylinder-stage-zero} gives the
+  first cylinder stage, $Z$ with $\iota_0=\id_Z$, and the presentation of $Z$ relative to $B$
+  presents $\iota_0\circ i_Z=i_Z$ and attaches exactly the cells $z_a=\iota_0(z_a)$. Given a cylinder
+  stage at $i$, Lemma~\ref{lem:cylinder-stage-step}, which uses that $\Phi$ is consistent and
+  defined at the faces of $(Z,A)$, gives a cylinder stage at $i+1$ together with a step; the axiom of
+  choice picks one such pair for every cylinder stage. Lemma~\ref{lem:cylinder-of-stages} then gives
+  a cylinder of $(Z,A)$.
+\end{proof}
+
+\begin{definition}[The cylinder of a pair]
+  \label{def:chosen-pair-cylinder}
+  \lean{HomotopyHypothesis.Globular.FillerSet.pairCyl}
+  \leanok
+  \uses{def:pair-cylinder, def:consistent-filler-set, def:defined-at-faces}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a consistent filler set on
+  $\gext E$, $B$ a model of $\gext E$, and $(Z,A)$ a pair over $\gext E$ relative to $B$ such that
+  $\Phi$ is defined at the faces of $(Z,A)$. By Theorem~\ref{thm:pair-cylinder-exists}, $(Z,A)$ has
+  a cylinder relative to $\Phi$. \emph{The} cylinder of $(Z,A)$ relative to $\Phi$ is one of them,
+  chosen once and for all and written $\pcyl ZA$.
+\end{definition}
+
+\begin{remark}[The condition is necessary for every cylinder]
+  \label{rem:pair-cylinder-exists-necessary}
+  The ``only if'' half of Theorem~\ref{thm:pair-cylinder-exists} is read off the compatibility of
+  the datum of an arbitrary cylinder. So it holds for every cylinder of the pair, not only for the
+  one constructed in the proof of the ``if'' half.
+\end{remark}
+
+\subsection{Morphisms of pairs}
+
+The cylinders of two pairs relative to the same model are related along a morphism of pairs under
+that model. Such a morphism is a morphism of pairs in the sense of
+Lemma~\ref{lem:values-pair-morphism} that also commutes with the base maps. The second condition
+makes the datum pulled back along it a cylinder datum. The bottom and the top of a cylinder datum
+must agree on the base as morphisms of models. The condition on the subcomplexes only gives that
+they agree at every cell of the base, which determines a morphism of models only over a tabular
+extension (Definition~\ref{def:tabular}).
+
+\begin{definition}[Morphisms of pairs under a model]
+  \label{def:pair-morphism-under}
+  \lean{HomotopyHypothesis.Model.ComplexPair.IsMorphismUnder}
+  \leanok
+  \uses{def:complex-pair, def:model-cat}
+  Let $\gext E$ be a globular extension, $B$ a model of $\gext E$, and $(Z,A)$, $(Z',A')$ pairs over
+  $\gext E$ relative to $B$, with base maps $i_Z$ and $i_{Z'}$. A \emph{morphism of pairs under $B$}
+  from $(Z,A)$ to $(Z',A')$ is a morphism of models $j\colon Z\to Z'$ such that $j\circ i_Z=i_{Z'}$
+  and, for every cell $z$ of $Z$, $z$ lies in $\subon ZA$ if and only if $j(z)$ lies in
+  $\subon{Z'}{A'}$.
+\end{definition}
+
+\begin{definition}[The datum pulled back along a morphism of pairs]
+  \label{def:pair-datum-along}
+  \lean{HomotopyHypothesis.Globular.FillerSet.pullAlong}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:pair-morphism-under, def:pair-cylinder-datum, def:pair-values, def:ops-identity-cells}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ and $(Z',A')$ pairs over $\gext E$ relative to $B$, with attached cells
+  $z_a$ of $Z$, and $j\colon Z\to Z'$ a morphism of pairs under $B$
+  (Definition~\ref{def:pair-morphism-under}). Let $Y$ be a model of $\gext E$ and
+  $d'=(f'_0,f'_1,x')$ a cylinder datum for $(Z',A')$ in $Y$. The \emph{datum pulled back along $j$}
+  is the cylinder datum
+  \[
+    \dpull j{d'}=\bigl(f'_0\circ j,\ f'_1\circ j,\ (\dvals{d'}(j(z_a)))_{a\notin A}\bigr)
+  \]
+  for $(Z,A)$ in $Y$, whose component at an index $a\notin A$ is the value $\dval{d'}{j(z_a)}$
+  relative to $\Phi$ where it is defined, and the identity cell of $f'_0(j(z_a))$ otherwise
+  (Definition~\ref{def:pair-values}(2)).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-cylinder-datum, lem:submodel-on-generators}
+  The bottom and the top agree on the base: $(f'_0\circ j)\circ i_Z=f'_0\circ i_{Z'}=f'_1\circ
+  i_{Z'}=(f'_1\circ j)\circ i_Z$. For $a\in A$ the cell $z_a$ lies in $\subon ZA$
+  (Lemma~\ref{lem:submodel-on-generators}(3)), so $j(z_a)$ lies in $\subon{Z'}{A'}$, where $f'_0$ and
+  $f'_1$ agree (Lemma~\ref{lem:pair-cylinder-datum}(a)). For $a\notin A$ the cell $z_a$ lies outside
+  $\subon ZA$, so $j(z_a)$ lies outside $\subon{Z'}{A'}$, and the component is a cell of the
+  dimension of a component at $a$.
+\end{proof}
+
+\begin{lemma}[Values of the datum pulled back along a morphism of pairs]
+  \label{lem:pair-datum-along}
+  \lean{HomotopyHypothesis.Globular.FillerSet.value_pullAlong,
+    HomotopyHypothesis.Globular.FillerSet.isCompatible_pullAlong,
+    HomotopyHypothesis.Globular.FillerSet.value_pullAlong_cellOf}
+  \leanok
+  \uses{def:pair-datum-along, def:pair-values, def:pair-compatible}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $B$, $(Z,A)$, $(Z',A')$, $j$, $Y$ and $d'$ be as in
+  Definition~\ref{def:pair-datum-along}, and suppose that $d'$ is compatible at $j(z_a)$ and its faces
+  relative to $\Phi$ for every index $a\notin A$ (Definition~\ref{def:pair-compatible}(1)).
+  \begin{enumerate}
+    \item[(a)] For every cell $z$ of $Z$, the value of $\dpull j{d'}$ at $z$ is defined if and only
+      if $\dval{d'}{j(z)}$ is defined, and then the two are equal.
+    \item[(b)] The datum $\dpull j{d'}$ is compatible relative to $\Phi$.
+    \item[(c)] For every index $a\notin A$, the value $\dval{d'}{j(z_a)}$ is defined and is the
+      component of $\dpull j{d'}$ at $a$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:values-pair-morphism, cor:cell-in-submodel-on}
+  (c) Let $a\notin A$. The cell $z_a$ lies outside $\subon ZA$, since $A$ is closed
+  (Corollary~\ref{cor:cell-in-submodel-on}(1)), so $j(z_a)$ lies outside $\subon{Z'}{A'}$, and
+  compatibility at $j(z_a)$ includes that the value $\dval{d'}{j(z_a)}$ is defined
+  (Definition~\ref{def:family-compatible-at}). So the component of $\dpull j{d'}$ at $a$ is this
+  value.
+
+  By~(c), Lemma~\ref{lem:values-pair-morphism} applies to $j$ and the data $\dpull j{d'}$ and $d'$.
+  Its part~(a) is~(a). Its part~(b) at the cells $z_a$, $a\notin A$, with the hypothesis, gives~(b).
+\end{proof}
+
+\begin{definition}[The map of cylinders along a morphism of pairs]
+  \label{def:pair-cylinder-map}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylinder.mapAlong}
+  \leanok
+  \uses{def:pair-cylinder, def:pair-cylinder-lift, def:pair-datum-along, def:pair-compatible}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ and $(Z',A')$ pairs over $\gext E$ relative to $B$, with attached cells
+  $z_a$ of $Z$, and $j\colon Z\to Z'$ a morphism of pairs under $B$. Let $C$ be a cylinder of $(Z,A)$
+  and $C'$ a cylinder of $(Z',A')$ relative to $\Phi$, with data $d_C$ and $d_{C'}$, such that
+  $d_{C'}$ is compatible at $j(z_a)$ and its faces for every index $a\notin A$. The \emph{map along
+  $j$} is the lift
+  \[
+    \pcylmap j=\rclift C{\dpull j{d_{C'}}}\colon C\to C'
+  \]
+  of the datum pulled back along $j$ (Definition~\ref{def:pair-cylinder-lift}).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-datum-along}
+  The datum $\dpull j{d_{C'}}$ is compatible by Lemma~\ref{lem:pair-datum-along}(b), so its lift is
+  defined.
+\end{proof}
+
+\begin{lemma}[The map along a morphism of pairs]
+  \label{lem:pair-cylinder-map}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylinder.mapAlong_carries,
+    HomotopyHypothesis.Globular.FillerSet.PairCylinder.value_mapAlong}
+  \leanok
+  \uses{def:pair-cylinder-map, def:pair-datum-along, def:pair-cylinder-datum, def:pair-values}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $B$, $(Z,A)$, $(Z',A')$, $j$, $C$ and $C'$ be as in
+  Definition~\ref{def:pair-cylinder-map}, with data $d_C=(\beta,\theta,\nu)$ and
+  $d_{C'}=(\beta',\theta',\nu')$.
+  \begin{enumerate}
+    \item[(a)] The map $\pcylmap j$ carries $d_C$ to $\dpull j{d_{C'}}$: $\pcylmap j\circ\beta=\beta'\circ
+      j$, $\pcylmap j\circ\theta=\theta'\circ j$, and $\pcylmap j(\nu_a)=\dval{d_{C'}}{j(z_a)}$ for every
+      index $a\notin A$.
+    \item[(b)] Let $z$ be a cell of $Z$ at which the canonical cell of $C$ is defined,
+      $\dval{d_C}z=y$. Then the canonical cell of $C'$ at $j(z)$ is defined, and
+      \[
+        \dval{d_{C'}}{j(z)}=\pcylmap j(y).
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-cylinder-values, lem:values-natural, lem:pair-cylinder-datum, lem:pair-datum-along}
+  (a) is Lemma~\ref{lem:pair-cylinder-values}(a) for the lift $\pcylmap j$, with
+  Lemma~\ref{lem:pair-datum-along}(c) for the components. (b) By
+  Lemma~\ref{lem:values-natural}(a), the value of $\dimg{\pcylmap j}{d_C}$ at $z$ is defined and equals
+  $\pcylmap j(y)$. By~(a) and Lemma~\ref{lem:pair-cylinder-datum}(c), $\dimg{\pcylmap j}{d_C}=\dpull
+  j{d_{C'}}$, whose value at $z$ is $\dval{d_{C'}}{j(z)}$ by Lemma~\ref{lem:pair-datum-along}(a).
+\end{proof}
+
+\begin{lemma}[Lifts composed with maps along morphisms of pairs]
+  \label{lem:pair-cylinder-map-lift}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylinder.isCompatibleAtFaces_of_lift,
+    HomotopyHypothesis.Globular.FillerSet.PairCylinder.lift_comp_mapAlong}
+  \leanok
+  \uses{def:pair-cylinder-map, def:pair-cylinder-lift, def:pair-datum-along, def:pair-compatible}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $B$, $(Z,A)$, $(Z',A')$, $j$, $C$ and $C'$ be as in
+  Definition~\ref{def:pair-cylinder-map}, $Y$ a model of $\gext E$ and $d'$ a cylinder datum for
+  $(Z',A')$ in $Y$ that is compatible relative to $\Phi$.
+  \begin{enumerate}
+    \item[(a)] The datum $d'$ is compatible at $j(z_a)$ and its faces for every index $a\notin A$.
+    \item[(b)] $\rclift{C'}{d'}\circ\pcylmap j=\rclift C{\dpull j{d'}}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-cylinder-values, lem:pair-cylinder-datum, lem:values-natural, lem:pair-cylinder-map,
+    lem:pair-datum-along}
+  Write $L=\rclift{C'}{d'}$ and $d_{C'}=(\beta',\theta',\nu')$. The lift $L$ carries $d_{C'}$ to $d'$
+  (Lemma~\ref{lem:pair-cylinder-values}(a)), so $d'=\dimg L{d_{C'}}$
+  (Lemma~\ref{lem:pair-cylinder-datum}(c)).
+
+  (a) The datum $d_{C'}$ is compatible at $j(z_a)$ and its faces by the hypothesis of
+  Definition~\ref{def:pair-cylinder-map}, hence so is its image $\dimg L{d_{C'}}=d'$
+  (Lemma~\ref{lem:values-natural}(b)).
+
+  (b) By~(a) and Lemma~\ref{lem:pair-datum-along}(b), the datum $\dpull j{d'}$ is compatible, so its
+  lift is defined. By the uniqueness of Lemma~\ref{lem:pair-cylinder-values}(b) it suffices that
+  $L\circ\pcylmap j$ carries $d_C$ to $\dpull j{d'}$. On the bottom,
+  $L\circ\pcylmap j\circ\beta=L\circ\beta'\circ j=f'_0\circ j$ by
+  Lemma~\ref{lem:pair-cylinder-map}(a), and likewise on the top. At an index $a\notin A$, the cell
+  $\pcylmap j(\nu_a)$ is the canonical cell $y=\dval{d_{C'}}{j(z_a)}$
+  (Lemma~\ref{lem:pair-cylinder-map}(a)), and $L(y)$ is the value of $\dimg L{d_{C'}}=d'$ at $j(z_a)$
+  (Lemma~\ref{lem:values-natural}(a)), which is the component of $\dpull j{d'}$ at $a$.
+\end{proof}
+
+\begin{lemma}[The maps along morphisms of pairs are functorial]
+  \label{lem:pair-cylinder-map-functor}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylinder.mapAlong_id,
+    HomotopyHypothesis.Globular.FillerSet.PairCylinder.mapAlong_comp}
+  \leanok
+  \uses{def:pair-cylinder-map, def:pair-morphism-under, def:pair-cylinder}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$ and $B$ a
+  model of $\gext E$.
+  \begin{enumerate}
+    \item[(1)] Let $(Z,A)$ be a pair over $\gext E$ relative to $B$ and $C$ a cylinder of $(Z,A)$
+      relative to $\Phi$. The identity of $Z$ is a morphism of pairs under $B$ from $(Z,A)$ to
+      itself, the datum of $C$ is compatible at every $z_a$, $a\notin A$, and its faces, and
+      \[
+        \pcylmap{\id_Z}=\id_C .
+      \]
+    \item[(2)] Let $(Z,A)$, $(Z',A')$ and $(Z'',A'')$ be pairs over $\gext E$ relative to $B$, with
+      attached cells $z_a$ and $z'_{a'}$ of $Z$ and $Z'$, $C$, $C'$ and $C''$ cylinders of the three
+      pairs relative to $\Phi$, with data $d_C$, $d_{C'}$ and $d_{C''}$, and $j\colon Z\to Z'$ and
+      $j'\colon Z'\to Z''$ morphisms of pairs under $B$ such that $d_{C'}$ is compatible at $j(z_a)$
+      and its faces for every $a\notin A$ and $d_{C''}$ is compatible at $j'(z'_{a'})$ and its
+      faces for every $a'\notin A'$. Then $j'\circ j$ is a morphism of pairs under $B$, the datum
+      $d_{C''}$ is compatible at $j'(j(z_a))$ and its faces for every $a\notin A$, and
+      \[
+        \pcylmap{(j'\circ j)}=\pcylmap{j'}\circ\pcylmap j\colon C\to C'' .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-cylinder-values, lem:pair-cylinder-map, lem:pair-cylinder-map-lift,
+    lem:pair-values-unfold, lem:values-natural, lem:pair-cylinder-datum, lem:values-pair-morphism,
+    lem:pair-datum-along}
+  (1) The identity commutes with the base map and preserves the subcomplex. The datum $d_C$ is
+  compatible (condition~(i) of Definition~\ref{def:pair-cylinder}). The component of
+  $\dpull{\id_Z}{d_C}$ at $a\notin A$ is the value of $d_C$ at $z_a$, which is $\nu_a$
+  (Lemma~\ref{lem:pair-values-unfold}(b)). So $\dpull{\id_Z}{d_C}=d_C$, and $\id_C$ carries $d_C$ to
+  it; by the uniqueness of Lemma~\ref{lem:pair-cylinder-values}(b), $\pcylmap{\id_Z}=\id_C$.
+
+  (2) The equations $j'\circ j\circ i_Z=j'\circ i_{Z'}=i_{Z''}$ and the two equivalences of
+  membership make $j'\circ j$ a morphism of pairs under $B$. Let $a\notin A$. The datum
+  $\dimg{\pcylmap{j'}}{d_{C'}}$ is compatible at $j(z_a)$ and its faces, since $d_{C'}$ is
+  (Lemma~\ref{lem:values-natural}(b)); it is $\dpull{j'}{d_{C''}}$ by
+  Lemma~\ref{lem:pair-cylinder-map}(a) and Lemma~\ref{lem:pair-cylinder-datum}(c); and
+  Lemma~\ref{lem:values-pair-morphism}(b) for $j'$, whose hypothesis on the components is
+  Lemma~\ref{lem:pair-datum-along}(c), turns this into the compatibility of $d_{C''}$ at
+  $j'(j(z_a))$ and its faces. The map $\pcylmap{j'}$ is the lift of $\dpull{j'}{d_{C''}}$, which is
+  compatible (Lemma~\ref{lem:pair-datum-along}(b)), so $\pcylmap{j'}\circ\pcylmap j$ is the lift of
+  $\dpull j{(\dpull{j'}{d_{C''}})}$ (Lemma~\ref{lem:pair-cylinder-map-lift}(b)). This datum is
+  $\dpull{(j'\circ j)}{d_{C''}}$: the bottoms and the tops are $f''_0\circ j'\circ j$ and
+  $f''_1\circ j'\circ j$, and at $a\notin A$ the component is the value of $\dpull{j'}{d_{C''}}$ at
+  $j(z_a)$, which is the value of $d_{C''}$ at $j'(j(z_a))$ (Lemma~\ref{lem:pair-datum-along}(a) for
+  $j'$). So both sides are the lift of the same datum.
+\end{proof}
+
+\begin{remark}[Maps along morphisms of pairs and the other lifts]
+  \label{rem:pair-cylinder-map}
+  The comparison of Definition~\ref{def:pair-cylinder-comparison} is not a map along a morphism of
+  pairs: it compares cylinders over two presented extensions, along a matching, which is a
+  bijection of indices. The lift $\cylmor u$ of Definition~\ref{def:datum-pullback}(2) along a
+  morphism $u\colon\trep{T'}\to Z$ out of a representable is built in the same way, as the lift of a
+  pulled-back datum, out of the relative cylinder $\relcyl{T',S'}$ rather than out of a cylinder of a
+  pair. It is not derived from Definition~\ref{def:pair-cylinder-map}: it enters the definition of
+  the values of a cylinder datum (clause~(iii) of Definition~\ref{def:pair-values}), on which
+  compatibility, the cylinders of pairs and the map along a morphism of pairs rest, so deriving it
+  from the map would make the definition of the values circular. It is also defined for every
+  partial family compatible at the marked members and over every globular extension with
+  composition operations, before any filler set.
+\end{remark}
+
+\subsection{Sub-pairs}
+
+The last results compare a cylinder of a pair with a cylinder of a sub-pair. For a closed set $G$
+of indices of $Z$ containing $A$, the sub-pair on $G$ is $(\subon ZG,\idxrestr AG)$
+(Definition~\ref{def:sub-pair}), and $j_G\colon\subon ZG\to Z$ is the inclusion of the subcomplex
+(Definition~\ref{def:complex-subcomplex}).
+
+\begin{lemma}[The condition on faces passes to sub-pairs]
+  \label{lem:pair-cylinder-sub-condition}
+  \lean{HomotopyHypothesis.Globular.FillerSet.definedAtFaces_subPair}
+  \leanok
+  \uses{def:defined-at-faces, def:sub-pair, def:closed-index-set}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ and $G$ a closed set of indices
+  of $Z$ containing $A$. If $\Phi$ is defined at the faces of $(Z,A)$, then $\Phi$ is defined at the
+  faces of the sub-pair $(\subon ZG,\idxrestr AG)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:complex-subcomplex-indices, lem:iterated-face-face, lem:sub-pair-occurrences}
+  An attached cell of $\subon ZG$ whose index $t$ lies outside $\idxrestr AG$ is sent by $j_G$ to
+  the attached cell $z_b$ of $Z$ with $b=k_G(t)\in G\setminus A$
+  (Lemma~\ref{lem:complex-subcomplex-indices}(3) and the definition of $\idxrestr AG$,
+  Definition~\ref{def:sub-pair}). The morphism $j_G$ commutes with faces
+  (Lemma~\ref{lem:iterated-face-face}(2)), so it sends each proper face $y$ of the first cell to the
+  corresponding proper face $j_G(y)$ of $z_b$. The filler set $\Phi$ is defined at the occurrences of
+  $j_G(y)$ relative to $(Z,A)$, since it is defined at the faces of $(Z,A)$, and so at the
+  occurrences of $y$ relative to the sub-pair (Lemma~\ref{lem:sub-pair-occurrences}).
+\end{proof}
+
+\begin{definition}[The morphism from the cylinder of a sub-pair]
+  \label{def:pair-cylinder-sub-morphism}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylinder.subMor}
+  \leanok
+  \uses{def:pair-cylinder, def:pair-cylinder-map, def:sub-pair}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ and $G$ a closed set of indices
+  of $Z$ containing $A$. Let $C$ be a cylinder of $(Z,A)$ relative to $\Phi$, with datum $d_C$, and
+  $\tilde C$ a cylinder of the sub-pair $(\subon ZG,\idxrestr AG)$ relative to $\Phi$. The
+  \emph{morphism from $\tilde C$ to $C$} is the map $m=\pcylmap{(j_G)}\colon\tilde C\to C$ along the
+  inclusion $j_G\colon\subon ZG\to Z$ (Definition~\ref{def:pair-cylinder-map}).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:pair-morphism-under, lem:complex-subcomplex-closed, lem:complex-subcomplex-indices}
+  The inclusion $j_G$ is a morphism of pairs under $B$ (Definition~\ref{def:pair-morphism-under}):
+  $j_G\circ i_{\subon ZG}=i_Z$, since the base
+  map of the subcomplex is the corestriction of $i_Z$, and a cell $z$ of $\subon ZG$ lies in the
+  subcomplex of the sub-pair if and only if $j_G(z)$ lies in $\subon ZA$
+  (Lemma~\ref{lem:complex-subcomplex-closed}(2), which uses $A\subseteq G$). For an index $t$ of the
+  sub-pair outside $\idxrestr AG$, $j_G(z_t)=z_{k_G(t)}$ with $k_G(t)\notin A$
+  (Lemma~\ref{lem:complex-subcomplex-indices}(3)), and $d_C$ is compatible at $z_{k_G(t)}$ and its
+  faces by condition~(i) of Definition~\ref{def:pair-cylinder}. So the map along $j_G$ is defined.
+\end{proof}
+
+\begin{lemma}[Canonical cells of the cylinder of a sub-pair]
+  \label{lem:pair-cylinder-sub}
+  \lean{HomotopyHypothesis.Globular.FillerSet.PairCylinder.value_subMor,
+    HomotopyHypothesis.Globular.FillerSet.PairCylinder.isSome_value_subMor_iff}
+  \leanok
+  \uses{def:pair-cylinder, def:pair-cylinder-sub-morphism, def:sub-pair, def:pair-values,
+    def:consistent-filler-set}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ and $G$ a closed set of indices
+  of $Z$ containing $A$, with inclusion $j_G\colon\subon ZG\to Z$. Let $C$ be a cylinder of $(Z,A)$
+  relative to $\Phi$, with datum $d_C$, $\tilde C$ a cylinder of the sub-pair
+  $(\subon ZG,\idxrestr AG)$ relative to $\Phi$, with datum $d_{\tilde C}$, and
+  $m\colon\tilde C\to C$ the morphism of Definition~\ref{def:pair-cylinder-sub-morphism}. Let
+  $\tilde z$ be a $k$-cell of $\subon ZG$.
+  \begin{enumerate}
+    \item[(a)] If the canonical cell of $\tilde C$ at $\tilde z$ is defined,
+      $\dval{d_{\tilde C}}{\tilde z}=c$ for a $(k+1)$-cell $c$ of $\tilde C$, then the canonical
+      cell of $C$ at $j_G(\tilde z)$ is defined, and
+      \[
+        \dval{d_C}{j_G(\tilde z)}=m(c).
+      \]
+    \item[(b)] If $\Phi$ is consistent, then the canonical cell of $\tilde C$ at $\tilde z$ is
+      defined if and only if the canonical cell of $C$ at $j_G(\tilde z)$ is defined.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-cylinder-map, lem:pair-values-unfold, thm:values-defined,
+    lem:sub-pair-occurrences, lem:complex-subcomplex-closed}
+  (a) is Lemma~\ref{lem:pair-cylinder-map}(b) for the morphism of pairs $j_G$.
+
+  (b) We argue by cases on whether $\tilde z$ lies in the subcomplex of the sub-pair. If it does,
+  then $j_G(\tilde z)$ lies in $\subon ZA$ (Lemma~\ref{lem:complex-subcomplex-closed}(2)), and
+  neither canonical cell is defined (Lemma~\ref{lem:pair-values-unfold}(a)). If it does not, then
+  $j_G(\tilde z)$ lies outside $\subon ZA$ by the same lemma. Both data $d_{\tilde C}$ and $d_C$ are
+  compatible, and $\Phi$ is consistent, so Theorem~\ref{thm:values-defined}(a) applies in both
+  cylinders: the canonical cell of $\tilde C$ at $\tilde z$ is defined exactly when $\Phi$ is
+  defined at the occurrences of $\tilde z$ relative to the sub-pair, and the canonical cell of $C$
+  at $j_G(\tilde z)$ exactly when $\Phi$ is defined at the occurrences of $j_G(\tilde z)$ relative
+  to $(Z,A)$. These two conditions agree by Lemma~\ref{lem:sub-pair-occurrences}.
+\end{proof}
+
+\begin{remark}[The hypotheses of the comparison with a sub-pair]
+  \label{rem:pair-cylinder-sub-hypotheses}
+  Part~(b) of Lemma~\ref{lem:pair-cylinder-sub} needs the consistency of $\Phi$, because a value of
+  the image datum $\dimg m{d_{\tilde C}}$ need not come from a value of $d_{\tilde C}$ in general
+  (Lemma~\ref{lem:values-natural} is stated in the forward direction only). Part~(a) does not
+  assume that $\Phi$ is consistent, and neither does Lemma~\ref{lem:pair-cylinder-sub-condition}.
+  The morphisms out of the cylinder of a sub-pair enlarged by one attached cell are described on
+  cylinder data in Lemma~\ref{lem:pair-datum-extend}.
+\end{remark}

@@ -1,0 +1,528 @@
+\section{Main disks and families}
+\label{sec:tablecells-disks}
+
+This section names the faces of a cell of a globular set, shows that every cell of the globular
+set $\gs T$ of a table $T$ is a restriction of one of its main disks, and describes the morphisms
+of globular sets $\gs T\to W$ by the families over $T$ in $W$.
+
+\subsection{Faces of cells of a globular set}
+
+\begin{definition}[Faces of a cell of a globular set]
+  \label{def:gs-faces}
+  \lean{HomotopyHypothesis.Globular.gsFace}
+  \leanok
+  \uses{def:globular-set, def:globe-face}
+  Let $W$ be a globular set (Definition~\ref{def:globular-set}), let $n\ge0$ and let
+  $x\in W_n$. For $j<n$ and a label $\varepsilon\in\{\sigmaf,\tauf\}$, the \emph{face of $x$ with
+  label $\varepsilon$ in dimension $j$} is the $j$-cell $\modres{\varepsilon_{j,n}}x$, the
+  restriction of $x$ along the face $\varepsilon_{j,n}\colon\D j\to\D n$
+  (Definition~\ref{def:globe-face}). The \emph{source} and the \emph{target of $x$ in dimension
+  $j$} are
+  \[
+    \src_j(x)=\modres{\sigmaf_{j,n}}x,\qquad \tgt_j(x)=\modres{\tauf_{j,n}}x\qquad(j<n).
+  \]
+  If $n\ge1$, the \emph{source} and the \emph{target} of $x$ are
+  \[
+    \src(x)=\src_{n-1}(x),\qquad \tgt(x)=\tgt_{n-1}(x),
+  \]
+  and we write $x\colon u\Rightarrow v$ when $\src(x)=u$ and $\tgt(x)=v$. The \emph{faces} of $x$
+  are $x$ itself and the cells $\src_j(x)$ and $\tgt_j(x)$ for $j<n$. The cells $\src_j(x)$ and
+  $\tgt_j(x)$ with $j<n$ are the \emph{proper faces} of $x$, and those with $j<n-1$ are its
+  \emph{lower faces}.
+\end{definition}
+
+\begin{remark}[Two definitions of faces]
+  \label{rem:gs-faces}
+  Chapter~\ref{ch:coherators} defines the faces of a cell of a presheaf on a globular extension
+  in every dimension (Definition~\ref{def:iterated-face}). The two definitions agree in the
+  following sense. Let $\gext E$ be a globular extension and $X$ a presheaf on $\gext E$. The
+  restriction of the underlying globular set $\psres\incl X$ of Chapter~\ref{ch:free-models}
+  (Definition~\ref{def:underlying-globular-set}) along a face $\varepsilon_{j,n}$ is the
+  restriction of $X$ along $\incl(\varepsilon_{j,n})$. So the faces of an $n$-cell of $X$ in the
+  sense of Definition~\ref{def:gs-faces}, read in $\psres\incl X$, are its faces in the sense of
+  Definition~\ref{def:iterated-face}. For $j=n-1$ they are the source and the target of
+  Definition~\ref{def:presheaf-cell-face}, so the notation $\src(x)$, $\tgt(x)$ means the same in
+  both settings. The formalization keeps the two definitions apart.
+\end{remark}
+
+\begin{lemma}[A face of a face of a cell of a globular set]
+  \label{lem:gs-face-face}
+  \lean{HomotopyHypothesis.Globular.gsFace_gsFace}
+  \leanok
+  \uses{def:gs-faces}
+  Let $W$ be a globular set, let $a<b<c$ be natural numbers, let
+  $\varepsilon,\varepsilon'\in\{\sigmaf,\tauf\}$ be labels and let $w\in W_c$. Then
+  \[
+    \modres{\varepsilon_{a,b}}{\bigl(\modres{\varepsilon'_{b,c}}w\bigr)}
+      =\modres{\varepsilon_{a,c}}w .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:presheaf, lem:globe-comp-face}
+  By the composition law of Definition~\ref{def:presheaf}, the left side is the restriction of
+  $w$ along the composite $\varepsilon'_{b,c}\circ\varepsilon_{a,b}\colon\D a\to\D c$.
+  Lemma~\ref{lem:globe-comp-face}, applied to the morphism
+  $\varepsilon'_{b,c}\colon\D b\to\D c$ and the face $\varepsilon_{a,b}$, gives
+  $\varepsilon'_{b,c}\circ\varepsilon_{a,b}=\varepsilon_{a,c}$, whatever the label
+  $\varepsilon'$.
+\end{proof}
+
+The next two lemmas concern cells of a globular set that are glued along faces of one dimension
+$d$. Such cells have the same faces in every dimension less than $d$.
+
+\begin{lemma}[Cells glued along a face share the faces below it]
+  \label{lem:gs-glued-lower-faces}
+  \lean{HomotopyHypothesis.Globular.gsFace_eq_of_gsFace_eq}
+  \leanok
+  \uses{def:gs-faces}
+  Let $W$ be a globular set, and let $c$, $d$, $a$ and $a'$ be natural numbers with $c<d$, $d<a$
+  and $d<a'$. Let $x\in W_a$ and $x'\in W_{a'}$, and let
+  $\varepsilon,\varepsilon'\in\{\sigmaf,\tauf\}$ be labels such that
+  \[
+    \modres{\varepsilon_{d,a}}x=\modres{\varepsilon'_{d,a'}}{x'}.
+  \]
+  Then $\modres{\eta_{c,a}}x=\modres{\eta_{c,a'}}{x'}$ for every label
+  $\eta\in\{\sigmaf,\tauf\}$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:gs-face-face}
+  Lemma~\ref{lem:gs-face-face}, applied to $c<d<a$ and to $c<d<a'$, gives
+  \[
+    \modres{\eta_{c,a}}x=\modres{\eta_{c,d}}{\bigl(\modres{\varepsilon_{d,a}}x\bigr)}
+    \quad\text{and}\quad
+    \modres{\eta_{c,a'}}{x'}=\modres{\eta_{c,d}}{\bigl(\modres{\varepsilon'_{d,a'}}{x'}\bigr)}.
+  \]
+  The right sides are equal by the hypothesis. The hypothesis $c<d$ is what makes the face
+  $\eta_{c,d}$ exist.
+\end{proof}
+
+\begin{lemma}[Faces below dimension $d$ along a sequence of $(d+1)$-cells]
+  \label{lem:gs-path-lower-faces}
+  \lean{HomotopyHypothesis.Globular.gsFace_path_eq}
+  \leanok
+  \uses{def:gs-faces}
+  Let $W$ be a globular set, let $c$, $d$ and $a$ be natural numbers with $c<d<a$, and let
+  $x\in W_a$. Let $N$ be a natural number and let $z_0,\dots,z_{N-1}\in W_{d+1}$ be cells such
+  that
+  \[
+    \src(z_0)=\tgt_d(x)\quad\text{if }N>0,\qquad
+    \src(z_{i+1})=\tgt(z_i)\quad\text{for every }i\text{ with }i+1<N.
+  \]
+  Then $\modres{\eta_{c,d+1}}{z_i}=\modres{\eta_{c,a}}x$ for every $i<N$ and every label
+  $\eta\in\{\sigmaf,\tauf\}$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:gs-glued-lower-faces}
+  Fix the label $\eta$; we prove the equation by induction on $i<N$. For $i=0$, the hypothesis
+  $\src(z_0)=\tgt_d(x)$ says $\modres{\sigmaf_{d,d+1}}{z_0}=\modres{\tauf_{d,a}}x$, and
+  Lemma~\ref{lem:gs-glued-lower-faces}, applied to the cells $z_0\in W_{d+1}$ and $x\in W_a$
+  with $c<d$, $d<d+1$ and $d<a$, gives $\modres{\eta_{c,d+1}}{z_0}=\modres{\eta_{c,a}}x$. For
+  the step from $i$ to $i+1<N$, the hypothesis $\src(z_{i+1})=\tgt(z_i)$ and
+  Lemma~\ref{lem:gs-glued-lower-faces}, applied to the two $(d+1)$-cells $z_{i+1}$ and $z_i$,
+  give $\modres{\eta_{c,d+1}}{z_{i+1}}=\modres{\eta_{c,d+1}}{z_i}$, which equals
+  $\modres{\eta_{c,a}}x$ by the induction hypothesis.
+\end{proof}
+
+Several constructions on the cells of tables restrict a cell along the following morphism of globes,
+which is a source face or an identity according to the two dimensions involved
+(Lemma~\ref{lem:globe-source-or-id}).
+
+\begin{definition}[The source face or the identity]
+  \label{def:globe-source-or-id}
+  \lean{HomotopyHypothesis.Globular.Globe.sourceOrId}
+  \leanok
+  \uses{def:globe-morphisms, def:globe-composition, def:globe-face}
+  Let $m\le a$ be natural numbers. The morphism of globes $\srcmap ma\colon\D m\to\D a$
+  (Definition~\ref{def:globe-morphisms}) is defined by recursion on $m$:
+  \[
+    \srcmap00=\id_0,\qquad \srcmap0{a}=\sigmaf_{0,a}\ \text{ if } a\ge1,\qquad
+    \srcmap{m+1}{a+1}=\srcmap ma,
+  \]
+  where the last equation is read in
+  $\Hom_{\Glob}(\D{m+1},\D{a+1})=\Hom_{\Glob}(\D m,\D a)$; the identity and the face are those
+  of Definitions~\ref{def:globe-composition} and~\ref{def:globe-face}.
+\end{definition}
+
+\begin{lemma}[The two cases of the source face or the identity]
+  \label{lem:globe-source-or-id}
+  \lean{HomotopyHypothesis.Globular.Globe.sourceOrId_of_lt,
+    HomotopyHypothesis.Globular.Globe.sourceOrId_self}
+  \leanok
+  \uses{def:globe-source-or-id}
+  Let $m\le a$ be natural numbers. If $m<a$, then $\srcmap ma=\sigmaf_{m,a}$. If $m=a$, then
+  $\srcmap ma=\id_a$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:globe-source-or-id, def:globe-face, def:globe-composition}
+  Both statements are proved by induction on $m$, following the recursion of
+  Definition~\ref{def:globe-source-or-id}. For $m=0$ the morphism $\srcmap0a$ is $\id_0$ if
+  $a=0$ and $\sigmaf_{0,a}$ if $a\ge1$. For the step, $\srcmap{m+1}{a+1}=\srcmap ma$, and the
+  equations $\sigmaf_{m+1,a+1}=\sigmaf_{m,a}$ and $\id_{m+1}=\id_m$ of
+  Definitions~\ref{def:globe-face} and~\ref{def:globe-composition} reduce both statements to the
+  induction hypothesis.
+\end{proof}
+
+\begin{remark}
+  \label{rem:globe-source-or-id}
+  The recursion avoids an identification of the dimensions $m$ and $a$ in the case $m=a$: a
+  definition by the two cases of Lemma~\ref{lem:globe-source-or-id} would have to transport
+  $\id_a$ along the equation $m=a$. The restriction of a cell $x\in W_a$ of a globular set $W$
+  along $\srcmap ma$ is $x$ itself if $m=a$ and its source $\src_m(x)$ in dimension $m$ if $m<a$.
+\end{remark}
+
+\begin{lemma}[Faces of a restriction along the source face or the identity]
+  \label{lem:gs-face-restrict-source-or-id}
+  \lean{HomotopyHypothesis.Globular.gsFace_restrict_sourceOrId}
+  \leanok
+  \uses{def:gs-faces, def:globe-source-or-id}
+  Let $W$ be a globular set, let $j<m\le a$ be natural numbers, let
+  $\varepsilon\in\{\sigmaf,\tauf\}$ be a label and let $x\in W_a$. Then
+  \[
+    \modres{\varepsilon_{j,m}}{\bigl(\modres{\srcmap ma}x\bigr)}=\modres{\varepsilon_{j,a}}x.
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:presheaf, lem:globe-comp-face}
+  By the composition law of Definition~\ref{def:presheaf}, the left side is the restriction of
+  $x$ along the composite $\srcmap ma\circ\varepsilon_{j,m}\colon\D j\to\D a$.
+  Lemma~\ref{lem:globe-comp-face}, applied to the morphism $\srcmap ma\colon\D m\to\D a$ and
+  the face $\varepsilon_{j,m}$, gives $\srcmap ma\circ\varepsilon_{j,m}=\varepsilon_{j,a}$.
+\end{proof}
+
+\subsection{Main disks}
+
+\begin{definition}[Main disks]
+  \label{def:table-main-disk}
+  \lean{HomotopyHypothesis.Globular.Table.disk, HomotopyHypothesis.Globular.Table.pointDisk}
+  \leanok
+  \uses{def:table, def:table-cells, def:point-table}
+  Let $T$ be a table of width $k$ and $i\le k$ a position. The \emph{main disk} of $T$ at $i$ is
+  the $a_i$-cell
+  \[
+    \mdisk i=\thzcl{\zlong i}{\id_{a_i}}\in\gs T_{a_i}
+  \]
+  of $T$ (Definition~\ref{def:table-cells}). When several
+  tables occur, the main disk of $T$ at $i$ is written $\mdiskin Ti$. For $n\ge0$, the main disk
+  of the point table $\pt n$ (Definition~\ref{def:point-table}) at its only position $0$ is
+  written
+  \[
+    \pdisk n=\mdiskin{\pt n}0\in\gs{\pt n}_n .
+  \]
+\end{definition}
+
+\begin{lemma}[Cells at a long vertex are restrictions of the main disk]
+  \label{lem:table-main-disk-restrict}
+  \lean{HomotopyHypothesis.Globular.Table.cell_eq_restrict_disk}
+  \leanok
+  \uses{def:table-main-disk, def:table-globular-set}
+  Let $T$ be a table of width $k$, let $i\le k$ and $n\ge0$, and let
+  $y\colon\D n\to\D{a_i}$ be a morphism of $\Glob$. Then
+  \[
+    \thzcl{\zlong i}y=\modres y{\mdisk i}.
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-globular-set, lem:globe-laws}
+  By the formula for the restriction of $\gs T$ (Definition~\ref{def:table-globular-set}),
+  $\modres y{\mdisk i}=\thzcl{\zlong i}{\id_{a_i}\circ y}$, and $\id_{a_i}\circ y=y$ by the unit
+  law of Lemma~\ref{lem:globe-laws}.
+\end{proof}
+
+\begin{lemma}[Consecutive main disks are glued]
+  \label{lem:table-main-disk-glue}
+  \lean{HomotopyHypothesis.Globular.Table.disk_glue}
+  \leanok
+  \uses{def:table-main-disk, def:gs-faces, def:table-globular-set}
+  Let $T$ be a table of width $k$ and let $j<k$. Then
+  \[
+    \modres{\sigmaf_{b_j,a_j}}{\mdisk j}=\modres{\tauf_{b_j,a_{j+1}}}{\mdisk{j+1}},
+  \]
+  that is, $\src_{b_j}(\mdisk j)=\tgt_{b_j}(\mdisk{j+1})$ in $\gs T$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-reps, def:table-cells, def:table-globular-set, lem:globe-laws}
+  We show that both sides equal the class $\thzcl{\zshort j}{\id_{b_j}}$. By the formula for the
+  restriction of $\gs T$ (Definition~\ref{def:table-globular-set}) and the unit law of
+  Lemma~\ref{lem:globe-laws}, the left side is $\thzcl{\zlong j}{\sigmaf_{b_j,a_j}}$ and the right
+  side is $\thzcl{\zlong{j+1}}{\tauf_{b_j,a_{j+1}}}$. The gluing relation of
+  Definition~\ref{def:table-reps} relates the representative $(\zshort j,\id_{b_j})$ to
+  $(\zlong j,\sigmaf_{b_j,a_j}\circ\id_{b_j})$ along the edge $\zleft j$, and to
+  $(\zlong{j+1},\tauf_{b_j,a_{j+1}}\circ\id_{b_j})$ along the edge $\zright j$. By the other
+  unit law of Lemma~\ref{lem:globe-laws} these are $(\zlong j,\sigmaf_{b_j,a_j})$ and
+  $(\zlong{j+1},\tauf_{b_j,a_{j+1}})$, so all three representatives have the same class in
+  $\gs T_{b_j}$ (Definition~\ref{def:table-cells}).
+\end{proof}
+
+\begin{lemma}[Every cell is a main disk or a proper face of one]
+  \label{lem:table-cell-main-disk}
+  \lean{HomotopyHypothesis.Globular.Table.exists_long, HomotopyHypothesis.Globular.Table.exists_eq_restrict_disk, HomotopyHypothesis.Globular.Table.eq_disk_or_face}
+  \leanok
+  \uses{def:table-main-disk, def:table-cells, def:table-globular-set, def:gs-faces}
+  Let $T$ be a table of width $k$, let $n\ge0$ and let $x\in\gs T_n$.
+  \begin{enumerate}
+    \item[(a)] There are a position $i\le k$ and a morphism $y\colon\D n\to\D{a_i}$ of $\Glob$
+      such that
+      \[
+        x=\thzcl{\zlong i}y=\modres y{\mdisk i}.
+      \]
+    \item[(b)] There is a position $i\le k$ such that either $a_i=n$ and $x=\mdisk i$, or
+      $n<a_i$ and $x=\modres{\varepsilon_{n,a_i}}{\mdisk i}$ for a label
+      $\varepsilon\in\{\sigmaf,\tauf\}$. In particular $x$ is a main disk or a proper face of a
+      main disk.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-cells, def:table-reps, def:globe-kind, def:presheaf,
+    lem:table-main-disk-restrict, lem:globe-hom-descend, lem:globe-hom}
+  (a) By Definition~\ref{def:table-cells}, $x$ is the class $\thzcl Xy$ of a representative
+  $(X,y)$. We split into cases on the vertex $X$. If $X=\zlong i$ is a long vertex, the pair
+  $(i,y)$ does. If $X=\zshort j$ is a short vertex, the gluing relation of
+  Definition~\ref{def:table-reps} along the edge $\zleft j$ relates $(\zshort j,y)$ to
+  $(\zlong j,\sigmaf_{b_j,a_j}\circ y)$, so the pair $(j,\sigmaf_{b_j,a_j}\circ y)$ does. In both
+  cases the second equation is Lemma~\ref{lem:table-main-disk-restrict}.
+
+  (b) Take $i$ and $y\colon\D n\to\D{a_i}$ as in (a), and split into cases on the order of $n$
+  and $a_i$. If $n<a_i$, the classification of $y$ (Definition~\ref{def:globe-kind}) is one of
+  the two face symbols, say the one of the label $\varepsilon$, and part~(2) of
+  Lemma~\ref{lem:globe-hom} gives $y=\varepsilon_{n,a_i}$. Then
+  $x=\modres{\varepsilon_{n,a_i}}{\mdisk i}$. If $n\ge a_i$, the existence of the morphism $y$
+  gives $n\le a_i$ by Lemma~\ref{lem:globe-hom-descend}, so $a_i=n$. Then $y=\id_n$ by part~(1)
+  of Lemma~\ref{lem:globe-hom}, and $x=\modres{\id_n}{\mdisk i}=\mdisk i$ by the identity law of
+  Definition~\ref{def:presheaf}. The formalization stops one step earlier in this case, as
+  Remark~\ref{rem:table-cell-main-disk} explains.
+\end{proof}
+
+\begin{remark}[The case of a main disk in the formalization]
+  \label{rem:table-cell-main-disk}
+  The cells $x$ and $\mdisk i$ lie in the sets $\gs T_n$ and $\gs T_{a_i}$, which are the same
+  set only through the equation $a_i=n$. To avoid transporting a cell along this equation, the
+  formalization states the first alternative of part~(b) as: $a_i=n$, and $x=\modres y{\mdisk i}$
+  for a morphism $y\colon\D n\to\D{a_i}$ of $\Glob$. Since $a_i=n$, the only such morphism is the
+  identity (Lemma~\ref{lem:globe-hom}), so this is the statement $x=\mdisk i$.
+\end{remark}
+
+\begin{lemma}[Cells have dimension at most the dimension of the table]
+  \label{lem:table-cell-dim}
+  \lean{HomotopyHypothesis.Globular.Table.le_dim_of_cell}
+  \leanok
+  \uses{def:table-dim, def:table-cells}
+  Let $T$ be a table, let $n\ge0$, and suppose that $T$ has an $n$-cell
+  (Definition~\ref{def:table-cells}). Then $n\le\dim T$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-cell-main-disk, lem:globe-hom-descend, lem:table-dim}
+  Let $x\in\gs T_n$. Part~(a) of Lemma~\ref{lem:table-cell-main-disk} gives a position $i$ and a
+  morphism $y\colon\D n\to\D{a_i}$ with $x=\thzcl{\zlong i}y$. The existence of $y$ gives
+  $n\le a_i$ by Lemma~\ref{lem:globe-hom-descend}, and $a_i\le\dim T$ by part~(a) of
+  Lemma~\ref{lem:table-dim}.
+\end{proof}
+
+\subsection{Families}
+
+\begin{definition}[Families over a table]
+  \label{def:table-family}
+  \lean{HomotopyHypothesis.Globular.Table.IsFamily}
+  \leanok
+  \uses{def:table, def:globular-set, def:gs-faces}
+  Let $T$ be a table of width $k$ and $W$ a globular set. A \emph{family over $T$ in $W$} is a
+  tuple $x=(x_0,\dots,x_k)$ of cells $x_i\in W_{a_i}$ such that
+  \[
+    \modres{\sigmaf_{b_j,a_j}}{x_j}=\modres{\tauf_{b_j,a_{j+1}}}{x_{j+1}}
+    \qquad\text{for every }j<k .
+  \]
+  This equation is the \emph{gluing equation} at $j$. In the notation of
+  Definition~\ref{def:gs-faces} it reads $\src_{b_j}(x_j)=\tgt_{b_j}(x_{j+1})$.
+\end{definition}
+
+\begin{definition}[The morphism of globular sets named by a family]
+  \label{def:table-family-map}
+  \lean{HomotopyHypothesis.Globular.Table.familyAt, HomotopyHypothesis.Globular.Table.familyHom}
+  \leanok
+  \uses{def:table-family, def:table-reps, def:table-globular-set, def:presheaf-hom}
+  Let $T$ be a table of width $k$, $W$ a globular set and $x$ a family over $T$ in $W$. Extend
+  $x$ to the vertices of the zigzag graph $\ZigGr k$ by
+  \[
+    x_{\zlong i}=x_i\quad(i\le k),\qquad
+    x_{\zshort j}=\modres{\sigmaf_{b_j,a_j}}{x_j}\quad(j<k),
+  \]
+  so that $x_X\in W_{T(X)}$ for every vertex $X$. The \emph{morphism of globular sets named by $x$}
+  is the morphism $\famgs x\colon\gs T\to W$ given on the $n$-cells by
+  \[
+    \famgs x\bigl(\thzcl Xy\bigr)=\modres y{x_X}
+  \]
+  for every vertex $X$ of $\ZigGr k$ and every morphism $y\colon\D n\to\D{T(X)}$ of $\Glob$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-reps, def:table-cells, def:table-globular-set, def:presheaf}
+  First, the formula respects the gluing relation of Definition~\ref{def:table-reps}. Let
+  $e\colon X\to Y$ be an edge of $\ZigGr k$ and $y\colon\D n\to\D{T(X)}$. The composition law of
+  Definition~\ref{def:presheaf} gives
+  $\modres{(\diag T(e)\circ y)}{x_Y}=\modres y{\bigl(\modres{\diag T(e)}{x_Y}\bigr)}$, so it
+  suffices that $\modres{\diag T(e)}{x_Y}=x_X$. We split into cases on the edge. For
+  $e=\zleft j\colon\zshort j\to\zlong j$ this is
+  $\modres{\sigmaf_{b_j,a_j}}{x_j}=x_{\zshort j}$, the definition of $x_{\zshort j}$. For
+  $e=\zright j\colon\zshort j\to\zlong{j+1}$ it is
+  $\modres{\tauf_{b_j,a_{j+1}}}{x_{j+1}}=x_{\zshort j}$, which is the gluing equation at $j$.
+  A map that respects a relation respects the equivalence relation it generates, so the formula
+  defines a map on $\gs T_n$ (Definition~\ref{def:table-cells}).
+
+  Second, the maps are natural. For a morphism $f\colon\D m\to\D n$ of $\Glob$, the restriction
+  of $\gs T$ sends $\thzcl Xy$ to $\thzcl X{y\circ f}$ (Definition~\ref{def:table-globular-set}),
+  and $\modres{(y\circ f)}{x_X}=\modres f{\bigl(\modres y{x_X}\bigr)}$ by the composition law of
+  Definition~\ref{def:presheaf}.
+\end{proof}
+
+\begin{lemma}[Morphisms out of the globular set of a table]
+  \label{lem:table-family-hom}
+  \lean{HomotopyHypothesis.TableCells.familyHom_disk, HomotopyHypothesis.TableCells.hom_ext_disk, HomotopyHypothesis.Globular.Table.isFamily_hom}
+  \leanok
+  \uses{def:table-family, def:table-family-map, def:table-main-disk, def:presheaf-hom}
+  Let $T$ be a table of width $k$ and $W$ a globular set.
+  \begin{enumerate}
+    \item[(a)] Let $x$ be a family over $T$ in $W$. Then $\famgs x(\mdisk i)=x_i$ for every
+      position $i\le k$.
+    \item[(b)] Let $\varphi,\psi\colon\gs T\to W$ be morphisms of globular sets such that
+      $\varphi(\mdisk i)=\psi(\mdisk i)$ for every position $i\le k$. Then $\varphi=\psi$.
+    \item[(c)] Let $\varphi\colon\gs T\to W$ be a morphism of globular sets. Then the tuple
+      $\bigl(\varphi(\mdisk 0),\dots,\varphi(\mdisk k)\bigr)$ is a family over $T$ in $W$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:presheaf, def:presheaf-hom, lem:presheaf-hom-ext, lem:table-cell-main-disk,
+    lem:table-main-disk-restrict, lem:table-main-disk-glue}
+  (a) By Definition~\ref{def:table-family-map},
+  $\famgs x(\mdisk i)=\famgs x\bigl(\thzcl{\zlong i}{\id_{a_i}}\bigr)=\modres{\id_{a_i}}{x_i}$,
+  which is $x_i$ by the identity law of Definition~\ref{def:presheaf}.
+
+  (b) By Lemma~\ref{lem:presheaf-hom-ext} it suffices to show $\varphi(c)=\psi(c)$ for every
+  $n\ge0$ and every $c\in\gs T_n$. Part~(a) of Lemma~\ref{lem:table-cell-main-disk} gives a
+  position $i$ and a morphism $y\colon\D n\to\D{a_i}$ with $c=\thzcl{\zlong i}y$, and
+  $c=\modres y{\mdisk i}$ by Lemma~\ref{lem:table-main-disk-restrict}. The naturality of
+  $\varphi$ and $\psi$ (Definition~\ref{def:presheaf-hom}) and the hypothesis at $i$ give
+  \[
+    \varphi(c)=\modres y{\varphi(\mdisk i)}=\modres y{\psi(\mdisk i)}=\psi(c).
+  \]
+
+  (c) Let $j<k$. Applying $\varphi$ to the equation of Lemma~\ref{lem:table-main-disk-glue} and
+  using the naturality of $\varphi$ at the faces $\sigmaf_{b_j,a_j}$ and $\tauf_{b_j,a_{j+1}}$
+  gives
+  $\modres{\sigmaf_{b_j,a_j}}{\varphi(\mdisk j)}=\modres{\tauf_{b_j,a_{j+1}}}{\varphi(\mdisk{j+1})}$,
+  the gluing equation at $j$.
+\end{proof}
+
+\begin{corollary}[Every morphism out of the globular set of a table is named by a family]
+  \label{cor:table-hom-family}
+  \lean{HomotopyHypothesis.TableCells.eq_familyHom}
+  \leanok
+  \uses{def:table-family-map, def:table-main-disk, def:presheaf-hom}
+  Let $T$ be a table of width $k$, $W$ a globular set and $\varphi\colon\gs T\to W$ a morphism of
+  globular sets. Let $x$ be the family
+  $\bigl(\varphi(\mdisk 0),\dots,\varphi(\mdisk k)\bigr)$ over $T$ in $W$
+  (Lemma~\ref{lem:table-family-hom}, part~(c)). Then $\varphi=\famgs x$.
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-family-hom}
+  For every position $i\le k$, part~(a) of Lemma~\ref{lem:table-family-hom} gives
+  $\famgs x(\mdisk i)=x_i=\varphi(\mdisk i)$. So $\varphi$ and $\famgs x$ agree on the main disks,
+  and part~(b) of the same lemma gives $\varphi=\famgs x$.
+\end{proof}
+
+\begin{remark}[The universal property of the globular set of a table]
+  \label{rem:table-family-hom}
+  Part~(a) of Lemma~\ref{lem:table-family-hom} shows that the family $x$ can be read back from
+  the morphism $\famgs x$, and Corollary~\ref{cor:table-hom-family} shows that every morphism
+  $\gs T\to W$ is of this form. Together they say that $x\mapsto\famgs x$ is a bijection from the
+  set of families over $T$ in $W$ to the set of morphisms of globular sets $\gs T\to W$, with
+  inverse $\varphi\mapsto\bigl(\varphi(\mdisk 0),\dots,\varphi(\mdisk k)\bigr)$. In this sense
+  $\gs T$ is the globular set generated by the cells $\mdisk 0,\dots,\mdisk k$ of dimensions
+  $a_0,\dots,a_k$ subject to the gluing equations of Lemma~\ref{lem:table-main-disk-glue}. In the
+  blueprint $\gs T$ is defined by representatives and the gluing relation
+  (Definitions~\ref{def:table-reps} and~\ref{def:table-cells}), not by this presentation, and
+  the gluing equations of the main disks are a lemma. The formalization states the bijection as
+  the two results above, not as one statement.
+\end{remark}
+
+\begin{lemma}[Families under morphisms of globular sets]
+  \label{lem:table-family-natural}
+  \lean{HomotopyHypothesis.Globular.Table.isFamily_map, HomotopyHypothesis.Globular.Table.comp_familyHom}
+  \leanok
+  \uses{def:table-family, def:table-family-map, def:presheaf-hom}
+  Let $T$ be a table of width $k$, let $W$ and $W'$ be globular sets, let $g\colon W\to W'$ be a
+  morphism of globular sets and let $x$ be a family over $T$ in $W$.
+  \begin{enumerate}
+    \item[(a)] The tuple $g(x)=\bigl(g(x_0),\dots,g(x_k)\bigr)$ is a family over $T$ in $W'$.
+    \item[(b)] The morphisms $g\circ\famgs x$ and $\famgs{g(x)}$ from $\gs T$ to $W'$ are equal.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:presheaf-hom, lem:table-family-hom}
+  (a) Let $j<k$. Applying $g$ to the gluing equation of $x$ at $j$, and using the naturality of
+  $g$ (Definition~\ref{def:presheaf-hom}) at the faces $\sigmaf_{b_j,a_j}$ and
+  $\tauf_{b_j,a_{j+1}}$, gives
+  $\modres{\sigmaf_{b_j,a_j}}{g(x_j)}=\modres{\tauf_{b_j,a_{j+1}}}{g(x_{j+1})}$.
+
+  (b) For every position $i\le k$, part~(a) of Lemma~\ref{lem:table-family-hom}, applied to $x$
+  and to the family $g(x)$ of part~(a), gives
+  \[
+    g\bigl(\famgs x(\mdisk i)\bigr)=g(x_i)=\famgs{g(x)}(\mdisk i).
+  \]
+  So the two morphisms agree on the main disks, and part~(b) of
+  Lemma~\ref{lem:table-family-hom} gives the equation.
+\end{proof}
+
+\begin{lemma}[Families over a point table]
+  \label{lem:table-family-point}
+  \lean{HomotopyHypothesis.Globular.Table.isFamily_point, HomotopyHypothesis.Globular.Table.familyHom_pointDisk}
+  \leanok
+  \uses{def:table-family, def:table-family-map, def:point-table, def:table-main-disk}
+  Let $W$ be a globular set, let $n\ge0$ and let $x\in W_n$. The tuple $(x)$ with the single
+  term $x$ is a family over the point table $\pt n$ in $W$, and
+  \[
+    \famgs{(x)}(\pdisk n)=x.
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:point-table, lem:table-family-hom}
+  The point table $\pt n$ has width $0$ and long label $n$ at its only position
+  (Definition~\ref{def:point-table}), so $(x)$ is a tuple of the required dimension, and there is
+  no $j<0$ at which a gluing equation is required. The equation is part~(a) of
+  Lemma~\ref{lem:table-family-hom} at the position $0$, since
+  $\pdisk n=\mdiskin{\pt n}0$.
+\end{proof}
+
+\begin{remark}[Cells as morphisms]
+  \label{rem:table-family-point}
+  By Lemma~\ref{lem:table-family-point} and Corollary~\ref{cor:table-hom-family}, the assignment
+  $x\mapsto\famgs{(x)}$ is a bijection from $W_n$ to the set of morphisms of globular sets
+  $\gs{\pt n}\to W$, with inverse $\varphi\mapsto\varphi(\pdisk n)$. So an $n$-cell of $W$ is the
+  same as a morphism $\gs{\pt n}\to W$, and $\pdisk n$ is the $n$-cell that corresponds to the
+  identity of $\gs{\pt n}$.
+\end{remark}

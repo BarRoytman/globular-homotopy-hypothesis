@@ -1,0 +1,289 @@
+% Lean: HomotopyHypothesis/AraCoherator/Admissible.lean (admissible pairs and the dimension property)
+% and HomotopyHypothesis/AraCoherator/Stages.lean (the stages and the standard Ara coherator).
+% Hypothesis ledger: blueprint/ledger/aracoherators-construction.md.
+\section{Ara coherators and the standard Ara coherator}
+\label{sec:aracoherators-construction}
+
+This section defines admissible pairs and Ara coherators, and it constructs the stages
+$\stdstage k$ and the standard Ara coherator $\stdcoh$ over a globular extension $\Theta$ from
+two general constructions on presented extensions of Section~\ref{sec:presentedcomplexes-constructions}.
+The first adjoins one filler for each pair of a family of pairs of parallel cells of representables
+(Definition~\ref{def:adjoin-pairs}). The second forms the colimit of a chain of cellular morphisms
+along a colimit cocone chosen once (Definition~\ref{def:chosen-chain-colimit}).
+
+Throughout the section $\Theta$ is a globular extension. No statement of the section needs
+$\Theta$ to be a globular completion.
+
+\subsection{Admissible pairs, the dimension property and Ara coherators}
+
+\begin{definition}[Admissible pairs]
+  \label{def:admissible-pair}
+  \lean{HomotopyHypothesis.Globular.IsAdmissiblePair,
+    HomotopyHypothesis.Globular.AdmissiblePair}
+  \leanok
+  \uses{def:globular-extension, def:table, def:table-dim, def:table-representable,
+    def:parallel-pair}
+  Let $\gext E$ be a globular extension.
+  \begin{enumerate}
+    \item[(1)] Let $U$ be a table and $m\ge0$. A pair $(y,y')$ of $m$-cells of the representable
+      $\trepin{\gext E}U$ is \emph{admissible} if $y$ and $y'$ are parallel
+      (Definition~\ref{def:parallel-pair}) and
+      \[
+        \dim U\le m+1.
+      \]
+    \item[(2)] An \emph{admissible pair of $\gext E$} is a quadruple $Q=(U,m,y,y')$ of a table
+      $U$, a number $m\ge0$ and an admissible pair $(y,y')$ of $m$-cells of $\trepin{\gext E}U$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[Admissible pairs in the formalization]
+  \label{rem:admissible-pair}
+  The $m$-cells of $\trepin{\gext E}U$ are the $m$-cells of $\gext E$ at the vertex
+  $\thzSum{\gext E}U$, and $y$, $y'$ are parallel as cells of $\gext E$ at that object. The
+  inequality does not depend on the two cells, but admissibility is a property of the pair, and
+  it contains the parallelism. Every statement about admissible pairs takes this property as one
+  hypothesis. An admissible pair of $\gext E$ in the sense of~(2) carries the proof that its two
+  cells form an admissible pair. The image of an admissible pair along a morphism of globular
+  extensions is admissible, because images of parallel cells are parallel
+  (Lemma~\ref{lem:repcell-image-faces}(b)) and the table is unchanged. A filler of an admissible
+  pair of $m$-cells is an $(m+1)$-cell of a representable whose table has dimension at most
+  $m+1$. So a set of generators each of which fills an admissible pair has the dimension property
+  of Definition~\ref{def:generator-dimension-property} below.
+\end{remark}
+
+\begin{definition}[Admissible fillers]
+  \label{def:has-admissible-fillers}
+  \lean{HomotopyHypothesis.Globular.HasAdmissibleFillers}
+  \leanok
+  \uses{def:globular-extension, def:admissible-pair, def:filler, def:table-representable}
+  A globular extension $\gext E$ \emph{has admissible fillers} if, for every table $U$, every
+  $m\ge0$ and every admissible pair $(y,y')$ of $m$-cells of $\trepin{\gext E}U$, the parallel
+  pair $(y,y')$ of $\gext E$ at the object $\thzSum{\gext E}U$ has a filler
+  (Definition~\ref{def:filler}), that is, an $(m+1)$-cell $w$ of $\trepin{\gext E}U$ with
+  \[
+    \src(w)=y\qquad\text{and}\qquad\tgt(w)=y'.
+  \]
+\end{definition}
+
+\begin{definition}[The dimension property]
+  \label{def:generator-dimension-property}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.HasDimensionProperty}
+  \leanok
+  \uses{def:presented-extension, def:table-dim}
+  Let $\gext E$ be a presented extension over $\Theta$, and let $H$ be a set of generators of
+  $\gext E$, that is, a subset $H_{T,n}\subseteq\pgenof{\gext E}Tn$ for every table $T$ and every
+  $n\ge0$. The set $H$ has the \emph{dimension property} if
+  \[
+    \dim T\le n+1
+  \]
+  for every table $T$, every $n\ge0$ and every $X\in H_{T,n}$.
+\end{definition}
+
+\begin{lemma}[Images of sets with the dimension property]
+  \label{lem:dimension-property-image}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.HasDimensionProperty.image}
+  \leanok
+  \uses{def:generator-dimension-property, def:presented-hom}
+  Let $\gext E$ and $\gext E'$ be presented extensions over $\Theta$, let
+  $(\sigma,\gamma)\colon\gext E\to\gext E'$ be a morphism of presented extensions, and let $H$ be
+  a set of generators of $\gext E$ with the dimension property. Then the set $\gamma(H)$ of
+  generators of $\gext E'$, given by
+  \[
+    \gamma(H)_{T,n}=\{\gamma(X)\mid X\in H_{T,n}\}\subseteq\pgenof{\gext E'}Tn
+  \]
+  for every table $T$ and every $n\ge0$, has the dimension property.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:presented-hom}
+  Let $X'\in\gamma(H)_{T,n}$, so $X'=\gamma(X)$ for some $X\in H_{T,n}$. Since $H$ has the
+  dimension property, $\dim T\le n+1$, which is the required inequality for $X'$. The map
+  $\gamma$ sends $\pgenof{\gext E}Tn$ into $\pgenof{\gext E'}Tn$
+  (Definition~\ref{def:presented-hom}), so $X$ and $X'$ have the same arity table $T$ and the
+  same dimension $n$, and $\gamma(H)_{T,n}$ is indeed a subset of $\pgenof{\gext E'}Tn$.
+\end{proof}
+
+\begin{remark}[The dimension property of a set]
+  \label{rem:generator-dimension-property}
+  Since $\outp X$ is a $(\gendim X+1)$-cell, a set has the dimension property of
+  Definition~\ref{def:generator-dimension-property} exactly when each of its members $X$
+  satisfies $\dim\artab X\le\dim\outp X$. The property is stated for sets because the later
+  sections apply it to the generators in the image of a morphism of presented extensions
+  $\gext A\to\gext E$ out of a presented extension whose generators all have it, while the other
+  generators of $\gext E$ need not have it. In the formalization a set of generators is a
+  predicate on the generators of every arity table and every dimension, the set of all
+  generators is the predicate that always holds, and $\gamma(H)$ is the predicate that holds at
+  $X'$ when $X'=\gamma(X)$ for some $X$ in $H$.
+\end{remark}
+
+\begin{definition}[Ara coherators]
+  \label{def:ara-coherator}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.IsAraCoherator}
+  \leanok
+  \uses{def:presented-extension, def:generator-dimension-property, def:has-admissible-fillers}
+  Let $\Theta$ be a globular extension. An \emph{Ara coherator} over $\Theta$ is a presented
+  extension $\gext A$ over $\Theta$ with the following two properties.
+  \begin{enumerate}
+    \item[(i)] The set of all generators of $\gext A$ has the dimension property
+      (Definition~\ref{def:generator-dimension-property}): $\dim T\le n+1$ for every table $T$,
+      every $n\ge0$ and every generator $X\in\pgenof{\gext A}Tn$.
+    \item[(ii)] The globular extension of $\gext A$ has admissible fillers
+      (Definition~\ref{def:has-admissible-fillers}).
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[Ara coherators with a choice of fillers]
+  \label{rem:ara-coherator}
+  The definition needs no globular completion, and the results on Ara coherators assume one
+  where they use it. Condition~(ii) asserts that fillers exist. An admissible contraction
+  (Definition~\ref{def:admissible-contraction}) is a choice of them, and a globular extension has
+  an admissible contraction exactly when it has admissible fillers
+  (Lemma~\ref{lem:admissible-contraction-exists}). So an Ara coherator together with an
+  admissible contraction is the same as a presented extension whose generators have the
+  dimension property together with an admissible contraction of its globular extension. The
+  later sections and chapters state their results in the second form, which assumes condition~(i)
+  only where it is used. The standard Ara coherator of Definition~\ref{def:std-ara-coherator}
+  below is an Ara coherator over every globular completion (Theorem~\ref{thm:std-ara-is-ara}), and
+  every Ara coherator over a globular completion is a coherator
+  (Theorem~\ref{thm:ara-is-coherator}).
+\end{remark}
+
+\subsection{The stages and the standard Ara coherator}
+
+\begin{definition}[The family of admissible pairs]
+  \label{def:admissible-family}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.admissiblePairs}
+  \leanok
+  \uses{def:presented-extension, def:rep-pairs, def:admissible-pair}
+  Let $\gext E$ be a presented extension over $\Theta$. The \emph{family of admissible pairs} of
+  $\gext E$ is the family of pairs of representables $\admpairs{\gext E}$ of $\gext E$
+  (Definition~\ref{def:rep-pairs}) indexed by the set of the admissible pairs of $\gext E$
+  (Definition~\ref{def:admissible-pair}(2)), whose member at an admissible pair $Q=(U,m,y,y')$
+  is $(U,m,y,y')$.
+\end{definition}
+
+\begin{definition}[The stages]
+  \label{def:std-ara-stages}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.stage,
+    HomotopyHypothesis.Globular.AraCoherator.stageHom,
+    HomotopyHypothesis.Globular.AraCoherator.stageNew}
+  \leanok
+  \uses{def:presented-trivial, def:adjoin-pairs, def:admissible-family,
+    def:presented-cellular-hom}
+  Let $\Theta$ be a globular extension. The \emph{stages} $\stdstage k$, for $k\ge0$, are the
+  presented extensions over $\Theta$ defined by recursion on $k$ by
+  \[
+    \stdstage0=\Theta,\qquad \stdstage{k+1}=\adjpairs{\stdstage k}{\admpairs{\stdstage k}}.
+  \]
+  Here $\stdstage0$ is the trivial presented extension over $\Theta$
+  (Definition~\ref{def:presented-trivial}), with base $\id_\Theta$ and no generators. The
+  \emph{step}
+  \[
+    (\sigma_k,\gamma_k)\colon\stdstage k\to\stdstage{k+1}
+  \]
+  is the cellular morphism of presented extensions of Definition~\ref{def:adjoin-pairs}(3) for
+  the family $\admpairs{\stdstage k}$. For an admissible pair $Q=(U,m,y,y')$ of $\stdstage k$, the
+  new generator $X_Q$ of $Q$ (Definition~\ref{def:adjoin-pairs}(2)), a generator of
+  $\stdstage{k+1}$ of arity table $U$ and dimension $m$, is the \emph{generator adjoined at stage
+  $k+1$} for $Q$.
+\end{definition}
+
+\begin{definition}[The standard Ara coherator]
+  \label{def:std-ara-coherator}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.standard,
+    HomotopyHypothesis.Globular.AraCoherator.stageLeg}
+  \leanok
+  \uses{def:std-ara-stages, def:chosen-chain-colimit, def:presented-hom}
+  Let $\Theta$ be a globular extension. The \emph{standard Ara coherator} over $\Theta$ is the
+  chosen colimit (Definition~\ref{def:chosen-chain-colimit}) of the chain of the stages and their
+  steps,
+  \[
+    \stdcoh=\operatorname{colim}_k\stdstage k,
+  \]
+  a presented extension over $\Theta$. Its base is $\lambda=d_0\circ\id_\Theta$, and its legs
+  are the morphisms of presented extensions
+  \[
+    (d_k,\gamma^\infty_k)\colon\stdstage k\to\stdcoh\qquad(k\ge0).
+  \]
+\end{definition}
+
+\begin{remark}[Every admissible pair is filled again, the recursion, and cellularity]
+  \label{rem:std-ara-coherator}
+  The word \emph{standard} refers only to this construction. At each stage one generator is
+  adjoined for every admissible pair, also for a pair that some generator of the stage already
+  fills. So a pair of a stage is filled again at every later stage, by the generator adjoined for
+  its image (Remark~\ref{rem:formal-coherence}). In the formalization the stages are defined by recursion
+  on $k$ through the recursor of the natural numbers, and the step at $k$ is a cellular morphism
+  into the value of the recursion at $k+1$, which is
+  $\adjpairs{\stdstage k}{\admpairs{\stdstage k}}$ by definition. The bases $\lambda_k$ of the
+  stages satisfy $\lambda_0=\id_\Theta$ and $\lambda_{k+1}=\sigma_k\circ\lambda_k$
+  (Definition~\ref{def:adjoin-pairs}(1)). When $\Theta$ is a globular completion, $\stdcoh$ is
+  cellular over $\Theta$ by Lemma~\ref{lem:presented-cellular}(2), as is every presented extension
+  over a globular completion.
+\end{remark}
+
+\begin{lemma}[The generators of the stages and of the standard Ara coherator]
+  \label{lem:std-ara-stage-generators}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.src_output_stageNew,
+    HomotopyHypothesis.Globular.AraCoherator.tgt_output_stageNew,
+    HomotopyHypothesis.Globular.AraCoherator.standard_gen_cases}
+  \leanok
+  \uses{def:std-ara-stages, def:std-ara-coherator, def:admissible-pair, def:repcell-image,
+    def:table-representable}
+  Let $\Theta$ be a globular extension, with stages $\stdstage k$, steps $(\sigma_k,\gamma_k)$ and
+  standard Ara coherator $\stdcoh$ with legs $(d_k,\gamma^\infty_k)$.
+  \begin{enumerate}
+    \item[(a)] For every $k\ge0$ and every admissible pair $Q=(U,m,y,y')$ of $\stdstage k$, the
+      output of the generator $X_Q$ adjoined at stage $k+1$ for $Q$ satisfies
+      \[
+        \src(\outp{X_Q})=\sigma_k(y),\qquad\tgt(\outp{X_Q})=\sigma_k(y')
+      \]
+      in $\trepin{\stdstage{k+1}}U$.
+    \item[(b)] For every table $T$, every $n\ge0$ and every generator
+      $X\in\pgenof{\stdcoh}Tn$, there are $k\ge0$ and an admissible pair $Q=(U,m,y,y')$ of
+      $\stdstage k$ such that $U=T$, $m=n$ and
+      \[
+        X=\gamma^\infty_{k+1}(X_Q).
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:adjoin-pairs, thm:presented-colimit, lem:presented-colimit-steps,
+    lem:chosen-chain-cocone}
+  (a) This is Lemma~\ref{lem:adjoin-pairs}(b) for the presented extension $\stdstage k$ and the
+  family $\admpairs{\stdstage k}$, whose member at $Q$ is $(U,m,y,y')$, since
+  $\sigma_k=F_P$ for $P=\admpairs{\stdstage k}$.
+
+  (b) The standard Ara coherator is the colimit of the stages along the chosen colimit cocone,
+  which is a colimit cocone (Lemma~\ref{lem:chosen-chain-cocone}), so the results on colimits of
+  chains of cellular morphisms apply to it. By Theorem~\ref{thm:presented-colimit}(c) there are
+  $k\ge0$ and $X_0\in\pgenof{\stdstage k}Tn$ with $\gamma^\infty_k(X_0)=X$. It remains to show,
+  by induction on $k$, that for every generator $X_0$ of $\stdstage k$ of arity table $T$ and
+  dimension $n$ the generator $\gamma^\infty_k(X_0)$ is of the form $\gamma^\infty_{k'+1}(X_Q)$ for
+  some $k'\ge0$ and some admissible pair $Q$ of $\stdstage{k'}$ with table $T$ and dimension $n$.
+  For $k=0$ there is nothing to prove, because $\stdstage0$ has no generators. For the step from
+  $k$ to $k+1$, split into the two summands of the generators of $\stdstage{k+1}$
+  (Definition~\ref{def:adjoin-pairs}(2)). If $X_0=\gamma_k(X_1)$ for a generator $X_1$ of
+  $\stdstage k$, then $\gamma^\infty_{k+1}(\gamma_k(X_1))=\gamma^\infty_k(X_1)$ by
+  Lemma~\ref{lem:presented-colimit-steps}, and the induction hypothesis applies to $X_1$. If
+  $X_0=X_Q$ for an admissible pair $Q$ of $\stdstage k$, then $Q$ has table $T$ and dimension $n$
+  because $X_Q$ lies in $\pgenof{\stdstage{k+1}}Tn$, and $k'=k$ works.
+\end{proof}
+
+\begin{remark}[Equations of tables in part (b)]
+  \label{rem:std-ara-stage-generators}
+  In the formalization the generators of $\stdstage{k+1}$ form an inductive family indexed by
+  tables and dimensions (Remark~\ref{rem:adjoin-pairs}), and $X_Q$ is a generator of arity table
+  $U$ and dimension $m$, which are equal to $T$ and $n$ only through a proof. For this reason
+  Lemma~\ref{lem:std-ara-stage-generators}(b) is formalized as an equation of triples,
+  \[
+    (T,n,X)=\bigl(U,m,\gamma^\infty_{k+1}(X_Q)\bigr),
+  \]
+  each formed by a table, a number and a generator of $\stdcoh$ of that arity table and
+  dimension. Its first two components give $U=T$ and $m=n$, and its third component is the
+  equation $X=\gamma^\infty_{k+1}(X_Q)$ once these are used. The induction of the proof is
+  carried out on the triples in the same way.
+\end{remark}

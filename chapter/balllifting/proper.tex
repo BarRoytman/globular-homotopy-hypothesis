@@ -1,0 +1,68 @@
+% Lean: HomotopyHypothesis/BallLifting/Proper.lean.
+% Hypothesis ledger: blueprint/ledger/balllifting-proper.md.
+\section{Terminal objects and pullbacks}
+\label{sec:balllifting-proper}
+
+This section proves, for ball shapes with degeneracies, that every morphism to a terminal object
+has the right lifting property against the source inclusions, and, for ball shapes with reversal
+of cells, that pulling back along a morphism with this property preserves homotopy lifting for
+balls.
+
+\begin{lemma}[Morphisms to a terminal object]
+  \label{lem:ball-lifting-fibrant}
+  \lean{HomotopyHypothesis.CategoryTheory.BallDegeneracies.inj_srcFamily_of_isTerminal}
+  \leanok
+  \uses{def:ball-degeneracies, def:ball-families, def:injective, def:terminal-object}
+  Let $\bshapes$ be ball shapes in $\cat M$ with degeneracies $\sdeg n$
+  (Definition~\ref{def:ball-degeneracies}) and $T$ a terminal object of $\cat M$
+  (Definition~\ref{def:terminal-object}). Every morphism $p\colon X\to T$ is
+  $\Jsh\bshapes$-injective.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-identity-cell}
+  \leanok
+  Let $(a,v)$ be a square from $\ssrc n$ to $p$, with $a\colon\sbl n\to X$ and
+  $v\colon\sbl{n+1}\to T$. The morphism $a\circ\sdeg n$ satisfies $a\circ\sdeg n\circ\ssrc n=a$
+  (Lemma~\ref{lem:ball-identity-cell}), and $p\circ a\circ\sdeg n=v$ since there is exactly one
+  morphism $\sbl{n+1}\to T$. So it is a lift of the square.
+\end{proof}
+
+\begin{lemma}[Pullbacks along injective morphisms]
+  \label{lem:ball-lifting-right-proper}
+  \lean{HomotopyHypothesis.CategoryTheory.BallShapes.hasBallLifting_of_isPullback}
+  \leanok
+  \uses{def:ball-lifting, def:ball-reversal, def:ball-families, def:injective, def:pullback}
+  Let $\bshapes$ be ball shapes in $\cat M$ with reversal of cells
+  (Definition~\ref{def:ball-reversal}), $p\colon E\to Y$ a
+  $\Jsh\bshapes$-injective morphism, $f\colon X\to Y$ a morphism in $\Wsh\bshapes$, and $P$ with
+  morphisms $f'\colon P\to E$ and $p'\colon P\to X$ a pullback of $p$ and $f$
+  (Definition~\ref{def:pullback}), so that $p\circ f'=f\circ p'$. Then $f'$ lies in
+  $\Wsh\bshapes$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-lifting-one-side, lem:ball-shapes-globular}
+  \leanok
+  By Lemma~\ref{lem:ball-lifting-one-side}(1) it suffices that $f'$ lies in $\Wshto\bshapes$: for
+  a lifting problem $(u,b)$ for $f'$, with $u\colon\ssp n\to P$ and $b\colon\sbl n\to E$, we find
+  $c\colon\sbl n\to P$ with $c\circ\sbd n=u$ and a cell from $b$ to $f'\circ c$.
+
+  Step 1. Since $p\circ b\circ\sbd n=p\circ f'\circ u=f\circ p'\circ u$, the pair
+  $(p'\circ u,p\circ b)$ is a lifting problem for $f$. A solution gives $a\colon\sbl n\to X$ with
+  $a\circ\sbd n=p'\circ u$ and a cell $H$ from $p\circ b$ to $f\circ a$.
+
+  Step 2. Since $H\circ\ssrc n=p\circ b$, the pair $(b,H)$ is a square from $\ssrc n$ to $p$. Its
+  lift $K\colon\sbl{n+1}\to E$ satisfies $K\circ\ssrc n=b$ and $p\circ K=H$.
+
+  Step 3. The morphism $e=K\circ\stgt n$ satisfies $p\circ e=H\circ\stgt n=f\circ a$, so the
+  pullback gives $c\colon\sbl n\to P$ with $f'\circ c=e$ and $p'\circ c=a$.
+
+  Step 4. The morphisms $c\circ\sbd n$ and $u$ from $\ssp n$ to $P$ are equal, by the uniqueness
+  clause of the pullback, since
+  \[
+    f'\circ c\circ\sbd n=K\circ\stgt n\circ\sbd n=K\circ\ssrc n\circ\sbd n=b\circ\sbd n=f'\circ u
+  \]
+  by Lemma~\ref{lem:ball-shapes-globular}, and $p'\circ c\circ\sbd n=a\circ\sbd n=p'\circ u$. So
+  $K$ is a cell from $b$ to $f'\circ c$.
+\end{proof}

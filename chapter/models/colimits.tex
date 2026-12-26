@@ -1,0 +1,56 @@
+% Lean: HomotopyHypothesis/Models/Colimits.lean; headline in Models/Main.lean.
+% Hypothesis ledger: blueprint/ledger/models-limits-and-colimits.md.
+\section{Colimits of models}
+\label{sec:models-colimits}
+
+Throughout this section $\gext E$ is a globular extension and
+$\modincl \colon \Mod{\gext E} \to \Psh{\gext E}$ is the inclusion of the models. The colimit in
+presheaves of a diagram of models need not be a model; its reflection into models
+(Definition~\ref{def:reflection}) is a colimit of the diagram in models
+(Lemma~\ref{lem:reflection-colimit}), so the category of models is cocomplete
+(Theorem~\ref{thm:model-colimits}). Over a directed set no reflection is needed
+(Theorem~\ref{thm:model-directed-colimit}).
+
+\begin{lemma}[Reflecting a colimit of presheaves]
+  \label{lem:reflection-colimit}
+  \lean{HomotopyHypothesis.Model.isColimit_reflection}
+  \leanok
+  \uses{def:model-cat, def:full-subcategory-inclusion, def:colimit, def:reflection}
+  Let $\gext E$ be a globular extension, $F \colon K \to \Mod{\gext E}$ a functor from a small
+  category $K$, $c$ a colimit cocone under $\modincl \circ F$ in $\Psh{\gext E}$ with vertex $P$,
+  and $\eta \colon P \to L$ a morphism of presheaves that exhibits a model $L$ as a reflection of
+  $P$ into models (Definition~\ref{def:reflection}). Then the cocone under $F$ with vertex $L$ and
+  legs $\eta \circ c_k$ is a colimit cocone in $\Mod{\gext E}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:colimit, def:reflection, def:model-cat}
+  \leanok
+  The legs $\eta \circ c_k$ satisfy the cocone equations, since the $c_k$ do. Let $\delta$ be a
+  cocone under $F$ in $\Mod{\gext E}$ with vertex a model $Y$. It is a cocone under
+  $\modincl \circ F$ in $\Psh{\gext E}$ (Definition~\ref{def:model-cat}), so the universal property
+  of $c$ (Definition~\ref{def:colimit}) gives exactly one morphism of presheaves $m \colon P \to Y$
+  with $m \circ c_k = \delta_k$ for every $k$. By Definition~\ref{def:reflection} there is exactly
+  one morphism of models $m' \colon L \to Y$ with $m' \circ \eta = m$, and then
+  $m' \circ (\eta \circ c_k) = \delta_k$ for every $k$. A morphism of models $m''$ with
+  $m'' \circ (\eta \circ c_k) = \delta_k$ for every $k$ has $m'' \circ \eta = m$ by the uniqueness
+  of $m$, hence $m'' = m'$ by the uniqueness of $m'$.
+\end{proof}
+
+\begin{theorem}[Colimits of models]
+  \label{thm:model-colimits}
+  \lean{HomotopyHypothesis.Model.modelCat_isCocomplete}
+  \leanok
+  \uses{def:model-cat, def:complete-cocomplete}
+  For every globular extension $\gext E$, the category $\Mod{\gext E}$ is cocomplete.
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:presheaf-colimits, thm:reflection, lem:reflection-colimit}
+  \leanok
+  Let $F \colon K \to \Mod{\gext E}$ be a functor from a small category. By part~(1) of
+  Theorem~\ref{thm:presheaf-colimits}, $\modincl \circ F$ has a colimit cocone in
+  $\Psh{\gext E}$, with vertex $P$ say. By Theorem~\ref{thm:reflection}, $P$ has a reflection
+  $\eta \colon P \to L$ into models, and Lemma~\ref{lem:reflection-colimit} gives a colimit cocone
+  of $F$ with vertex $L$.
+\end{proof}

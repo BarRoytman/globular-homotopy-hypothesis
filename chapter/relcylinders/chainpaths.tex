@@ -1,0 +1,142 @@
+% Section "Chain paths" of the chapter "Relative cylinders".
+% Lean: HomotopyHypothesis/RelativeCylinder/ChainPaths.lean.
+\section{Chain paths}
+\label{sec:relcylinders-chainpaths}
+
+This section composes the consecutive links of the chain of a thick run of a table into cells of
+the representable of the table, and computes their sources and targets.
+
+Recall the setting of Section~\ref{sec:tablecells-chains}. For a table $T$, a natural number $n$
+and a thick $n$-run $[p,q]$ of $T$ with chain length $r$, the chain cells $c_0,\dots,c_r$ are
+$n$-cells of $\gs T$, and the links $e_1,\dots,e_r$ are $(n+1)$-cells of $\gs T$ with
+\[
+  e_i\colon c_i\Rightarrow c_{i-1}\qquad(1\le i\le r)
+\]
+by Lemma~\ref{lem:table-chain-links}. A chain path composes the links $e_{i+1},\dots,e_l$ into a
+single $(n+1)$-cell of $\trep T$ from $c_l$ to $c_i$.
+
+\begin{definition}[Chain paths]
+  \label{def:chain-path}
+  \lean{HomotopyHypothesis.Model.chainPath, HomotopyHypothesis.Model.chainPath_zero,
+    HomotopyHypothesis.Model.chainPath_succ}
+  \leanok
+  \uses{def:globular-extension, def:composition-operations, def:table, def:table-thick-run,
+    def:table-chain-cells, def:table-representable, def:ops-composites}
+  Let $\gext E$ be a globular extension with composition operations $\cops$
+  (Definition~\ref{def:composition-operations}), $T$ a table, $n$ a natural number and $[p,q]$ a
+  thick $n$-run of $T$ with chain length $r$, chain cells $c_0,\dots,c_r$ and links
+  $e_1,\dots,e_r$ (Definitions~\ref{def:table-thick-run}, \ref{def:table-sub-blocks}
+  and~\ref{def:table-chain-cells}). The chain cells and the links are read in the representable
+  $\trep T$ of $T$ over $\gext E$ as generating cells (Definition~\ref{def:table-representable}).
+  For natural numbers $i$ and $l$ with $i<l\le r$, the \emph{chain path from $c_l$ to $c_i$} is the
+  $(n+1)$-cell $\chpath li$ of $\trep T$ defined by recursion on $l-i$ by
+  \[
+    \chpath{i+1}{i}=e_{i+1},\qquad
+    \chpath li=e_{i+1}\whcomp{n}\chpath l{i+1}\quad\text{if }l\ge i+2.
+  \]
+  The composite in the second equation is the composite of $e_{i+1}$ after $\chpath l{i+1}$ of
+  Definition~\ref{def:ops-composites}~(1), with $j=n$ and $b=n+1$, computed with $\cops$. For
+  $1\le l\le r$, the \emph{chain path of $c_l$} is $\chpath l0$.
+\end{definition}
+
+Unwinding the recursion gives
+\[
+  \chpath li=e_{i+1}\whcomp{n}\bigl(e_{i+2}\whcomp{n}(\cdots\whcomp{n}e_l)\bigr),
+\]
+with the composites bracketed from the right. The composite $e_{i+1}\whcomp{n}\chpath l{i+1}$ is
+defined when $\src(e_{i+1})=\tgt(\chpath l{i+1})$ (Definition~\ref{def:ops-composites}~(1)).
+Lemma~\ref{lem:chain-path}~(a) proves this equation by an induction on $l-i$ that follows the
+recursion, so the recursion defines $\chpath li$ for all $i<l\le r$.
+
+\begin{lemma}[Source and target of a chain path]
+  \label{lem:chain-path}
+  \lean{HomotopyHypothesis.Model.chainPath_src, HomotopyHypothesis.Model.chainPath_tgt}
+  \leanok
+  \uses{def:chain-path, def:table-thick-run, def:table-sub-blocks, def:table-chain-cells,
+    def:table-representable, def:presheaf-cell}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, $T$ a table, $n$ a
+  natural number and $[p,q]$ a thick $n$-run of $T$ with chain length $r$, chain cells
+  $c_0,\dots,c_r$ and links $e_1,\dots,e_r$, read in $\trep T$ as generating cells. Let $i$ and $l$
+  be natural numbers with $i<l\le r$, and let $\chpath li$ be the chain path from $c_l$ to $c_i$,
+  computed with $\cops$ (Definition~\ref{def:chain-path}).
+  \begin{enumerate}
+    \item[(a)] If $l\ge i+2$, then $\src(e_{i+1})=\tgt(\chpath l{i+1})$ in $\trep T$, so the
+      composite $e_{i+1}\whcomp{n}\chpath l{i+1}$ is defined.
+    \item[(b)] In $\trep T$,
+      \[
+        \src(\chpath li)=c_l\qquad\text{and}\qquad\tgt(\chpath li)=c_i,
+      \]
+      that is, $\chpath li\colon c_l\Rightarrow c_i$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-representable, def:table-cell-hom, lem:table-chain-links,
+    lem:ops-composites-faces}
+  We prove~(a) and~(b) together by induction on $l-i$, for all $i$ at once.
+
+  First, we compute the source and the target of a link in $\trep T$. The generating cells of $\trep T$ are the
+  values of a morphism of globular sets from $\gs T$ to the underlying globular set of $\trep T$
+  (Definitions~\ref{def:table-representable} and~\ref{def:table-cell-hom}). A morphism of globular
+  sets commutes with restriction along the faces $\sigmaf_{n,n+1}$ and $\tauf_{n,n+1}$. So for every
+  $(n+1)$-cell $e$ of $\gs T$, the source and the target in $\trep T$ of the generating cell of $e$
+  are the generating cells of $\src(e)$ and $\tgt(e)$. In particular, for $1\le i+1\le r$,
+  Lemma~\ref{lem:table-chain-links} gives
+  \[
+    e_{i+1}\colon c_{i+1}\Rightarrow c_i\qquad\text{in }\trep T.
+  \]
+
+  Base case, $l=i+1$. The hypothesis $l\ge i+2$ of part~(a) fails, so only part~(b) is to be
+  proved. Since $\chpath{i+1}i=e_{i+1}$ and $i+1=l\le r$, the
+  display above is part~(b).
+
+  Inductive step, $l\ge i+2$. The pair $(i+1,l)$ satisfies $i+1<l\le r$ and $l-(i+1)<l-i$, so the
+  induction hypothesis gives $\chpath l{i+1}\colon c_l\Rightarrow c_{i+1}$. Since $i+1<l\le r$,
+  the display above gives $\src(e_{i+1})=c_{i+1}$. Hence
+  \[
+    \src(e_{i+1})=c_{i+1}=\tgt(\chpath l{i+1}),
+  \]
+  which is part~(a). Now $\chpath li=e_{i+1}\whcomp{n}\chpath l{i+1}$, and
+  Lemma~\ref{lem:ops-composites-faces}~(1), applied with $j=n$, $m=e_{i+1}$ and
+  $x=\chpath l{i+1}$, gives
+  \[
+    \src(\chpath li)=\src(\chpath l{i+1})=c_l,\qquad
+    \tgt(\chpath li)=\tgt(e_{i+1})=c_i,
+  \]
+  which is part~(b).
+
+  The bound $l\le r$ is used at every stage to apply Lemma~\ref{lem:table-chain-links} to the link
+  $e_{i+1}$, which that lemma describes only for $i+1\le r$. The thickness of the run enters only
+  through that lemma.
+\end{proof}
+
+\begin{remark}[Chain paths in the formalization]
+  \label{rem:chain-path-encoding}
+  The formalization indexes chain paths by pairs $(k,i)$ of natural numbers with $l=i+k+1$: its
+  value at $(k,i)$ is $\chpath{i+k+1}i$. It is defined by structural recursion on $k$, for all $i$
+  at once, which is the recursion on $l-i$ of Definition~\ref{def:chain-path}, and its two
+  defining equations are recorded as separate unfolding equations. It is defined at every pair
+  $(k,i)$, with no bound by the chain length, because the links are defined at every natural
+  number (Remark~\ref{rem:table-chain-cells-total}) and the composites are total functions
+  (Remark~\ref{rem:ops-composites-encoding}). The values with $i+k+1>r$ occur in no statement. In
+  Lemma~\ref{lem:chain-path} the hypothesis $i<l\le r$ becomes $i+k+1\le r$. The formalized
+  statements are the two equations of part~(b), and the formalization proves them together by
+  induction on $k$. Part~(a) is the equation that the inductive step establishes before it applies
+  Lemma~\ref{lem:ops-composites-faces}~(1). Following Remark~\ref{rem:ops-composites-encoding},
+  the formalized statements do not state it, since their composites are total, while the
+  blueprint states it, because it is the condition under which the composite of
+  Definition~\ref{def:ops-composites}~(1) is defined.
+\end{remark}
+
+\begin{remark}[The bracketing of a chain path]
+  \label{rem:chain-path-bracketing}
+  Composition operations satisfy no associativity law, and no equation relates the two composites
+  of two $(n+1)$-cells (Remarks~\ref{rem:ops-composites-order} and~\ref{rem:ops-identity-cells}).
+  The cell $\chpath li$ therefore depends on two choices made in
+  Definition~\ref{def:chain-path}: the composites are bracketed from the right, and each is the
+  composite of Definition~\ref{def:ops-composites}~(1), formed with the left whiskering operation
+  $\whopL{n}{n+1}$ of $\cops$. Other bracketings, or composites formed with the right whiskering
+  operation, give cells from $c_l$ to $c_i$ as well, and no result of the blueprint relates them
+  to $\chpath li$.
+\end{remark}

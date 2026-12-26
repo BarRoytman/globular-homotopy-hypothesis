@@ -1,0 +1,385 @@
+% Lean: HomotopyHypothesis/RelativeCylinder/BaseChange.lean, HomotopyHypothesis/RelativeCylinder/BaseChangeFree.lean.
+\section{Relative cylinders along a morphism of globular extensions}
+\label{sec:relcylinders-basechange}
+
+This section compares the relative cylinders of a marking over two globular extensions joined by
+a morphism, and proves that the relative cylinder over the target is the free model on the
+relative cylinder over the source.
+
+Throughout the section, $\sigma\colon\gext E\to\gext E'$ is a morphism of globular extensions
+(Definition~\ref{def:globular-functor}), $\cops$ are composition operations on $\gext E$, and
+$\cops'$ are composition operations on $\gext E'$ such that
+\[
+  \opsimg\sigma\cops=\cops'
+\]
+(Definitions~\ref{def:composition-operations} and~\ref{def:ops-image}). Cylinder data and
+relative cylinders in models of $\gext E$ are formed with $\cops$, and those in models of
+$\gext E'$ with $\cops'$. For a marking $S$ of a table $T$ we write $\relcylin{\gext E}S$ for the
+chosen relative cylinder of $S$ over $(\gext E,\cops)$, with datum $(\beta,\theta,\mu)$, and
+$\relcylin{\gext E'}S$ for the chosen relative cylinder of $S$ over $(\gext E',\cops')$, with
+datum $(\beta',\theta',\mu')$ (Definition~\ref{def:chosen-relative-cylinder}). As in
+Section~\ref{sec:presentedcomplexes-basechange}, the $n$-cells of a model $Y$ of $\gext E'$ are
+read as $n$-cells of the restriction $\psres\sigma Y$, and conversely, through the identification
+of Definition~\ref{def:cell-to-restrict}. In the blueprint the identification is suppressed from the notation, and the
+statements say in words on which side a cell is read. Every statement repeats its hypotheses.
+
+\subsection{Cylinder data along a morphism}
+
+\begin{definition}[The restriction of a cylinder datum]
+  \label{def:marking-datum-restriction}
+  \lean{HomotopyHypothesis.Model.MarkingCylDatum.restrict,
+    HomotopyHypothesis.Model.MarkingCylDatum.restrict_compatible}
+  \leanok
+  \uses{def:globular-functor, def:composition-operations, def:ops-image, def:table-marking,
+    def:marking-cylinder-datum, def:restrict-model, def:representable-comparison,
+    def:cell-to-restrict}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions, $\cops$ composition
+  operations on $\gext E$ and $\cops'$ composition operations on $\gext E'$ with
+  $\opsimg\sigma\cops=\cops'$. Let $S$ be a marking of a table $T$, $Y$ a model of $\gext E'$, and
+  $d=(f_0,f_1,h)$ a cylinder datum for $S$ in $Y$ for the operations $\cops'$
+  (Definition~\ref{def:marking-cylinder-datum}). The \emph{restriction} of $d$ along $\sigma$ is
+  the triple
+  \[
+    \dpull\sigma d=\bigl(\psres\sigma{f_0}\circ\repcmp\sigma T,\;
+      \psres\sigma{f_1}\circ\repcmp\sigma T,\;h\bigr),
+  \]
+  in which the bottom and the top are morphisms of models from $\trepin{\gext E}T$ to
+  $\psres\sigma Y$ (Definitions~\ref{def:restrict-model} and~\ref{def:representable-comparison}),
+  and the middle cell $h(v)$ at each mark $v$ of $S$ is read as a cell of $\psres\sigma Y$. It is
+  a cylinder datum for $S$ in $\psres\sigma Y$ for the operations $\cops$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:representable-comparison-free, lem:cell-to-restrict-map, lem:conjugate-image}
+  The construction is well defined. Write $g_i=\psres\sigma{f_i}\circ\repcmp\sigma T$ for
+  $i=0,1$.
+
+  Step 1, the bottom and the top at generating cells. For every morphism of models
+  $f\colon\trepin{\gext E'}T\to Y$ and every cell $e$ of $\gs T$,
+  \begin{equation}
+    \label{eq:relcyl-restrict-generating}
+    \bigl(\psres\sigma f\circ\repcmp\sigma T\bigr)(e)=f(e)\ \text{read as a cell of }\psres\sigma Y .
+  \end{equation}
+  Indeed, $\repcmp\sigma T$ sends the generating cell of $e$ in $\trepin{\gext E}T$ to the
+  generating cell of $e$ in $\trepin{\gext E'}T$, read in the restriction
+  (Theorem~\ref{thm:representable-comparison-free}(a)). The morphism $\psres\sigma f$ sends a
+  cell read in the restriction to its image under $f$, read in $\psres\sigma Y$
+  (Lemma~\ref{lem:cell-to-restrict-map}(1)). For $f=f_0$ and $f=f_1$, the equation shows that
+  $g_0$ and $g_1$ agree on the cells of $S$, since $f_0$ and $f_1$ do.
+
+  Step 2, compatibility. Let $v$ be a mark of $S$. Since $d$ is a cylinder datum for $\cops'$ and
+  $\cops'=\opsimg\sigma\cops$, the family $h$ is compatible at every mark, in particular at $v$, for
+  the operations $\opsimg\sigma\cops$ in $Y$, with respect to the maps of globular sets
+  $\gsmap{f_0}$ and $\gsmap{f_1}$. This is the only use of the hypothesis
+  $\opsimg\sigma\cops=\cops'$. Apply Lemma~\ref{lem:conjugate-image} to the globular set $\gs T$, its
+  sub-presheaf $S$, the model $Y$, the maps $\gsmap{f_0}$ and $\gsmap{f_1}$, the family $h$ and the
+  cell $v$. Its hypotheses hold: $\gsmap{f_0}$ and $\gsmap{f_1}$ agree on $S$; the family $h$ is
+  compatible at every proper face of $v$ that is a mark, because $d$ is a cylinder datum; and the
+  faces of $f_0(v)$ are the images under $f_0$ of the faces of $v$, because $\gsmap{f_0}$ is a
+  morphism of globular sets. The lemma turns the compatibility of $h$ at $v$ into the
+  compatibility at $v$, for the operations $\cops$ in $\psres\sigma Y$, of the cells $h(u)$ read in
+  $\psres\sigma Y$, with respect to the maps $e\mapsto f_i(e)$ read in $\psres\sigma Y$. By
+  \eqref{eq:relcyl-restrict-generating} these maps are $\gsmap{g_0}$ and $\gsmap{g_1}$, so the
+  restriction $\dpull\sigma d$ is compatible at $v$.
+\end{proof}
+
+\begin{lemma}[Cylinder data in a model and in its restriction]
+  \label{lem:marking-datum-restrict}
+  \lean{HomotopyHypothesis.Model.MarkingCylDatum.extend,
+    HomotopyHypothesis.Model.MarkingCylDatum.restrict_extend,
+    HomotopyHypothesis.Model.MarkingCylDatum.extend_restrict}
+  \leanok
+  \uses{def:globular-functor, def:composition-operations, def:ops-image, def:table-marking,
+    def:marking-cylinder-datum, def:marking-datum-restriction, def:restrict-model,
+    def:representable-comparison, def:free-model-lift, def:cell-to-restrict}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions, $\cops$ composition
+  operations on $\gext E$ and $\cops'$ composition operations on $\gext E'$ with
+  $\opsimg\sigma\cops=\cops'$. Let $S$ be a marking of a table $T$ and $Y$ a model of $\gext E'$.
+  The comparison morphism $\repcmp\sigma T$ exhibits $\trepin{\gext E'}T$ as a free model on
+  $\trepin{\gext E}T$ along $\sigma$ (Theorem~\ref{thm:representable-comparison-free}(b)). For a
+  morphism of models $g\colon\trepin{\gext E}T\to\psres\sigma Y$ we write
+  $\freelift\sigma g\colon\trepin{\gext E'}T\to Y$ for its factorization through $\repcmp\sigma T$
+  (Definition~\ref{def:free-model-lift}).
+  \begin{enumerate}
+    \item[(a)] For every cylinder datum $(g_0,g_1,k)$ for $S$ in $\psres\sigma Y$ for the
+      operations $\cops$, the triple
+      \[
+        \bigl(\freelift\sigma{g_0},\;\freelift\sigma{g_1},\;k\bigr),
+      \]
+      with each middle cell $k(v)$ read as a cell of $Y$, is a cylinder datum for $S$ in $Y$ for
+      the operations $\cops'$.
+    \item[(b)] The map of part~(a) and the restriction $d\mapsto\dpull\sigma d$ of
+      Definition~\ref{def:marking-datum-restriction} are mutually inverse bijections between the
+      cylinder data for $S$ in $Y$ for $\cops'$ and the cylinder data for $S$ in $\psres\sigma Y$
+      for $\cops$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:representable-comparison-free, lem:free-model-lift, lem:cell-to-restrict-map,
+    lem:cell-to-restrict-inv, lem:conjugate-image}
+  Let $(g_0,g_1,k)$ be a cylinder datum for $S$ in $\psres\sigma Y$, and write
+  $g'_i=\freelift\sigma{g_i}$ for $i=0,1$. These factorizations exist because $\repcmp\sigma T$
+  exhibits $\trepin{\gext E'}T$ as a free model on $\trepin{\gext E}T$ along $\sigma$
+  (Theorem~\ref{thm:representable-comparison-free}(b)).
+
+  (a) Step 1, values at generating cells. For every cell $e$ of $\gs T$, the cell $g'_i(e)$ is
+  $g_i(e)$ read as a cell of $Y$. Indeed, read in $\psres\sigma Y$, the cell $g'_i(e)$ is the value
+  of $\psres\sigma{g'_i}\circ\repcmp\sigma T$ at $e$, by
+  \eqref{eq:relcyl-restrict-generating} in the proof of
+  Definition~\ref{def:marking-datum-restriction} (which applies
+  Theorem~\ref{thm:representable-comparison-free}(a) and Lemma~\ref{lem:cell-to-restrict-map}(1)),
+  and this morphism is $g_i$ (Lemma~\ref{lem:free-model-lift}(1)). Reading back into $Y$ inverts the identification
+  (Lemma~\ref{lem:cell-to-restrict-inv}). In particular $g'_0$ and $g'_1$ agree on the cells
+  of $S$.
+
+  Step 2, compatibility, by strong induction on the dimension of the mark. Let $v$ be a mark of
+  $S$, and assume that the triple of part~(a) is compatible, for $\cops'$, at every mark of smaller
+  dimension. Replace $\cops'$ by $\opsimg\sigma\cops$, using the hypothesis. Apply
+  Lemma~\ref{lem:conjugate-image} to $\gs T$, $S$, $Y$, the maps $\gsmap{g'_0}$ and
+  $\gsmap{g'_1}$, the family of the cells $k(u)$ read in $Y$, and the cell $v$. Its hypotheses
+  hold: the agreement on $S$ is Step 1, the compatibility at the proper faces of $v$ that are marks
+  is the induction hypothesis, and the faces of $g'_0(v)$ are the images of the faces of $v$
+  because $\gsmap{g'_0}$ is a morphism of globular sets. So compatibility at $v$ in $Y$ is
+  equivalent to compatibility at $v$ in $\psres\sigma Y$, for $\cops$, of the cells $k(u)$ read in
+  $Y$ and read back in $\psres\sigma Y$, with respect to the maps $e\mapsto g'_i(e)$ read in
+  $\psres\sigma Y$. By Step 1 and Lemma~\ref{lem:cell-to-restrict-inv} these are the middle cells
+  $k(u)$ and the maps $\gsmap{g_0}$ and $\gsmap{g_1}$, and $(g_0,g_1,k)$ is compatible at $v$ by
+  hypothesis.
+
+  (b) Two cylinder data with the same bottom, top and middle cells are equal. The restriction of
+  the datum of part~(a) has the bottom $\psres\sigma{g'_0}\circ\repcmp\sigma T=g_0$ and the top
+  $g_1$, by Lemma~\ref{lem:free-model-lift}(1), and its middle cells are the cells $k(v)$ read in
+  $Y$ and read back, which are $k(v)$ by Lemma~\ref{lem:cell-to-restrict-inv}. Conversely, let
+  $(f_0,f_1,h)$ be a cylinder datum for $S$ in $Y$ for $\cops'$. The factorization of
+  $\psres\sigma{f_i}\circ\repcmp\sigma T$ through $\repcmp\sigma T$ is $f_i$, by the uniqueness of
+  factorizations (Lemma~\ref{lem:free-model-lift}(2)), and the middle cells $h(v)$, read in
+  $\psres\sigma Y$ and read back, are $h(v)$ by Lemma~\ref{lem:cell-to-restrict-inv}.
+
+  The comparison of conjugates (Lemma~\ref{lem:conjugate-image}) needs the compatibility at the
+  proper faces in $Y$ as a hypothesis, so part~(a) is proved by induction on the dimension of the
+  mark.
+\end{proof}
+
+\subsection{The comparison of relative cylinders}
+
+\begin{definition}[The comparison of relative cylinders]
+  \label{def:relative-cylinder-comparison}
+  \lean{HomotopyHypothesis.Model.relCylCompare,
+    HomotopyHypothesis.Model.relCylCompare_carries}
+  \leanok
+  \uses{def:globular-functor, def:composition-operations, def:ops-image, def:table-marking,
+    def:chosen-relative-cylinder, def:marking-cylinder-datum, def:marking-datum-restriction,
+    def:restrict-model, def:relative-cylinder-lift}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions, $\cops$ composition
+  operations on $\gext E$ and $\cops'$ composition operations on $\gext E'$ with
+  $\opsimg\sigma\cops=\cops'$. Let $S$ be a marking of a table $T$, let $(\beta,\theta,\mu)$ be the
+  datum of the relative cylinder $\relcylin{\gext E}S$ over $(\gext E,\cops)$, and let
+  $(\beta',\theta',\mu')$ be the datum of the relative cylinder $\relcylin{\gext E'}S$ over
+  $(\gext E',\cops')$. The \emph{comparison} of relative cylinders along $\sigma$ is the morphism
+  of models of $\gext E$
+  \[
+    \cylcmp\sigma S\colon\relcylin{\gext E}S\to\psres\sigma{\relcylin{\gext E'}S}
+  \]
+  that carries $(\beta,\theta,\mu)$ to the restriction $\dpull\sigma{(\beta',\theta',\mu')}$
+  (Definition~\ref{def:marking-datum-restriction}), the lift of that restriction out of
+  $\relcylin{\gext E}S$ (Definition~\ref{def:relative-cylinder-lift}). That is,
+  \[
+    \cylcmp\sigma S\circ\beta=\psres\sigma{\beta'}\circ\repcmp\sigma T,\qquad
+    \cylcmp\sigma S\circ\theta=\psres\sigma{\theta'}\circ\repcmp\sigma T,\qquad
+    \cylcmp\sigma S(\mu_v)=\mu'_v
+  \]
+  for every mark $v$ of $S$, the cell $\mu'_v$ read as a cell of
+  $\psres\sigma{\relcylin{\gext E'}S}$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:marking-relative-cylinder}
+  The morphism exists and is unique. The restriction $\dpull\sigma{(\beta',\theta',\mu')}$ is a
+  cylinder datum for $S$ in $\psres\sigma{\relcylin{\gext E'}S}$ for the operations $\cops$
+  (Definition~\ref{def:marking-datum-restriction}). By
+  Lemma~\ref{lem:marking-relative-cylinder}, exactly one morphism of models out of the relative
+  cylinder $\relcylin{\gext E}S$ carries its datum to this one, namely the lift of the restricted
+  datum. The displayed equations are the three conditions of carrying a datum
+  (Definition~\ref{def:marking-cylinder-datum}).
+\end{proof}
+
+\begin{remark}[The comparison on attached cells]
+  \label{rem:relative-cylinder-comparison-cells}
+  By the displayed equations and by \eqref{eq:relcyl-restrict-generating}, the comparison sends
+  the cells $\beta(e)$ and $\theta(e)$, for a cell $e$ of $\gs T$, to the cells $\beta'(e)$ and
+  $\theta'(e)$ read in the restriction, and the middle cell $\mu_v$ to $\mu'_v$. So it sends each
+  attached cell of $\relcylin{\gext E}S$ to the attached cell of $\relcylin{\gext E'}S$ with the same
+  name (Definition~\ref{def:marking-relative-cylinder}).
+\end{remark}
+
+\begin{theorem}[The relative cylinder over the target is free on the one over the source]
+  \label{thm:relative-cylinder-free}
+  \lean{HomotopyHypothesis.RelCylinders.isFreeModel_relCylCompare}
+  \leanok
+  \uses{def:globular-functor, def:composition-operations, def:ops-image, def:table-marking,
+    def:chosen-relative-cylinder, def:relative-cylinder-comparison, def:free-model}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions, $\cops$ composition
+  operations on $\gext E$ and $\cops'$ composition operations on $\gext E'$ with
+  $\opsimg\sigma\cops=\cops'$, and let $S$ be a marking of a table $T$. The comparison
+  $\cylcmp\sigma S$ exhibits the relative cylinder $\relcylin{\gext E'}S$ over $(\gext E',\cops')$
+  as a free model of $\gext E'$ on the relative cylinder $\relcylin{\gext E}S$ over
+  $(\gext E,\cops)$ along $\sigma$ (Definition~\ref{def:free-model}). That is, for every model $V$
+  of $\gext E'$ and every morphism of models $f\colon\relcylin{\gext E}S\to\psres\sigma V$ of
+  $\gext E$ there is exactly one morphism of models $u\colon\relcylin{\gext E'}S\to V$ of
+  $\gext E'$ with
+  \[
+    \psres\sigma u\circ\cylcmp\sigma S=f .
+  \]
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:marking-cylinder-datum-image, lem:marking-datum-restrict,
+    lem:marking-relative-cylinder, thm:representable-comparison-free, lem:free-model-lift,
+    lem:cell-to-restrict-map, lem:cell-to-restrict-inv}
+  Let $V$ be a model of $\gext E'$ and $f\colon\relcylin{\gext E}S\to\psres\sigma V$ a morphism of
+  models. The image $d=\dimg f{(\beta,\theta,\mu)}$ is a cylinder datum for $S$ in
+  $\psres\sigma V$ for $\cops$ (Definition~\ref{def:marking-cylinder-datum-image}). Let $d'$ be the
+  cylinder datum for $S$ in $V$ for $\cops'$ with $\dpull\sigma{d'}=d$, given by
+  Lemma~\ref{lem:marking-datum-restrict}: its bottom and top are the factorizations
+  $\freelift\sigma{(f\circ\beta)}$ and $\freelift\sigma{(f\circ\theta)}$, and its middle cells
+  are the cells $f(\mu_v)$ read in $V$.
+
+  Step 1, existence. Let $u\colon\relcylin{\gext E'}S\to V$ be the lift of $d'$, the morphism that
+  carries $(\beta',\theta',\mu')$ to $d'$ (Lemma~\ref{lem:marking-relative-cylinder}). By the same
+  lemma, two morphisms of models out of $\relcylin{\gext E}S$ that agree after composition with
+  $\beta$, after composition with $\theta$, and at every middle cell $\mu_v$ are equal. We compare
+  $\psres\sigma u\circ\cylcmp\sigma S$ with $f$ in these three ways. After composition with $\beta$,
+  the equations of Definition~\ref{def:relative-cylinder-comparison} and the equation
+  $u\circ\beta'=\freelift\sigma{(f\circ\beta)}$, which holds because $u$ carries
+  $(\beta',\theta',\mu')$ to $d'$, give
+  \[
+    \psres\sigma u\circ\cylcmp\sigma S\circ\beta
+      =\psres\sigma{(u\circ\beta')}\circ\repcmp\sigma T
+      =\psres\sigma{(\freelift\sigma{(f\circ\beta)})}\circ\repcmp\sigma T
+      =f\circ\beta,
+  \]
+  the last equation by Lemma~\ref{lem:free-model-lift}(1); the top is the same. At a middle cell,
+  $\psres\sigma u(\cylcmp\sigma S(\mu_v))$ is $u(\mu'_v)$ read in $\psres\sigma V$
+  (Lemma~\ref{lem:cell-to-restrict-map}(1)). Since $u$ carries $\mu'_v$ to the middle cell of $d'$
+  at $v$, this is $f(\mu_v)$ read in $V$ and read back, which is $f(\mu_v)$ by
+  Lemma~\ref{lem:cell-to-restrict-inv}.
+
+  Step 2, uniqueness. Let $u'\colon\relcylin{\gext E'}S\to V$ satisfy
+  $\psres\sigma{u'}\circ\cylcmp\sigma S=f$. We show that $u'$ carries $(\beta',\theta',\mu')$ to
+  $d'$, so that $u'=u$ by Lemma~\ref{lem:marking-relative-cylinder}. The composite $u'\circ\beta'$
+  satisfies
+  \[
+    \psres\sigma{(u'\circ\beta')}\circ\repcmp\sigma T
+      =\psres\sigma{u'}\circ\cylcmp\sigma S\circ\beta=f\circ\beta,
+  \]
+  so it is the factorization $\freelift\sigma{(f\circ\beta)}$, by the uniqueness of factorizations
+  through $\repcmp\sigma T$ (Theorem~\ref{thm:representable-comparison-free}(b) and
+  Lemma~\ref{lem:free-model-lift}(2)); the top is the same. At a middle cell, $u'(\mu'_v)$ read in
+  $\psres\sigma V$ is $\psres\sigma{u'}(\cylcmp\sigma S(\mu_v))=f(\mu_v)$
+  (Lemma~\ref{lem:cell-to-restrict-map}(1)). Since the identification is injective, $u'(\mu'_v)$
+  is $f(\mu_v)$ read in $V$ (Lemma~\ref{lem:cell-to-restrict-inv}).
+\end{proof}
+
+\begin{remark}[A proof without presentations]
+  \label{rem:relative-cylinder-free-proof}
+  The proof of Theorem~\ref{thm:relative-cylinder-free} uses no presentation. It shows directly
+  that, for every model $V$ of $\gext E'$, composition with the comparison is a bijection from the
+  morphisms $\relcylin{\gext E'}S\to V$ onto the morphisms $\relcylin{\gext E}S\to\psres\sigma V$,
+  by the universal property of relative cylinders and the correspondence of cylinder data of
+  Lemma~\ref{lem:marking-datum-restrict}. Combining Lemma~\ref{lem:marking-relative-cylinder} with
+  Lemma~\ref{lem:marking-datum-restrict}, a morphism of models from $\relcylin{\gext E'}S$ to a
+  model $V$ of $\gext E'$ is the same as a cylinder datum for $S$ in $\psres\sigma V$ for the
+  operations $\cops$. The presentation of $\relcylin{\gext E'}S$ is the one of
+  Definition~\ref{def:marking-relative-cylinder}, and by
+  Remark~\ref{rem:relative-cylinder-comparison-cells} its attached cells are the images under the
+  comparison of the attached cells of $\relcylin{\gext E}S$.
+\end{remark}
+
+\begin{lemma}[Comparisons along identities and composites]
+  \label{lem:relative-cylinder-comparison-compose}
+  \lean{HomotopyHypothesis.Model.relCylCompare_id,
+    HomotopyHypothesis.Model.relCylCompare_comp}
+  \leanok
+  \uses{def:globular-functor, def:ext-cat, def:composition-operations, def:ops-image,
+    def:table-marking, def:chosen-relative-cylinder, def:relative-cylinder-comparison,
+    def:restrict-model}
+  Let $S$ be a marking of a table $T$.
+  \begin{enumerate}
+    \item[(a)] Let $\cops$ be composition operations on a globular extension $\gext E$. The
+      comparison $\cylcmp{\id_{\gext E}}S$ along the identity morphism of $\gext E$, formed with
+      $\cops$ on both sides, is the identity morphism of $\relcylin{\gext E}S$. Here
+      $\opsimg{\id_{\gext E}}\cops=\cops$ by Lemma~\ref{lem:ops-image-functorial}(a), and the
+      restriction of $\relcylin{\gext E}S$ along $\id_{\gext E}$ is $\relcylin{\gext E}S$ itself.
+    \item[(b)] Let $\sigma\colon\gext E\to\gext E'$ and $\tau\colon\gext E'\to\gext E''$ be
+      morphisms of globular extensions, and $\cops$, $\cops'$ and $\cops''$ composition operations
+      on $\gext E$, $\gext E'$ and $\gext E''$ with
+      \[
+        \opsimg\sigma\cops=\cops',\qquad\opsimg\tau{\cops'}=\cops'' .
+      \]
+      Then $\opsimg{(\tau\circ\sigma)}\cops=\cops''$ by Lemma~\ref{lem:ops-image-functorial}(b), and
+      \[
+        \cylcmp{\tau\circ\sigma}S=\psres\sigma{\bigl(\cylcmp\tau S\bigr)}\circ\cylcmp\sigma S
+      \]
+      as morphisms of models from $\relcylin{\gext E}S$ to
+      $\psres{(\tau\circ\sigma)}{\relcylin{\gext E''}S}=\psres\sigma{(\psres\tau{\relcylin{\gext E''}S})}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:marking-relative-cylinder, lem:ops-image-functorial,
+    lem:representable-comparison-compose, lem:cell-to-restrict-comp, lem:cell-to-restrict-map}
+  In both parts the two sides are morphisms of models out of $\relcylin{\gext E}S$, so by
+  Lemma~\ref{lem:marking-relative-cylinder} it suffices to compare them after composition with the
+  bottom $\beta$ and the top $\theta$, and at the middle cells $\mu_v$. The restrictions along an
+  identity and along a composite are equalities of models
+  (Remark~\ref{rem:restrict-transport-encoding}). In part~(b) the comparison along
+  $\tau\circ\sigma$ is formed with the equation $\opsimg{(\tau\circ\sigma)}\cops=\cops''$, which the
+  formalized proof derives from the two hypotheses and
+  Lemma~\ref{lem:ops-image-functorial}(b). Let $(\beta',\theta',\mu')$ and
+  $(\beta'',\theta'',\mu'')$ be the data of $\relcylin{\gext E'}S$ and $\relcylin{\gext E''}S$.
+
+  (a) By Definition~\ref{def:relative-cylinder-comparison} and
+  Lemma~\ref{lem:representable-comparison-compose}(a),
+  $\cylcmp{\id_{\gext E}}S\circ\beta=\beta\circ\repcmp{\id_{\gext E}}T=\beta$, and likewise for
+  $\theta$. The middle
+  cell $\mu_v$ is sent to $\mu_v$ read along the identity, which is $\mu_v$
+  (Lemma~\ref{lem:cell-to-restrict-comp}(1)).
+
+  (b) After composition with $\beta$, the left side gives, by
+  Definition~\ref{def:relative-cylinder-comparison} for $\tau\circ\sigma$,
+  \[
+    \psres{(\tau\circ\sigma)}{\beta''}\circ\repcmp{\tau\circ\sigma}T
+      =\psres\sigma{\bigl(\psres\tau{\beta''}\circ\repcmp\tau T\bigr)}\circ\repcmp\sigma T
+      =\psres\sigma{\bigl(\cylcmp\tau S\circ\beta'\bigr)}\circ\repcmp\sigma T
+      =\psres\sigma{\bigl(\cylcmp\tau S\bigr)}\circ\cylcmp\sigma S\circ\beta .
+  \]
+  The first equation is Lemma~\ref{lem:representable-comparison-compose}(b), and the second and
+  third are the equations of Definition~\ref{def:relative-cylinder-comparison} for $\tau$ and for
+  $\sigma$. The top is the same. At a middle cell, the left side gives $\mu''_v$ read along
+  $\tau\circ\sigma$, which is $\mu''_v$ read along $\tau$ and then along $\sigma$
+  (Lemma~\ref{lem:cell-to-restrict-comp}(2)). Read along $\tau$, the cell $\mu''_v$ is
+  $\cylcmp\tau S(\mu'_v)$; read further along $\sigma$, it is
+  $\psres\sigma{(\cylcmp\tau S)}$ applied to $\mu'_v$ read along $\sigma$
+  (Lemma~\ref{lem:cell-to-restrict-map}(1)), that is, to $\cylcmp\sigma S(\mu_v)$.
+\end{proof}
+
+\begin{remark}[The equation between the operations is a hypothesis]
+  \label{rem:relative-cylinder-comparison-ops}
+  In the formalization the operations $\cops'$ on $\gext E'$ are given, and the equation
+  $\opsimg\sigma\cops=\cops'$ is a hypothesis of every statement of this section. If $\cops'$ were
+  defined as $\opsimg\sigma\cops$, the two sides of
+  Lemma~\ref{lem:relative-cylinder-comparison-compose}(b) would involve relative cylinders over
+  $\opsimg{(\tau\circ\sigma)}\cops$ and over $\opsimg\tau{(\opsimg\sigma\cops)}$. These operations
+  are equal by Lemma~\ref{lem:ops-image-functorial}(b) but not by definition, so the statement
+  would need a transport between the two relative cylinders. With the equation as a hypothesis,
+  part~(b) forms the comparison along $\tau\circ\sigma$ with the equation
+  $\opsimg{(\tau\circ\sigma)}\cops=\cops''$ derived from the two given equations and
+  Lemma~\ref{lem:ops-image-functorial}(b). The comparison does not depend on how the equation is
+  proved.
+\end{remark}

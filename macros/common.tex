@@ -1,0 +1,78 @@
+% In this file you should put all LaTeX macros and settings to be used both by
+% the pdf version and the web version.
+% This should be most of your macros.
+
+% The theorem-like environments defined below are those that appear by default
+% in the dependency graph. See the README of leanblueprint if you need help to
+% customize this.
+% The configuration below use the theorem counter for all those environments
+% (this is what the [theorem] arguments mean) and never resets it.
+% If you want for instance to number them within chapters then you can add
+% [chapter] at the end of the next line.
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% ---------------------------------------------------------------------------
+% Notation. Every recurring symbol of the blueprint is defined here, once.
+% The notation section of the conventions chapter lists them.
+% ---------------------------------------------------------------------------
+
+% Categories, functors, natural transformations
+\newcommand{\cat}[1]{\mathcal{#1}}            % a category
+\newcommand{\Ob}{\operatorname{Ob}}           % objects of a category
+\newcommand{\Hom}{\operatorname{Hom}}         % hom-set
+\newcommand{\id}{\mathrm{id}}                 % identity
+\newcommand{\Set}{\mathbf{Set}}               % sets
+\newcommand{\op}{\mathrm{op}}                 % only in prose remarks; never a construction
+\newcommand{\iso}{\cong}                      % isomorphism
+\newcommand{\natto}{\Rightarrow}              % natural transformation F => G, and two-cell F => G
+\newcommand{\Free}[1]{\mathrm{Fr}(#1)}        % free category on a graph
+\newcommand{\Path}[3]{\mathrm{Path}_{#1}(#2,#3)} % paths in a graph
+\newcommand{\Zig}[1]{\mathsf{Z}_{#1}}         % the k-th zigzag category
+\newcommand{\Full}[2]{#1_{#2}}                % full subcategory of #1 on #2
+
+% Colimits
+\newcommand{\Cocone}[1]{\mathrm{Cocone}(#1)}
+
+% Presheaves and Yoneda
+\newcommand{\Psh}[1]{\mathrm{Psh}(#1)}        % presheaves on a small category
+\newcommand{\yon}{\mathrm{y}}                 % Yoneda: y(a) = Hom(-, a)
+\newcommand{\Compat}[2]{\mathrm{Compat}(#1,#2)} % compatible families of #1 over diagram #2
+
+% Globes and tables
+\newcommand{\Glob}{\mathbb{G}}                % the category of globes
+\newcommand{\D}[1]{\mathbf{D}_{#1}}           % the n-globe, as an object of G
+\newcommand{\sigmaf}{\sigma}                  % source face
+\newcommand{\tauf}{\tau}                      % target face
+\newcommand{\width}{\operatorname{wd}}        % width of a table
+\newcommand{\pt}[1]{\langle #1 \rangle}       % the point table on one globe
+\newcommand{\diag}[1]{\Delta_{#1}}            % the diagram of a table, in G
+
+% Globular extensions
+\newcommand{\gext}[1]{\mathcal{#1}}           % a globular extension
+\newcommand{\incl}{\iota}                     % the functor from the globes
+\newcommand{\Ext}{\mathsf{GExt}}              % the category of globular extensions
+\newcommand{\Cells}[3]{#1_{#2}(#3)}           % n-cells of extension #1 at object #3
+\newcommand{\src}{s}                          % source of a cell
+\newcommand{\tgt}{t}                          % target of a cell
+\newcommand{\Th}{\Theta_0}                    % the globular extension Theta_0 (Definition def:theta-zero)
+\newcommand{\gs}[1]{[#1]}                     % the globular set of a table
+
+% Cellular extensions
+\newcommand{\Fill}{\mathrm{Fill}}             % filler data
+
+% Models
+\newcommand{\Mod}[1]{\mathrm{Mod}(#1)}        % models of a globular extension
+\newcommand{\Dm}[1]{D^{#1}}                   % the n-globe model (representable)
+\newcommand{\Bd}[2]{\partial_{#2} #1}         % boundary data of dimension #2 in the presheaf #1
+
+% Chapter-specific additions are kept in their own files, listed in macros/chapters.tex.
+\input{macros/chapters}

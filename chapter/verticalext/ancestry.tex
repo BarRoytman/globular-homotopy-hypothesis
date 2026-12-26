@@ -1,0 +1,301 @@
+% Section "Ancestors and generations" of the chapter "The vertical extension".
+% Lean: HomotopyHypothesis/VerticalExtension/Ancestry.lean. Ledger: blueprint/ledger/verticalext-ancestry.md.
+% No new macro: \ancof, \genof and \vanc are in macros/verticalext.tex.
+
+\section{Ancestors and generations}
+\label{sec:verticalext-ancestry}
+
+This section assigns to every generator of a stage of the vertical extension an ancestor, which is
+the generator of $\gext M$ from which it descends through vertical fillers, and a generation, which
+counts these vertical fillers. The notion of an ancestry is defined for every presented extension
+over $\Theta$, and exactness and bounded tables are properties that an ancestry may have. In this
+way the cells below an ancestor (Section~\ref{sec:verticalext-below}) and the bounds of
+Section~\ref{sec:verticalext-bounds} are defined and studied once, and they apply to every stage.
+The ancestries of the stages are then defined by recursion along the steps, and
+Lemmas~\ref{lem:vertical-ancestry} and~\ref{lem:vertical-ancestry-filler} prove their properties.
+
+\begin{definition}[Ancestries]
+  \label{def:ancestry}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.Ancestry,
+    HomotopyHypothesis.Globular.VerticalExt.Ancestry.IsExact,
+    HomotopyHypothesis.Globular.VerticalExt.Ancestry.BoundedTables}
+  \leanok
+  \uses{def:presented-extension, def:presented-hom, def:formal-coherences-of-extension,
+    def:table-dim}
+  Let $\Theta$ be a globular extension, and let $\gext E$ and $\gext M$ be presented extensions
+  over $\Theta$.
+  \begin{enumerate}
+    \item[(1)] An \emph{ancestry} $\alpha$ of $\gext E$ over $\gext M$ assigns to every table $T$,
+      every $n\ge0$ and every generator $W\in\pgenof{\gext E}Tn$ an \emph{ancestor} $\ancof W$
+      and a \emph{generation} $\genof W$. The ancestor is either a generator of $\gext M$, of
+      some arity table and some dimension, or the symbol \emph{none}. The generation is a natural
+      number. We say that $W$ \emph{has the ancestor $g$} if $\ancof W=g$, and that $W$ \emph{has
+      no ancestor} if $\ancof W$ is none. When several ancestries occur, we write
+      \[
+        \alpha(W)=\bigl(\ancof W,\ \genof W\bigr)
+      \]
+      for the ancestor and the generation of $W$ for $\alpha$.
+    \item[(2)] Let $\gext A$ be a presented extension over $\Theta$ and
+      $\upsilon\colon\gext A\to\gext E$ a morphism of presented extensions.
+      The ancestry $\alpha$ is \emph{exact for $\upsilon$} if, for every generator $W$ of
+      $\gext E$, the generator $W$ has no ancestor if and only if $W$ is a formal coherence of
+      $\gext E$ along $\upsilon$.
+    \item[(3)] The ancestry $\alpha$ has \emph{bounded tables} if every generator $W$ of
+      $\gext E$ with an ancestor $g$ satisfies
+      \[
+        \dim\artab W\le\dim\artab g+\genof W .
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[Ancestries in the formalization]
+  \label{rem:ancestry-encoding}
+  In the formalization the ancestor of a generator is an optional value: either nothing, which
+  is the symbol none, or a triple consisting of a table $T'$, a number $n'$ and a generator in
+  $\pgenof{\gext M}{T'}{n'}$. An ancestry carries no condition. Exactness and bounded tables are
+  separate properties, and the results of Sections~\ref{sec:verticalext-below}
+  and~\ref{sec:verticalext-bounds} take them as hypotheses where they are used.
+
+  The level of an ancestor is not part of an ancestry. The cells below an ancestor are defined in
+  Section~\ref{sec:verticalext-below} for a level function on $\gext M$, a function on the
+  generators of $\gext M$ with values in the natural numbers, and in every use this function is
+  the level $g\mapsto\genLevel g$ of Definition~\ref{def:tower-generator}.
+\end{remark}
+
+The ancestries of the construction are defined along the construction itself. A step keeps the
+ancestors and generations of the old generators and gives the vertical filler of a marked generator
+$(X,S)$ the ancestor of $X$ and one more generation. On $\gext A$ extended by $\gext M$, the
+generators $\incM g$ have the ancestor $g$, and the formal coherences have none.
+
+\begin{definition}[The next ancestry]
+  \label{def:vertical-step-ancestry}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.Stage.nextAncestor,
+    HomotopyHypothesis.Globular.VerticalExt.Stage.nextGeneration,
+    HomotopyHypothesis.Globular.VerticalExt.Stage.nextAncestry}
+  \leanok
+  \uses{def:ancestry, def:vertical-stage, def:vertical-due, def:vertical-step-components,
+    def:vertical-step}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, and
+  $(\gext E,\upsilon,\Phi,V)$ a stage for vertical fillers over $(\gext A,\chi)$, with next stage
+  $(\gext E',\upsilon',\Phi',V')$ and step $\sigma\colon\gext E\to\gext E'$
+  (Definitions~\ref{def:vertical-step-components} and~\ref{def:vertical-step}). Let $\gext M$ be a
+  presented extension over $\Theta$ and $\alpha$ an ancestry of $\gext E$ over $\gext M$. Every
+  generator of $\gext E'$ is either $\sigma W$ for a unique generator $W$ of $\gext E$, or the new
+  generator $\vnewgen XS$ of a unique marked generator $(X,S)$ of $\gext E$ that is due for a
+  vertical filler, and not both (Definitions~\ref{def:vertical-due} and~\ref{def:adjoin-pairs}(2)).
+  The \emph{next ancestry} of $\alpha$ is the ancestry $\alpha'$ of $\gext E'$ over $\gext M$ with
+  \[
+    \alpha'(\sigma W)=\alpha(W)
+  \]
+  for every generator $W$ of $\gext E$, and with
+  \[
+    \alpha'\bigl(\vnewgen XS\bigr)=\bigl(\ancof X,\ \genof X+1\bigr)
+  \]
+  for every marked generator $(X,S)$ of $\gext E$ that is due for a vertical filler, where the
+  ancestor and the generation of $X$ are those for $\alpha$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:adjoin-pairs}
+  The claim to prove is that the two cases cover every generator of $\gext E'$ once. The presented
+  extension $\gext E'$ is $\adjpairs{\gext E}Q$ for the family $Q$ of vertical pairs of the due
+  marked generators, and $\sigma$ is its cellular morphism
+  (Definition~\ref{def:vertical-step-components}(1)). By Definition~\ref{def:adjoin-pairs}(2)
+  and~(3) the generators of $\gext E'$ are the disjoint union of the images $\sigma W$ and of the
+  new generators, one for each due marked generator, and the map of generators of $\sigma$ is the
+  inclusion of the first summand.
+\end{proof}
+
+\begin{definition}[The ancestries of the construction]
+  \label{def:vertical-ancestry}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.extendedAncestry,
+    HomotopyHypothesis.Globular.VerticalExt.stageAncestry}
+  \leanok
+  \uses{def:ancestry, def:presented-of-relcellular, def:extended-coherator, def:extended-inclusion,
+    def:vertical-stages, def:vertical-step-ancestry}
+  \begin{enumerate}
+    \item[(1)] Let $\Theta$ be a globular extension, $\gext A$ a presented extension over $\Theta$,
+      and $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions with a presentation $P$
+      as a relative cellular morphism by a cellular tower. Let $s$ be a family of globular sum
+      structures on the arities of the generators of $P$, and write $\gext M$ also for the
+      presented extension of $(P,s)$. The \emph{ancestry of $\gext A$ extended by $\gext M$} is
+      the ancestry $\vanc 0$ of $\cohext{\gext M}$ over $\gext M$ defined as follows. Let $W$ be a
+      generator of $\cohext{\gext M}$. If $W=\incM g$ for a generator $g$ of $\gext M$, then
+      \[
+        \vanc 0(W)=(g,\ 0).
+      \]
+      If $W$ is not of this form, then $W$ has no ancestor and the generation $0$.
+    \item[(2)] Suppose moreover that $\Theta$ is a globular completion and that the generators of
+      $\gext A$ have the dimension property, and let $\chi$ be an admissible contraction of
+      $\gext A$. For every natural
+      number $r$, the \emph{ancestry of the stage $r$} is the ancestry $\vanc r$ of $\vstage r$
+      over $\gext M$ (Definition~\ref{def:vertical-stages}) defined by recursion on $r$. The
+      ancestry $\vanc 0$ is that of~(1), and $\vanc{r+1}$ is the next ancestry of $\vanc r$
+      (Definition~\ref{def:vertical-step-ancestry}), for the stage $r$ and its next stage $r+1$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:extended-inclusion, def:presented-hom}
+  The claim to prove is that the generator $g$ in~(1) is unique. The inclusion $\incM$ is a
+  morphism of presented extensions (Definition~\ref{def:extended-inclusion}(2)). Its map of
+  generators is injective by Definition~\ref{def:presented-hom}(1), so at most one generator $g$ of
+  $\gext M$ satisfies $\incM g=W$.
+\end{proof}
+
+\begin{remark}[The ancestry of $\gext A$ extended by $\gext M$ in the formalization]
+  \label{rem:extended-ancestry-choice}
+  The formalization defines the ancestor of a generator $W$ of $\cohext{\gext M}$ by choosing a
+  generator $g$ of $\gext M$ with $\incM g=W$ when one exists. By the uniqueness proved above, the
+  chosen generator is the generator $g$ of Definition~\ref{def:vertical-ancestry}(1). The proofs
+  that need the value of the ancestor at $\incM g$ apply this uniqueness. The next ancestry
+  of Definition~\ref{def:vertical-step-ancestry} is defined by cases on the two kinds of generators
+  of $\gext E'$, so its values are equal to the displayed ones by definition.
+\end{remark}
+
+\begin{lemma}[The ancestries of the stages]
+  \label{lem:vertical-ancestry}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.stageAncestry_isExact,
+    HomotopyHypothesis.Globular.VerticalExt.stageAncestry_stageHom,
+    HomotopyHypothesis.Globular.VerticalExt.stageAncestry_boundedTables}
+  \leanok
+  \uses{def:ancestry, def:vertical-ancestry, def:vertical-stages, def:vertical-step-composites}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, and
+  $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism by a cellular tower.
+  Let $s$ be a family of globular sum structures on the arities of the generators of $P$, and
+  write $\gext M$ also for the presented extension of $(P,s)$. Let $r$ be a natural number.
+  \begin{enumerate}
+    \item[(a)] The ancestry $\vanc r$ is exact for the morphism $\vfrom r\colon\gext A\to\vstage r$.
+    \item[(b)] For every natural number $k$ and every generator $W$ of $\vstage r$,
+      \[
+        \vanc{r+k}\bigl(\vsteps r{r+k}W\bigr)=\vanc r(W).
+      \]
+    \item[(c)] The ancestry $\vanc r$ has bounded tables.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:extended-coherator, lem:vertical-table-dim}
+  Parts~(a) and~(c) are proved by induction on $r$, and part~(b) by induction on $k$. In the
+  inductive steps, write $(\gext E,\upsilon,\Phi,V)$ for the stage $r$, $\sigma=\vstep r$ for its
+  step and $\alpha=\vanc r$. Every generator of $\vstage{r+1}$ is either $\sigma W$ for a generator
+  $W$ of $\vstage r$ or the new generator $Y$ of a due marked generator $(X,S)$ of $\vstage r$
+  (Definition~\ref{def:vertical-step-ancestry}), and the two cases are treated separately.
+
+  (a) For $r=0$, the morphism $\vfrom 0$ is the leg $\cohextleg 0$
+  (Definition~\ref{def:vertical-stages}(1)). By Lemma~\ref{lem:extended-coherator}(b), a generator
+  $W$ of $\cohext{\gext M}$ is either $\cohextleg 0X_0$ for a generator $X_0$ of $\gext A$ or
+  $\incM g$ for a generator $g$ of $\gext M$, and not both. In the first case $W$ is a formal
+  coherence and has no ancestor. In the second case $W$ has the ancestor $g$ and is not a formal
+  coherence.
+
+  For the step, recall that $\vfrom{r+1}=\sigma\circ\upsilon$
+  (Definition~\ref{def:vertical-step-components}(3)).
+  Consider first a generator $\sigma W$. It has the ancestor of $W$. It is a formal coherence along
+  $\sigma\circ\upsilon$ if and only if $W$ is a formal coherence along $\upsilon$, because the map
+  of generators of $\sigma$ is injective (Definition~\ref{def:presented-hom}(1)). The induction
+  hypothesis for $W$ gives the claim. Consider next the new generator $Y$ of a due $(X,S)$. Since
+  $(X,S)$ is due, $X$ is not a formal coherence (Definition~\ref{def:vertical-due}), so $X$ has an
+  ancestor by the induction hypothesis, and $Y$ has the same ancestor. The formal coherences of
+  $\vstage{r+1}$ are the generators $\sigma(\upsilon X_0)$, and a new generator is not of the form
+  $\sigma W$ (Definition~\ref{def:adjoin-pairs}(2)). So $Y$ is not a formal coherence, and the claim
+  holds for $Y$.
+
+  (b) For $k=0$ the morphism $\vsteps rr$ is the identity. For the step from $k$ to $k+1$,
+  \[
+    \vsteps r{r+k+1}=\vstep{r+k}\circ\vsteps r{r+k}
+  \]
+  by Definition~\ref{def:vertical-step-composites}. The next ancestry $\vanc{r+k+1}$ gives
+  $\vstep{r+k}W'$ the ancestor and the generation of $W'$ for $\vanc{r+k}$, for every generator $W'$
+  of $\vstage{r+k}$. Applied to $W'=\vsteps r{r+k}W$, together with the induction hypothesis, this
+  gives the claim.
+
+  (c) For $r=0$, let $W$ be a generator of $\cohext{\gext M}$ with an ancestor $g$. Then
+  $W=\incM g$, and the map of generators of $\incM$ preserves arity tables
+  (Definition~\ref{def:presented-hom}(1)), so $\artab W=\artab g$. The generation of $W$ is $0$,
+  and the bound holds with equality.
+
+  For the step, a generator $\sigma W$ has the arity table, the ancestor and the generation of $W$,
+  and the induction hypothesis for $W$ gives the bound. Let $Y$ be the new generator of a due
+  $(X,S)$, with the ancestor $g$. Then $X$ has the ancestor $g$, the arity table of $Y$ is the
+  vertical table $\vtab S$ of the marking $S$ of $\artab X$
+  (Definition~\ref{def:vertical-step-components}(2)),
+  and $\genof Y=\genof X+1$. Lemma~\ref{lem:vertical-table-dim} and the induction hypothesis for $X$
+  give
+  \[
+    \dim\vtab S\le\dim\artab X+1\le\dim\artab g+\genof X+1=\dim\artab g+\genof Y .
+  \]
+\end{proof}
+
+\begin{remark}[The three kinds of generators of a stage]
+  \label{rem:vertical-ancestry-kinds}
+  The case analysis of the proof above shows more, although the formalization does not state it
+  separately. Every generator $W$ of $\vstage r$ is of exactly one of three kinds. It is a formal
+  coherence, and then it has no ancestor. Or $W=\vsteps 0r(\incM g)$ for a generator $g$ of
+  $\gext M$, and then $\vanc r(W)=(g,0)$. Or $W=\vsteps{q+1}r(Y)$ for some $q<r$ and the new
+  generator $Y$ of a marked generator of $\vstage q$ that is due for a vertical filler, and then
+  $\genof W\ge1$. The proof is an induction on $r$ that uses Lemma~\ref{lem:extended-coherator}(b)
+  for $r=0$, Definition~\ref{def:adjoin-pairs}(2) for the step, and
+  Lemma~\ref{lem:vertical-ancestry}(b) for the ancestors and generations.
+\end{remark}
+
+The bounds of Section~\ref{sec:verticalext-bounds} concern vertical fillers adjoined at every
+earlier step, not only at the last one. The following lemma relates the ancestor and the generation
+of the vertical filler of a marked generator $(X,S)$ to those of the generator $X$.
+
+\begin{lemma}[The ancestry of a vertical filler]
+  \label{lem:vertical-ancestry-filler}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.stageAncestry_verticalFiller}
+  \leanok
+  \uses{def:vertical-ancestry, def:vertical-stages}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, and
+  $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism by a cellular tower.
+  Let $s$ be a family of globular sum structures on the arities of the generators of $P$, and
+  write $\gext M$ also for the presented extension of $(P,s)$. Let $r$ be a natural number, $X$ a
+  generator of $\vstage r$ and $S$ a marking of $\artab X$. If the assignment $V_r$ of vertical
+  fillers of the stage $r$ is defined at $(X,S)$, then
+  \[
+    \vanc r\bigl(V_r(X,S)\bigr)=\bigl(\ancof X,\ \genof X+1\bigr),
+  \]
+  where the ancestor and the generation of $X$ are those for $\vanc r$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:vertical-step-vertical}
+  We argue by induction on $r$. The stage $0$ has no vertical filler
+  (Definition~\ref{def:vertical-stages}(1)), so the claim holds for $r=0$.
+
+  For the step, write $\sigma=\vstep r$, and let $X'$ be a generator of $\vstage{r+1}$ such that
+  $V_{r+1}$ is defined at $(X',S)$, with the value $Y'=V_{r+1}(X',S)$. By
+  Lemma~\ref{lem:vertical-step-vertical}(b), $V_{r+1}$ is defined at no marked new generator, so
+  $X'=\sigma X$ for a generator $X$ of $\vstage r$. By Lemma~\ref{lem:vertical-step-vertical}(a),
+  one of two cases holds. In the first case $V_r$ is defined at $(X,S)$, with the value $Y$, and
+  $Y'=\sigma Y$. The induction hypothesis gives $\vanc r(Y)=(\ancof X,\genof X+1)$ for $\vanc r$,
+  and the next ancestry gives $\vanc{r+1}(\sigma Y)=\vanc r(Y)$ and $\vanc{r+1}(\sigma X)=\vanc r(X)$
+  (Definition~\ref{def:vertical-step-ancestry}). In the second case $(X,S)$ is due for a vertical
+  filler and $Y'$ is its new generator. Then
+  $\vanc{r+1}(Y')=(\ancof X,\genof X+1)$ for $\vanc r$ by the definition of the next ancestry, and
+  $\vanc{r+1}(\sigma X)=\vanc r(X)$ again.
+\end{proof}
+
+\begin{remark}[The third entry of the key is a natural number]
+  \label{rem:vertical-key-entry}
+  The order of Section~\ref{sec:verticalext-order} needs the bound of
+  Lemma~\ref{lem:vertical-ancestry}(c) in the following form. Let $(X,S)$ be a marked generator
+  of $\vstage r$ whose generator $X$ has the ancestor $g$. Lemma~\ref{lem:marking-least-dim-bound} gives
+  $\leastdim S\le\dim\artab X$, and the bound gives
+  \[
+    \leastdim S\le\dim\artab g+\genof X .
+  \]
+  So the third entry $\dim\artab g+\genof X-\leastdim S$ of the key of
+  Section~\ref{sec:verticalext-order} is a difference of natural numbers that is not negative.
+\end{remark}

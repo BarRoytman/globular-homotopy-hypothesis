@@ -1,0 +1,256 @@
+% Lean: HomotopyHypothesis/Models/Presentable.lean, PresentedStages.lean and PresentedColimit.lean;
+% headline in Models/Main.lean.
+% Hypothesis ledger: blueprint/ledger/models-presentable.md.
+\section{Finitely presentable models}
+\label{sec:models-presentable}
+
+Throughout this section $\gext E$ is a globular extension, and the finite systems of generators and
+relations over $\gext E$ are those over its underlying small category
+(Definition~\ref{def:genrel-system}). The section proves that the category of models is locally
+finitely presentable (Theorem~\ref{thm:models-lfp}). Globe models represent cells and boundary
+models represent boundary data, and both are finitely presentable
+(Lemma~\ref{lem:globe-boundary-finitely-presentable}); the functorial small object argument of
+Chapter~\ref{ch:lifting} (Theorem~\ref{thm:functorial-small-object-argument}) uses this in the
+form of smallness (Lemma~\ref{lem:model-small}). A model presented by a finite system of
+generators and relations $D$ represents the solutions of $D$
+(Definition~\ref{def:genrel-presented}); such models exist
+(Lemma~\ref{lem:genrel-presented-exists}) and are finitely presentable
+(Lemma~\ref{lem:genrel-presented-fp}). The three finiteness results are cases of
+Lemma~\ref{lem:represented-finitely-presentable}: colimits of models over a directed set are
+colimits of presheaves (Theorem~\ref{thm:model-directed-colimit}), in which cells, boundary data and
+solutions come from a stage and are identified at a later stage when their images agree. Every
+model is the vertex of a colimit, over a directed set, of presented models
+(Lemma~\ref{lem:model-directed-presented}): the directed set is that of pairs of a list of
+elements of the model and a list of morphisms between elements, and each pair gives a finite
+system of generators and relations.
+
+\begin{lemma}[Globe models and boundary models are finitely presentable]
+  \label{lem:globe-boundary-finitely-presentable}
+  \lean{HomotopyHypothesis.Model.isFinitelyPresentable_globeModel,
+    HomotopyHypothesis.Model.isFinitelyPresentable_of_isBoundaryModel}
+  \leanok
+  \uses{def:globe-model, def:boundary-model, def:finitely-presentable, def:model-cat}
+  Let $\gext E$ be a globular extension and $n \ge 0$.
+  \begin{enumerate}
+    \item[(1)] The globe model $\Dm n$ (Definition~\ref{def:globe-model}) is a finitely presentable
+      object of $\Mod{\gext E}$ (Definition~\ref{def:finitely-presentable}).
+    \item[(2)] For every boundary model $(S, u)$ of dimension $n$
+      (Definition~\ref{def:boundary-model}), the model $S$ is a finitely presentable object of
+      $\Mod{\gext E}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:represented-finitely-presentable, lem:globe-model-represents,
+    thm:model-directed-colimit, thm:presheaf-colimits, lem:presheaf-directed-colimit,
+    lem:presheaf-bdry-map-comp, lem:model-directed-cells, def:globe-cell, def:presheaf-bdry-map}
+  \leanok
+  Both parts apply Lemma~\ref{lem:represented-finitely-presentable} in the category
+  $\cat M = \Mod{\gext E}$. Let $I$ be a directed set, $F \colon \dircat{I} \to \Mod{\gext E}$ a
+  functor and $c$ a colimit cocone under $F$ with vertex $X$; by
+  Theorem~\ref{thm:model-directed-colimit}(2), $c$ is a colimit cocone of $\modincl \circ F$ in
+  $\Psh{\gext E}$.
+
+  (1) Take $\Phi(Y) = \modcell Yn$, the $n$-cells of a model $Y$, with $\Phi(\varphi)$ the
+  restriction of $\varphi$ to the $n$-cells, and $e = \modgen n$
+  (Definition~\ref{def:globe-cell}). Every $n$-cell $y$ of $Y$ is $\varphi(\modgen n)$ for exactly
+  one morphism $\varphi \colon \Dm n \to Y$, namely $\yelt y$
+  (Lemma~\ref{lem:globe-model-represents}). Condition~(1) of
+  Lemma~\ref{lem:represented-finitely-presentable} is part~(3) of
+  Theorem~\ref{thm:presheaf-colimits}: every $n$-cell of $X$ is $c_i(x)$ for some $i$ and some
+  $n$-cell $x$ of $F(i)$. Condition~(2) is Lemma~\ref{lem:presheaf-directed-colimit}: two $n$-cells
+  of $F(i)$ with the same image under $c_i$ agree at a later stage.
+
+  (2) Take $\Phi(Y)$ the set of boundary data of $Y$ of dimension $n$, with $\Phi(\varphi)$ the
+  image of boundary data (Definition~\ref{def:presheaf-bdry-map}), which preserves composites
+  (Lemma~\ref{lem:presheaf-bdry-map-comp}), and $e = u$. The hypothesis on $e$ is the definition
+  of a boundary model, and conditions~(1) and~(2) are parts~(1) and~(2) of
+  Lemma~\ref{lem:model-directed-cells}.
+\end{proof}
+
+\begin{definition}[Model presented by generators and relations]
+  \label{def:genrel-presented}
+  \lean{HomotopyHypothesis.Model.IsPresentedBy}
+  \leanok
+  \uses{def:genrel-solution, def:model-cat}
+  Let $\gext E$ be a globular extension and $D$ a finite system of generators and relations over
+  $\gext E$. A model $Q$ of $\gext E$ with a solution $g$ of $D$ in $Q$
+  (Definition~\ref{def:genrel-solution}) \emph{presents} $D$ if for every model $Y$ of $\gext E$
+  and every solution $y$ of $D$ in $Y$ there is exactly one morphism of models
+  $\varphi \colon Q \to Y$ with $\varphi(g) = y$. The pair $(Q, g)$ is then a \emph{model presented
+  by} $D$, and the elements $g_{(b,n)}$ are its \emph{generators}.
+\end{definition}
+
+\begin{lemma}[Presented models exist]
+  \label{lem:genrel-presented-exists}
+  \lean{HomotopyHypothesis.Model.exists_isPresentedBy}
+  \leanok
+  \uses{def:genrel-presented}
+  Let $\gext E$ be a globular extension. For every finite system of generators and relations $D$
+  over $\gext E$ there are a model $Q$ of $\gext E$ and a solution $g$ of $D$ in $Q$ such that
+  $(Q, g)$ presents $D$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-family-colimit, lem:presheaf-family-colimit-cocone,
+    def:presheaf-family-colimit-desc, lem:presheaf-family-colimit-universal, def:yoneda-maps,
+    cor:yoneda-ext, thm:reflection, lem:reflection-lift}
+  \leanok
+  Let $P$ be the colimit presheaf (Definition~\ref{def:presheaf-family-colimit}) of the family of
+  morphisms with vertex set $\gens D$, edge set $\rels D$, the representable presheaf $\yon(b)$ at
+  the generator $(b, n)$, and, at the relation $(a, b, f, n, n')$, the morphism
+  $\yon(f) \colon \yon(a) \to \yon(b)$ from the generator $(a, n')$ to the generator $(b, n)$; its
+  legs are $\fleg{(b,n)} \colon \yon(b) \to P$.
+
+  Step~1: the elements $g^0_{(b,n)} = \fleg{(b,n)}(\id_b)$ form a solution of $D$ in $P$. For a
+  relation $(a, b, f, n, n')$, naturality of the leg and
+  Lemma~\ref{lem:presheaf-family-colimit-cocone} give
+  \[
+    P(f)\bigl(\fleg{(b,n)}(\id_b)\bigr) = \fleg{(b,n)}(f) = \fleg{(b,n)}\bigl(\yon(f)(\id_a)\bigr)
+    = \fleg{(a,n')}(\id_a).
+  \]
+
+  Step~2: every solution $y$ of $D$ in a presheaf $Y$ is $\varphi(g^0)$ for exactly one morphism
+  of presheaves $\varphi \colon P \to Y$. The morphisms $\yelt{y_{(b,n)}} \colon \yon(b) \to Y$
+  (Definition~\ref{def:yoneda-maps}) satisfy $\yelt{y_{(b,n)}} \circ \yon(f) = \yelt{y_{(a,n')}}$
+  for every relation, since $Y(f \circ h)(y_{(b,n)}) = Y(h)(Y(f)(y_{(b,n)})) = Y(h)(y_{(a,n')})$.
+  Definition~\ref{def:presheaf-family-colimit-desc} gives $\varphi_y \colon P \to Y$ with
+  $\varphi_y \circ \fleg{(b,n)} = \yelt{y_{(b,n)}}$, so $\varphi_y(g^0) = y$. A morphism $\varphi$
+  with $\varphi(g^0) = y$ satisfies $\varphi \circ \fleg{(b,n)} = \yelt{y_{(b,n)}}$ by
+  Corollary~\ref{cor:yoneda-ext}, so $\varphi = \varphi_y$ by
+  Lemma~\ref{lem:presheaf-family-colimit-universal}.
+
+  Step~3: let $\reflunit{P} \colon P \to \modrefl P$ be the reflection of $P$ into models
+  (Theorem~\ref{thm:reflection}), and $g = \reflunit{P}(g^0)$. For a model $Y$ and a solution $y$ of
+  $D$ in $Y$, a morphism of models $\varphi' \colon \modrefl P \to Y$ satisfies $\varphi'(g) = y$
+  exactly when $(\varphi' \circ \reflunit{P})(g^0) = y$, that is, by Step~2, when
+  $\varphi' \circ \reflunit{P} = \varphi_y$. Exactly one morphism of models does, namely
+  $\modlift{\varphi_y}$ (Lemma~\ref{lem:reflection-lift}).
+\end{proof}
+
+\begin{lemma}[Presented models are finitely presentable]
+  \label{lem:genrel-presented-fp}
+  \lean{HomotopyHypothesis.Model.isFinitelyPresentable_of_isPresentedBy}
+  \leanok
+  \uses{def:genrel-presented, def:finitely-presentable}
+  Let $\gext E$ be a globular extension, $D$ a finite system of generators and relations over
+  $\gext E$, and $(Q, g)$ a model presented by $D$. Then $Q$ is a finitely presentable object of
+  $\Mod{\gext E}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:represented-finitely-presentable, thm:model-directed-colimit,
+    lem:genrel-solutions-directed, def:genrel-solution}
+  \leanok
+  Apply Lemma~\ref{lem:represented-finitely-presentable} with $\Phi(Y)$ the set of solutions of
+  $D$ in a model $Y$, $\Phi(\varphi)(y) = \varphi(y)$ (Definition~\ref{def:genrel-solution}(2)),
+  which preserves composites, and $e = g$; the hypothesis on $e$ is
+  Definition~\ref{def:genrel-presented}. For a colimit cocone $c$ in $\Mod{\gext E}$ of a functor
+  $F \colon \dircat{I} \to \Mod{\gext E}$ over a directed set, $c$ is a colimit cocone of
+  $\modincl \circ F$ in $\Psh{\gext E}$ (Theorem~\ref{thm:model-directed-colimit}(2)), so
+  conditions~(1) and~(2) are parts~(1) and~(2) of Lemma~\ref{lem:genrel-solutions-directed}.
+\end{proof}
+
+\begin{lemma}[Models are colimits of presented models over a directed set]
+  \label{lem:model-directed-presented}
+  \lean{HomotopyHypothesis.Model.exists_directed_presented}
+  \leanok
+  \uses{def:genrel-presented, def:directed-order, def:functor, def:cocone, def:colimit,
+    def:model-cat}
+  Let $\gext E$ be a globular extension, and let $Q$ assign to every finite system of generators
+  and relations $D$ over $\gext E$ a model $Q_D$ of $\gext E$ and a solution $g_D$ of $D$ in $Q_D$
+  such that $(Q_D, g_D)$ presents $D$. Then for every model $X$ of $\gext E$ there are a directed
+  set $I$, a functor $F \colon \dircat{I} \to \Mod{\gext E}$ and a colimit cocone under $F$ with
+  vertex $X$ such that for every $i \in I$ the model $F(i)$ is $Q_D$ for some $D$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:genrel-system, def:genrel-solution, lem:list-members-finite, lem:finite-set-small,
+    lem:finite-set-unions, lem:finite-set-subsets, lem:presheaf-hom-ext}
+  \leanok
+  Step~1: the directed set. An \emph{element} of $X$ is a pair $(b, x)$ with $x \in X(b)$, and a
+  \emph{morphism of elements} is a quadruple $(a, b, f, y)$ of a morphism $f \colon a \to b$ of
+  $\gext E$ and $y \in X(b)$, from the element $(a, X(f)(y))$ to the element $(b, y)$. A
+  \emph{stage} is a pair $s = (L, M)$ of a list $L$ of elements and a list $M$ of morphisms of
+  elements, and $(L, M) \le (L', M')$ when every member of $L$ is a member of $L'$ and every member
+  of $M$ is a member of $M'$. This relation is reflexive and transitive, two stages lie below the
+  pair of the concatenated lists, and the pair of empty lists is a stage, so the stages form a
+  directed set $I$ (Definition~\ref{def:directed-order}).
+
+  Step~2: the system of a stage. For a list $L$ of elements choose, for every member $v$ of $L$, a
+  position $\stlabel Lv$ at which $v$ occurs in $L$; two members with the same label are equal.
+  The system $\stsys s$ of a stage $s = (L, M)$ has the generators $(b, \stlabel L{(b,x)})$ for the
+  members $(b, x)$ of $L$, and the relations
+  $(a, b, f, \stlabel L{(b,y)}, \stlabel L{(a, X(f)(y))})$ for the members $(a, b, f, y)$ of $M$
+  whose elements $(b, y)$ and $(a, X(f)(y))$ are members of $L$
+  (Definition~\ref{def:genrel-system}). Both sets are images of sets of members of lists, which
+  are finite (Lemma~\ref{lem:list-members-finite}), and so finite by
+  Lemmas~\ref{lem:finite-set-small}, \ref{lem:finite-set-unions}
+  and~\ref{lem:finite-set-subsets}. Sending each generator $(b, \ell)$ to the member $(b, x)$ of $L$ with
+  label $\ell$, that is, to $x$, gives a solution $x^s$ of $\stsys s$ in $X$
+  (Definition~\ref{def:genrel-solution}): the relation of a member $(a, b, f, y)$ of $M$ relates
+  the generators that go to $y$ and to $X(f)(y)$, and it asks exactly that $X(f)$ carries the
+  first to the second. For a member $v = (b, x)$ of $L$, write $\stgen sv$ for the generator of
+  $Q_{\stsys s}$ at $(b, \stlabel Lv)$.
+
+  Step~3: the diagram. Put $F(s) = Q_{\stsys s}$. For $s \le s'$, the elements
+  $\stgen{s'}v$, $v$ a member of the list of $s$, form a solution of $\stsys s$ in
+  $Q_{\stsys{s'}}$, because every relation of $s$ is a relation of $s'$; let
+  $F(s \le s') \colon Q_{\stsys s} \to Q_{\stsys{s'}}$ be the morphism of models with
+  $\stgen sv \mapsto \stgen{s'}v$ (Definition~\ref{def:genrel-presented}). Morphisms out of a
+  presented model are determined by the images of its generators, so $F(s \le s) = \id$ and
+  $F(s' \le s'') \circ F(s \le s') = F(s \le s'')$: $F$ is a functor.
+
+  Step~4: the cocone. Let $c_s \colon Q_{\stsys s} \to X$ be the morphism of models with
+  $c_s(g_{\stsys s}) = x^s$, so $c_s(\stgen sv) = x$ for every member $v = (b, x)$. Then
+  $c_{s'} \circ F(s \le s')$ and $c_s$ agree on the generators, hence are equal.
+
+  Step~5: the cocone is a colimit. Let $\delta$ be a cocone under $F$ with vertex a model $Y$. For
+  $x \in X(b)$ let $s_x$ be the stage with the one-member list $((b, x))$ and the empty list, and
+  put $m_b(x) = \delta_{s_x}\bigl(\stgen{s_x}{(b,x)}\bigr)$. For every stage $s$ whose list
+  contains $(b, x)$, $s_x \le s$ and $F(s_x \le s)$ sends $\stgen{s_x}{(b,x)}$ to $\stgen s{(b,x)}$,
+  so $\delta_s(\stgen s{(b,x)}) = m_b(x)$. For $f \colon a \to b$, the stage $s$ with the list
+  $((b, x), (a, X(f)(x)))$ and the list $((a, b, f, x))$ has the relation
+  $\stgen s{(a, X(f)(x))} = Q_{\stsys s}(f)\bigl(\stgen s{(b,x)}\bigr)$, so
+  \[
+    m_a(X(f)(x)) = \delta_s\Bigl(Q_{\stsys s}(f)\bigl(\stgen s{(b,x)}\bigr)\Bigr)
+    = Y(f)\bigl(\delta_s(\stgen s{(b,x)})\bigr) = Y(f)(m_b(x)),
+  \]
+  and $m$ is a morphism of models $X \to Y$. The morphisms $m \circ c_s$ and $\delta_s$ agree on
+  the generators, hence are equal. If $m' \colon X \to Y$ satisfies $m' \circ c_s = \delta_s$ for
+  every $s$, then $m'_b(x) = m'_b\bigl(c_{s_x}(\stgen{s_x}{(b,x)})\bigr) = m_b(x)$, so $m' = m$ by
+  Lemma~\ref{lem:presheaf-hom-ext}.
+\end{proof}
+
+\begin{remark}
+  \label{rem:model-directed-presented}
+  Stages are pairs of lists rather than of finite sets so that the labels of
+  Lemma~\ref{lem:model-directed-presented} can be positions in the list: a finite set in the sense
+  of Definition~\ref{def:finite-set} carries no enumeration, and the formalization does not prove
+  that one exists (Remark~\ref{rem:finite-set}). The diagram $F$ has the presented models $Q_D$
+  themselves as objects, not models isomorphic to them, so that it witnesses
+  Definition~\ref{def:locally-finitely-presentable} as stated. The relation $\le$ on stages is not
+  antisymmetric: two lists with the same members give stages below each other.
+\end{remark}
+
+\begin{theorem}[The category of models is locally finitely presentable]
+  \label{thm:models-lfp}
+  \lean{HomotopyHypothesis.Model.modelCat_isLocallyFinitelyPresentable}
+  \leanok
+  \uses{def:locally-finitely-presentable, def:model-cat}
+  For every globular extension $\gext E$, the category $\Mod{\gext E}$ of models of $\gext E$ is
+  locally finitely presentable (Definition~\ref{def:locally-finitely-presentable}).
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:model-colimits, lem:genrel-presented-exists, lem:genrel-presented-fp,
+    lem:model-directed-presented}
+  \leanok
+  The category $\Mod{\gext E}$ is cocomplete (Theorem~\ref{thm:model-colimits}). Let $A$ be the set
+  of finite systems of generators and relations over $\gext E$ (Remark~\ref{rem:genrel-system}),
+  and choose for every $D \in A$ a model $(Q_D, g_D)$ presented by $D$
+  (Lemma~\ref{lem:genrel-presented-exists}). Every $Q_D$ is finitely presentable
+  (Lemma~\ref{lem:genrel-presented-fp}), and every model is the vertex of a colimit cocone under a
+  functor out of the category of a directed set whose objects are among the $Q_D$
+  (Lemma~\ref{lem:model-directed-presented}).
+\end{proof}

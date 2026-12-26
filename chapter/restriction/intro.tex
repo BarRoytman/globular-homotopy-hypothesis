@@ -1,0 +1,75 @@
+% Chapter "Restriction and free models": opening prose. The sections follow in
+% restrict.tex, free.tex, endo.tex, operations.tex, receivesglobe.tex and glue.tex.
+
+This chapter studies how a morphism $F\colon\gext C\to\gext D$ of globular
+extensions relates the models of $\gext C$ to those of $\gext D$. Restriction along
+$F$ turns a presheaf $Y$ on $\gext D$ into the presheaf $\psres FY$ on $\gext C$, and
+$\psres FY$ is a model exactly when $Y$ is one (Lemma~\ref{lem:model-restrict-iff}).
+So restriction is a functor $\psres F{}\colon\Mod{\gext D}\to\Mod{\gext C}$, and it
+carries colimit cocones of chains of models to colimit cocones
+(Theorem~\ref{thm:restrict-chain-colimit}). The chapter proves four further results.
+Every model of $\gext C$ has a free model of $\gext D$ along $F$, for
+every morphism $F$ (Theorem~\ref{thm:free-model-exists}), and the free models form a functor
+$\freemod F{}\colon\Mod{\gext C}\to\Mod{\gext D}$ left adjoint to $\psres F{}$
+(Theorem~\ref{thm:free-model-adjunction}). If $F$ adjoins exactly the
+fillers of filler data $K$, the models of $\gext D$ are, up to isomorphism, the models
+of $\gext C$ with operations for the parallel pairs of $K$, and the morphisms between
+models of $\gext D$ are the morphisms between their restrictions that commute with the
+operations (Theorems~\ref{thm:filling-model-objects}
+and~\ref{thm:filling-model-morphisms}). If $F$ adjoins fillers, or more generally is
+relative cellular, an object of $\gext C$ receives a globe if and only if its image
+does (Theorem~\ref{thm:receives-globe}). And if $F$ is relative cellular, a lax system
+of models along the tower of a presentation of $F$ glues to a model of $\gext D$ with a
+universal property (Theorems~\ref{thm:glue-exists} and~\ref{thm:glue-universal}); in
+particular, the morphisms between two models of $\gext D$ are the compatible families
+of morphisms between their restrictions to the stages of the tower
+(Corollary~\ref{cor:glue-hom}).
+
+The free model on a model $X$ is constructed directly: it is the reflection into
+models (Section~\ref{sec:models-reflection}) of the left Kan extension of $X$ along
+$F$ (Section~\ref{sec:lan}). The universal property of its unit $\freeunit FX$ makes
+$X\mapsto\freemod FX$ a functor, acting on a morphism $f\colon X\to X'$ by factoring
+$\freeunit F{X'}\circ f$ through $\freeunit FX$, and gives the natural bijections of the
+adjunction (Section~\ref{sec:adjunctions}). The other three results rest on one
+device, the category $\End X$ of restriction functions of a model $X$ of $\gext C$,
+whose morphisms $a\to b$ are all the functions $X(b)\to X(a)$
+(Section~\ref{sec:end-category}). It is
+a globular extension, and $X$ itself is a morphism of globular extensions
+$\hatX X\colon\gext C\to\End X$; any morphism
+$V\colon\gext D\to\End X$ with $V\circ F=\hatX X$ gives a model of $\gext D$ whose
+restriction along $F$ is isomorphic to $X$ (Section~\ref{sec:end-extension}). The
+three results extend $\hatX X$ along $F$ in three ways. For a morphism that adjoins
+fillers, its universal property extends $\hatX X$ once the operations are read as
+fillers in $\End X$ (Section~\ref{sec:filling-models}). For an object $a$ that receives
+no globe, the representable model $\yon(a)$ has no cells, every parallel pair of
+$\End{\yon(a)}$ has a filler, and $\hatX{\yon(a)}$ extends along every morphism that
+adjoins fillers and along every relative cellular morphism
+(Section~\ref{sec:receives-globe}). For a lax system, each stage of
+the tower acts on the objectwise colimit $Y$ of the restricted system, and the colimit
+of the tower acts on $Y$ through the colimit property
+(Section~\ref{sec:models-glue}). In the first and the last case, morphisms of models
+are treated in the same way, with the category $\Endsq\beta$ of commuting squares over
+a morphism of models $\beta$.
+
+Four features of the treatment are design choices. First, free models are defined by
+the universal property of their unit, a property of a morphism, and shown to exist and
+to be unique; the free model functor and the adjunction $\freemod F{}\dashv\psres F{}$
+are built afterwards from the factorizations through the units, which a choice extracts
+from that property (Definitions~\ref{def:free-model-functor}
+and~\ref{def:free-model-adjunction}, and Remark~\ref{rem:free-model-presheaf}). Second,
+the models of an extension that adjoins fillers are described up to isomorphism, not
+by a bijection between models with operations and models of the target
+(Remark~\ref{rem:filling-models-bijection}).
+Third, restrictions along the two sides of an equation of morphisms of globular
+extensions are equal only through that equation, so the formal statements carry
+transports where the blueprint writes identities
+(Remarks~\ref{rem:restrict-transport-encoding}, \ref{rem:model-of-end-encoding}
+and~\ref{rem:glue-transports}). Fourth, in the gluing the action of a stage on the
+colimit is computed at any later stage, and its independence of that stage
+(Lemma~\ref{lem:glue-action-independent}) replaces index shifts and tails of chains;
+the objects of the stages are read in the bottom of the tower through inverses on
+objects of the composites of the first steps (Definition~\ref{def:object-sections}).
+In Section~\ref{sec:models-glue} the presentation of a relative cellular morphism has
+chain $\gext C=\gext C_0\to\gext C_1\to\cdots$, steps $F_\ell$ and legs $\lambda_\ell$,
+as in Section~\ref{sec:notation}; the legs of the objectwise colimit of a restricted lax system
+are written $\mu_m$.

@@ -1,0 +1,331 @@
+% Lean: HomotopyHypothesis/CoheratorCylinders/Coherators.lean; the last subsection is
+% HomotopyHypothesis/CoheratorCylinders/FillerSet.lean.
+\section{Coherators have relative cylinder functors}
+\label{sec:coheratorcylinders-coherators}
+
+This section applies the transfer of Section~\ref{sec:coheratorcylinders-functors} to the
+retraction of the vertical extension, and deduces that every coherator has a relative cylinder
+functor. Its last subsection forms the filler set of this relative cylinder functor and proves
+that every pair over $\gext C$ relative to a model has a cylinder relative to it.
+
+Throughout the section, $\Theta$ is a globular completion, $\lambda\colon\Theta\to\gext C$ is a
+morphism of globular extensions with a presentation $P$ as a relative cellular morphism, $s$ is a
+family of globular sum structures on the arities of the generators of
+$P$, and $\kappa$ is a global contraction of $\gext C$. The vertical extension $\vext{\gext C}$ of
+$(P,s)$ is formed with the standard Ara coherator $\stdcoh$ over $\Theta$ and its formal
+contraction $\fcontr$, as in Section~\ref{sec:coheratorcylinders-retraction}. The transfer is
+applied with
+\[
+  \gext E'=\vext{\gext C},\qquad \sigma=\incN,\qquad \rho=\retr\kappa,\qquad
+  \cops'=\extops{\vfrom\infty},\qquad \cops=\gcops\kappa .
+\]
+The vertical extension $\vext{\gext C}$ is a presented extension over $\Theta$, and $\vfsall$ is a
+filler set on it for the operations $\extops{\vfrom\infty}$, formed with $\fcontr$
+(Definitions~\ref{def:vertical-extension}, \ref{def:vertical-extension-morphisms},
+\ref{def:extension-ops} and~\ref{def:vertical-fillers}). The transfer needs two
+equations. The first, $\retr\kappa\circ\incN=\id_{\gext C}$, is
+Theorem~\ref{thm:vertical-retraction}(a). The second,
+$\opsimg{(\retr\kappa)}{\extops{\vfrom\infty}}=\gcops\kappa$, is
+Corollary~\ref{cor:retraction-operations}. What is transferred is the relative cylinder functor
+of the vertical extension relative to $\vfsall$
+(Corollary~\ref{cor:vertical-relative-cylinder-functor}(b)). The chosen
+relative cylinders over $\vext{\gext C}$ and $\extops{\vfrom\infty}$ are written
+$\relcylin{\vext{\gext C}}{T,S}$, and those over $\gext C$ and $\gcops\kappa$ are written
+$\relcyl{T,S}$ (Definition~\ref{def:chosen-relative-cylinder}).
+
+\begin{definition}[The relative cylinder functor of a global contraction]
+  \label{def:contraction-relative-cylinder-functor}
+  \lean{HomotopyHypothesis.Globular.GlobalContraction.relCylFunctor,
+    HomotopyHypothesis.CoheratorCylinders.relCylFunctor}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:globular-sum-structure, def:global-contraction,
+    def:gc-composition-ops, def:std-ara-coherator, def:formal-contraction,
+    def:vertical-extension, def:vertical-extension-morphisms, def:extension-ops,
+    def:vertical-relative-cylinder-functor, def:vertical-retraction,
+    def:chosen-relative-cylinder, def:relative-cylinder-functor,
+    def:relative-cylinder-functor-along}
+  Let $\Theta$ be a globular completion, $\lambda\colon\Theta\to\gext C$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $s$ a family of globular sum
+  structures on the arities of the generators of $P$, and $\kappa$ a global contraction of
+  $\gext C$. Let $\vext{\gext C}$ be the vertical extension of $(P,s)$ formed with the standard Ara
+  coherator $\stdcoh$ over $\Theta$ and its formal contraction $\fcontr$, with the morphism
+  $\vfrom\infty\colon\stdcoh\to\vext{\gext C}$, the inclusion
+  $\incN\colon\gext C\to\vext{\gext C}$ and the operations $\extops{\vfrom\infty}$, and let
+  $\retr\kappa$ be the retraction of the vertical extension for $\kappa$
+  (Definition~\ref{def:vertical-retraction}). The \emph{relative cylinder functor of $\kappa$} is
+  the relative cylinder functor along $\retr\kappa$
+  (Definition~\ref{def:relative-cylinder-functor-along}) formed with
+  \[
+    \gext E'=\vext{\gext C},\qquad \sigma=\incN,\qquad \rho=\retr\kappa,\qquad
+    \cops'=\extops{\vfrom\infty},\qquad \cops=\gcops\kappa
+  \]
+  and the relative cylinder functor of the vertical extension
+  (Definition~\ref{def:vertical-relative-cylinder-functor}). It is a relative cylinder functor for
+  the family of the chosen relative cylinders $\relcyl{T,S}$ over $\gext C$ and $\gcops\kappa$
+  (Definitions~\ref{def:chosen-relative-cylinder} and~\ref{def:relative-cylinder-functor}).
+\end{definition}
+
+\begin{proof}
+  \uses{thm:vertical-retraction, cor:retraction-operations}
+  \leanok
+  Definition~\ref{def:relative-cylinder-functor-along} applies to morphisms $\sigma$ and $\rho$
+  with $\rho\circ\sigma=\id_{\gext C}$ and to operations with $\opsimg\rho{\cops'}=\cops$. Here
+  $\retr\kappa\circ\incN=\id_{\gext C}$ by Theorem~\ref{thm:vertical-retraction}(a), and
+  $\opsimg{(\retr\kappa)}{\extops{\vfrom\infty}}=\gcops\kappa$ by
+  Corollary~\ref{cor:retraction-operations}.
+\end{proof}
+
+\begin{theorem}[Relative cylinders over a coherator with a global contraction]
+  \label{thm:contraction-relative-cylinder-functor}
+  \lean{HomotopyHypothesis.Globular.GlobalContraction.relCylFunctor_def}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:globular-sum-structure, def:global-contraction,
+    def:gc-composition-ops, def:std-ara-coherator, def:formal-contraction,
+    def:vertical-extension, def:vertical-extension-morphisms, def:extension-ops,
+    def:vertical-relative-cylinder-functor, def:vertical-retraction,
+    def:chosen-relative-cylinder, def:relative-cylinder-functor,
+    def:relative-cylinder-functor-along, def:contraction-relative-cylinder-functor}
+  Let $\Theta$ be a globular completion, $\lambda\colon\Theta\to\gext C$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $s$ a family of globular sum
+  structures on the arities of the generators of $P$, and $\kappa$ a global contraction of
+  $\gext C$. Let $\vext{\gext C}$ be the vertical extension of $(P,s)$ formed with the standard Ara
+  coherator $\stdcoh$ over $\Theta$ and its formal contraction $\fcontr$, with the morphism
+  $\vfrom\infty\colon\stdcoh\to\vext{\gext C}$ and the inclusion
+  $\incN\colon\gext C\to\vext{\gext C}$. Then the chosen relative cylinders $\relcyl{T,S}$ over
+  $\gext C$ and $\gcops\kappa$ carry a relative cylinder functor
+  (Definition~\ref{def:relative-cylinder-functor}): the relative cylinder functor of $\kappa$
+  (Definition~\ref{def:contraction-relative-cylinder-functor}) is the relative cylinder functor
+  along $\retr\kappa$ (Definition~\ref{def:relative-cylinder-functor-along}) of the relative
+  cylinder functor of the vertical extension
+  (Definition~\ref{def:vertical-relative-cylinder-functor}), formed with $\sigma=\incN$,
+  $\rho=\retr\kappa$, $\cops'=\extops{\vfrom\infty}$ and $\cops=\gcops\kappa$.
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:functor-along-retraction, thm:vertical-retraction, cor:retraction-operations,
+    cor:vertical-relative-cylinder-functor}
+  \leanok
+  The equation of relative cylinder functors holds by
+  Definition~\ref{def:contraction-relative-cylinder-functor}. By
+  Definition~\ref{def:relative-cylinder-functor-along}, the morphism of this relative cylinder
+  functor at a morphism of models $w\colon\trepin{\gext C}{T'}\to\trepin{\gext C}T$, for markings
+  $S$ of $T$ and $S'$ of $T'$ with $S'=\tpre w{\tgensub S}$, is the morphism
+  $\cylalong{\retr\kappa}w$ along $\retr\kappa$, the morphism of models of $\gext C$ with
+  \[
+    \psres{\retr\kappa}{\bigl(\cylalong{\retr\kappa}w\bigr)}\circ\cylcmp{\retr\kappa}{S'}
+      =\cylcmp{\retr\kappa}S\circ\cylmor{\repimg{\incN}w}
+  \]
+  (Definition~\ref{def:functor-along-retraction}), where $\cylmor u$ are the morphisms of the
+  relative cylinder functor of the vertical extension. What the construction needs are the three
+  hypotheses of Theorem~\ref{thm:functor-along-retraction}, for the globular extension
+  $\gext E'=\vext{\gext C}$, the morphisms $\sigma=\incN$ and
+  $\rho=\retr\kappa$, and the composition operations $\cops'=\extops{\vfrom\infty}$ and
+  $\cops=\gcops\kappa$. First, $\retr\kappa\circ\incN=\id_{\gext C}$ by
+  Theorem~\ref{thm:vertical-retraction}(a). Second, the image of $\extops{\vfrom\infty}$ along
+  $\retr\kappa$ is $\gcops\kappa$ by Corollary~\ref{cor:retraction-operations}. Third, the
+  relative cylinder functor of the vertical extension is a relative cylinder functor for the
+  chosen relative cylinders over $\vext{\gext C}$ and $\extops{\vfrom\infty}$, by
+  Corollary~\ref{cor:vertical-relative-cylinder-functor}(b). The third hypothesis is the only place
+  where the filler set $\vfsall$ enters; the proof of that corollary uses that $\vfsall$ is
+  consistent and defined at every marked generator of $\vext{\gext C}$.
+  Theorem~\ref{thm:functor-along-retraction} then shows that the morphisms
+  $\cylalong{\retr\kappa}w$ satisfy the conditions of a relative cylinder functor.
+\end{proof}
+
+\begin{remark}[The formal statement]
+  \label{rem:contraction-relative-cylinder-functor-formal}
+  A relative cylinder functor consists of data, so the formalization gives the relative cylinder
+  functor of $\kappa$ as Definition~\ref{def:contraction-relative-cylinder-functor}, whose
+  conditions are those of Definition~\ref{def:relative-cylinder-functor-along}, proved in
+  Theorem~\ref{thm:functor-along-retraction}. The equation of
+  Theorem~\ref{thm:contraction-relative-cylinder-functor} holds by definition. Its morphisms take
+  the markings $S$ and $S'$ and a proof of $S'=\tpre w{\tgensub S}$ as arguments, as in every
+  relative cylinder functor (Remark~\ref{rem:relative-cylinder-functor-markings}). The relative
+  cylinder functor of $\kappa$ depends on $\Theta$, $\lambda$, $P$ and $s$ as well as on $\kappa$,
+  since the vertical extension, its filler set $\vfsall$ and the retraction $\retr\kappa$ are
+  built from them. Its type mentions only $\gext C$ and $\gcops\kappa$. Whether two presentations
+  of $\gext C$ give the same relative cylinder functor is not studied.
+\end{remark}
+
+\begin{remark}[The composites of $\kappa$]
+  \label{rem:contraction-relative-cylinder-functor-composites}
+  The chosen relative cylinders $\relcyl{T,S}$ over $\gext C$ and $\gcops\kappa$ are formed with
+  the composites, reversals and identity cells of the operations $\gcops\kappa$, each of which is
+  the filler that $\kappa$ assigns to the pair it fills (Remark~\ref{rem:gc-composition-ops}). By
+  Corollary~\ref{cor:retraction-composites}, the composites $m\whcomp jx$ and $x\whcomp jm$, the
+  reversals $\rev m$ and the identity cells $\idcell y$ of $\gcops\kappa$ in a model $Y$ of
+  $\gext C$ are also those computed with $\extops{\vfrom\infty}$ in the model
+  $\psres{\retr\kappa}Y$ of $\vext{\gext C}$, read in $Y$. So the relative cylinder functor of
+  Theorem~\ref{thm:contraction-relative-cylinder-functor} is one for the composites and reversals
+  that $\kappa$ determines.
+\end{remark}
+
+\begin{corollary}[Coherators have relative cylinder functors]
+  \label{cor:coherators-relative-cylinder-functor}
+  \lean{HomotopyHypothesis.CoheratorCylinders.nonempty_relCylFunctor,
+    HomotopyHypothesis.CoheratorCylinders.exists_relCylFunctor}
+  \leanok
+  \uses{def:cellular, def:coherator, def:global-contraction, def:gc-composition-ops,
+    def:chosen-relative-cylinder, def:relative-cylinder-functor}
+  \begin{enumerate}
+    \item[(a)] Let $\gext C$ be a cellular globular extension (Definition~\ref{def:cellular}) and
+      $\kappa$ a global contraction of $\gext C$. Then there is a relative cylinder functor for the
+      family of the chosen relative cylinders $\relcyl{T,S}$ over $\gext C$ and $\gcops\kappa$.
+    \item[(b)] Let $\gext C$ be a coherator (Definition~\ref{def:coherator}). Then $\gext C$ has a
+      global contraction $\kappa$ such that there is a relative cylinder functor for the family of
+      the chosen relative cylinders $\relcyl{T,S}$ over $\gext C$ and $\gcops\kappa$.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \uses{thm:contraction-relative-cylinder-functor, lem:arity-structures-exist,
+    lem:global-contraction-exists}
+  \leanok
+  (a) We choose the data of Theorem~\ref{thm:contraction-relative-cylinder-functor}. Since
+  $\gext C$ is cellular, there is a globular extension $\Theta$ over which $\gext C$ is cellular
+  (Definition~\ref{def:cellular}). By Definition~\ref{def:cellular-over}, $\Theta$ is a globular
+  completion and there is a relative cellular morphism $\lambda\colon\Theta\to\gext C$. By
+  Definition~\ref{def:is-rel-cellular}, the morphism $\lambda$ has a presentation $P$ as a relative
+  cellular morphism by a cellular tower. Lemma~\ref{lem:arity-structures-exist} gives a family $s$
+  of globular sum structures on the arities of the generators of $P$.
+  Theorem~\ref{thm:contraction-relative-cylinder-functor}, applied to $\Theta$, $\lambda$, $P$, $s$
+  and $\kappa$, gives a relative cylinder functor for the chosen relative cylinders over $\gext C$
+  and $\gcops\kappa$.
+
+  (b) By Definition~\ref{def:coherator}, the coherator $\gext C$ is cellular and has fillers. By
+  Lemma~\ref{lem:global-contraction-exists}, a globular extension with fillers has a global
+  contraction $\kappa$. Part~(a), applied to the cellular extension $\gext C$ and to $\kappa$, gives
+  the relative cylinder functor.
+\end{proof}
+
+\begin{remark}[The hypotheses of Corollary~\ref{cor:coherators-relative-cylinder-functor}]
+  \label{rem:coherators-relative-cylinder-functor-hypotheses}
+  Part~(a) assumes only that $\gext C$ is cellular. The other half of the definition of a
+  coherator, that every parallel pair has a filler, is not used there, because the fillers that
+  the retraction $\retr\kappa$ uses are those of the given global contraction $\kappa$. For a
+  coherator $\gext C$, part~(a) applies to each of its global contractions $\kappa$, so $\gext C$
+  has a relative cylinder functor for $\gcops\kappa$ for every global contraction $\kappa$. Part~(b)
+  states the existence of one global contraction with this property, which is the formal statement
+  for coherators. The relative cylinder functor in part~(a) is obtained from a choice of $\Theta$,
+  $\lambda$, $P$ and $s$, and the corollary asserts only its existence. The filler set of
+  Corollary~\ref{cor:contraction-filler-set}, and with it the cylinders of pairs
+  (Theorem~\ref{thm:contraction-pair-cylinders}), depend on these choices.
+\end{remark}
+
+\subsection{The filler set of a coherator}
+
+% Lean: HomotopyHypothesis/CoheratorCylinders/FillerSet.lean; part (b) of the corollary and the
+% theorem are restated in Main.lean.
+
+The relative cylinder functor of a global contraction gives a filler set on the presented extension
+of the presentation (Proposition~\ref{prop:functor-filler-set}). It is consistent and defined at
+every marked generator, so every pair over $\gext C$ relative to a model has a cylinder relative to
+it, by Lemma~\ref{lem:filler-set-defined-everywhere}(b). Chapter~\ref{ch:jsigma} forms with it, over
+a coherator, the cylinder datum of an attachment along sources and its values.
+
+\begin{corollary}[Coherators have consistent filler sets]
+  \label{cor:contraction-filler-set}
+  \lean{HomotopyHypothesis.Globular.GlobalContraction.isConsistent_fillerSet,
+    HomotopyHypothesis.CoheratorCylinders.exists_fillerSet}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:globular-sum-structure, def:global-contraction,
+    def:gc-composition-ops, def:presented-of-relcellular, def:contraction-relative-cylinder-functor,
+    def:functor-filler-set, def:filler-set, def:consistent-filler-set,
+    def:filler-set-defined-everywhere, def:coherator}
+  \begin{enumerate}
+    \item[(a)] Let $\Theta$ be a globular completion, $\lambda\colon\Theta\to\gext C$ a morphism of
+      globular extensions with a presentation $P$ as a relative cellular morphism, $s$ a family of
+      globular sum structures on the arities of the generators of $P$, and $\kappa$ a global
+      contraction of $\gext C$. Let $\gext E_{P,s}$ be the presented extension of $(P,s)$
+      (Definition~\ref{def:presented-of-relcellular}), whose globular extension is $\gext C$, and $F$
+      the relative cylinder functor of $\kappa$
+      (Definition~\ref{def:contraction-relative-cylinder-functor}). Then the filler set $\ffs F$ on
+      $\gext E_{P,s}$ for $\gcops\kappa$ (Definition~\ref{def:functor-filler-set}) is consistent
+      (Definition~\ref{def:consistent-filler-set}) and defined at every marked generator
+      (Definition~\ref{def:filler-set-defined-everywhere}).
+    \item[(b)] Let $\gext C$ be a coherator (Definition~\ref{def:coherator}). Then there are a
+      globular completion $\Theta$, a morphism of globular extensions $\lambda\colon\Theta\to\gext C$
+      with a presentation $P$ as a relative cellular morphism, a family $s$ of globular sum
+      structures on the arities of the generators of $P$, a global contraction $\kappa$ of $\gext C$,
+      and a consistent filler set on $\gext E_{P,s}$ for $\gcops\kappa$ that is defined at every
+      marked generator.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{prop:functor-filler-set, thm:contraction-relative-cylinder-functor,
+    lem:global-contraction-exists, lem:arity-structures-exist}
+  (a) The relative cylinder functor $F$ of $\kappa$ is a relative cylinder functor for the family of
+  the chosen relative cylinders over $\gext C$ and $\gcops\kappa$
+  (Theorem~\ref{thm:contraction-relative-cylinder-functor}), and $\gext C$ is the globular extension
+  of the presented extension $\gext E_{P,s}$ over $\Theta$. Proposition~\ref{prop:functor-filler-set}(b)
+  applies.
+  (b) The coherator $\gext C$ has fillers, so it has a global contraction $\kappa$
+  (Lemma~\ref{lem:global-contraction-exists}). It is cellular, so there are a globular completion
+  $\Theta$ and a morphism $\lambda\colon\Theta\to\gext C$ with a presentation $P$ as a relative
+  cellular morphism (Definitions~\ref{def:cellular} and~\ref{def:cellular-over}), and a family $s$ of
+  globular sum structures on the arities of the generators of $P$
+  (Lemma~\ref{lem:arity-structures-exist}). Part~(a) gives the filler set $\ffs F$.
+\end{proof}
+
+\begin{remark}[The filler set and the vertical extension]
+  \label{rem:contraction-filler-set}
+  The filler set of Corollary~\ref{cor:contraction-filler-set}(a) is defined on $\gext C$ itself,
+  through its presentation, and not on the vertical extension $\vext{\gext C}$. The vertical
+  extension enters only through the relative cylinder functor of $\kappa$, which carries the
+  relative cylinder functor of $\vext{\gext C}$ along the retraction $\retr\kappa$
+  (Definition~\ref{def:contraction-relative-cylinder-functor}). The filler set depends on $\Theta$,
+  $\lambda$, $P$ and $s$ through the presented extension $\gext E_{P,s}$ and the relative cylinder
+  functor of $\kappa$.
+\end{remark}
+
+\begin{theorem}[Cylinders of pairs relative to the filler set of a global contraction]
+  \label{thm:contraction-pair-cylinders}
+  \lean{HomotopyHypothesis.CoheratorCylinders.nonempty_pairCylinder}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:globular-sum-structure, def:global-contraction,
+    def:gc-composition-ops, def:presented-of-relcellular, def:contraction-relative-cylinder-functor,
+    def:functor-filler-set, def:complex-pair, def:pair-cylinder}
+  Let $\Theta$ be a globular completion, $\lambda\colon\Theta\to\gext C$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $s$ a family of globular sum
+  structures on the arities of the generators of $P$, and $\kappa$ a global contraction of
+  $\gext C$. Let $\gext E_{P,s}$ be the presented extension of $(P,s)$
+  (Definition~\ref{def:presented-of-relcellular}), whose globular extension is $\gext C$, $F$ the
+  relative cylinder functor of $\kappa$ (Definition~\ref{def:contraction-relative-cylinder-functor})
+  and $\ffs F$ its filler set on $\gext E_{P,s}$ for $\gcops\kappa$
+  (Definition~\ref{def:functor-filler-set}). Then, for every model $B$ of $\gext C$, every pair
+  over $\gext C$ relative to $B$ (Definition~\ref{def:complex-pair}) has a cylinder relative to
+  $\ffs F$ (Definition~\ref{def:pair-cylinder}).
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{cor:contraction-filler-set, lem:filler-set-defined-everywhere}
+  By Corollary~\ref{cor:contraction-filler-set}(a), the filler set $\ffs F$ is consistent and
+  defined at every marked generator of $\gext E_{P,s}$. Since the globular extension of
+  $\gext E_{P,s}$ is $\gext C$, a pair over $\gext C$ relative to $B$ is a pair over
+  $\gext E_{P,s}$ relative to $B$. Lemma~\ref{lem:filler-set-defined-everywhere}(b), applied to the
+  presented extension $\gext E_{P,s}$ over $\Theta$, the operations $\gcops\kappa$ and the filler
+  set $\ffs F$, gives its cylinder.
+\end{proof}
+
+\begin{remark}[Cylinders of pairs depend on the presentation]
+  \label{rem:contraction-pair-cylinders-presentation}
+  The cylinders of Theorem~\ref{thm:contraction-pair-cylinders} are those of
+  Definition~\ref{def:pair-cylinder} over the presented extension $\gext E_{P,s}$, formed in models
+  of $\gext C$ with the operations $\gcops\kappa$. By condition~(ii) of
+  Definition~\ref{def:pair-cylinder}, a morphism of models from such a cylinder to a model $Y$ is
+  the same as a cylinder datum for the pair in $Y$ that is compatible relative to $\ffs F$; the
+  values of the datum are those of Definition~\ref{def:pair-values}, defined by recursion on the
+  rank relative to the base. The filler set $\ffs F$ depends on $\Theta$, $\lambda$, $P$, $s$ and $\kappa$
+  (Remark~\ref{rem:contraction-filler-set}), and so does the notion of a cylinder relative to it.
+  For this reason Theorem~\ref{thm:contraction-pair-cylinders} is stated for given data, while
+  Corollary~\ref{cor:coherators-relative-cylinder-functor} concerns relative cylinder functors
+  only. Since $\ffs F$ is consistent and defined at every marked generator, a cylinder datum for a
+  pair over $\gext C$ that is compatible at its attached cells relative to $\ffs F$
+  (Definition~\ref{def:relative-compatible}) is compatible relative to $\ffs F$ at every cell and
+  its faces (Lemma~\ref{lem:filler-set-defined-everywhere}(c)). For the empty set of indices its
+  values are then defined at every cell outside the subcomplex, and they are read off the datum
+  without a cylinder (Remark~\ref{rem:filler-set-defined-everywhere}).
+\end{remark}

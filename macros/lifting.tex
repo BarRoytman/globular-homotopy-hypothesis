@@ -1,0 +1,26 @@
+% Macros of the chapter "Lifting properties and the small object argument" (ch:lifting). Every macro gets a row in the notation subsection of this
+% chapter in chapter/conventions.tex.
+
+% Lifting properties (Section "Lifting properties").
+\newcommand{\Inj}[1]{\operatorname{Inj}(#1)}                  % \Inj{A}: the class of the A-injective morphisms
+\newcommand{\Llp}[1]{\operatorname{Llp}(#1)}                  % \Llp{\Inj{A}}: the morphisms with the left lifting property against every morphism of a class
+
+% Attaching cells of a family (Section "Attaching cells of a family").
+\newcommand{\falift}[4]{\langle #3,#4\rangle^{#1}_{#2}}      % \falift{A}{i}{\varphi}{\psi}: the morphism out of the attachment i of A-cells given by the morphism \varphi and the morphisms \psi_k
+
+% Cofibrations (Section "Cofibrations and the retract argument").
+\newcommand{\Cof}[1]{\operatorname{Cof}(#1)}                  % \Cof{A}: the class of the A-cofibrations
+
+% The small object argument (Section "The small object argument").
+\newcommand{\sqmaps}[2]{\operatorname{Sq}_{#1}(#2)}           % \sqmaps{A}{p}: the attaching maps of the squares from members of A to the morphism p
+\newcommand{\ffE}[2]{E_{#1}(#2)}                              % \ffE{\Phi}{f}: the middle object of the factorization of f by the functorial factorization \Phi
+\newcommand{\ffL}[2]{L_{#1}(#2)}                              % \ffL{\Phi}{f}: the first factor X -> E_\Phi(f) of f
+\newcommand{\ffR}[2]{R_{#1}(#2)}                              % \ffR{\Phi}{f}: the second factor E_\Phi(f) -> Y of f
+\newcommand{\ffmap}[3]{E_{#1}(#2,#3)}                         % \ffmap{\Phi}{u}{v}: the morphism E_\Phi(f) -> E_\Phi(f') of a square (u, v) from f to f'
+\newcommand{\pushsq}[3]{(#1,#2)_*#3}                          % \pushsq{m}{v}{q}: the push of a square q to p along a square (m, v) from p to p'
+\newcommand{\somap}[3]{\mu^{#1,#2}_{#3}}                      % \somap{u}{v}{n}: the map X_n -> X'_n of small object chains along a square (u, v)
+\newcommand{\soaf}[1]{\Phi_{#1}}                              % \soaf{A}: the small object factorization of the family A
+
+% Boundary inclusions of models (Section "Boundary inclusions of models").
+\newcommand{\bdinc}[1]{b_{#1}}                                % \bdinc{n}: the boundary inclusion \modbdmodel{n} \to \Dm{n} of the constructed boundary model
+\newcommand{\Ibd}{I}                                          % the family of the boundary inclusions b_n, n >= 0

@@ -1,0 +1,29 @@
+% Macros added for the chapter "Supports and subcomplexes".
+% Each macro is the notation fixed in the section named in its comment; once that section is
+% written, the notation section of the conventions chapter lists the macro, in the subsection for
+% this chapter. The chapter also uses the cell and presentation macros of macros/models.tex
+% (\modcell, \modcells, \modres, \modidx, \modcellof, \modstage, \modgensub), \eltsub, \preim,
+% \img and \corestr (macros/prerequisites2.tex), and, for a presentation of a relative cellular
+% morphism, the macros of macros/cellular.tex and macros/normalforms.tex.
+
+% Submodels on sets of attached cells (Section "Submodels on sets of attached cells"): Q is a
+% presentation of a relative cell complex i : X -> Y with index set A_Q, and S a subset of A_Q.
+% The arguments are braced so that subscripted arguments work.
+\newcommand{\subon}[2]{{#1}_{#2}}                       % \subon{Y}{S}: the submodel Y_S of Y on the set S of indices
+\newcommand{\subcell}[2]{\operatorname{cell}_{#1}(#2)}  % \subcell{S}{s}: for s in S, the attached cell of s with its dimension, read in the model Y_S
+
+% Closed sets, supports and subcomplexes (Section "Closed sets, supports and subcomplexes").
+% A truncation of a truncation is written with parentheses: \trunc{(\trunc{S}{n})}{m}.
+\newcommand{\stepof}[1]{\operatorname{step}(#1)}        % \stepof{s}: the step n of the index s = (n, a)
+\newcommand{\trunc}[2]{{#1}_{<#2}}                      % \trunc{S}{n}: the set S_{<n} of the members of S of step less than n
+\newcommand{\idxbelow}[1]{A_{<#1}}                      % \idxbelow{n}: the set A_{<n} of all indices of step less than n
+\newcommand{\supp}[2]{\operatorname{supp}_{#1}(#2)}     % \supp{Q}{y}: the support of the element y of Y for the presentation Q
+
+% Cells built from a set (Section "Cells built from a set"): P is a presentation of a relative
+% cellular morphism F : Theta -> D.
+\newcommand{\builtsub}[3]{{#1}^{#2}_{#3}}               % \builtsub{Y}{P}{S}: the sub-presheaf Y^P_S of the elements of Y built from S
+
+% Subcomplexes are relative cell complexes (Section "Subcomplexes are relative cell complexes"):
+% the presentation of the base map i_S : X -> Y_S for a closed set S. It is a superscript, since
+% Q_n is the stage n of Q.
+\newcommand{\subpres}[2]{{#1}^{#2}}                     % \subpres{Q}{S}: the presentation Q^S of i_S : X -> Y_S on the chain of S

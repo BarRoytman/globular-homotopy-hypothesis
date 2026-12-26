@@ -1,0 +1,249 @@
+% Lean: HomotopyHypothesis/Supports/{AttachCells,Comparison}.lean.
+\section{Comparing an attachment with a relative cell complex}
+\label{sec:supports-comparison}
+
+Throughout this section $\Theta$ is a globular completion, $F\colon\Theta\to\gext D$ a morphism
+of globular extensions with a presentation $P$ as a relative cellular morphism, with the notation
+of Section~\ref{sec:supports-built}, and $Q$ a presentation of a morphism of models
+$i\colon X\to Y$ of $\gext D$ as a relative cell complex. Besides $Q$, the section considers a
+morphism of models $j\colon V\to V'$ of $\gext D$ that attaches cells $c_a$, $a\in I$, to $V$
+along cell data $K$ on $V$ with set $I$, dimensions $\dim a$ and boundary data $\beta_a$
+(Definitions~\ref{def:cell-data} and~\ref{def:is-attachment}). The attachment is arbitrary: it
+is given by the universal property of Definition~\ref{def:is-attachment} alone, and the results
+of the section hold for every such $j$. A cell of $\Theta$ is written $\theta$ here, since the
+letter $u$ is reserved for a morphism of models out of $V'$.
+
+The normal form of cells, applied to the one-step presentation of $j$
+(Definition~\ref{def:one-step-presentation}), shows that every cell of $V'$ is a cell $j(x)$,
+one of the cells $c_a$, or a cell $\modres{\genfill g}w$ with $w$ outside the image of $j$
+(Lemma~\ref{lem:attachment-cell-cases}). The section then compares $V'$ with $Y$ through a
+morphism of models $u\colon V'\to Y$ that sends each $c_a$ to the attached cell $z_{\sigma(a)}$
+of $Q$, for a map $\sigma$ from $I$ to the indices of $Q$ outside a set $S\subseteq\modidx Q$. The
+morphism $u$ sends the cells of $V'$ outside the image of $j$, and the elements of $V'$ outside
+the image of $j$ at the images $F(b')$ of the objects of $\Theta$, to elements of $Y$ that are not
+built from $S$ (Lemma~\ref{lem:attachment-outside-built}). If moreover $u\circ j$ is injective
+with all its values built from $S$, and $\sigma$ is injective, then $u$ is injective on cells
+(Lemma~\ref{lem:attachment-cell-injective}) and at every object of $\gext D$
+(Theorem~\ref{thm:attachment-comparison-injective}). The proofs are inductions on the cells of
+$V'$ over $V$ (Lemma~\ref{lem:cell-induction}, for the one-step presentation of $j$). The normal
+form of $Y$ over $X$ (Theorem~\ref{thm:normal-form}) tells the images of the cells $c_a$ and of the
+cells $\modres{\genfill g}w$ apart, and the elements built from $S$ tell the images of the cells
+$j(x)$ apart from both.
+
+Theorem~\ref{thm:attachment-comparison-injective} is applied with $S$ a closed set and $u\circ j$
+injective with image the submodel $\subon YS$, in the proof that attaching cells to the submodel
+on a closed set gives the submodel on a larger set (Theorem~\ref{thm:attach-to-submodel}).
+
+\begin{lemma}[The cells of an attachment over a completion]
+  \label{lem:attachment-cell-cases}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.isAttachment_cell_cases}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:tower-generator, def:presentation-generators,
+    def:cell-data, def:is-attachment, def:presheaf-cell}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}),
+  $F\colon\Theta\to\gext D$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism (Definition~\ref{def:rel-cellular}), whose generators $g$ have
+  arities $\arity g$, numbers $\gendim g$ and cells $\genfill g$
+  (Definition~\ref{def:presentation-generators}), and $j\colon V\to V'$ a morphism of models of
+  $\gext D$ that attaches cells $c_a$, $a\in I$, to $V$ along cell data $K$ on $V$ with set $I$
+  and dimensions $\dim a$ (Definitions~\ref{def:cell-data} and~\ref{def:is-attachment}). Then for
+  every $k\ge0$ and every $k$-cell $t$ of $V'$ (Definition~\ref{def:presheaf-cell}), at least one
+  of the following holds:
+  \begin{enumerate}
+    \item[(1)] $t=j(x)$ for a $k$-cell $x$ of $V$;
+    \item[(2)] $(k,t)=(\dim a,c_a)$ for some $a\in I$;
+    \item[(3)] $(k,t)=(\gendim g+1,\modres{\genfill g}w)$ for a generator $g$ of the tower of $P$
+      (Definition~\ref{def:tower-generator}) and an element $w\in V'(F(\arity g))$ that is not $j(x)$ for any $x\in V(F(\arity g))$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:one-step-presentation, thm:normal-form, def:normal-cell-map,
+    lem:one-step-presentation-cells}
+  \leanok
+  Let $R$ be the one-step presentation of $j$ (Definition~\ref{def:one-step-presentation}), a
+  presentation of $j$ as a relative cell complex. Since $\Theta$ is a completion, the normal-form
+  map $\ncmap PR$ (Definition~\ref{def:normal-cell-map}) is surjective
+  (Theorem~\ref{thm:normal-form}). So the cell $(k,t)$ of $V'$ is its value at a cell $(k,x)$ of
+  $V$, which gives~(1); at an index $s$ of $R$, whose attached cell $\modcellof Rs$ is
+  $(\dim a,c_a)$ for some $a\in I$ (Lemma~\ref{lem:one-step-presentation-cells}(1)), which
+  gives~(2); or at a pair $(g,w)$ with $w\in V'(F(\arity g))$ outside the image of $j$, which
+  gives~(3). The injectivity of $\ncmap PR$ is not used, and the statement does not claim that the
+  three cases exclude one another.
+\end{proof}
+
+\begin{lemma}[Images outside the built elements]
+  \label{lem:attachment-outside-built}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.not_mem_builtSub_of_isAttachment_cell,
+    HomotopyHypothesis.Globular.IsCompletion.not_mem_builtSub_of_isAttachment}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:rel-cell-complex, def:presentation-index,
+    def:cell-data, def:is-attachment, def:presheaf-cell, def:built-elements}
+  Let $\Theta$ be a globular completion, $F\colon\Theta\to\gext D$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $Q$ a presentation of a
+  morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}), with index set $\modidx Q$ and attached cells
+  $\modcellof Qs$ (Definition~\ref{def:presentation-index}), and $S\subseteq\modidx Q$. Let
+  $j\colon V\to V'$ be a morphism of models of $\gext D$ that attaches cells $c_a$, $a\in I$, to
+  $V$ along cell data $K$ on $V$ with set $I$ and dimensions $\dim a$
+  (Definitions~\ref{def:cell-data} and~\ref{def:is-attachment}), $u\colon V'\to Y$ a morphism of
+  models, and $\sigma\colon I\to\modidx Q$ a map such that $\sigma(a)\notin S$ and
+  $(\dim a,u(c_a))=\modcellof Q{\sigma(a)}$ for every $a\in I$.
+  \begin{enumerate}
+    \item[(1)] For every $k\ge0$ and every $k$-cell $t$ of $V'$ (Definition~\ref{def:presheaf-cell})
+      that is not $j(x)$ for any $k$-cell $x$ of $V$, $u(t)\notin\builtsub YPS(\incl(\D k))$
+      (Definition~\ref{def:built-elements}).
+    \item[(2)] For every object $b'$ of $\Theta$ and every $w\in V'(F(b'))$ that is not $j(x)$ for
+      any $x\in V(F(b'))$, $u(w)\notin\builtsub YPS(F(b'))$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:cellular-over, def:cellular, def:is-rel-cellular, def:one-step-presentation,
+    cor:complex-injective,
+    lem:submodel-image, thm:completion-tabular, lem:image-object-cells, lem:cell-induction,
+    lem:one-step-presentation-cells, lem:built-base, lem:built-inversion, lem:built-saturation,
+    def:built-elements, def:presheaf-hom}
+  \leanok
+  Let $R$ be the one-step presentation of $j$ (Definition~\ref{def:one-step-presentation}).
+  First, an element $w\in V'(F(b'))$ outside the image of $j$, at the image of an object $b'$ of
+  $\Theta$, has a restriction $\modres{F(\theta)}w$ outside the image of $j$ for some cell $\theta$
+  of $\Theta$ at $b'$. Indeed, $F$ is relative cellular, with the presentation $P$
+  (Definition~\ref{def:is-rel-cellular}), so $\gext D$ is cellular over $\Theta$, hence cellular
+  (Definitions~\ref{def:cellular-over} and~\ref{def:cellular}). The relative cell complex $j$,
+  presented by $R$, is therefore
+  injective at every object (Corollary~\ref{cor:complex-injective}), and its image $\img j$ is a
+  submodel of $V'$ (Lemma~\ref{lem:submodel-image}). The completion $\Theta$ is tabular
+  (Theorem~\ref{thm:completion-tabular}), so if every restriction $\modres{F(\theta)}w$ were in
+  the image of $j$, then $w$ would be, by Lemma~\ref{lem:image-object-cells}(1).
+
+  (1) By induction on the cells of $V'$ for the presentation $R$ (Lemma~\ref{lem:cell-induction}),
+  for the property of a $k$-cell $t$ of $V'$: if $t$ is not $j(x)$ for any $k$-cell $x$ of $V$,
+  then $u(t)\notin\builtsub YPS$. For a cell $j(x)$ there is nothing to prove. An attached cell of
+  $R$ is $(\dim a,c_a)$ for some $a\in I$ (Lemma~\ref{lem:one-step-presentation-cells}(1)). If
+  $u(c_a)$ were in $\builtsub YPS$, the cell $(\dim a,u(c_a))=\modcellof Q{\sigma(a)}$ would be
+  built from $S$ (Lemma~\ref{lem:built-base}(2)), and then $\sigma(a)\in S$ by
+  Lemma~\ref{lem:built-inversion}(1); but $\sigma(a)\notin S$. Let $g$ be a generator and
+  $w\in V'(F(\arity g))$ outside the image of $j$, and suppose that the property holds for every
+  cell $\modres{F(\theta)}w$, $\theta$ a cell of $\Theta$ at $\arity g$. By the first step, some
+  $\modres{F(\theta)}w$ is outside the image of $j$, so $u(\modres{F(\theta)}w)\notin\builtsub YPS$.
+  If $u(\modres{\genfill g}w)$ were in $\builtsub YPS$, the cell
+  $u(\modres{\genfill g}w)=\modres{\genfill g}{u(w)}$, by the naturality of $u$
+  (Definition~\ref{def:presheaf-hom}), would be built from $S$ (Lemma~\ref{lem:built-base}(2)), so
+  $u(w)\in\builtsub YPS$ by Lemma~\ref{lem:built-saturation}, and so would be its restriction
+  $\modres{F(\theta)}{u(w)}=u(\modres{F(\theta)}w)$ (Definition~\ref{def:built-elements}); a
+  contradiction.
+
+  (2) By the first step, some restriction $\modres{F(\theta)}w$, for a $k$-cell $\theta$ of
+  $\Theta$ at $b'$, is outside the image of $j$. If $u(w)$ were in $\builtsub YPS$, so would be its
+  restriction $\modres{F(\theta)}{u(w)}=u(\modres{F(\theta)}w)$, against~(1) for this cell.
+\end{proof}
+
+\begin{lemma}[The comparison is injective on cells]
+  \label{lem:attachment-cell-injective}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.isAttachment_cell_injective}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:rel-cell-complex, def:presentation-index,
+    def:cell-data, def:is-attachment, def:presheaf-cell, def:built-elements}
+  Let $\Theta$ be a globular completion, $F\colon\Theta\to\gext D$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $Q$ a presentation of a
+  morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex, with index set
+  $\modidx Q$ and attached cells $\modcellof Qs$, and $S\subseteq\modidx Q$. Let $j\colon V\to V'$
+  be a morphism of models of $\gext D$ that attaches cells $c_a$, $a\in I$, to $V$ along cell data
+  $K$ on $V$ with set $I$ and dimensions $\dim a$, and $u\colon V'\to Y$ a morphism of models such
+  that, for every object $b$ of $\gext D$, the map $V(b)\to Y(b)$, $x\mapsto u(j(x))$, is
+  injective and $u(j(x))\in\builtsub YPS(b)$ for every $x\in V(b)$
+  (Definition~\ref{def:built-elements}). Let $\sigma\colon I\to\modidx Q$ be an injective map
+  with $\sigma(a)\notin S$ and $(\dim a,u(c_a))=\modcellof Q{\sigma(a)}$ for every $a\in I$. Then
+  for all $k,k'\ge0$, every $k$-cell $t$ and every $k'$-cell $t'$ of $V'$
+  (Definition~\ref{def:presheaf-cell}) with $(k,u(t))=(k',u(t'))$ in $\modcells Y$, the cells
+  $(k,t)$ and $(k',t')$ of $V'$ are equal: the map $\modcells{V'}\to\modcells Y$,
+  $(k,t)\mapsto(k,u(t))$, is injective.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:built-base, lem:built-inversion, lem:built-saturation, lem:attachment-outside-built,
+    def:normal-cell-map, def:one-step-presentation, lem:cell-induction,
+    lem:one-step-presentation-cells, lem:attachment-cell-cases, thm:normal-form,
+    thm:completion-tabular, lem:image-object-cells, def:presheaf-hom}
+  \leanok
+  First, three facts on the images under $u$.
+  (a) For $a\in I$, $u(c_a)\notin\builtsub YPS$: otherwise the cell
+  $(\dim a,u(c_a))=\modcellof Q{\sigma(a)}$ would be built from $S$
+  (Lemma~\ref{lem:built-base}(2)), and $\sigma(a)\in S$ by Lemma~\ref{lem:built-inversion}(1).
+  (b) For a generator $g$ and an element $w\in V'(F(\arity g))$ outside the image of $j$,
+  $u(\modres{\genfill g}w)\notin\builtsub YPS$: otherwise the cell
+  $u(\modres{\genfill g}w)=\modres{\genfill g}{u(w)}$ (Definition~\ref{def:presheaf-hom}) would be
+  built from $S$ (Lemma~\ref{lem:built-base}(2)), so $u(w)\in\builtsub YPS$
+  (Lemma~\ref{lem:built-saturation}), against Lemma~\ref{lem:attachment-outside-built}(2).
+  (c) For such $g$ and $w$, $u(w)$ is not $i(x)$ for any $x\in X(F(\arity g))$: every $i(x)$ lies in
+  $\builtsub YPS$ (Lemma~\ref{lem:built-base}(1)), and $u(w)$ does not
+  (Lemma~\ref{lem:attachment-outside-built}(2)). By~(c), the cell
+  $(\gendim g+1,u(\modres{\genfill g}w))=(\gendim g+1,\modres{\genfill g}{u(w)})$ is the value of
+  the normal-form map $\ncmap PQ$ (Definition~\ref{def:normal-cell-map}) at the pair $(g,u(w))$;
+  and the cell $(\dim a,u(c_a))=\modcellof Q{\sigma(a)}$ is its value at the index $\sigma(a)$.
+
+  Next, by induction on the cells $(k,t)$ of $V'$ for the one-step presentation $R$ of $j$
+  (Lemma~\ref{lem:cell-induction} and Definition~\ref{def:one-step-presentation}), for the
+  property: every cell $(k',t')$ of $V'$ with $(k,u(t))=(k',u(t'))$ equals $(k,t)$. In each case,
+  the second cell $(k',t')$ is of one of the three kinds of
+  Lemma~\ref{lem:attachment-cell-cases}, and the map $\ncmap PQ$ is injective, since $\Theta$ is a
+  completion (Theorem~\ref{thm:normal-form}).
+
+  The cells $t=j(x)$. Here $u(t)\in\builtsub YPS$ by hypothesis, so by~(a) and~(b) the cell $t'$
+  is $j(x')$ for a $k'$-cell $x'$ of $V$. Then $k=k'$ and $u(j(x))=u(j(x'))$, so $x=x'$ by the
+  injectivity of $u\circ j$ at the globe $\incl(\D k)$.
+
+  The attached cells of $R$, which are the cells $(\dim a,c_a)$, $a\in I$
+  (Lemma~\ref{lem:one-step-presentation-cells}(1)). By~(a), $u(c_a)$ is not built from $S$, so
+  $t'$ is not a cell $j(x')$. If $(k',t')=(\dim{a'},c_{a'})$, then
+  $\ncmap PQ(\sigma(a))=\ncmap PQ(\sigma(a'))$, so $\sigma(a)=\sigma(a')$ and $a=a'$, since
+  $\ncmap PQ$ and $\sigma$ are injective. The cell $(k',t')$ is not
+  $(\gendim{g'}+1,\modres{\genfill{g'}}{w'})$ with $w'$ outside the image of $j$, since
+  $\ncmap PQ$ does not send the index $\sigma(a)$ and the pair $(g',u(w'))$ to the same cell.
+
+  The cells $(\gendim g+1,\modres{\genfill g}w)$ with $w\in V'(F(\arity g))$ outside the image of
+  $j$, when the property holds for every cell $\modres{F(\theta)}w$, $\theta$ a cell of $\Theta$
+  at $\arity g$. By~(b), $t'$ is not a cell $j(x')$, and, as in the previous case, $(k',t')$ is not
+  an attached cell $(\dim{a'},c_{a'})$. If $(k',t')=(\gendim{g'}+1,\modres{\genfill{g'}}{w'})$ with
+  $w'$ outside the image of $j$, then $\ncmap PQ(g,u(w))=\ncmap PQ(g',u(w'))$, so $g=g'$ and
+  $u(w)=u(w')$. For every $k$-cell $\theta$ of $\Theta$ at $\arity g$,
+  $u(\modres{F(\theta)}w)=\modres{F(\theta)}{u(w)}=\modres{F(\theta)}{u(w')}
+  =u(\modres{F(\theta)}{w'})$, so $\modres{F(\theta)}w=\modres{F(\theta)}{w'}$ by the induction
+  hypothesis. The completion $\Theta$ is tabular (Theorem~\ref{thm:completion-tabular}) and $V'$
+  is a model, so $w=w'$ by Lemma~\ref{lem:image-object-cells}(2).
+
+  The induction hypotheses on sources and targets are not used.
+\end{proof}
+
+\begin{theorem}[The comparison of an attachment is injective]
+  \label{thm:attachment-comparison-injective}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.injective_of_isAttachment}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:rel-cell-complex, def:presentation-index,
+    def:cell-data, def:is-attachment, def:built-elements}
+  Let $\Theta$ be a globular completion, $F\colon\Theta\to\gext D$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, $Q$ a presentation of a
+  morphism of models $i\colon X\to Y$ of $\gext D$ as a relative cell complex, with index set
+  $\modidx Q$ and attached cells $\modcellof Qs$, and $S\subseteq\modidx Q$. Let $j\colon V\to V'$
+  be a morphism of models of $\gext D$ that attaches cells $c_a$, $a\in I$, to $V$ along cell data
+  $K$ on $V$ with set $I$ and dimensions $\dim a$, and $u\colon V'\to Y$ a morphism of models such
+  that, for every object $b$ of $\gext D$, the map $V(b)\to Y(b)$, $x\mapsto u(j(x))$, is
+  injective and $u(j(x))\in\builtsub YPS(b)$ for every $x\in V(b)$
+  (Definition~\ref{def:built-elements}). Let $\sigma\colon I\to\modidx Q$ be an injective map
+  with $\sigma(a)\notin S$ and $(\dim a,u(c_a))=\modcellof Q{\sigma(a)}$ for every $a\in I$. Then
+  the map $V'(b)\to Y(b)$, $t\mapsto u(t)$, is injective for every object $b$ of $\gext D$.
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:completion-tabular, def:is-rel-cellular, cor:tabular-of-rel-cellular,
+    lem:tabular-injective-cells, lem:attachment-cell-injective}
+  \leanok
+  The completion $\Theta$ is tabular (Theorem~\ref{thm:completion-tabular}), and $F$ is relative
+  cellular, with the presentation $P$ (Definition~\ref{def:is-rel-cellular}); so $\gext D$ is
+  tabular (Corollary~\ref{cor:tabular-of-rel-cellular}). Since $V'$ is a model, it suffices that
+  $u$ is injective on the $m$-cells of $V'$ for every $m\ge0$
+  (Lemma~\ref{lem:tabular-injective-cells}). If $u(t)=u(t')$ for two $m$-cells $t$ and $t'$ of
+  $V'$, then $(m,u(t))=(m,u(t'))$, so $(m,t)=(m,t')$ by Lemma~\ref{lem:attachment-cell-injective},
+  and $t=t'$.
+\end{proof}

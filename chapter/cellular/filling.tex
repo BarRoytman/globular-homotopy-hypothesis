@@ -1,0 +1,310 @@
+\section{Adjoining fillers}
+\label{sec:adjoining-fillers}
+
+Recall that a parallel pair $p = (a, b)$ of a globular extension $\gext{E}$
+of dimension $n$ at an object $X$ (Definition~\ref{def:parallel-pair})
+consists of two parallel $n$-cells $a, b \in \Cells{\gext{E}}{n}{X}$
+(Definition~\ref{def:cell}), and that a filler of $p$
+(Definition~\ref{def:filler}) is an $(n+1)$-cell
+$h \in \Cells{\gext{E}}{n+1}{X}$ with source $\src(h) = a$ and target
+$\tgt(h) = b$. Let
+$F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions. The
+images $F(a), F(b) \in \Cells{\gext{E}'}{n}{F(X)}$
+(Definition~\ref{def:image-cell}) are parallel (Lemma~\ref{lem:image-pair}),
+and the image of $p$ is the parallel pair $F(p) = (F(a), F(b))$ of
+$\gext{E}'$ of dimension $n$ at $F(X)$ (Definition~\ref{def:image-pair}). If
+$h$ is a filler of $p$, then $F(h)$ is a filler of $F(p)$
+(Lemma~\ref{lem:image-filler}), because taking images commutes with sources
+and targets (Corollary~\ref{cor:image-src-tgt}).
+
+\begin{definition}[Filler data]
+  \label{def:filler-data}
+  \lean{HomotopyHypothesis.Globular.FillerData, HomotopyHypothesis.Globular.FillerData.mk}
+  \leanok
+  \uses{def:globular-functor, def:parallel-pair, def:filler, def:image-pair}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions.
+  \emph{Filler data} $K = (I, p, h)$ over $F$ consist of a set $I$ and, for
+  each $i \in I$,
+  \begin{enumerate}
+    \item[(i)] a parallel pair $p_i = (a_i, b_i)$ of $\gext{E}$, of dimension
+      $n_i$ at an object $X_i$, and
+    \item[(ii)] a filler $h_i$ of the parallel pair $F(p_i) = (F(a_i), F(b_i))$
+      of $\gext{E}'$, of dimension $n_i$ at $F(X_i)$, that is, an
+      $(n_i+1)$-cell $h_i \in \Cells{\gext{E}'}{n_i+1}{F(X_i)}$ with
+      $\src(h_i) = F(a_i)$ and $\tgt(h_i) = F(b_i)$.
+  \end{enumerate}
+  We write $\Fill(F)$ for the collection of filler data over $F$.
+\end{definition}
+
+\begin{definition}[Fillers along a morphism]
+  \label{def:filler-family}
+  \lean{HomotopyHypothesis.Globular.FillerFamily}
+  \leanok
+  \uses{def:filler-data, def:globular-functor, def:filler, def:image-pair}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions,
+  let $K = (I, p, h) \in \Fill(F)$, where $p_i = (a_i, b_i)$ is of dimension
+  $n_i$ at $X_i$, and let
+  $G \colon \gext{E} \to \gext{D}$ be a morphism of globular extensions. A
+  \emph{family of fillers for $K$ along $G$} is a family
+  $k = (k_i)_{i \in I}$ in which each $k_i$ is a filler of the parallel pair
+  $G(p_i)$ of $\gext{D}$, that is, an $(n_i+1)$-cell
+  $k_i \in \Cells{\gext{D}}{n_i+1}{G(X_i)}$ with $\src(k_i) = G(a_i)$ and
+  $\tgt(k_i) = G(b_i)$.
+\end{definition}
+
+The family $k$ depends on $K$ only through the set $I$ and the pairs $p_i$;
+the fillers $h_i$ enter in the next definition.
+
+\begin{definition}[Extending along a morphism, carrying fillers]
+  \label{def:extends}
+  \lean{HomotopyHypothesis.Globular.Extends}
+  \leanok
+  \uses{def:filler-family, def:filler-data, def:globular-functor, def:ext-cat, def:image-cell, def:transport}
+  Let $F \colon \gext{E} \to \gext{E}'$ and $G \colon \gext{E} \to \gext{D}$ be
+  morphisms of globular extensions, let $K = (I, p, h) \in \Fill(F)$, where
+  $p_i = (a_i, b_i)$ is of dimension $n_i$ at $X_i$, and let $k$ be a
+  family of fillers for $K$ along $G$. A morphism
+  $U \colon \gext{E}' \to \gext{D}$ of globular
+  extensions \emph{extends $G$ along $F$, carrying $h$ to $k$,} if
+  \begin{enumerate}
+    \item[(i)] $U \circ F = G$, and
+    \item[(ii)] $U(h_i) = k_i$ for every $i \in I$.
+  \end{enumerate}
+  In (ii), $U(h_i)$ is an $(n_i+1)$-cell of $\gext{D}$ at the object
+  $U(F(X_i))$, which equals $G(X_i)$ by (i), and the left side stands for
+  the composite of $U(h_i)$ with the transport morphism
+  $U(F(X_i)) \to G(X_i)$ of this equation (Definition~\ref{def:transport}).
+\end{definition}
+
+\begin{remark}[Reading condition (ii)]
+  \label{rem:extends-transport}
+  The objects $U(F(X_i))$ and $G(X_i)$ at which the two sides of condition
+  (ii) of Definition~\ref{def:extends} lie are equal by condition (i), but not
+  by definition. The formalization therefore compares $k_i$ with the composite
+  of $U(h_i)$ and the transport morphism $U(F(X_i)) \to G(X_i)$ of the
+  equation $U(F(X_i)) = G(X_i)$ (Remark~\ref{rem:transport}), an identity on
+  paper. Condition (i) is formalized as an equality of the underlying functors
+  of $U \circ F$ and $G$.
+\end{remark}
+
+\begin{remark}[The extension condition with packaged cells]
+  \label{rem:extends-packaged}
+  In the formalization condition~(ii) of Definition~\ref{def:extends} is
+  equivalently an equation of packaged cells (Remark~\ref{rem:packaged-cells}):
+  $U$ extends $G$ along $F$, carrying $h$ to $k$, if and only if
+  $U \circ F = G$ and, for every $i \in I$, the packaged cells of $U(h_i)$ and
+  of $k_i$ are equal (\texttt{extends\_iff\_cellT}). In this form no transport
+  morphism is written; Lemma~\ref{lem:filling-precomp-iso} below is proved in
+  it. On paper the two forms are the same condition.
+\end{remark}
+
+\begin{definition}[Adjoining exactly a family of fillers]
+  \label{def:is-filling-by}
+  \lean{HomotopyHypothesis.Globular.IsFillingBy}
+  \leanok
+  \uses{def:extends, def:filler-family, def:filler-data, def:globular-extension}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions and
+  let $K = (I, p, h) \in \Fill(F)$. The morphism $F$ \emph{adjoins exactly the
+  fillers of $K$} if for every globular extension $\gext{D}$, every morphism
+  $G \colon \gext{E} \to \gext{D}$ of globular extensions and every family $k$
+  of fillers for $K$ along $G$,
+  \begin{enumerate}
+    \item[(i)] there is a morphism $U \colon \gext{E}' \to \gext{D}$ that
+      extends $G$ along $F$, carrying $h$ to $k$, and
+    \item[(ii)] any two morphisms $U, U' \colon \gext{E}' \to \gext{D}$ that
+      extend $G$ along $F$, carrying $h$ to $k$, are equal.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Morphism adjoining fillers]
+  \label{def:is-filling}
+  \lean{HomotopyHypothesis.Globular.IsFilling}
+  \leanok
+  \uses{def:is-filling-by, def:filler-data}
+  A morphism $F \colon \gext{E} \to \gext{E}'$ of globular extensions
+  \emph{adjoins fillers} if there are filler data $K \in \Fill(F)$ such that
+  $F$ adjoins exactly the fillers of $K$.
+\end{definition}
+
+\begin{remark}[Strictness]
+  \label{rem:filling-strict}
+  The universal property of Definition~\ref{def:is-filling-by} is the strict,
+  1-categorical one. Condition (i) of Definition~\ref{def:extends} is an
+  equality $U \circ F = G$ of functors, not an isomorphism, and condition (ii)
+  of Definition~\ref{def:is-filling-by} asks that a morphism extending $G$
+  along $F$, carrying $h$ to $k$, be unique on the nose, not up to a two-cell
+  (Definition~\ref{def:two-cell}); two-cells do not enter the definition. The
+  fillers $h_i$ belong to the data $K$, and a morphism extending $G$ along $F$
+  is required to carry each of them to the prescribed filler $k_i$ exactly.
+  No condition is imposed on the pairs $p_i$: several indices may carry the
+  same pair, and a pair may already have a filler in $\gext{E}$.
+\end{remark}
+
+A morphism of globular extensions carries fillers to fillers
+(Lemma~\ref{lem:image-filler}), and this is compatible with composites: a
+filler of the image of a parallel pair under $G$ is carried by $V$ to a filler
+of its image under $V \circ G$. The two lemmas after the next definition
+describe how extensions along a morphism $F$ behave under composing with a
+morphism on the left.
+
+\begin{definition}[Fillers carried along a morphism]
+  \label{def:carried-fillers}
+  \lean{HomotopyHypothesis.Globular.Filler.mapAlong,
+    HomotopyHypothesis.Globular.FillerFamily.mapAlong,
+    HomotopyHypothesis.Globular.imageFillers}
+  \leanok
+  \uses{def:globular-functor, def:parallel-pair, def:filler, def:image-pair, def:image-cell, def:ext-cat, def:filler-data, def:filler-family}
+  \begin{enumerate}
+    \item[(1)] Let $G \colon \gext{A} \to \gext{W}$ and
+      $V \colon \gext{W} \to \gext{W}'$ be morphisms of globular extensions,
+      let $p$ be a parallel pair of $\gext{A}$ of dimension $n$ at an object
+      $Z$, and let $\varphi$ be a filler of the parallel pair $G(p)$ of
+      $\gext{W}$. The filler $\varphi$ \emph{carried along} $V$ is the image
+      cell $V(\varphi) \in \Cells{\gext{W}'}{n+1}{V(G(Z))}$, a filler of the
+      parallel pair $(V \circ G)(p)$ of $\gext{W}'$.
+    \item[(2)] Let $F \colon \gext{E} \to \gext{E}'$,
+      $G \colon \gext{E} \to \gext{W}$ and $V \colon \gext{W} \to \gext{W}'$
+      be morphisms of globular extensions, let $K = (I, p, h) \in \Fill(F)$,
+      and let $k$ be a family of fillers for $K$ along $G$. The family $k$
+      \emph{carried along} $V$ is the family $V(k) = (V(k_i))_{i \in I}$ of
+      fillers for $K$ along $V \circ G$, whose member at $i$ is the filler
+      $k_i$ of $G(p_i)$ carried along $V$.
+    \item[(3)] Let $F \colon \gext{E} \to \gext{E}'$ and
+      $V \colon \gext{E}' \to \gext{W}$ be morphisms of globular extensions
+      and let $K = (I, p, h) \in \Fill(F)$. The \emph{image fillers} of $K$
+      under $V$ form the family $V(h) = (V(h_i))_{i \in I}$ of fillers for $K$
+      along $V \circ F$, whose member at $i$ is the filler $h_i$ of $F(p_i)$
+      carried along $V$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{cor:image-src-tgt, lem:image-cell-composite}
+  \leanok
+  Only the claim of (1) needs a proof; (2) and (3) apply (1) at every index
+  $i \in I$, with $\varphi = k_i$ and with $G = F$, $\varphi = h_i$
+  respectively. Let $p = (u, v)$. By Corollary~\ref{cor:image-src-tgt},
+  $\src(V(\varphi)) = V(\src(\varphi))$. Since $\varphi$ fills
+  $G(p) = (G(u), G(v))$, $\src(\varphi) = G(u)$, and $V(G(u)) = (V \circ G)(u)$
+  by Lemma~\ref{lem:image-cell-composite}(2). So
+  $\src(V(\varphi)) = (V \circ G)(u)$, and in the same way
+  $\tgt(V(\varphi)) = (V \circ G)(v)$.
+\end{proof}
+
+\begin{lemma}[A morphism out of the target extends its composite]
+  \label{lem:extends-image-fillers}
+  \lean{HomotopyHypothesis.Globular.extends_imageFillers}
+  \leanok
+  \uses{def:globular-functor, def:extends, def:carried-fillers, def:filler-data, def:ext-cat}
+  Let $F \colon \gext{E} \to \gext{E}'$ and $V \colon \gext{E}' \to \gext{W}$
+  be morphisms of globular extensions and let $K = (I, p, h) \in \Fill(F)$.
+  Then $V$ extends $V \circ F$ along $F$, carrying $h$ to the image fillers
+  $V(h)$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:extends, def:carried-fillers}
+  \leanok
+  Condition~(i) of Definition~\ref{def:extends} is the equation
+  $V \circ F = V \circ F$. Condition~(ii) asks that the image of $h_i$ under
+  $V$ be the member of $V(h)$ at $i$, which is $V(h_i)$ by
+  Definition~\ref{def:carried-fillers}. In the formalization the transport
+  morphism of Remark~\ref{rem:extends-transport} is here the transport
+  morphism of an equation that holds by definition, which is an identity
+  morphism, so condition~(ii) reads $\id \circ V(h_i) = V(h_i)$.
+\end{proof}
+
+\begin{lemma}[Composing an extension with a morphism on the left]
+  \label{lem:extends-postcomp}
+  \lean{HomotopyHypothesis.Globular.Extends.postcomp}
+  \leanok
+  \uses{def:globular-functor, def:extends, def:carried-fillers, def:filler-family, def:filler-data, def:ext-cat}
+  Let $F \colon \gext{E} \to \gext{E}'$, $G \colon \gext{E} \to \gext{W}$ and
+  $U \colon \gext{E}' \to \gext{W}$ be morphisms of globular extensions, let
+  $K = (I, p, h) \in \Fill(F)$, let $k$ be a family of fillers for $K$ along
+  $G$, and suppose that $U$ extends $G$ along $F$, carrying $h$ to $k$. Then
+  for every morphism $V \colon \gext{W} \to \gext{W}'$ of globular
+  extensions, the composite $V \circ U$ extends $V \circ G$ along $F$,
+  carrying $h$ to the family $V(k)$ of
+  Definition~\ref{def:carried-fillers}(2).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:cell-postcomp, lem:image-cell-composite}
+  \leanok
+  Condition~(i) of Definition~\ref{def:extends}:
+  $(V \circ U) \circ F = V \circ (U \circ F) = V \circ G$, by condition~(i)
+  for $U$. Condition~(ii): let $i \in I$, let $X_i$ be the object of $p_i$, and
+  let $t \colon U(F(X_i)) \to G(X_i)$ be the transport morphism of the equation
+  $U(F(X_i)) = G(X_i)$. Read as in Remark~\ref{rem:extends-transport},
+  condition~(ii) for $U$ is the equation $t \circ U(h_i) = k_i$. Applying $V$,
+  Lemma~\ref{lem:cell-postcomp} gives
+  $V(k_i) = V(t) \circ V(U(h_i))$. The morphism $V(t)$ is the transport
+  morphism of the equation $V(U(F(X_i))) = V(G(X_i))$, since a functor carries
+  transport morphisms to transport morphisms (Remark~\ref{rem:transport}), and
+  $V(U(h_i)) = (V \circ U)(h_i)$ by Lemma~\ref{lem:image-cell-composite}(2).
+  So $V(k_i)$ is $(V \circ U)(h_i)$ followed by the transport morphism of the
+  equation $(V \circ U)(F(X_i)) = (V \circ G)(X_i)$, which is condition~(ii)
+  for $V \circ U$.
+\end{proof}
+
+A filling step stays a filling step after an isomorphism of globular
+extensions, for the pairs carried back along the isomorphism.
+
+\begin{definition}[Filler data carried back along an isomorphism]
+  \label{def:filler-data-precomp-iso}
+  \lean{HomotopyHypothesis.Globular.FillerData.precompIso}
+  \leanok
+  \uses{def:filler-data, def:image-pair, def:ext-cat, def:iso, def:filler-composite-image, def:filler-along-equations}
+  Let $F \colon \gext{X} \to \gext{Y}$ be a morphism of globular extensions,
+  $K = (I, p, h) \in \Fill(F)$, and $e \colon \gext{X}_0 \iso \gext{X}$ an
+  isomorphism of $\Ext$. The filler data $\fdpre{K}{e} \in \Fill(F \circ e)$
+  consist of the set $I$, the parallel pairs $e^{-1}(p_i)$ of $\gext{X}_0$, and
+  the fillers $h_i$ of their images $(F \circ e)(e^{-1}(p_i)) = F(p_i)$,
+  carried along this equation of parallel pairs
+  (Definitions~\ref{def:filler-composite-image}
+  and~\ref{def:filler-along-equations}).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:image-cell-composite, def:image-pair, def:ext-cat}
+  The image of $e^{-1}(p_i)$ under $F \circ e$ is the image of $p_i$ under
+  $(F \circ e) \circ e^{-1} = F$, by Lemma~\ref{lem:image-cell-composite}(2)
+  and $e \circ e^{-1} = \id_{\gext{X}}$ (Definition~\ref{def:ext-cat}); so
+  $h_i$ is a filler of it. In the formalization $h_i$ is carried along these
+  equations (Remark~\ref{rem:filler-moves}), and its packaged cell is
+  unchanged.
+\end{proof}
+
+\begin{lemma}[A filling step after an isomorphism]
+  \label{lem:filling-precomp-iso}
+  \lean{HomotopyHypothesis.Globular.isFillingBy_precompIso, HomotopyHypothesis.Globular.IsFillingBy.precompIso}
+  \leanok
+  \uses{def:is-filling-by, def:filler-data, def:filler-data-precomp-iso, def:ext-cat, def:iso}
+  Let $F \colon \gext{X} \to \gext{Y}$ be a morphism of globular extensions
+  that adjoins exactly the fillers of $K = (I, p, h) \in \Fill(F)$, and let
+  $e \colon \gext{X}_0 \iso \gext{X}$ be an isomorphism of $\Ext$. Then
+  $F \circ e$ adjoins exactly the fillers of $\fdpre{K}{e}$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:image-cell-composite, def:is-filling-by, def:extends,
+    def:filler-data-precomp-iso, def:ext-cat}
+  Let $G_0 \colon \gext{X}_0 \to \gext{D}$ be a morphism and $k$ a family of
+  fillers for $\fdpre{K}{e}$ along $G_0$: each $k_i$ fills
+  $G_0(e^{-1}(p_i)) = (G_0 \circ e^{-1})(p_i)$
+  (Lemma~\ref{lem:image-cell-composite}(2)), so $k$ is also a family of
+  fillers for $K$ along $G_0 \circ e^{-1}$. A morphism $U \colon \gext{Y} \to
+  \gext{D}$ extends $G_0$ along $F \circ e$, carrying $h$ to $k$, if and only if
+  it extends $G_0 \circ e^{-1}$ along $F$, carrying $h$ to $k$
+  (Definition~\ref{def:extends}): the first conditions,
+  $U \circ F \circ e = G_0$ and $U \circ F = G_0 \circ e^{-1}$, are equivalent
+  because $e^{-1} \circ e$ and $e \circ e^{-1}$ are identities, and the second
+  conditions are the same equations between packaged cells
+  (Remarks~\ref{rem:extends-packaged} and~\ref{rem:filler-moves}). The
+  universal property of $F$ at $G_0 \circ e^{-1}$
+  (Definition~\ref{def:is-filling-by}) therefore gives that of $F \circ e$ at
+  $G_0$.
+\end{proof}

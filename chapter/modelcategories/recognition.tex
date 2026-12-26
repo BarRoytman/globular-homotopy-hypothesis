@@ -1,0 +1,159 @@
+% Lean: HomotopyHypothesis/ModelCategories/Recognition.lean; thm:recognition is restated in
+% HomotopyHypothesis/ModelCategories/Main.lean.
+% Hypothesis ledger: blueprint/ledger/modelcategories-recognition.md.
+\section{The recognition theorem}
+\label{sec:modelcategories-recognition}
+
+This section proves the recognition theorem for cofibrantly generated model structures. Throughout,
+$I$ and $J$ are families of morphisms of $\cat M$ and $W$ is a class of morphisms of $\cat M$. The
+hypotheses of the theorem are of two kinds: on the families, functorial cell factorizations and
+$J\subseteq\Llp{\Inj I}$; and on the class, the conditions (W1)--(W5) of
+Theorem~\ref{thm:recognition}. The two lemmas identify the trivial cofibrations and the trivial
+fibrations, each under the hypotheses its proof uses.
+
+\begin{lemma}[The generating families]
+  \label{lem:recognition-generators}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.Inj.of_llp_map,
+    HomotopyHypothesis.CategoryTheory.MorphismFamily.IsCofibration.of_llp_map}
+  \leanok
+  \uses{def:injective, def:generated-cofibration, def:cell-factorizations}
+  Let $I=(I_\lambda)_{\lambda\in\Lambda}$ and $J=(J_\kappa)_{\kappa\in K}$ be families of morphisms
+  of $\cat M$ such that $J_\kappa\in\Llp{\Inj I}$ for every $\kappa\in K$.
+  \begin{enumerate}
+    \item[(a)] Every $I$-injective morphism is $J$-injective.
+    \item[(b)] If moreover $I$ has cell factorizations (Definition~\ref{def:cell-factorizations}),
+      every $J$-cofibration is an $I$-cofibration.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:injective, lem:cofibration-llp, cor:cofibration-eq-llp}
+  \leanok
+  (a) An $I$-injective morphism $p$ lies in $\Inj I$, so every $J_\kappa\in\Llp{\Inj I}$ has the
+  left lifting property against $p$ (Definition~\ref{def:injective}).
+
+  (b) A $J$-cofibration $f$ lies in $\Llp{\Inj J}$ (Lemma~\ref{lem:cofibration-llp}). By part~(a),
+  every $I$-injective morphism is $J$-injective, so $f$ lies in $\Llp{\Inj I}$, and $f$ is an
+  $I$-cofibration by Corollary~\ref{cor:cofibration-eq-llp}.
+\end{proof}
+
+\begin{lemma}[The trivial cofibrations and the trivial fibrations]
+  \label{lem:recognition-trivial}
+  \lean{HomotopyHypothesis.CategoryTheory.recognition_cofibration_iff,
+    HomotopyHypothesis.CategoryTheory.recognition_injective_iff}
+  \leanok
+  \uses{def:injective, def:generated-cofibration, def:cell-factorizations}
+  Let $I=(I_\lambda)_{\lambda\in\Lambda}$ and $J=(J_\kappa)_{\kappa\in K}$ be families of morphisms
+  of $\cat M$ such that $J_\kappa\in\Llp{\Inj I}$ for every $\kappa\in K$, and let $W$ be a class of
+  morphisms of $\cat M$ such that every $J$-injective morphism in $W$ is $I$-injective.
+  \begin{enumerate}
+    \item[(a)] Suppose that $I$ and $J$ have cell factorizations, that $g\in W$ for all morphisms
+      $f\colon X\to Y$ and $g\colon Y\to Z$ with $g\circ f\in W$ and $f\in W$, and that every
+      $J$-cofibration lies in $W$. Then a morphism is an $I$-cofibration in $W$ if and only if it is
+      a $J$-cofibration:
+      \[
+        \Cof I\cap W=\Cof J .
+      \]
+    \item[(b)] Suppose that every $I$-injective morphism lies in $W$. Then a morphism is
+      $J$-injective and in $W$ if and only if it is $I$-injective:
+      \[
+        \Inj J\cap W=\Inj I .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:recognition-generators, lem:cofibration-llp, lem:retract-argument,
+    lem:cell-complex-cofibration, def:generated-cofibration, def:retract-under}
+  \leanok
+  (a) Let $f\colon X\to Y$ be an $I$-cofibration in $W$. Factor $f=p\circ j$ with
+  $j\colon X\to Z$ a relative $J$-cell complex and $p$ a $J$-injective morphism
+  (Definition~\ref{def:cell-factorizations}). The morphism $j$ is a $J$-cofibration
+  (Lemma~\ref{lem:cell-complex-cofibration}), so $j\in W$; since $p\circ j=f\in W$, also
+  $p\in W$. So $p$ is $J$-injective and in $W$, hence
+  $I$-injective. The $I$-cofibration $f$ has the left lifting property against $p$
+  (Lemma~\ref{lem:cofibration-llp}), so $f$ is a retract of $j$ under $X$
+  (Lemma~\ref{lem:retract-argument}), and $f$ is a $J$-cofibration. Conversely, a $J$-cofibration
+  is an $I$-cofibration by Lemma~\ref{lem:recognition-generators}(b), and it lies in $W$ by
+  hypothesis.
+
+  (b) A $J$-injective morphism in $W$ is $I$-injective by hypothesis. Conversely, an
+  $I$-injective morphism is $J$-injective by Lemma~\ref{lem:recognition-generators}(a), and it
+  lies in $W$ by hypothesis.
+\end{proof}
+
+\begin{theorem}[The recognition theorem]
+  \label{thm:recognition}
+  \lean{HomotopyHypothesis.ModelCategories.recognition}
+  \leanok
+  \uses{def:model-structure-functorial, def:cofibrantly-generated,
+    def:functorial-cell-factorizations, def:injective, def:generated-cofibration,
+    def:two-out-of-three, def:retract-closed}
+  Let $\cat M$ be a category, and let $I=(I_\lambda)_{\lambda\in\Lambda}$ and
+  $J=(J_\kappa)_{\kappa\in K}$ be families of morphisms of $\cat M$ such that
+  \begin{enumerate}
+    \item[(i)] $I$ and $J$ have functorial cell factorizations
+      (Definition~\ref{def:functorial-cell-factorizations});
+    \item[(ii)] $J_\kappa\in\Llp{\Inj I}$ for every $\kappa\in K$.
+  \end{enumerate}
+  Let $W$ be a class of morphisms of $\cat M$ such that
+  \begin{enumerate}
+    \item[(W1)] $W$ satisfies two-out-of-three (Definition~\ref{def:two-out-of-three});
+    \item[(W2)] $W$ is closed under retracts (Definition~\ref{def:retract-closed});
+    \item[(W3)] every $I$-injective morphism lies in $W$;
+    \item[(W4)] every $J$-cofibration lies in $W$;
+    \item[(W5)] every $J$-injective morphism that lies in $W$ is $I$-injective.
+  \end{enumerate}
+  Then there is a model structure with functorial factorizations on $\cat M$
+  (Definition~\ref{def:model-structure-functorial}) whose class of weak equivalences is $W$ and
+  which is cofibrantly generated by $I$ and $J$ (Definition~\ref{def:cofibrantly-generated}). Its
+  cofibrations are the $I$-cofibrations and its fibrations the $J$-injective morphisms.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:functorial-cell-factorizations, lem:recognition-trivial, cor:cofibration-eq-llp,
+    lem:llp-closure, lem:cofibration-llp, lem:cell-complex-cofibration, def:model-structure,
+    def:model-structure-functorial}
+  \leanok
+  By hypothesis~(i), let $\Phi_1$ be a functorial factorization as in
+  Definition~\ref{def:functorial-cell-factorizations} for $J$, and $\Phi_2$ one for $I$. By
+  Lemma~\ref{lem:functorial-cell-factorizations}, $I$ and $J$ have cell factorizations. Put
+  $\mCof=\Cof I$ and $\mFib=\Inj J$.
+
+  Step~1: the trivial classes. Lemma~\ref{lem:recognition-trivial}, with~(ii), clause~(3) of (W1),
+  (W3), (W4) and (W5), gives $\mCof\cap W=\Cof J$ and $\mFib\cap W=\Inj I$.
+
+  Step~2: (MS1) and (MS2). (MS1) is (W1), and $W$ is closed under retracts by (W2). The class
+  $\Cof I$ is the class $\Llp{\Inj I}$ (Corollary~\ref{cor:cofibration-eq-llp}), which is closed
+  under retracts, and so is $\Inj J$ (Lemma~\ref{lem:llp-closure}(b) and~(c)).
+
+  Step~3: (MS3). A morphism of $\mCof\cap W=\Cof J$ has the left lifting property against every
+  $J$-injective morphism, and a morphism of $\Cof I$ against every morphism of
+  $\mFib\cap W=\Inj I$ (Lemma~\ref{lem:cofibration-llp}).
+
+  Step~4: the functorial factorizations, and (MS4). For every morphism $f$, $\ffL{\Phi_1}f$ is a
+  relative $J$-cell complex, hence a $J$-cofibration (Lemma~\ref{lem:cell-complex-cofibration}), so
+  it lies in $\Cof J=\mCof\cap W$; and $\ffR{\Phi_1}f$ lies in $\Inj J=\mFib$. Likewise
+  $\ffL{\Phi_2}f$ is a relative $I$-cell complex, hence an $I$-cofibration, and $\ffR{\Phi_2}f$ lies
+  in $\Inj I=\mFib\cap W$. So $\Phi_1$ and $\Phi_2$ are functorial factorizations as in
+  Definition~\ref{def:model-structure-functorial}, and the factorizations
+  $f=\ffR{\Phi_1}f\circ\ffL{\Phi_1}f=\ffR{\Phi_2}f\circ\ffL{\Phi_2}f$ give (MS4).
+
+  The model structure $(W,\Cof I,\Inj J)$ with $\Phi_1$ and $\Phi_2$ is cofibrantly generated by $I$
+  and $J$: the first two equations of Definition~\ref{def:cofibrantly-generated} hold by
+  definition, and the last two are Step~1.
+\end{proof}
+
+\begin{remark}[Comparison with the literature]
+  \label{rem:recognition}
+  Theorem~\ref{thm:recognition} is the recognition theorem of Kan in the form of Hovey~\cite[Theorem~2.1.19]{hovey}, with the smallness hypotheses replaced by functorial cell
+  factorizations, which the small object argument provides
+  (Theorem~\ref{thm:functorial-small-object-argument}), and with the inclusion of the relative
+  $J$-cell complexes in the $I$-cofibrations replaced by hypothesis~(ii), from which it follows by
+  Lemma~\ref{lem:recognition-generators}(b). Hypothesis~(W4) asks that the $J$-cofibrations lie in
+  $W$, where Hovey asks it of the relative $J$-cell complexes; under~(W2) the two are equivalent,
+  since a $J$-cofibration is a retract of a relative $J$-cell complex
+  (Lemma~\ref{lem:retract-under-arrow}). Hypothesis~(W5) is the second of Hovey's two alternative
+  conditions. Closure of $W$ under retracts is assumed, as in Hovey, rather than derived from the
+  other hypotheses; it does follow from them, by an argument of Joyal and Tierney.
+\end{remark}

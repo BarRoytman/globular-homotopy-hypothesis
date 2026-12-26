@@ -1,0 +1,78 @@
+\section{Objects receiving a globe}
+\label{sec:receives-globe}
+
+An object of a globular extension receives a globe if it is the target of a
+morphism out of the image of a globe (Definition~\ref{def:receives-globe}), and every
+morphism of globular extensions preserves this property
+(Lemma~\ref{lem:receives-globe-image}). This section proves that a morphism that
+adjoins fillers, and more generally a relative cellular morphism, also reflects it
+(Theorem~\ref{thm:receives-globe}): the fillers it adjoins create no morphism from a
+globe into the image of an object that receives none. The proof tests the morphism
+against the restriction functions of a representable model. If an object $a$ receives
+no globe, then the representable model $\yon(a)$ has no cells, so every parallel pair
+of $\End{\yon(a)}$ has a filler (Lemma~\ref{lem:end-has-fillers}), and
+$\hatX{\yon(a)}$ extends along the morphism.
+
+\begin{theorem}[Objects receiving a globe]
+  \label{thm:receives-globe}
+  \lean{HomotopyHypothesis.Globular.receivesGlobe_iff,
+    HomotopyHypothesis.Globular.IsFilling.receivesGlobe_iff,
+    HomotopyHypothesis.Globular.IsRelativeCellular.receivesGlobe_iff}
+  \leanok
+  \uses{def:receives-globe, def:is-filling, def:is-rel-cellular, def:globular-functor}
+  \begin{enumerate}
+    \item[(1)] Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions
+      that adjoins fillers, and $a$ an object of $\gext C$. Then $a$ receives a globe
+      if and only if $F(a)$ receives a globe.
+    \item[(2)] Let $F\colon\gext C\to\gext D$ be a relative cellular morphism of
+      globular extensions, and $a$ an object of $\gext C$. Then $a$ receives a globe
+      if and only if $F(a)$ receives a globe.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:receives-globe-image, def:representable-model, def:representable,
+    lem:end-has-fillers, def:end-extension, def:is-filling-by, def:extends,
+    thm:lift-rel-cellular, def:end-category, def:globular-functor}
+  \leanok
+  In both cases, if $a$ receives a globe, then so does $F(a)$, by
+  Lemma~\ref{lem:receives-globe-image}(2). For the converse, suppose that $F(a)$
+  receives a globe and $a$ does not; the argument derives a contradiction.
+
+  First, a test extension. An $n$-cell of the representable model $\yon(a)$
+  (Definition~\ref{def:representable-model}) is a morphism $\incl(\D n)\to a$
+  (Definition~\ref{def:representable}), so $\yon(a)$ has no cells, and $\End{\yon(a)}$
+  has fillers (Lemma~\ref{lem:end-has-fillers}). In case~(1), let $K\in\Fill(F)$ be
+  filler data whose fillers $F$ adjoins exactly, and choose fillers in $\End{\yon(a)}$
+  of the images of the pairs of $K$ under $\hatX{\yon(a)}$
+  (Definition~\ref{def:end-extension}). Condition~(i) of
+  Definition~\ref{def:is-filling-by} gives a morphism of globular extensions
+  $U\colon\gext D\to\End{\yon(a)}$ with $U\circ F=\hatX{\yon(a)}$
+  (Definition~\ref{def:extends}). In case~(2), Theorem~\ref{thm:lift-rel-cellular}
+  gives such a morphism $U$ directly. In both cases $U(F(a))=a$ on objects.
+
+  Next, a globe received by $a$. Let $f\colon\incl(\D n)\to F(a)$ be a morphism of
+  $\gext D$. Its image $U(f)$ is a morphism $U(\incl(\D n))\to U(F(a))$ of
+  $\End{\yon(a)}$, that is, a function
+  $\yon(a)(U(F(a)))\to\yon(a)(U(\incl(\D n)))$, a function
+  $\Hom(U(F(a)),a)\to\Hom(U(\incl(\D n)),a)$ (Definition~\ref{def:end-category}). Its
+  value at the transport morphism $U(F(a))\to a$ of the equation $U(F(a))=a$, which is
+  the identity of $a$ on paper, is a morphism $U(\incl(\D n))\to a$. Since $U$ is a
+  morphism of globular extensions, $U(\incl(\D n))$ is the object $\incl(\D n)$ of
+  $\End{\yon(a)}$ (Definition~\ref{def:globular-functor}), and composing with the
+  transport morphism of this equation gives a morphism $\incl(\D n)\to a$ of
+  $\gext C$. So $a$ receives a globe, a contradiction.
+\end{proof}
+
+\begin{remark}[One argument for one step and for towers]
+  \label{rem:receives-globe}
+  The two parts of Theorem~\ref{thm:receives-globe} have the same proof and differ only
+  in how $\hatX{\yon(a)}$ is extended along $F$: by the universal property of $F$ in
+  part~(1), and by Theorem~\ref{thm:lift-rel-cellular}, step by step along the tower
+  of a presentation, in part~(2). Part~(1) is not derived from part~(2), since the
+  formalization does not present a morphism that adjoins fillers as a relative cellular
+  morphism. The proof uses neither the description of the models of an extension that
+  adjoins fillers (Section~\ref{sec:filling-models}) nor the gluing of models along a
+  tower (Section~\ref{sec:models-glue}). It argues by contradiction, and so uses the
+  law of excluded middle.
+\end{remark}

@@ -1,0 +1,118 @@
+\section{Indiscrete extensions}
+\label{sec:indiscrete-ext}
+
+For a set $A$, the indiscrete category on $A$
+(Definition~\ref{def:indiscrete-category}) has exactly one morphism between any
+two of its objects. A function $g\colon\mathbb N\to A$ naming the globes makes
+it a globular extension $\Ind Ag$. A morphism of globular extensions from
+$\gext E$ to $\Ind Ag$ is the same as a function $f$ from the objects of
+$\gext E$ to $A$ with $f(\incl(\D n))=g(n)$ for every $n$
+(Definition~\ref{def:indiscrete-ext-hom} and
+Lemma~\ref{lem:indiscrete-ext-hom}), and every parallel pair of $\Ind Ag$ has a
+filler. Testing a universal property of a morphism of globular extensions
+against these extensions turns it into a statement about functions on objects;
+Chapter~\ref{ch:cellular} uses them to show that relative cellular morphisms
+are bijective on objects.
+
+\begin{definition}[Indiscrete extension]
+  \label{def:indiscrete-extension}
+  \lean{HomotopyHypothesis.Globular.indiscreteExt, HomotopyHypothesis.Globular.indiscreteIncl}
+  \leanok
+  \uses{def:indiscrete-category, def:globular-extension, def:functor}
+  Let $A$ be a set and $g\colon\mathbb N\to A$ a function. The
+  \emph{indiscrete extension} $\Ind Ag$ is the globular extension whose
+  category is the indiscrete category on $A$ and whose functor
+  $\incl\colon\Glob\to\Ind Ag$ sends the globe $\D n$ to $g(n)$ and every
+  morphism of $\Glob$ to the unique morphism between the images of its source
+  and its target.
+\end{definition}
+
+\begin{proof}
+  \uses{def:indiscrete-category, lem:indiscrete-colimit}
+  \leanok
+  The construction is well defined. The functor laws hold because every
+  hom-set of the indiscrete category has exactly one element
+  (Definition~\ref{def:indiscrete-category}). For every table $T$, the cocone
+  under $\incl\circ\diag T$ with vertex $g(0)$, whose legs are the unique
+  morphisms, is a colimit by Lemma~\ref{lem:indiscrete-colimit}.
+\end{proof}
+
+\begin{definition}[The morphism into an indiscrete extension given by a function]
+  \label{def:indiscrete-ext-hom}
+  \lean{HomotopyHypothesis.Globular.toIndiscrete}
+  \leanok
+  \uses{def:indiscrete-extension, def:globular-functor}
+  Let $\gext E$ be a globular extension, $A$ a set, $g\colon\mathbb N\to A$ a
+  function, and $f$ a function from the objects of $\gext E$ to $A$ with
+  $f(\incl(\D n))=g(n)$ for every $n\in\mathbb N$. The morphism of globular
+  extensions $\gext E\to\Ind Ag$ \emph{given by} $f$ sends an object $Z$ of
+  $\gext E$ to $f(Z)$, and a morphism of $\gext E$ to the unique morphism
+  between the images of its source and its target.
+\end{definition}
+
+\begin{proof}
+  \uses{def:globular-functor, lem:indiscrete-functor-ext, lem:indiscrete-colimit}
+  \leanok
+  The construction is a morphism of globular extensions. It is a functor
+  because every hom-set of $\Ind Ag$ has exactly one element. For condition~(1)
+  of Definition~\ref{def:globular-functor}: its composite with the functor
+  $\incl$ of $\gext E$ and the functor of $\Ind Ag$ are functors
+  $\Glob\to\Ind Ag$ that both send $\D n$ to $g(n)$, by the hypothesis on $f$,
+  so they are equal by Lemma~\ref{lem:indiscrete-functor-ext}. For
+  condition~(2): every cocone in $\Ind Ag$ is a colimit, by
+  Lemma~\ref{lem:indiscrete-colimit}.
+\end{proof}
+
+\begin{lemma}[Morphisms into an indiscrete extension are functions on objects]
+  \label{lem:indiscrete-ext-hom}
+  \lean{HomotopyHypothesis.Globular.indiscreteExt_hom_ext,
+    HomotopyHypothesis.Globular.eq_toIndiscrete}
+  \leanok
+  \uses{def:indiscrete-ext-hom, def:indiscrete-extension, def:globular-functor}
+  Let $\gext E$ be a globular extension, $A$ a set and $g\colon\mathbb N\to A$
+  a function.
+  \begin{enumerate}
+    \item[(1)] Let $U,V\colon\gext E\to\Ind Ag$ be morphisms of globular
+      extensions with $U(Z)=V(Z)$ for every object $Z$ of $\gext E$. Then
+      $U=V$.
+    \item[(2)] Let $U\colon\gext E\to\Ind Ag$ be a morphism of globular
+      extensions. Its function on objects satisfies $U(\incl(\D n))=g(n)$ for
+      every $n\in\mathbb N$, and $U$ is the morphism given by this function
+      (Definition~\ref{def:indiscrete-ext-hom}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:indiscrete-functor-ext, def:globular-functor, def:indiscrete-ext-hom}
+  \leanok
+  (1) The underlying functors of $U$ and $V$ have the same function on
+  objects, so they are equal by Lemma~\ref{lem:indiscrete-functor-ext}, and a
+  morphism of globular extensions is determined by its underlying functor
+  (Remark~\ref{rem:strict-morphisms}).
+
+  (2) By condition~(1) of Definition~\ref{def:globular-functor},
+  $U(\incl(\D n))$ is the image of $\D n$ under the functor of $\Ind Ag$, which
+  is $g(n)$. The morphism given by the function $Z\mapsto U(Z)$
+  (Definition~\ref{def:indiscrete-ext-hom}) has the same function on objects
+  as $U$, so it is $U$ by~(1).
+\end{proof}
+
+\begin{lemma}[Indiscrete extensions have fillers]
+  \label{lem:indiscrete-has-fillers}
+  \lean{HomotopyHypothesis.Globular.indiscreteExt_hasFillers}
+  \leanok
+  \uses{def:indiscrete-extension, def:has-fillers}
+  For every set $A$ and every function $g\colon\mathbb N\to A$, the indiscrete
+  extension $\Ind Ag$ has fillers.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:filler, def:indiscrete-category}
+  \leanok
+  Let $(u,v)$ be a parallel pair of $\Ind Ag$ of dimension $n$ at an object
+  $Z$, and let $h\colon\incl(\D{n+1})\to Z$ be the unique morphism, an
+  $(n+1)$-cell at $Z$. Its source and its target are morphisms
+  $\incl(\D n)\to Z$, as are $u$ and $v$. There is only one such morphism
+  (Definition~\ref{def:indiscrete-category}), so $\src(h)=u$ and $\tgt(h)=v$,
+  and $h$ is a filler of the pair (Definition~\ref{def:filler}).
+\end{proof}

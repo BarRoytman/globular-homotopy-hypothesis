@@ -1,0 +1,193 @@
+% Chapter "Ara coherators": opening prose. The sections follow in construction.tex, generators.tex,
+% operations.tex, images.tex, formalops.tex, truncation.tex, chosen.tex and universal.tex.
+
+This chapter defines Ara coherators over a globular extension $\Theta$: presented extensions over
+$\Theta$ whose generators satisfy a dimension bound and in which every admissible pair of cells of
+a representable has a filler. It constructs one of them, the standard Ara coherator $\stdcoh$,
+obtained from $\Theta$ by adjoining fillers in countably many stages, and it proves that every Ara
+coherator over a globular completion is a coherator. The chapter also obtains the composition
+operations by which the later chapters compose the cells of the models of extensions of a presented
+extension with a choice of admissible fillers, and defines the chosen fillers of parallel pairs of
+cells in these models. The last paragraph below records what in the chapter is not standard.
+
+The chapter uses the following notions of the earlier chapters. From Chapter~\ref{ch:globular} it
+uses globular extensions, their morphisms and globular completions
+(Definitions~\ref{def:globular-extension}, \ref{def:globular-functor} and~\ref{def:completion}),
+tables, point tables, the dimension of a table and the main disks of a table
+(Definitions~\ref{def:table}, \ref{def:point-table}, \ref{def:table-dim}
+and~\ref{def:table-main-disk}), and the chosen cocones $\thzCh{\gext E}T$ with vertices
+$\thzSum{\gext E}T$ (Definition~\ref{def:chosen-cocone}).
+It uses parallel pairs, fillers and the property of having fillers
+(Definitions~\ref{def:parallel-pair}, \ref{def:filler} and~\ref{def:has-fillers}), tabular
+globular extensions (Definition~\ref{def:tabular}) and cellular globular extensions
+(Definitions~\ref{def:cellular-over} and~\ref{def:cellular}). It uses filler data and the
+morphisms that adjoin exactly the fillers of filler data (Definitions~\ref{def:filler-data}
+and~\ref{def:is-filling-by}, Theorem~\ref{thm:filling-exists}), and colimits of chains of globular
+extensions (Theorem~\ref{thm:chain-ext-colimit}). On the side of models it uses models, restriction
+of models along a morphism of globular extensions, and the reading of cells of a restricted model
+(Definitions~\ref{def:model}, \ref{def:restrict-model} and~\ref{def:cell-to-restrict}).
+
+From the Coherators chapter (Chapter~\ref{ch:coherators}) the chapter uses coherators and global
+contractions (Definitions~\ref{def:coherator} and~\ref{def:global-contraction}). It uses the
+binary globular sums $\pairsum pjq$ with their legs $\pleg0$, $\pleg1$ and their extensions
+$\pext1\varepsilon$, $\pext0\varepsilon$ (Definitions~\ref{def:pair-sum}
+and~\ref{def:pair-sum-extend}), the elements $\pairof uv$ of a model at a binary globular sum
+(Definition~\ref{def:pair-element}), and the faces of a cell in every dimension
+(Definition~\ref{def:iterated-face}). It uses composition operations, the parallel pairs that they
+fill and the composites, reversals and identity cells that they define in models
+(Definitions~\ref{def:composition-operations}, \ref{def:whisker-first-pairs},
+\ref{def:whisker-successor-left}, \ref{def:whisker-successor-right},
+\ref{def:reversal-identity-pairs}, \ref{def:ops-composites} and~\ref{def:ops-identity-cells}), with
+their faces and their preservation by morphisms of models.
+
+From Chapter~\ref{ch:tablecells} the chapter uses the source truncation $\srctrunc Uq$ of a table $U$ with its
+truncation map $\truncmap q$ and the cells of $\gs U$ below $q$
+(Definitions~\ref{def:table-truncate} and~\ref{def:table-cells-below},
+Theorem~\ref{thm:table-trunc-map}). From Chapter~\ref{ch:presentedcomplexes} it uses the
+representables $\trepin{\gext E}U$ of tables, the morphisms of models named by families, the
+comparison morphisms $\repcmp\sigma U$ and the images $\sigma(z)$ of cells of representables
+(Definitions~\ref{def:table-representable}, \ref{def:family-morphism},
+\ref{def:representable-comparison} and~\ref{def:repcell-image}), and the reduction of fillers at
+all objects to fillers at representables (Lemma~\ref{lem:fillers-of-representables}). It uses
+presented extensions, their morphisms and their cellular morphisms
+(Definitions~\ref{def:presented-extension}, \ref{def:presented-hom}
+and~\ref{def:presented-cellular-hom}). It uses the presented extensions obtained by adjoining
+fillers and by passing to the colimit of a chain (Theorems~\ref{thm:presented-adjoin}
+and~\ref{thm:presented-colimit}), in the forms made from one choice: the extension adjoining
+fillers of a family of pairs of representables and the chosen colimit of a chain
+(Definitions~\ref{def:adjoin-pairs} and~\ref{def:chosen-chain-colimit}). It uses generated cells,
+subterms and cells over a set of generators (Definitions~\ref{def:generated-cell}
+and~\ref{def:subterm}). Finally, it uses the representable complex of a table
+(Theorem~\ref{thm:representable-complex}) and the results on enlarging the extension
+(Theorem~\ref{thm:enlarge}).
+
+Throughout, $\Theta$ is a globular extension, and the statements that need $\Theta$ to be a
+globular completion say so. For a globular extension $\gext E$ and a table $U$, the $m$-cells of
+the representable $\trepin{\gext E}U$ are the $m$-cells of $\gext E$ at the object
+$\thzSum{\gext E}U$. A pair $(y,y')$ of $m$-cells of $\trepin{\gext E}U$ is \emph{admissible} if
+$y$ and $y'$ are parallel and $\dim U\le m+1$ (Definition~\ref{def:admissible-pair}). For a
+morphism of globular extensions $\sigma\colon\gext E\to\gext E'$ and a cell $z$ of
+$\trepin{\gext E}U$, we write $\sigma(z)$ for the cell $\repcmp\sigma U(z)$ read as a cell of
+$\trepin{\gext E'}U$. A morphism of presented extensions is written $(\sigma,\gamma)$ as in
+Chapter~\ref{ch:presentedcomplexes}, with $\sigma$ a morphism of globular extensions and $\gamma$
+its map of generators. A generator $X$ of a presented extension \emph{fills} the pair formed by the
+source and the target of its output $\outp X$. The letter $\gext A$ denotes a presented extension
+over $\Theta$, in the results an Ara coherator or a presented extension whose generators have the
+dimension property, and $\chi$ an admissible contraction.
+
+\paragraph{What the chapter proves.}
+A set $H$ of generators of a presented extension has the \emph{dimension property} if
+$\dim T\le n+1$ for every $X\in H$ of arity table $T$ and dimension $n$. A globular extension has
+\emph{admissible fillers} if every admissible pair of every representable has a filler. An
+\emph{Ara coherator} over $\Theta$ is a presented extension $\gext A$ over $\Theta$ whose set of
+all generators has the dimension property and whose globular extension has admissible fillers. An
+\emph{admissible contraction} $\chi$ of a globular extension is a choice of these fillers,
+$\chi_U(y,y')$ for every admissible pair $(y,y')$ of every representable $\trepin{\gext E}U$, and
+one exists exactly when the extension has admissible fillers.
+
+The stages $\stdstage k$ are presented extensions over $\Theta$. The stage $\stdstage0$ is $\Theta$
+with no generators. The stage $\stdstage{k+1}$ adjoins to $\stdstage k$ one generator, of arity
+table $U$ and dimension $m$, for every table $U$ and every admissible pair of $m$-cells of
+$\trepin{\stdstage k}U$. The standard Ara coherator $\stdcoh$ is the colimit of the stages. Its
+generators have the dimension property, because each of them is adjoined for an admissible pair.
+When $\Theta$ is a globular completion, every admissible pair of a representable
+$\trepin{\stdcoh}U$ is filled by a generator, so $\stdcoh$ is an Ara coherator; the formal
+coherence $\fcoh Uy{y'}$ is a generator filling $(y,y')$, chosen once.
+
+Composition operations $\cops$ on a globular extension $\gext E$ (Chapter~\ref{ch:coherators})
+consist of cells of $\gext E$: for $j<b$, a left whiskering operation $\whopL jb$ at
+$\pairsum{j+1}jb$ and a right whiskering operation $\whopR jb$ at $\pairsum bj{j+1}$, and, for
+$j\ge0$, a reversal operation $\revop j$ at $\incl(\D{j+1})$ and an identity operation $\idop j$ at
+$\incl(\D j)$, each of which fills a prescribed pair. In every model of $\gext E$ they define
+composites $m\whcomp jx$ and $x\whcomp jm$, reversals $\rev m$ and identity cells $\idcell y$. In
+this chapter composition operations arise in three ways. An admissible contraction $\chi$ generates
+composition operations $\opsof\chi$, by a recursion that evaluates $\chi$ at the prescribed pairs,
+and a global contraction $\kappa$ has the composition operations $\gcops\kappa=\opsof{\chi_\kappa}$
+generated by its admissible contraction. Finally, composition operations $\cops$ on $\gext E$ have
+an image $\opsimg\sigma\cops$ along every morphism of globular extensions $\sigma\colon\gext
+E\to\gext E'$. A morphism of presented extensions $(\upsilon,\gamma)\colon\gext A\to\gext E$ out of
+a presented extension with an admissible contraction $\chi$ gives $\gext E$ the operations
+$\extops\upsilon=\opsimg\upsilon{\opsof\chi}$. The composites, reversals and identity cells that
+they define in a model of $\gext E$ are the images of the operations of $\opsof\chi$ under the
+morphisms of models named by their factors. When $\Theta$ is a globular completion, the formal
+operations $\fops=\opsof\fcontr$ of $\stdcoh$ are generated by its formal contraction $\fcontr$,
+which sends an admissible pair to the output of its formal coherence.
+
+Let $\Theta$ be a globular completion and $\gext E$ a presented extension over $\Theta$. For a
+table $U$ and $q\ge0$, the truncation morphism
+$\truncmor q\colon\trepin{\gext E}{\srctrunc Uq}\to\trepin{\gext E}U$ extends the truncation map
+$\truncmap q$ to representables, and it is injective on cells. Every cell of
+$\trepin{\gext E}U$ of dimension less than $q$ that is over a set of generators with the dimension
+property lies in the image of $\truncmor q$. Fix a presented extension $\gext A$ with an admissible
+contraction $\chi$ and a morphism $(\upsilon,\gamma)\colon\gext A\to\gext E$. The generators in
+$\operatorname{im}\gamma$ are the \emph{formal coherences} of $\gext E$, and they have the dimension
+property when the generators of $\gext A$ do. Let $c$, $c'$ be $m$-cells of $\trepin{\gext E}U$
+and $V=\srctrunc U{m+1}$. If an admissible pair $(c_0,c'_0)$ of $\trepin{\gext A}V$ satisfies
+$\truncmor{m+1}(\upsilon(c_0))=c$ and $\truncmor{m+1}(\upsilon(c'_0))=c'$, the chosen filler of
+$(c,c')$ is
+\[
+  \chfill U{c}{c'}=\truncmor{m+1}\Bigl(\upsilon\bigl(\chi_V(c_0,c'_0)\bigr)\Bigr).
+\]
+When the generators of $\gext A$ have the dimension property and $c$, $c'$ are parallel and over
+$\operatorname{im}\gamma$, such a pair exists, it is unique, and the chosen filler is an
+$(m+1)$-cell with source $c$ and target $c'$, again over $\operatorname{im}\gamma$. Morphisms of
+presented extensions out of $\gext E$ carry chosen fillers to chosen fillers. For the identity of
+an Ara coherator $\gext A$ this gives a filler of every parallel pair of every representable, and
+$\gext A$ is a coherator in the sense of Definition~\ref{def:coherator}. Every $(j+1)$-cell $x$ of
+a model of $\gext E$ has a double reversal filler $\dblrev x$, a $(j+2)$-cell with source $x$ and
+target $\rev{\rev x}$.
+
+The last section proves a universal property of $\stdcoh$, for an arbitrary globular extension
+$\Theta$. Let $\lambda$ be the base of $\stdcoh$, $\beta\colon\Theta\to\gext C$ a morphism of
+globular extensions and $\chi$ an admissible contraction of $\gext C$. There is exactly one
+morphism of globular extensions $\tau\colon\stdcoh\to\gext C$ with $\tau\circ\lambda=\beta$ such
+that
+\[
+  \tau(\outp X)=\chi_U\bigl(\tau(\src\outp X),\tau(\tgt\outp X)\bigr)
+\]
+for every generator $X$ of arity table $U$; it is written $\indmor\beta\chi$. When $\Theta$ is a
+globular completion, $\indmor\beta\chi$ carries the formal operations to the operations generated
+by $\chi$, and, for the admissible contraction of a global contraction $\kappa$ of $\gext C$, to
+the operations $\gcops\kappa$.
+
+\paragraph{The route.} Each stage is formed by Theorem~\ref{thm:presented-adjoin}, with the pairs
+placed at the images of the chosen globular sums of $\Theta$, and $\stdcoh$ by
+Theorem~\ref{thm:presented-colimit}. Over a globular completion, every admissible pair of
+$\trepin{\stdcoh}U$ comes from an admissible pair at some stage
+(Corollary~\ref{cor:colimit-cells-stage}), and the generator adjoined for it at the next stage
+fills it. In the recursion that defines the operations generated by an admissible contraction, the
+proof that each pair is parallel uses only the filler equations of the operation built at the
+previous step. The image of composition operations along a morphism satisfies the filler equations
+because comparison morphisms commute with faces and send main disks to main disks. Let $H$ be a set
+of generators with the dimension property. The subterms of a cell over $H$ have at most its
+dimension. A cell of $\trepin{\gext E}U$ of dimension less than $q$ over $H$ therefore lies in the
+submodel generated by the sub-presheaf $\lowcells Uq$ of the cells of $\gs U$ of dimension less
+than $q$, and this submodel is contained in the image of $\truncmor q$. Lifting along $\upsilon$
+then uses Theorem~\ref{thm:enlarge} once more. That an Ara coherator is a coherator is this
+truncation argument for its identity, with the dimension property of all its generators and an
+admissible contraction, followed by the reduction of fillers at all objects to fillers at
+representables (Lemma~\ref{lem:fillers-of-representables}). The universal property is proved stage
+by stage, from the uniqueness of extensions along a morphism that adjoins exactly the fillers of
+filler data (Definition~\ref{def:is-filling-by}) and from the uniqueness of factorizations through
+a colimit.
+
+\paragraph{What is not standard.}
+First, composition operations (Chapter~\ref{ch:coherators}) are data on a globular extension, not
+functions of a global contraction. The extensions used in the later chapters come with no global contraction, and
+their operations come from an admissible contraction. Second, an admissible
+contraction fills only the admissible pairs of the representables $\trepin{\gext E}U$, at the
+vertices of the chosen cocones, whereas a global contraction fills every parallel pair at every
+object. Third, being an Ara coherator is a property, and the fillers that the later chapters use
+are a separate datum, an admissible contraction; the later chapters assume only that the generators
+have the dimension property and that an admissible contraction is given, which by
+Lemma~\ref{lem:admissible-contraction-exists} is the same as an Ara coherator with a choice of
+fillers. Fourth, the standard Ara coherator adjoins a filler for every admissible pair at every
+stage, also for the pairs already filled, so its formal coherences are chosen rather than unique.
+Fifth, chosen fillers depend on the admissible contraction and on the morphism out of $\gext A$
+that are fixed, and they fill only parallel pairs over the formal coherences. The generators of
+$\gext E$ that are not formal coherences need not have the dimension property, and they never
+enter the chosen filler of a parallel pair of cells over the formal coherences
+(Lemma~\ref{lem:chosen-filler}(b)). Sixth, the morphism adjoining the fillers at each stage and the colimit of
+the stages are chosen once, and only their universal properties are used. Finally, the dimension
+property of generators belongs by its subject to Chapter~\ref{ch:presentedcomplexes}; it is stated
+in this chapter, where it is first used.

@@ -1,0 +1,25 @@
+% Macros added for the chapter "Coherators".
+% Each macro is the notation fixed in the section named in its comment; the notation subsection
+% of the conventions chapter for this chapter (sec:notation-coherators) lists it. The chapter
+% writes the face of label \varepsilon in dimension a of a b-cell x of a presheaf as the
+% restriction \modres{\varepsilon_{a,b}}{x} (macros/models.tex), with s x and t x (\src, \tgt)
+% in codimension one, and uses \pt, \D, \incl and \Cells (common.tex).
+
+% Binary globular sums (Section "Binary globular sums"): j < p and j < q.
+\newcommand{\pairtab}[3]{\mathrm{T}^{#1,#3}_{#2}}      % \pairtab{p}{j}{q}: the table of width one with long labels p, q and short label j
+\newcommand{\pairsum}[3]{\D{#1}\amalg_{#2}\D{#3}}      % \pairsum{p}{j}{q}: the chosen globular sum of \pairtab{p}{j}{q} in a globular extension
+\newcommand{\pleg}[1]{\ell_{#1}}                       % \pleg{0}, \pleg{1}: its legs at positions 0 and 1
+\newcommand{\pairof}[2]{\langle #1, #2\rangle}         % \pairof{u}{v}: the morphism out of the sum with legs u, v; and the element of Y(\pairsum{p}{j}{q}) with components u, v
+\newcommand{\pext}[2]{\operatorname{ext}_{#1}(#2)}     % \pext{1}{\varepsilon}: \pairsum{p}{j}{q} -> \pairsum{p}{j}{q+1}, the globe at position 1 replaced by its \varepsilon-face; \pext{0}{\varepsilon} at position 0
+
+% Composition operations (Section "Composition operations").
+\newcommand{\cops}{\mathcal{O}}                     % \cops: composition operations on a globular extension (whiskering, reversal and identity operations with their filler equations)
+\newcommand{\whopL}[2]{w^{\mathrm{L}}_{#1,#2}}         % \whopL{j}{b}: the left whiskering operation D_b -> \pairsum{j+1}{j}{b}
+\newcommand{\whopR}[2]{w^{\mathrm{R}}_{#1,#2}}         % \whopR{j}{b}: the right whiskering operation D_b -> \pairsum{b}{j}{j+1}
+\newcommand{\revop}[1]{r_{#1}}                         % \revop{j}: the reversal operation D_{j+1} -> D_{j+1}
+\newcommand{\idop}[1]{e_{#1}}                       % \idop{j}: the identity operation, a (j+1)-cell at \incl(\D{j}) with source and target the identity
+
+% Composites, reversals and identity cells (Section "Composites, reversals and identity cells").
+\newcommand{\whcomp}[1]{\ast_{#1}}                     % m \whcomp{j} x: the composite of the (j+1)-cell m after the cell x, and x \whcomp{j} m
+\newcommand{\rev}[1]{{#1}^{-1}}                        % \rev{m}: the reversal of the cell m
+\newcommand{\idcell}[1]{1_{#1}}                     % \idcell{y}: the identity cell of the j-cell y, the restriction of y along \idop{j}

@@ -1,0 +1,73 @@
+% Macros added for the prerequisites chapter.
+% Each macro is the notation fixed in the section named in its comment; the
+% notation section of the conventions chapter lists them.
+
+% Sizes (Section "Categories, functors and natural transformations")
+\newcommand{\Univ}[1]{\mathcal{U}_{#1}}        % the universe of level #1; sets are the members of \Univ{0}
+% The arrow \natto of a natural transformation is in common.tex, since two-cells
+% (Chapter "Globular extensions") use the same arrow.
+
+% Natural isomorphisms (Section "Isomorphisms")
+\newcommand{\whiskR}[2]{#1#2}                  % \whiskR{\alpha}{K}: \alpha K \colon FK \iso GK, components \alpha_{K(X)}
+\newcommand{\whiskL}[2]{#1#2}                  % \whiskL{K}{\alpha}: K\alpha \colon KF \iso KG, components K(\alpha_X)
+\newcommand{\conjfun}[2]{{#1}^{#2}}             % \conjfun{M}{\kappa}: the functor M conjugated by isomorphisms \kappa_a : M(a) \iso m(a), a |-> m(a)
+
+% Graphs and paths (Section "Free categories and zigzags")
+\newcommand{\Verts}[1]{V_{#1}}                 % the set of vertices of a graph
+\newcommand{\Edges}[3]{E_{#1}(#2,#3)}          % the set of edges of the graph #1 from #2 to #3
+\newcommand{\pnil}[1]{\varepsilon_{#1}}        % the empty path at the vertex #1
+\newcommand{\pcons}[2]{#1 \cdot #2}            % the path running along the edge #1, then along the path #2
+
+% Zigzags (Section "Free categories and zigzags"); \Zig{k} = \Free{\ZigGr{k}}
+\newcommand{\ZigGr}[1]{\Gamma_{#1}}            % the k-th zigzag graph
+\newcommand{\zlong}[1]{\mathsf{L}_{#1}}        % the long vertex i, 0 <= i <= k
+\newcommand{\zshort}[1]{\mathsf{S}_{#1}}       % the short vertex i, 0 <= i < k
+\newcommand{\zleft}[1]{\lambda_{#1}}           % the edge from \zshort{i} to \zlong{i}
+\newcommand{\zright}[1]{\rho_{#1}}             % the edge from \zshort{i} to \zlong{i+1}
+
+% Cocones and colimits (Sections "Colimits" and "Chains")
+\newcommand{\mapc}[2]{#1(#2)}                  % the image of the cocone #2 under the functor #1
+\newcommand{\pushc}[2]{#1 \circ #2}            % the cocone #2 pushed along the morphism #1 out of its vertex
+\newcommand{\desc}[2]{\operatorname{desc}_{#1}(#2)} % the mediating morphism from the colimit #1 to the cocone #2
+\newcommand{\chain}[1]{#1_{\bullet}}           % a chain starting at the object #1
+
+% Chains up to isomorphism (Section "Chains up to isomorphism")
+\newcommand{\chpre}[2]{{#1} \cdot {#2}}       % \chpre{\chain{X}}{v}, \chpre{\gamma}{v}: the chain, the cocone, with the first step, the first leg, precomposed with the isomorphism v; \chpre{\gamma}{\varphi}: the cocone with legs \gamma_n \circ \varphi_n
+
+% Presheaves (Sections "Presheaves and the Yoneda bijection" and "Limits of sets")
+\newcommand{\yelt}[1]{\widetilde{#1}}          % the morphism \yon(a) \to X named by an element #1 of X(a)
+\newcommand{\yev}[1]{\operatorname{ev}(#1)}    % the value of a morphism out of \yon(a) at \id_a
+\newcommand{\restrfam}[2]{#2|_{#1}}            % the family of restrictions of the element #2 along the legs of the cocone #1
+
+% Finite sets and the zigzag bounds (Section "Free categories and zigzags")
+\newcommand{\zbound}[2]{\Sigma_{#1}(#2)}               % \zbound{k}{g}: the sum g_0 + ... + g_{k-1} of the naturals g_0, ..., g_{k-1}
+\newcommand{\zvbound}[2]{\Sigma^{\mathrm{V}}_{#1}(#2)} % \zvbound{w}{g}: the vertex sum of naturals g_v indexed by the vertices of \ZigGr{w}
+\newcommand{\zebound}[2]{\Sigma^{\mathrm{E}}_{#1}(#2)} % \zebound{w}{g}: the edge sum of naturals g_e indexed by the edges of \ZigGr{w}
+
+% Composites of the steps of a chain (Section "Chains")
+\newcommand{\climbstep}[1]{#1^{+}}                     % \climbstep{p}: the climb p from n to m extended by one step, a climb from n to m+1
+\newcommand{\climbcat}[2]{#1 \ast #2}                  % \climbcat{p}{q}: the concatenation of the climbs p (from n to m) and q (from m to k), first p, then q
+\newcommand{\chalong}[2]{#1_{[#2]}}                    % \chalong{x}{p}: the composite of the steps x_k along the climb p
+\newcommand{\chcomp}[3]{#1_{#2,#3}}                    % \chcomp{x}{n}{m}: the composite x_{n,m} \colon X_n \to X_m of the steps, for n \le m
+
+% Amalgamations (Section "Limits of sets")
+\newcommand{\amal}[2]{\operatorname{am}_{#1}(#2)}      % \amal{c}{s}: the amalgamation of the compatible family s along a cocone c sent to a limit
+
+% Colimits of chains of presheaves (Section "Colimits of chains of presheaves")
+\newcommand{\chcolim}[1]{#1_{\infty}}                  % \chcolim{X}: the objectwise colimit X_\infty of a chain of presheaves X_0 \to X_1 \to \cdots
+\newcommand{\chleg}[1]{\lambda_{#1}}                   % \chleg{n}: its leg X_n \to X_\infty
+\newcommand{\chcls}[2]{[#1,#2]}                        % \chcls{n}{x}: the class in X_\infty(b) of an element x of X_n(b)
+% The restriction f^* x of an element x along a morphism f is \modres{f}{x}
+% (macros/models.tex), introduced in Section "Presheaves and the Yoneda bijection".
+
+% Full subcategories (Section "Full subcategories")
+\newcommand{\fullincl}[1]{\mathrm{in}_{#1}}            % \fullincl{P}: the inclusion functor of the full subcategory \Full{\cat C}{P} into \cat C
+
+% Colimits of presheaves (Section "Limits and colimits of presheaves"): the colimit presheaf of a
+% family of morphisms x_e : X_{s(e)} \to X_{t(e)}; its classes are written \chcls{v}{y}.
+\newcommand{\fcolim}[1]{\varinjlim #1}                 % \fcolim{x}: the colimit presheaf of the family of morphisms x = (x_e)_{e \in E}
+\newcommand{\fleg}[1]{\ell_{#1}}                       % \fleg{v}: its leg X_v \to \fcolim{x}
+
+% Generators and relations (Section "Generators and relations")
+\newcommand{\gens}[1]{G_{#1}}                          % \gens{D}: the finite set of generators (b, n) of a system of generators and relations D
+\newcommand{\rels}[1]{R_{#1}}                          % \rels{D}: its finite set of relations (a, b, f, n, n')

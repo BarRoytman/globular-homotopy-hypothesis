@@ -1,0 +1,447 @@
+% Lean: HomotopyHypothesis/ComplexRestriction/{RestrictComplexes,StepComplex,GeneratorsUpTo,
+% ComposeIndex,Compose}.lean.
+\section{Restricting complexes}
+\label{sec:restricting-complexes}
+
+Throughout this section $G\colon\gext C\to\gext D$ is a morphism of globular extensions with
+a generator system $\Gamma$ (Definition~\ref{def:generator-system}): generators
+$g\in\towerGens\Gamma$ with arities $\arity g$, objects of $\gext C$, numbers $\gendim g$, and
+cells $\genfill g\in\Cells{\gext D}{\gendim g+1}{G(\arity g)}$. For a presheaf $Y$ on
+$\gext D$ and an element $w\in Y(G(\arity g))=(\psres GY)(\arity g)$, the \emph{generated
+cell} of $g$ at $w$ is the $(\gendim g+1)$-cell $\modres{\genfill g}w$ of $Y$, read as a cell
+of $\psres GY$ (Definition~\ref{def:cell-to-restrict}). Several presentations of relative cell
+complexes appear at once, so their stages are written with subscripts, as in
+Section~\ref{sec:models-flatten}: a presentation $Q$ of a morphism of models $i\colon X\to Y$
+has stages $Q_n$, with $Q_0=X$, legs $\lambda^Q_n\colon Q_n\to Y$, index set $\modidx Q$ and
+attached cells $\modcellof Qr$ (Definition~\ref{def:presentation-index}).
+
+The section defines three properties of $G$ and $\Gamma$, each saying that restriction along
+$G$ carries a cell structure on models of $\gext D$ to a relative cell complex of models of
+$\gext C$ with named cells: the cells of the given structure, read in the restriction, and the
+generated cells at the elements that are new. Restriction of relative cell complexes
+(Definition~\ref{def:restricts-complexes}) is stated for a presentation together with
+dependencies of its cells (Definition~\ref{def:cell-dependencies}), and asks that each cell
+be attached at a step whose source stage contains the image of its dependency; restriction of
+attachments (Definition~\ref{def:restricts-attachments}) and of the units of free models
+(Definition~\ref{def:free-units-complexes}) are stated for a single attachment and for a free
+model. A filling step has all three properties with the generator system of its filler data
+(Theorem~\ref{thm:restriction-filling}); restriction of attachments gives restriction of
+relative cell complexes when attaching cells to models of $\gext C$ is injective at the arities
+(Lemma~\ref{lem:restricts-complexes-of-attachments}); restriction of relative cell complexes
+composes (Theorem~\ref{thm:restriction-compose}); and injectivity of attaching cells at the
+objects receiving a globe passes along morphisms that restrict attachments to relative cell
+complexes (Lemma~\ref{lem:invariant-propagates}).
+
+\begin{definition}[Dependencies of the cells of a presentation]
+  \label{def:cell-dependencies}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Deps}
+  \leanok
+  \uses{def:globular-functor, def:rel-cell-complex, def:presentation-index}
+  Let $G\colon\gext C\to\gext D$ be a morphism of globular extensions and $Q$ a presentation of
+  a morphism $i\colon X\to Y$ of models of $\gext D$ as a relative cell complex, with stages
+  $Q_n$. \emph{Dependencies} $\delta$ for $Q$ through $G$ assign to every index
+  $(n,a)\in\modidx Q$ either nothing or a pair $\delta(n,a)=(b,x)$ of an object $b$ of
+  $\gext C$ and an element $x\in Q_n(G(b))$ of the stage to which the cell of $(n,a)$ is
+  attached.
+\end{definition}
+
+\begin{definition}[The generated indices of a morphism of models]
+  \label{def:generated-indices}
+  \lean{HomotopyHypothesis.Model.genIdx}
+  \leanok
+  \uses{def:generator-system, def:model-cat}
+  Let $G\colon\gext C\to\gext D$ be a morphism of globular extensions with a generator system
+  $\Gamma$, and $i\colon X\to Y$ a morphism of models of $\gext D$. The set $\genidx\Gamma i$ of
+  \emph{generated indices} of $i$ consists of the pairs $(g,w)$ of a generator
+  $g\in\towerGens\Gamma$ and an element $w\in Y(G(\arity g))$ that is not $i(x)$ for any
+  $x\in X(G(\arity g))$.
+\end{definition}
+
+\begin{definition}[The restriction index set of a presentation]
+  \label{def:restriction-index}
+  \lean{HomotopyHypothesis.Model.restrictIdx, HomotopyHypothesis.Model.restrictIdxCell,
+    HomotopyHypothesis.Model.restrictIdxStage}
+  \leanok
+  \uses{def:generator-system, def:rel-cell-complex, def:presentation-index, def:cell-dependencies,
+    def:restrict-model, def:cell-to-restrict, def:presheaf-cell, def:in-stage,
+    def:generated-indices}
+  Let $G\colon\gext C\to\gext D$ be a morphism of globular extensions with a generator system
+  $\Gamma$, and $Q$ a presentation of a morphism $i\colon X\to Y$ of models of $\gext D$ as a
+  relative cell complex, with legs $\lambda^Q_n$.
+  \begin{enumerate}
+    \item[(1)] The \emph{restriction index set} of $Q$ is the disjoint union
+      $\residx\Gamma Q=\modidx Q\sqcup\genidx\Gamma i$ of the index set of $Q$ and the set of
+      generated indices of $i$ (Definition~\ref{def:generated-indices}).
+    \item[(2)] The \emph{cell} $\sigma_s$ of an index $s\in\residx\Gamma Q$, a cell of
+      $\psres GY$ with its dimension, is the attached cell $\modcellof Q{n,a}$ read in
+      $\psres GY$ if $s=(n,a)\in\modidx Q$, and the generated cell $\modres{\genfill g}w$, of
+      dimension $\gendim g+1$, if $s=(g,w)\in\genidx\Gamma i$.
+    \item[(3)] Let $\delta$ be dependencies for $Q$ through $G$
+      (Definition~\ref{def:cell-dependencies}), and let $Q'$ be a presentation of the
+      restriction $\psres Gi$ as a relative cell complex. The \emph{stage clause} $R_s$ of an
+      index $s$, a property of natural numbers $m$, is the following.
+      For $s=(n,a)\in\modidx Q$: if $\delta(n,a)=(b,x)$, then the element
+      $\lambda^Q_n(x)\in Y(G(b))=(\psres GY)(b)$ lies in stage $m$ of $Q'$
+      (Definition~\ref{def:in-stage}); if $(n,a)$ has no dependency, $R_s(m)$ holds for
+      every $m$. For $s=(g,w)$: the element $w\in(\psres GY)(\arity g)$ lies in stage $m$ of
+      $Q'$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Restriction of relative cell complexes]
+  \label{def:restricts-complexes}
+  \lean{HomotopyHypothesis.Model.RestrictsComplexes}
+  \leanok
+  \uses{def:generator-system, def:rel-cell-complex, def:cell-dependencies,
+    def:restriction-index, def:restrict-model, def:attaches-exactly}
+  Let $G\colon\gext C\to\gext D$ be a morphism of globular extensions with a generator system
+  $\Gamma$. The morphism $G$ \emph{restricts relative cell complexes with $\Gamma$} if for all
+  models $X$ and $Y$ of $\gext D$, every morphism of models $i\colon X\to Y$, every
+  presentation $Q$ of $i$ as a relative cell complex and all dependencies $\delta$ for $Q$
+  through $G$, the restriction $\psres Gi$ has a presentation $Q'$ as a relative cell complex
+  of models of $\gext C$ that attaches exactly the cells $\sigma_s$,
+  $s\in\residx\Gamma Q$, with the stage clauses $R_s$ for $\delta$ and $Q'$
+  (Definitions~\ref{def:restriction-index} and~\ref{def:attaches-exactly}).
+\end{definition}
+
+\begin{definition}[The index set of the restriction of an attachment]
+  \label{def:attachment-index}
+  \lean{HomotopyHypothesis.Model.attachIdx, HomotopyHypothesis.Model.attachIdxCell,
+    HomotopyHypothesis.Model.attachIdxStage}
+  \leanok
+  \uses{def:generator-system, def:cell-data, def:restrict-model, def:cell-to-restrict,
+    def:presheaf-cell, def:rel-cell-complex, def:in-stage, def:generated-indices}
+  Let $G\colon\gext C\to\gext D$ be a morphism of globular extensions with a generator system
+  $\Gamma$, let $i\colon X\to X''$ be a morphism of models of $\gext D$, let $L$ be cell data on
+  $X$ with set $A$ and dimensions $\dim a$, and let $c_a\in\modcell{X''}{\dim a}$, for $a\in A$,
+  be cells.
+  \begin{enumerate}
+    \item[(1)] The \emph{index set} of the restriction of $i$ along $L$ is the disjoint union
+      $\attidx\Gamma iL=A\sqcup\genidx\Gamma i$
+      (Definition~\ref{def:generated-indices}).
+    \item[(2)] The \emph{cell} of an index is the cell $c_a$ read in $\psres G{X''}$, of
+      dimension $\dim a$, for $a\in A$, and the generated cell $\modres{\genfill g}w$, of
+      dimension $\gendim g+1$, for $(g,w)\in\genidx\Gamma i$.
+    \item[(3)] For a presentation $Q'$ of $\psres Gi$ as a relative cell complex, the
+      \emph{stage clause} of $a\in A$ holds for every $m$, and that of $(g,w)$ at $m$ says
+      that $w\in(\psres G{X''})(\arity g)$ lies in stage $m$ of $Q'$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Restriction of attachments]
+  \label{def:restricts-attachments}
+  \lean{HomotopyHypothesis.Model.RestrictsAttachments}
+  \leanok
+  \uses{def:generator-system, def:is-attachment, def:attachment-index, def:restrict-model,
+    def:rel-cell-complex, def:attaches-exactly}
+  Let $G\colon\gext C\to\gext D$ be a morphism of globular extensions with a generator system
+  $\Gamma$. The morphism $G$ \emph{restricts attachments with $\Gamma$} if for all models $X$
+  and $X''$ of $\gext D$, every morphism of models $i\colon X\to X''$, all cell data $L$ on
+  $X$, with set $A$ and dimensions $\dim a$, and all cells $c_a\in\modcell{X''}{\dim a}$,
+  $a\in A$, such that $i$ attaches the cells $(c_a)_{a\in A}$ to $X$ along $L$
+  (Definition~\ref{def:is-attachment}), the restriction $\psres Gi$ has a presentation $Q'$ as
+  a relative cell complex of models of $\gext C$ that attaches exactly the cells of the
+  indices in $\attidx\Gamma iL$, with their stage clauses for $Q'$
+  (Definitions~\ref{def:attachment-index} and~\ref{def:attaches-exactly}).
+\end{definition}
+
+\begin{definition}[The index set of a free model]
+  \label{def:free-index}
+  \lean{HomotopyHypothesis.Model.freeIdx, HomotopyHypothesis.Model.freeIdxCell,
+    HomotopyHypothesis.Model.freeIdxStage}
+  \leanok
+  \uses{def:generator-system, def:restrict-model, def:cell-to-restrict, def:presheaf-cell,
+    def:rel-cell-complex, def:in-stage}
+  Let $G\colon\gext C\to\gext D$ be a morphism of globular extensions with a generator system
+  $\Gamma$, and $Z$ a model of $\gext D$.
+  \begin{enumerate}
+    \item[(1)] The set $\genelts\Gamma Z$ consists of all pairs $(g,w)$ of a generator
+      $g\in\towerGens\Gamma$ and an element $w\in Z(G(\arity g))$.
+    \item[(2)] The \emph{cell} of $(g,w)$ is the generated cell $\modres{\genfill g}w$ of
+      $\psres GZ$, of dimension $\gendim g+1$.
+    \item[(3)] For a model $X$ of $\gext C$, a morphism of models $\eta\colon X\to\psres GZ$
+      and a presentation $Q$ of $\eta$ as a relative cell complex, the \emph{stage clause} of
+      $(g,w)$ at $m$ says that $w\in(\psres GZ)(\arity g)$ lies in stage $m$ of $Q$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Units of free models that are relative cell complexes]
+  \label{def:free-units-complexes}
+  \lean{HomotopyHypothesis.Model.FreeUnitsComplexes}
+  \leanok
+  \uses{def:generator-system, def:free-model, def:free-index, def:rel-cell-complex,
+    def:attaches-exactly, def:restrict-model}
+  Let $G\colon\gext C\to\gext D$ be a morphism of globular extensions with a generator system
+  $\Gamma$. The \emph{units of free models along $G$ are relative cell complexes with
+  $\Gamma$} if for every model $X$ of $\gext C$, every model $Z$ of $\gext D$ and every
+  morphism of models $\eta\colon X\to\psres GZ$ that exhibits $Z$ as a free model of $\gext D$
+  on $X$ along $G$ (Definition~\ref{def:free-model}), $\eta$ has a presentation $Q$ as a
+  relative cell complex of models of $\gext C$ that attaches exactly the cells of the
+  indices in $\genelts\Gamma Z$, with their stage clauses for $Q$
+  (Definitions~\ref{def:free-index} and~\ref{def:attaches-exactly}).
+\end{definition}
+
+\begin{remark}[Dependencies and stage clauses]
+  \label{rem:restriction-index}
+  The stage clauses of Definitions~\ref{def:restriction-index}, \ref{def:attachment-index}
+  and~\ref{def:free-index} refer to the presentation whose existence is asserted: a cell is
+  attached at a step $m$ whose source stage contains a given element. For a generated cell
+  $\modres{\genfill g}w$ the element is $w$ itself, so the cell is attached at a step at which
+  $w$ is already present. For a cell of $Q$ the clause concerns the image of its dependency,
+  which may be any element of the stage to which the cell is attached. Dependencies are what
+  makes restriction compose (Theorem~\ref{thm:restriction-compose}): after a first
+  restriction, the element $w$ of a generated cell becomes the dependency of that cell, so
+  that the second restriction attaches it at a step whose source stage contains $w$, which is
+  the stage clause of the composite. Restriction along a tower uses them in the same way
+  (Theorem~\ref{thm:restriction-lax-system}). The restriction theorems for a cellular source
+  (Section~\ref{sec:restriction-cellular}) are stated with no dependencies. In the
+  formalization the index sets are disjoint unions of named sets, and a cell is recorded
+  together with its dimension, as in Definition~\ref{def:presentation-index}.
+\end{remark}
+
+\begin{lemma}[Restricting attachments restricts relative cell complexes]
+  \label{lem:restricts-complexes-of-attachments}
+  \lean{HomotopyHypothesis.Model.restrictsComplexes_of_restrictsAttachments}
+  \leanok
+  \uses{def:generator-system, def:restricts-attachments, def:attach-injective,
+    def:restricts-complexes}
+  Let $G\colon\gext C\to\gext D$ be a morphism of globular extensions with a generator system
+  $\Gamma$ such that $G$ restricts attachments with $\Gamma$
+  (Definition~\ref{def:restricts-attachments}) and attaching cells to models of $\gext C$ is
+  injective at the arity $\arity g$ of every generator $g\in\towerGens\Gamma$
+  (Definition~\ref{def:attach-injective}). Then $G$ restricts relative cell complexes with
+  $\Gamma$ (Definition~\ref{def:restricts-complexes}).
+\end{lemma}
+
+\begin{proof}
+  \uses{def:restricts-attachments, lem:complex-injective-invariant, lem:new-elements,
+    thm:restrict-chain-colimit, thm:flatten, def:element-family-at-most-one,
+    lem:chain-cocone-composite, def:chain-cocone, lem:cell-to-restrict-map,
+    def:presheaf-hom, def:presentation-index}
+  \leanok
+  Let $Q$ be a presentation of $i\colon X\to Y$, with steps $i_n\colon Q_n\to Q_{n+1}$ that
+  attach cells $c_{n,a}$ along cell data $L_n$, and let $\delta$ be dependencies for $Q$
+  through $G$.
+
+  Step 1: each step restricts. By hypothesis, $\psres G{i_n}$ has a presentation $T_n$ that
+  attaches exactly the cells of $\attidx\Gamma{i_n}{L_n}$ with their stage clauses.
+
+  Step 2: the steps of $Q$ are injective at the objects $G(\arity g)$. The component of $i_n$
+  at $G(\arity g)$ is that of $\psres G{i_n}$ at $\arity g$, which is injective because
+  $\psres G{i_n}$ has the presentation $T_n$ and attaching cells to models of $\gext C$ is
+  injective at $\arity g$ (Lemma~\ref{lem:complex-injective-invariant}). Hence, by
+  Lemma~\ref{lem:new-elements} for the chain of $Q$ at $G(\arity g)$, the map
+  $(n,w)\mapsto\lambda^Q_{n+1}(w)$ is injective on the new elements of the stages after the
+  first, takes no value $i(x)=\lambda^Q_0(x)$, and reaches every element of $Y(G(\arity g))$
+  not of that form.
+
+  Step 3: flatten. The restricted legs $\psres G{\lambda^Q_n}$ form a colimit cocone of the
+  restricted chain $(\psres G{Q_n},\psres G{i_n})_n$ (Theorem~\ref{thm:restrict-chain-colimit}),
+  and the steps of this chain carry the presentations $T_n$. Give each cell of $T_n$ an
+  optional element of the stage of $T_n$ to which it is attached
+  (Definition~\ref{def:element-family-at-most-one}): to a cell $c_{n,a}$ of $L_n$ with
+  $\delta(n,a)=(b,x)$, attached at step $k$ of $T_n$, the element $x$ carried to stage $k$ of
+  $T_n$ by the composite of its first $k$ steps, and nothing if $(n,a)$ has no dependency; to a
+  generated cell $\modres{\genfill g}w$,
+  attached at step $k$, a preimage of $w$ in stage $k$ of $T_n$, which exists by its stage
+  clause. Theorem~\ref{thm:flatten} gives a presentation $Q'$ of
+  $\psres G{\lambda^Q_0}=\psres Gi$ and a bijection of its indices with the indices of all the
+  $T_n$, hence with $\coprod_n\attidx\Gamma{i_n}{L_n}$. Send $(n,a)$ with $a$ an index of $L_n$
+  to $(n,a)\in\modidx Q$, and $(n,(g,w))$ to $(g,\lambda^Q_{n+1}(w))\in\genidx\Gamma i$; by
+  Step~2 this is a bijection onto $\residx\Gamma Q$.
+
+  Finally, the cells and the stage clauses. The flattened cell of $(n,a)$ is
+  $\psres G{\lambda^Q_{n+1}}$ of $c_{n,a}$ read in $\psres G{Q_{n+1}}$, which is
+  $\modcellof Q{n,a}$ read in $\psres GY$ (Lemma~\ref{lem:cell-to-restrict-map}(1)); that of
+  $(n,(g,w))$ is $\lambda^Q_{n+1}(\modres{\genfill g}w)=\modres{\genfill g}{\lambda^Q_{n+1}(w)}$,
+  by naturality (Definition~\ref{def:presheaf-hom}). By Theorem~\ref{thm:flatten}(2), each
+  flattened cell is attached at a step whose source stage contains the image in $\psres GY$ of
+  its optional element: for $c_{n,a}$ this image is $\lambda^Q_{n+1}(i_n(x))=\lambda^Q_n(x)$, by
+  Lemma~\ref{lem:chain-cocone-composite} for $T_n$, whose leg at $0$ is $\psres G{i_n}$, and the
+  cocone equation of $Q$ (Definition~\ref{def:chain-cocone}); for a generated cell it is
+  $\lambda^Q_{n+1}(w)$. These are the stage clauses of Definition~\ref{def:restriction-index}.
+\end{proof}
+
+\begin{theorem}[One filling step restricts complexes]
+  \label{thm:restriction-filling}
+  \lean{HomotopyHypothesis.Model.restrictsAttachments_ofFiller,
+    HomotopyHypothesis.Model.restrictsComplexes_ofFiller,
+    HomotopyHypothesis.Model.freeUnitsComplexes_ofFiller}
+  \leanok
+  \uses{def:is-filling-by, def:attach-injective, def:generator-system, def:restricts-attachments,
+    def:restricts-complexes, def:free-units-complexes, def:filler-data}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions that adjoins exactly
+  the fillers of filler data $K=(I,p,h)\in\Fill(F)$ (Definition~\ref{def:is-filling-by}),
+  where $p_j$ is at $S_j$, such that attaching cells to models of $\gext C$ is injective at
+  $S_j$ for every $j\in I$ (Definition~\ref{def:attach-injective}), and let $\gensys K$ be
+  the generator system of $K$ (Definition~\ref{def:generator-system}(2)). Then
+  \begin{enumerate}
+    \item[(1)] $F$ restricts attachments with $\gensys K$;
+    \item[(2)] $F$ restricts relative cell complexes with $\gensys K$;
+    \item[(3)] the units of free models along $F$ are relative cell complexes with
+      $\gensys K$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:restriction-step, def:attachment-index, lem:restricts-complexes-of-attachments,
+    thm:free-step, def:free-index}
+  \leanok
+  The generator $j$ of $\gensys K$ has the arity $S_j$, the number $n_j$ and the cell $h_j$,
+  so its generated cell at an element $w\in Y(F(S_j))$ of a model $Y$ of $\gext C'$ is
+  $\modres{h_j}w=\ops{\fillops Y}j(w)$. (1) By
+  Theorem~\ref{thm:restriction-step}: its index set, its cells and its stage clauses for the
+  pairs $(j,w)$ are those of Definition~\ref{def:attachment-index} for $\gensys K$, and its
+  clause for the cells of $L$, attachment at step $0$, implies the clause of
+  Definition~\ref{def:attachment-index}, which holds at every step. (2) By~(1) and
+  Lemma~\ref{lem:restricts-complexes-of-attachments}, the arities being the objects $S_j$.
+  (3) By Theorem~\ref{thm:free-step}, whose index set, cells and stage clauses are those of
+  Definition~\ref{def:free-index} for $\gensys K$.
+\end{proof}
+
+Restriction along a composite is described with a generator system that has the generators of
+both factors, read in the source of the composite through a section on objects.
+
+\begin{definition}[The composite generator system]
+  \label{def:composite-generators}
+  \lean{HomotopyHypothesis.Globular.GenSystem.comp}
+  \leanok
+  \uses{def:generator-system, def:globular-functor, def:image-cell, def:ext-cat, def:transport}
+  Let $G_1\colon\gext C\to\gext D_1$ and $G_2\colon\gext D_1\to\gext D_2$ be morphisms of
+  globular extensions with generator systems $\Gamma_1$ for $G_1$ and $\Gamma_2$ for $G_2$, and
+  let $\pi$ be a function from the objects of $\gext D_1$ to the objects of $\gext C$ with
+  $G_1(\pi(d))=d$ for every object $d$ of $\gext D_1$. The \emph{composite generator system}
+  $\gencomp{\Gamma_1}{\Gamma_2}\pi$ for $G_2\circ G_1$ has the set of generators
+  $\towerGens{\Gamma_1}\sqcup\towerGens{\Gamma_2}$, and
+  \begin{enumerate}
+    \item[(1)] a generator $g$ of $\Gamma_1$ keeps its arity $\arity g$ and its number
+      $\gendim g$, and has the cell $G_2(\genfill g)$ (Definition~\ref{def:image-cell}), a
+      $(\gendim g+1)$-cell of $\gext D_2$ at $G_2(G_1(\arity g))$;
+    \item[(2)] a generator $g$ of $\Gamma_2$ has the arity $\pi(\arity g)$, an object of
+      $\gext C$, the number $\gendim g$, and the cell $\genfill g$, a cell of $\gext D_2$ at
+      $G_2(\arity g)=G_2(G_1(\pi(\arity g)))$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:generator-system}
+  \leanok
+  The cells lie at the images of the arities under $G_2\circ G_1$, as
+  Definition~\ref{def:generator-system} requires. In~(2) the equation of objects holds by a
+  proof, not by definition, and the formalization moves $\genfill g$ along the transport
+  morphism $G_2(\arity g)\to G_2(G_1(\pi(\arity g)))$ of the equation
+  $G_2(\arity g)=G_2(G_1(\pi(\arity g)))$ (Remark~\ref{rem:transport}).
+\end{proof}
+
+\begin{theorem}[Restriction of complexes composes]
+  \label{thm:restriction-compose}
+  \lean{HomotopyHypothesis.Model.restrictsComplexes_comp}
+  \leanok
+  \uses{def:restricts-complexes, def:composite-generators, def:generator-system,
+    def:ext-cat}
+  Let $G_1\colon\gext C\to\gext D_1$ and $G_2\colon\gext D_1\to\gext D_2$ be morphisms of
+  globular extensions with generator systems $\Gamma_1$ for $G_1$ and $\Gamma_2$ for $G_2$, such
+  that $G_1$ restricts relative cell complexes with $\Gamma_1$ and $G_2$ restricts relative cell
+  complexes with $\Gamma_2$ (Definition~\ref{def:restricts-complexes}). Let $\pi$ be a function
+  from the objects of $\gext D_1$ to the objects of $\gext C$ with $G_1(\pi(d))=d$ for every
+  object $d$ of $\gext D_1$. Then $G_2\circ G_1$ restricts relative cell complexes with the
+  composite generator system $\gencomp{\Gamma_1}{\Gamma_2}\pi$
+  (Definition~\ref{def:composite-generators}).
+\end{theorem}
+
+\begin{proof}
+  \uses{def:cell-dependencies, def:restriction-index, def:in-stage,
+    lem:cell-to-restrict-comp, def:presheaf, def:presheaf-hom, def:image-cell,
+    lem:cell-to-restrict-restrict-cell, def:attaches-exactly}
+  \leanok
+  Let $Q$ present $i\colon X\to Y$, a morphism of models of $\gext D_2$, and let $\delta$ be
+  dependencies for $Q$ through $G_2\circ G_1$.
+
+  Step 1: restrict along $G_2$. A dependency $\delta(n,a)=(b,x)$, with
+  $x\in Q_n(G_2(G_1(b)))$, read through $G_2$ is $(G_1(b),x)$. Restriction along $G_2$ gives a
+  presentation $Q_2$ of $\psres{G_2}i$ that attaches exactly the cells of
+  $\residx{\Gamma_2}Q$, with the stage clauses for these dependencies, through a bijection
+  $e_2$ (Definition~\ref{def:restriction-index}).
+
+  Step 2: dependencies for $Q_2$ through $G_1$. Let $r$ be an index of $Q_2$ attached at step
+  $m$. If $e_2(r)=(n,a)$ is an index of $Q$ with $\delta(n,a)=(b,x)$, the stage clause of
+  $(n,a)$ says that $\lambda^Q_n(x)$ lies in stage $m$ of $Q_2$
+  (Definition~\ref{def:in-stage}); give $r$ the dependency $(b,x')$ for a chosen preimage
+  $x'\in(Q_2)_m(G_1(b))$. If $e_2(r)=(g,w)$ is a generated index of $\Gamma_2$, the stage
+  clause gives a preimage of $w$ in $(Q_2)_m(\arity g)$; give $r$ the dependency
+  $(\pi(\arity g),x'')$, with $x''$ that preimage read at $G_1(\pi(\arity g))=\arity g$.
+
+  Step 3: restrict along $G_1$. This gives a presentation $Q_1$ of
+  $\psres{G_1}{(\psres{G_2}i)}=\psres{(G_2\circ G_1)}i$ that attaches exactly the cells of
+  $\residx{\Gamma_1}{Q_2}$ with their stage clauses, through a bijection $e_1$.
+
+  Step 4: the indices. Send an index of $\residx{\Gamma_1}{Q_2}$ to
+  $\residx{\gencomp{\Gamma_1}{\Gamma_2}\pi}Q$ as follows: an index $r$ of $Q_2$ through $e_2$,
+  keeping an index of $Q$ and sending a generated index $(g,w)$ of $\Gamma_2$ to the generated
+  index $(g,w')$ of the composite system, with $w'$ the element $w$ read at
+  $G_2(G_1(\pi(\arity g)))$, which is again not from $X$, by the naturality of $i$; and a
+  generated index $(g,w)$ of $\Gamma_1$, with $w\in(\psres{G_2}Y)(G_1(\arity g))
+  =Y(G_2(G_1(\arity g)))$ not from $\psres{G_2}X$, to the generated index $(g,w)$ of the
+  composite system. Reading at $G_2(G_1(\pi(\arity g)))$ is injective, the restriction along
+  the inverse identification undoing it, so this map is a bijection, since $e_2$ is one.
+
+  Finally, it carries the cells and the stage clauses. Reading a cell in
+  $\psres{(G_2\circ G_1)}Y$ is reading it in $\psres{G_2}Y$ and then in
+  $\psres{G_1}{(\psres{G_2}Y)}$ (Lemma~\ref{lem:cell-to-restrict-comp}(2)). A generator $g$ of
+  $\Gamma_2$ acts on $w'$ in the composite system as it acts on $w$ in $\Gamma_2$, since its
+  cell is $\genfill g$ moved along the same identification (Definition~\ref{def:presheaf}); a
+  generator $g$ of $\Gamma_1$ has the cell $G_2(\genfill g)$, which acts on $Y$ as
+  $\genfill g$ acts on $\psres{G_2}Y$ (Lemma~\ref{lem:cell-to-restrict-restrict-cell} and
+  Definition~\ref{def:image-cell}). The stage clauses of the composite are those of $Q_1$: for
+  a cell of $Q$ with a dependency, the image of the dependency $x'$ chosen in Step~2 is
+  $\lambda^Q_n(x)$; for a generated cell of $\Gamma_2$, the image of $x''$ is $w'$, by the
+  naturality of the legs of $Q_2$ (Definition~\ref{def:presheaf-hom}); and the generated cells
+  of $\Gamma_1$ keep their clauses. So $Q_1$ attaches exactly the cells of the composite
+  system with its stage clauses (Definition~\ref{def:attaches-exactly}).
+\end{proof}
+
+\begin{lemma}[Injectivity of attaching cells propagates]
+  \label{lem:invariant-propagates}
+  \lean{HomotopyHypothesis.Model.attachInjectiveAtGlobes_of_restrictsComplexes}
+  \leanok
+  \uses{def:attach-injective, def:receives-globe, def:globular-functor, def:is-attachment,
+    def:restrict-model, def:rel-cell-complex}
+  Let $G\colon\gext C\to\gext D$ be a morphism of globular extensions. Suppose that
+  \begin{enumerate}
+    \item[(a)] attaching cells to models of $\gext C$ is injective at the objects receiving a
+      globe (Definition~\ref{def:attach-injective});
+    \item[(b)] every object of $\gext D$ that receives a globe
+      (Definition~\ref{def:receives-globe}) is $G(b)$ for an object $b$ of $\gext C$ that
+      receives a globe;
+    \item[(c)] for all models $X$ and $X'$ of $\gext D$, every morphism of models
+      $i\colon X\to X'$, all cell data $L$ on $X$, with set $A$ and dimensions $\dim a$, and
+      all cells $c_a\in\modcell{X'}{\dim a}$, $a\in A$, such that $i$ attaches the cells
+      $(c_a)_{a\in A}$ to $X$ along $L$, the restriction $\psres Gi$ is a relative cell
+      complex of models of $\gext C$ (Definition~\ref{def:rel-cell-complex}).
+  \end{enumerate}
+  Then attaching cells to models of $\gext D$ is injective at the objects receiving a globe.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:complex-injective-invariant, def:restrict-model}
+  \leanok
+  Let $d$ be an object of $\gext D$ that receives a globe, and $i\colon X\to X'$ an attachment
+  of cells to a model of $\gext D$. By~(b), $d=G(b)$ for an object $b$ of $\gext C$ that
+  receives a globe. By~(c), $\psres Gi$ is a relative cell complex of models of $\gext C$, so
+  its component at $b$ is injective, by~(a) and
+  Lemma~\ref{lem:complex-injective-invariant}. That component is the component of $i$ at
+  $G(b)=d$ (Definition~\ref{def:restrict-model}).
+\end{proof}
+
+\begin{remark}[The hypothesis on objects]
+  \label{rem:invariant-propagates}
+  Condition~(b) of Lemma~\ref{lem:invariant-propagates} holds when $G$ is surjective on
+  objects and every object of $\gext C$ whose image receives a globe receives one; for a
+  morphism that adjoins fillers both hold (Lemma~\ref{lem:filling-bijective} and
+  Theorem~\ref{thm:receives-globe}). Only objects receiving a globe are compared: the lemma
+  asks nothing of the objects of $\gext C$ that receive no globe, and concludes nothing about
+  those of $\gext D$. Condition~(c) follows from restriction of attachments with any generator
+  system (Definition~\ref{def:restricts-attachments}), and from restriction of relative cell
+  complexes with any generator system, since an attachment is a relative cell complex
+  (Lemma~\ref{lem:attachment-complex}).
+\end{remark}

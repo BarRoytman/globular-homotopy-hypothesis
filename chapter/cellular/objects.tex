@@ -1,0 +1,310 @@
+\section{Objects of relative cellular morphisms}
+\label{sec:rel-cellular-objects}
+
+A relative cellular morphism is bijective on objects. The proof tests
+universal properties against the indiscrete extensions $\Ind{A}{g}$ of
+Section~\ref{sec:indiscrete-ext}. A morphism of globular extensions into
+$\Ind{A}{g}$ is a function on objects that sends the image of each globe
+$\D{n}$ to $g(n)$ (Definition~\ref{def:indiscrete-ext-hom} and
+Lemma~\ref{lem:indiscrete-ext-hom}), and every parallel pair of $\Ind{A}{g}$
+has exactly one filler. Tested against $\Ind{A}{g}$, the universal property of
+a morphism $F$ that adjoins fillers says that functions on the objects of its
+source extend uniquely along $F$ to functions on the objects of its target,
+and the same holds for a relative cellular morphism. Unique extension of
+functions on objects alone implies bijectivity on objects. The section ends
+with the composites of the first steps of a cellular tower, which are
+composites of morphisms adjoining fillers and so are bijective on objects as
+well, and with their inverses on objects.
+
+\begin{lemma}[Functions on objects extend along a morphism adjoining fillers]
+  \label{lem:filling-object-functions}
+  \lean{HomotopyHypothesis.Globular.IsFilling.exists_unique_objFun}
+  \leanok
+  \uses{def:globular-functor, def:is-filling, def:globular-extension}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions
+  that adjoins fillers, where $\gext{E}$ and $\gext{E}'$ have the functors
+  $\incl \colon \Glob \to \gext{E}$ and $\incl' \colon \Glob \to \gext{E}'$.
+  Let $A$ be a set, $g \colon \mathbb{N} \to A$ a function, and $f$ a function
+  from the objects of $\gext{E}$ to $A$ with $f(\incl(\D{n})) = g(n)$ for every
+  $n \in \mathbb{N}$. Then there is exactly one function $f'$ from the objects
+  of $\gext{E}'$ to $A$ such that $f'(\incl'(\D{n})) = g(n)$ for every
+  $n \in \mathbb{N}$ and $f'(F(a)) = f(a)$ for every object $a$ of $\gext{E}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:is-filling, def:is-filling-by, def:extends, def:indiscrete-ext-hom, def:indiscrete-category, lem:indiscrete-functor-ext, def:globular-functor}
+  \leanok
+  Let $K = (I, p, h) \in \Fill(F)$ be filler data such that $F$ adjoins
+  exactly the fillers of $K$ (Definition~\ref{def:is-filling}), and let
+  $G \colon \gext{E} \to \Ind{A}{g}$ be the morphism given by $f$
+  (Definition~\ref{def:indiscrete-ext-hom}). For $i \in I$, with $p_i$ of
+  dimension $n_i$ at $X_i$, let $k_i$ be the unique morphism of $\Ind{A}{g}$
+  from $g(n_i + 1)$, the image of $\D{n_i+1}$, to $G(X_i)$. It is a filler of
+  the pair $G(p_i)$: its source and its target are morphisms from $g(n_i)$ to
+  $G(X_i)$, as are the two cells of $G(p_i)$, and there is exactly one such
+  morphism (Definition~\ref{def:indiscrete-category}). So
+  $k = (k_i)_{i \in I}$ is a family of fillers for $K$ along $G$.
+
+  Existence. By condition~(i) of Definition~\ref{def:is-filling-by} there is
+  a morphism $U \colon \gext{E}' \to \Ind{A}{g}$ that extends $G$ along $F$,
+  carrying $h$ to $k$. Let $f'$ be its function on objects. Condition~(1) of
+  Definition~\ref{def:globular-functor} gives $f'(\incl'(\D{n})) = g(n)$, and
+  condition~(i) of Definition~\ref{def:extends} gives $f'(F(a)) = G(a) = f(a)$.
+
+  Uniqueness. Let $f''$ be a function from the objects of $\gext{E}'$ to $A$
+  with the two properties, and let $V \colon \gext{E}' \to \Ind{A}{g}$ be the
+  morphism given by $f''$. It extends $G$ along $F$, carrying $h$ to $k$.
+  Condition~(i) of Definition~\ref{def:extends} holds because the underlying
+  functors of $V \circ F$ and $G$ are functors into the indiscrete category
+  $\Indcat{A}$ with the same function on objects, $a \mapsto f''(F(a)) = f(a)$,
+  so they are equal by Lemma~\ref{lem:indiscrete-functor-ext}.
+  Condition~(ii) holds because its two sides are morphisms between the same
+  two objects of $\Ind{A}{g}$. By condition~(ii) of
+  Definition~\ref{def:is-filling-by}, $V = U$, and so $f'' = f'$.
+\end{proof}
+
+\begin{lemma}[Unique extension of functions on objects gives bijectivity]
+  \label{lem:bijective-of-object-functions}
+  \lean{HomotopyHypothesis.Globular.obj_bijective_of_exists_unique_objFun}
+  \leanok
+  \uses{def:globular-functor, def:globular-extension}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions,
+  where $\gext{E}$ and $\gext{E}'$ have the functors
+  $\incl \colon \Glob \to \gext{E}$ and $\incl' \colon \Glob \to \gext{E}'$.
+  Suppose that for every set $A$, every function $g \colon \mathbb{N} \to A$
+  and every function $f$ from the objects of $\gext{E}$ to $A$ with
+  $f(\incl(\D{n})) = g(n)$ for every $n \in \mathbb{N}$, there is exactly one
+  function $f'$ from the objects of $\gext{E}'$ to $A$ such that
+  $f'(\incl'(\D{n})) = g(n)$ for every $n \in \mathbb{N}$ and
+  $f'(F(a)) = f(a)$ for every object $a$ of $\gext{E}$. Then there is a
+  function $r$ from the objects of $\gext{E}'$ to the objects of $\gext{E}$
+  with $r(F(a)) = a$ for every object $a$ of $\gext{E}$ and $F(r(b)) = b$ for
+  every object $b$ of $\gext{E}'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:globular-functor}
+  \leanok
+  First, let $A$ be the set of objects of $\gext{E}$, $g(n) = \incl(\D{n})$,
+  and $f$ the identity. The extension $r = f'$ satisfies
+  $r(\incl'(\D{n})) = \incl(\D{n})$ for every $n$ and $r(F(a)) = a$ for every
+  object $a$ of $\gext{E}$. Next, let $A$ be the set of objects of
+  $\gext{E}'$, $g(n) = \incl'(\D{n})$, and $f(a) = F(a)$, which satisfies
+  $F(\incl(\D{n})) = \incl'(\D{n})$ by condition~(1) of
+  Definition~\ref{def:globular-functor}; let $s$ be the unique extension. The
+  identity of the objects of $\gext{E}'$ is an extension. So is
+  $b \mapsto F(r(b))$: $F(r(\incl'(\D{n}))) = F(\incl(\D{n})) = \incl'(\D{n})$
+  and $F(r(F(a))) = F(a)$. By uniqueness both equal $s$, so $F(r(b)) = b$ for
+  every object $b$ of $\gext{E}'$.
+\end{proof}
+
+\begin{lemma}[A morphism adjoining fillers is bijective on objects]
+  \label{lem:filling-bijective}
+  \lean{HomotopyHypothesis.Globular.IsFilling.exists_objInv,
+    HomotopyHypothesis.Globular.IsFilling.obj_injective,
+    HomotopyHypothesis.Globular.IsFilling.obj_surjective}
+  \leanok
+  \uses{def:globular-functor, def:is-filling}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions
+  that adjoins fillers. Then there is a function $r$ from the objects of
+  $\gext{E}'$ to the objects of $\gext{E}$ with $r(F(a)) = a$ for every object
+  $a$ of $\gext{E}$ and $F(r(b)) = b$ for every object $b$ of $\gext{E}'$. In
+  particular the function of $F$ on objects is injective and surjective.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:bijective-of-object-functions, lem:filling-object-functions}
+  \leanok
+  The function $r$ is given by Lemma~\ref{lem:bijective-of-object-functions},
+  whose hypothesis holds by Lemma~\ref{lem:filling-object-functions}. If
+  $F(a) = F(a')$, then $a = r(F(a)) = r(F(a')) = a'$; and every object $b$ of
+  $\gext{E}'$ is $F(r(b))$.
+\end{proof}
+
+\begin{lemma}[Functions on objects extend along a relative cellular morphism]
+  \label{lem:rel-cellular-object-functions}
+  \lean{HomotopyHypothesis.Globular.IsRelativeCellular.exists_unique_objFun}
+  \leanok
+  \uses{def:globular-functor, def:is-rel-cellular, def:globular-extension}
+  Let $F \colon \gext{C} \to \gext{D}$ be a relative cellular morphism of
+  globular extensions, where $\gext{C}$ and $\gext{D}$ have the functors
+  $\incl \colon \Glob \to \gext{C}$ and $\incl' \colon \Glob \to \gext{D}$.
+  Let $A$ be a set, $g \colon \mathbb{N} \to A$ a function, and $f$ a function
+  from the objects of $\gext{C}$ to $A$ with $f(\incl(\D{n})) = g(n)$ for every
+  $n \in \mathbb{N}$. Then there is exactly one function $f'$ from the objects
+  of $\gext{D}$ to $A$ such that $f'(\incl'(\D{n})) = g(n)$ for every
+  $n \in \mathbb{N}$ and $f'(F(a)) = f(a)$ for every object $a$ of $\gext{C}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:lift-rel-cellular, lem:indiscrete-has-fillers, lem:filling-object-functions, lem:indiscrete-ext-hom, lem:chain-colimit-hom-ext, def:indiscrete-ext-hom, def:rel-cellular, def:chain-cocone}
+  \leanok
+  Let $G \colon \gext{C} \to \Ind{A}{g}$ be the morphism given by $f$
+  (Definition~\ref{def:indiscrete-ext-hom}).
+
+  Existence. The extension $\Ind{A}{g}$ has fillers
+  (Lemma~\ref{lem:indiscrete-has-fillers}), so by
+  Theorem~\ref{thm:lift-rel-cellular} there is a morphism
+  $U \colon \gext{D} \to \Ind{A}{g}$ with $U \circ F = G$. Its function on
+  objects $f'$ satisfies $f'(\incl'(\D{n})) = g(n)$, by condition~(1) of
+  Definition~\ref{def:globular-functor}, and $f'(F(a)) = G(a) = f(a)$.
+
+  Uniqueness. Let $f''$ be a function from the objects of $\gext{D}$ to $A$
+  with the two properties. Fix a presentation $(\celltower{T}, \lambda)$ of
+  $F$, where $\celltower{T}$ has chain
+  $\gext{C} = \gext{C}_0 \to \gext{C}_1 \to \cdots$ and steps
+  $F_n \colon \gext{C}_n \to \gext{C}_{n+1}$. First,
+  $f''(\lambda_n(b)) = f'(\lambda_n(b))$ for every $n$ and every object $b$ of
+  $\gext{C}_n$, by induction on $n$. For $n = 0$, $\lambda_0 = F$
+  (Definition~\ref{def:rel-cellular}), and $f''(F(a)) = f(a) = f'(F(a))$. For
+  $n + 1$, the step $F_n$ adjoins exactly the fillers of the filler data of
+  $\celltower{T}$ at $n$, and the function $b \mapsto f'(\lambda_n(b))$ on the
+  objects of $\gext{C}_n$ sends the image of each globe $\D{k}$ to $g(k)$; by
+  the uniqueness in Lemma~\ref{lem:filling-object-functions}, applied to
+  $F_n$ and to this function, at most one function on the objects of
+  $\gext{C}_{n+1}$ sends the image of each $\D{k}$ to $g(k)$ and agrees with
+  $b \mapsto f'(\lambda_n(b))$ after $F_n$. The functions
+  $c \mapsto f''(\lambda_{n+1}(c))$ and $c \mapsto f'(\lambda_{n+1}(c))$ both
+  are such functions, by the cocone equation
+  $\lambda_{n+1} \circ F_n = \lambda_n$ (Definition~\ref{def:chain-cocone})
+  and the induction hypothesis, so they are equal. Finally, let
+  $V \colon \gext{D} \to \Ind{A}{g}$ be the morphism given by $f''$. For every
+  $n$, the morphisms $V \circ \lambda_n$ and $U \circ \lambda_n$ have the same
+  function on objects, so they are equal
+  (Lemma~\ref{lem:indiscrete-ext-hom}(1)). Since $\lambda$ is a colimit in
+  $\Ext$, $V = U$ (Lemma~\ref{lem:chain-colimit-hom-ext}), and so $f'' = f'$.
+\end{proof}
+
+\begin{theorem}[Relative cellular morphisms are bijective on objects]
+  \label{thm:rel-cellular-bijective}
+  \lean{HomotopyHypothesis.Globular.obj_bijective_of_isRelativeCellular,
+    HomotopyHypothesis.Globular.IsRelativeCellular.exists_objInv}
+  \leanok
+  \uses{def:globular-functor, def:is-rel-cellular}
+  Let $F \colon \gext{C} \to \gext{D}$ be a relative cellular morphism of
+  globular extensions. Then there is a function $r$ from the objects of
+  $\gext{D}$ to the objects of $\gext{C}$ with $r(F(a)) = a$ for every object
+  $a$ of $\gext{C}$ and $F(r(b)) = b$ for every object $b$ of $\gext{D}$. In
+  particular the function of $F$ on objects is injective and surjective.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:bijective-of-object-functions, lem:rel-cellular-object-functions}
+  \leanok
+  The function $r$ is given by Lemma~\ref{lem:bijective-of-object-functions},
+  whose hypothesis holds by Lemma~\ref{lem:rel-cellular-object-functions}. If
+  $F(a) = F(a')$, then $a = r(F(a)) = r(F(a')) = a'$; and every object $b$ of
+  $\gext{D}$ is $F(r(b))$.
+\end{proof}
+
+\begin{remark}[Surjectivity without a subextension]
+  \label{rem:rel-cellular-bijective}
+  Surjectivity on objects comes from the second test in the proof of
+  Lemma~\ref{lem:bijective-of-object-functions}, against an indiscrete
+  extension on the objects of the target; injectivity comes from the first,
+  on the objects of the source. Surjectivity can also be proved by testing
+  the universal property of $F$ against the full subextension of the target
+  on the objects in the image of $F$. That test needs the table colimits of
+  the subextension, the corestriction of $F$ to it and the transport of the
+  fillers into it, and the indiscrete tests avoid all three.
+\end{remark}
+
+\begin{corollary}[Tabularity along a relative cellular morphism]
+  \label{cor:tabular-of-rel-cellular}
+  \lean{HomotopyHypothesis.Globular.isTabular_of_isRelativeCellular}
+  \leanok
+  \uses{def:globular-functor, def:is-rel-cellular, def:tabular}
+  Let $F \colon \gext{C} \to \gext{D}$ be a relative cellular morphism of
+  globular extensions. If $\gext{C}$ is tabular, then $\gext{D}$ is tabular.
+\end{corollary}
+
+\begin{proof}
+  \uses{thm:rel-cellular-bijective, lem:tabular-of-obj-surjective}
+  \leanok
+  The function of $F$ on objects is surjective
+  (Theorem~\ref{thm:rel-cellular-bijective}), and a morphism whose function
+  on objects is surjective carries tabularity of its source to its target
+  (Lemma~\ref{lem:tabular-of-obj-surjective}).
+\end{proof}
+
+The same holds for the composites of the first steps of a cellular tower
+(Definition~\ref{def:tower-composite}), by Lemma~\ref{lem:filling-bijective}
+applied to each step.
+
+\begin{lemma}[The composites of the first steps are bijective on objects]
+  \label{lem:tower-composite-bijective}
+  \lean{HomotopyHypothesis.Globular.CellularTower.upTo_bijective}
+  \leanok
+  \uses{def:cellular-tower, def:tower-composite}
+  Let $\celltower{T}$ be a cellular tower from a globular extension
+  $\gext{E}$, with chain $\gext{E} = \gext{E}_0 \to \gext{E}_1 \to \cdots$
+  and steps $F_n \colon \gext{E}_n \to \gext{E}_{n+1}$. For every natural
+  number $\ell$, the function on objects of the composite
+  $\chupto{F}{\ell} \colon \gext{E} \to \gext{E}_\ell$ of the first $\ell$
+  steps is injective and surjective.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:filling-bijective, def:tower-composite, def:cellular-tower}
+  \leanok
+  Induction on $\ell$. The composite $\chupto{F}{0}$ is the identity
+  (Definition~\ref{def:tower-composite}). For $\ell + 1$,
+  $\chupto{F}{\ell+1} = F_\ell \circ \chupto{F}{\ell}$. The step $F_\ell$
+  adjoins exactly the fillers of the filler data of $\celltower{T}$ at $\ell$
+  (Definition~\ref{def:cellular-tower}), so its function on objects is
+  injective and surjective by Lemma~\ref{lem:filling-bijective}, and so is that
+  of $\chupto{F}{\ell}$ by the induction hypothesis. A composite of injective
+  functions is injective, and a composite of surjective functions is
+  surjective.
+\end{proof}
+
+\begin{definition}[Inverses on objects of the composites of the first steps]
+  \label{def:object-sections}
+  \lean{HomotopyHypothesis.Globular.ObjSect, HomotopyHypothesis.Globular.CellularTower.objSect}
+  \leanok
+  \uses{def:chain, def:ext-cat, def:tower-composite, def:cellular-tower}
+  \begin{enumerate}
+    \item[(1)] Let $\chain{\gext{E}}$ be a chain in $\Ext$ starting at a
+      globular extension $\gext{E}$, with objects $\gext{E}_\ell$ and steps
+      $F_\ell$. A \emph{family of inverses on objects} of the composites of its
+      first steps consists of, for every natural number $\ell$, a function
+      $r_\ell$ from the objects of $\gext{E}_\ell$ to the objects of $\gext{E}$
+      such that $r_\ell(\chupto{F}{\ell}(a)) = a$ for every object $a$ of
+      $\gext{E}$ and $\chupto{F}{\ell}(r_\ell(b)) = b$ for every object $b$ of
+      $\gext{E}_\ell$.
+    \item[(2)] Let $\celltower{T}$ be a cellular tower from $\gext{E}$, with
+      chain $\chain{\gext{E}}$ and steps $F_\ell$. The \emph{inverses on
+      objects} of $\celltower{T}$ are the family of functions
+      $\chuptoinv{F}{\ell}$, for $\ell \in \mathbb{N}$, as in (1), where
+      $\chuptoinv{F}{\ell}(b)$ is the object $a$ of $\gext{E}$ with
+      $\chupto{F}{\ell}(a) = b$, for every object $b$ of $\gext{E}_\ell$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:tower-composite-bijective}
+  \leanok
+  The family of (2) is well defined and satisfies (1). By
+  Lemma~\ref{lem:tower-composite-bijective}, for every object $b$ of
+  $\gext{E}_\ell$ there is exactly one object $a$ of $\gext{E}$ with
+  $\chupto{F}{\ell}(a) = b$. Then
+  $\chupto{F}{\ell}(\chuptoinv{F}{\ell}(b)) = b$ by definition, and
+  $\chuptoinv{F}{\ell}(\chupto{F}{\ell}(a)) = a$ because both sides are
+  objects with image $\chupto{F}{\ell}(a)$. The formalization takes
+  $\chuptoinv{F}{\ell}(b)$ from the existence statement by the axiom of choice;
+  by the uniqueness, the choice is immaterial.
+\end{proof}
+
+\begin{remark}[One family of inverses for each tower]
+  \label{rem:object-sections}
+  In Definition~\ref{def:object-sections}(1) every $r_\ell$ is a two-sided
+  inverse of the function of $\chupto{F}{\ell}$ on objects. So such a family
+  exists only if these functions are bijective, and it is then unique; for the
+  chain of a cellular tower $\celltower{T}$ it is the family
+  $\chuptoinv{F}{\ell}$ of (2). The formalization records a family of
+  inverses as data and fixes the family of (2) once for each tower, so that
+  every construction that reads an object of $\gext{E}_\ell$ as an object of
+  $\gext{E}$ uses the same functions. The arities of the generators
+  of a presentation (Section~\ref{sec:generator-systems}) are read in this
+  way.
+\end{remark}

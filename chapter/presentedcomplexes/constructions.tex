@@ -1,0 +1,1081 @@
+% Lean: HomotopyHypothesis/PresentedComplexes/OneStep.lean, PresentsChain.lean, Adjoin.lean, Colimit.lean
+% and AdjoinPairs.lean. Hypothesis ledger: blueprint/ledger/presentedcomplexes-constructions.md.
+\section{Adjoining fillers and colimits}
+\label{sec:presentedcomplexes-constructions}
+
+This section constructs presented extensions over $\Theta$ in two ways. The first adjoins, in one
+step, fillers of pairs of parallel cells of representables (Theorem~\ref{thm:presented-adjoin}).
+The second passes to the colimit of a chain of cellular morphisms of presented extensions
+(Theorem~\ref{thm:presented-colimit}). Both rest on Theorem~\ref{thm:presents-chain}, which presents
+the morphism from $\Theta$ to the colimit of a chain whose steps are presented by given outputs. The
+last two subsections make each construction from one choice: the extension adjoining fillers of a
+family of pairs of representables through the chosen filling extension
+(Definitions~\ref{def:adjoin-pairs-map} and~\ref{def:adjoin-pairs}), and the chosen colimit of a
+chain of cellular morphisms along a colimit cocone chosen once
+(Definition~\ref{def:chosen-chain-colimit}).
+
+Two identifications are used throughout the section without comment. First, an $n$-cell of a
+globular extension $\gext E$ at an object $Z$ is a morphism $\incl(\D n)\to Z$ of $\gext E$
+(Definition~\ref{def:cell}), that is, an $n$-cell of the representable model $\yon(Z)$
+(Definition~\ref{def:representable-model}), and its source and target are the same in both readings.
+The comparisons $\sumcmp c{c'}$ of globular sums (Definition~\ref{def:globular-sum-comparison}) are
+applied to cells of $\gext E$ in this way. Second, let $\sigma\colon\gext E\to\gext E'$ be a morphism of
+globular extensions, $T$ a table and $z$ an $n$-cell of $\trepin{\gext E}T$. The image
+$\repcmp\sigma T(z)$ under the comparison morphism (Definition~\ref{def:representable-comparison}) is an
+$n$-cell of $\psres\sigma{\trepin{\gext E'}T}$, and it is read as an $n$-cell of $\trepin{\gext E'}T$
+through the identification of Definition~\ref{def:cell-to-restrict}.
+
+\subsection{The one-step presentation of a filling}
+
+A morphism of globular extensions that adjoins exactly the fillers of filler data is a relative
+cellular morphism, presented by a tower whose only nontrivial step is the morphism itself.
+
+\begin{definition}[The one-step tower of a filling]
+  \label{def:filling-one-step-tower}
+  \lean{HomotopyHypothesis.Globular.fillingChain, HomotopyHypothesis.Globular.fillingTower}
+  \leanok
+  \uses{def:globular-functor, def:filler-data, def:is-filling-by, def:cellular-tower,
+    def:empty-filler-data, def:chain, def:ext-cat}
+  Let $F\colon\gext E\to\gext E'$ be a morphism of globular extensions.
+  \begin{enumerate}
+    \item[(1)] The \emph{one-step chain} of $F$ is the chain in $\Ext$ (Definition~\ref{def:chain})
+      \[
+        \gext E\xrightarrow{\ F\ }\gext E'\xrightarrow{\ \id\ }\gext E'
+        \xrightarrow{\ \id\ }\gext E'\xrightarrow{\ \id\ }\cdots,
+      \]
+      with steps $F_0=F$ and $F_{n+1}=\id_{\gext E'}$ for $n\ge0$.
+    \item[(2)] Let $K=(I,p,h)\in\Fill(F)$ be filler data such that $F$ adjoins exactly the fillers
+      of $K$ (Definition~\ref{def:is-filling-by}). The \emph{one-step tower} $\celltower T_K$ of $K$
+      is the cellular tower from $\gext E$ (Definition~\ref{def:cellular-tower}) with the one-step
+      chain of $F$, with the filler data $K_0=K$ and, for $n\ge0$, the empty filler data $K_{n+1}$
+      over $\id_{\gext E'}$ (Definition~\ref{def:empty-filler-data}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:empty-filling-id}
+  The tower is cellular: $F_0=F$ adjoins exactly the fillers of $K_0=K$ by hypothesis, and for
+  $n\ge0$ the step $F_{n+1}=\id_{\gext E'}$ adjoins exactly the fillers of the empty filler data by
+  Lemma~\ref{lem:empty-filling-id}. In the formalization the steps and the filler data are given by
+  cases on $n$, so that the object at $n+1$ is $\gext E'$ by definition.
+\end{proof}
+
+\begin{definition}[The one-step presentation of a filling]
+  \label{def:filling-one-step}
+  \lean{HomotopyHypothesis.Globular.fillingCocone,
+    HomotopyHypothesis.Globular.RelCellular.ofFilling,
+    HomotopyHypothesis.Globular.RelCellular.ofFillingIndex}
+  \leanok
+  \uses{def:globular-functor, def:filler-data, def:is-filling-by, def:filling-one-step-tower,
+    def:rel-cellular, def:tower-generator, def:chain-cocone, def:ext-cat}
+  Let $F\colon\gext E\to\gext E'$ be a morphism of globular extensions.
+  \begin{enumerate}
+    \item[(1)] The \emph{one-step cocone} of $F$ is the cocone $\mu$ under the one-step chain of $F$
+      (Definitions~\ref{def:filling-one-step-tower} and~\ref{def:chain-cocone}) with vertex
+      $\gext E'$ and legs
+      \[
+        \mu_0=F,\qquad \mu_{n+1}=\id_{\gext E'}\quad(n\ge0).
+      \]
+    \item[(2)] Let $K=(I,p,h)\in\Fill(F)$ be filler data such that $F$ adjoins exactly the fillers
+      of $K$ (Definition~\ref{def:is-filling-by}). The \emph{one-step presentation} of $F$ by $K$ is
+      the presentation $(\celltower T_K,\mu)$ of $F$ as a relative cellular morphism
+      (Definition~\ref{def:rel-cellular}), formed by the one-step tower $\celltower T_K$ of $K$ and
+      the one-step cocone $\mu$.
+    \item[(3)] The \emph{index} of a generator $(0,j)$ of $\celltower T_K$
+      (Definition~\ref{def:tower-generator}) is $j\in I$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:chain-cocone, def:chain-colimit, def:tower-generator}
+  (1) The legs form a cocone (Definition~\ref{def:chain-cocone}): $\mu_1\circ F_0=F=\mu_0$, and
+  $\mu_{n+2}\circ F_{n+1}=\id_{\gext E'}=\mu_{n+1}$.
+
+  (2) The cocone $\mu$ is a colimit (Definition~\ref{def:chain-colimit}). Let $\delta$ be a cocone
+  under the one-step chain with vertex $\gext W$. Its cocone equations give
+  $\delta_{k+2}=\delta_{k+2}\circ\id_{\gext E'}=\delta_{k+1}$, so $\delta_{k+1}=\delta_1$ for every
+  $k\ge0$, by induction on $k$, and $\delta_0=\delta_1\circ F$. Hence $m=\delta_1$ satisfies
+  $m\circ\mu_n=\delta_n$ for every $n$. A morphism $m'$ with these equations satisfies
+  $m'=m'\circ\mu_1=\delta_1$, so $m$ is unique. The leg at $0$ is $\mu_0=F$, so
+  $(\celltower T_K,\mu)$ is a presentation of $F$.
+
+  (3) The filler data $K_{n+1}$ have no indices, so every generator of $\celltower T_K$ has level $0$
+  and is a pair $(0,j)$ with $j\in I$; the index is therefore defined on all generators. In the
+  formalization the legs are given by cases on $n$, as the steps are.
+\end{proof}
+
+\begin{lemma}[The generators of the one-step presentation]
+  \label{lem:filling-one-step}
+  \lean{HomotopyHypothesis.Globular.RelCellular.ofFillingIndex_injective,
+    HomotopyHypothesis.Globular.RelCellular.ofFillingIndex_surjective,
+    HomotopyHypothesis.Globular.RelCellular.ofFilling_gen}
+  \leanok
+  \uses{def:filling-one-step, def:filler-data, def:is-filling-by, def:tower-generator,
+    def:presentation-generators, def:gen-filler-cell, def:packaged-cell}
+  Let $F\colon\gext E\to\gext E'$ be a morphism of globular extensions and $K=(I,p,h)\in\Fill(F)$
+  filler data such that $F$ adjoins exactly the fillers of $K$, where for $j\in I$ the parallel pair
+  $p_j$ has dimension $n_j$ and lies at the object $Z_j$ of $\gext E$. Let
+  $P=(\celltower T_K,\mu)$ be the one-step presentation of $F$ by $K$
+  (Definition~\ref{def:filling-one-step}).
+  \begin{enumerate}
+    \item[(1)] The map sending a generator of $\celltower T_K$ to its index is a bijection from
+      $\towerGens{\celltower T_K}$ onto $I$.
+    \item[(2)] Let $r$ be a generator of $\celltower T_K$ and $j$ its index. In the generator system
+      of $P$ (Definition~\ref{def:presentation-generators}), the arity of $r$ is
+      $\arity r=Z_j$ and its dimension is $\gendim r=n_j$; and the packaged filler of $r$ in
+      $\gext E'$ (Definition~\ref{def:gen-filler-cell}) is the packaged cell
+      (Definition~\ref{def:packaged-cell}) of the filler $h_j$ of $F(p_j)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:presentation-generator-arity, lem:image-cell-composite, def:tower-composite,
+    def:gen-filler, rem:packaged-cells}
+  By Definition~\ref{def:filling-one-step}(3), every generator is $(0,j)$ for some $j\in I$.
+
+  (1) Two generators $(0,j)$ and $(0,j')$ with the same index have $j=j'$, so the map is injective.
+  It is surjective because $(0,j)$ has the index $j$.
+
+  (2) Let $r=(0,j)$. Its pair is $p_{0,j}=p_j$, which lies at $Z_j$. The arity is computed by
+  Lemma~\ref{lem:presentation-generator-arity}(2): $\arity r$ is the object that the composite
+  $\chupto F0$ of the first $0$ steps carries to $Z_j$. That composite is $\id_{\gext E}$
+  (Definition~\ref{def:tower-composite}), so $\arity r=Z_j$. The dimension of $r$ is the dimension
+  $n_j$ of its pair. By Definition~\ref{def:gen-filler} the filler of $r$ is $\mu_1(h_{0,j})$, and
+  $\mu_1=\id_{\gext E'}$, so it is the image $\id_{\gext E'}(h_j)$, which is $h_j$ by
+  Lemma~\ref{lem:image-cell-composite}(1). The filler of $r$ lies at $F(\arity r)$ and $h_j$ at
+  $F(Z_j)$, and these objects are equal but not by definition, so the two cells are compared as
+  packaged cells (Remark~\ref{rem:packaged-cells}); the equation of packaged cells is the one that
+  $\id_{\gext E'}(h_j)=h_j$ gives.
+\end{proof}
+
+\begin{remark}[The one-step presentation in the library]
+  \label{rem:filling-one-step}
+  The Cellular chapter presents relative cellular morphisms by towers indexed by the natural
+  numbers (Definition~\ref{def:rel-cellular}) but does not single out the presentation of one
+  filling. Definition~\ref{def:filling-one-step} and Lemma~\ref{lem:filling-one-step} supply it.
+  Theorem~\ref{thm:presented-adjoin} uses it, and so, through that theorem, does every construction
+  of the later chapters that adjoins fillers in one step. The arity of a generator $(0,j)$ is defined through the inverse on
+  objects of the composite of the first step (Definition~\ref{def:presentation-generators}), which
+  is why the formalization obtains $\arity r=Z_j$ from
+  Lemma~\ref{lem:presentation-generator-arity}(2) rather than by unfolding a definition.
+\end{remark}
+
+\subsection{Pairs read at an object of \texorpdfstring{$\Theta$}{Theta}}
+
+Later chapters adjoin fillers to pairs of parallel cells of a representable
+$\trepin{\gext E}U$. Theorem~\ref{thm:presented-adjoin} below asks the pairs to lie at the image of an
+object of $\Theta$ that carries a globular sum structure, and the next definition moves a pair of
+cells of $\trepin{\gext E}U$ to such an object.
+
+\begin{definition}[The chosen globular sum structure]
+  \label{def:chosen-sum-structure}
+  \lean{HomotopyHypothesis.Globular.GlobularSumOn.chosen}
+  \leanok
+  \uses{def:globular-sum-structure, def:chosen-cocone}
+  Let $\Theta$ be a globular extension and $U$ a table. The \emph{chosen globular sum structure} on
+  the vertex $\thzSum\Theta U$ of the chosen cocone $\thzCh\Theta U$ of $U$ in $\Theta$
+  (Definition~\ref{def:chosen-cocone}) is the globular sum structure on $\thzSum\Theta U$
+  (Definition~\ref{def:globular-sum-structure}) with the table $U$ and the legs of
+  $\thzCh\Theta U$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:chosen-cocone-colimit}
+  The chosen cocone is a colimit cocone (Lemma~\ref{lem:chosen-cocone-colimit}).
+\end{proof}
+
+\begin{definition}[The pair read at an object]
+  \label{def:pair-at-object}
+  \lean{HomotopyHypothesis.Globular.pairAt}
+  \leanok
+  \uses{def:globular-functor, def:globular-sum-structure, def:image-cocone, def:chosen-cocone,
+    def:globular-sum-comparison, def:cell, def:parallel-pair}
+  Let $\lambda\colon\Theta\to\gext E$ be a morphism of globular extensions, $a$ an object of $\Theta$,
+  $(U,s)$ a globular sum structure on $a$ (Definition~\ref{def:globular-sum-structure}), $m\ge0$,
+  and $y,y'$ parallel $m$-cells of $\gext E$ at the vertex $\thzSum{\gext E}U$ of the chosen cocone
+  of $U$ in $\gext E$ (Definitions~\ref{def:chosen-cocone}, \ref{def:cell}
+  and~\ref{def:parallel-pair}). The image $\cimg\lambda s$ of the cocone of $(U,s)$ (Definition~\ref{def:image-cocone}) is a cocone
+  under $\incl\circ\diag U$ in $\gext E$ with vertex $\lambda(a)$. Write
+  \[
+    \zeta=\sumcmp{\thzCh{\gext E}U}{\cimg\lambda s}\colon\yon\bigl(\thzSum{\gext E}U\bigr)\to\yon(\lambda(a))
+  \]
+  for the comparison of the chosen globular sum of $U$ in $\gext E$ with $\cimg\lambda s$
+  (Definition~\ref{def:globular-sum-comparison}). The \emph{pair read at $\lambda(a)$} of $(y,y')$
+  along $s$ is the parallel pair of $\gext E$ of dimension $m$ at the object $\lambda(a)$
+  (Definition~\ref{def:parallel-pair}) with source $\zeta(y)$ and target $\zeta(y')$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:chosen-cocone-colimit, lem:presheaf-map-parallel}
+  The comparison $\zeta$ is defined because the chosen cocone $\thzCh{\gext E}U$ is a colimit cocone
+  (Lemma~\ref{lem:chosen-cocone-colimit}). The cells $\zeta(y)$ and $\zeta(y')$ are parallel. Indeed, $y$ and $y'$ are parallel cells of the
+  representable model $\yon(\thzSum{\gext E}U)$ (Definition~\ref{def:presheaf-parallel}), $\zeta$ is
+  a morphism of
+  models, and morphisms of presheaves carry parallel cells to parallel cells
+  (Lemma~\ref{lem:presheaf-map-parallel}). So $\zeta(y)$ and $\zeta(y')$ are parallel $m$-cells of
+  $\yon(\lambda(a))$, that is, parallel $m$-cells of $\gext E$ at $\lambda(a)$.
+\end{proof}
+
+\begin{remark}[Where the pairs are read]
+  \label{rem:pair-at-object}
+  In the later chapters $a$ is usually the vertex $\thzSum\Theta U$ of the chosen cocone of $U$ in
+  $\Theta$, with the chosen globular sum structure (Definition~\ref{def:chosen-sum-structure}). Then $\cimg\lambda s$ and $\thzCh{\gext E}U$ are two
+  globular sums of $U$ in $\gext E$, with vertices $\lambda(\thzSum\Theta U)$ and $\thzSum{\gext E}U$
+  that need not be equal. The comparison $\zeta$ is an isomorphism of their representable models,
+  with inverse $\sumcmp{\cimg\lambda s}{\thzCh{\gext E}U}$, by
+  Lemma~\ref{lem:globular-sum-comparison}(b) and Lemma~\ref{lem:image-cocone}.
+
+  A pair of cells of $\trepin{\gext E}U$ is moved to $\lambda(a)$ because the definition of
+  presented extensions takes the globular sum structures on arities in $\Theta$
+  (Definition~\ref{def:outputs-present}). Nothing is lost in the move: when a filler is adjoined to
+  the pair read at $\lambda(a)$, the output of the new generator goes from the image of $y$ to the
+  image of $y'$ in the representable of $U$ over the new extension
+  (Theorem~\ref{thm:presented-adjoin}(c)). In the formalization the dimension and the object of the
+  pair read at $\lambda(a)$ are $m$ and $\lambda(a)$ by definition.
+\end{remark}
+
+\subsection{Chains of presented morphisms}
+
+The next theorem composes, along a chain of length $\omega$, presentations of morphisms by outputs
+(Definition~\ref{def:outputs-present}). The chain starts at a presented extension, each of its steps
+is presented by given outputs, and the theorem presents the morphism from $\Theta$ to a colimit of
+the chain.
+
+\begin{definition}[The outputs along a chain]
+  \label{def:chain-output}
+  \lean{HomotopyHypothesis.Globular.chainOutput}
+  \leanok
+  \uses{def:presented-extension, def:chain, def:chain-cocone, def:ext-cat, def:table-representable,
+    def:representable-comparison, def:cell-to-restrict}
+  Let $\gext E_0$ be a presented extension over $\Theta$ (Definition~\ref{def:presented-extension})
+  with generators $\pgen Tk$ and outputs $\outp X$, and let $\chain{\gext C}$ be a chain in $\Ext$
+  starting at $\gext E_0$ (Definition~\ref{def:chain}), with objects $\gext C_n$, so that
+  $\gext C_0=\gext E_0$. For every $n\ge0$, every table $T$ and every $k\ge0$ let $G^n_{T,k}$ be a
+  set, and for $g\in G^n_{T,k}$ let $\psi^n_g$ be a $(k+1)$-cell of $\trepin{\gext C_{n+1}}T$. Let
+  $d$ be a cocone under $\chain{\gext C}$ in $\Ext$ with vertex $\gext L$ and legs
+  $d_n\colon\gext C_n\to\gext L$ (Definition~\ref{def:chain-cocone}). For a table $T$ and $k\ge0$
+  put
+  \[
+    G^\infty_{T,k}=\pgen Tk\sqcup\{(n,g)\mid n\ge0,\ g\in G^n_{T,k}\}.
+  \]
+  The \emph{output along $d$} of $Y\in G^\infty_{T,k}$ is the $(k+1)$-cell $\chi_Y$ of
+  $\trepin{\gext L}T$ given by
+  \[
+    \chi_X=\repcmp{d_0}T(\outp X)\quad(X\in\pgen Tk),\qquad
+    \chi_{(n,g)}=\repcmp{d_{n+1}}T(\psi^n_g)\quad(g\in G^n_{T,k}),
+  \]
+  where the cells $\repcmp{d_0}T(\outp X)$ of $\psres{d_0}{\trepin{\gext L}T}$ and
+  $\repcmp{d_{n+1}}T(\psi^n_g)$ of $\psres{d_{n+1}}{\trepin{\gext L}T}$ are read as cells of
+  $\trepin{\gext L}T$ (Definitions~\ref{def:representable-comparison}
+  and~\ref{def:cell-to-restrict}).
+\end{definition}
+
+\begin{theorem}[Chains of presented morphisms]
+  \label{thm:presents-chain}
+  \lean{HomotopyHypothesis.Globular.presents_chain}
+  \leanok
+  \uses{def:presented-extension, def:outputs-present, def:chain, def:chain-cocone,
+    def:chain-colimit, def:ext-cat, def:globular-functor, def:table-representable,
+    def:chain-output}
+  Let $\gext E_0$ be a presented extension over $\Theta$ (Definition~\ref{def:presented-extension})
+  with base $\lambda$, generators $\pgen Tk$ and outputs $\outp X$. Let $\chain{\gext C}$ be a chain
+  in $\Ext$ starting at $\gext E_0$ (Definition~\ref{def:chain}), with objects $\gext C_n$, so that
+  $\gext C_0=\gext E_0$, and steps $F_n\colon\gext C_n\to\gext C_{n+1}$. Let
+  $\lambda_n\colon\Theta\to\gext C_n$, for $n\ge0$, be morphisms of globular extensions with
+  \[
+    \lambda_0=\lambda,\qquad F_n\circ\lambda_n=\lambda_{n+1}\quad(n\ge0).
+  \]
+  For every $n\ge0$, every table $T$ and every $k\ge0$, let $G^n_{T,k}$ be a set, and for
+  $g\in G^n_{T,k}$ let $\psi^n_g$ be a $(k+1)$-cell of $\trepin{\gext C_{n+1}}T$, such that for every
+  $n$ the cells $\psi^n_g$ present $F_n$ over $\lambda_n$ (Definition~\ref{def:outputs-present}). Let
+  $d$ be a colimit cocone under $\chain{\gext C}$ in $\Ext$ with vertex $\gext L$ and legs
+  $d_n\colon\gext C_n\to\gext L$ (Definitions~\ref{def:chain-cocone}
+  and~\ref{def:chain-colimit}). Let $G^\infty_{T,k}$ and the outputs $\chi_Y$ along $d$, for
+  $Y\in G^\infty_{T,k}$, be as in Definition~\ref{def:chain-output}. Then the cells $\chi_Y$ present
+  $d_0\circ\lambda$ over the identity of $\Theta$.
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:chain-of-steps, def:chain-length-nat, lem:omega-chain-transfinite, lem:nat-pred-succ,
+    lem:succ-unique, cor:transfinite-composite, lem:image-filler,
+    lem:presentation-generator-arity, thm:rel-cellular-bijective,
+    lem:representable-comparison-image-cell, lem:cell-to-restrict-inv, lem:image-cell-composite,
+    lem:globular-sum-comparison-desc, lem:colimit-desc, rem:packaged-cells, def:image-cocone}
+  The proof is by the composite of presentations along a chain
+  (Corollary~\ref{cor:transfinite-composite}), applied to the chain $\chain{\gext C}$ with the step
+  $\lambda$ placed in front of it.
+
+  Step 1: the prepended chain. Let $\chain{\gext C'}$ be the chain of the stages and steps
+  (Definition~\ref{def:chain-of-steps}) with stages $\gext C'_0=\Theta$ and
+  $\gext C'_{n+1}=\gext C_n$, and steps $\lambda\colon\Theta\to\gext C_0$ and $F_n$. The morphisms
+  $d_0\circ\lambda$ and $d_n$ ($n\ge0$) are the legs of a colimit cocone $d'$ under it. A cocone
+  $(\delta_n)_n$ under $\chain{\gext C'}$ restricts to the cocone $(\delta_{n+1})_n$ under
+  $\chain{\gext C}$, and $\delta_0=\delta_1\circ\lambda$ is determined by it; so the mediating
+  morphisms out of $d$ are the mediating morphisms out of $d'$.
+
+  Step 2: the composite presentation. Read $\chain{\gext C'}$ as a chain of length $\mathbb N$
+  (Definition~\ref{def:chain-length-nat}). By Lemma~\ref{lem:omega-chain-transfinite}, the cocone
+  of the legs of $d'$ is a colimit, the morphism from $\Theta$ to the stage $0$ is $\lambda$, and the
+  morphism from the stage $n$ to the stage $n+1$ is $F_n$. Every stage $n$ is the successor of the
+  stage $\natpred n$ (Lemma~\ref{lem:nat-pred-succ}), so no stage is a limit
+  (Lemma~\ref{lem:succ-unique}(2)), and the continuity hypothesis of
+  Corollary~\ref{cor:transfinite-composite} is vacuous. Choose a presentation $R_0$ of
+  $\lambda$ with a bijection $e_0$ as in Definition~\ref{def:outputs-present}, given by the
+  hypothesis that the outputs $\outp X$ present $\lambda$ over $\id_\Theta$, and for every $n$ a
+  presentation $R_{n+1}$ of $F_n$ with a bijection $e_{n+1}$, given by the hypothesis on the cells
+  $\psi^n_g$. Corollary~\ref{cor:transfinite-composite}(1) gives a presentation $P$ of
+  $d_0\circ\lambda$ and a bijection $\beta$ from the generators of $P$ onto the disjoint union of
+  the generators of the $R_n$. If $\beta(r)=g$ is a generator of $R_{n+1}$, then the filler in
+  $\gext L$ of the generator $r$ of $P$ is the image $d_{n+1}(\genfill g)$ of the cell of $g$. If
+  $\beta(r)=g$ is a generator of $R_0$, it is $d_0(\genfill g)$. These images are fillers of the
+  image pairs by Lemma~\ref{lem:image-filler}. Composing $\beta$ with the bijections $e_0$ and
+  $e_{n+1}$ gives
+  a bijection $e$ from the generators of $P$ onto the disjoint union of the sets
+  $G^\infty_{T,k}$. It is injective because a stage is the successor of at most one stage
+  (Lemma~\ref{lem:succ-unique}(1)), so that the step at which a generator is adjoined is determined
+  by its image.
+
+  Step 3: the arity of a generator. Let $r$ be a generator of $P$ such that $g=\beta(r)$ is a
+  generator of $R_{n+1}$; the case of $R_0$ is the same with $d_0$ and $\lambda$ in place of $d_{n+1}$ and
+  $F_n\circ\lambda_n$. The hypothesis on $\psi^n$ gives an object $a$ of $\Theta$ with
+  $\lambda_n(a)=\arity g$ and a globular sum structure $(T,s)$ on $a$ with
+  $e_{n+1}(g)\in G^n_{T,\gendim g}$ and
+  \[
+    \sumcmp{\cimg{(F_n\circ\lambda_n)}s}{\thzCh{\gext C_{n+1}}T}(\genfill g)=\psi^n_{e_{n+1}(g)}.
+  \]
+  The filler of $r$ lies at $d_0(\lambda(\arity r))$ (Lemma~\ref{lem:presentation-generator-arity}(1)),
+  and $d_{n+1}(\genfill g)$ lies at
+  $d_{n+1}(F_n(\lambda_n(a)))=d_0(\lambda(a))$, because $d_{n+1}\circ F_n=d_n$ and
+  $d_n\circ\lambda_n=d_0\circ\lambda$ by induction on $n$. These cells are equal, so their objects
+  are equal (Remark~\ref{rem:packaged-cells}), and $\gendim r=\gendim g$. The morphism
+  $d_0\circ\lambda$ is relative cellular, presented by $P$, hence injective on objects
+  (Theorem~\ref{thm:rel-cellular-bijective}), so $\arity r=a$.
+
+  Step 4: the output of a generator. With $a$ and $(T,s)$ as in Step 3, it remains to show
+  \[
+    \sumcmp{\cimg{(d_0\circ\lambda)}s}{\thzCh{\gext L}T}(\genfill r)=\repcmp{d_{n+1}}T(\psi^n_{e_{n+1}(g)}).
+  \]
+  Lemma~\ref{lem:representable-comparison-image-cell}, applied to the morphism $d_{n+1}$, the
+  globular sum $\cimg{(F_n\circ\lambda_n)}s$ of $T$ in $\gext C_{n+1}$ and the cell $\genfill g$,
+  rewrites the right side as
+  $\sumcmp{\cimg{(d_{n+1})}{(\cimg{(F_n\circ\lambda_n)}s)}}{\thzCh{\gext L}T}(d_{n+1}(\genfill g))$,
+  read in $\trepin{\gext L}T$ by Lemma~\ref{lem:cell-to-restrict-inv}. The image of a cocone under
+  a composite has the legs of the image of its image, by Lemma~\ref{lem:image-cell-composite}(2)
+  applied to its legs (Definition~\ref{def:image-cocone}). So the two colimit cocones
+  $\cimg{(d_{n+1})}{(\cimg{(F_n\circ\lambda_n)}s)}$ and $\cimg{(d_{n+1}\circ F_n\circ\lambda_n)}s$
+  have the same mediating morphism to $\thzCh{\gext L}T$ (Lemma~\ref{lem:colimit-desc}), and the
+  two comparisons agree, since a comparison is composition with the mediating morphism
+  (Lemma~\ref{lem:globular-sum-comparison-desc}(b)). Finally
+  $d_{n+1}\circ F_n\circ\lambda_n=d_0\circ\lambda$, and $d_{n+1}(\genfill g)=\genfill r$ by Step 2. For a
+  generator $r$ with $\beta(r)$ a generator of $R_0$ the same computation, with the leg $d_0$, gives
+  $\repcmp{d_0}T(\outp X)$.
+\end{proof}
+
+\begin{remark}[Chains instead of towers of ordinal length]
+  \label{rem:presents-chain}
+  No tower of ordinal length is formed. Theorem~\ref{thm:presents-chain} composes the
+  presentations of the steps of a chain of length $\omega$ by
+  Corollary~\ref{cor:transfinite-composite} at the length $\mathbb N$, and a construction that
+  needs a longer chain nests colimits of such chains. A presentation by a tower of ordinal length
+  could in any case be replaced by one indexed by $\mathbb N$ with the same generators
+  (Theorem~\ref{thm:omega-suffices-ext}). The generators stay
+  explicit: those of the colimit are the elements of the sets $G^\infty_{T,k}$, not the generators
+  of the composite presentation, which are reached only through the bijection $e$ chosen in the
+  proof.
+
+  The bases $\lambda_n$ are part of the data. They are determined by $\lambda$ and the steps, since
+  $\lambda_{n+1}=F_n\circ\lambda_n$, and in the applications they are the bases of given presented
+  extensions. The cells $\chi_Y$ form one family, defined by cases on the summand of $Y$
+  (Definition~\ref{def:chain-output}).
+\end{remark}
+
+\subsection{Adjoining fillers}
+
+Let $\gext E$ be presented over $\Theta$ and let $F\colon\gext E\to\gext E'$ adjoin exactly the
+fillers of filler data $K$. If every pair of $K$ lies at the image under the base of an object of
+$\Theta$ with a globular sum structure, then $\gext E'$ is presented over $\Theta$ with the generators
+of $\gext E$ and one new generator for each index of $K$. The data are defined first, and the
+theorem that follows shows that they present.
+
+\begin{definition}[Generators and outputs after adjoining fillers]
+  \label{def:presented-adjoin-generators}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.AdjoinGen,
+    HomotopyHypothesis.Globular.PresentedExt.adjoinOutput,
+    HomotopyHypothesis.Globular.PresentedExt.adjoinOutputs}
+  \leanok
+  \uses{def:presented-extension, def:globular-functor, def:filler-data,
+    def:globular-sum-structure, def:image-cocone, def:chosen-cocone, def:table-representable,
+    def:globular-sum-comparison, def:representable-comparison, def:cell-to-restrict}
+  Let $\gext E$ be a presented extension over $\Theta$ with base $\lambda$, generators $\pgen Tn$
+  and outputs $\outp X$. Let $F\colon\gext E\to\gext E'$ be a morphism of globular extensions and
+  $K=(I,p,h)\in\Fill(F)$ filler data, where for $j\in I$ the parallel pair $p_j$ has dimension
+  $n_j$ and lies at the object $Z_j$ of $\gext E$. For every $j\in I$ let $a_j$ be an object of
+  $\Theta$ and $(U_j,s_j)$ a globular sum structure on $a_j$, and suppose that
+  \[
+    Z_j=\lambda(a_j)\qquad(j\in I).
+  \]
+  \begin{enumerate}
+    \item[(1)] For a table $T$ and $n\ge0$,
+      \[
+        I_{T,n}=\{\,j\in I\mid U_j=T\text{ and }n_j=n\,\},\qquad
+        G^K_{T,n}=\pgen Tn\sqcup I_{T,n}.
+      \]
+    \item[(2)] For $j\in I$, the filler $h_j$ is an $(n_j+1)$-cell of $\gext E'$ at
+      $F(Z_j)=F(\lambda(a_j))$, the vertex of the image cocone $\cimg{(F\circ\lambda)}{s_j}$, and
+      \[
+        \psi_j=\sumcmp{\cimg{(F\circ\lambda)}{s_j}}{\thzCh{\gext E'}{U_j}}(h_j),
+      \]
+      an $(n_j+1)$-cell of $\trepin{\gext E'}{U_j}$.
+    \item[(3)] For $Y\in G^K_{T,n}$, the $(n+1)$-cell $\psi_Y$ of $\trepin{\gext E'}T$ is
+      \[
+        \psi_X=\repcmp FT(\outp X)\quad\text{if }Y=X\in\pgen Tn,\qquad
+        \psi_j\quad\text{if }Y=j\in I_{T,n}.
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:image-cocone}
+  The comparison in~(2) is defined because $\cimg{(F\circ\lambda)}{s_j}$ is the image of a colimit
+  cocone, hence a colimit cocone (Lemma~\ref{lem:image-cocone}).
+\end{proof}
+
+\begin{theorem}[Adjoining fillers of pairs read at objects of $\Theta$]
+  \label{thm:presented-adjoin}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.presents_adjoin,
+    HomotopyHypothesis.Globular.PresentedExt.presents_adjoin_new,
+    HomotopyHypothesis.PresentedComplexes.adjoinOutput_src_tgt}
+  \leanok
+  \uses{def:presented-extension, def:outputs-present, def:globular-functor, def:filler-data,
+    def:is-filling-by, def:globular-sum-structure, def:presented-adjoin-generators,
+    def:pair-at-object, def:table-representable, def:representable-comparison}
+  Let $\gext E$ be a presented extension over $\Theta$ with base $\lambda$, generators $\pgen Tn$ and
+  outputs $\outp X$. Let $F\colon\gext E\to\gext E'$ be a morphism of globular extensions and
+  $K=(I,p,h)\in\Fill(F)$ filler data, where for $j\in I$ the parallel pair $p_j$ has dimension $n_j$
+  and lies at the object $Z_j$ of $\gext E$. For every $j\in I$ let $a_j$ be an object of $\Theta$
+  and $(U_j,s_j)$ a globular sum structure on $a_j$, and suppose that $Z_j=\lambda(a_j)$ for every
+  $j\in I$. Let $I_{T,n}$, $G^K_{T,n}$, $\psi_j$ and $\psi_Y$ be as in
+  Definition~\ref{def:presented-adjoin-generators}.
+  \begin{enumerate}
+    \item[(a)] If $F$ adjoins exactly the fillers of $K$ (Definition~\ref{def:is-filling-by}), then
+      the cells $\psi_Y$, for $Y\in G^K_{T,n}$, present $F\circ\lambda$ over the identity of
+      $\Theta$ (Definition~\ref{def:outputs-present}).
+    \item[(b)] If $F$ adjoins exactly the fillers of $K$, then the cells $\psi_j$, for
+      $j\in I_{T,n}$, present $F$ over $\lambda$. These are the cells $\psi_Y$ of the elements $Y$
+      of $G^K_{T,n}$ that do not lie in the summand $\pgen Tn$.
+    \item[(c)] Let $j\in I$, $m\ge0$, and let $y,y'$ be parallel $m$-cells of
+      $\trepin{\gext E}{U_j}$. If $p_j$ is the pair read at $\lambda(a_j)$ of $(y,y')$ along $s_j$
+      (Definition~\ref{def:pair-at-object}), then $n_j=m$ and
+      \[
+        \src(\psi_j)=\repcmp F{U_j}(y),\qquad \tgt(\psi_j)=\repcmp F{U_j}(y')
+      \]
+      in $\trepin{\gext E'}{U_j}$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{def:filling-one-step, lem:filling-one-step, def:gen-filler,
+    lem:presentation-generator-arity, lem:image-cell-composite, thm:presents-chain,
+    def:id-rel-cellular, def:empty-filler-data, lem:representable-comparison-compose,
+    lem:cell-to-restrict-inv, lem:presents-rename, def:presheaf-hom,
+    lem:representable-comparison-image-cell, lem:image-cocone, lem:chosen-cocone-colimit,
+    lem:colimit-desc, lem:globular-sum-comparison-desc, lem:globular-sum-comparison,
+    def:image-pair, rem:packaged-cells, lem:presents-id-empty}
+  Part~(b) is proved first, since part~(a) uses it.
+
+  (b) Let $P$ be the one-step presentation of $F$ by $K$ (Definition~\ref{def:filling-one-step}),
+  which needs the hypothesis that $F$ adjoins exactly the fillers of $K$. Send a generator $r$ of $P$
+  with index $j$ to $j\in I_{U_j,n_j}$. Every $j\in I$ lies in exactly one set $I_{T,n}$, namely
+  $I_{U_j,n_j}$, so this map is a bijection onto the disjoint union of the sets $I_{T,n}$ by
+  Lemma~\ref{lem:filling-one-step}(1). For a generator $r$ with index $j$,
+  Lemma~\ref{lem:filling-one-step}(2) gives $\gendim r=n_j$, $\arity r=Z_j=\lambda(a_j)$ by the
+  hypothesis on $Z_j$, and the filler $h_j$ of $r$. With the object $a_j$ and the structure
+  $(U_j,s_j)$, the condition of Definition~\ref{def:outputs-present} is the defining equation of
+  $\psi_j$. In the formalization the cell of $r$ is computed rather than compared with $h_j$ as a
+  packaged cell (Remark~\ref{rem:packaged-cells}). By Definition~\ref{def:gen-filler} it is the
+  image of $h_j$ under the leg $\mu_1=\id_{\gext E'}$, which is $h_j$
+  (Lemma~\ref{lem:image-cell-composite}(1)), followed by the transport morphism of the equation of
+  Lemma~\ref{lem:presentation-generator-arity}(1); composed with the transport to
+  $F(\lambda(a_j))$, it is $h_j$ followed by the transport morphism of $F(Z_j)=F(\lambda(a_j))$,
+  which is how $\psi_j$ is defined.
+
+  (a) Apply Theorem~\ref{thm:presents-chain} to the chain of the one-step tower,
+  $\gext E\to\gext E'\to\gext E'\to\cdots$ with steps $F_0=F$ and $F_{\ell+1}=\id_{\gext E'}$ for
+  $\ell\ge0$, and to the bases $\lambda_0=\lambda$ and $\lambda_{\ell+1}=F\circ\lambda$, which satisfy
+  $F_\ell\circ\lambda_\ell=\lambda_{\ell+1}$. Take $G^0_{T,n}=I_{T,n}$ with the cells $\psi_j$, which
+  present $F$ over $\lambda$ by~(b), and $G^{\ell+1}_{T,n}=\varnothing$. The empty family presents
+  $\id_{\gext E'}$ over $F\circ\lambda$: the presentation of the identity
+  (Definition~\ref{def:id-rel-cellular}) has the empty filler data at every step
+  (Definition~\ref{def:empty-filler-data}), hence no generators, and the conditions of
+  Definition~\ref{def:outputs-present} are vacuous. This is the argument of
+  Lemma~\ref{lem:presents-id-empty}, which is stated over $\id_\Theta$ only, so the proof repeats
+  it. The cocone with legs $F$ and
+  $\id_{\gext E'}$ is a colimit (Definition~\ref{def:filling-one-step}(2) and its proof). The theorem gives the cells
+  $\chi_X=\repcmp FT(\outp X)=\psi_X$ and $\chi_{(0,j)}=\repcmp{\id}{U_j}(\psi_j)=\psi_j$, the last
+  equation by Lemma~\ref{lem:representable-comparison-compose}(a) and
+  Lemma~\ref{lem:cell-to-restrict-inv}, and they present $F\circ\lambda$ over $\id_\Theta$. The sets $G^{\ell+1}_{T,n}$ are empty, so $X\mapsto X$ and $(0,j)\mapsto j$ is a
+  bijection from the generator sets of the theorem onto $G^K_{T,n}$ that carries $\chi$ to $\psi$.
+  By Lemma~\ref{lem:presents-rename}, the cells $\psi_Y$ present $F\circ\lambda$ over $\id_\Theta$.
+
+  (c) Write $\zeta=\sumcmp{\thzCh{\gext E}{U_j}}{\cimg\lambda{s_j}}$. The pair $p_j$ read at
+  $\lambda(a_j)$ has dimension $m$ and source $\zeta(y)$, so $n_j=m$. By
+  Definition~\ref{def:filler-data}, $h_j$ is a filler of the image pair $F(p_j)$
+  (Definition~\ref{def:image-pair}), so $\src(h_j)=F(\zeta(y))$. The comparison
+  $\sumcmp{\cimg{(F\circ\lambda)}{s_j}}{\thzCh{\gext E'}{U_j}}$ is a morphism of presheaves, hence
+  commutes with the restrictions along the face maps that give sources
+  (Definition~\ref{def:presheaf-hom}), and
+  \[
+    \src(\psi_j)=\sumcmp{\cimg{(F\circ\lambda)}{s_j}}{\thzCh{\gext E'}{U_j}}\bigl(F(\zeta(y))\bigr).
+  \]
+  The image $\cimg\lambda{s_j}$ is a globular sum of $U_j$ in $\gext E$
+  (Lemma~\ref{lem:image-cocone}). The cocones $\cimg F{(\cimg\lambda{s_j})}$ and
+  $\cimg{(F\circ\lambda)}{s_j}$ have the same legs, by Lemma~\ref{lem:image-cell-composite}(2), hence
+  the same mediating morphism to $\thzCh{\gext E'}{U_j}$ (Lemma~\ref{lem:colimit-desc}), so their
+  comparisons with $\thzCh{\gext E'}{U_j}$ agree
+  (Lemma~\ref{lem:globular-sum-comparison-desc}(b)).
+  Lemma~\ref{lem:representable-comparison-image-cell}, applied to $F$, this globular sum and the cell
+  $\zeta(y)$, identifies the right side with
+  $\repcmp F{U_j}\bigl(\sumcmp{\cimg\lambda{s_j}}{\thzCh{\gext E}{U_j}}(\zeta(y))\bigr)$, read in
+  $\trepin{\gext E'}{U_j}$ (Lemma~\ref{lem:cell-to-restrict-inv}). The chosen cocone
+  $\thzCh{\gext E}{U_j}$ is a colimit cocone (Lemma~\ref{lem:chosen-cocone-colimit}), so by
+  Lemma~\ref{lem:globular-sum-comparison}(b) the composite of the two comparisons is
+  $\sumcmp{\thzCh{\gext E}{U_j}}{\thzCh{\gext E}{U_j}}=\id$, and $\src(\psi_j)=\repcmp F{U_j}(y)$. The
+  target is treated in the same way. Part~(c) does not use the hypothesis that $F$ adjoins exactly the
+  fillers of $K$.
+\end{proof}
+
+\begin{definition}[The presented extension obtained by adjoining fillers]
+  \label{def:presented-adjoin}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.adjoin,
+    HomotopyHypothesis.Globular.PresentedExt.adjoinHom}
+  \leanok
+  \uses{def:presented-extension, def:presented-cellular-hom, def:filler-data, def:is-filling-by,
+    def:globular-sum-structure, def:presented-adjoin-generators}
+  Let $\gext E$ be a presented extension over $\Theta$ with base $\lambda$, generators $\pgen Tn$ and
+  outputs $\outp X$. Let $F\colon\gext E\to\gext E'$ be a morphism of globular extensions and
+  $K=(I,p,h)\in\Fill(F)$ filler data such that $F$ adjoins exactly the fillers of $K$, where for
+  $j\in I$ the pair $p_j$ lies at the object $Z_j$ of $\gext E$. For every $j\in I$ let $a_j$ be an
+  object of $\Theta$ and $(U_j,s_j)$ a globular sum structure on $a_j$, and suppose that
+  $Z_j=\lambda(a_j)$ for every $j\in I$. Let $G^K_{T,n}$ and $\psi_Y$ be as in
+  Definition~\ref{def:presented-adjoin-generators}.
+  \begin{enumerate}
+    \item[(1)] The presented extension $\padjoin{\gext E}K$ is the globular extension $\gext E'$ with
+      base $F\circ\lambda$, generators $G^K_{T,n}$ and outputs $\psi_Y$.
+    \item[(2)] Let $\gamma^K\colon\pgen Tn\to G^K_{T,n}$ be the inclusion of the first summand. The
+      pair $(F,\gamma^K)$ is a cellular morphism of presented extensions
+      $\gext E\to\padjoin{\gext E}K$ (Definition~\ref{def:presented-cellular-hom}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:presented-adjoin}
+  (1) The outputs $\psi_Y$ present $F\circ\lambda$ over $\id_\Theta$ by
+  Theorem~\ref{thm:presented-adjoin}(a), which is the condition of
+  Definition~\ref{def:presented-extension}.
+
+  (2) The pair $(F,\gamma^K)$ is a morphism of presented extensions
+  (Definition~\ref{def:presented-hom}): $F\circ\lambda$ is the base of $\padjoin{\gext E}K$, the
+  inclusion $\gamma^K$ is injective, and $\psi_{\gamma^K(X)}=\repcmp FT(\outp X)$ by
+  Definition~\ref{def:presented-adjoin-generators}(3). Its new generators, the elements of
+  $G^K_{T,n}$ that are not of the form $\gamma^K(X)$, are the indices $j\in I_{T,n}$, and their outputs
+  $\psi_j$ present $F$ over $\lambda$ by Theorem~\ref{thm:presented-adjoin}(b). So the morphism is
+  cellular.
+\end{proof}
+
+\begin{remark}[Encoding of the adjoined generators]
+  \label{rem:presented-adjoin}
+  In the formalization the generators of $\padjoin{\gext E}K$ are an inductive family indexed by the
+  table and the dimension, with one constructor for the generators $X$ of $\gext E$ and one for the
+  indices $j\in I$; the constructor for $j$ produces a generator of table $U_j$ and dimension
+  $n_j$. The set $I_{T,n}$ is therefore never formed as a subset of $I$, and the output of $j$ is
+  $\psi_j$ itself, with no transport along the equations $U_j=T$ and $n_j=n$. The one transport that
+  remains is in $\psi_j$: the filler $h_j$ lies at $F(Z_j)$ and the image cocone at
+  $F(\lambda(a_j))$, so $h_j$ is followed by the transport morphism of the equation
+  $F(Z_j)=F(\lambda(a_j))$ (Remark~\ref{rem:transport}). In part~(c) of Theorem~\ref{thm:presented-adjoin} the equation
+  $n_j=m$ does not hold by definition, so its two equations are stated as equations of pairs
+  formed by a dimension and a cell. The new generators of a step that adjoins fillers are the
+  indices of $K$, not the pairs they fill. Part~(c) names the pair of
+  cells of $\trepin{\gext E'}{U_j}$ that the output of $j$ fills when $p_j$ is read from a pair of
+  cells of $\trepin{\gext E}{U_j}$.
+\end{remark}
+
+\subsection{Colimits of chains of cellular morphisms}
+
+A chain of cellular morphisms of presented extensions has a colimit that is again a presented
+extension. Its generators are those of the first extension together with the new generators of
+every step.
+
+\begin{definition}[Generators and outputs of the colimit of a chain]
+  \label{def:presented-colimit-generators}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.ColimGen,
+    HomotopyHypothesis.Globular.PresentedExt.colimOutput,
+    HomotopyHypothesis.Globular.PresentedExt.colimLegGen}
+  \leanok
+  \uses{def:presented-extension, def:presented-cellular-hom, def:chain-of-steps, def:chain-cocone,
+    def:ext-cat, def:table-representable, def:representable-comparison, def:cell-to-restrict}
+  For every $n\ge0$ let $\gext E_n$ be a presented extension over $\Theta$ with base $\lambda_n$,
+  generators $\pgenof nTk$ and outputs $\outp X$, and let
+  $(\varpi_n,\gamma_n)\colon\gext E_n\to\gext E_{n+1}$ be a cellular morphism of presented
+  extensions (Definition~\ref{def:presented-cellular-hom}), with new generators
+  $\newgens{\varpi_n}Tk$. Let $d$ be a cocone with vertex $\gext L$ and legs
+  $d_n\colon\gext E_n\to\gext L$ under the chain of the stages and steps $(\gext E_n,\varpi_n)_n$ in
+  $\Ext$ (Definitions~\ref{def:chain-of-steps} and~\ref{def:chain-cocone}).
+  \begin{enumerate}
+    \item[(1)] For a table $T$ and $k\ge0$,
+      \[
+        G^\infty_{T,k}=\pgenof 0Tk\sqcup\{(n,X')\mid n\ge0,\ X'\in\newgens{\varpi_n}Tk\}.
+      \]
+    \item[(2)] For $Y\in G^\infty_{T,k}$, the $(k+1)$-cell $\chi_Y$ of $\trepin{\gext L}T$ is
+      \[
+        \chi_X=\repcmp{d_0}T(\outp X)\quad(X\in\pgenof 0Tk),\qquad
+        \chi_{(n,X')}=\repcmp{d_{n+1}}T(\outp{X'})\quad(X'\in\newgens{\varpi_n}Tk).
+      \]
+    \item[(3)] The maps $\gamma^\infty_n\colon\pgenof nTk\to G^\infty_{T,k}$, for $n\ge0$, are defined by
+      recursion on $n$: $\gamma^\infty_0(X)=X$, and for $X'\in\pgenof{n+1}Tk$,
+      \[
+        \gamma^\infty_{n+1}(X')=
+        \begin{cases}
+          \gamma^\infty_n(X)&\text{if }X'=\gamma_n(X)\text{ for some }X\in\pgenof nTk,\\
+          (n,X')&\text{otherwise.}
+        \end{cases}
+      \]
+      The generator $X$ in the first case is unique, because $\gamma_n$ is injective.
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Colimits of chains of cellular morphisms]
+  \label{thm:presented-colimit}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.presents_colim,
+    HomotopyHypothesis.Globular.PresentedExt.colimLegGen_output,
+    HomotopyHypothesis.PresentedComplexes.colimLeg_gen_surjective}
+  \leanok
+  \uses{def:presented-extension, def:presented-cellular-hom, def:outputs-present,
+    def:chain-of-steps, def:chain-cocone, def:chain-colimit, def:ext-cat,
+    def:presented-colimit-generators}
+  For every $n\ge0$ let $\gext E_n$ be a presented extension over $\Theta$ with base $\lambda_n$,
+  generators $\pgenof nTk$ and outputs $\outp X$, and let
+  $(\varpi_n,\gamma_n)\colon\gext E_n\to\gext E_{n+1}$ be a cellular morphism of presented
+  extensions. Let $d$ be a colimit cocone with vertex $\gext L$ and legs $d_n$ under the chain of the
+  stages and steps $(\gext E_n,\varpi_n)_n$ in $\Ext$ (Definitions~\ref{def:chain-of-steps}
+  and~\ref{def:chain-colimit}). Let $G^\infty_{T,k}$, $\chi_Y$ and $\gamma^\infty_n$ be as in
+  Definition~\ref{def:presented-colimit-generators}.
+  \begin{enumerate}
+    \item[(a)] The cells $\chi_Y$, for $Y\in G^\infty_{T,k}$, present $d_0\circ\lambda_0$ over the
+      identity of $\Theta$ (Definition~\ref{def:outputs-present}). So $\gext L$ with base
+      $d_0\circ\lambda_0$, generators $G^\infty_{T,k}$ and outputs $\chi_Y$ is a presented extension
+      over $\Theta$.
+    \item[(b)] For every $n\ge0$,
+      \[
+        d_n\circ\lambda_n=d_0\circ\lambda_0,
+      \]
+      the maps $\gamma^\infty_n$ are injective, and $\chi_{\gamma^\infty_n(X)}=\repcmp{d_n}T(\outp X)$ for every
+      table $T$, every $k\ge0$ and every $X\in\pgenof nTk$. These are the conditions for the pair
+      $(d_n,\gamma^\infty_n)$ to be a morphism of presented extensions from $\gext E_n$ to the presented
+      extension of~(a).
+    \item[(c)] For every table $T$, every $k\ge0$ and every $Y\in G^\infty_{T,k}$, there are $n\ge0$
+      and $X\in\pgenof nTk$ with $\gamma^\infty_n(X)=Y$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:presents-chain, lem:representable-comparison-compose, lem:cell-of-restrict-map,
+    lem:cell-to-restrict-comp, lem:cell-to-restrict-inv, def:presented-hom,
+    def:presented-cellular-hom, def:chain-cocone}
+  (a) Apply Theorem~\ref{thm:presents-chain} to $\gext E_0$, the chain of the stages and steps
+  $(\gext E_n,\varpi_n)_n$, whose object at $0$ is $\gext E_0$, the bases $\lambda_n$ and the colimit
+  cocone $d$. The bases satisfy $\varpi_n\circ\lambda_n=\lambda_{n+1}$, the first condition of
+  Definition~\ref{def:presented-hom} for $(\varpi_n,\gamma_n)$. Take $G^n_{T,k}=\newgens{\varpi_n}Tk$
+  with the cells $\outp{X'}$. They present $\varpi_n$ over $\lambda_n$ because $(\varpi_n,\gamma_n)$ is
+  cellular (Definition~\ref{def:presented-cellular-hom}). The generator sets and the cells that the
+  theorem produces are $G^\infty_{T,k}$ and $\chi_Y$, by definition.
+
+  (b) First, $d_n\circ\lambda_n=d_0\circ\lambda_0$ by induction on $n$: the cocone equation
+  $d_{n+1}\circ\varpi_n=d_n$ (Definition~\ref{def:chain-cocone}) gives
+  $d_{n+1}\circ\lambda_{n+1}=d_{n+1}\circ\varpi_n\circ\lambda_n=d_n\circ\lambda_n$.
+
+  Next, $\gamma^\infty_n$ is injective, by induction on $n$. An auxiliary induction shows that $\gamma^\infty_n(X)$
+  lies in the summand $\pgenof 0Tk$ or is a pair $(m,X')$ with $m<n$. Let
+  $\gamma^\infty_{n+1}(X'_1)=\gamma^\infty_{n+1}(X'_2)$, and split into cases. If $X'_1=\gamma_n(X_1)$ and
+  $X'_2=\gamma_n(X_2)$, then $\gamma^\infty_n(X_1)=\gamma^\infty_n(X_2)$, so $X_1=X_2$ by the induction hypothesis and
+  $X'_1=X'_2$. If neither is of the form $\gamma_n(X)$, then $(n,X'_1)=(n,X'_2)$. If only $X'_1$ is of
+  this form, then $\gamma^\infty_n(X_1)=(n,X'_2)$, which the auxiliary statement excludes.
+
+  Finally, $\chi_{\gamma^\infty_n(X)}=\repcmp{d_n}T(\outp X)$, by induction on $n$. For $n=0$ this is the
+  definition of $\chi$. Let $X'\in\pgenof{n+1}Tk$. If $X'$ is new, it is the definition of
+  $\chi_{(n,X')}$. If $X'=\gamma_n(X)$, then
+  \[
+    \chi_{\gamma^\infty_{n+1}(X')}=\chi_{\gamma^\infty_n(X)}=\repcmp{d_n}T(\outp X)
+    =\repcmp{d_{n+1}}T\bigl(\repcmp{\varpi_n}T(\outp X)\bigr)
+    =\repcmp{d_{n+1}}T(\outp{X'}),
+  \]
+  by the induction hypothesis, then by $d_n=d_{n+1}\circ\varpi_n$ and
+  Lemma~\ref{lem:representable-comparison-compose}(b), and last by the output condition of
+  Definition~\ref{def:presented-hom} for $(\varpi_n,\gamma_n)$. In the third equation the inner
+  cell is read in $\trepin{\gext E_{n+1}}T$; applying $\repcmp{d_{n+1}}T$ after this reading is
+  applying the restriction of $\repcmp{d_{n+1}}T$ before it (Lemma~\ref{lem:cell-of-restrict-map}),
+  and reading back along $\varpi_n$ and then along $d_{n+1}$ is reading back along
+  $d_{n+1}\circ\varpi_n$ (Lemmas~\ref{lem:cell-to-restrict-comp}(2)
+  and~\ref{lem:cell-to-restrict-inv}).
+
+  (c) By cases on $Y$. An element $X$ of the summand $\pgenof 0Tk$ is $\gamma^\infty_0(X)$. A pair $(n,X')$ is
+  $\gamma^\infty_{n+1}(X')$, since $X'$ is not of the form $\gamma_n(X)$.
+\end{proof}
+
+\begin{definition}[The colimit of a chain of cellular morphisms]
+  \label{def:presented-colimit}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.colim,
+    HomotopyHypothesis.Globular.PresentedExt.colimLeg}
+  \leanok
+  \uses{def:presented-extension, def:presented-hom, def:presented-cellular-hom, def:chain-of-steps,
+    def:chain-colimit, def:presented-colimit-generators}
+  For every $n\ge0$ let $\gext E_n$ be a presented extension over $\Theta$ with base $\lambda_n$, and
+  let $(\varpi_n,\gamma_n)\colon\gext E_n\to\gext E_{n+1}$ be a cellular morphism of presented
+  extensions. Let $d$ be a colimit cocone with vertex $\gext L$ and legs $d_n$ under the chain of the
+  stages and steps $(\gext E_n,\varpi_n)_n$ in $\Ext$. The \emph{colimit} of the chain along $d$ is the
+  presented extension $\gext E_\infty$ given by $\gext L$ with base $d_0\circ\lambda_0$, generators
+  $G^\infty_{T,k}$ and outputs $\chi_Y$ (Definition~\ref{def:presented-colimit-generators}). Its
+  \emph{legs} are the morphisms of presented extensions $(d_n,\gamma^\infty_n)\colon\gext E_n\to\gext E_\infty$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:presented-colimit}
+  The outputs $\chi_Y$ present $d_0\circ\lambda_0$ over $\id_\Theta$ by
+  Theorem~\ref{thm:presented-colimit}(a), and the legs are morphisms of presented extensions by
+  Theorem~\ref{thm:presented-colimit}(b).
+\end{proof}
+
+\begin{lemma}[The legs of the colimit are compatible with the steps]
+  \label{lem:presented-colimit-steps}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.colimLeg_gen_succ,
+    HomotopyHypothesis.Globular.PresentedExt.colimLeg_map_succ}
+  \leanok
+  \uses{def:presented-colimit, def:presented-cellular-hom, def:chain-of-steps, def:chain-colimit}
+  For every $n\ge0$ let $\gext E_n$ be a presented extension over $\Theta$, and let
+  $(\varpi_n,\gamma_n)\colon\gext E_n\to\gext E_{n+1}$ be a cellular morphism of presented extensions.
+  Let $d$ be a colimit cocone with vertex $\gext L$ and legs $d_n$ under the chain of the stages and
+  steps $(\gext E_n,\varpi_n)_n$ in $\Ext$, and let $(d_n,\gamma^\infty_n)$ be the legs of the colimit
+  $\gext E_\infty$ (Definition~\ref{def:presented-colimit}). Then for every $n\ge0$,
+  \[
+    \gamma^\infty_{n+1}\circ\gamma_n=\gamma^\infty_n\qquad\text{and}\qquad d_{n+1}\circ\varpi_n=d_n.
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:presented-colimit-generators, def:chain-cocone, def:presented-hom}
+  For a generator $X$ of $\gext E_n$, the generator $\gamma_n(X)$ is of the form $\gamma_n(X'')$, and the
+  generator $X''$ with $\gamma_n(X'')=\gamma_n(X)$ is $X$, because $\gamma_n$ is injective
+  (Definition~\ref{def:presented-hom}). So $\gamma^\infty_{n+1}(\gamma_n(X))=\gamma^\infty_n(X)$ by the first case of
+  Definition~\ref{def:presented-colimit-generators}(3). The second equation is the cocone equation of
+  $d$ (Definition~\ref{def:chain-cocone}) at the step $\varpi_n$.
+\end{proof}
+
+By Lemma~\ref{lem:presented-colimit-steps}, the composite of $(\varpi_n,\gamma_n)$ with the leg
+$(d_{n+1},\gamma^\infty_{n+1})$ has the underlying morphism and the map of generators of the leg
+$(d_n,\gamma^\infty_n)$.
+
+\begin{remark}[Choices and readings in the colimit]
+  \label{rem:presented-colimit}
+  The maps $\gamma^\infty_n$ are defined in the formalization by recursion on $n$, and in the first case of
+  Definition~\ref{def:presented-colimit-generators}(3) the generator $X$ is chosen among the
+  preimages of $X'$ under $\gamma_n$; nothing depends on the choice, since there is at most one
+  preimage. The sets $G^\infty_{T,k}$ and the maps $\gamma^\infty_n$ involve neither the cocone $d$
+  nor its colimit property, and Theorem~\ref{thm:presented-colimit}(c) holds for every chain of
+  cellular morphisms; only the cells $\chi_Y$ are read through the legs of $d$. The legs of $d$ are
+  given by cases on $n$, so that the leg at $n$ is a morphism out of $\gext E_n$ by definition
+  (Definition~\ref{def:chain-of-steps}).
+
+  The formalization shows that the legs $(d_n,\gamma^\infty_n)$ are morphisms of presented extensions, not
+  that they are cellular, since no later chapter needs a presentation of $d_n$ by the new
+  generators of the later steps. An extension built as the union of a sequence of steps, each of
+  which adjoins fillers, is a presented extension by Theorem~\ref{thm:presented-colimit}. Its leg
+  $(d_n,\gamma^\infty_n)$ is the morphism from the extension built by the first $n$ steps, through
+  which the whole extension is regarded as built on top of that stage.
+\end{remark}
+
+\subsection{Adjoining fillers of pairs of representables}
+
+\begin{definition}[Families of pairs of representables]
+  \label{def:rep-pairs}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.RepPairs,
+    HomotopyHypothesis.Globular.PresentedExt.adjoinPairsPair}
+  \leanok
+  \uses{def:presented-extension, def:table, def:table-representable, def:chosen-cocone,
+    def:pair-at-object, def:parallel-pair, def:chosen-sum-structure}
+  Let $\gext E$ be a presented extension over $\Theta$ with base $\lambda$.
+  \begin{enumerate}
+    \item[(1)] A \emph{family of pairs of representables} of $\gext E$ consists of a set $I$
+      and, for each $i\in I$, a table $U_i$, a number $m_i\ge0$ and parallel $m_i$-cells $y_i$,
+      $y'_i$ of $\trepin{\gext E}{U_i}$. We write it $P=(U_i,m_i,y_i,y'_i)_{i\in I}$.
+    \item[(2)] For $i\in I$, the \emph{pair of $P$ at $i$} is the pair read at
+      $\lambda(\thzSum\Theta{U_i})$ of $(y_i,y'_i)$ along the chosen globular sum structure on
+      $\thzSum\Theta{U_i}$, given by the chosen cocone $\thzCh\Theta{U_i}$
+      (Definitions~\ref{def:chosen-sum-structure} and~\ref{def:pair-at-object}). It is the parallel pair of $\gext E$ of dimension
+      $m_i$ at the object $\lambda(\thzSum\Theta{U_i})$ given by
+      \[
+        p_i=\bigl(\zeta_i(y_i),\zeta_i(y'_i)\bigr),\qquad
+        \zeta_i=\sumcmp{\thzCh{\gext E}{U_i}}{\cimg\lambda{\thzCh\Theta{U_i}}}.
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:chosen-cocone-colimit}
+  The chosen cocone $\thzCh\Theta{U_i}$ is a colimit cocone
+  (Lemma~\ref{lem:chosen-cocone-colimit}), so the table $U_i$ with the legs of this cocone is a
+  globular sum structure on its vertex $\thzSum\Theta{U_i}$
+  (Definition~\ref{def:globular-sum-structure}). Definition~\ref{def:pair-at-object} therefore
+  applies to the parallel cells $y_i$, $y'_i$, and it gives a parallel pair of dimension $m_i$ at
+  $\lambda(\thzSum\Theta{U_i})$.
+\end{proof}
+
+\begin{definition}[The chosen filling of a family of pairs]
+  \label{def:adjoin-pairs-map}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.adjoinPairsTarget,
+    HomotopyHypothesis.Globular.PresentedExt.adjoinPairsMap,
+    HomotopyHypothesis.Globular.PresentedExt.adjoinPairsData}
+  \leanok
+  \uses{def:rep-pairs, def:globular-extension, def:globular-functor, def:filler-data,
+    def:chosen-filling}
+  Let $\gext E$ be a presented extension over $\Theta$ and $P=(U_i,m_i,y_i,y'_i)_{i\in I}$ a
+  family of pairs of representables of $\gext E$, with pairs $p_i$ at $i\in I$
+  (Definition~\ref{def:rep-pairs}). The \emph{chosen filling} of $P$ is the triple
+  $(\gext E'_P,F_P,h)$ given by the chosen filling extension of the family $(p_i)_{i\in I}$ of
+  parallel pairs of the globular extension underlying $\gext E$
+  (Definition~\ref{def:chosen-filling}): the globular extension $\gext E'_P$, the morphism of
+  globular extensions $F_P\colon\gext E\to\gext E'_P$, and the family $h=(h_i)_{i\in I}$ of the
+  chosen fillers $h_i$ of the image pairs $F_P(p_i)$. We write
+  \[
+    K_P=(I,p,h)\in\Fill(F_P)
+  \]
+  for its filler data.
+\end{definition}
+
+\begin{lemma}[The chosen filling adjoins exactly the fillers of its data]
+  \label{lem:adjoin-pairs-map}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.isFillingBy_adjoinPairsData,
+    HomotopyHypothesis.Globular.PresentedExt.adjoinPairsData_pair}
+  \leanok
+  \uses{def:adjoin-pairs-map, def:rep-pairs, def:is-filling-by}
+  Let $\gext E$ be a presented extension over $\Theta$ and $P$ a family of pairs of
+  representables of $\gext E$ indexed by a set $I$, with chosen filling $(\gext E'_P,F_P,h)$ and
+  filler data $K_P$ (Definition~\ref{def:adjoin-pairs-map}). Then $F_P$ adjoins exactly the
+  fillers of $K_P$, and for every $i\in I$ the pair of $K_P$ at $i$ is the pair $p_i$ of $P$
+  at $i$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:chosen-filling, def:adjoin-pairs-map}
+  The chosen filling extension of a family of parallel pairs is chosen such that its morphism
+  adjoins exactly the fillers of its filler data (Definition~\ref{def:chosen-filling}); by
+  Definition~\ref{def:adjoin-pairs-map}, these are $F_P$ and $K_P$. The second claim holds by the
+  definition of $K_P$.
+\end{proof}
+
+\begin{definition}[The extension adjoining fillers of a family of pairs]
+  \label{def:adjoin-pairs}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.adjoinPairs,
+    HomotopyHypothesis.Globular.PresentedExt.adjoinPairsHom,
+    HomotopyHypothesis.Globular.PresentedExt.adjoinPairsNew}
+  \leanok
+  \uses{def:rep-pairs, def:adjoin-pairs-map, def:presented-adjoin, def:presented-cellular-hom,
+    def:chosen-cocone}
+  Let $\gext E$ be a presented extension over $\Theta$ with base $\lambda$, and let
+  $P=(U_i,m_i,y_i,y'_i)_{i\in I}$ be a family of pairs of representables of $\gext E$ with
+  chosen filling $(\gext E'_P,F_P,h)$ and filler data $K_P$
+  (Definitions~\ref{def:rep-pairs} and~\ref{def:adjoin-pairs-map}).
+  \begin{enumerate}
+    \item[(1)] The \emph{extension of $\gext E$ adjoining fillers of $P$} is the presented
+      extension
+      \[
+        \adjpairs{\gext E}P=\padjoin{\gext E}{K_P}
+      \]
+      of Definition~\ref{def:presented-adjoin}(1), formed with the objects
+      $a_i=\thzSum\Theta{U_i}$ of $\Theta$ and the globular sum structures on them given by the
+      chosen cocones $\thzCh\Theta{U_i}$. Its globular extension is $\gext E'_P$ and its base
+      is $F_P\circ\lambda$.
+    \item[(2)] For $i\in I$, the \emph{new generator} $X_i$ of $i$ is the generator of
+      $\adjpairs{\gext E}P$ of arity table $U_i$ and dimension $m_i$ given by the index $i$.
+      For every table $T$ and every $n\ge0$ the generators of $\adjpairs{\gext E}P$ are thus
+      \[
+        \pgenof{\adjpairs{\gext E}P}Tn
+          =\pgenof{\gext E}Tn\sqcup\{X_i\mid i\in I,\ U_i=T,\ m_i=n\}
+      \]
+      (Definition~\ref{def:presented-adjoin-generators}(1)).
+    \item[(3)] The morphism $(F_P,\gamma_P)\colon\gext E\to\adjpairs{\gext E}P$, with
+      $\gamma_P$ the inclusion of the generators of $\gext E$, is the cellular morphism of
+      presented extensions of Definition~\ref{def:presented-adjoin}(2).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:adjoin-pairs-map, lem:chosen-cocone-colimit}
+  Definition~\ref{def:presented-adjoin} asks three things of $K_P$ and of the objects $a_i$. The
+  morphism $F_P$ adjoins exactly the fillers of $K_P$ by Lemma~\ref{lem:adjoin-pairs-map}. The
+  chosen cocone $\thzCh\Theta{U_i}$ is a colimit cocone (Lemma~\ref{lem:chosen-cocone-colimit}),
+  hence a globular sum structure on $a_i$ with table $U_i$. Finally, the pair of $K_P$ at $i$ is
+  $p_i$ (Lemma~\ref{lem:adjoin-pairs-map}), which lies at the object $\lambda(a_i)$ and has
+  dimension $m_i$ by Definition~\ref{def:rep-pairs}(2). So the index $i$ lies in the set
+  $I_{U_i,m_i}$ of Definition~\ref{def:presented-adjoin-generators}(1), and it defines a
+  generator of arity table $U_i$ and dimension $m_i$.
+\end{proof}
+
+\begin{lemma}[Generators and faces after adjoining fillers of a family of pairs]
+  \label{lem:adjoin-pairs}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.adjoinPairsHom_gen,
+    HomotopyHypothesis.Globular.PresentedExt.adjoinPairs_src_output,
+    HomotopyHypothesis.Globular.PresentedExt.adjoinPairs_tgt_output}
+  \leanok
+  \uses{def:adjoin-pairs, def:rep-pairs, def:adjoin-pairs-map, def:repcell-image, def:table-representable}
+  Let $\gext E$ be a presented extension over $\Theta$, and let
+  $P=(U_i,m_i,y_i,y'_i)_{i\in I}$ be a family of pairs of representables of $\gext E$, with
+  chosen filling $(\gext E'_P,F_P,h)$ and cellular morphism
+  $(F_P,\gamma_P)\colon\gext E\to\adjpairs{\gext E}P$ (Definition~\ref{def:adjoin-pairs}).
+  \begin{enumerate}
+    \item[(a)] For every table $T$, every $n\ge0$ and every $X\in\pgenof{\gext E}Tn$, the map
+      $\gamma_P$ sends $X$ to $X$, read as a generator of $\adjpairs{\gext E}P$ in the first
+      summand of its set of generators of arity table $T$ and dimension $n$.
+    \item[(b)] For every $i\in I$, the output of the new generator $X_i$, an $(m_i+1)$-cell of
+      $\trepin{\gext E'_P}{U_i}$, satisfies
+      \[
+        \src(\outp{X_i})=F_P(y_i),\qquad \tgt(\outp{X_i})=F_P(y'_i).
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:presented-adjoin, def:presented-adjoin-generators, def:adjoin-pairs-map}
+  (a) The map $\gamma_P$ is the inclusion of the first summand
+  (Definition~\ref{def:adjoin-pairs}(3)), so this holds by definition.
+
+  (b) By definition the output of $X_i$ is the cell $\psi_i$ of
+  Definition~\ref{def:presented-adjoin-generators}(2) for the filler data $K_P$, and the pair of
+  $K_P$ at $i$ is $p_i$ (Definition~\ref{def:adjoin-pairs-map}), which by
+  Definition~\ref{def:rep-pairs}(2) is the pair read at $\lambda(\thzSum\Theta{U_i})$ of
+  $(y_i,y'_i)$ along the chosen structure; in the formalization both facts hold by definition.
+  This is the hypothesis of
+  Theorem~\ref{thm:presented-adjoin}(c), applied with $j=i$, $m=m_i$, $y=y_i$ and $y'=y'_i$, and
+  the theorem gives $\src(\psi_i)=F_P(y_i)$ and $\tgt(\psi_i)=F_P(y'_i)$. In the formalization
+  Theorem~\ref{thm:presented-adjoin}(c) is an equation between pairs formed by a dimension and a
+  cell. Here the dimension of $p_i$ is $m_i$ by definition, so the equation of second components
+  is an equation of cells, which is the statement.
+\end{proof}
+
+\begin{remark}[The one choice, and where the pairs are read]
+  \label{rem:adjoin-pairs}
+  The chosen filling extension of Definition~\ref{def:chosen-filling}, which gives the chosen
+  filling of Definition~\ref{def:adjoin-pairs-map}, is the only choice that the construction of
+  $\adjpairs{\gext E}P$ makes. Every later statement uses only the two properties of
+  Lemma~\ref{lem:adjoin-pairs-map}, and never the particular extension built in the proof of
+  Theorem~\ref{thm:filling-exists}.
+
+  A pair $(y,y')$ of $\trepin{\gext E}U$ is first moved to the object
+  $\lambda(\thzSum\Theta U)$, because the generators of a presented extension are presented with
+  globular sum structures on objects of $\Theta$ (Definition~\ref{def:presented-extension}).
+  Lemma~\ref{lem:adjoin-pairs}(b) shows that nothing is lost, since the output of the new
+  generator goes from $F_P(y)$ to $F_P(y')$ in the representable of $U$ over the new extension.
+
+  In the formalization the generators of $\adjpairs{\gext E}P$ form a family of sets defined
+  inductively, as in Remark~\ref{rem:presented-adjoin}. The new generator $X_i$ is a generator of
+  arity table $U_i$ and dimension $m_i$ by definition, and no transport along an equation of
+  tables occurs.
+\end{remark}
+
+\subsection{The chosen colimit of a chain}
+
+\begin{definition}[The chosen colimit cocone of a chain]
+  \label{def:chosen-chain-cocone}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.chosenColimExt,
+    HomotopyHypothesis.Globular.PresentedExt.chosenColimCocone}
+  \leanok
+  \uses{def:presented-extension, def:presented-cellular-hom, def:chain-of-steps,
+    def:chain-cocone, def:chain-colimit, def:ext-cat}
+  For every $n\ge0$ let $\gext E_n$ be a presented extension over $\Theta$, and let
+  $(\varpi_n,\gamma_n)\colon\gext E_n\to\gext E_{n+1}$ be a cellular morphism of presented
+  extensions. The \emph{chosen colimit cocone} of the chain is a colimit cocone $d$ under the
+  chain of the stages and steps $(\gext E_n,\varpi_n)_n$ in $\Ext$
+  (Definitions~\ref{def:chain-of-steps} and~\ref{def:chain-colimit}), chosen once and for all. We
+  write $\gext L$ for its vertex and $d_n\colon\gext E_n\to\gext L$ for its legs.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:chain-ext-colimit}
+  The chain of the stages and steps has a colimit cocone in $\Ext$ by
+  Theorem~\ref{thm:chain-ext-colimit}(1), and the axiom of choice selects one.
+\end{proof}
+
+\begin{lemma}[The chosen colimit cocone is a colimit]
+  \label{lem:chosen-chain-cocone}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.chosenColimCocone_isColimit}
+  \leanok
+  \uses{def:chosen-chain-cocone, def:chain-colimit}
+  For every $n\ge0$ let $\gext E_n$ be a presented extension over $\Theta$, and let
+  $(\varpi_n,\gamma_n)\colon\gext E_n\to\gext E_{n+1}$ be a cellular morphism of presented
+  extensions. The chosen colimit cocone of the chain is a colimit cocone under the chain of the
+  stages and steps $(\gext E_n,\varpi_n)_n$ in $\Ext$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:chain-ext-colimit}
+  The cocone was chosen among the colimit cocones, which exist by
+  Theorem~\ref{thm:chain-ext-colimit}(1).
+\end{proof}
+
+\begin{definition}[The chosen colimit of a chain of cellular morphisms]
+  \label{def:chosen-chain-colimit}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.chosenColim,
+    HomotopyHypothesis.Globular.PresentedExt.chosenColimLeg}
+  \leanok
+  \uses{def:chosen-chain-cocone, def:presented-colimit, def:presented-hom,
+    def:presented-cellular-hom}
+  For every $n\ge0$ let $\gext E_n$ be a presented extension over $\Theta$ with base
+  $\lambda_n$, and let $(\varpi_n,\gamma_n)\colon\gext E_n\to\gext E_{n+1}$ be a cellular morphism
+  of presented extensions. Let $d$ be the chosen colimit cocone of the chain, with vertex
+  $\gext L$ and legs $d_n$ (Definition~\ref{def:chosen-chain-cocone}).
+  \begin{enumerate}
+    \item[(1)] The \emph{chosen colimit} of the chain is the colimit $\gext E_\infty$ of the
+      chain along $d$ (Definition~\ref{def:presented-colimit}): the globular extension $\gext L$
+      with base $d_0\circ\lambda_0$ and the generators and outputs of
+      Definition~\ref{def:presented-colimit-generators}.
+    \item[(2)] For $n\ge0$, the \emph{leg} of the chosen colimit at $n$ is the morphism of
+      presented extensions
+      \[
+        (d_n,\gamma^\infty_n)\colon\gext E_n\to\gext E_\infty
+      \]
+      of Definition~\ref{def:presented-colimit}, where $\gamma^\infty_n$ is the map of
+      generators of Definition~\ref{def:presented-colimit-generators}(3).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:chosen-chain-cocone, thm:presented-colimit}
+  Definition~\ref{def:presented-colimit} needs a colimit cocone, and the chosen cocone is one by
+  Lemma~\ref{lem:chosen-chain-cocone}. The legs are morphisms of presented extensions by
+  Theorem~\ref{thm:presented-colimit}(b).
+\end{proof}
+
+\begin{remark}[The colimit cocone is chosen once]
+  \label{rem:chosen-chain-colimit}
+  As with the chosen filling, the choice of the colimit cocone is made
+  once, and the later sections use only its colimit property
+  (Lemma~\ref{lem:chosen-chain-cocone}) and the results on colimits of chains of cellular
+  morphisms (Theorem~\ref{thm:presented-colimit} and Lemma~\ref{lem:presented-colimit-steps}).
+\end{remark}

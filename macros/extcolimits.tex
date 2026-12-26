@@ -1,0 +1,40 @@
+% Macros added for arrow triples and directed sets (Prerequisites chapter) and for the colimits
+% of diagrams of globular extensions (Globular chapter), which use them.
+% Each macro is the notation fixed in the section named in its comment; the notation subsections
+% of the conventions chapter list them (sec:notation-prerequisites for the first two groups). The
+% sections also use \chain, \chcomp (macros/prerequisites.tex) for a chain and the composites of
+% its steps.
+
+% Arrow triples (Section "Arrow triples"): C and D small categories, G : C -> D a functor.
+% The subscript star of \armap is also that of \modpush (macros/models.tex), the presentation
+% pushed along an isomorphism; no section uses both.
+\newcommand{\Ar}[1]{\mathrm{Ar}(#1)}                   % \Ar{\cat C}: the set of arrow triples (a, b, f) of C, with f : a -> b
+\newcommand{\armap}[1]{{#1}_{*}}                       % \armap{G}: the map Ar(C) -> Ar(D) of G, (a, b, f) |-> (G(a), G(b), G(f))
+
+% Directed sets (Section "Directed sets"): I a directed set, \chain{X} a chain in a category C.
+% \chdiag is applied to a chain and to a cocone under a chain, as \mapc (macros/prerequisites.tex)
+% is applied to cocones.
+\newcommand{\dircat}[1]{\underline{#1}}                % \dircat{I}: the category of I, with exactly one morphism i -> j when i <= j and none otherwise; \dircat{\mathbb N} for the natural numbers
+\newcommand{\chdiag}[1]{\operatorname{dg}(#1)}         % \chdiag{\chain{X}}: the diagram \dircat{\mathbb N} -> C of the chain, n |-> X_n, (n <= m) |-> \chcomp{x}{n}{m}; \chdiag{\gamma}: the cocone under it with the vertex and the legs of a cocone \gamma under the chain
+\newcommand{\chundiag}[1]{\operatorname{ch}(#1)}       % \chundiag{\delta}: the cocone under the chain with the vertex and the legs of a cocone \delta under \chdiag{\chain{X}}
+
+% Colimits of diagrams of globular extensions (Section "Colimits of diagrams of globular
+% extensions", sec:ext-colimits, the last section of the Globular chapter; rows in
+% sec:notation-globular): I a directed set and \gext E : \dircat{I} -> \Ext a diagram of globular
+% extensions over I, with stages \gext E_i and morphisms F_{ij} : \gext E_i -> \gext E_j for
+% i <= j. The section also uses \Ar and \armap above for the arrow triples of a stage and the
+% images (F_{ij})_* of arrow triples. \eclass renders as \chcls (macros/prerequisites.tex), the
+% class in the objectwise colimit of a chain of presheaves, which is a different notion; no
+% section uses both. \ecsrc and \ectgt take no argument, as \parpair (macros/freemodels.tex):
+% \ecsrc(\alpha). \ecolim and \ecleg are the colimit category and its legs constructed in the
+% section; an arbitrary cocone under \gext E is written \lambda, with legs \lambda_i and vertex
+% \gext L, with no macro.
+\newcommand{\ecobj}{\mathrm{Ob}_{\infty}}              % \ecobj: the set of object classes of \gext E, the classes \eclass{i}{x} of the pairs of i \in I and an object x of \gext E_i
+\newcommand{\ecarr}{\mathrm{Ar}_{\infty}}              % \ecarr: the set of arrow classes of \gext E, the classes \eclass{i}{t} of the pairs of i \in I and an arrow triple t of \gext E_i
+\newcommand{\eclass}[2]{[#1,#2]}                       % \eclass{i}{x}: the class of the pair (i, x), for x an object or an arrow triple of \gext E_i; \eclass{i}{f} = \eclass{i}{(a,b,f)} for a morphism f : a -> b of \gext E_i
+\newcommand{\ecsrc}{s_{\infty}}                        % \ecsrc(\alpha): the source of an arrow class, \ecsrc(\eclass{i}{f}) = \eclass{i}{a} for f : a -> b
+\newcommand{\ectgt}{t_{\infty}}                        % \ectgt(\alpha): the target of an arrow class, \ectgt(\eclass{i}{f}) = \eclass{i}{b} for f : a -> b
+\newcommand{\ecolim}{\mathcal{L}_{\infty}}             % \ecolim: the colimit category of \gext E, with the object classes as objects; also the globular extension formed by it
+\newcommand{\ecleg}[1]{\lambda^{\infty}_{#1}}          % \ecleg{i}: the leg \gext E_i -> \ecolim at i, x |-> \eclass{i}{x}, a functor and a morphism of globular extensions
+\newcommand{\eclegs}{\lambda^{\infty}}                 % \eclegs: the cocone of the legs \ecleg{i}, under \gext E in \Ext, with vertex \ecolim
+\newcommand{\ehom}[1]{[#1]}                            % \ehom{f}: for a morphism f : a -> b of \gext E_k and objects q, q' of \ecolim with \ecleg{k}(a) = q and \ecleg{k}(b) = q', the morphism q -> q' with arrow class \eclass{k}{f}

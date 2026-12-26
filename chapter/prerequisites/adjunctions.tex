@@ -1,0 +1,321 @@
+% Lean: HomotopyHypothesis/Prerequisites/Adjunction.lean.
+\section{Adjunctions}
+\label{sec:adjunctions}
+
+An adjunction $F\dashv G$ between functors $F\colon\cat C\to\cat D$ and
+$G\colon\cat D\to\cat C$ is given here by bijections
+$\Hom_{\cat D}(F(X),Y)\to\Hom_{\cat C}(X,G(Y))$ natural in $X$ and in $Y$
+(Definition~\ref{def:adjunction} and Remark~\ref{rem:adjunction}); their inverses are
+then natural as well (Lemma~\ref{lem:adjunction-inverse-natural}). The unit and the
+counit of an adjunction (Definition~\ref{def:adjunction-unit-counit}) determine its
+bijections (Lemma~\ref{lem:adjunction-unit-counit}) and satisfy the triangle identities
+(Lemma~\ref{lem:adjunction-triangle}). Conversely, a unit and a counit that satisfy the
+triangle identities (Definition~\ref{def:unit-counit-adjunction}) give an adjunction
+(Definition~\ref{def:adjunction-of-unit-counit}) whose unit and counit are the given
+ones (Lemma~\ref{lem:adjunction-of-unit-counit}). Chapter~\ref{ch:restriction} uses
+this section for the adjunction between free models and restriction of models
+(Theorem~\ref{thm:free-model-adjunction}).
+
+\begin{definition}[Adjunction]
+  \label{def:adjunction}
+  \lean{HomotopyHypothesis.CategoryTheory.Adjunction}
+  \leanok
+  \uses{def:functor}
+  Let $F\colon\cat C\to\cat D$ and $G\colon\cat D\to\cat C$ be functors. An
+  \emph{adjunction} $F\dashv G$ consists of, for every object $X$ of $\cat C$ and every
+  object $Y$ of $\cat D$, a map
+  \[
+    \varphi_{X,Y}\colon\Hom_{\cat D}(F(X),Y)\to\Hom_{\cat C}(X,G(Y))
+  \]
+  and a map $\psi_{X,Y}\colon\Hom_{\cat C}(X,G(Y))\to\Hom_{\cat D}(F(X),Y)$ inverse to
+  $\varphi_{X,Y}$, such that the maps $\varphi_{X,Y}$ are natural in $X$ and in $Y$:
+  \[
+    \varphi_{X',Y}(g\circ F(f))=\varphi_{X,Y}(g)\circ f
+    \qquad\text{and}\qquad
+    \varphi_{X,Y'}(h\circ g)=G(h)\circ\varphi_{X,Y}(g)
+  \]
+  for all objects $X'$ and $X$ of $\cat C$ and $Y$ and $Y'$ of $\cat D$ and all
+  morphisms $f\colon X'\to X$ of $\cat C$ and $g\colon F(X)\to Y$ and
+  $h\colon Y\to Y'$ of $\cat D$. The functor $F$ is the \emph{left adjoint} and $G$ the
+  \emph{right adjoint}, and $\varphi_{X,Y}(g)$ is the \emph{transpose} of $g$. The maps
+  $\varphi_{X,Y}$ are the \emph{bijections} of the adjunction and the maps $\psi_{X,Y}$
+  its \emph{inverses}.
+\end{definition}
+
+\begin{remark}
+  \label{rem:adjunction}
+  An adjunction is data, the bijections and their inverses, and not a property of $F$
+  and $G$; the inverses are part of the data although the bijections determine them.
+  Being an equivalence of categories, by contrast, is a property of a functor
+  (Remark~\ref{rem:equivalence}). The definition asks for the naturality of the
+  bijections alone. The naturality of the inverses
+  (Lemma~\ref{lem:adjunction-inverse-natural}) is proved from it, not obtained by
+  passing to opposite categories, which the formalization does not define
+  (Section~\ref{sec:foundations}). The other usual form of an adjunction, by a unit and
+  a counit, is Definition~\ref{def:unit-counit-adjunction}.
+\end{remark}
+
+\begin{lemma}[The inverses of an adjunction are natural]
+  \label{lem:adjunction-inverse-natural}
+  \lean{HomotopyHypothesis.CategoryTheory.Adjunction.transposeInv_naturality_left,
+    HomotopyHypothesis.CategoryTheory.Adjunction.transposeInv_naturality_right}
+  \leanok
+  \uses{def:adjunction}
+  Let $F\dashv G$ be an adjunction between functors $F\colon\cat C\to\cat D$ and
+  $G\colon\cat D\to\cat C$, with bijections $\varphi_{X,Y}$ and inverses $\psi_{X,Y}$.
+  Then
+  \[
+    \psi_{X',Y}(k\circ f)=\psi_{X,Y}(k)\circ F(f)
+    \qquad\text{and}\qquad
+    \psi_{X,Y'}(G(h)\circ k)=h\circ\psi_{X,Y}(k)
+  \]
+  for all objects $X'$ and $X$ of $\cat C$ and $Y$ and $Y'$ of $\cat D$ and all
+  morphisms $f\colon X'\to X$ and $k\colon X\to G(Y)$ of $\cat C$ and
+  $h\colon Y\to Y'$ of $\cat D$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:adjunction}
+  \leanok
+  Since $\psi_{X',Y}$ is inverse to $\varphi_{X',Y}$ (Definition~\ref{def:adjunction}),
+  an equation $\varphi_{X',Y}(g)=k'$ gives $g=\psi_{X',Y}(k')$, and in the same way for
+  the other pairs of objects. For the first equation, the naturality of the bijections
+  in $X$, applied to $f$ and to $\psi_{X,Y}(k)\colon F(X)\to Y$, gives
+  \[
+    \varphi_{X',Y}(\psi_{X,Y}(k)\circ F(f))=\varphi_{X,Y}(\psi_{X,Y}(k))\circ f
+      =k\circ f,
+  \]
+  so $\psi_{X',Y}(k\circ f)=\psi_{X,Y}(k)\circ F(f)$. For the second, the naturality
+  in $Y$, applied to $h$ and to $\psi_{X,Y}(k)$, gives
+  $\varphi_{X,Y'}(h\circ\psi_{X,Y}(k))=G(h)\circ\varphi_{X,Y}(\psi_{X,Y}(k))
+  =G(h)\circ k$, so $\psi_{X,Y'}(G(h)\circ k)=h\circ\psi_{X,Y}(k)$.
+\end{proof}
+
+\begin{definition}[Unit and counit of an adjunction]
+  \label{def:adjunction-unit-counit}
+  \lean{HomotopyHypothesis.CategoryTheory.Adjunction.unit,
+    HomotopyHypothesis.CategoryTheory.Adjunction.counit}
+  \leanok
+  \uses{def:adjunction, def:nat-trans, def:functor}
+  Let $F\dashv G$ be an adjunction between functors $F\colon\cat C\to\cat D$ and
+  $G\colon\cat D\to\cat C$, with bijections $\varphi_{X,Y}$ and inverses $\psi_{X,Y}$.
+  Its \emph{unit} is the natural transformation $\eta\colon\id_{\cat C}\natto G\circ F$
+  with components
+  \[
+    \eta_X=\varphi_{X,F(X)}(\id_{F(X)})\colon X\to G(F(X)),
+  \]
+  and its \emph{counit} is the natural transformation
+  $\varepsilon\colon F\circ G\natto\id_{\cat D}$ with components
+  \[
+    \varepsilon_Y=\psi_{G(Y),Y}(\id_{G(Y)})\colon F(G(Y))\to Y.
+  \]
+\end{definition}
+
+\begin{proof}
+  \uses{def:adjunction, lem:adjunction-inverse-natural, def:nat-trans, def:category}
+  \leanok
+  The construction is well defined: $\eta$ and $\varepsilon$ are natural
+  (Definition~\ref{def:nat-trans}). Let $f\colon X\to X'$ be a morphism of $\cat C$. By
+  the naturality of the bijections in $X$ (Definition~\ref{def:adjunction}) and the
+  identity laws of Definition~\ref{def:category},
+  \[
+    \eta_{X'}\circ f=\varphi_{X',F(X')}(\id_{F(X')})\circ f
+      =\varphi_{X,F(X')}(\id_{F(X')}\circ F(f))=\varphi_{X,F(X')}(F(f)),
+  \]
+  and by their naturality in $Y$,
+  \[
+    \begin{aligned}
+      G(F(f))\circ\eta_X&=G(F(f))\circ\varphi_{X,F(X)}(\id_{F(X)})\\
+        &=\varphi_{X,F(X')}(F(f)\circ\id_{F(X)})=\varphi_{X,F(X')}(F(f)).
+    \end{aligned}
+  \]
+  Hence $\eta_{X'}\circ f=G(F(f))\circ\eta_X$. In the same way, for a morphism
+  $h\colon Y\to Y'$ of $\cat D$, both $\varepsilon_{Y'}\circ F(G(h))$ and
+  $h\circ\varepsilon_Y$ are $\psi_{G(Y),Y'}(G(h))$, by the naturality of the inverses
+  in $X$ and in $Y$ (Lemma~\ref{lem:adjunction-inverse-natural}), applied to
+  $\id_{G(Y')}$ and to $\id_{G(Y)}$.
+\end{proof}
+
+\begin{lemma}[An adjunction through its unit and counit]
+  \label{lem:adjunction-unit-counit}
+  \lean{HomotopyHypothesis.CategoryTheory.Adjunction.transpose_eq,
+    HomotopyHypothesis.CategoryTheory.Adjunction.transposeInv_eq}
+  \leanok
+  \uses{def:adjunction, def:adjunction-unit-counit}
+  Let $F\dashv G$ be an adjunction between functors $F\colon\cat C\to\cat D$ and
+  $G\colon\cat D\to\cat C$, with bijections $\varphi_{X,Y}$, inverses $\psi_{X,Y}$,
+  unit $\eta$ and counit $\varepsilon$. Then
+  \[
+    \varphi_{X,Y}(g)=G(g)\circ\eta_X
+    \qquad\text{and}\qquad
+    \psi_{X,Y}(k)=\varepsilon_Y\circ F(k)
+  \]
+  for every object $X$ of $\cat C$, every object $Y$ of $\cat D$, every morphism
+  $g\colon F(X)\to Y$ of $\cat D$ and every morphism $k\colon X\to G(Y)$ of $\cat C$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:adjunction, def:adjunction-unit-counit, lem:adjunction-inverse-natural,
+    def:category}
+  \leanok
+  For the first equation, write $g=g\circ\id_{F(X)}$ (Definition~\ref{def:category})
+  and apply the naturality of the bijections in $Y$ (Definition~\ref{def:adjunction})
+  to $g$ and $\id_{F(X)}$:
+  \[
+    \varphi_{X,Y}(g)=\varphi_{X,Y}(g\circ\id_{F(X)})
+      =G(g)\circ\varphi_{X,F(X)}(\id_{F(X)})=G(g)\circ\eta_X,
+  \]
+  the last step by Definition~\ref{def:adjunction-unit-counit}. For the second, write
+  $k=\id_{G(Y)}\circ k$ and apply the naturality of the inverses in $X$
+  (Lemma~\ref{lem:adjunction-inverse-natural}) to $k$ and $\id_{G(Y)}$:
+  \[
+    \psi_{X,Y}(k)=\psi_{X,Y}(\id_{G(Y)}\circ k)
+      =\psi_{G(Y),Y}(\id_{G(Y)})\circ F(k)=\varepsilon_Y\circ F(k).
+  \]
+\end{proof}
+
+\begin{lemma}[Triangle identities]
+  \label{lem:adjunction-triangle}
+  \lean{HomotopyHypothesis.CategoryTheory.Adjunction.left_triangle,
+    HomotopyHypothesis.CategoryTheory.Adjunction.right_triangle}
+  \leanok
+  \uses{def:adjunction, def:adjunction-unit-counit}
+  Let $F\dashv G$ be an adjunction between functors $F\colon\cat C\to\cat D$ and
+  $G\colon\cat D\to\cat C$, with unit $\eta$ and counit $\varepsilon$. Then
+  \[
+    \varepsilon_{F(X)}\circ F(\eta_X)=\id_{F(X)}
+    \qquad\text{and}\qquad
+    G(\varepsilon_Y)\circ\eta_{G(Y)}=\id_{G(Y)}
+  \]
+  for every object $X$ of $\cat C$ and every object $Y$ of $\cat D$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:adjunction-unit-counit, def:adjunction-unit-counit, def:adjunction}
+  \leanok
+  Let $\varphi_{X,Y}$ and $\psi_{X,Y}$ be the bijections and the inverses. By
+  Lemma~\ref{lem:adjunction-unit-counit} for the morphism $\eta_X\colon X\to G(F(X))$,
+  and by Definition~\ref{def:adjunction-unit-counit},
+  \[
+    \varepsilon_{F(X)}\circ F(\eta_X)=\psi_{X,F(X)}(\eta_X)
+      =\psi_{X,F(X)}(\varphi_{X,F(X)}(\id_{F(X)}))=\id_{F(X)},
+  \]
+  since $\psi_{X,F(X)}$ is inverse to $\varphi_{X,F(X)}$
+  (Definition~\ref{def:adjunction}). In the same way, by
+  Lemma~\ref{lem:adjunction-unit-counit} for the morphism
+  $\varepsilon_Y\colon F(G(Y))\to Y$,
+  \[
+    G(\varepsilon_Y)\circ\eta_{G(Y)}=\varphi_{G(Y),Y}(\varepsilon_Y)
+      =\varphi_{G(Y),Y}(\psi_{G(Y),Y}(\id_{G(Y)}))=\id_{G(Y)}.
+  \]
+\end{proof}
+
+\begin{definition}[Unit-counit adjunction]
+  \label{def:unit-counit-adjunction}
+  \lean{HomotopyHypothesis.CategoryTheory.UnitCounitAdjunction}
+  \leanok
+  \uses{def:nat-trans, def:functor}
+  Let $F\colon\cat C\to\cat D$ and $G\colon\cat D\to\cat C$ be functors. A
+  \emph{unit-counit adjunction} $F\dashv G$ consists of natural transformations
+  $\eta\colon\id_{\cat C}\natto G\circ F$, the \emph{unit}, and
+  $\varepsilon\colon F\circ G\natto\id_{\cat D}$, the \emph{counit}, that satisfy the
+  \emph{triangle identities}
+  \[
+    \varepsilon_{F(X)}\circ F(\eta_X)=\id_{F(X)}
+    \qquad\text{and}\qquad
+    G(\varepsilon_Y)\circ\eta_{G(Y)}=\id_{G(Y)}
+  \]
+  for every object $X$ of $\cat C$ and every object $Y$ of $\cat D$.
+\end{definition}
+
+\begin{definition}[The adjunction of a unit and a counit]
+  \label{def:adjunction-of-unit-counit}
+  \lean{HomotopyHypothesis.CategoryTheory.Adjunction.ofUnitCounit}
+  \leanok
+  \uses{def:unit-counit-adjunction, def:adjunction}
+  Let $F\colon\cat C\to\cat D$ and $G\colon\cat D\to\cat C$ be functors and
+  $(\eta,\varepsilon)$ a unit-counit adjunction $F\dashv G$. The \emph{adjunction of}
+  $(\eta,\varepsilon)$ is the adjunction $F\dashv G$ with bijections and inverses
+  \[
+    \varphi_{X,Y}(g)=G(g)\circ\eta_X
+    \qquad\text{and}\qquad
+    \psi_{X,Y}(k)=\varepsilon_Y\circ F(k)
+  \]
+  for every object $X$ of $\cat C$, every object $Y$ of $\cat D$, every morphism
+  $g\colon F(X)\to Y$ of $\cat D$ and every morphism $k\colon X\to G(Y)$ of $\cat C$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:adjunction, def:unit-counit-adjunction, def:nat-trans, def:functor,
+    def:category}
+  \leanok
+  The construction is well defined: the conditions of Definition~\ref{def:adjunction}
+  hold. Composites are written without brackets, by associativity
+  (Definition~\ref{def:category}), and $F$ and $G$ preserve composites
+  (Definition~\ref{def:functor}).
+
+  First, $\psi_{X,Y}(\varphi_{X,Y}(g))=g$. The naturality of $\varepsilon$ at $g$
+  (Definition~\ref{def:nat-trans}) says $\varepsilon_Y\circ F(G(g))=g\circ\varepsilon_{F(X)}$,
+  so by the first triangle identity (Definition~\ref{def:unit-counit-adjunction})
+  \[
+    \psi_{X,Y}(\varphi_{X,Y}(g))=\varepsilon_Y\circ F(G(g))\circ F(\eta_X)
+      =g\circ\varepsilon_{F(X)}\circ F(\eta_X)=g.
+  \]
+  Next, $\varphi_{X,Y}(\psi_{X,Y}(k))=k$. The naturality of $\eta$ at $k$ says
+  $G(F(k))\circ\eta_X=\eta_{G(Y)}\circ k$, so by the second triangle identity
+  \[
+    \varphi_{X,Y}(\psi_{X,Y}(k))=G(\varepsilon_Y)\circ G(F(k))\circ\eta_X
+      =G(\varepsilon_Y)\circ\eta_{G(Y)}\circ k=k.
+  \]
+  Finally, the naturality of the bijections. In $X$: for a morphism $f\colon X'\to X$
+  of $\cat C$, the naturality of $\eta$ at $f$ gives
+  $\varphi_{X',Y}(g\circ F(f))=G(g)\circ G(F(f))\circ\eta_{X'}=G(g)\circ\eta_X\circ f
+  =\varphi_{X,Y}(g)\circ f$. In $Y$: for a morphism $h\colon Y\to Y'$ of $\cat D$,
+  $\varphi_{X,Y'}(h\circ g)=G(h)\circ G(g)\circ\eta_X=G(h)\circ\varphi_{X,Y}(g)$.
+\end{proof}
+
+\begin{lemma}[The unit and counit of the adjunction of a unit and a counit]
+  \label{lem:adjunction-of-unit-counit}
+  \lean{HomotopyHypothesis.CategoryTheory.Adjunction.ofUnitCounit_unit,
+    HomotopyHypothesis.CategoryTheory.Adjunction.ofUnitCounit_counit}
+  \leanok
+  \uses{def:unit-counit-adjunction, def:adjunction-of-unit-counit,
+    def:adjunction-unit-counit}
+  Let $F\colon\cat C\to\cat D$ and $G\colon\cat D\to\cat C$ be functors and
+  $(\eta,\varepsilon)$ a unit-counit adjunction $F\dashv G$. Then the unit of the
+  adjunction of $(\eta,\varepsilon)$ is $\eta$, and its counit is $\varepsilon$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:adjunction-unit-counit, def:adjunction-of-unit-counit, def:functor,
+    def:category, lem:nat-trans-ext}
+  \leanok
+  By Lemma~\ref{lem:nat-trans-ext} it suffices to compare components. By
+  Definitions~\ref{def:adjunction-unit-counit} and~\ref{def:adjunction-of-unit-counit},
+  the component at an object $X$ of $\cat C$ of the unit of the adjunction of
+  $(\eta,\varepsilon)$ is
+  $\varphi_{X,F(X)}(\id_{F(X)})=G(\id_{F(X)})\circ\eta_X=\eta_X$, since $G$ preserves
+  identities (Definition~\ref{def:functor}) and by the identity law of
+  Definition~\ref{def:category}. In the same way, the component at an object $Y$ of
+  $\cat D$ of its counit is
+  $\psi_{G(Y),Y}(\id_{G(Y)})=\varepsilon_Y\circ F(\id_{G(Y)})=\varepsilon_Y$.
+\end{proof}
+
+\begin{remark}[The two forms of an adjunction]
+  \label{rem:adjunction-forms}
+  The bijections are the primary form of an adjunction here, and its unit and counit
+  are derived from them (Definition~\ref{def:adjunction-unit-counit}). The unit and
+  the counit of an adjunction form a unit-counit adjunction
+  (Lemma~\ref{lem:adjunction-triangle}), and the adjunction of that unit-counit
+  adjunction (Definition~\ref{def:adjunction-of-unit-counit}) has the same bijections
+  and the same inverses (Lemma~\ref{lem:adjunction-unit-counit}). Conversely, the unit
+  and the counit of the adjunction of a unit-counit adjunction are the given ones
+  (Lemma~\ref{lem:adjunction-of-unit-counit}). The formalization states these lemmas
+  and no bijection between adjunctions and unit-counit adjunctions.
+
+  The triangle identities are stated at every object. The usual form, the equations
+  $\varepsilon F\circ F\eta=\id_F$ and $G\varepsilon\circ\eta G=\id_G$ of natural
+  transformations, would need whiskered natural transformations, and the formalization
+  whiskers only natural isomorphisms (Definition~\ref{def:whiskering}). By
+  Lemma~\ref{lem:nat-trans-ext}, the two forms of the triangle identities say the same.
+\end{remark}

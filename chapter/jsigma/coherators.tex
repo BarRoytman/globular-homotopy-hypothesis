@@ -1,0 +1,82 @@
+% Lean: HomotopyHypothesis/JSigma/Coherators.lean; Theorem thm:jsigma is restated in
+% HomotopyHypothesis/JSigma/Main.lean.
+% Hypothesis ledger: blueprint/ledger/jsigma-coherators.md.
+\section{Coherators}
+\label{sec:jsigma-coherators}
+
+This section proves Theorem~J for every coherator, by applying
+Theorem~\ref{thm:source-complex-weq-presented} to the filler set that the relative cylinder functor
+of a global contraction provides. The data that the theorem needs are chosen once, in
+Lemma~\ref{lem:coherator-standing-data}, which the proof of Theorem~J uses.
+
+\begin{lemma}[The standing data of a coherator]
+  \label{lem:coherator-standing-data}
+  \lean{HomotopyHypothesis.Globular.IsCoherator.exists_standingData}
+  \leanok
+  \uses{def:coherator, def:completion, def:rel-cellular, def:globular-sum-structure,
+    def:global-contraction, def:gc-composition-ops, def:presented-of-relcellular, def:filler-set,
+    def:consistent-filler-set, def:filler-set-defined-everywhere, def:left-inverse-cells}
+  Let $\gext C$ be a coherator (Definition~\ref{def:coherator}). There are a globular completion
+  $\Theta$, a morphism of globular extensions $\lambda\colon\Theta\to\gext C$ with a presentation $P$
+  as a relative cellular morphism, a family $s$ of globular sum structures on the arities of the
+  generators of $P$, a global contraction $\kappa$ of $\gext C$, and a filler set $\Phi$ on the
+  presented extension $\gext E_{P,s}$ for the composition operations $\gcops\kappa$
+  (Definitions~\ref{def:presented-of-relcellular} and~\ref{def:filler-set}) such that
+  \begin{enumerate}
+    \item[(1)] $\Phi$ is consistent (Definition~\ref{def:consistent-filler-set}) and defined at every
+      marked generator (Definition~\ref{def:filler-set-defined-everywhere});
+    \item[(2)] the composition operations $\gcops\kappa$ have left-inverse cells
+      (Definition~\ref{def:left-inverse-cells}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{cor:contraction-filler-set, lem:fillers-left-inverse-cells}
+  \leanok
+  Corollary~\ref{cor:contraction-filler-set}(b) gives $\Theta$, $\lambda$, $P$, $s$, $\kappa$ and a
+  filler set $\Phi$ with~(1). The coherator $\gext C$ has fillers (Definition~\ref{def:coherator}),
+  so the composition operations $\gcops\kappa$ have left-inverse cells
+  (Lemma~\ref{lem:fillers-left-inverse-cells}).
+\end{proof}
+
+The globular extension of $\gext E_{P,s}$ is $\gext C$
+(Definition~\ref{def:presented-of-relcellular}), so the models of $\gext E_{P,s}$ and their morphisms
+are those of $\gext C$, and the globular extension of $\gext E_{P,s}$ has fillers
+(Definition~\ref{def:coherator}); the lemma does not repeat this. With the data of Lemma~\ref{lem:coherator-standing-data}, a statement about
+models of a presented extension with composition operations that have left-inverse cells and a
+consistent filler set defined at every marked generator becomes a statement about models of
+$\gext C$. Theorem~J is the first instance.
+
+\begin{theorem}[Theorem J]
+  \label{thm:jsigma}
+  \lean{HomotopyHypothesis.JSigma.isWeakEquivalence_of_isSourceComplex}
+  \leanok
+  \uses{def:coherator, def:source-complex, def:weak-equivalence}
+  Let $\gext C$ be a coherator (Definition~\ref{def:coherator}). Every relative $\Jsig$-cell complex of
+  models of $\gext C$ (Definition~\ref{def:source-complex}) is a weak equivalence
+  (Definition~\ref{def:weak-equivalence}).
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:coherator-standing-data, thm:source-complex-weq-presented}
+  \leanok
+  Step 1. Lemma~\ref{lem:coherator-standing-data} gives a globular completion $\Theta$, a morphism
+  $\lambda\colon\Theta\to\gext C$ with a presentation $P$ as a relative cellular morphism, a family
+  $s$ of globular sum structures on the arities of the generators of $P$, a global contraction
+  $\kappa$ of $\gext C$ whose composition operations $\gcops\kappa$ have left-inverse cells, and a
+  consistent filler set $\Phi$ on $\gext E_{P,s}$ for $\gcops\kappa$ that is defined at every marked
+  generator. The globular extension of $\gext E_{P,s}$ is $\gext C$, so its models and their
+  morphisms are those of $\gext C$.
+
+  Step 2. Theorem~\ref{thm:source-complex-weq-presented}, applied to $\gext E_{P,s}$, $\gcops\kappa$ and
+  $\Phi$, shows that every relative $\Jsig$-cell complex of models of $\gext C$ is a weak equivalence.
+\end{proof}
+
+\begin{remark}[Choices in the proof]
+  \label{rem:jsigma-choices}
+  The statement of Theorem~\ref{thm:jsigma} involves no composition operations and no filler set:
+  weak equivalences are defined by the lifting criterion (Definition~\ref{def:weak-equivalence}),
+  which mentions only cells, sources and targets. The proof chooses a presentation of $\gext C$,
+  structures on the arities of its generators, a global contraction $\kappa$ and the left-inverse
+  cells.
+\end{remark}

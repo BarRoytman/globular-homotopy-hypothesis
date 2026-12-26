@@ -1,0 +1,915 @@
+\section{Raising positions and inserting disks}
+\label{sec:tablecells-operations}
+
+This section defines two operations on a table, raising the long labels at a set of positions and
+inserting pairs of labels in front of positions, and describes the families over the resulting
+tables in terms of families over the original one.
+
+Throughout, $T$ is a table of width $k$ with long labels $a_i$ ($i\le k$) and short labels $b_j$
+($j<k$). Several definitions below restrict cells along the source face or the identity
+$\srcmap ma$ of Definition~\ref{def:globe-source-or-id}, whose effect on faces is
+Lemma~\ref{lem:gs-face-restrict-source-or-id}.
+
+\subsection{Raised tables}
+
+\begin{definition}[Raised tables]
+  \label{def:table-raise}
+  \lean{HomotopyHypothesis.Globular.Table.raise}
+  \leanok
+  \uses{def:table}
+  Let $T$ be a table of width $k$ and $R$ a set of natural numbers. The \emph{raised table}
+  $\raisetab TR$ is the table of width $k$ with the short labels $b_j$ of $T$ ($j<k$) and the long
+  labels
+  \[
+    \hat a_i=
+    \begin{cases}
+      a_i+1 & \text{if } i\in R,\\
+      a_i & \text{if } i\notin R,
+    \end{cases}
+    \qquad(i\le k).
+  \]
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:table}
+  The edge conditions of Definition~\ref{def:table} hold: for $j<k$ we have $b_j<a_j\le\hat a_j$
+  and $b_j<a_{j+1}\le\hat a_{j+1}$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:table-raise}
+  The main disk of $\raisetab TR$ at a raised position $i$ should have the faces of $\mdisk i$
+  below dimension $a_i$. Taken literally, this compares cells of the two different globular sets
+  $\gs T$ and $\gs{\raisetab TR}$. Lemma~\ref{lem:table-raise-lower} states the comparison
+  through families instead (Remark~\ref{rem:table-raise-lower}). Only the
+  elements $i\le k$ of $R$ affect $\raisetab TR$. In the formalization $R$ is a predicate on the
+  natural numbers whose membership is decidable, so that the long labels can be computed; a later
+  chapter supplies the decision by classical logic.
+\end{remark}
+
+\begin{definition}[The lowered family]
+  \label{def:table-lower-family}
+  \lean{HomotopyHypothesis.Globular.Table.lowerFamily}
+  \leanok
+  \uses{def:table-raise, def:globular-set, def:globe-source-or-id}
+  Let $T$ be a table of width $k$, $R$ a set of natural numbers, $W$ a globular set and
+  $x=(x_0,\dots,x_k)$ a tuple of cells $x_i\in W_{\hat a_i}$, where $\hat a_i$ is the long label
+  of $\raisetab TR$ at $i$. The \emph{lowered family} $\lowerfam x=(\lowerfam x_0,\dots,\lowerfam
+  x_k)$ is the tuple of cells $\lowerfam x_i\in W_{a_i}$ given by
+  \[
+    \lowerfam x_i=\modres{\srcmap{a_i}{\hat a_i}}{x_i}.
+  \]
+\end{definition}
+
+By Lemma~\ref{lem:globe-source-or-id}, $\lowerfam x_i$ is the source $\src(x_i)$ of $x_i$
+(Definition~\ref{def:gs-faces}) if $i\in R$, and $x_i$ itself if $i\notin R$. The name anticipates
+part~(b) of Lemma~\ref{lem:table-raise-lower}: $\lowerfam x$ is a family over $T$ when $x$ is a
+family over $\raisetab TR$.
+
+\begin{lemma}[Lowering a family over a raised table]
+  \label{lem:table-raise-lower}
+  \lean{HomotopyHypothesis.Globular.Table.gsFace_lowerFamily,
+    HomotopyHypothesis.Globular.Table.isFamily_lowerFamily}
+  \leanok
+  \uses{def:table-lower-family, def:table-family, def:gs-faces}
+  Let $T$ be a table of width $k$, $R$ a set of natural numbers, $W$ a globular set and
+  $x=(x_0,\dots,x_k)$ a tuple of cells $x_i\in W_{\hat a_i}$, where $\hat a_i$ is the long label
+  of $\raisetab TR$ at $i$.
+  \begin{enumerate}
+    \item[(a)] For every position $i\le k$, every $j<a_i$ and every label $\eta\in\{\sigmaf,\tauf\}$,
+      \[
+        \modres{\eta_{j,a_i}}{\lowerfam x_i}=\modres{\eta_{j,\hat a_i}}{x_i}.
+      \]
+    \item[(b)] If $x$ is a family over $\raisetab TR$ in $W$, then $\lowerfam x$ is a family
+      over $T$ in $W$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:globe-comp-face, def:presheaf}
+  (a) By Definition~\ref{def:table-lower-family}, $\lowerfam x_i$ is the restriction of $x_i$
+  along $\srcmap{a_i}{\hat a_i}$. The restriction of $\lowerfam x_i$ along $\eta_{j,a_i}$ is
+  therefore the restriction of $x_i$ along the composite $\srcmap{a_i}{\hat a_i}\circ\eta_{j,a_i}$,
+  which is $\eta_{j,\hat a_i}$ by Lemma~\ref{lem:globe-comp-face}.
+
+  (b) Let $j<k$. The gluing equation of $\lowerfam x$ at $j$ is
+  $\modres{\sigmaf_{b_j,a_j}}{\lowerfam x_j}=\modres{\tauf_{b_j,a_{j+1}}}{\lowerfam x_{j+1}}$.
+  By part~(a), its two sides are $\modres{\sigmaf_{b_j,\hat a_j}}{x_j}$ and
+  $\modres{\tauf_{b_j,\hat a_{j+1}}}{x_{j+1}}$. Since $\raisetab TR$ has the short label $b_j$ at
+  $j$, these are equal by the gluing equation of $x$ at $j$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:table-raise-lower}
+  Apply Lemma~\ref{lem:table-raise-lower} to $W=\gs{\raisetab TR}$ and to the family of main
+  disks of $\raisetab TR$, which is a family by Lemma~\ref{lem:table-main-disk-glue}. It gives
+  the family over $T$ whose cell at $i$ is the source of the main disk of $\raisetab TR$ at $i$
+  if $i\in R$, and that main disk itself if $i\notin R$. Part~(a) says that this cell has the
+  faces of the main disk of $\raisetab TR$ at $i$ in every dimension less than $a_i$. This is the
+  form in which the comparison of Remark~\ref{rem:table-raise} is used. In the
+  formalization the lowered family is defined by the single formula
+  $\lowerfam x_i=\modres{\srcmap{a_i}{\hat a_i}}{x_i}$, which needs only the inequality
+  $a_i\le\hat a_i$, so that no case distinction on $R$ and no identification of dimensions
+  occurs.
+\end{remark}
+
+\begin{lemma}[The dimension of a raised table]
+  \label{lem:table-raise-dim}
+  \lean{HomotopyHypothesis.Globular.Table.dim_raise_le}
+  \leanok
+  \uses{def:table-raise, def:table-dim}
+  Let $T$ be a table and $R$ a set of natural numbers. Then
+  \[
+    \dim\raisetab TR\le\dim T+1.
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-dim}
+  By part~(b) of Lemma~\ref{lem:table-dim} it suffices to bound every long label $\hat a_i$ of
+  $\raisetab TR$. We have $\hat a_i\le a_i+1$, and $a_i\le\dim T$ by part~(a) of
+  Lemma~\ref{lem:table-dim}.
+\end{proof}
+
+\subsection{Inserting disks}
+
+The second operation inserts, in front of each long label $a_p$ of $T$, a number $N(p)$ of pairs
+of labels $d+1$ and $d$, for one natural number $d$ fixed in advance. The positions of the new
+table are grouped in blocks, one for each position $p$ of $T$: the inserted long labels in front
+of $a_p$, followed by $a_p$ itself. The data of the operation and the blocks come first.
+
+\begin{definition}[Insertion data, offsets and blocks]
+  \label{def:table-insert-data}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.offset,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.blockOf}
+  \leanok
+  \uses{def:table, def:nat-count}
+  Let $T$ be a table of width $k$.
+  \begin{enumerate}
+    \item[(1)] \emph{Insertion data} $D$ for $T$ consist of a natural number $d$, the
+      \emph{level}, and a natural number $N(p)$ for every natural number $p$, such that every
+      position $p\le k$ with $N(p)>0$ satisfies
+      \[
+        d<a_p,\qquad\text{and}\qquad b_{p-1}<d\ \text{ if } p\ge1.
+      \]
+    \item[(2)] The \emph{offsets} of $D$ are the natural numbers $\insoffset p$, $p\in\mathbb N$,
+      defined by
+      \[
+        \insoffset 0=0,\qquad\insoffset{p+1}=\insoffset p+N(p)+1.
+      \]
+      The \emph{block} of a position $p\le k$ is the set of natural numbers $\insoffset p+o$ with
+      $0\le o\le N(p)$.
+    \item[(3)] The \emph{block index} of a natural number $P$ is the count
+      (Definition~\ref{def:nat-count})
+      \[
+        \insblock P=\natcount{Q_P}k,
+      \]
+      where $Q_P$ is the property $\insoffset{p+1}\le P$ of a natural number $p$: the number of
+      natural numbers $p<k$ with $\insoffset{p+1}\le P$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[The labels of an insertion]
+  \label{def:table-insert-labels}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.insertWidth,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.longLabel,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.shortLabel}
+  \leanok
+  \uses{def:table-insert-data, def:table-labels-at}
+  Let $T$ be a table of width $k$ and $D$ insertion data for $T$, with level $d$ and numbers
+  $N(p)$, and write $a_i$ and $b_j$ for the labels of $T$ at natural numbers $i$ and $j$
+  (Definition~\ref{def:table-labels-at}). The \emph{inserted width} of $D$ is the natural number
+  \[
+    w=\insoffset k+N(k).
+  \]
+  For a natural number $P$, let $p=\insblock P$ be its block index. The \emph{inserted labels}
+  at $P$ are the natural numbers
+  \[
+    \hat\alpha_P=
+    \begin{cases}
+      d+1 & \text{if } P\dotminus\insoffset p<N(p),\\
+      a_p & \text{otherwise},
+    \end{cases}
+    \qquad
+    \hat\beta_P=
+    \begin{cases}
+      d & \text{if } P\dotminus\insoffset p<N(p),\\
+      b_p & \text{otherwise}.
+    \end{cases}
+  \]
+\end{definition}
+
+\begin{lemma}[Blocks of an insertion]
+  \label{lem:table-insert-blocks}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.blockOf_offset_add,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.exists_offset_add}
+  \leanok
+  \uses{def:table-insert-data, def:table-insert-labels}
+  Let $T$ be a table of width $k$ and $D$ insertion data for $T$, with numbers $N(p)$ and
+  inserted width $w$.
+  \begin{enumerate}
+    \item[(a)] For every position $p\le k$ and every natural number $o\le N(p)$,
+      $\insblock{\insoffset p+o}=p$.
+    \item[(b)] Every natural number $P\le w$ is $\insoffset p+o$ for a position $p\le k$ and a
+      natural number $o\le N(p)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-insert-data, def:table-insert-labels, def:nat-count}
+  The offsets are increasing: $\insoffset{p+1}>\insoffset p$ for every $p$.
+
+  (a) Let $P=\insoffset p+o$. For $p'<p$ we have $\insoffset{p'+1}\le\insoffset p\le P$. For
+  $p'$ with $p\le p'<k$ we have
+  $\insoffset{p'+1}\ge\insoffset{p+1}=\insoffset p+N(p)+1>P$. So the natural numbers $p'<k$ with
+  $\insoffset{p'+1}\le P$ are exactly the numbers $p'<p$, and there are $p$ of them.
+
+  (b) We show by induction on $p\le k$ that every $P\le\insoffset p+N(p)$ is of the stated form;
+  the case $p=k$ is the claim. For $p=0$, take $o=P$. For the step from $p$ to $p+1$, either
+  $P\le\insoffset p+N(p)$, and the induction hypothesis applies, or
+  $\insoffset{p+1}=\insoffset p+N(p)+1\le P\le\insoffset{p+1}+N(p+1)$, and
+  $P=\insoffset{p+1}+o$ with $o=P-\insoffset{p+1}\le N(p+1)$.
+\end{proof}
+
+\begin{lemma}[The labels in a block]
+  \label{lem:table-insert-block-labels}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.longLabel_offset_add,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.shortLabel_offset_add}
+  \leanok
+  \uses{def:table-insert-labels, def:table-labels-at}
+  Let $T$ be a table of width $k$ and $D$ insertion data for $T$, with level $d$ and numbers
+  $N(p)$, and let $a_p$ and $b_p$ be the labels of $T$ at a natural number $p$
+  (Definition~\ref{def:table-labels-at}). For every position $p\le k$ and every natural number
+  $o\le N(p)$, the inserted labels at $\insoffset p+o$ are
+  \[
+    \hat\alpha_{\insoffset p+o}=
+    \begin{cases}
+      d+1 & \text{if } o<N(p),\\
+      a_p & \text{if } o=N(p),
+    \end{cases}
+    \qquad
+    \hat\beta_{\insoffset p+o}=
+    \begin{cases}
+      d & \text{if } o<N(p),\\
+      b_p & \text{if } o=N(p).
+    \end{cases}
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-insert-blocks}
+  By Lemma~\ref{lem:table-insert-blocks}(a), the block index of $\insoffset p+o$ is $p$, and
+  $(\insoffset p+o)\dotminus\insoffset p=o$. Definition~\ref{def:table-insert-labels} gives the
+  two displays.
+\end{proof}
+
+\begin{definition}[Inserting disks in front of positions]
+  \label{def:table-insert-disks}
+  \lean{HomotopyHypothesis.Globular.Table.insertDisks}
+  \leanok
+  \uses{def:table-insert-labels, def:table-of-labels}
+  Let $T$ be a table of width $k$ and $D$ insertion data for $T$, with inserted width $w$ and
+  inserted labels $\hat\alpha_P$ and $\hat\beta_P$. The table $\insdisks TD$ is the table
+  \[
+    \insdisks TD=(\hat\alpha_0,\hat\beta_0,\hat\alpha_1,\dots,\hat\beta_{w-1},\hat\alpha_w)
+  \]
+  of width $w$ with these labels (Definition~\ref{def:table-of-labels}).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-of-labels, lem:table-insert-blocks, lem:table-insert-block-labels}
+  We check the hypotheses of Definition~\ref{def:table-of-labels}: $\hat\beta_P<\hat\alpha_P$ and
+  $\hat\beta_P<\hat\alpha_{P+1}$ for every $P<w$. By Lemma~\ref{lem:table-insert-blocks}(b),
+  $P=\insoffset p+o$ for a position $p\le k$ and some $o\le N(p)$, and
+  Lemma~\ref{lem:table-insert-block-labels} gives the labels at $P$. If $o<N(p)$, the short label
+  $d$ at $P$ is less than the long label $d+1$ at $P$. The long label at $P+1=\insoffset p+(o+1)$
+  is $d+1$ if $o+1<N(p)$, and $a_p$ if $o+1=N(p)$; in the second case $d<a_p$ by the first
+  condition on $D$, since $N(p)>0$. If $o=N(p)$, then $p<k$, because
+  $\insoffset k+N(k)=w>P$. The short label at $P$ is $b_p$, which is less than the long label
+  $a_p$ at $P$. The number $P+1$ is $\insoffset{p+1}+0$, where the long label is $a_{p+1}>b_p$ if
+  $N(p+1)=0$, and $d+1$ if $N(p+1)>0$. In the second case $b_p<d$ by the second condition on $D$
+  at the position $p+1$.
+\end{proof}
+
+By Lemma~\ref{lem:table-insert-block-labels}, the labels of $\insdisks TD$ around a position $p$
+of $T$, read from left to right, are
+\[
+  \dots,\ b_{p-1},\ \underbrace{d+1,\ d,\ d+1,\ d,\ \dots,\ d+1,\ d}_{N(p)\text{ pairs}},\ a_p,\
+  b_p,\ \dots
+\]
+
+\begin{remark}
+  \label{rem:table-insert-disks}
+  By Lemma~\ref{lem:table-insert-blocks}, every position $P\le w$ of $\insdisks TD$ is
+  $\insoffset p+o$ for exactly one position $p\le k$, its block index, and one $o\le N(p)$: the
+  blocks of the positions $p\le k$ are consecutive intervals that cover $\{0,\dots,w\}$ without
+  overlap. The labels of Definition~\ref{def:table-insert-labels} are given at every natural
+  number $P$, also when $P>w$, and only the values at $P\le w$ enter $\insdisks TD$. The
+  difference $P\dotminus\insoffset p$ is the difference $P-\insoffset p$, since
+  $\insoffset{\insblock P}\le P$ for every $P$.
+
+  The operation is generic: the level $d$ and the numbers $N(p)$ are arbitrary subject to the
+  two conditions of Definition~\ref{def:table-insert-data}(1). These conditions make
+  $\insdisks TD$ a table, by the proof above, but the second one is stronger than the table
+  needs. Around a position $p\ge1$ with $N(p)>0$ the labels read $b_{p-1},d+1,d,\dots$, so the
+  table needs only $b_{p-1}<d+1$, that is $b_{p-1}\le d$. The strict inequality $b_{p-1}<d$ is
+  used in part~(a) of Lemma~\ref{lem:table-insert-disks-glue} and in
+  Theorem~\ref{thm:table-insert-disks-family}. For instance, let $T=(2,1,2)$, $d=1$, $N(0)=0$ and
+  $N(1)=1$. These numbers violate the second condition, since $b_0=1=d$, but the labels
+  $(2,1,2,1,2)$ form a table. Its main disks at the positions $0$ and $2$, the old positions of
+  $0$ and $1$, are not a family over $T$. The gluing equation of $T$ at $0$ would say that the
+  source in dimension $1$ of the first equals the target in dimension $1$ of the second, but these
+  two cells have the slots $1$ and $2$ (Definition~\ref{def:table-cell-slot}), so they differ by
+  Theorem~\ref{thm:table-cells-equal}. A later chapter applies the operation to a raised table,
+  forming $\insdisks{\raisetab TR}D$ for $R$ and $D$ determined by a marking of $T$, and checks
+  the two conditions there. By induction on $p$, the offsets are
+  $\insoffset p=p+\sum_{p'<p}N(p')$, and the width of $\insdisks TD$ is $w=k+\sum_{p\le k}N(p)$.
+  The numbers $N(p)$ are given for every natural number $p$, but only those with $p\le k$ affect
+  $\insdisks TD$. If $N(p)=0$ for every $p$, nothing is inserted (part~(b) of
+  Lemma~\ref{lem:table-insert-disks-dim}).
+\end{remark}
+
+\begin{definition}[Old and inserted positions]
+  \label{def:table-insert-disks-positions}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.oldPos,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.newPos}
+  \leanok
+  \uses{def:table-insert-disks}
+  Let $T$ be a table of width $k$ and $D$ insertion data for $T$, with level $d$ and numbers
+  $N(p)$.
+  \begin{enumerate}
+    \item[(1)] The \emph{old position} of a position $j\le k$ of $T$ is the position
+      $\insoffset j+N(j)$ of $\insdisks TD$, the last number of the block of $j$.
+    \item[(2)] For a position $p\le k$ of $T$ and a natural number $i<N(p)$, the
+      \emph{inserted position} $(p,i)$ is the position $\insoffset p+N(p)-1-i$ of
+      $\insdisks TD$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-insert-disks}
+  Both numbers are at most the width $w$ of $\insdisks TD$. The offsets are increasing, so
+  $\insoffset j+N(j)\le\insoffset k+N(k)=w$ for $j<k$, because
+  $\insoffset j+N(j)<\insoffset{j+1}\le\insoffset k$; for $j=k$ the two sides are equal. The
+  inserted position $(p,i)=\insoffset p+N(p)-1-i$ is less than the old position
+  $\insoffset p+N(p)$ of $p$, because $i<N(p)$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:table-insert-disks-positions}
+  The inserted positions in front of $p$ are numbered from right to left, starting from $0$: the
+  inserted position $(p,0)$ lies immediately before the old position of $p$, and $(p,N(p)-1)$ is
+  the first number $\insoffset p$ of the block (Lemmas~\ref{lem:table-insert-disks-after-old}
+  and~\ref{lem:table-insert-disks-after-new}).
+\end{remark}
+
+\begin{lemma}[Long labels after an insertion]
+  \label{lem:table-insert-disks-long}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.long_oldPos,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.long_newPos}
+  \leanok
+  \uses{def:table-insert-disks-positions}
+  Let $T$ be a table of width $k$ and $D$ insertion data for $T$, with level $d$ and numbers
+  $N(p)$.
+  \begin{enumerate}
+    \item[(a)] For every position $j\le k$, the long label of $\insdisks TD$ at the old position
+      of $j$ is $a_j$.
+    \item[(b)] For every position $p\le k$ and every $i<N(p)$, the long label of $\insdisks TD$
+      at the inserted position $(p,i)$ is $d+1$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-insert-disks, lem:table-insert-block-labels}
+  The old position of $j$ is the number $\insoffset j+o$ of the block of $j$ with $o=N(j)$, and
+  the inserted position $(p,i)$ is the number $\insoffset p+o$ of the block of $p$ with
+  $o=N(p)-1-i<N(p)$. Both labels are then read off Lemma~\ref{lem:table-insert-block-labels}.
+\end{proof}
+
+\begin{definition}[Old disks and inserted disks]
+  \label{def:table-old-new-disks}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.oldDisk,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.newDisk}
+  \leanok
+  \uses{def:table-insert-disks-positions, def:table-cells, def:globe-source-or-id}
+  Let $T$ be a table of width $k$ and $D$ insertion data for $T$, with level $d$ and numbers
+  $N(p)$. For a position $P$ of $\insdisks TD$ write $\hat\alpha_P$ for the long label of
+  $\insdisks TD$ at $P$.
+  \begin{enumerate}
+    \item[(1)] For a position $j\le k$ with old position $P$, the \emph{old disk} of $j$ is the
+      $a_j$-cell of $\insdisks TD$ (Definition~\ref{def:table-cells})
+      \[
+        \olddisk j=\thzcl{\zlong P}{\srcmap{a_j}{\hat\alpha_P}}.
+      \]
+    \item[(2)] For a position $p\le k$ and $i<N(p)$, with inserted position $P=(p,i)$, the
+      \emph{inserted disk} is the $(d+1)$-cell of $\insdisks TD$
+      \[
+        \newdisk pi=\thzcl{\zlong P}{\srcmap{d+1}{\hat\alpha_P}}.
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-insert-disks-long}
+  By Lemma~\ref{lem:table-insert-disks-long}, $\hat\alpha_P=a_j$ at the old position $P$ of $j$,
+  and $\hat\alpha_P=d+1$ at the inserted position $P=(p,i)$. So $a_j\le\hat\alpha_P$,
+  respectively $d+1\le\hat\alpha_P$, and the morphisms of
+  Definition~\ref{def:globe-source-or-id} are defined.
+\end{proof}
+
+\begin{remark}
+  \label{rem:table-old-new-disks}
+  The morphisms $\srcmap{a_j}{\hat\alpha_P}$ and $\srcmap{d+1}{\hat\alpha_P}$ are identities,
+  by Lemmas~\ref{lem:table-insert-disks-long} and~\ref{lem:globe-source-or-id}. So the old disk
+  $\olddisk j$ is the main disk of $\insdisks TD$ at the old position of $j$, and the inserted
+  disk $\newdisk pi$ is its main disk at the inserted position $(p,i)$
+  (Definition~\ref{def:table-main-disk}). The long label $\hat\alpha_P$ equals $a_j$, respectively
+  $d+1$, only by Lemma~\ref{lem:table-insert-disks-long}, not by the definition of the label.
+  The main disk $\thzcl{\zlong P}{\id_{\hat\alpha_P}}$ is a $\hat\alpha_P$-cell, whereas the
+  representative $(\zlong P,\srcmap{a_j}{\hat\alpha_P})$ names an $a_j$-cell without an
+  identification of the dimensions $a_j$ and $\hat\alpha_P$; the inserted disks are treated in
+  the same way.
+\end{remark}
+
+\begin{lemma}[Short labels after an insertion]
+  \label{lem:table-insert-disks-short}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.short_oldPos,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.short_newPos}
+  \leanok
+  \uses{def:table-insert-disks-positions}
+  Let $T$ be a table of width $k$ and $D$ insertion data for $T$, with level $d$ and numbers
+  $N(p)$. Let $w$ be the width of $\insdisks TD$.
+  \begin{enumerate}
+    \item[(a)] For every $j<k$, the old position $P$ of $j$ satisfies $P<w$, and the short label
+      of $\insdisks TD$ at $P$ is $b_j$.
+    \item[(b)] For every position $p\le k$ and every $i<N(p)$, the inserted position $P=(p,i)$
+      satisfies $P<w$, and the short label of $\insdisks TD$ at $P$ is $d$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-insert-disks, lem:table-insert-block-labels}
+  The bounds: the old position of $j<k$ is less than $\insoffset{j+1}\le\insoffset k\le w$, and
+  the inserted position $(p,i)$ is less than the old position of $p$, which is at most $w$. The
+  labels are read off Lemma~\ref{lem:table-insert-block-labels}: the old position of
+  $j$ is $\insoffset j+o$ with $o=N(j)$, and the inserted position $(p,i)$ is $\insoffset p+o$ with
+  $o=N(p)-1-i<N(p)$.
+\end{proof}
+
+\begin{lemma}[Every position is old or inserted]
+  \label{lem:table-insert-disks-cases}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.pos_cases}
+  \leanok
+  \uses{def:table-insert-disks-positions}
+  Let $T$ be a table of width $k$ and $D$ insertion data for $T$, with numbers $N(p)$. Every
+  position of $\insdisks TD$ is the old position of some position $j\le k$, or the inserted
+  position $(p,i)$ for some position $p\le k$ and some $i<N(p)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-insert-disks, lem:table-insert-blocks}
+  By Lemma~\ref{lem:table-insert-blocks}(b), a position $P$ of $\insdisks TD$ is
+  $\insoffset p+o$ for a position $p\le k$ and some $o\le N(p)$. If $o=N(p)$, then $P$ is the old
+  position of $p$. If $o<N(p)$, then $P$ is the inserted position $(p,N(p)-1-o)$.
+\end{proof}
+
+\begin{lemma}[Old and inserted positions are distinct]
+  \label{lem:table-insert-disks-distinct}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.oldPos_injective,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.newPos_injective,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.oldPos_ne_newPos}
+  \leanok
+  \uses{def:table-insert-disks-positions}
+  Let $T$ be a table of width $k$ and $D$ insertion data for $T$, with numbers $N(p)$.
+  \begin{enumerate}
+    \item[(a)] If positions $j,j'\le k$ have the same old position, then $j=j'$.
+    \item[(b)] If positions $p,p'\le k$ and natural numbers $i<N(p)$, $i'<N(p')$ give the same
+      inserted position $(p,i)=(p',i')$, then $p=p'$ and $i=i'$.
+    \item[(c)] For all positions $j,p\le k$ and every $i<N(p)$, the old position of $j$ differs
+      from the inserted position $(p,i)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-insert-disks, lem:table-insert-blocks}
+  Each of the positions in question is $\insoffset p+o$ with $o\le N(p)$, for the position $p$ of
+  $T$ whose block contains it. By Lemma~\ref{lem:table-insert-blocks}(a), the position of
+  $\insdisks TD$ determines $p$, its block index, and then $o$. For (a), the two old positions lie in the
+  blocks of $j$ and $j'$, so $j=j'$. For (b), the blocks give $p=p'$, and then
+  $N(p)-1-i=N(p)-1-i'$ gives $i=i'$, because $i,i'<N(p)$. For (c), equal positions would lie in
+  one block, with $o=N(p)$ on one side and $o=N(p)-1-i<N(p)$ on the other.
+\end{proof}
+
+By Lemmas~\ref{lem:table-insert-disks-cases} and~\ref{lem:table-insert-disks-distinct}, every
+position of $\insdisks TD$ is either the old position of exactly one $j$ or the inserted position
+of exactly one pair $(p,i)$, and not both. The next two lemmas say which position follows a given
+one.
+
+\begin{lemma}[The position after an old position]
+  \label{lem:table-insert-disks-after-old}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.oldPos_succ_val,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.newPos_last_val,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.oldPos_val_of_count_eq_zero}
+  \leanok
+  \uses{def:table-insert-disks-positions}
+  Let $T$ be a table of width $k$ and $D$ insertion data for $T$, with numbers $N(p)$.
+  \begin{enumerate}
+    \item[(a)] For every $j<k$, the old position of $j$, plus one, is $\insoffset{j+1}$.
+    \item[(b)] For every position $p\le k$ with $N(p)>0$, the inserted position $(p,N(p)-1)$ is
+      $\insoffset p$.
+    \item[(c)] For every position $p\le k$ with $N(p)=0$, the old position of $p$ is
+      $\insoffset p$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-insert-data}
+  Each part is a computation with the offsets of Definition~\ref{def:table-insert-data}:
+  $\insoffset j+N(j)+1=\insoffset{j+1}$ is the recursion defining them,
+  $\insoffset p+N(p)-1-(N(p)-1)=\insoffset p$, and $\insoffset p+0=\insoffset p$.
+\end{proof}
+
+So the position after the old position of $j<k$ is the inserted position $(j+1,N(j+1)-1)$ if
+$N(j+1)>0$, and the old position of $j+1$ if $N(j+1)=0$.
+
+\begin{lemma}[The position after an inserted position]
+  \label{lem:table-insert-disks-after-new}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.newPos_succ_val,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.newPos_zero_succ_val}
+  \leanok
+  \uses{def:table-insert-disks-positions}
+  Let $T$ be a table of width $k$ and $D$ insertion data for $T$, with numbers $N(p)$, and let
+  $p\le k$ be a position.
+  \begin{enumerate}
+    \item[(a)] For every natural number $i$ with $i+1<N(p)$, the inserted position $(p,i+1)$,
+      plus one, is the inserted position $(p,i)$.
+    \item[(b)] If $N(p)>0$, the inserted position $(p,0)$, plus one, is the old position of $p$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-insert-disks-positions}
+  (a) By Definition~\ref{def:table-insert-disks-positions}, the inserted position $(p,i)$ is
+  $\insoffset p+e$ with $e=N(p)-1-i$, and $(p,i+1)$ is $\insoffset p+e-1$. Since $i+1<N(p)$, we
+  have $e\ge1$, so $(\insoffset p+e-1)+1=\insoffset p+e$.
+
+  (b) The inserted position $(p,0)$ is $\insoffset p+N(p)-1$. Since $N(p)\ge1$, this number plus
+  one is $\insoffset p+N(p)$, the old position of $p$.
+\end{proof}
+
+\subsection{Gluings and families}
+
+\begin{lemma}[The gluings of old and inserted disks]
+  \label{lem:table-insert-disks-glue}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.isFamily_oldDisk,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.newDisk_source_zero,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.newDisk_source_succ}
+  \leanok
+  \uses{def:table-old-new-disks, def:table-family, def:gs-faces, def:table-globular-set}
+  Let $T$ be a table of width $k$ and $D$ insertion data for $T$, with level $d$ and numbers
+  $N(p)$.
+  \begin{enumerate}
+    \item[(a)] The tuple $(\olddisk 0,\dots,\olddisk k)$ of old disks is a family over $T$ in
+      $\gs{\insdisks TD}$.
+    \item[(b)] For every position $p\le k$ with $N(p)>0$,
+      \[
+        \src_d(\newdisk p0)=\tgt_d(\olddisk p).
+      \]
+    \item[(c)] For every position $p\le k$ and every natural number $i$ with $i+1<N(p)$,
+      \[
+        \src_d(\newdisk p{i+1})=\tgt_d(\newdisk pi).
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:table-cells-equal, lem:table-face-slot, def:table-cell-slot,
+    lem:table-insert-disks-short,
+    lem:table-insert-disks-after-old, lem:table-insert-disks-after-new}
+  Each equation is proved by computing the slots of its two sides in $\insdisks TD$ and applying
+  Theorem~\ref{thm:table-cells-equal}. In this proof $\slotpos nP$ is the slot of the position $P$
+  of $\insdisks TD$ at level $n$. By part~(a) of Lemma~\ref{lem:table-face-slot}, the face with
+  label $\varepsilon$ in dimension $n$ of the main disk at a position $P$ has the slot
+  $\slotpos nP+1$ if $\varepsilon=\sigmaf$ and $\slotpos nP$ if $\varepsilon=\tauf$. By
+  Definition~\ref{def:table-cell-slot} of slots, $\slotpos n{P+1}=\slotpos nP+\lvlwt n{c}$ for
+  $P<w$, where $w$ is the width of $\insdisks TD$ and $c$ is the short label at $P$. The weight
+  $\lvlwt nc$ is $1$ if $c=n$ and $0$ if $c>n$.
+
+  (b) and (c). Let $P$ be the inserted position $(p,0)$, respectively $(p,i+1)$. The short label
+  at $P$ is $d$ (part~(b) of Lemma~\ref{lem:table-insert-disks-short}), so
+  $\slotpos d{P+1}=\slotpos dP+1$. The left-hand side has the slot $\slotpos dP+1$. The position
+  $P+1$ is the old position of $p$, respectively the inserted position $(p,i)$
+  (Lemma~\ref{lem:table-insert-disks-after-new}), so the right-hand side has the slot
+  $\slotpos d{P+1}$.
+
+  (a) Let $j<k$, put $b=b_j$, and let $P$ and $Q$ be the old positions of $j$ and $j+1$. The
+  gluing equation at $j$ is $\src_b(\olddisk j)=\tgt_b(\olddisk{j+1})$, whose sides have the slots
+  $\slotpos bP+1$ and $\slotpos bQ$. The short label at $P$ is $b$ (part~(a) of
+  Lemma~\ref{lem:table-insert-disks-short}), so $\slotpos b{P+1}=\slotpos bP+1$, and
+  $P+1=\insoffset{j+1}$ by part~(a) of Lemma~\ref{lem:table-insert-disks-after-old}. The old
+  position of $j+1$ is $Q=\insoffset{j+1}+N(j+1)$, and the short labels at the numbers
+  $\insoffset{j+1},\dots,Q-1$ are the inserted labels $d$.
+  If $N(j+1)>0$, then $b<d$ by the second condition on $D$ at the position $j+1$, so these labels
+  have weight $0$ at level $b$, and $\slotpos bQ=\slotpos b{\insoffset{j+1}}=\slotpos bP+1$. If
+  $N(j+1)=0$, then $Q=\insoffset{j+1}$ and the same equation holds. The formalization treats the
+  two cases at once: the inequality $b<d$ is used only at the inserted positions in front of $j+1$,
+  and there are none when $N(j+1)=0$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:table-insert-disks-glue}
+  In~(b) the cell $\olddisk p$ has dimension $a_p>d$ by the conditions on $D$, so its target
+  $\tgt_d(\olddisk p)$ in dimension $d$ is defined. Parts~(b) and~(c) say that the inserted disks
+  in front of $p$, taken in the order $\newdisk p0,\newdisk p1,\dots,\newdisk p{N(p)-1}$, satisfy
+  \[
+    \newdisk p0\colon\tgt_d(\olddisk p)\Rightarrow\tgt(\newdisk p0),\qquad
+    \newdisk p{i+1}\colon\tgt(\newdisk pi)\Rightarrow\tgt(\newdisk p{i+1}),
+  \]
+  which are the hypotheses of Lemma~\ref{lem:gs-path-lower-faces} for the $a_p$-cell
+  $x=\olddisk p$ and the cells $z_i=\newdisk pi$.
+\end{remark}
+
+\begin{lemma}[The inserted disks have the faces of the old disk below dimension $d$]
+  \label{lem:table-insert-disks-lower-faces}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.gsFace_newDisk_lower}
+  \leanok
+  \uses{def:table-old-new-disks, def:gs-faces, def:table-globular-set}
+  Let $T$ be a table of width $k$ and $D$ insertion data for $T$, with level $d$ and numbers
+  $N(p)$. Let $p\le k$ be a position, $i<N(p)$, $c<d$, and $\eta\in\{\sigmaf,\tauf\}$ a label.
+  Then
+  \[
+    \modres{\eta_{c,d+1}}{\newdisk pi}=\modres{\eta_{c,a_p}}{\olddisk p}.
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:gs-path-lower-faces, lem:table-insert-disks-glue}
+  Since $N(p)>0$, the conditions on $D$ give $d<a_p$. By parts~(b) and~(c) of
+  Lemma~\ref{lem:table-insert-disks-glue}, the $(d+1)$-cells
+  $\newdisk p0,\dots,\newdisk p{N(p)-1}$ satisfy $\src(\newdisk p0)=\tgt_d(\olddisk p)$ and
+  $\src(\newdisk p{i+1})=\tgt(\newdisk pi)$ for $i+1<N(p)$. Lemma~\ref{lem:gs-path-lower-faces},
+  applied to the $a_p$-cell $\olddisk p$ and these cells, gives the equation.
+\end{proof}
+
+\begin{lemma}[Dimension, and inserting no disks]
+  \label{lem:table-insert-disks-dim}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.dim_insertDisks_le,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.insertDisks_eq_self}
+  \leanok
+  \uses{def:table-insert-disks, def:table-dim}
+  Let $T$ be a table of width $k$ and $D$ insertion data for $T$, with level $d$ and numbers
+  $N(p)$.
+  \begin{enumerate}
+    \item[(a)] The dimension of $\insdisks TD$ is at most $\max(\dim T,d+1)$.
+    \item[(b)] If $N(p)=0$ for every position $p\le k$, then $\insdisks TD=T$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-dim, lem:table-insert-blocks, lem:table-insert-block-labels}
+  (a) By part~(b) of Lemma~\ref{lem:table-dim}, it suffices to bound the long labels of
+  $\insdisks TD$. A position of $\insdisks TD$ is $\insoffset p+o$ with $p\le k$ and $o\le N(p)$
+  (Lemma~\ref{lem:table-insert-blocks}), and the long label there is $d+1$ or $a_p$
+  (Lemma~\ref{lem:table-insert-block-labels}). Finally
+  $a_p\le\dim T$ by part~(a) of Lemma~\ref{lem:table-dim}.
+
+  (b) Induction on $p$ gives $\insoffset p=p$ for every $p\le k$. So the width of
+  $\insdisks TD$ is $\insoffset k+N(k)=k$, the number $i\le k$ is $\insoffset i+0$ with
+  $0=N(i)$, and the labels of $\insdisks TD$ at $i$ are $a_i$ and, for $i<k$, $b_i$. Two tables
+  with the same width and the same labels are equal.
+\end{proof}
+
+The combined family of the next definition places given cells at the old and at the inserted
+positions.
+
+\begin{definition}[The combined family over an insertion]
+  \label{def:table-insert-family}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.insertFamily}
+  \leanok
+  \uses{def:table-insert-disks, def:globular-set, def:globe-source-or-id}
+  Let $T$ be a table of width $k$, $D$ insertion data for $T$ with level $d$ and numbers $N(p)$,
+  and $W$ a globular set. Let $x=(x_0,\dots,x_k)$ be a tuple of cells $x_j\in W_{a_j}$, and let
+  $z_{p,i}\in W_{d+1}$ be cells, one for each position $p\le k$ and each $i<N(p)$. The
+  \emph{combined family} $x'$ over $\insdisks TD$ assigns to each position $P$ of $\insdisks TD$
+  the following cell of $W_{\hat\alpha_P}$, where $\hat\alpha_P$ is the long label of
+  $\insdisks TD$ at $P$, $p=\insblock P$ is the block index of $P$ and $o=P\dotminus\insoffset p$
+  (Definitions~\ref{def:table-insert-data} and~\ref{def:table-insert-labels}):
+  \[
+    x'_P=
+    \begin{cases}
+      \modres{\srcmap{\hat\alpha_P}{d+1}}{z_{p,N(p)-1-o}} & \text{if } o<N(p),\\
+      \modres{\srcmap{\hat\alpha_P}{a_p}}{x_p} & \text{otherwise}.
+    \end{cases}
+  \]
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-insert-labels, def:globe-source-or-id}
+  By Definition~\ref{def:table-insert-labels}, $\hat\alpha_P=d+1$ if $o<N(p)$ and
+  $\hat\alpha_P=a_p$ otherwise. So the morphisms $\srcmap{\hat\alpha_P}{d+1}$ and
+  $\srcmap{\hat\alpha_P}{a_p}$ of Definition~\ref{def:globe-source-or-id} are defined in the two
+  cases, and $x'_P$ is a cell of $W_{\hat\alpha_P}$. The number $N(p)-1-o$ is less than $N(p)$
+  when $o<N(p)$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:table-insert-family-cases}
+  In both cases of Definition~\ref{def:table-insert-family} the morphism
+  $\srcmap{\hat\alpha_P}{d+1}$, respectively $\srcmap{\hat\alpha_P}{a_p}$, is an identity, by
+  Lemma~\ref{lem:globe-source-or-id}; it makes $x'_P$ a cell of $W_{\hat\alpha_P}$
+  with no identification of dimensions (Remark~\ref{rem:table-insert-family}). By
+  Lemma~\ref{lem:table-insert-blocks}(a), at the old position $\insoffset j+N(j)$ of $j$ the
+  block index is $j$ and $o=N(j)$, so $x'_P=x_j$; at the inserted position
+  $(p,i)=\insoffset p+N(p)-1-i$ the block index is $p$ and $o=N(p)-1-i$, so $x'_P=z_{p,i}$. By
+  Lemmas~\ref{lem:table-insert-disks-cases} and~\ref{lem:table-insert-disks-distinct}, every
+  position $P$ is either the old position of exactly one $j$ or the inserted position of exactly
+  one pair $(p,i)$, so that
+  \[
+    x'_P=
+    \begin{cases}
+      x_j & \text{if } P \text{ is the old position of } j,\\
+      z_{p,i} & \text{if } P \text{ is the inserted position } (p,i).
+    \end{cases}
+  \]
+  The name anticipates Theorem~\ref{thm:table-insert-disks-family}: $x'$ is a family over
+  $\insdisks TD$ when $x$ is a family over $T$ and the cells $z_{p,i}$ satisfy the equations
+  displayed there.
+\end{remark}
+
+\begin{theorem}[Families over a table with inserted disks]
+  \label{thm:table-insert-disks-family}
+  \lean{HomotopyHypothesis.TableCells.isFamily_insertFamily,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.familyHom_insertFamily_old,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.familyHom_insertFamily_new}
+  \leanok
+  \uses{def:table-insert-family, def:table-old-new-disks, def:table-family,
+    def:table-family-map, def:gs-faces}
+  Let $T$ be a table of width $k$, $D$ insertion data for $T$ with level $d$ and numbers $N(p)$,
+  and $W$ a globular set. Let $x=(x_0,\dots,x_k)$ be a family over $T$ in $W$, and let
+  $z_{p,i}\in W_{d+1}$ be cells, for the positions $p\le k$ and the natural numbers $i<N(p)$, such
+  that
+  \[
+    \src_d(z_{p,0})=\tgt_d(x_p)\quad\text{for every position } p\le k \text{ with } N(p)>0,
+  \]
+  \[
+    \src_d(z_{p,i+1})=\tgt_d(z_{p,i})\quad\text{for every position } p\le k \text{ and every } i
+    \text{ with } i+1<N(p).
+  \]
+  Let $x'$ be the combined family of $x$ and the cells $z_{p,i}$. Then $x'$ is a family over
+  $\insdisks TD$ in $W$, and the morphism $\famgs{x'}\colon\gs{\insdisks TD}\to W$ satisfies
+  \[
+    \famgs{x'}(\olddisk j)=x_j\quad(j\le k),\qquad
+    \famgs{x'}(\newdisk pi)=z_{p,i}\quad(p\le k,\ i<N(p)).
+  \]
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-insert-disks-cases, lem:table-insert-disks-short,
+    lem:table-insert-disks-after-old, lem:table-insert-disks-after-new,
+    lem:table-insert-disks-long, lem:gs-path-lower-faces, lem:globe-hom,
+    lem:gs-face-restrict-source-or-id}
+  In the formalization the cell $x'_P$ is a restriction of $x_j$ or of $z_{p,i}$ along a morphism
+  $\srcmap aa$ (Definition~\ref{def:table-insert-family} and its proof). By
+  Lemma~\ref{lem:gs-face-restrict-source-or-id}, the faces of $x'_P$ in every dimension less than
+  $a$ are those of $x_j$, respectively of $z_{p,i}$; the computation below therefore uses $x_j$
+  and $z_{p,i}$ in place of $x'_P$. The long label $a$ at the old
+  position of $j$, respectively at the inserted position $(p,i)$, is $a_j$, respectively $d+1$, by
+  Lemma~\ref{lem:table-insert-disks-long}.
+
+  First, we check the gluing equations of $x'$. Let $J<w$, where $w$ is the width of $\insdisks TD$. The
+  gluing equation of $x'$ at $J$ is $\src_c(x'_J)=\tgt_c(x'_{J+1})$, with $c$ the short label of
+  $\insdisks TD$ at $J$. We distinguish cases by Lemma~\ref{lem:table-insert-disks-cases} applied
+  to the position $J$.
+
+  Case 1: $J$ is the inserted position $(p,i)$. Then $c=d$ by part~(b) of
+  Lemma~\ref{lem:table-insert-disks-short}, and $x'_J=z_{p,i}$. If $i=0$, the position $J+1$ is
+  the old position of $p$ (part~(b) of Lemma~\ref{lem:table-insert-disks-after-new}), so
+  $x'_{J+1}=x_p$, and the equation is the first hypothesis on the cells $z$. If $i=i'+1$, the
+  position $J+1$ is the inserted position $(p,i')$ (part~(a) of the same lemma), and the equation
+  is the second hypothesis.
+
+  Case 2: $J$ is the old position of $j$. Then $j<k$, because $J<w$, so $c=b_j$ by part~(a) of
+  Lemma~\ref{lem:table-insert-disks-short}, and $x'_J=x_j$. By
+  Lemma~\ref{lem:table-insert-disks-after-old}, the position $J+1$ is $\insoffset{j+1}$. If
+  $N(j+1)=0$, it is the old position of $j+1$, so $x'_{J+1}=x_{j+1}$, and the equation is the
+  gluing equation of $x$ at $j$. If $N(j+1)>0$, it is the inserted position
+  $(j+1,N(j+1)-1)$, so $x'_{J+1}=z_{j+1,N(j+1)-1}$. The second condition on $D$ gives $b_j<d$,
+  and the first gives $d<a_{j+1}$. By the hypotheses, the cells
+  $z_{j+1,0},\dots,z_{j+1,N(j+1)-1}$ satisfy the hypotheses of
+  Lemma~\ref{lem:gs-path-lower-faces} for the cell $x_{j+1}$, and that lemma gives $\tgt_{b_j}(z_{j+1,N(j+1)-1})=\tgt_{b_j}(x_{j+1})$.
+  The gluing equation of $x$ at $j$ then gives
+  \[
+    \src_{b_j}(x_j)=\tgt_{b_j}(x_{j+1})=\tgt_{b_j}(z_{j+1,N(j+1)-1}).
+  \]
+
+  Finally, we compute the values of $\famgs{x'}$. The old disk $\olddisk j$ is the main disk
+  $\thzcl{\zlong P}{\id}$ at the old position $P$ of $j$, so $\famgs{x'}(\olddisk j)=x'_P=x_j$ by
+  Definition~\ref{def:table-family-map}. In the formalization both the old disk and the cell
+  $x'_P$ carry a restriction along a morphism $\D{a_j}\to\D{a_j}$ (Remarks~\ref{rem:table-old-new-disks} and~\ref{rem:table-insert-family}),
+  and these morphisms are identities by Lemma~\ref{lem:globe-hom}. The inserted disks are treated
+  in the same way.
+\end{proof}
+
+\begin{remark}
+  \label{rem:table-insert-family}
+  In the formalization the cells $z_{p,i}$ are indexed by the pairs $(p,i)$ with $i<N(p)$ only,
+  so that no value is required at pairs that name no inserted position. The combined family is
+  computed at a position $P$ from the block index $p$ of $P$ and from the number
+  $o=P\dotminus\insoffset p$. Its value is $x_p$ or $z_{p,N(p)-1-o}$, restricted along the
+  identity $\srcmap{a}{a}$ of the long label $a=\hat\alpha_P$ of $\insdisks TD$ at $P$; the
+  label $\hat\alpha_P$ is, by definition, $d+1$ or $a_p$ according to the comparison of $o$ with
+  $N(p)$, but not syntactically one of these numbers, and the restriction avoids a transport of
+  cells along that equation. Theorem~\ref{thm:table-insert-disks-family}
+  says that images of the old and of the inserted disks define a morphism out of
+  $\gs{\insdisks TD}$ as soon as they satisfy its two displayed equations and the images of the
+  old disks form a family over $T$.
+\end{remark}
+
+\begin{definition}[The map from an insertion of fewer disks]
+  \label{def:table-insert-disks-fewer}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.withCount,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.fewerMap}
+  \leanok
+  \uses{def:table-insert-disks, def:table-insert-family, def:table-old-new-disks,
+    def:table-family-map}
+  Let $T$ be a table of width $k$ and $D$ insertion data for $T$ with level $d$ and numbers
+  $N(p)$. Let $N'(p)$, for every natural number $p$, be natural numbers with $N'(p)\le N(p)$ for
+  every position $p\le k$.
+  \begin{enumerate}
+    \item[(1)] Let $D'$ be the insertion data for $T$ with level $d$ and numbers $N'(p)$; they
+      satisfy the conditions of Definition~\ref{def:table-insert-data}~(1), as the proof below
+      shows.
+    \item[(2)] Let $x'$ be the combined family over $\insdisks T{D'}$, in the globular set
+      $W=\gs{\insdisks TD}$, of the tuple $(\olddisk 0,\dots,\olddisk k)$ of old disks of
+      $\insdisks TD$ and of the inserted disks $\newdisk pi$ of $\insdisks TD$ for $p\le k$ and
+      $i<N'(p)$. The \emph{map from the insertion of fewer disks} is the morphism of globular sets
+      \[
+        \famgs{x'}\colon\gs{\insdisks T{D'}}\to\gs{\insdisks TD}.
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:table-insert-disks-family, lem:table-insert-disks-glue}
+  The numbers $N'(p)$ satisfy the conditions of insertion data, because $N'(p)>0$ implies
+  $N(p)>0$ at every position $p\le k$. The tuple $x'$ is a family by Theorem~\ref{thm:table-insert-disks-family}, applied to
+  the data $D'$ and to $W=\gs{\insdisks TD}$: the old disks form a family over $T$ by part~(a) of
+  Lemma~\ref{lem:table-insert-disks-glue}, and the inserted disks satisfy the two hypotheses on
+  the cells $z_{p,i}$ by parts~(b) and~(c) of that lemma.
+\end{proof}
+
+\begin{corollary}[Inserting fewer disks]
+  \label{cor:table-insert-disks-fewer}
+  \lean{HomotopyHypothesis.Globular.Table.InsertDisksData.fewerMap_oldDisk,
+    HomotopyHypothesis.Globular.Table.InsertDisksData.fewerMap_newDisk}
+  \leanok
+  \uses{def:table-insert-disks-fewer, def:table-old-new-disks}
+  Let $T$ be a table of width $k$, $D$ insertion data for $T$ with level $d$ and numbers $N(p)$,
+  and let $N'(p)$, for every natural number $p$, be natural numbers with $N'(p)\le N(p)$ for every
+  position $p\le k$. Let $D'$ be the insertion data with level $d$ and numbers $N'(p)$, and
+  $\famgs{x'}\colon\gs{\insdisks T{D'}}\to\gs{\insdisks TD}$ the map from the insertion of fewer
+  disks. Write $\olddiskof{D'}j$, $\newdiskof{D'}pi$ for the old and the inserted disks of
+  $\insdisks T{D'}$, and $\olddiskof Dj$, $\newdiskof Dpi$ for those of $\insdisks TD$. Then
+  \[
+    \famgs{x'}\bigl(\olddiskof{D'}j\bigr)=\olddiskof Dj\quad(j\le k),\qquad
+    \famgs{x'}\bigl(\newdiskof{D'}pi\bigr)=\newdiskof Dpi\quad(p\le k,\ i<N'(p)).
+  \]
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{thm:table-insert-disks-family}
+  These are the values of the morphism of globular sets named by a combined family, given by
+  Theorem~\ref{thm:table-insert-disks-family}.
+\end{proof}
+
+\begin{remark}
+  \label{rem:table-insert-disks-fewer}
+  A morphism out of $\gs{\insdisks TD}$ can be built by recursion on the inserted disks in front
+  of one position, each step extending a morphism already defined on the old disks and the
+  earlier inserted disks. The map from the insertion of fewer disks provides the domain of that
+  morphism as the globular set of the table $\insdisks T{D'}$, together with its map into
+  $\gs{\insdisks TD}$, so that no sub-presheaf of $\gs{\insdisks TD}$ generated by a set of
+  disks occurs.
+\end{remark}

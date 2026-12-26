@@ -1,0 +1,131 @@
+% Lean: HomotopyHypothesis/JSigma/AttachmentDatum.lean.
+% Hypothesis ledger: blueprint/ledger/jsigma-datum.md.
+\section{The cylinder datum of an attachment along sources}
+\label{sec:jsigma-datum}
+
+This section builds, for a morphism of models $i\colon X\to X'$ that attaches cells along their
+sources, a cylinder datum with bottom $\id_{X'}$ and top $i\circ\canret i$ for the pair formed by the
+two-step presentation of $i$ and the empty set of indices, and proves that it is compatible at its
+attached cells relative to every filler set. Over a consistent filler set defined at every marked
+generator, its values are then compatible with it at every cell of $X'$ outside the subcomplex of
+the pair (Lemma~\ref{lem:filler-set-defined-everywhere}(c)), which is the image $\img i$ when $i$ is
+injective on cells (Lemma~\ref{lem:submodel-on-empty}). A morphism out of a cylinder of the pair
+that carries the datum of the cylinder to this datum is a homotopy from $\id_{X'}$ to $i\circ\canret
+i$ fixing $\varnothing$ (Definition~\ref{def:pair-cylinder}), with the same values; the section uses
+the datum and its values directly and constructs no cylinder.
+
+Throughout the section $i\colon X\to X'$ is a morphism of models that attaches cells
+$c=(c_a)_{a\in A}$ along source data $K$ with sources $s_a$ and dimensions $n_a$
+(Definition~\ref{def:attaches-along-sources}), so that $c_a$ is an $(n_a+1)$-cell of $X'$ with
+$\src(c_a)=i(s_a)$; $i_0\colon X\to X_1$ is a morphism of models that attaches cells to $X$ along
+the boundaries of the sources $\sdbd K$ (Definitions~\ref{def:is-attachment}
+and~\ref{def:source-data-boundaries}); and $\twopres i{i_0}$ is the two-step presentation of $i$
+(Definition~\ref{def:two-step-presentation}). Its indices are the pairs $(0,a)$ and $(1,a)$, $a\in A$,
+with attached cells $\tgt(c_a)$, of dimension $n_a$, and $c_a$, of dimension $n_a+1$
+(Lemma~\ref{lem:two-step-presentation-cells}). The triple $(X',i,\twopres i{i_0})$ is a complex over
+$\gext E$ relative to $X$ (Definition~\ref{def:presented-complex}), and with the empty set of
+indices, which is closed, it is a pair over $\gext E$ relative to $X$
+(Definition~\ref{def:complex-pair}). Since the model and the base map are those of the attachment
+$i$, we name this pair by its presentation and write it $(\twopres i{i_0},\varnothing)$. Its
+subcomplex is the submodel $\subon{X'}\varnothing$ on the empty set
+(Definition~\ref{def:submodel-on}), which contains $i(x)$ for every element $x$ of $X$
+(Lemma~\ref{lem:submodel-on-generators}(2)). The canonical retraction of $i$ over composition
+operations $\cops$ is written $r=\canret i$ (Definition~\ref{def:canonical-retraction}); it satisfies
+$r\circ i=\id_X$, $r(c_a)=\idcell{s_a}$ and $r(\tgt(c_a))=s_a$
+(Lemma~\ref{lem:canonical-retraction-target}).
+
+\begin{definition}[The cylinder datum of an attachment along sources]
+  \label{def:attachment-datum}
+  \lean{HomotopyHypothesis.Model.AttachesAlongSources.sourcePair,
+    HomotopyHypothesis.Model.AttachesAlongSources.attachmentCylDatum}
+  \leanok
+  \uses{def:left-inverse-cells, def:composition-operations, def:ops-composites, def:attaches-along-sources,
+    def:source-data, def:is-attachment, def:source-data-boundaries, def:two-step-presentation,
+    def:canonical-retraction, def:complex-pair, def:pair-cylinder-datum, def:model-cat}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$ with
+  left-inverse cells (Definition~\ref{def:left-inverse-cells}), $i\colon X\to X'$ a morphism of
+  models that attaches cells $c_a$, $a\in A$, along source data $K$, and $i_0\colon X\to X_1$ a
+  morphism of models that attaches cells to $X$ along $\sdbd K$. The \emph{cylinder datum of $i$
+  through $i_0$} is the cylinder datum
+  \[
+    \atdatum i{i_0}=\bigl(\id_{X'},\ i\circ\canret i,\ x\bigr)
+  \]
+  for the pair $(\twopres i{i_0},\varnothing)$ over $\gext E$ relative to $X$ in $X'$
+  (Definitions~\ref{def:complex-pair} and~\ref{def:pair-cylinder-datum}) with the components
+  \[
+    x_{(0,a)}=\rev{c_a},\qquad x_{(1,a)}=u_a\qquad(a\in A),
+  \]
+  where $u_a$ is a left-inverse cell of $c_a$, an $(n_a+2)$-cell from $\rev{c_a}\whcomp{n_a}c_a$ to
+  $\idcell{\src(c_a)}$, chosen by the axiom of choice. The datum depends on $i_0$, through the
+  presentation $\twopres i{i_0}$, and on the chosen cells $u_a$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:canonical-retraction-target}
+  \leanok
+  The bottom and the top agree after the base map $i$: $\id_{X'}\circ i=i=i\circ(\canret i\circ i)$,
+  since $\canret i\circ i=\id_X$ (Lemma~\ref{lem:canonical-retraction-target}(1)). No equation is
+  required at the attached cells, since the closed set of indices of the pair is empty; every index
+  lies outside it and gets a component. The component at $(0,a)$ has dimension $n_a+1$, one more than
+  $\tgt(c_a)$, and the component at $(1,a)$ has dimension $n_a+2$, one more than $c_a$.
+\end{proof}
+
+\begin{lemma}[The cylinder datum of an attachment along sources is compatible at its attached cells]
+  \label{lem:attachment-datum-compatible}
+  \lean{HomotopyHypothesis.Model.AttachesAlongSources.isCompatibleAtAttached_attachmentCylDatum}
+  \leanok
+  \uses{def:attachment-datum, def:completion, def:presented-extension, def:filler-set,
+    def:relative-compatible}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $\cops$
+  composition operations on $\gext E$ with left-inverse cells and $\Phi$ a filler set on $\gext E$ for
+  $\cops$. Let $i\colon X\to X'$ be a morphism of models of $\gext E$ that attaches cells along source
+  data $K$, and $i_0\colon X\to X_1$ a morphism of models that attaches cells to $X$ along $\sdbd K$.
+  Then the cylinder datum $\atdatum i{i_0}$ of $i$ through $i_0$ is compatible at its attached cells
+  relative to $\Phi$ (Definition~\ref{def:relative-compatible}).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:two-step-presentation-cells, lem:pair-values-unfold, lem:submodel-on-generators,
+    lem:conjugate-faces-in-sub, lem:iterated-face-face, lem:ops-reversal-faces,
+    lem:canonical-retraction-target, lem:ops-identity-faces}
+  \leanok
+  Write $d=\atdatum i{i_0}$, $\dval dy$ for its values relative to $\Phi$, and
+  $Z_\varnothing=\subon{X'}\varnothing$ for the subcomplex of the pair
+  $(\twopres i{i_0},\varnothing)$. By Lemma~\ref{lem:two-step-presentation-cells}, the indices of
+  $\twopres i{i_0}$ are the pairs $(0,a)$ and $(1,a)$, $a\in A$, with attached cells $\tgt(c_a)$ and
+  $c_a$. So, by Definition~\ref{def:relative-compatible}, it suffices to show for every $a\in A$ that
+  the values are compatible with $d$ at $\tgt(c_a)$ and at $c_a$.
+
+  Step 1. By Lemma~\ref{lem:pair-values-unfold}(b), $\dval d{\tgt(c_a)}=\rev{c_a}$ and
+  $\dval d{c_a}=u_a$, since no index lies in the empty set. In particular $\tgt(c_a)$ and $c_a$ lie
+  outside $Z_\varnothing$, where no value is defined (Lemma~\ref{lem:pair-values-unfold}(a)). The
+  cell $\src(c_a)=i(s_a)$ lies in $Z_\varnothing$ (Lemma~\ref{lem:submodel-on-generators}(2)), and so
+  do its faces. By Lemma~\ref{lem:iterated-face-face}, the faces of $c_a$ and of $\tgt(c_a)$ of
+  dimension below $n_a$ are faces of $\src(c_a)$, so they lie in $Z_\varnothing$.
+
+  Step 2, at $\tgt(c_a)$. Every proper face of $\tgt(c_a)$ lies in $Z_\varnothing$, so the conjugate
+  of $\tgt(c_a)$ along itself is $\tgt(c_a)$ (Lemma~\ref{lem:conjugate-faces-in-sub}). The value
+  $\rev{c_a}$ runs from $\tgt(c_a)$ to $\src(c_a)=i(s_a)=i(r(\tgt(c_a)))$
+  (Lemmas~\ref{lem:ops-reversal-faces}(1) and~\ref{lem:canonical-retraction-target}(3)).
+
+  Step 3, at $c_a$. The steps $j<n_a$ of the conjugation along $c_a$
+  (Definition~\ref{def:conjugate-along}) leave $c_a$ unchanged, since the faces $\src_j(c_a)$ and
+  $\tgt_j(c_a)$ lie in $Z_\varnothing$ (Lemma~\ref{lem:conjugate-faces-in-sub} with $d=n_a$). Step
+  $n_a$ composes on the left with the value $\rev{c_a}$ at the target $\tgt(c_a)$, which lies outside
+  $Z_\varnothing$, and changes nothing on the side of the source $\src(c_a)$, which lies in
+  $Z_\varnothing$ (Definition~\ref{def:conjugate-step}). So the conjugate of $c_a$ along itself is
+  $\rev{c_a}\whcomp{n_a}c_a$, the source of $u_a$. The target of $u_a$ is
+  $\idcell{\src(c_a)}=\idcell{i(s_a)}=i(\idcell{s_a})=i(r(c_a))$
+  (Lemmas~\ref{lem:ops-identity-faces}(2) and~\ref{lem:canonical-retraction-target}(2)).
+\end{proof}
+
+\begin{remark}[The two components]
+  \label{rem:attachment-datum}
+  The component $\rev{c_a}$ at $(0,a)$ moves the attached cell $\tgt(c_a)$ back to the source
+  $i(s_a)$. The component $u_a$ at $(1,a)$ runs from the conjugate $\rev{c_a}\whcomp{n_a}c_a$ of
+  $c_a$, an $(n_a+1)$-cell from $\src(c_a)$ to $\src(c_a)$, to $i(\canret i(c_a))=\idcell{\src(c_a)}$. The
+  datum does not depend on the filler set $\Phi$, and its compatibility at the attached cells
+  involves only the values at the attached cells, which are its components
+  (Lemma~\ref{lem:pair-values-unfold}(b)). The filler set enters through the values at generated
+  cells, in Lemma~\ref{lem:filler-set-defined-everywhere}(c).
+\end{remark}

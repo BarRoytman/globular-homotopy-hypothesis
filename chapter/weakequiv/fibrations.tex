@@ -1,0 +1,86 @@
+% Lean: HomotopyHypothesis/WeakEquivalences/Fibrations.lean.
+% Hypothesis ledger: blueprint/ledger/weakequiv-fibrations.md.
+\section{Injective morphisms, terminal models and pullbacks}
+\label{sec:weakequiv-fibrations}
+
+This section relates weak equivalences of models to the families $\Ibd$ of the boundary inclusions
+(Definition~\ref{def:boundary-inclusion-family}) and $\Jsig$ of the source inclusions
+(Definition~\ref{def:source-inclusion}). Each lemma is the instance for the ball shapes of models
+of a lemma of Chapter~\ref{ch:balllifting}, through Lemma~\ref{lem:weq-is-ball-lifting}; the
+families $\Ish{\mshapes{\gext E}}$ and $\Jsh{\mshapes{\gext E}}$ of the ball shapes of models
+(Definitions~\ref{def:ball-families} and~\ref{def:model-ball-shapes}) are $\Ibd$ and $\Jsig$.
+Throughout the section $\gext E$ is a globular extension.
+
+\begin{lemma}[Injective morphisms are weak equivalences]
+  \label{lem:weq-injective}
+  \lean{HomotopyHypothesis.Model.isWeakEquivalence_of_inj}
+  \leanok
+  \uses{def:weak-equivalence, def:composition-operations, def:boundary-inclusion-family,
+    def:injective}
+  Let $\cops$ be composition operations on $\gext E$. Every $\Ibd$-injective morphism of models of
+  $\gext E$ (Definition~\ref{def:injective}) is a weak equivalence.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-lifting-injective, lem:weq-is-ball-lifting}
+  \leanok
+  Lemma~\ref{lem:ball-lifting-injective} for the ball shapes of models with the operations of
+  $\cops$ (Definition~\ref{def:model-ball-operations}), through Lemma~\ref{lem:weq-is-ball-lifting}.
+\end{proof}
+
+\begin{lemma}[\texorpdfstring{$J_\sigma$}{J-sigma}-injective weak equivalences are \texorpdfstring{$I$}{I}-injective]
+  \label{lem:weq-trivial-fibration}
+  \lean{HomotopyHypothesis.Model.inj_boundaryInclusionFamily_of_isWeakEquivalence}
+  \leanok
+  \uses{def:weak-equivalence, def:boundary-inclusion-family, def:source-inclusion, def:injective}
+  A morphism of models $f\colon X\to Y$ of $\gext E$ that is $\Jsig$-injective and a weak
+  equivalence is $\Ibd$-injective.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-lifting-trivial-fibration, lem:weq-is-ball-lifting, lem:ball-lifting-halves}
+  \leanok
+  Lemma~\ref{lem:ball-lifting-trivial-fibration}(2) for the ball shapes of models, through
+  Lemmas~\ref{lem:weq-is-ball-lifting} and~\ref{lem:ball-lifting-halves}. In cells: for $\beta$ and $b$ with $\modbdry b=f(\beta)$,
+  the lifting criterion gives $a$ with $\modbdry a=\beta$ and a cell $v$ from $f(a)$ to $b$; the
+  right lifting property against $\srcinc n$ lifts $v$ to a cell $v'$ out of $a$, and $\tgt(v')$
+  has boundary $\beta$ and image $b$.
+\end{proof}
+
+\begin{lemma}[Morphisms to a terminal model are \texorpdfstring{$J_\sigma$}{J-sigma}-injective]
+  \label{lem:models-fibrant}
+  \lean{HomotopyHypothesis.Model.inj_sourceInclusionFamily_of_isTerminal}
+  \leanok
+  \uses{def:composition-operations, def:source-inclusion, def:injective, def:terminal-object,
+    def:model-cat}
+  Let $\cops$ be composition operations on $\gext E$ and $T$ a terminal object of $\Mod{\gext E}$
+  (Definition~\ref{def:terminal-object}). Every morphism of models $p\colon X\to T$ is
+  $\Jsig$-injective.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-lifting-fibrant}
+  \leanok
+  Lemma~\ref{lem:ball-lifting-fibrant} for the ball shapes of models with the operations of $\cops$
+  (Definition~\ref{def:model-ball-operations}). In cells: an $(n+1)$-cell of $T$ out of $p(e)$ is
+  lifted to the identity cell $\idcell e$.
+\end{proof}
+
+\begin{lemma}[Pullbacks of weak equivalences along \texorpdfstring{$J_\sigma$}{J-sigma}-injective morphisms]
+  \label{lem:weq-right-proper}
+  \lean{HomotopyHypothesis.Model.isWeakEquivalence_of_isPullback}
+  \leanok
+  \uses{def:weak-equivalence, def:composition-operations, def:source-inclusion, def:injective,
+    def:pullback, def:model-cat}
+  Let $\cops$ be composition operations on $\gext E$, $p\colon E'\to Y$ a $\Jsig$-injective
+  morphism of models, $f\colon X\to Y$ a weak equivalence, and $P$ with morphisms of models
+  $f'\colon P\to E'$ and $p'\colon P\to X$ a pullback of $p$ and $f$ in $\Mod{\gext E}$
+  (Definition~\ref{def:pullback}). Then $f'$ is a weak equivalence.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-lifting-right-proper, lem:weq-is-ball-lifting}
+  \leanok
+  Lemma~\ref{lem:ball-lifting-right-proper} for the ball shapes of models with the operations of
+  $\cops$ (Definition~\ref{def:model-ball-operations}), through Lemma~\ref{lem:weq-is-ball-lifting}.
+\end{proof}

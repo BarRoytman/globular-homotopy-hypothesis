@@ -1,0 +1,90 @@
+% Chapter "Lifting properties and the small object argument": opening prose. The sections follow in
+% lifting.tex, attachments.tex, complexes.tex, cofibrations.tex, smallobject.tex and models.tex.
+
+This chapter develops, in an arbitrary category, the lifting properties and the cell complexes from
+which a cofibrantly generated model structure is built, and proves the small object argument for
+chains indexed by the natural numbers, in a functorial form: the factorizations it gives are
+functorial in commutative squares. Its last section reads the attachments of cells to models of
+Chapter~\ref{ch:models} in these terms.
+
+Let $\cat M$ be a category (Definition~\ref{def:category}). A family of morphisms $A$ of $\cat M$
+consists of morphisms $A_\lambda\colon P_\lambda\to Q_\lambda$ indexed by a set $\Lambda$
+(Definition~\ref{def:morphism-family}). A morphism $f$ has the left lifting property against a
+morphism $p$ if every commutative square from $f$ to $p$ has a diagonal
+(Definition~\ref{def:lifting-property}). A morphism is $A$-injective if it has the right lifting
+property against every member of $A$, and $\Llp{\Inj A}$ is the class of the morphisms with the left
+lifting property against every $A$-injective morphism (Definition~\ref{def:injective}). Lifting
+properties are preserved by isomorphisms, composites and retracts
+(Lemmas~\ref{lem:lifting-iso}, \ref{lem:lifting-comp} and~\ref{lem:lifting-retract}); retracts of
+morphisms (Definition~\ref{def:morphism-retract}) are defined in this chapter, where they are first
+used. The injectives of the union of two families (Definition~\ref{def:family-union}) are the
+morphisms injective for both (Lemma~\ref{lem:injective-union}).
+
+A morphism $i\colon X\to X'$ attaches $A$-cells to $X$ along attaching maps
+$g_k\colon P_{\lambda_k}\to X$ if it has the universal property of the wide pushout of the members
+$A_{\lambda_k}$ along the morphisms $g_k$ (Definition~\ref{def:family-attachment}). The two lemmas
+that read this universal property (Lemmas~\ref{lem:family-attachment-hom-ext}
+and~\ref{lem:family-attachment-lift}) are the form for a family of the corresponding lemmas for
+models (Lemmas~\ref{lem:attachment-hom-ext} and~\ref{lem:attachment-lift}), which
+Chapter~\ref{ch:models} needs before this chapter. A relative
+$A$-cell complex is the first leg of a colimit cocone of a chain indexed by the natural numbers whose
+steps attach $A$-cells (Definition~\ref{def:family-cell-complex}), and an $A$-cofibration is a
+retract under its source of a relative $A$-cell complex
+(Definition~\ref{def:generated-cofibration}). Every $A$-cofibration has the left lifting property
+against every $A$-injective morphism (Lemma~\ref{lem:cofibration-llp}), because attachments and
+first legs of colimits of chains inherit this property from the members and from the steps
+(Lemmas~\ref{lem:lifting-attachment} and~\ref{lem:lifting-chain}).
+
+The small object argument factors every morphism $f\colon X\to Y$ as a relative $A$-cell complex
+followed by an $A$-injective morphism, provided that cells of $A$ can be attached along any
+attaching maps, that chains of such attachments have colimits, and that the sources $P_\lambda$ are
+small relative to these chains. In a cocomplete category the first condition holds for every family,
+since an attachment is a colimit (Lemma~\ref{lem:cocomplete-attachments}). The chain the argument
+builds starts at $X$ and attaches, at each stage, one
+$A$-cell for every square from a member of $A$ to the morphism from the current stage to $Y$
+(Definition~\ref{def:small-object-chain}). A square from a member of $A$ to the induced morphism out
+of the colimit factors through some stage by smallness, and the cell attached for it at the next
+stage is the lift. With the attachments and the colimits chosen once and for all, the factorization
+is functorial (Definition~\ref{def:functorial-factorization}): a square $(u,v)$ from $f$ to $f'$
+induces morphisms between the stages of the two chains, through the universal property of each
+attachment (Definition~\ref{def:small-object-chain-map}), and a morphism between the colimits.
+Each of these morphisms is determined by its composites with the step and the characteristic maps
+of the attachment, respectively with the legs of the colimit, so identities and composites of
+squares are preserved (Lemma~\ref{lem:small-object-chain-map-functorial}). The argument is proved in this functorial form
+(Theorem~\ref{thm:functorial-small-object-argument}), and the existence of the factorizations
+(Theorem~\ref{thm:small-object-argument}) is its consequence. With the retract argument
+(Lemma~\ref{lem:retract-argument}), the factorization shows that the $A$-cofibrations are exactly
+the morphisms of $\Llp{\Inj A}$ (Corollary~\ref{cor:cofibration-eq-llp}).
+
+The last section concerns the models of a globular extension $\gext E$. The family $\Ibd$ of the
+boundary inclusions $\bdinc n\colon\modbdmodel n\to\Dm n$ of the boundary models of
+Definition~\ref{def:boundary-model-construction} (Definition~\ref{def:boundary-inclusion-family})
+attaches exactly as cell data do: a morphism of models attaches $\Ibd$-cells along morphisms
+$g_a\colon\modbdmodel{n_a}\to X$ if and only if it attaches cells along the boundary data
+$g_a(\modbdu{n_a})$ (Lemma~\ref{lem:attachment-is-family-attachment}). So the relative $\Ibd$-cell
+complexes are the relative cell complexes of Definition~\ref{def:rel-cell-complex}
+(Corollary~\ref{cor:rel-cell-complex-family}). The globe models and the boundary models are small
+relative to the cell chains of every family of morphisms of models (Lemma~\ref{lem:model-small}),
+because they are finitely presentable (Lemma~\ref{lem:globe-boundary-finitely-presentable}) and finitely presentable objects
+are small (Lemma~\ref{lem:finitely-presentable-small}). Every family of morphisms of models has
+attachments, since the category of models is cocomplete (Lemma~\ref{lem:model-attachments}). So the
+small object argument applies to every family of morphisms of models whose members have globe
+models or boundary models as sources. Chapter~\ref{ch:sourceattach} applies it to $\Ibd$ and to the
+family $\Jsig$ of the source inclusions (Theorem~\ref{thm:model-small-object}), and
+Chapter~\ref{ch:modelstructure} to the family $\Jtau$ of the target inclusions and to the union
+$\Jsig\cup\Jtau$ (Corollary~\ref{cor:source-target-generation}).
+
+\paragraph{What is not standard.}
+Chains are indexed by the natural numbers, and smallness is asked only relative to the chains whose
+steps attach cells of the family. The usual small object argument allows transfinite composites and
+asks for smallness relative to a regular cardinal. For the families of models of the later
+chapters, whose sources are finitely presentable (Lemma~\ref{lem:globe-boundary-finitely-presentable})
+and hence small relative to their cell chains (Lemma~\ref{lem:model-small}), chains of length
+$\omega$ suffice. Attachments and colimits are given by universal properties and are not
+constructed, so the argument runs in any category that has the attachments and the colimits of
+chains it uses; the functorial factorization chooses them once and for all, by the axiom of choice
+(Remark~\ref{rem:small-object}). Functorial factorizations are defined without a category of
+morphisms: a square is given by its two morphisms (Remark~\ref{rem:functorial-factorization}). A
+class of morphisms is a property of morphisms, and a relative cell complex of a family is a morphism
+with the property that some chain presents it; unlike the relative cell complexes of models
+(Definition~\ref{def:rel-cell-complex}), no presentation is recorded as data.

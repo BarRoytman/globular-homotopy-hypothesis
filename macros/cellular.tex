@@ -1,0 +1,41 @@
+% Macros added for the cellular chapter.
+% Each macro is the notation fixed in the section named in its comment; once that
+% section is written, the notation section of the conventions chapter lists the macro.
+% Filler data use \Fill from common.tex: \Fill(F) is the collection of filler data over F.
+
+% Cellular towers (Section "Towers and cellular extensions").
+% A tower is written in bold, so that it is not confused with a table T.
+\newcommand{\celltower}[1]{\mathbf{#1}}           % a cellular tower
+\newcommand{\towerGens}[1]{\mathrm{Gen}(#1)}      % the set of generators of the cellular tower #1, or of the generator system #1
+\newcommand{\genLevel}[1]{\operatorname{lev}(#1)} % the level of a generator #1 of a cellular tower
+
+% Composites of the steps of a chain of globular extensions (Section "Towers and cellular
+% extensions"): for a chain with steps F_n, the composite of its first l steps. The composite
+% F_{l,s} of the steps from l to s is \chcomp{F}{l}{s} (macros/prerequisites.tex).
+\newcommand{\chupto}[2]{#1_{<#2}}                      % \chupto{F}{\ell}: the composite F_{<l} : E -> E_l of the first l steps F_0, ..., F_{l-1}
+
+% Inverses on objects of these composites (Section "Objects of relative cellular morphisms").
+\newcommand{\chuptoinv}[2]{#1_{<#2}^{-1}}              % \chuptoinv{F}{\ell}: for a cellular tower, the inverse of the function of F_{<l} on objects
+
+% Generators with arities in the source (Section "Generators with arities in the
+% source"): a generator g of a generator system has an arity a_g, an object of the source,
+% a number d_g and a (d_g+1)-cell \varphi_g of the target at the image of a_g. For a
+% presentation of F : C -> D, a_g is the object of C whose image is the object S_g of the
+% pair of the generator g.
+\newcommand{\arity}[1]{a_{#1}}                         % \arity{g}: the arity a_g of the generator g, an object of the source
+\newcommand{\gendim}[1]{d_{#1}}                        % \gendim{g}: the number d_g of the generator g; its cell has dimension d_g + 1
+\newcommand{\genfill}[1]{\varphi_{#1}}                 % \genfill{g}: the (d_g+1)-cell of the generator g, at the image of its arity
+\newcommand{\gensys}[1]{\Gamma_{#1}}                   % \gensys{K}, \gensys{P}: the generator system of filler data K, of a presentation P
+
+% Filling a step after an isomorphism (Section "Adjoining fillers").
+\newcommand{\fdpre}[2]{{#1}^{#2}}                      % \fdpre{K}{e}: the filler data K over F carried back along an isomorphism e, over F \circ e
+
+% Filling extensions exist (Section "Filling extensions exist"): E is a globular extension and
+% (p_j)_{j \in I} a family of parallel pairs of E; a triple M = (D, G, k) is a globular extension D,
+% a morphism G : E -> D and fillers k_j of the pairs G(p_j).
+\newcommand{\fillExt}[2]{{#1}[#2]}                      % \fillExt{\gext E}{p}: the filling extension E[p], a term model
+\newcommand{\tmor}[1]{\mathsf{mor}(#1)}                % \tmor{f}: the term of a morphism f of E
+\newcommand{\tfill}[1]{\mathsf{fill}_{#1}}             % \tfill{j}: the formal filler of the index j
+\newcommand{\tmed}[2]{\mathsf{med}_{#1}(#2)}           % \tmed{T}{u}: the formal mediating term of the terms u_X, for a table T
+\newcommand{\tread}[2]{\mathrm{r}_{#1}(#2)}            % \tread{M}{t}: the reading of the term t in the triple M = (D, G, k)
+\newcommand{\tcls}[1]{[#1]}                            % \tcls{t}: the class of a total term t, a morphism of E[p]

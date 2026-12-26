@@ -1,0 +1,61 @@
+% Chapter "Restriction of cell complexes": opening prose. The sections follow in optower.tex,
+% step.tex, complexes.tex, towers.tex and cellular.tex.
+
+This chapter describes how restriction along a relative cellular morphism acts on cell
+structures. Let $\gext C$ be a cellular globular extension and $F\colon\gext C\to\gext D$ a
+relative cellular morphism with a presentation $P$, whose generators $g$ have arities
+$\arity g$, objects of $\gext C$, and cells $\genfill g$ of $\gext D$ at $F(\arity g)$
+(Section~\ref{sec:generator-systems}). Restriction along $F$ carries every relative cell
+complex $i\colon X\to Y$ of models of $\gext D$ to a relative cell complex of models of
+$\gext C$ whose attached cells are named: the cells of the given presentation, read in
+$\psres FY$, and, for every generator $g$ and every element $w\in Y(F(\arity g))$ not in the
+image of $i$, the cell $\modres{\genfill g}w$, attached at a step at which $w$ is present
+(Theorem~\ref{thm:restriction-cellular}). The unit of every free model of $\gext D$ along $F$
+is a relative cell complex that attaches the cells $\modres{\genfill g}w$ for all elements $w$
+(Theorem~\ref{thm:free-unit-cellular}); in particular so is the comparison
+$\yon(c)\to\psres F{\yon(F(c))}$ of representables
+(Corollary~\ref{cor:representable-complex}). Consequently every relative cell complex of
+models of $\gext C$ is injective at every object (Corollary~\ref{cor:complex-injective}).
+
+These theorems are the case of a cellular source of theorems that hold along every
+presentation of a relative cellular morphism, under the hypothesis that attaching cells to
+models of the source is injective at the objects receiving a globe
+(Theorems~\ref{thm:restriction-tower-attachment}, \ref{thm:restriction-tower}
+and~\ref{thm:free-unit-tower}); a cellular extension satisfies it
+(Lemma~\ref{lem:cellular-invariant}). The route has three stages. For one step that adjoins
+the fillers of filler data $K$, a model of the source on which some operations for the pairs
+of $K$ are given is completed to a model of the target by attaching cells for the missing
+operation values, again and again, along the operation tower
+(Section~\ref{sec:operation-tower}); the restriction of an attachment and the unit of a free
+model are, up to isomorphism, units of such operation models, and the tower presents them as
+relative cell complexes whose cells are counted by the new elements of its stages
+(Section~\ref{sec:filling-step}). Next, three properties of a morphism with a generator system
+record that restriction carries attachments, relative cell complexes and free units to
+relative cell complexes with named cells; one filling step has them, restriction of
+complexes composes, and injectivity of attaching cells propagates
+(Section~\ref{sec:restricting-complexes}). Finally, along a tower the finite composites
+follow by induction, and the whole tower by gluing towers of operation models
+(Section~\ref{sec:models-glue}): the free model on a model of $\gext C$ and the attachment of
+cells to a model of $\gext D$ are built as such gluings, their restrictions are presented level
+by level and flattened into one presentation, and the cells are counted at the arities of the
+generators (Section~\ref{sec:restriction-towers}). Section~\ref{sec:restriction-cellular}
+specializes to a cellular source.
+
+Four features of the treatment are not standard. First, the hypothesis concerns only the
+objects that receive a globe: it holds over every globular completion
+(Corollary~\ref{cor:completion-attach-injective-globes}) and passes along every relative
+cellular morphism (Theorem~\ref{thm:tower-restriction}), while on the cellular path every
+object receives a globe (Remark~\ref{rem:tower-restriction-tabular}). Second, the theorems name
+the attached cells, and do not only count them: a presentation attaches exactly a family of
+cells indexed by an explicit set, each with a stage clause
+(Definition~\ref{def:attaches-exactly}), and restriction of relative cell complexes is stated
+for a presentation with dependencies of its cells, which is what makes it compose
+(Remark~\ref{rem:restriction-index}). Third, the arities of the generators are objects of the
+source, the objects of the stages of the tower being read in $\gext C$ through inverses on
+objects (Definition~\ref{def:object-sections}). Fourth, the free model and the attachment are
+not taken as given: each is constructed along the tower as a gluing, its restriction is
+presented, and the presentation is moved to any other free model or attachment by uniqueness
+(Lemmas~\ref{lem:free-unit-transfer} and~\ref{lem:restriction-attachment-transfer}). Throughout
+the chapter cell data are written $L$, since $K$ denotes filler data, the index of filler data
+is $j$, and the stages and legs of a presentation $Q$ of a relative cell complex are written
+$Q_n$ and $\lambda^Q_n$, as in Section~\ref{sec:models-flatten}.

@@ -1,0 +1,814 @@
+% Section "Cells below an ancestor" of the chapter "The vertical extension".
+% Lean: HomotopyHypothesis/VerticalExtension/Below.lean, BelowAlong.lean, BelowClosure.lean,
+% BelowOpsFormal.lean, BelowOps.lean, BelowSquares.lean. No new macro.
+
+\section{Cells below an ancestor}
+\label{sec:verticalext-below}
+
+This section defines the bound that the construction of the vertical extension keeps on the
+generators that occur in its cells, and shows that faces, images, composites and conjugates of
+bounded cells are bounded.
+
+The definitions and results of this section and of the next do not depend on the construction. In
+them, $\Theta$ is a globular extension, $\gext A$, $\gext E$ and $\gext M$ are presented extensions
+over $\Theta$, and $\upsilon\colon\gext A\to\gext E$ is a morphism of presented extensions. A
+\emph{level function} on $\gext M$ is a function $\rho$ that assigns a natural number $\rho(g)$
+to every generator $g$ of $\gext M$. An ancestry $\alpha$ of $\gext E$ over $\gext M$
+(Definition~\ref{def:ancestry}) assigns to every generator $W$ of $\gext E$ its ancestor
+$\ancof W$, which is a generator of $\gext M$ or none, and its generation $\genof W$, a natural
+number. In the later sections $\gext M$ is the presented extension of $(P,s)$, the level function
+is $g\mapsto\genLevel g$, and $\gext E$ is a stage of the construction with its ancestry. Cells
+over the formal coherences are taken along $\upsilon$
+(Definition~\ref{def:formal-coherences-of-extension}). Where composites, reversals and identity
+cells enter, $\chi$ is an admissible contraction of $\gext A$, and they are those of the operations
+$\extops\upsilon$ formed with $\chi$. Each statement lists its hypotheses in full. The
+results that use the normal form of complexes assume that $\Theta$ is a globular completion, and
+they say so.
+
+A cell built during the construction can contain generators of three kinds. The first are formal
+coherences. The second are generators whose ancestor has a smaller level than a fixed generator
+$g$ of $\gext M$. The third are generators with the ancestor $g$ and a small generation, which
+occur in the cell through morphisms that send generating cells to cells over the formal
+coherences. A cell below $(g,h)$ is a cell in which only these three kinds occur, with the
+generations of the third kind less than $h$.
+
+\subsection{Formal morphisms and cells below an ancestor}
+
+\begin{definition}[Formal morphisms, formal faces and formal cylinder data]
+  \label{def:formal-morphism}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.IsFormalHom,
+    HomotopyHypothesis.Globular.VerticalExt.HasFormalFaces,
+    HomotopyHypothesis.Globular.VerticalExt.IsFormalDatum}
+  \leanok
+  \uses{def:presented-extension, def:presented-hom, def:formal-coherences-of-extension,
+    def:presented-complex, def:presentation-index, def:model, def:model-cat, def:iterated-face,
+    def:complex-pair, def:pair-cylinder-datum}
+  Let $\Theta$ be a globular extension, $\gext A$ and $\gext E$ presented extensions over $\Theta$
+  and $\upsilon\colon\gext A\to\gext E$ a morphism of presented extensions. Cells over the formal
+  coherences are taken along $\upsilon$.
+  \begin{enumerate}
+    \item[(1)] Let $Z'$ be a complex over $\gext E$ with presentation $Q'$ and attached cells
+      $z'_a$, for $a\in\modidx{Q'}$, let $K$ be a model of $\gext E$ and $p\colon Z'\to K$ a
+      morphism of models. The morphism $p$ is \emph{formal} if the cell $p(z'_a)$ of $K$ is over
+      the formal coherences for every index $a\in\modidx{Q'}$.
+    \item[(2)] Let $Z$ be a complex over $\gext E$ with presentation $Q$ and attached cells $z_a$,
+      for $a\in\modidx Q$. The complex $Z$ \emph{has formal faces} if, for every index
+      $a\in\modidx Q$, with $z_a$ a $k$-cell, every natural number $i<k$ and every label
+      $\varepsilon\in\{\sigmaf,\tauf\}$, the proper face $\modres{\varepsilon_{i,k}}{z_a}$
+      (Definition~\ref{def:iterated-face}) is over the formal coherences.
+    \item[(3)] Let $(Z,A)$ be a pair of complexes over $\gext E$ with attached cells $z_a$, let $K$
+      be a model of $\gext E$, and let $d=(f_0,f_1,x)$ be a cylinder datum for $(Z,A)$ in $K$
+      (Definition~\ref{def:pair-cylinder-datum}). The datum $d$ is \emph{formal} if the bottom
+      $f_0$ and the top $f_1$ are formal morphisms out of the complex $Z$, and the component $x_a$
+      is over the formal coherences for every index $a\notin A$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[Formal morphisms out of a representable]
+  \label{rem:formal-representable}
+  Let $T$ be a table. The representable $\trep T$ is a complex over $\gext E$, the representable
+  complex of $T$ (Definition~\ref{def:representable-complex}), and its attached cells are the
+  generating cells of the cells of $\gs T$ (Lemma~\ref{lem:representable-complex-cells}). A
+  morphism of models $f\colon\trep T\to K$ is therefore formal exactly when the member $f(e)$ is
+  over the formal coherences for every cell $e$ of $\gs T$, read in $\trep T$ as its generating
+  cell. Throughout the chapter, formality of a morphism out of $\trep T$ refers to the
+  representable complex of $T$. The formalization uses this equivalence inside proofs and does not
+  state it separately.
+\end{remark}
+
+\begin{definition}[Formal faces up to a dimension]
+  \label{def:formal-faces-up-to}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.HasFormalFacesUpTo}
+  \leanok
+  \uses{def:presented-extension, def:presented-hom, def:formal-coherences-of-extension,
+    def:presented-complex, def:presentation-index, def:iterated-face}
+  Let $\Theta$ be a globular extension, $\gext A$ and $\gext E$ presented extensions over $\Theta$,
+  $\upsilon\colon\gext A\to\gext E$ a morphism of presented extensions, $Z$ a complex over
+  $\gext E$ with presentation $Q$ and attached cells $z_a$, and $m$ a natural number. The complex
+  $Z$ \emph{has formal faces up to dimension $m$} if, for every index $a\in\modidx Q$ whose
+  attached cell $z_a$ is a $k$-cell with $k\le m$, every natural number $i<k$ and every label
+  $\varepsilon\in\{\sigmaf,\tauf\}$, the face $\modres{\varepsilon_{i,k}}{z_a}$ is over the formal
+  coherences along $\upsilon$.
+\end{definition}
+
+\begin{remark}[Why the dimension is bounded]
+  \label{rem:formal-faces-up-to}
+  A complex has formal faces if and only if it has formal faces up to every dimension $m$. The
+  formalization records the two implications as one-line lemmas without blueprint nodes. The
+  bounded notion is used in Lemmas~\ref{lem:below-faces}(a) and~\ref{lem:formal-images}(b), which need
+  formal faces only up to the dimension of the cells involved. This lets
+  Section~\ref{sec:verticalext-bounds} show that a relative cylinder has formal faces by induction
+  on the dimension $m$.
+\end{remark}
+
+\begin{definition}[Cells below an ancestor]
+  \label{def:below}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.Ancestry.IsBelow}
+  \leanok
+  \uses{def:presented-extension, def:presented-hom, def:ancestry, def:subterm,
+    def:generated-cell, def:formal-coherences-of-extension, def:formal-morphism,
+    def:representable-complex, def:model}
+  Let $\Theta$ be a globular extension, $\gext A$, $\gext E$ and $\gext M$ presented extensions over
+  $\Theta$, $\rho$ a level function on $\gext M$, $\alpha$ an ancestry of $\gext E$ over $\gext M$
+  with ancestors $\ancof W$ and generations $\genof W$, and
+  $\upsilon\colon\gext A\to\gext E$ a morphism of presented extensions. Let $g$ be a generator
+  of $\gext M$, $h$ a natural number and $K$ a model of $\gext E$. A cell $z$ of $K$ is
+  \emph{below $(g,h)$} (for $\rho$, $\alpha$ and $\upsilon$) if every occurrence $(W,f)$ of $z$
+  (Definition~\ref{def:subterm}), with $W\in\pgen Tn$ and $f\colon\trep T\to K$, satisfies at
+  least one of the following three conditions.
+  \begin{enumerate}
+    \item[(i)] The generator $W$ is a formal coherence of $\gext E$ along $\upsilon$.
+    \item[(ii)] The ancestor $\ancof W$ is a generator $g'$ of $\gext M$ with $\rho(g')<\rho(g)$.
+    \item[(iii)] The ancestor $\ancof W$ is $g$, the generation satisfies
+      \[
+        \genof W<h,
+      \]
+      and $f$ is a formal morphism out of the representable complex of $T$
+      (Definition~\ref{def:formal-morphism}(1)).
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[The bound is strict]
+  \label{rem:below}
+  The bound on the generation in condition~(iii) is strict, so that $h$ ranges over the natural
+  numbers. A cell is below $(g,0)$ exactly when every generator that occurs in it is a formal
+  coherence or has an ancestor of level less than $\rho(g)$. In the formalization the ancestor of a generator is a generator of $\gext M$ together with its arity
+  table and its dimension, and the equation $\ancof W=g$ of condition~(iii) is an equation of such
+  triples. The level function is an arbitrary function on the generators of $\gext M$, since
+  nothing in this section uses the levels of a cellular tower.
+\end{remark}
+
+\begin{lemma}[Elementary properties of cells below an ancestor]
+  \label{lem:below-basic}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.Ancestry.isBelow_of_isOverFormal,
+    HomotopyHypothesis.Globular.VerticalExt.Ancestry.IsBelow.mono,
+    HomotopyHypothesis.Globular.VerticalExt.Ancestry.IsBelow.of_isSubterm}
+  \leanok
+  \uses{def:below, def:subterm, def:formal-coherences-of-extension, def:ancestry,
+    def:presented-extension, def:presented-hom, def:model}
+  Let $\Theta$ be a globular extension, $\gext A$, $\gext E$ and $\gext M$ presented extensions over
+  $\Theta$, $\rho$ a level function on $\gext M$, $\alpha$ an ancestry of $\gext E$ over $\gext M$,
+  $\upsilon\colon\gext A\to\gext E$ a morphism of presented extensions, $g$ a generator of
+  $\gext M$, $h$ a natural number and $K$ a model of $\gext E$. Cells below $(g,h)$ are taken for
+  $\rho$, $\alpha$ and $\upsilon$.
+  \begin{enumerate}
+    \item[(a)] Every cell of $K$ over the formal coherences along $\upsilon$ is below $(g,h)$.
+    \item[(b)] Let $h'$ be a natural number with $h\le h'$. Every cell of $K$ below $(g,h)$ is
+      below $(g,h')$.
+    \item[(c)] Let $z$ be a cell of $K$ below $(g,h)$. Every subterm of $z$ is below $(g,h)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:subterm-basic, def:below}
+  Each part checks the conditions of Definition~\ref{def:below} at one occurrence $(W,f)$.
+
+  (a) If the cell is over the formal coherences, then $W$ is a formal coherence, which is
+  condition~(i).
+
+  (b) Conditions~(i) and~(ii) do not involve $h$. If condition~(iii) holds for $h$, then
+  $\genof W<h\le h'$, so it holds for $h'$.
+
+  (c) Let $y$ be a subterm of $z$ and $(W,f)$ an occurrence of $y$. Then $\gcell Wf$ is a subterm
+  of $y$, hence of $z$ by Lemma~\ref{lem:subterm-basic}(a). So $(W,f)$ is an occurrence of $z$, and
+  it satisfies one of the three conditions because $z$ is below $(g,h)$.
+\end{proof}
+
+\begin{lemma}[A generated cell over the formal coherences has a formal morphism]
+  \label{lem:formal-generated}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.isFormalHom_of_isOverFormal_generated}
+  \leanok
+  \uses{def:formal-morphism, def:generated-cell, def:formal-coherences-of-extension,
+    def:representable-complex, def:presented-extension, def:presented-hom, def:model,
+    def:table-representable}
+  Let $\Theta$ be a globular extension, $\gext A$ and $\gext E$ presented extensions over $\Theta$,
+  $\upsilon\colon\gext A\to\gext E$ a morphism of presented extensions, $T$ a table, $n\ge0$,
+  $W\in\pgen Tn$ a generator, $K$ a model of $\gext E$ and $f\colon\trep T\to K$ a morphism of
+  models. If the generated cell $\gcell Wf$ is over the formal coherences along $\upsilon$, then
+  $f$ is a formal morphism out of the representable complex of $T$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:representable-complex-cells, cor:subterm-over, def:subterm}
+  By Lemma~\ref{lem:representable-complex-cells}, the attached cells of the representable complex
+  of $T$ are the generating cells of the cells $e$ of $\gs T$, so we must show that every member
+  $f(e)$ is over the formal coherences. The member $f(e)$ is a subterm of $\gcell Wf$ by
+  property~(ii) of Definition~\ref{def:subterm}(1). A subterm of a cell over a set of generators is
+  over that set (Corollary~\ref{cor:subterm-over}(a)).
+\end{proof}
+
+\begin{lemma}[Images under formal morphisms, and composites of formal morphisms]
+  \label{lem:formal-morphisms}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.isOverFormal_app,
+    HomotopyHypothesis.Globular.VerticalExt.Ancestry.isBelow_app,
+    HomotopyHypothesis.Globular.VerticalExt.IsFormalHom.comp}
+  \leanok
+  \uses{def:formal-morphism, def:below, def:completion, def:presented-extension,
+    def:presented-hom, def:presented-complex, def:model-cat, def:ancestry,
+    def:formal-coherences-of-extension}
+  Let $\Theta$ be a globular completion, $\gext A$ and $\gext E$ presented extensions over $\Theta$,
+  $\upsilon\colon\gext A\to\gext E$ a morphism of presented extensions, $Z'$ and $Z$ complexes
+  over $\gext E$, and $p\colon Z'\to Z$ a formal morphism of models.
+  \begin{enumerate}
+    \item[(a)] For every cell $z$ of $Z'$ over the formal coherences, the cell $p(z)$ is over the
+      formal coherences. Let moreover $\gext M$ be a presented extension over $\Theta$, $\rho$ a
+      level function on $\gext M$, $\alpha$ an ancestry of $\gext E$ over $\gext M$, $g$ a
+      generator of $\gext M$ and $h$ a natural number. For every cell $z$ of $Z'$ below $(g,h)$
+      (for $\rho$, $\alpha$ and $\upsilon$), the cell $p(z)$ is below $(g,h)$.
+    \item[(b)] Let $Z''$ be a complex over $\gext E$ and $q\colon Z''\to Z'$ a formal morphism of
+      models. Then $p\circ q$ is formal.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:subterms-image, def:formal-morphism, def:below}
+  Both parts rest on the occurrence form of Lemma~\ref{lem:subterms-image}(b). Let $z$ be a cell
+  of $Z'$ and $(X,u')$ an occurrence of $p(z)$, with $X\in\pgen Tn$. By that lemma, either
+  $u'=p\circ f$ for an occurrence $(X,f)$ of $z$, or $(X,u')$ is an occurrence of $p(z'_a)$ for an
+  attached subterm $a$ of $z$. The completion is used only through this lemma. We prove the first
+  claim of~(a), then~(b), then the second claim of~(a).
+
+  First claim of~(a). In the first case $X$ is a formal coherence because $z$ is over the formal
+  coherences. In the second case it is one because $p$ is formal, so that $p(z'_a)$ is over the
+  formal coherences.
+
+  (b) For every index $a$ of $Z''$, the attached cell $z''_a$ is sent by $q$ to a cell over the
+  formal coherences, and $p$ sends that cell to a cell over the formal coherences by the first
+  claim of~(a).
+
+  Second claim of~(a). In the second case $X$ is a formal coherence, as before, so condition~(i)
+  of Definition~\ref{def:below} holds. In the first case the occurrence $(X,f)$ of $z$ satisfies
+  one of the three conditions. Conditions~(i) and~(ii) concern only $X$, so they hold for
+  $(X,u')$. If condition~(iii) holds for $(X,f)$, then $f$ is formal, and $u'=p\circ f$ is formal
+  by~(b), applied with $Z''$ the representable complex of $T$. So condition~(iii) holds for
+  $(X,u')$.
+\end{proof}
+
+\subsection{Occurrences along matchings, and the bounds}
+
+A morphism of presented extensions $\sigma\colon\gext E\to\gext E'$ carries a pair of complexes
+over $\gext E$ to a pair of complexes over $\gext E'$ through a matching
+(Definition~\ref{def:pair-matching}).
+The next lemma shows that the occurrences of a cell outside the subcomplex are carried along with
+their generators and their markings relative to the subcomplex: for a morphism of models
+$u\colon\trep T\to Z$ such that $\gcell Wu$ lies outside $\subon ZA$, the preimage
+$\tpre u{\subon ZA}$ is a marking of $T$ (Definition~\ref{def:preimage-marking}).
+
+\begin{lemma}[Occurrences along a matching]
+  \label{lem:matching-occurrences}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.occurrence_of_matching,
+    HomotopyHypothesis.Globular.VerticalExt.definedAtOccurrences_of_matching}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:complex-pair,
+    def:pair-matching, def:restrict-model, def:cell-to-restrict, def:subterm, def:generated-cell,
+    def:preimage-marking, def:composition-operations, def:ops-image, def:filler-set,
+    def:filler-set-read, def:defined-at-occurrences}
+  Let $\Theta$ be a globular completion, $\gext E$ and $\gext E'$ presented extensions over
+  $\Theta$, and $\sigma\colon\gext E\to\gext E'$ a morphism of presented extensions with map of
+  generators $W\mapsto\sigma W$. Let $(Z,A)$ be a pair of complexes over $\gext E$, $(Z',A')$ a pair
+  of complexes over $\gext E'$, $\eta\colon Z\to\psres\sigma{Z'}$ a morphism of models of
+  $\gext E$, and $(e,\eta)$ a matching of $(Z,A)$ with $(Z',A')$ along $\eta$. Let $z$ be a $k$-cell
+  of $Z$, and read the $k$-cell $\eta(z)$ of $\psres\sigma{Z'}$ as a cell of $Z'$.
+  \begin{enumerate}
+    \item[(a)] Let $T'$ be a table, $n'\ge0$, $W'\in\pgenof{\gext E'}{T'}{n'}$ and
+      $f'\colon\trepin{\gext E'}{T'}\to Z'$ a morphism of models such that $(W',f')$ is an
+      occurrence of $\eta(z)$ and $\gcell{W'}{f'}$ lies outside $\subon{Z'}{A'}$. Then there are a
+      generator $W\in\pgenof{\gext E}{T'}{n'}$ and a morphism of models
+      $f\colon\trepin{\gext E}{T'}\to Z$ such that $(W,f)$ is an occurrence of $z$, the cell
+      $\gcell Wf$ lies outside $\subon ZA$, $\sigma W=W'$, and the marking of $\gcell{W'}{f'}$
+      relative to $A'$ is the marking of $\gcell Wf$ relative to $A$
+      (Definition~\ref{def:preimage-marking}):
+      \[
+        \tpre{f'}{\subon{Z'}{A'}}=\tpre f{\subon ZA} .
+      \]
+    \item[(b)] Let $\cops$ and $\cops'$ be composition operations on $\gext E$ and on $\gext E'$
+      with $\opsimg\sigma\cops=\cops'$, $\Phi$ a filler set on $\gext E$ for $\cops$, and $\Phi'$ a
+      filler set on $\gext E'$ for $\cops'$ that extends $\Phi$ along $\sigma$
+      (Definition~\ref{def:filler-set-read}(2)). If $\Phi$ is defined at the occurrences of $z$
+      relative to $(Z,A)$ (Definition~\ref{def:defined-at-occurrences}), then $\Phi'$ is defined at
+      the occurrences of $\eta(z)$ relative to $(Z',A')$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:subterms-injective, lem:image-generated, thm:representable-comparison-free,
+    lem:matching-subcomplexes, def:pair-matching, def:table-preimage, def:filler-set-read}
+  (a) Step 1. By Definition~\ref{def:pair-matching}, $\eta(z_a)=z'_{e(a)}$ for every index $a$ of
+  $Z$, so $\eta$ sends attached cells to attached cells. Theorem~\ref{thm:subterms-injective}(a)
+  therefore applies to $\eta$: the subterm $\gcell{W'}{f'}$ of $\eta(z)$ is $\eta(y)$ for a
+  subterm $y$ of $z$.
+
+  Step 2. By Lemma~\ref{lem:image-generated}, $y=\gcell Wf$ for a generator $W$ with $\sigma W=W'$
+  and a morphism of models $f\colon\trep{T'}\to Z$ such that $f'$ is the factorization of
+  $\eta\circ f$ through $\repcmp\sigma{T'}$, that is,
+  $\psres\sigma{f'}\circ\repcmp\sigma{T'}=\eta\circ f$.
+
+  Step 3. The cell $\gcell Wf$ lies outside $\subon ZA$, because its image $\gcell{W'}{f'}$ lies
+  outside $\subon{Z'}{A'}$ and Lemma~\ref{lem:matching-subcomplexes} says that a cell lies in
+  $\subon ZA$ if and only if its image lies in $\subon{Z'}{A'}$.
+
+  Step 4. Let $e$ be a cell of $\gs{T'}$. The comparison $\repcmp\sigma{T'}$ sends the generating
+  cell of $e$ to the generating cell of $e$ (Theorem~\ref{thm:representable-comparison-free}(a)),
+  so the equation of Step~2 gives $f'(e)=\eta(f(e))$. By Lemma~\ref{lem:matching-subcomplexes},
+  $f'(e)$ lies in $\subon{Z'}{A'}$ if and only if $f(e)$ lies in $\subon ZA$. The two preimages
+  therefore have the same cells (Definition~\ref{def:table-preimage}).
+
+  (b) Let $(W',f')$ be an occurrence of $\eta(z)$ with $\gcell{W'}{f'}$ outside $\subon{Z'}{A'}$,
+  and let $(W,f)$ be the occurrence of $z$ given by~(a). By hypothesis $\Phi$ is defined at
+  $(W,\tpre f{\subon ZA})$. Since $\Phi'$ extends $\Phi$ along $\sigma$
+  (Definition~\ref{def:filler-set-read}(2)), $\Phi'$ is defined at
+  $(\sigma W,\tpre f{\subon ZA})$, which is $(W',\tpre{f'}{\subon{Z'}{A'}})$ by~(a).
+\end{proof}
+
+\begin{remark}[The two matchings of the construction]
+  \label{rem:matching-instances}
+  Lemma~\ref{lem:matching-occurrences} is applied in the later sections to two matchings along a
+  morphism of presented extensions $\sigma\colon\gext E\to\gext E'$. Let $S$ be a marking of a
+  table $T$. The first matches the pairs $(\trepin{\gext E}T,\tgensub S)$ and
+  $(\trepin{\gext E'}T,\tgensub S)$ along the comparison $\repcmp\sigma T$; it is the second kind
+  of matching of Remark~\ref{rem:pair-matching}. The second matches the pairs of partial ends
+  $(\relcylin{\gext E}S,\pends S)$ and $(\relcylin{\gext E'}S,\pends S)$
+  (Definition~\ref{def:partial-ends}) along the comparison $\cylcmp\sigma S$ of relative
+  cylinders, for composition operations $\cops$ and $\cops'$ with $\opsimg\sigma\cops=\cops'$. Its
+  bijection sends the index of a cylinder cell $c$ of $S$ over $\gext E$ to the index of $c$ over
+  $\gext E'$. It is a bijection by Lemma~\ref{lem:relative-cylinder-cells}(2), applied over both
+  extensions. It matches the attached cells because $\cylcmp\sigma S$ carries the datum of
+  $\relcylin{\gext E}S$ to the restriction of the datum of $\relcylin{\gext E'}S$
+  (Definition~\ref{def:relative-cylinder-comparison}). The partial ends correspond because whether
+  an index lies in $\pends S$ depends only on its cylinder cell. In the formalization the second
+  matching is a definition of Chapter~\ref{ch:relcylinders} with no blueprint node, formalized next
+  to the partial ends.
+\end{remark}
+
+The construction keeps three bounds. The faces of the outputs of the generators with an ancestor
+are bounded by their generations, the values of the filler set at the marked formal coherences are
+over the formal coherences, and the value at a marked generator $(W,S)$ whose generator has the ancestor $g$ is below
+$(g,\genof W+2)$.
+
+\begin{definition}[Bounded faces, formal fillers and bounded fillers]
+  \label{def:bounds}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.Ancestry.BoundedFaces,
+    HomotopyHypothesis.Globular.VerticalExt.HasFormalFillers,
+    HomotopyHypothesis.Globular.VerticalExt.Ancestry.BoundedFillers}
+  \leanok
+  \uses{def:below, def:ancestry, def:iterated-face, def:table-representable,
+    def:presented-extension, def:presented-hom, def:admissible-contraction, def:extension-ops,
+    def:filler-set, def:chosen-relative-cylinder, def:formal-coherences-of-extension}
+  Let $\Theta$ be a globular extension, $\gext A$, $\gext E$ and $\gext M$ presented extensions over
+  $\Theta$, $\rho$ a level function on $\gext M$, $\alpha$ an ancestry of $\gext E$ over $\gext M$,
+  and $\upsilon\colon\gext A\to\gext E$ a morphism of presented extensions. Cells below
+  $(g,h)$ are taken for $\rho$, $\alpha$ and $\upsilon$.
+  \begin{enumerate}
+    \item[(1)] The ancestry $\alpha$ has \emph{bounded faces} if the following holds for every
+      table $T$, every $n\ge0$ and every generator $W\in\pgen Tn$ whose ancestor $\ancof W$ is a
+      generator $g$ of $\gext M$. For every natural number $k<n+1$ and every label
+      $\varepsilon\in\{\sigmaf,\tauf\}$, the proper face
+      $\modres{\varepsilon_{k,n+1}}{\outp W}$ of the output of $W$, a cell of $\trep T$, is below
+      $(g,\genof W)$.
+  \end{enumerate}
+  Let moreover $\chi$ be an admissible contraction of $\gext A$, and let $\Phi$ be a filler set on
+  $\gext E$ for the operations $\extops\upsilon$ formed with $\chi$, with values in the chosen
+  relative cylinders $\relcyl{T,S}$ over $(\gext E,\extops\upsilon)$.
+  \begin{enumerate}
+    \item[(2)] The filler set $\Phi$ has \emph{formal fillers} if, for every table $T$, every
+      $n\ge0$, every generator $X_0\in\pgenof{\gext A}Tn$ and every marking $S$ of $T$ such
+      that $\Phi$ is defined at $(\upsilon X_0,S)$, the $(n+2)$-cell $\Phi(\upsilon X_0,S)$ of
+      $\relcyl{T,S}$ is over the formal coherences.
+    \item[(3)] The filler set $\Phi$ has \emph{bounded fillers} if, for every table $T$, every
+      $n\ge0$, every generator $W\in\pgen Tn$ whose ancestor $\ancof W$ is a generator $g$ of
+      $\gext M$, and every marking $S$ of $T$ such that $\Phi$ is defined at $(W,S)$, the
+      $(n+2)$-cell $\Phi(W,S)$ of $\relcyl{T,S}$ is below
+      \[
+        \bigl(g,\ \genof W+2\bigr).
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[What the bounds say about formal coherences]
+  \label{rem:bounds}
+  Bounded faces impose nothing on
+  the formal coherences: their outputs are over the formal coherences by
+  Lemma~\ref{lem:formal-closure}(a), and so are the faces of their outputs. Bounded faces and
+  bounded fillers do not mention the generators without an ancestor, and in the construction these
+  are the formal coherences. Section~\ref{sec:verticalext-bounds} shows that the three bounds hold
+  at every stage of the construction.
+\end{remark}
+
+The bounds pass from one stage to the next because reading a cell over a larger extension keeps
+its occurrences, with the same generators and with formal morphisms sent to formal morphisms. For a
+complex $Z$ over $\gext E$, a complex $Z'$ over $\gext E'$ and a morphism of models
+$p\colon Z\to\psres\sigma{Z'}$, we read the cell $p(z)$ of $\psres\sigma{Z'}$ as a cell of $Z'$
+(Definition~\ref{def:cell-to-restrict}).
+
+\begin{lemma}[Bounds along a morphism of presented extensions]
+  \label{lem:below-along}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.isOverFormal_map_iff,
+    HomotopyHypothesis.Globular.VerticalExt.Ancestry.isBelow_map_iff}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:presented-complex,
+    def:presentation-index, def:restrict-model, def:cell-to-restrict, def:model-cat,
+    def:formal-coherences-of-extension, def:below, def:ancestry}
+  Let $\Theta$ be a globular completion, $\gext A$, $\gext E$ and $\gext E'$ presented extensions
+  over $\Theta$, $\upsilon\colon\gext A\to\gext E$ and $\sigma\colon\gext E\to\gext E'$ morphisms
+  of presented extensions with maps of generators $W\mapsto\upsilon W$ and $W\mapsto\sigma W$, and
+  $\sigma\circ\upsilon$ their composite (Definition~\ref{def:presented-hom}(3)). Let $Z$ be a
+  complex over $\gext E$ with presentation $Q$ and attached cells $z_a$, $Z'$ a complex over
+  $\gext E'$ with presentation $Q'$ and attached cells $z'_{a'}$, and
+  $p\colon Z\to\psres\sigma{Z'}$ a morphism of models of $\gext E$. Suppose that for every index
+  $a\in\modidx Q$ there is an index $a'\in\modidx{Q'}$ with
+  \[
+    z'_{a'}=p(z_a).
+  \]
+  Let $z$ be a cell of $Z$.
+  \begin{enumerate}
+    \item[(a)] The cell $p(z)$ is over the formal coherences along $\sigma\circ\upsilon$ if and
+      only if $z$ is over the formal coherences along $\upsilon$.
+    \item[(b)] Let $\gext M$ be a presented extension over $\Theta$, $\rho$ a level function on
+      $\gext M$, $\alpha$ an ancestry of $\gext E$ over $\gext M$ and $\alpha'$ an ancestry of
+      $\gext E'$ over $\gext M$ such that
+      \[
+        \alpha'(\sigma W)=\alpha(W)
+      \]
+      for every generator $W$ of $\gext E$. Let $g$ be a generator of $\gext M$ and $h$ a natural
+      number. Then $p(z)$ is below $(g,h)$ for $\rho$, $\alpha'$ and $\sigma\circ\upsilon$ if and
+      only if $z$ is below $(g,h)$ for $\rho$, $\alpha$ and $\upsilon$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:subterms-injective, lem:image-generated, lem:hom-output,
+    thm:representable-comparison-free, lem:representable-complex-cells, def:presented-hom,
+    def:below}
+  (a) Let $H'$ be the set of the formal coherences of $\gext E'$ along $\sigma\circ\upsilon$. By
+  Theorem~\ref{thm:subterms-injective}(a), $p(z)$ is over $H'$ if and only if $z$ is over the set
+  of the generators $W$ of $\gext E$ with $\sigma W\in H'$. The map of generators of
+  $\sigma\circ\upsilon$ is the composite of the two maps of generators
+  (Definition~\ref{def:presented-hom}(3)), so $\sigma W\in H'$ means
+  $\sigma W=\sigma(\upsilon X_0)$ for a generator $X_0$ of $\gext A$. The map of generators
+  of $\sigma$ is injective (Definition~\ref{def:presented-hom}(1)), so this holds if and only if
+  $W=\upsilon X_0$, that is, if and only if $W$ is a formal coherence along $\upsilon$.
+
+  (b) Two facts are used in both directions. First, for a generator $W\in\pgen Tn$ and a morphism of
+  models $f\colon\trep T\to Z$, let $f'$ be the morphism of models with
+  $\psres\sigma{f'}\circ\repcmp\sigma T=p\circ f$, which exists by
+  Theorem~\ref{thm:representable-comparison-free}(b). Then $p(\gcell Wf)=\gcell{\sigma W}{f'}$ by
+  Lemma~\ref{lem:hom-output}. Second, $f'$ is formal along $\sigma\circ\upsilon$ if and only if
+  $f$ is formal along $\upsilon$. Indeed, the attached cells of the representable complexes of $T$
+  are the generating cells of the cells $e$ of $\gs T$ (Lemma~\ref{lem:representable-complex-cells}),
+  and the comparison $\repcmp\sigma T$ sends the generating cell of each cell $e$ to its generating
+  cell
+  (Theorem~\ref{thm:representable-comparison-free}(a)), so $f'(e)=p(f(e))$, and part~(a) applies
+  to the cells $f(e)$. By the argument of~(a), $\sigma W$ is a formal coherence along
+  $\sigma\circ\upsilon$ if and only if $W$ is a formal coherence along $\upsilon$, and by the
+  hypothesis on the ancestries, $\sigma W$ has for $\alpha'$ the ancestor and the generation of $W$
+  for $\alpha$. Hence each of the conditions~(i), (ii) and~(iii) of Definition~\ref{def:below}
+  holds for $(\sigma W,f')$ if and only if it holds for $(W,f)$.
+
+  Suppose that $p(z)$ is below $(g,h)$, and let $(W,f)$ be an occurrence of $z$. By
+  Theorem~\ref{thm:subterms-injective}(a), $p(\gcell Wf)=\gcell{\sigma W}{f'}$ is a subterm of
+  $p(z)$, so $(\sigma W,f')$ is an occurrence of $p(z)$. It satisfies one of the three conditions,
+  and therefore so does $(W,f)$.
+
+  Suppose that $z$ is below $(g,h)$, and let $(W',f'')$ be an occurrence of $p(z)$. By
+  Theorem~\ref{thm:subterms-injective}(a), $\gcell{W'}{f''}=p(y)$ for a subterm $y$ of $z$, and by
+  Lemma~\ref{lem:image-generated}, $y=\gcell Wf$ with $W'=\sigma W$ and $f''=f'$. The occurrence $(W,f)$
+  of $z$ satisfies one of the three conditions, and therefore so does $(W',f'')$.
+\end{proof}
+
+\subsection{Faces, images and composites}
+
+\begin{lemma}[Faces of cells below an ancestor]
+  \label{lem:below-faces}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.isOverFormal_face,
+    HomotopyHypothesis.Globular.VerticalExt.Ancestry.isBelow_face}
+  \leanok
+  \uses{def:formal-faces-up-to, def:formal-morphism, def:below, def:bounds, def:iterated-face,
+    def:completion, def:presented-extension, def:presented-hom, def:presented-complex,
+    def:formal-coherences-of-extension, def:ancestry}
+  Let $\Theta$ be a globular completion, $\gext A$ and $\gext E$ presented extensions over $\Theta$,
+  $\upsilon\colon\gext A\to\gext E$ a morphism of presented extensions and $Z$ a complex over
+  $\gext E$.
+  \begin{enumerate}
+    \item[(a)] Let $m$ be a natural number, and suppose that $Z$ has formal faces up to dimension
+      $m$ (Definition~\ref{def:formal-faces-up-to}). Let $k\le m$ and let $z$ be a $k$-cell of $Z$
+      over the formal coherences. Then, for every natural number $i<k$ and every label
+      $\varepsilon\in\{\sigmaf,\tauf\}$, the face $\modres{\varepsilon_{i,k}}z$ is over the formal
+      coherences.
+    \item[(b)] Let $\gext M$ be a presented extension over $\Theta$, $\rho$ a level function on
+      $\gext M$ and $\alpha$ an ancestry of $\gext E$ over $\gext M$ with bounded faces
+      (Definition~\ref{def:bounds}(1)), and suppose that $Z$ has formal faces. Let $g$ be a
+      generator of $\gext M$, $h$ a natural number and $z$ a $k$-cell of $Z$ below $(g,h)$ (for
+      $\rho$, $\alpha$ and $\upsilon$). Then, for every natural number $i<k$ and every label
+      $\varepsilon\in\{\sigmaf,\tauf\}$, the face $\modres{\varepsilon_{i,k}}z$ is below $(g,h)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:presented-normal-form, lem:formal-generated, lem:formal-closure,
+    lem:formal-closure-faces, lem:iterated-face-face, lem:formal-morphisms, lem:subterms-image,
+    lem:representable-complex-cells, lem:below-basic, def:presented-hom, def:below, def:subterm}
+  Both parts are proved by a case split on the normal form of $z$
+  (Theorem~\ref{thm:presented-normal-form}), with no induction.
+
+  (a) If $z=z_a$ is attached, its face is over the formal coherences because $Z$ has formal faces
+  up to dimension $m$ and $k\le m$. This is the only use of the hypothesis on $Z$. Let
+  $z=\gcell Xf$ with $X\in\pgen Tn$. The pair $(X,f)$ is an occurrence of $z$, so $X=\upsilon X_0$
+  is a formal coherence, with $X_0$ a generator of $\gext A$, and $f$ is formal by Lemma~\ref{lem:formal-generated}. The output
+  $\outp{\upsilon X_0}$ is the image of $\outp{X_0}$ under the comparison $\repcmp\upsilon T$
+  (Definition~\ref{def:presented-hom}(1)), so it is over the formal coherences by
+  Lemma~\ref{lem:formal-closure}(a), and so is its face $\modres{\varepsilon_{i,k}}{\outp X}$ by
+  Lemma~\ref{lem:formal-closure-faces}. Morphisms of models commute with faces
+  (Lemma~\ref{lem:iterated-face-face}(2)), so
+  \[
+    \modres{\varepsilon_{i,k}}z=\modres{\varepsilon_{i,k}}{f(\outp X)}
+      =f\bigl(\modres{\varepsilon_{i,k}}{\outp X}\bigr).
+  \]
+  This cell is over the formal coherences by Lemma~\ref{lem:formal-morphisms}(a), applied to the
+  formal morphism $f$ out of the representable complex of $T$.
+
+  (b) If $z=z_a$ is attached, its face is over the formal coherences because $Z$ has formal faces,
+  hence below $(g,h)$ by Lemma~\ref{lem:below-basic}(a). Let $z=\gcell Xf$ with $X\in\pgen Tn$, so
+  that $\modres{\varepsilon_{i,k}}z=f(y)$ with $y=\modres{\varepsilon_{i,k}}{\outp X}$, as
+  in~(a). Let $(W',u')$ be an occurrence
+  of $f(y)$. By Lemma~\ref{lem:subterms-image}(b) applied to $f$, there are two cases.
+
+  First case: $(W',u')$ is an occurrence of $f(c)$ for an attached cell $c$ of the representable
+  complex of $T$, that is, for a generating cell $c$ of a cell $e$ of $\gs T$
+  (Lemma~\ref{lem:representable-complex-cells}). The member $f(e)$ is a subterm of $z$
+  (Definition~\ref{def:subterm}), so $(W',u')$ is an occurrence of $z$ and satisfies one of the
+  conditions of Definition~\ref{def:below}.
+
+  Second case: $u'=f\circ u$ for an occurrence $(W',u)$ of $y$. We split according to the
+  condition that the occurrence $(X,f)$ of $z$ satisfies.
+  \begin{itemize}
+    \item If $X$ is a formal coherence, then $y$ is over the formal coherences, as in~(a), and
+      $W'$ is a formal coherence.
+    \item If $\ancof X$ is a generator $g_1$ with $\rho(g_1)<\rho(g)$, then $y$ is below
+      $(g_1,\genof X)$ because $\alpha$ has bounded faces. So $W'$ is a formal coherence, or
+      its ancestor has level less than $\rho(g_1)$, or its ancestor is $g_1$. In the last two cases
+      the level of the ancestor of $W'$ is less than $\rho(g)$.
+    \item If $\ancof X=g$, $\genof X<h$ and $f$ is formal, then $y$ is below $(g,\genof X)$
+      because $\alpha$ has bounded faces. So $W'$ is a formal coherence, or its ancestor has level
+      less than $\rho(g)$, or $\ancof{W'}=g$ with $\genof{W'}<\genof X<h$ and $u$ formal. In the
+      last case $f\circ u$ is formal by Lemma~\ref{lem:formal-morphisms}(b).
+  \end{itemize}
+  The hypothesis of bounded faces is used only in the last two items. No induction on the rank
+  of $z$ is needed: the occurrence form of Lemma~\ref{lem:subterms-image} reduces a face of a
+  generated cell to the image of a face of an output.
+\end{proof}
+
+A composite, a reversal or an identity cell of $\extops\upsilon$ is the image $F(\upsilon(w))$ of a
+cell $w$ of a representable over $\gext A$, an operation of $\opsof\chi$, under the morphism of
+models $F$ named by the cells it is formed from (Lemma~\ref{lem:extension-ops-images}). The cell
+$\upsilon(w)$ is over the formal coherences, so an occurrence of $F(\upsilon(w))$ either has a formal
+coherence as its generator or is an occurrence of a member of $F$, a restriction of one of the
+cells it is formed from (Lemma~\ref{lem:image-occurrences}). This gives the closure of cells over
+the formal coherences, and of cells below $(g,h)$, under these operations.
+
+\begin{lemma}[Images and composites of cells over the formal coherences]
+  \label{lem:formal-images}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.isOverFormal_app_of_gen,
+    HomotopyHypothesis.Globular.VerticalExt.isOverFormal_ops}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:admissible-contraction,
+    def:presented-complex, def:table-representable, def:table-globular-set, def:model-cat,
+    def:formal-coherences-of-extension, def:formal-faces-up-to, def:extension-ops,
+    def:ops-composites, def:ops-identity-cells}
+  Let $\Theta$ be a globular completion, $\gext A$ and $\gext E$ presented extensions over $\Theta$,
+  $\upsilon\colon\gext A\to\gext E$ a morphism of presented extensions and $Z$ a complex over
+  $\gext E$. Cells over the formal coherences are taken along $\upsilon$.
+  \begin{enumerate}
+    \item[(a)] Let $T'$ be a table and $f\colon\trep{T'}\to Z$ a morphism of models such that the
+      member $f(e)$ is over the formal coherences for every cell $e$ of $\gs{T'}$, read in
+      $\trep{T'}$ as its generating cell. Then $f(c)$ is over the formal coherences for every cell
+      $c$ of $\trep{T'}$ over the formal coherences.
+    \item[(b)] Let $\chi$ be an admissible contraction of $\gext A$ and $m$ a natural number, and
+      suppose that $Z$ has formal faces up to dimension $m$. Composites, reversals and identity
+      cells are those of $\extops\upsilon$, formed with $\chi$, and a composite $u\whcomp jx$ or
+      $x\whcomp ju$ of cells that are not composable is $x$
+      (Remark~\ref{rem:ops-composites-encoding}).
+      \begin{enumerate}
+        \item[(1)] Let $j<b\le m$, and let $u$ be a $(j+1)$-cell and $x$ a $b$-cell of $Z$, both
+          over the formal coherences. Then $u\whcomp jx$ and $x\whcomp ju$ are over the formal
+          coherences.
+        \item[(2)] Let $j+1\le m$ and let $u$ be a $(j+1)$-cell of $Z$ over the formal
+          coherences. Then $\rev u$ is over the formal coherences.
+        \item[(3)] Let $j\le m$ and let $y$ be a $j$-cell of $Z$ over the formal coherences. Then
+          $\idcell y$ is over the formal coherences.
+      \end{enumerate}
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:representable-complex-cells, lem:formal-morphisms, lem:extension-ops-images,
+    lem:faces-over-image, lem:image-over, lem:table-cell-main-disk, lem:table-cell-leg,
+    lem:pair-morphism-legs, lem:family-morphism-point, lem:globe-hom, lem:globe-hom-descend,
+    lem:below-faces}
+  (a) By Lemma~\ref{lem:representable-complex-cells}, the attached cells of the representable
+  complex of $T'$ are the generating cells, so the hypothesis says that $f$ is formal. Apply
+  Lemma~\ref{lem:formal-morphisms}(a).
+
+  (b) In~(1), if the two cells are not composable, the composite is $x$ and there is nothing to
+  prove. Otherwise, and in~(2) and~(3), the cell is the image $F(\upsilon(w))$ of a cell $w$ of a
+  representable $\trepin{\gext A}U$, an operation of $\opsof\chi$, under the morphism of models
+  $F\colon\trepin{\gext E}U\to Z$ named by the pair $(u,x)$, by the pair $(x,u)$, by $u$ or by $y$
+  (Lemma~\ref{lem:extension-ops-images}). The cell $\upsilon(w)$ is the image of $w$ under the
+  comparison along $\upsilon$, so it is over the formal coherences
+  (Lemma~\ref{lem:faces-over-image}(a)). By Lemma~\ref{lem:image-over}, with the set of the formal
+  coherences, $F(\upsilon(w))$ is over the formal coherences if every member $F(e)$, for $e$ a cell
+  of $\gs U$, is.
+
+  Every cell $e$ of the arity table is the restriction of a main disk along a morphism of $\Glob$
+  (Lemma~\ref{lem:table-cell-main-disk}(a)). The generating cell of a main disk is a leg of the
+  chosen cocone (Lemma~\ref{lem:table-cell-leg}), and $F$ sends it to one of the given cells $u$,
+  $x$ or $y$ (Lemma~\ref{lem:pair-morphism-legs} and
+  Lemma~\ref{lem:family-morphism-point}(a)). Morphisms of models commute with restrictions, so
+  $F(e)$ is a restriction of a given cell along a morphism $\D k\to\D l$ of $\Glob$. Such a
+  morphism is the identity if $k=l$ and a face if $k<l$ (Lemma~\ref{lem:globe-hom}), and there is
+  none if $k>l$ (Lemma~\ref{lem:globe-hom-descend}). So $F(e)$ is a given cell or one of its
+  proper faces. The given cells have dimension at most $m$ by the hypotheses on $j$ and $b$, so
+  their proper faces are over the formal coherences by Lemma~\ref{lem:below-faces}(a). This is the
+  only use of the hypothesis on the faces of $Z$.
+\end{proof}
+
+\begin{lemma}[Images, composites and conjugates of cells below an ancestor]
+  \label{lem:below-images}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.Ancestry.isBelow_app_of_gen,
+    HomotopyHypothesis.Globular.VerticalExt.Ancestry.isBelow_ops,
+    HomotopyHypothesis.Globular.VerticalExt.Ancestry.isBelow_conjugateUpTo_faces}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:admissible-contraction,
+    def:presented-complex, def:table-representable, def:table-globular-set, def:model-cat,
+    def:formal-coherences-of-extension, def:formal-morphism, def:ancestry, def:below, def:bounds,
+    def:extension-ops, def:ops-composites, def:ops-identity-cells, def:globular-set,
+    def:sub-presheaf, def:middle-cells, def:conjugate-along}
+  Let $\Theta$ be a globular completion, $\gext A$, $\gext E$ and $\gext M$ presented extensions
+  over $\Theta$, $\upsilon\colon\gext A\to\gext E$ a morphism of presented extensions, $\rho$ a
+  level function on $\gext M$, $\alpha$ an ancestry of $\gext E$ over $\gext M$, and $Z$ a complex
+  over $\gext E$. Let $g$ be a generator of $\gext M$ and $h$ a natural number. Cells below
+  $(g,h)$ are taken for $\rho$, $\alpha$ and $\upsilon$.
+  \begin{enumerate}
+    \item[(a)] Let $T'$ be a table and $f\colon\trep{T'}\to Z$ a morphism of models such that the
+      member $f(e)$ is below $(g,h)$ for every cell $e$ of $\gs{T'}$, read in $\trep{T'}$ as its
+      generating cell. Then $f(c)$ is below $(g,h)$ for every cell $c$ of $\trep{T'}$ over the
+      formal coherences.
+    \item[(b)] Let $\chi$ be an admissible contraction of $\gext A$, and suppose that $\alpha$ has
+      bounded faces and that $Z$ has formal faces. Composites, reversals and identity cells are
+      those of $\extops\upsilon$, formed with $\chi$, and a composite $u\whcomp jx$ or $x\whcomp ju$
+      of cells that are not composable is $x$ (Remark~\ref{rem:ops-composites-encoding}).
+      \begin{enumerate}
+        \item[(1)] Let $j<b$ be natural numbers. For a $(j+1)$-cell $u$ and a $b$-cell $x$ of $Z$,
+          both below $(g,h)$, the composites $u\whcomp jx$ and $x\whcomp ju$ are below $(g,h)$.
+          Moreover, for every natural number $i$, the reversal $\rev v$ of an $(i+1)$-cell $v$ of
+          $Z$ below $(g,h)$ and the identity cell $\idcell y$ of an $i$-cell $y$ of $Z$ below
+          $(g,h)$ are below $(g,h)$.
+        \item[(2)] Let $G$ be a globular set, $A$ a sub-presheaf of $G$, $n\le b$ natural
+          numbers, $w$ an $n$-cell of $G$, $x$ a $b$-cell of $Z$ below $(g,h)$, and $q$ a family
+          of middle cells below $n$ for $A\subseteq G$ in the model of $Z$
+          (Definition~\ref{def:middle-cells}). Suppose that, for every $k<n$, the cell
+          $q(\src_k w)$ is below $(g,h)$ if $\src_k(w)$ lies outside $A$, and the cell
+          $q(\tgt_k w)$ is below $(g,h)$ if $\tgt_k(w)$ lies outside $A$. Then the partial
+          conjugate $\cnj xqwj$ (Definition~\ref{def:conjugate-along}) is below $(g,h)$ for every
+          $j\le n$.
+      \end{enumerate}
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:subterms-image, lem:representable-complex-cells, lem:extension-ops-images,
+    lem:faces-over-image, lem:image-occurrences, lem:table-cell-main-disk,
+    lem:table-cell-leg, lem:pair-morphism-legs, lem:family-morphism-point, lem:globe-hom,
+    lem:globe-hom-descend, lem:below-faces, def:conjugate-step, def:below}
+  (a) Let $(W,u')$ be an occurrence of $f(c)$. By Lemma~\ref{lem:subterms-image}(b) applied to $f$
+  out of the representable complex of $T'$, either $u'=f\circ u$ for an occurrence $(W,u)$ of $c$,
+  or $(W,u')$ is an occurrence of $f(e)$ for a generating cell $e$
+  (Lemma~\ref{lem:representable-complex-cells}). In the first case $W$ is a formal coherence,
+  because $c$ is over the formal coherences. In the second case $(W,u')$ satisfies one of the
+  conditions of Definition~\ref{def:below}, because $f(e)$ is below $(g,h)$. Part~(a) uses neither
+  the bounded faces nor the formal faces.
+
+  (b) Step 1. Let $T$ be a table and $F\colon\trep T\to Z$ a morphism of models whose values at
+  the generating cells of the main disks of $\gs T$ are below $(g,h)$. We show that $F(c)$ is below
+  $(g,h)$ for every cell $c$ of $\trep T$ over the formal coherences. By
+  Lemmas~\ref{lem:table-cell-main-disk}(a), \ref{lem:table-cell-leg}, \ref{lem:globe-hom}
+  and~\ref{lem:globe-hom-descend}, every member $F(e)$, for $e$ a cell of $\gs T$, is the value at
+  a main disk or one of its proper faces. It is below $(g,h)$ by hypothesis or by
+  Lemma~\ref{lem:below-faces}(b), which uses that $\alpha$ has bounded faces and that $Z$ has
+  formal faces. Let $(W,u)$ be an occurrence of $F(c)$. By Lemma~\ref{lem:image-occurrences},
+  either $u=F\circ u'$ for an occurrence $(W,u')$ of $c$, and then $W$ is a formal coherence,
+  which is condition~(i) of Definition~\ref{def:below}; or $(W,u)$ is an occurrence of a member
+  $F(e)$, and then it satisfies one of the conditions because $F(e)$ is below $(g,h)$.
+
+  Step 2, part~(1). For composites of cells that are not composable the value is $x$. Otherwise
+  each of the four cells is an image $F(\upsilon(w))$ of a cell $w$ of a representable over
+  $\gext A$ under the morphism of models $F$ named by the given cells
+  (Lemma~\ref{lem:extension-ops-images}). The values of $F$ at the main disks are the given cells
+  (Lemma~\ref{lem:pair-morphism-legs} and Lemma~\ref{lem:family-morphism-point}(a)), and
+  $\upsilon(w)$ is over the formal coherences (Lemma~\ref{lem:faces-over-image}(a)), so Step~1
+  applies.
+
+  Step 3, part~(2). By induction on $j$. For $j=0$ the partial conjugate is $x$. Let $j<n$ and
+  suppose that $x_j=\cnj xqwj$ is below $(g,h)$. Step $j$ of the conjugation
+  (Definition~\ref{def:conjugate-step}(2)) first applies the left factor over $\tgt_j(w)$. It
+  returns $x_j$ if $\tgt_j(w)$ lies in $A$, and the composite $q(\tgt_j w)\whcomp jx_j$ otherwise,
+  which is below $(g,h)$ by~(1). It then applies the right factor over $\src_j(w)$. It returns its
+  argument if $\src_j(w)$ lies in $A$, and otherwise the composite of its argument after
+  $\rev{q(\src_j w)}$, which is below $(g,h)$ by~(1), used once for the reversal and once for the
+  composite.
+\end{proof}
+
+\begin{lemma}[Squares of cells below an ancestor]
+  \label{lem:below-squares}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.Ancestry.isBelow_fourthSide,
+    HomotopyHypothesis.Globular.VerticalExt.Ancestry.isBelow_squareCancellationCell}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:admissible-contraction,
+    def:generator-dimension-property, def:presented-complex, def:formal-morphism, def:ancestry,
+    def:below, def:bounds, def:extension-ops, def:square}
+  Let $\Theta$ be a globular completion, $\gext A$, $\gext E$ and $\gext M$ presented extensions
+  over $\Theta$, $\chi$ an admissible contraction of $\gext A$, $\upsilon\colon\gext A\to\gext E$
+  a morphism of presented extensions, $\rho$ a level function on $\gext M$, $\alpha$ an ancestry
+  of $\gext E$ over $\gext M$ with bounded faces, and $Z$ a complex over $\gext E$ with formal
+  faces. Let $g$ be a generator of $\gext M$, $h$ a natural number and $j\ge0$. Let $c$ and $a$ be
+  $(j+1)$-cells of $Z$ below $(g,h)$ (for $\rho$, $\alpha$ and $\upsilon$), and let $b$ either be
+  absent or be a $(j+1)$-cell of $Z$ below $(g,h)$. The operations are those of $\extops\upsilon$,
+  formed with $\chi$.
+  \begin{enumerate}
+    \item[(a)] The fourth side $\fourthside cba$ (Definition~\ref{def:square}(1)) is below
+      $(g,h)$.
+    \item[(b)] Suppose moreover that the generators of $\gext A$ have the dimension property. Then
+      the cancellation cell $\sqcancel cba$ of the square (Definition~\ref{def:square}(2)) is
+      below $(g,h)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:below-images, lem:chosen-filler, lem:cancellation-sources, lem:below-faces,
+    lem:pair-morphism-legs, lem:family-morphism-point, thm:table-representable-families,
+    def:square, def:cancellation-cells, def:double-reversal-filler}
+  (a) By Definition~\ref{def:square}(1), $\fourthside cba$ is $(c\whcomp jb)\whcomp j\rev a$, or
+  $c\whcomp j\rev a$ if $b$ is absent. Lemma~\ref{lem:below-images}(b)(1) applies to the reversal
+  and to the composites.
+
+  (b) Step 1. By Definition~\ref{def:square}(2), the cell $\sqcancel cba$ is a composite of four
+  cells. They are the cancellation cell $\cancelcellthree cb{\rev a}$, or $\cancelcell c{\rev a}$
+  if $b$ is absent, the double reversal filler $\dblrev a$, the fourth side
+  $k=\fourthside cba$, and the reversal $\rev b$. The
+  cells $\rev a$, $\rev b$ and $k$ are below $(g,h)$ by Lemma~\ref{lem:below-images}(b)(1)
+  and~(a).
+
+  Step 2. Each of $\cancelcell c{\rev a}$, $\cancelcellthree cb{\rev a}$ and $\dblrev a$, when its
+  arguments are composable, is the image $F(x)$ of a chosen filler $x$ under the morphism $F$ named
+  by the cells $(c,\rev a)$, $(c,b,\rev a)$ or $a$ (Definitions~\ref{def:cancellation-cells}
+  and~\ref{def:double-reversal-filler}). The pair that $x$ fills consists of parallel cells over the
+  formal coherences (Lemma~\ref{lem:cancellation-sources} for the cancellation cells), so $x$ is over
+  the formal coherences (Lemma~\ref{lem:chosen-filler}(b)). This is the only use of the dimension
+  property of the generators of $\gext A$. The values of $F$ at the main disks are
+  the named cells (Lemmas~\ref{lem:pair-morphism-legs} and~\ref{lem:family-morphism-point}(a), and
+  Theorem~\ref{thm:table-representable-families}(b) for three cells), and these are below $(g,h)$ by
+  Step~1. As in Step~1 of the proof of Lemma~\ref{lem:below-images}(b), every member $F(e)$ is then a
+  named cell or one of its proper faces, and so below $(g,h)$ by Lemma~\ref{lem:below-faces}(b). So
+  $F(x)$ is below $(g,h)$ by Lemma~\ref{lem:below-images}(a). When the arguments are not composable,
+  the formalization's cancellation cell is the identity cell $\idcell c$
+  (Remark~\ref{rem:cancellation-cells-encoding}), which is below $(g,h)$ by
+  Lemma~\ref{lem:below-images}(b)(1).
+
+  Step 3. The composites that form $\sqcancel cba$ from these cells are below $(g,h)$ by
+  Lemma~\ref{lem:below-images}(b)(1).
+\end{proof}
+
+\begin{remark}[Total operations]
+  \label{rem:below-total}
+  In the formalization, composites, fourth sides and cancellation cells are total functions of
+  their arguments (Remarks~\ref{rem:ops-composites-encoding}
+  and~\ref{rem:cancellation-cells-encoding}). Lemmas~\ref{lem:formal-images}(b),
+  \ref{lem:below-images}(b) and~\ref{lem:below-squares} have no hypothesis that the cells be
+  composable, and they hold for the default values as well, which are one of the given cells or an
+  identity cell. The partial conjugates of Lemma~\ref{lem:below-images}(b)(2) are likewise defined
+  for every family of middle cells (Remark~\ref{rem:conjugate-total}).
+\end{remark}
+
+\begin{remark}[Closure properties of the cells over the formal coherences]
+  \label{rem:below-formal}
+  Lemmas~\ref{lem:formal-images}(a) and~\ref{lem:below-images}(a) are stated
+  for the image $f(c)$ of every cell $c$ over the formal coherences under a morphism out of a
+  representable, and the proof of Lemma~\ref{lem:below-squares}(b) applies them to the chosen
+  fillers in the cancellation cells of Chapter~\ref{ch:verticaltable}. Chosen fillers of parallel
+  pairs of cells over the formal coherences are over the formal coherences by
+  Lemma~\ref{lem:chosen-filler}(b), which is not restated here. The closure of
+  the cells over the formal coherences under composites, Lemma~\ref{lem:formal-images}(b), needs
+  formal faces only up to the dimension of the cells (Remark~\ref{rem:formal-faces-up-to}). It is
+  stated for the four operations only. For conjugates and fourth sides
+  of cells over the formal coherences, the arguments of Lemmas~\ref{lem:below-images}(b)(2)
+  and~\ref{lem:below-squares}(a) go through with Lemma~\ref{lem:formal-images}(b) in place of
+  Lemma~\ref{lem:below-images}(b)(1).
+\end{remark}

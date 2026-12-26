@@ -1,0 +1,28 @@
+% Macros added for the globular chapter.
+%
+% Sections: globes, tables, extensions, cells, two-cells. Everything else the
+% chapter uses is defined in common.tex (\Glob, \D, \sigmaf, \tauf, \width, \pt,
+% \diag, \gext, \incl, \Ext, \Cells, \src, \tgt, \natto, \Zig, \Th) or in
+% macros/prerequisites.tex (the zigzag vertices \zlong, \zshort and edges \zleft,
+% \zright, the zigzag graph \ZigGr, paths \pnil, \pcons, and the cocones \mapc,
+% \pushc).
+
+% Classification of a morphism of globes (Definition def:globe-kind).
+\newcommand{\Kind}[2]{\mathsf{K}(#1,#2)}      % possible classifications of maps D_#1 -> D_#2
+\newcommand{\kind}[1]{\kappa(#1)}             % the classification of a morphism of globes
+\newcommand{\kid}[1]{\mathsf{id}(#1)}         % the classification "identity of D_#1"
+\newcommand{\kface}[1]{\mathsf{face}(#1)}     % the classification "face with label #1"
+
+% Image of a cocone on a table diagram under a morphism of globular extensions,
+% as a cocone on the target's own table diagram (Definition def:image-cocone).
+\newcommand{\cimg}[2]{#1_{\ast}#2}
+
+% The boundary datum of an element at a parallel pair (Section "Cells and boundaries in
+% a presheaf"): for a parallel pair p = (s, t) of n-cells at S and w \in X(S), the
+% boundary datum (s^* w, t^* w) of dimension n + 1.
+\newcommand{\pbd}[2]{\partial_{#1}#2}                  % \pbd{p}{w}: the boundary datum of w at the pair p
+
+% Indiscrete extensions (Section "Indiscrete extensions"): for a set A and a function
+% g : N -> A, the indiscrete category on A with the globe D_n sent to g(n).
+\newcommand{\Ind}[2]{\mathrm{Ind}(#1,#2)}               % \Ind{A}{g}: the indiscrete extension Ind(A, g)
+

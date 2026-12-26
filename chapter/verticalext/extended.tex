@@ -1,0 +1,596 @@
+% Section "A extended by M" of the chapter "The vertical extension" (ch:verticalext).
+% Lean: HomotopyHypothesis/VerticalExtension/ExtendedStages.lean, ExtendedCoherator.lean and
+% GeneratorFaces.lean. Hypothesis ledger: blueprint/ledger/verticalext-extended.md.
+
+\section{$\gext A$ extended by $\gext M$}
+\label{sec:verticalext-extended}
+
+This section adjoins the generators of $\gext M$ to a presented extension $\gext A$ over $\Theta$,
+one level of the tower of $P$ at a time, and proves the properties of the result that the later
+sections and the next chapter use. In the later sections $\gext A$ is a presented extension whose
+generators have the dimension property, with an admissible contraction $\chi$. This section uses no
+property of $\gext A$.
+
+We fix the notation for the presentation once. Let $\Theta$ be a globular extension,
+$\lambda\colon\Theta\to\gext M$ a morphism of globular extensions and $P$ a presentation of
+$\lambda$ as a relative cellular morphism (Definition~\ref{def:rel-cellular}). Its cellular tower
+has the chain
+\[
+  \Theta=\gext M_0\xrightarrow{\;F_0\;}\gext M_1\xrightarrow{\;F_1\;}\gext M_2
+  \xrightarrow{\;F_2\;}\cdots
+\]
+and the filler data $K_n=(I_n,p_n,h_n)$ (Definition~\ref{def:cellular-tower}), so that $F_n$ adjoins
+exactly the fillers $h_{n,j}$ of the image pairs $F_n(p_{n,j})$, for $j\in I_n$. The colimit cocone
+of $P$ has the legs $\lambda_n\colon\gext M_n\to\gext M$, with $\lambda_0=\lambda$. A generator
+$g=(n,j)$ of $P$ has the level $\genLevel g=n$, the pair $p_g=p_{n,j}$ and the filler
+$h_g=h_{n,j}$ (Definition~\ref{def:tower-generator}), and an arity $\arity g$, an object of $\Theta$
+(Definition~\ref{def:presentation-generators}). Let $s$ be a family of globular sum structures
+$s_g$ on the arities $\arity g$, and let $T_g$ be the table of $s_g$. As in the introduction of the
+chapter, $\gext M$ also denotes the presented extension of $(P,s)$
+(Definition~\ref{def:presented-of-relcellular}), in which the generator given by $g$ is again
+written $g$ and has arity table $T_g$; and $\gext M_n$ also denotes the stage $n$ of $(P,s)$
+(Definition~\ref{def:presented-tower-stage}), whose base is the composite $\chupto Fn$ of the first
+$n$ steps. The generators of $\gext M_{n+1}$ are those of $\gext M_n$, its \emph{old} generators,
+and one \emph{new} generator $j$ for each $j\in I_n$ (Definition~\ref{def:tower-stage-generators}).
+The new generator $j$ has the output $\psi^{n+1}_j$, the filler $h_{n,j}$ read in the representable
+$\trepin{\gext M_{n+1}}{T_{(n,j)}}$. The step $F_n$ and the leg $\lambda_n$ are morphisms of
+presented extensions (Definitions~\ref{def:presented-tower-step} and~\ref{def:presented-tower-leg}).
+The leg $\lambda_{n+1}$ sends the new generator $j$ of $\gext M_{n+1}$ to the generator $(n,j)$ of
+$\gext M$.
+
+\begin{definition}[The level of a generator of $\gext M$]
+  \label{def:generator-level}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.RelCellularGen.level}
+  \leanok
+  \uses{def:presented-of-relcellular, def:tower-generator}
+  Let $\Theta$ be a globular extension, $\lambda\colon\Theta\to\gext M$ a morphism of globular
+  extensions, $P$ a presentation of $\lambda$ as a relative cellular morphism, and $s$ a family of
+  globular sum structures on the arities of the generators of $P$. The \emph{level} of the
+  generator of the presented extension of $(P,s)$ given by a generator $g=(n,j)$ of $P$ is the
+  level $\genLevel g=n$ of $g$ (Definition~\ref{def:tower-generator}).
+\end{definition}
+
+Nothing in the construction uses that $\Theta$ is a globular completion. The definitions and the
+first two lemmas below are therefore stated for a globular extension $\Theta$, and only
+Lemma~\ref{lem:extended-generator-faces} assumes that $\Theta$ is a globular completion.
+
+The stages are built by iterating one construction, which is defined for every $n\ge0$, every
+presented extension $\gext E$ over $\Theta$ and every morphism of presented extensions
+$\iota\colon\gext M_n\to\gext E$. It adjoins to $\gext E$ fillers of the pairs $\iota(p_{n,j})$,
+places them at the arities of the generators of $P$ through the structures $s_g$, and extends
+$\iota$ to $\gext M_{n+1}$. With this choice the extension of $\iota$ comes from the universal
+property of the step $F_n$ (Definition~\ref{def:is-filling-by}), which is what the next chapter
+uses to map $\gext A$ extended by $\gext M$ to a coherator.
+
+\begin{definition}[The chosen filling at a morphism out of a stage of $\gext M$]
+  \label{def:extended-filling}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.extendedPairs,
+    HomotopyHypothesis.Globular.VerticalExt.extendedFillingTarget,
+    HomotopyHypothesis.Globular.VerticalExt.extendedFillingMap,
+    HomotopyHypothesis.Globular.VerticalExt.extendedFillingData}
+  \leanok
+  \uses{def:rel-cellular, def:globular-sum-structure, def:presented-tower-stage,
+    def:presented-extension, def:presented-hom, def:image-pair, def:filler-data,
+    def:chosen-filling}
+  Let $\Theta$ be a globular extension, $\lambda\colon\Theta\to\gext M$ a morphism of globular
+  extensions, $P$ a presentation of $\lambda$ as a relative cellular morphism, with steps
+  $F_n\colon\gext M_n\to\gext M_{n+1}$ and filler data $K_n=(I_n,p_n,h_n)$, and $s$ a family of
+  globular sum structures on the arities of the generators of $P$, with stages $\gext M_n$. Let
+  $n\ge0$, let $\gext E$ be a presented extension over $\Theta$, and let
+  $\iota\colon\gext M_n\to\gext E$ be a morphism of presented extensions.
+  \begin{enumerate}
+    \item[(1)] The \emph{pairs at $(n,\gext E,\iota)$} are the image pairs
+      $\iota(p_{n,j})$ (Definition~\ref{def:image-pair}), parallel pairs of the globular extension
+      of $\gext E$, for $j\in I_n$.
+    \item[(2)] The \emph{chosen filling at $(n,\gext E,\iota)$} is the triple $(\gext E',\sigma,L)$
+      given by the chosen filling extension of the family $(\iota(p_{n,j}))_{j\in I_n}$ of
+      parallel pairs of the globular extension of $\gext E$ (Definition~\ref{def:chosen-filling}):
+      the globular extension $\gext E'$ and the morphism of globular extensions
+      $\sigma\colon\gext E\to\gext E'$ of the chosen filling extension, and the filler data
+      \[
+        L=\bigl(I_n,\ (\iota(p_{n,j}))_{j\in I_n},\ \eta\bigr)\in\Fill(\sigma)
+      \]
+      (Definition~\ref{def:filler-data}) whose filler $\eta_j$ of the image pair
+      $\sigma(\iota(p_{n,j}))$ is the chosen filler of that pair. By
+      Definition~\ref{def:chosen-filling}, $\sigma$ adjoins exactly the fillers of $L$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[The next extension at a morphism out of a stage of $\gext M$]
+  \label{def:extended-next-extension}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.extendedNextExt,
+    HomotopyHypothesis.Globular.VerticalExt.extendedNextFillers,
+    HomotopyHypothesis.Globular.VerticalExt.extendedNextMap}
+  \leanok
+  \uses{def:extended-filling, def:presented-adjoin, def:filler-family,
+    def:filler-composite-image, def:extends}
+  Let $\Theta$, $\lambda$, $P$ (with steps $F_n$ and filler data $K_n=(I_n,p_n,h_n)$), $s$, $n$,
+  $\gext E$ and $\iota\colon\gext M_n\to\gext E$ be as in Definition~\ref{def:extended-filling},
+  and let $(\gext E',\sigma,L)$ be the chosen filling at $(n,\gext E,\iota)$, with
+  $L=(I_n,(\iota(p_{n,j}))_{j},\eta)$.
+  \begin{enumerate}
+    \item[(1)] The \emph{next extension} at $(n,\gext E,\iota)$ is the presented extension
+      \[
+        \padjoin{\gext E}L
+      \]
+      of Definition~\ref{def:presented-adjoin}(1), formed with the objects $\arity{(n,j)}$ of
+      $\Theta$ and the structures $s_{(n,j)}$, for $j\in I_n$. Its globular extension is
+      $\gext E'$. Its generators are the generators of $\gext E$, its \emph{old} generators, and
+      for each $j\in I_n$ one \emph{new} generator $j$, of arity table $T_{(n,j)}$ and of the
+      dimension of the pair $p_{n,j}$ (Definition~\ref{def:presented-adjoin-generators}).
+    \item[(2)] The family $\eta=(\eta_j)_{j\in I_n}$, read as fillers of the image pairs of the
+      pairs $p_{n,j}$ under the composite $\sigma\circ\iota$
+      (Definition~\ref{def:filler-composite-image}), is a family of fillers for $K_n$ along
+      $\sigma\circ\iota$ (Definition~\ref{def:filler-family}).
+    \item[(3)] The \emph{next morphism of globular extensions} at $(n,\gext E,\iota)$ is a morphism
+      $\iota'\colon\gext M_{n+1}\to\gext E'$ that extends $\sigma\circ\iota$ along $F_n$,
+      carrying $h_n$ to $\eta$ (Definition~\ref{def:extends}), chosen once and for all. It is the
+      only such morphism, by Definition~\ref{def:is-filling-by}(ii) for $F_n$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:presentation-generator-arity, def:presented-hom}
+  Two claims need a proof: the hypotheses of Definition~\ref{def:presented-adjoin} in~(1), and the
+  existence of the morphism in~(3).
+
+  The hypotheses of Definition~\ref{def:presented-adjoin}. The morphism $\sigma$ adjoins exactly the
+  fillers of $L$ by the choice of the filling, and $s_{(n,j)}$ is a globular sum structure on
+  $\arity{(n,j)}$. It remains to see that the pair $\iota(p_{n,j})$ lies at the image of
+  $\arity{(n,j)}$ under the base of $\gext E$. The pair $p_{n,j}$ lies at the object
+  $\chupto Fn(\arity{(n,j)})$ of $\gext M_n$ by Lemma~\ref{lem:presentation-generator-arity}(2).
+  Since $\iota$ is a morphism of presented extensions, $\iota\circ\chupto Fn$ is the base of
+  $\gext E$ (Definition~\ref{def:presented-hom}(1)), and the claim follows.
+
+  The morphism of~(3). The step $F_n$ adjoins exactly the fillers of $K_n$
+  (Definition~\ref{def:cellular-tower}). Part~(i) of Definition~\ref{def:is-filling-by}, applied to
+  the morphism $\sigma\circ\iota$ and the family of fillers $\eta$ of~(2), gives a morphism
+  $\gext M_{n+1}\to\gext E'$ that extends $\sigma\circ\iota$ along $F_n$, carrying $h_n$ to $\eta$.
+  Part~(ii) shows that it is the only one.
+\end{proof}
+
+\begin{definition}[The next pair at a morphism out of a stage of $\gext M$]
+  \label{def:extended-next}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.extendedNextGen,
+    HomotopyHypothesis.Globular.VerticalExt.extendedNextHom,
+    HomotopyHypothesis.Globular.VerticalExt.extendedNext}
+  \leanok
+  \uses{def:extended-next-extension, def:tower-stage-generators, def:presented-hom}
+  Let $\Theta$, $\lambda$, $P$, $s$, $n$, $\gext E$ and $\iota\colon\gext M_n\to\gext E$ be as in
+  Definition~\ref{def:extended-filling}, let $\padjoin{\gext E}L$ be the next extension and
+  $\iota'\colon\gext M_{n+1}\to\gext E'$ the next morphism of globular extensions at
+  $(n,\gext E,\iota)$ (Definition~\ref{def:extended-next-extension}).
+  \begin{enumerate}
+    \item[(1)] The map of generators from $\gext M_{n+1}$ to $\padjoin{\gext E}L$ sends an old
+      generator $X$ of $\gext M_{n+1}$, a generator of $\gext M_n$, to the old generator $\iota X$
+      of $\padjoin{\gext E}L$, and the new generator $j$ of $\gext M_{n+1}$ to the new generator $j$
+      of $\padjoin{\gext E}L$, for $j\in I_n$.
+    \item[(2)] The \emph{next morphism} at $(n,\gext E,\iota)$ is the morphism of presented
+      extensions $\iota'\colon\gext M_{n+1}\to\padjoin{\gext E}L$ whose morphism of globular
+      extensions is $\iota'$ and whose map of generators is that of~(1).
+    \item[(3)] The \emph{next pair} at $(n,\gext E,\iota)$ is the pair
+      $(\padjoin{\gext E}L,\iota')$ of a presented extension over $\Theta$ and a morphism of
+      presented extensions from $\gext M_{n+1}$ to it.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:representable-comparison-compose, lem:representable-comparison-image-cell,
+    lem:image-cell-composite, def:tower-composite, def:presented-adjoin}
+  We check that the pair of~(2) is a morphism of presented extensions
+  (Definition~\ref{def:presented-hom}): bases, injectivity on generators, and outputs. Write
+  $(\gext E',\sigma,L)$ for the chosen filling, with $L=(I_n,(\iota(p_{n,j}))_j,\eta)$.
+
+  The bases. The base of $\gext M_{n+1}$ is $\chupto F{n+1}=F_n\circ\chupto Fn$
+  (Definition~\ref{def:tower-composite}), so
+  \[
+    \iota'\circ\chupto F{n+1}=\iota'\circ F_n\circ\chupto Fn
+      =\sigma\circ\iota\circ\chupto Fn,
+  \]
+  which is $\sigma$ composed with the base of $\gext E$, that is, the base of $\padjoin{\gext E}L$
+  (Definition~\ref{def:presented-adjoin}(1)).
+
+  Injectivity. The map of generators is injective on the old generators because the map of
+  generators of $\iota$ is, it sends distinct new generators to distinct new generators, and it
+  sends old generators and new generators into the two disjoint summands of the generators of
+  $\padjoin{\gext E}L$.
+
+  The outputs. Let $T$ be a table. For an old generator $X$ of $\gext M_{n+1}$ of arity table $T$,
+  the output of $\iota X$ in $\padjoin{\gext E}L$ is $\repcmp\sigma T(\outp{\iota X})$
+  (Definition~\ref{def:presented-adjoin-generators}(3)), and $\outp{\iota X}$ is
+  $\repcmp\iota T(\psi^n_X)$, because $\iota$ is a morphism of presented extensions. Comparison
+  morphisms compose (Lemma~\ref{lem:representable-comparison-compose}(b)), and
+  $\sigma\circ\iota=\iota'\circ F_n$, so this output is
+  $\repcmp{\iota'}T(\repcmp{F_n}T(\psi^n_X))=\repcmp{\iota'}T(\psi^{n+1}_X)$ by
+  Definition~\ref{def:tower-stage-generators}(3). For the new generator $j$, the output
+  $\psi^{n+1}_j$ is the filler $h_{n,j}$ read in $\trepin{\gext M_{n+1}}{T_{(n,j)}}$ through the
+  image of $s_{(n,j)}$ under $\chupto F{n+1}$ (Definition~\ref{def:tower-stage-generators}(4)). By
+  Lemma~\ref{lem:representable-comparison-image-cell} and Lemma~\ref{lem:image-cell-composite}(2),
+  its image under $\repcmp{\iota'}{T_{(n,j)}}$ is the cell $\iota'(h_{n,j})=\eta_j$ read through the
+  image of $s_{(n,j)}$ under $\iota'\circ\chupto F{n+1}$. This composite is the base of
+  $\padjoin{\gext E}L$ by the first point, so the image is the output of the new generator $j$ of
+  $\padjoin{\gext E}L$ (Definition~\ref{def:presented-adjoin-generators}(2)). The two cells lie at
+  objects that are equal by the proof of Definition~\ref{def:extended-next-extension}, and the
+  transport morphisms along these equations agree (Remark~\ref{rem:transport}).
+\end{proof}
+
+\begin{definition}[The stages of $\gext A$ extended by $\gext M$]
+  \label{def:extended-stages}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.extendedStartHom,
+    HomotopyHypothesis.Globular.VerticalExt.extendedData,
+    HomotopyHypothesis.Globular.VerticalExt.extendedStage,
+    HomotopyHypothesis.Globular.VerticalExt.extendedStageInclusion}
+  \leanok
+  \uses{def:presented-extension, def:presented-tower-stage, def:presented-hom,
+    def:extended-next}
+  Let $\Theta$ be a globular extension, $\gext A$ a presented extension over $\Theta$,
+  $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions, $P$ a presentation of
+  $\lambda$ as a relative cellular morphism, and $s$ a family of globular sum structures on the
+  arities of the generators of $P$, with stages $\gext M_n$.
+  \begin{enumerate}
+    \item[(1)] The morphism of presented extensions $\incM_0\colon\gext M_0\to\gext A$ is the base
+      $\Theta\to\gext A$ of $\gext A$, with the empty map of generators, since $\gext M_0$ has no
+      generators.
+    \item[(2)] The pairs $(\cohextst n,\incM_n)$ of a presented extension $\cohextst n$ over
+      $\Theta$ and a morphism of presented extensions $\incM_n\colon\gext M_n\to\cohextst n$ are
+      defined by recursion on $n\ge0$:
+      \[
+        (\cohextst 0,\incM_0)=(\gext A,\incM_0),
+      \]
+      and $(\cohextst{n+1},\incM_{n+1})$ is the next pair at $(n,\cohextst n,\incM_n)$
+      (Definition~\ref{def:extended-next}). The presented extension $\cohextst n$ is the
+      \emph{stage $n$ of $\gext A$ extended by $\gext M$}, and $\incM_n$ is the \emph{inclusion}
+      of $\gext M_n$ into it.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:presented-hom}
+  The only claim is that $\incM_0$ is a morphism of presented extensions. The base of $\gext M_0$
+  is the identity of $\Theta$ (Definition~\ref{def:presented-tower-stage}), so $\incM_0$ composed
+  with it is the base of $\gext A$. The conditions on the generators are empty
+  (Definition~\ref{def:presented-hom}).
+\end{proof}
+
+\begin{definition}[The steps of $\gext A$ extended by $\gext M$]
+  \label{def:extended-step-filling}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.extendedFillerData,
+    HomotopyHypothesis.Globular.VerticalExt.extendedStep,
+    HomotopyHypothesis.Globular.VerticalExt.extendedFillers,
+    HomotopyHypothesis.Globular.VerticalExt.extendedNewGen}
+  \leanok
+  \uses{def:extended-stages, def:extended-filling, def:extended-next-extension,
+    def:presented-adjoin, def:presented-cellular-hom}
+  Let $\Theta$, $\gext A$, $\lambda$, $P$ (with filler data $K_n=(I_n,p_n,h_n)$) and $s$ be as in
+  Definition~\ref{def:extended-stages}, and let $n\ge0$. Let $(\gext E'_n,\cohextstep n,L_n)$ be
+  the chosen filling at $(n,\cohextst n,\incM_n)$ (Definition~\ref{def:extended-filling}), with
+  \[
+    L_n=\bigl(I_n,\ (\incM_n(p_{n,j}))_{j\in I_n},\ \eta^n\bigr)\in\Fill(\cohextstep n).
+  \]
+  \begin{enumerate}
+    \item[(1)] The \emph{filler data} of the stage $n$ is $L_n$.
+    \item[(2)] The \emph{step} $\cohextstep n\colon\cohextst n\to\cohextst{n+1}$ is the cellular
+      morphism of presented extensions of Definition~\ref{def:presented-adjoin}(2) for $L_n$, from
+      $\cohextst n$ to the next extension $\padjoin{\cohextst n}{L_n}=\cohextst{n+1}$
+      (Definition~\ref{def:extended-next-extension}(1)). Its morphism of globular extensions is the
+      morphism $\cohextstep n$ of the chosen filling, and its map of generators is the inclusion of
+      the generators of $\cohextst n$.
+    \item[(3)] The family $\eta^n$ is a family of fillers for $K_n$ along
+      $\cohextstep n\circ\incM_n$ (Definition~\ref{def:extended-next-extension}(2)).
+    \item[(4)] For $j\in I_n$, the generator $\cohextnew{(n,j)}$ of $\cohextst{n+1}$ is its new
+      generator $j$, of arity table $T_{(n,j)}$ and of the dimension of the pair $p_{n,j}$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[The stages as a recursion]
+  \label{rem:extended-stages}
+  The choices of Definitions~\ref{def:chosen-filling} and~\ref{def:extended-next-extension}(3)
+  are made by the axiom of choice for every triple $(n,\gext E,\iota)$, and not only at the stages,
+  so the stages are a primitive recursion on $n$ whose step is the next pair. At the stage $n$ the
+  next extension is $\cohextst{n+1}$, and the morphism of globular extensions of $\incM_{n+1}$ is
+  the next morphism of globular extensions at $(n,\cohextst n,\incM_n)$, by definition.
+
+  The step adjoins fillers of the pairs $\incM_n(p_{n,j})$ of cells of the globular extension of
+  $\cohextst n$, and reads each filler through the structure $s_{(n,j)}$ to obtain the output of
+  the new generator. The new generator for $g=(n,j)$ therefore has arity table $T_g$, and its
+  output fills the image of $p_g$ under $\incM_n$. Adjoining fillers of pairs of cells of the
+  globular extension, rather than generators filling pairs of cells of representables, makes the
+  existence and the uniqueness of $\incM_{n+1}$ an instance of Definition~\ref{def:is-filling-by}
+  for the step $F_n$.
+\end{remark}
+
+The following lemma records the two properties for which the steps and the morphisms $\incM_{n+1}$
+were chosen. The next chapter uses part~(a) to define morphisms out of $\cohextst{n+1}$, and
+part~(b) to compute their composites with $\incM_{n+1}$.
+
+\begin{lemma}[The steps of $\gext A$ extended by $\gext M$ adjoin fillers]
+  \label{lem:extended-steps}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.isFillingBy_extendedFillerData,
+    HomotopyHypothesis.Globular.VerticalExt.extendedStageInclusion_extends,
+    HomotopyHypothesis.Globular.VerticalExt.extendedStageInclusion_step}
+  \leanok
+  \uses{def:extended-stages, def:extended-step-filling, def:is-filling-by, def:extends}
+  Let $\Theta$ be a globular extension, $\gext A$ a presented extension over $\Theta$,
+  $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions, $P$ a presentation of
+  $\lambda$ as a relative cellular morphism, with steps $F_n\colon\gext M_n\to\gext M_{n+1}$ and
+  filler data $K_n=(I_n,p_n,h_n)$, and $s$ a family of globular sum structures on the arities of
+  the generators of $P$. Let $\cohextst n$, $\incM_n$, $\cohextstep n$, $L_n$ and $\eta^n$ be as
+  in Definitions~\ref{def:extended-stages} and~\ref{def:extended-step-filling}. Then for every
+  $n\ge0$:
+  \begin{enumerate}
+    \item[(a)] the step $\cohextstep n$ adjoins exactly the fillers of the filler data $L_n$, whose
+      pairs are the pairs $\incM_n(p_{n,j})$ and whose fillers are the cells $\eta^n_j$, for
+      $j\in I_n$;
+    \item[(b)] the morphism $\incM_{n+1}$ extends $\cohextstep n\circ\incM_n$ along $F_n$, carrying
+      $h_n$ to $\eta^n$. In particular
+      \[
+        \incM_{n+1}\circ F_n=\cohextstep n\circ\incM_n
+        \qquad\text{and}\qquad
+        \incM_{n+1}(h_{n,j})=\eta^n_j\quad(j\in I_n).
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:extended-filling, def:chosen-filling, def:extended-next-extension, def:extends}
+  Part~(a) is the property for which the chosen filling extension of
+  Definition~\ref{def:chosen-filling}, which gives the chosen filling of
+  Definition~\ref{def:extended-filling}(2), was chosen. Part~(b) is the property for which the next
+  morphism of globular extensions of Definition~\ref{def:extended-next-extension}(3) was chosen,
+  at $(n,\cohextst n,\incM_n)$. The two displayed equations are conditions~(i) and~(ii) of
+  Definition~\ref{def:extends}. In the formalization, condition~(i) is an equation of the
+  underlying functors, and the first displayed equation is obtained from it as an equation of
+  morphisms of globular extensions.
+\end{proof}
+
+\begin{definition}[$\gext A$ extended by $\gext M$]
+  \label{def:extended-coherator}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.extendedCoherator,
+    HomotopyHypothesis.Globular.VerticalExt.extendedLeg}
+  \leanok
+  \uses{def:extended-stages, def:extended-step-filling, def:chosen-chain-colimit}
+  Let $\Theta$ be a globular extension, $\gext A$ a presented extension over $\Theta$,
+  $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions, $P$ a presentation of
+  $\lambda$ as a relative cellular morphism, and $s$ a family of globular sum structures on the
+  arities of the generators of $P$. Let $\cohextst n$ and $\cohextstep n$ be as in
+  Definitions~\ref{def:extended-stages} and~\ref{def:extended-step-filling}. \emph{$\gext A$
+  extended by $\gext M$} is the chosen colimit $\cohext{\gext M}$ of the chain of the stages
+  $\cohextst n$ and the steps $\cohextstep n$ (Definition~\ref{def:chosen-chain-colimit}), a
+  presented extension over $\Theta$. For $n\ge0$, its \emph{leg} at $n$ is the morphism of
+  presented extensions $\cohextleg n\colon\cohextst n\to\cohext{\gext M}$ of that definition.
+\end{definition}
+
+\begin{definition}[The inclusion of $\gext M$ into $\gext A$ extended by $\gext M$]
+  \label{def:extended-inclusion}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.extendedCocone,
+    HomotopyHypothesis.Globular.VerticalExt.extendedInclusionMap,
+    HomotopyHypothesis.Globular.VerticalExt.extendedInclusionGen,
+    HomotopyHypothesis.Globular.VerticalExt.extendedInclusion}
+  \leanok
+  \uses{def:extended-coherator, def:rel-cellular, def:chain-cocone, def:chain-colimit,
+    def:presented-of-relcellular, def:presented-hom}
+  Let $\Theta$, $\gext A$, $\lambda$, $P$ and $s$ be as in Definition~\ref{def:extended-coherator},
+  let $(\lambda_n\colon\gext M_n\to\gext M)_{n\ge0}$ be the colimit cocone of $P$, and let
+  $\incM_n$, $\cohextnew g$, $\cohext{\gext M}$ and $\cohextleg n$ be as in
+  Definitions~\ref{def:extended-stages}, \ref{def:extended-step-filling}
+  and~\ref{def:extended-coherator}.
+  \begin{enumerate}
+    \item[(1)] The morphisms $\cohextleg n\circ\incM_n\colon\gext M_n\to\cohext{\gext M}$, for
+      $n\ge0$, form a cocone under the tower of $P$ (Definition~\ref{def:chain-cocone}).
+    \item[(2)] The \emph{inclusion of $\gext M$} is the morphism of presented extensions
+      $\incM\colon\gext M\to\cohext{\gext M}$ defined as follows. Its morphism of globular
+      extensions is the mediating morphism from the colimit cocone $(\lambda_n)_{n\ge0}$ to the
+      cocone of~(1) (Definition~\ref{def:chain-colimit}), that is, the morphism with
+      \[
+        \incM\circ\lambda_n=\cohextleg n\circ\incM_n\qquad(n\ge0).
+      \]
+      Its map of generators sends the generator $g=(n,j)$ of $\gext M$ to
+      \[
+        \incM g=\cohextleg{n+1}\bigl(\cohextnew g\bigr).
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:extended-steps, lem:presented-colimit-steps, thm:presented-colimit,
+    lem:representable-comparison-compose, lem:tower-stage-leg, def:presented-colimit-generators,
+    def:chosen-chain-colimit}
+  We check that the morphisms $\cohextleg n\circ\incM_n$ form a cocone under the tower of $P$, and
+  that $\incM$ is a morphism of presented extensions.
+
+  The cocone condition. For every $n\ge0$,
+  \[
+    \cohextleg{n+1}\circ\incM_{n+1}\circ F_n=\cohextleg{n+1}\circ\cohextstep n\circ\incM_n
+      =\cohextleg n\circ\incM_n,
+  \]
+  by Lemma~\ref{lem:extended-steps}(b) and by Lemma~\ref{lem:presented-colimit-steps}. Since $P$ is a
+  presentation, $(\lambda_n)_{n\ge0}$ is a colimit cocone (Definition~\ref{def:rel-cellular}), so
+  the mediating morphism exists.
+
+  The bases. The base of $\gext M$ is $\lambda=\lambda_0$, and the base of $\cohext{\gext M}$ is
+  $\cohextleg 0$ composed with the base of $\gext A$
+  (Definition~\ref{def:chosen-chain-colimit}(1)). The equation $\incM\circ\lambda_0=\cohextleg
+  0\circ\incM_0$ is therefore the base condition, since $\incM_0$ is the base of $\gext A$.
+
+  Injectivity on generators. Let $g=(n,j)$ be a generator of $P$. The new generator
+  $\cohextnew g$ of $\cohextst{n+1}$ is not the image under the step $\cohextstep n$ of a
+  generator of $\cohextst n$. By Definition~\ref{def:presented-colimit-generators}(3), the
+  generator $\cohextleg{n+1}(\cohextnew g)$ of the chosen colimit is therefore the element
+  $(n,\cohextnew g)$ of the second summand of its set of generators. These elements are distinct for
+  distinct generators $g$.
+
+  The outputs. Let $g=(n,j)$ have arity table $T$, and write $\nu=\cohextnew g$. By
+  Theorem~\ref{thm:presented-colimit}(b) for the leg $\cohextleg{n+1}$, and since $\incM_{n+1}$ is a
+  morphism of presented extensions sending the new generator $j$ to $\nu$,
+  \[
+    \outp{\incM g}=\repcmp{\cohextleg{n+1}}T\bigl(\outp\nu\bigr)
+      =\repcmp{\cohextleg{n+1}}T\bigl(\repcmp{\incM_{n+1}}T(\psi^{n+1}_j)\bigr).
+  \]
+  Comparison morphisms compose (Lemma~\ref{lem:representable-comparison-compose}(b)), and
+  $\cohextleg{n+1}\circ\incM_{n+1}=\incM\circ\lambda_{n+1}$, so the right side is
+  $\repcmp\incM T(\repcmp{\lambda_{n+1}}T(\psi^{n+1}_j))$. The leg $\lambda_{n+1}$ sends the new
+  generator $j$ to $g$, so $\repcmp{\lambda_{n+1}}T(\psi^{n+1}_j)$ is the output $\outp g$ of $g$
+  in $\gext M$ (Lemma~\ref{lem:tower-stage-leg}(2)). Hence
+  $\outp{\incM g}=\repcmp\incM T(\outp g)$.
+\end{proof}
+
+\begin{lemma}[The inclusion of $\gext M$ and the generators of $\cohext{\gext M}$]
+  \label{lem:extended-coherator}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.extendedInclusion_unique,
+    HomotopyHypothesis.Globular.VerticalExt.extended_gen_cases,
+    HomotopyHypothesis.Globular.VerticalExt.extended_gen_disjoint}
+  \leanok
+  \uses{def:extended-stages, def:extended-coherator, def:extended-inclusion, def:rel-cellular,
+    def:globular-functor, def:presented-extension, def:presented-of-relcellular}
+  Let $\Theta$ be a globular extension, $\gext A$ a presented extension over $\Theta$,
+  $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions, $P$ a presentation of
+  $\lambda$ as a relative cellular morphism, with colimit cocone $(\lambda_n)_{n\ge0}$, and $s$ a
+  family of globular sum structures on the arities of the generators of $P$. Let $\incM_n$,
+  $\cohext{\gext M}$, $\cohextleg n$ and $\incM$ be as in
+  Definitions~\ref{def:extended-stages}, \ref{def:extended-coherator}
+  and~\ref{def:extended-inclusion}.
+  \begin{enumerate}
+    \item[(a)] Let $U\colon\gext M\to\cohext{\gext M}$ be a morphism of globular extensions such
+      that
+      \[
+        U\circ\lambda_n=\cohextleg n\circ\incM_n\qquad\text{for every }n\ge0.
+      \]
+      Then $U$ is the morphism of globular extensions of $\incM$.
+    \item[(b)] Let $T$ be a table, $m\ge0$, and $W$ a generator of $\cohext{\gext M}$ of arity
+      table $T$ and dimension $m$. Then $W=\cohextleg 0(X_0)$ for some generator $X_0$ of
+      $\gext A$ of arity table $T$ and dimension $m$, or $W=\incM g$ for some generator $g$ of
+      $\gext M$ of arity table $T$ and dimension $m$. Moreover
+      \[
+        \cohextleg 0(X_0)\neq\incM g
+      \]
+      for every generator $X_0$ of $\gext A$ and every generator $g$ of $\gext M$ of arity
+      table $T$ and dimension $m$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:presented-colimit-steps, thm:presented-colimit, def:presented-colimit-generators,
+    def:chain-colimit}
+  (a) The morphism of globular extensions of $\incM$ satisfies the same equations, by
+  Definition~\ref{def:extended-inclusion}(2). Since $(\lambda_n)_{n\ge0}$ is a colimit cocone, the
+  uniqueness in Definition~\ref{def:chain-colimit} gives that $U$ is equal to it.
+
+  (b) First we show, by induction on $k$, that for every generator $X$ of $\cohextst k$ the
+  generator $\cohextleg k(X)$ is of one of the two forms. For $k=0$, the generator $X$ is a
+  generator of $\gext A$, and we take $X_0=X$. Let $X$ be a generator of $\cohextst{k+1}$. If
+  $X$ is a generator of $\cohextst k$, then $\cohextleg{k+1}(X)=\cohextleg k(X)$ by
+  Lemma~\ref{lem:presented-colimit-steps}, since the step $\cohextstep k$ sends $X$ to itself, and
+  the induction hypothesis applies. Otherwise $X$ is the new generator $\cohextnew{(k,j)}$ for some
+  $j\in I_k$, and $\cohextleg{k+1}(X)=\incM(k,j)$ by Definition~\ref{def:extended-inclusion}(2).
+  Every generator $W$ of $\cohext{\gext M}$ is $\cohextleg k(X)$ for some $k\ge0$ and some generator
+  $X$ of $\cohextst k$ of the same arity table and dimension, by
+  Theorem~\ref{thm:presented-colimit}(c), so $W$ is of one of the two forms.
+
+  The two forms are distinct. By Definition~\ref{def:presented-colimit-generators}(3),
+  $\cohextleg0(X_0)=X_0$ lies in the first summand of the set of generators of the chosen colimit.
+  As shown in the proof of Definition~\ref{def:extended-inclusion}, the generator $\incM(n,j)$ is the
+  element $(n,\cohextnew{(n,j)})$ of the second summand.
+\end{proof}
+
+\begin{remark}[Formal coherences of $\cohext{\gext M}$]
+  \label{rem:extended-coherator-generators}
+  Along the leg $\cohextleg 0\colon\gext A\to\cohext{\gext M}$, the formal coherences of
+  $\cohext{\gext M}$ (Definition~\ref{def:formal-coherences-of-extension}) are the generators
+  $\cohextleg 0(X_0)$. Since the map of generators of $\incM$ is injective
+  (Definition~\ref{def:presented-hom}), Lemma~\ref{lem:extended-coherator}(b) says that a generator
+  of $\cohext{\gext M}$ that is not a formal coherence is $\incM g$ for exactly one generator $g$ of
+  $\gext M$. This is how ancestors are assigned to the generators of $\cohext{\gext M}$ in
+  Section~\ref{sec:verticalext-ancestry}. Part~(a) of the lemma is the uniqueness half
+  of the colimit property of $P$; the existence half is the defining equation of $\incM$ in
+  Definition~\ref{def:extended-inclusion}(2).
+\end{remark}
+
+The last lemma of the section bounds the levels of the generators that occur in the proper faces
+of the outputs of the generators of $\gext M$. It is the starting point of the bounds of
+Section~\ref{sec:verticalext-bounds} at the stage $0$.
+
+\begin{lemma}[The proper faces of the outputs of the generators of $\gext M$]
+  \label{lem:extended-generator-faces}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.isOver_face_output_relCellular,
+    HomotopyHypothesis.Globular.VerticalExt.isOver_face_output_inclusion}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:generator-level, def:globular-sum-structure,
+    def:presented-of-relcellular, def:presented-extension, def:table-representable, def:gs-faces,
+    def:subterm, def:extended-coherator, def:extended-inclusion}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$,
+  $\lambda\colon\Theta\to\gext M$ a morphism of globular extensions, $P$ a presentation of
+  $\lambda$ as a relative cellular morphism, and $s$ a family of globular sum structures on the
+  arities of the generators of $P$. Let $\cohext{\gext M}$ and $\incM$ be as in
+  Definitions~\ref{def:extended-coherator} and~\ref{def:extended-inclusion}. Let $g$ be a generator
+  of $\gext M$ of arity table $T$ and dimension $n$, and let levels be those of
+  Definition~\ref{def:generator-level}.
+  \begin{enumerate}
+    \item[(a)] Every proper face (Definition~\ref{def:gs-faces}) of the output $\outp g$, an
+      $(n+1)$-cell of $\trepin{\gext M}T$, is over the set of the generators $g'$ of $\gext M$ with
+      $\genLevel{g'}<\genLevel g$ (Definition~\ref{def:subterm}(3)).
+    \item[(b)] Every proper face of the output $\outp{\incM g}$, an $(n+1)$-cell of
+      $\trepin{\cohext{\gext M}}T$, is over the set of the generators $\incM g'$ of
+      $\cohext{\gext M}$ with $g'$ a generator of $\gext M$ and $\genLevel{g'}<\genLevel g$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:tower-stage-leg, lem:presentation-generator-arity,
+    lem:representable-comparison-image-cell, thm:presented-adjoin, lem:faces-over-image,
+    thm:subterms-injective,
+    lem:representable-complex-cells, cor:representable-complex-index,
+    thm:representable-comparison-free, lem:cell-to-restrict-globe, lem:cell-to-restrict-inv,
+    def:representable-complex, def:presented-tower-step, def:presented-tower-leg,
+    def:tower-stage-generators}
+  Both parts use that $\Theta$ is a globular completion, through
+  Lemma~\ref{lem:faces-over-image} and Theorem~\ref{thm:subterms-injective}. Both parts also use the
+  following fact. Let $\sigma\colon\gext E\to\gext E'$ be a morphism of presented extensions over
+  $\Theta$ and $T$ a table. Give $\trepin{\gext E}T$ and $\trepin{\gext E'}T$ the presentations of
+  the representable complexes of $T$ (Definition~\ref{def:representable-complex}). The attached
+  cells are the generating cells (Lemma~\ref{lem:representable-complex-cells}), and the comparison
+  morphism $\repcmp\sigma T$ sends the generating cell of each cell of $\gs T$ over $\gext E$ to its
+  generating cell over $\gext E'$ (Theorem~\ref{thm:representable-comparison-free}(a) and
+  Corollary~\ref{cor:representable-complex-index}). So Theorem~\ref{thm:subterms-injective}(a)
+  applies to $\repcmp\sigma T$: an image $\repcmp\sigma T(z)$ is over a set $H'$ of generators of
+  $\gext E'$ if $z$ is over the set of the generators of $\gext E$ that $\sigma$ sends into $H'$.
+  Moreover $\repcmp\sigma T$ commutes with taking faces, after reading cells of the restriction in
+  $\trepin{\gext E'}T$ (Lemmas~\ref{lem:cell-to-restrict-globe} and~\ref{lem:cell-to-restrict-inv}).
+  So every proper face of $\repcmp\sigma T(x)$ is $\repcmp\sigma T(z)$ for the proper face $z$ of
+  $x$ of the same dimension and label.
+
+  (a) Write $g=(\ell,j)$, so that $\genLevel g=\ell$. Step~1. The leg $\lambda_{\ell+1}$ sends the
+  new generator $j$ of $\gext M_{\ell+1}$ to $g$, so
+  $\outp g=\repcmp{\lambda_{\ell+1}}T(\psi^{\ell+1}_j)$ by Lemma~\ref{lem:tower-stage-leg}(2).
+  Step~2. The pair $p_g$ lies at the object $\chupto F\ell(\arity g)$
+  (Lemma~\ref{lem:presentation-generator-arity}(2)), the vertex of the image of $s_g$ under
+  $\chupto F\ell$. Read through that image, its source and target are $n$-cells $y$, $y'$ of
+  $\trepin{\gext M_\ell}T$. The filler $h_g$ has the source $F_\ell$ of the source of $p_g$ and the
+  target $F_\ell$ of its target. By Lemma~\ref{lem:representable-comparison-image-cell} for $F_\ell$,
+  the source and target of $\psi^{\ell+1}_j$ are $\repcmp{F_\ell}T(y)$ and $\repcmp{F_\ell}T(y')$.
+  This is the argument of Theorem~\ref{thm:presented-adjoin}(c), carried out for the steps of a
+  presentation. Step~3. Lemma~\ref{lem:faces-over-image}(b), applied to the morphism of presented
+  extensions $F_\ell\colon\gext M_\ell\to\gext M_{\ell+1}$ (Definition~\ref{def:presented-tower-step})
+  and to the new generator $j$, shows that every proper face of $\psi^{\ell+1}_j$ is over the old
+  generators of $\gext M_{\ell+1}$. Step~4. The leg $\lambda_{\ell+1}$ sends every old generator of
+  $\gext M_{\ell+1}$ to a generator $g'$ of $\gext M$ with $\genLevel{g'}<\ell$. This follows by
+  induction on $\ell$ from Definition~\ref{def:tower-stage-generators}(3) and~(4), since the new
+  generator $j'$ of $\gext M_{k+1}$ goes to $(k,j')$, of level $k$. Step~5. Apply the fact above to
+  the morphism of presented extensions $\lambda_{\ell+1}$ (Definition~\ref{def:presented-tower-leg}).
+  A proper face of $\outp g$ is $\repcmp{\lambda_{\ell+1}}T(z)$ for a proper face $z$ of
+  $\psi^{\ell+1}_j$. By Steps~3 and~4, $z$ is over the set of the generators of $\gext M_{\ell+1}$
+  that $\lambda_{\ell+1}$ sends to generators of level less than $\ell$. Hence the face is over the
+  generators of $\gext M$ of level less than $\ell$.
+
+  (b) The output condition of the morphism of presented extensions $\incM$
+  (Definition~\ref{def:presented-hom}) gives $\outp{\incM g}=\repcmp\incM T(\outp g)$. By the fact
+  above, every proper face of $\outp{\incM g}$ is $\repcmp\incM T(z)$ for a proper face $z$ of
+  $\outp g$. By~(a), $z$ is over the generators $g'$ of $\gext M$ with $\genLevel{g'}<\genLevel g$,
+  and $\incM$ sends each of them into the set of part~(b). So $\repcmp\incM T(z)$ is over that set.
+\end{proof}

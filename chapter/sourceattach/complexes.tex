@@ -1,0 +1,198 @@
+% Lean: HomotopyHypothesis/SourceAttachments/Complexes.lean (def:source-complex),
+% HomotopyHypothesis/SourceAttachments/Generating.lean (the comparison with ch:lifting) and
+% HomotopyHypothesis/SourceAttachments/Injective.lean (lem:injective-cells); thm:model-small-object is
+% restated in HomotopyHypothesis/SourceAttachments/Main.lean.
+% Hypothesis ledger: blueprint/ledger/sourceattach-complexes.md.
+\section{Relative \texorpdfstring{$J_\sigma$}{J-sigma}-cell complexes}
+\label{sec:sourceattach-complexes}
+
+This section defines relative $\Jsig$-cell complexes by presentations along source data, and then
+compares the notions of this chapter with those of Chapter~\ref{ch:lifting}, for the families
+$\Jsig$ and $\Ibd$: the relative cell complexes of the family $\Jsig$ are the relative $\Jsig$-cell
+complexes (Corollary~\ref{cor:source-complex-family}), the source inclusions are
+$\Ibd$-cofibrations (Lemma~\ref{lem:source-inclusion-cofibration}), the $\Ibd$-injective and the
+$\Jsig$-injective morphisms are described in cells (Lemma~\ref{lem:injective-cells}), and both
+families have functorial cell factorizations (Theorem~\ref{thm:model-small-object}). With
+Lemma~\ref{lem:source-inclusion-cofibration}, these are the hypotheses on the two families of the
+recognition theorem (Theorem~\ref{thm:recognition}).
+
+Throughout this section $\gext E$ is a globular extension, and the notation of
+Sections~\ref{sec:models-complexes} and~\ref{sec:sourceattach-attaching} is in force. For a chain
+of models starting at $X$ (Definition~\ref{def:chain}) the objects are written
+$X=\modstage X0,\modstage X1,\dots$ and the steps $i_k\colon\modstage Xk\to\modstage X{k+1}$, as
+for relative cell complexes.
+
+\begin{definition}[Relative $J_\sigma$-cell complex]
+  \label{def:source-complex}
+  \lean{HomotopyHypothesis.Model.SourceComplex, HomotopyHypothesis.Model.IsSourceComplex}
+  \leanok
+  \uses{def:model-cat, def:chain, def:chain-cocone, def:chain-colimit, def:source-data,
+    def:presheaf-cell, def:attaches-along-sources}
+  Let $f\colon X\to Y$ be a morphism of models of $\gext E$. A \emph{presentation of $f$ as a
+  relative $\Jsig$-cell complex} consists of the following data.
+  \begin{enumerate}
+    \item[(1)] A chain $X=\modstage X0\to\modstage X1\to\modstage X2\to\cdots$ in $\Mod{\gext E}$
+      starting at $X$, with steps $i_k\colon\modstage Xk\to\modstage X{k+1}$.
+    \item[(2)] For every $k\ge0$, source data $K_k$ on $\modstage Xk$, with set $A_k$, dimensions
+      $n_{k,a}$ and sources $s_{k,a}$, and a family of cells
+      $c_{k,a}\in\modcell{\modstage X{k+1}}{n_{k,a}+1}$, $a\in A_k$, such that $i_k$ attaches the
+      cells $(c_{k,a})_{a\in A_k}$ to $\modstage Xk$ along $K_k$
+      (Definition~\ref{def:attaches-along-sources}).
+    \item[(3)] A cocone $\lambda$ under the chain with vertex $Y$, with legs
+      $\lambda_k\colon\modstage Xk\to Y$, that is a colimit in $\Mod{\gext E}$ and satisfies
+      $\lambda_0=f$.
+  \end{enumerate}
+  The morphism $f$ is a \emph{relative $\Jsig$-cell complex} if it has a presentation as a relative
+  $\Jsig$-cell complex.
+\end{definition}
+
+\begin{remark}[Chains of length $\omega$]
+  \label{rem:source-complex}
+  By Lemma~\ref{lem:source-attachment-pushout}, each step $i_k$ of a presentation is a pushout of
+  the family of source inclusions $\srcinc{n_{k,a}}$, members of the family $\Jsig$
+  (Definition~\ref{def:source-inclusion}), along the morphisms naming the sources $s_{k,a}$, and so
+  a pushout of a coproduct of maps of $\Jsig$ (Remark~\ref{rem:source-attachment-pushout}). The same
+  morphisms are the relative cell complexes of the family $\Jsig$ in the sense of
+  Definition~\ref{def:family-cell-complex} (Corollary~\ref{cor:source-complex-family}), which record
+  no presentation. Definition~\ref{def:source-complex} is therefore the
+  usual notion of a relative $\Jsig$-cell complex restricted to composites of length $\omega$: the
+  chain is indexed by the natural numbers. The usual notion also allows transfinite composites,
+  indexed by an arbitrary well-ordered set. For relative cell complexes, presentations of every
+  length can be replaced by presentations indexed by the natural numbers
+  (Remark~\ref{rem:model-complex-omega} and Theorem~\ref{thm:omega-suffices-models}); no such result
+  is proved for relative $\Jsig$-cell complexes, and the results stated about them hold for chains
+  indexed by the natural numbers. Otherwise the definition mirrors that of relative cell complexes
+  (Definition~\ref{def:rel-cell-complex}): the colimit is taken in $\Mod{\gext E}$, a presentation is
+  data, and being a relative $\Jsig$-cell complex is the existence of a presentation. By
+  Lemma~\ref{lem:source-attachment-presentation}, each step $i_k$ is a relative cell complex,
+  presented with two steps.
+\end{remark}
+
+The rest of the section compares the notions of this chapter with those of
+Chapter~\ref{ch:lifting}, for the family $\Jsig$ of the source inclusions
+(Definition~\ref{def:source-inclusion}) and the family $\Ibd$ of the boundary inclusions
+$\bdinc n\colon\modbdmodel n\to\Dm n$ (Definition~\ref{def:boundary-inclusion-family}). Both are
+families of morphisms of $\Mod{\gext E}$ indexed by the natural numbers. A pushout of source
+inclusions is, by Definition~\ref{def:source-inclusion-pushout}, an attachment of $\Jsig$-cells.
+
+\begin{corollary}[Relative $J_\sigma$-cell complexes are the relative cell complexes of the family $J_\sigma$]
+  \label{cor:source-complex-family}
+  \lean{HomotopyHypothesis.Model.isSourceComplex_iff_isCellComplex}
+  \leanok
+  \uses{def:source-complex, def:family-cell-complex, def:source-inclusion}
+  A morphism of models $f$ of $\gext E$ is a relative $\Jsig$-cell complex in the sense of
+  Definition~\ref{def:source-complex} if and only if it is a relative cell complex of the family
+  $\Jsig$ in the sense of Definition~\ref{def:family-cell-complex}.
+\end{corollary}
+
+\begin{proof}
+  \uses{lem:source-attachment-pushout, lem:globe-model-represents, def:source-inclusion-pushout,
+    def:source-complex, def:family-cell-complex}
+  \leanok
+  Both notions ask for a chain in $\Mod{\gext E}$ starting at the source of $f$, with objects
+  $\modstage Xk$ and steps $i_k$, and a colimit cocone with first leg $f$
+  (Definitions~\ref{def:source-complex} and~\ref{def:family-cell-complex}); they differ only in what
+  each step attaches. If $i_k$ attaches cells $c_{k,a}$ along source data with sources $s_{k,a}$ of
+  dimensions $n_{k,a}$, then by Lemma~\ref{lem:source-attachment-pushout}(a) and
+  Definition~\ref{def:source-inclusion-pushout} it attaches $\Jsig$-cells along the attaching maps
+  $(n_{k,a},\yelt{s_{k,a}})_a$, with characteristic maps $\yelt{c_{k,a}}$. Conversely, if $i_k$
+  attaches $\Jsig$-cells along some attaching maps $(n_{k,a},g_{k,a})_a$ with some characteristic
+  maps $h_{k,a}$, choose them. Each $g_{k,a}$ names the cell $g_{k,a}(\modgen{n_{k,a}})$
+  (Lemma~\ref{lem:globe-model-represents}), so $(i_k,h)$ is a pushout of source inclusions along the
+  morphisms naming the sources of the source data with sources $g_{k,a}(\modgen{n_{k,a}})$, and $i_k$
+  attaches the cells $h_{k,a}(\modgen{n_{k,a}+1})$ along these source data by
+  Lemma~\ref{lem:source-attachment-pushout}(b). These source data and cells, with the same chain and
+  cocone, form a presentation of $f$ as a relative $\Jsig$-cell complex.
+\end{proof}
+
+\begin{lemma}[Source inclusions are relative $I$-cell complexes]
+  \label{lem:source-inclusion-cofibration}
+  \lean{HomotopyHypothesis.Model.isCellComplex_sourceInclusion,
+    HomotopyHypothesis.Model.llp_sourceInclusion}
+  \leanok
+  \uses{def:source-inclusion, def:boundary-inclusion-family, def:family-cell-complex, def:injective}
+  For every $n\ge0$, the source inclusion $\srcinc n$ is a relative $\Ibd$-cell complex, and it lies
+  in $\Llp{\Inj\Ibd}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:source-inclusion-attaches, lem:source-attachment-presentation,
+    cor:rel-cell-complex-family, lem:cell-complex-lifting}
+  \leanok
+  The source inclusion $\srcinc n$ attaches the generic $(n+1)$-cell along the source data of the
+  generic $n$-cell (Lemma~\ref{lem:source-inclusion-attaches}), so it is a relative cell complex, with
+  a presentation of two steps (Lemma~\ref{lem:source-attachment-presentation}). By
+  Corollary~\ref{cor:rel-cell-complex-family} it is a relative $\Ibd$-cell complex, and by
+  Lemma~\ref{lem:cell-complex-lifting} it has the left lifting property against every
+  $\Ibd$-injective morphism.
+\end{proof}
+
+\begin{lemma}[The injectives of the boundary and source inclusions, in cells]
+  \label{lem:injective-cells}
+  \lean{HomotopyHypothesis.Model.inj_boundaryInclusionFamily_iff,
+    HomotopyHypothesis.Model.inj_sourceInclusionFamily_iff}
+  \leanok
+  \uses{def:injective, def:boundary-inclusion-family, def:source-inclusion, def:presheaf-bdry,
+    def:presheaf-bdry-of, def:presheaf-bdry-map, def:presheaf-cell, def:model-cat}
+  Let $p\colon X\to Y$ be a morphism of models of $\gext E$.
+  \begin{enumerate}
+    \item[(1)] The morphism $p$ is $\Ibd$-injective if and only if for every $n\ge0$, every boundary
+      datum $\beta\in\Bd Xn$ and every $n$-cell $b$ of $Y$ with $\modbdry b=p(\beta)$ there is an
+      $n$-cell $a$ of $X$ with $\modbdry a=\beta$ and $p(a)=b$.
+    \item[(2)] The morphism $p$ is $\Jsig$-injective if and only if for every $n\ge0$, every $n$-cell
+      $e$ of $X$ and every $(n+1)$-cell $h$ of $Y$ with $\src(h)=p(e)$ there is an $(n+1)$-cell $h'$
+      of $X$ with $\src(h')=e$ and $p(h')=h$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:globe-model-represents, thm:boundary-model-exists, lem:boundary-inclusion-square,
+    lem:presheaf-map-src-tgt}
+  \leanok
+  In both parts a square from a member of the family to $p$ is read in cells, through the bijections
+  between morphisms of models $\Dm n\to Y$ and $n$-cells of $Y$, $v\mapsto v(\modgen n)$
+  (Lemma~\ref{lem:globe-model-represents}), and between morphisms of models $\modbdmodel n\to X$ and
+  boundary data of $X$ of dimension $n$, $u\mapsto u(\modbdu n)$
+  (Theorem~\ref{thm:boundary-model-exists}). For a morphism of models $q$ and a cell $x$,
+  $q\circ\yelt x=\yelt{q(x)}$, since both carry the generic cell to $q(x)$.
+
+  (1) Let $u\colon\modbdmodel n\to X$, $v\colon\Dm n\to Y$ and $w\colon\Dm n\to X$, and put
+  $\beta=u(\modbdu n)$, $b=v(\modgen n)$ and $a=w(\modgen n)$. By
+  Lemma~\ref{lem:boundary-inclusion-square}, the equation $v\circ\bdinc n=p\circ u$ says
+  $\modbdry b=p(\beta)$, and the equation $w\circ\bdinc n=\id_X\circ u$ says $\modbdry a=\beta$; the
+  equation $p\circ w=v$ says $p(a)=b$. So a square $(u,v)$ from $\bdinc n$ to $p$ is a pair
+  $(\beta,b)$ with $\modbdry b=p(\beta)$, and a lift of it is an $n$-cell $a$ with $\modbdry a=\beta$
+  and $p(a)=b$.
+
+  (2) For an $(n+1)$-cell $z$ of a model, $\yelt z\circ\srcinc n=\yelt{\src(z)}$, since both carry
+  $\modgen n$ to $\yelt z(\src(\modgen{n+1}))=\src(z)$ (Lemma~\ref{lem:presheaf-map-src-tgt}). So, for
+  morphisms $u\colon\Dm n\to X$, $v\colon\Dm{n+1}\to Y$ and $w\colon\Dm{n+1}\to X$ naming cells $e$,
+  $h$ and $h'$, the equation $p\circ u=v\circ\srcinc n$ says $p(e)=\src(h)$, the equation
+  $w\circ\srcinc n=u$ says $\src(h')=e$, and $p\circ w=v$ says $p(h')=h$. A square from $\srcinc n$
+  to $p$ is a pair $(e,h)$ with $\src(h)=p(e)$, and a lift of it is a cell $h'$ with $\src(h')=e$ and
+  $p(h')=h$.
+\end{proof}
+
+\begin{theorem}[Functorial cell factorizations of models]
+  \label{thm:model-small-object}
+  \lean{HomotopyHypothesis.SourceAttachments.hasFunctorialCellFactorizations_boundaryInclusionFamily,
+    HomotopyHypothesis.SourceAttachments.hasFunctorialCellFactorizations_sourceInclusionFamily}
+  \leanok
+  \uses{def:functorial-cell-factorizations, def:boundary-inclusion-family, def:source-inclusion}
+  Let $\gext E$ be a globular extension. The families $\Ibd$ and $\Jsig$ of morphisms of
+  $\Mod{\gext E}$ have functorial cell factorizations: there is a functorial factorization of
+  $\Mod{\gext E}$ whose first factors are relative $\Ibd$-cell complexes and whose second factors
+  are $\Ibd$-injective, and there is one whose first factors are relative cell complexes of the
+  family $\Jsig$ and whose second factors are $\Jsig$-injective.
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:functorial-small-object-argument, lem:model-attachments, lem:model-small}
+  \leanok
+  Apply Theorem~\ref{thm:functorial-small-object-argument} to each family. Both families have
+  attachments, as every family of morphisms of models does (Lemma~\ref{lem:model-attachments}), and
+  their cell chains have colimits by Lemma~\ref{lem:model-small}(3). The sources $\modbdmodel n$ of
+  the members of $\Ibd$ are small relative to $\Ibd$-cell chains by Lemma~\ref{lem:model-small}(2),
+  and the sources $\Dm n$ of the members of $\Jsig$ are small relative to $\Jsig$-cell chains by
+  Lemma~\ref{lem:model-small}(1).
+\end{proof}

@@ -1,0 +1,92 @@
+% Chapter "Cylinders of globes and boundaries": opening prose. The sections follow in fillers.tex,
+% bottom.tex, cylinders.tex, extension.tex, reversal.tex and ballcylinders.tex.
+
+This chapter studies cylinders of pairs of complexes relative to a consistent filler set, chiefly of
+the pairs $(\Dm n,\varnothing)$ and $(\modbdmodel n,\varnothing)$ of the globe and boundary models of
+a presented extension over a globular completion (Chapter~\ref{ch:relcylinders}). Its first two
+sections prove two facts about weak equivalences for these cylinders, its third section fixes the
+cylinders of complexes, the maps between them, the constant homotopies and the collapse, its
+fourth section describes the morphisms out of the cylinder of a globe, with homotopy extension and
+the gluing of two cylinders of a globe into the cylinder of a boundary, its fifth section
+reverses boundary homotopies and cancels conjugation forward and backward, and its sixth
+section shows that these cylinders are cylinders on the ball shapes of models with prescribed-end
+lifting.
+
+Section~\ref{sec:globecylinders-fillers} shows that if $i\colon X\to Y$ is a weak equivalence whose
+source has fillers, then for any two cells $c$, $c'$ of $Y$ over the same boundary datum of $X$, $Y$
+has a cell from $c$ to $c'$ (Lemma~\ref{lem:weq-relative-fillers}). Globe models of a globular
+extension with fillers have fillers (Lemma~\ref{lem:representable-fillers}), so the lemma applies
+with $X=\Dm k$.
+
+Section~\ref{sec:globecylinders-bottom} shows that the bottom $\beta'\colon Z\to C$ of every cylinder
+of a pair $(Z,A)$ is a relative $\Jsig$-cell complex, and hence a weak equivalence when the
+composition operations have left-inverse cells and the filler set is defined at every marked
+generator (Lemma~\ref{lem:cylinder-bottom-source-complex}). The proof reads the construction of
+cylinders of pairs (Section~\ref{sec:relcylinders-paircylinders}): its cylinder stages contain the
+whole of $Z$ from the start, and each step attaches the middle cells $\nu_a$ along their sources,
+with the top cells $\theta'(z_a)$ as new targets. The weak equivalence then comes from Theorem~J for
+presented extensions (Theorem~\ref{thm:source-complex-weq-presented}).
+
+The boundary models are cell complexes by Lemma~\ref{lem:boundary-model-complex}, so both kinds of
+pairs above have cylinders when the filler set is consistent and defined at every marked generator
+(Lemma~\ref{lem:filler-set-defined-everywhere}).
+
+Section~\ref{sec:globecylinders-cylinders} chooses the presentation of $\modbdmodel n$
+(Definition~\ref{def:boundary-complex}) and takes the cylinders $\pcyl{\Dm n}\varnothing$ and
+$\pcyl{\modbdmodel n}\varnothing$ (Definition~\ref{def:globe-cylinders}). A morphism of models between
+complexes is a morphism of pairs under the empty model between their pairs with the empty set of
+indices, so it gives a map of cylinders that commutes with the bottoms and the tops
+(Lemmas~\ref{lem:complex-cylinder-maps} and~\ref{lem:complex-cylinder-functor}): the boundary
+inclusions, the hemispheres and the morphisms naming cells act on the cylinders. The globe and
+boundary complexes are closed under faces (Lemma~\ref{lem:globe-complexes-face-closed}). When the
+globular extension has fillers, cells $\ccell k$ of $\Dm k$ can be chosen so that, in every model $Y$,
+the family $\cfam Y$ of the cells $g_y(\ccell{\dim y})$ is compatible at every cell
+(Lemmas~\ref{lem:constant-family-compatible} and~\ref{lem:constant-homotopy-cells}); for a complex
+$Z$ closed under faces the datum $(\id_Z,\id_Z,(g_{z_a}(\ccell{\dim z_a}))_a)$ is then compatible, and
+its lift is a constant homotopy $\chom Z$, whose composites with the bottom and the top of the
+cylinder are $\id_Z$ (Lemma~\ref{lem:sphere-constant-homotopy}). The collapse
+$\collapse n\colon\pcyl{\Dm n}\varnothing\to\Dm{n+1}$ runs from the source inclusion to the target
+inclusion and is constant on the boundary (Lemma~\ref{lem:globe-collapse}).
+
+Section~\ref{sec:globecylinders-extension} shows that over a presented extension the faces of the
+generic cell determine their labels (Lemma~\ref{lem:globe-face-labels}), so that the proper faces of
+$\modgen n$ lift to the attached cells of $\modbdmodel n$ (Definition~\ref{def:boundary-lift}). A
+boundary homotopy $K\colon\pcyl{\modbdmodel n}\varnothing\to Y$ defines the conjugate
+$\bdconj xK$ of every cell $x$ of $Y$ of dimension at least $n$, along $\modgen n$ by the values of $K$
+(Definition~\ref{def:boundary-conjugate}); it carries the bottom of $K$ to its top and commutes with
+faces (Lemma~\ref{lem:boundary-conjugate}) and with morphisms of models
+(Lemma~\ref{lem:boundary-conjugate-natural}). A morphism out of $\pcyl{\Dm n}\varnothing$ is the same
+as a bottom $p$, a top $t$, a boundary homotopy $K$ from $p\circ\bdinc n$ to $t\circ\bdinc n$ and a
+middle cell from $\bdconj{(p(\modgen n))}K$ to $t(\modgen n)$: such data give a morphism
+(Lemma~\ref{lem:globe-datum-of-homotopy}), and every morphism arises so
+(Lemma~\ref{lem:globe-datum-of-morphism}). With the conjugate as top and an identity cell as middle
+cell this is homotopy extension: a homotopy $K$ whose bottom is $p\circ\bdinc n$ extends to a homotopy
+$\hext pK$ of the globe from $p$ (Lemma~\ref{lem:globe-homotopy-extension}). Two homotopies of the globe
+that agree on the boundary glue to a homotopy of $\modbdmodel{n+1}$: the cylinder of
+$\modbdmodel{n+1}$ is a pushout of two copies of the cylinder of $\Dm n$ along the cylinder of
+$\modbdmodel n$ (Lemma~\ref{lem:sphere-cylinder-pushout}).
+
+Section~\ref{sec:globecylinders-reversal} chooses, for every $k$, cells $\revfill k$ and $\revcell k$ of
+$\gcyl k=\pcyl{\Dm k}\varnothing$, the second from the conjugate of the top of $\modgen k$ to its
+bottom (Definition~\ref{def:reversal-cells}); they exist when the globular extension has fillers and the
+composition operations have left-inverse cells (Lemma~\ref{lem:reversal-cells}). Their images at the
+attached cells of $\modbdmodel n$ give the reversal $\sphrev n$ of the cylinder of the boundary, which
+exchanges its bottom and top (Definition~\ref{def:sphere-reversal} and
+Lemma~\ref{lem:sphere-reversal}). For a boundary homotopy $K$, conjugating by $K$ and then by
+$K\circ\sphrev n$ is cancelled by a cell $\cancA xK$ (Lemma~\ref{lem:reversal-cancel-cell}); a cell
+between two conjugates by $K$ is carried back to a cell between the original cells
+(Lemma~\ref{lem:backward-transport-cells}); and conjugating by $K\circ\sphrev n$ and then by $K$ is
+cancelled by a cell $\cancB tK$ (Lemma~\ref{lem:reversal-cancel-cell-top}). All these cells are natural
+in morphisms of models.
+
+Section~\ref{sec:globecylinders-ballcylinders} makes the cylinders of globes and boundaries, with
+the constant homotopies of the boundaries as projections and the collapses, into cylinders on the ball
+shapes of models (Definition~\ref{def:model-ball-cylinders}), the setting of the key lemma of
+Chapter~\ref{ch:balllifting}. Carrying cells back along finite sequences of boundary homotopies shows
+that a model which receives a weak equivalence from a model with fillers has fillers
+(Lemma~\ref{lem:weq-target-fillers}), so the cylinder $\gcyl n$ of a globe has fillers
+(Corollary~\ref{cor:globe-cylinder-fillers}). With the cells $\pecell n$ and $\pemid n$ of $\gcyl n$
+(Definition~\ref{def:prescribed-end-cells}) and a filler from $\pemid n$ to the generic middle cell,
+which exists by Corollary~\ref{cor:globe-cylinder-fillers}, two liftings along source inclusions give
+the prescribed-end lifting of these cylinders against every $\Jsig$-injective morphism
+(Theorem~\ref{thm:coherator-prescribed-end-lifting}).

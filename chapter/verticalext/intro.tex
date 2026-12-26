@@ -1,0 +1,239 @@
+% Chapter "The vertical extension": opening prose. The sections follow in extended.tex, step.tex,
+% extension.tex, ancestry.tex, below.tex, bounds.tex, order.tex and totality.tex.
+
+This chapter extends the result of Chapter~\ref{ch:coheratorfillers} from an Ara coherator with a
+choice of fillers to globular extensions presented over a globular completion by a cellular tower.
+Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+generators have the dimension property (Definition~\ref{def:generator-dimension-property}), and
+$\chi$ an admissible contraction of $\gext A$ (Definition~\ref{def:admissible-contraction}). By
+Lemma~\ref{lem:admissible-contraction-exists}, the pairs $(\gext A,\chi)$ of this kind are exactly
+the Ara coherators over $\Theta$ (Definition~\ref{def:ara-coherator}) together with a choice of
+fillers for their admissible pairs. Let $\lambda\colon\Theta\to\gext M$ be a morphism of
+globular extensions with a presentation $P$ as a relative cellular morphism by a cellular tower
+(Definition~\ref{def:rel-cellular}). Fix a globular sum structure on the arity of every generator
+of $P$, and let $s$ be this family. The chapter constructs a presented extension $\vext{\gext M}$
+over $\Theta$, the \emph{vertical extension} of $\gext M$, and a filler set $\vfsall$ on it. Both
+depend on $(\gext A,\chi)$, which the notation leaves implicit. The vertical extension is
+$\gext A$ with the generators of $\gext M$ adjoined, and with further generators adjoined in
+rounds. The outputs of these further generators fill the vertical pairs of marked generators, and
+they are adjoined only for marked generators that are not formal coherences.
+
+The main result is the following. The vertical extension is a presented extension over $\Theta$,
+so it is cellular over $\Theta$ (Theorem~\ref{thm:vertical-extension-cellular}), and it receives
+morphisms of presented extensions $\incN\colon\gext M\to\vext{\gext M}$ and
+$\vfrom\infty\colon\gext A\to\vext{\gext M}$
+(Definition~\ref{def:vertical-extension-morphisms}). The filler set $\vfsall$ is consistent and
+extends the filler set $\cohfillers$ of $\gext A$ along $\vfrom\infty$
+(Theorem~\ref{thm:vertical-extension}(b)), and it is defined at every marked generator of
+$\vext{\gext M}$ (Theorem~\ref{thm:vertical-total}(a)). By Theorem~\ref{thm:pair-cylinder-exists},
+every pair over $\vext{\gext M}$, relative to any model of $\vext{\gext M}$, then has a cylinder
+relative to $\vfsall$, and the
+chosen relative cylinders over $\vext{\gext M}$ carry the relative cylinder functor of $\vfsall$
+(Definition~\ref{def:filler-set-relative-cylinder-functor}), the relative cylinder functor of the
+vertical extension (Definition~\ref{def:vertical-relative-cylinder-functor} and
+Corollary~\ref{cor:vertical-relative-cylinder-functor}). When the tower of $P$ adjoins no
+generators, the morphism of globular extensions underlying $\vfrom\infty$ is an isomorphism, and
+$\vfsall$ is $\cohfillers$ read along $\vfrom\infty$
+(Proposition~\ref{prop:vertical-extension-trivial}). In this
+sense Chapter~\ref{ch:coheratorfillers} is the base case of the present chapter. The following
+chapter takes for $(\gext A,\chi)$ the standard Ara coherator with its formal contraction
+(Definitions~\ref{def:std-ara-coherator} and~\ref{def:formal-contraction}), and carries the
+relative cylinder functor of $\vext{\gext C}$ to a coherator $\gext C$ along a retraction.
+
+The chapter uses the following notions of the earlier chapters. From
+Chapter~\ref{ch:cellular} it uses cellular towers, presentations as relative cellular morphisms,
+and the generators of a tower with their levels $\genLevel g$
+(Definitions~\ref{def:cellular-tower}, \ref{def:rel-cellular} and~\ref{def:tower-generator}),
+morphisms that adjoin exactly the fillers of filler data (Definition~\ref{def:is-filling-by}), and
+globular extensions cellular over $\Theta$ (Definition~\ref{def:cellular-over}). From
+Chapter~\ref{ch:globular} it uses the dimension of a table (Definition~\ref{def:table-dim}), and
+from Chapter~\ref{ch:tablecells} markings, the least mark dimension $\leastdim S$ and the enlarged
+marking (Definitions~\ref{def:table-marking}, \ref{def:marking-least-dim}
+and~\ref{def:marking-enlarged-marking}). From Chapter~\ref{ch:presentedcomplexes} it uses
+presented extensions, their morphisms and their cellular morphisms
+(Definitions~\ref{def:presented-extension}, \ref{def:presented-hom}
+and~\ref{def:presented-cellular-hom}), and the presented extension of a presentation and its
+stages (Definitions~\ref{def:presented-of-relcellular} and~\ref{def:presented-tower-stage}). It
+also uses adjoining fillers to a presented extension (Theorem~\ref{thm:presented-adjoin}), the representables $\trep T$
+of tables and the comparison morphisms $\repcmp\sigma T$ (Definitions~\ref{def:table-representable}
+and~\ref{def:representable-comparison}), complexes (Definition~\ref{def:presented-complex}),
+generated cells $\gcell Wf$, outputs $\outp W$ and arity tables $\artab W$
+(Definition~\ref{def:generated-cell}), subterms and occurrences (Definition~\ref{def:subterm}), and
+generated submodels $\tgensub V$ and preimages $\tpre fA$
+(Definitions~\ref{def:table-generated-submodel} and~\ref{def:table-preimage}). It also uses the
+presented extension $\adjpairs{\gext E}{Q}$ that adjoins fillers of a family $Q$ of pairs of
+representables (Definition~\ref{def:adjoin-pairs}), chosen colimits of chains of presented
+extensions (Definition~\ref{def:chosen-chain-colimit}), and the marking of a generated cell
+relative to a subcomplex (Definition~\ref{def:preimage-marking}). From
+Chapter~\ref{ch:aracoherators} it uses admissible pairs, the dimension property of a set of
+generators, Ara coherators and admissible contractions (Definitions~\ref{def:admissible-pair},
+\ref{def:generator-dimension-property}, \ref{def:ara-coherator} and~\ref{def:admissible-contraction},
+Lemma~\ref{lem:admissible-contraction-exists}), and the consequence of the dimension property for
+the formal coherences (Lemma~\ref{lem:formal-dimension-property}). It also uses the operations
+$\extops\upsilon$ of a presented
+extension $\gext E$ along a morphism $\upsilon\colon\gext A\to\gext E$, formed with $\chi$
+(Definition~\ref{def:extension-ops}), the description of their composites as images
+(Lemmas~\ref{lem:extension-ops-images}, \ref{lem:image-occurrences} and~\ref{lem:image-over}),
+cells over the formal coherences (Definition~\ref{def:formal-coherences-of-extension}), and chosen
+fillers (Definition~\ref{def:chosen-filler}). From
+Chapter~\ref{ch:relcylinders} it uses the chosen relative cylinders $\relcyl S$ and their
+comparisons $\cylcmp\sigma S$ along morphisms (Definitions~\ref{def:chosen-relative-cylinder}
+and~\ref{def:relative-cylinder-comparison}), filler sets and the filler set $\fsread\sigma\Phi$ read
+along a morphism (Definitions~\ref{def:filler-set} and~\ref{def:filler-set-read}), filler sets
+defined at every marked generator (Definition~\ref{def:filler-set-defined-everywhere}), cylinder data
+of pairs, their values $\dval dz$ and their compatibility (Definitions~\ref{def:pair-cylinder-datum},
+\ref{def:pair-values}, \ref{def:pair-compatible} and~\ref{def:relative-compatible}), and canonical cells and canonical conjugates
+(Definition~\ref{def:canonical-cells}). It also uses fillers relative to a filler set and consistent filler sets
+(Definitions~\ref{def:filler-relative} and~\ref{def:consistent-filler-set}), cylinders of pairs
+(Definition~\ref{def:pair-cylinder}), relative cylinder functors
+(Definition~\ref{def:relative-cylinder-functor}), the partial ends $\pends S$
+(Definition~\ref{def:partial-ends}) and the composition of extensions of filler sets
+(Lemma~\ref{lem:filler-set-extends-compose}). From Chapter~\ref{ch:verticaltable} it uses the
+vertical table $\vtab S$ (Definition~\ref{def:vertical-table}), the straightening homotopy $\shtpy$
+(Definition~\ref{def:straightening}), the vertical pair (Definition~\ref{def:vertical-pair}), and
+the filler $\fthrough\Phi XSw$ through a cell $w$ (Definition~\ref{def:filler-through}) with its
+main property (Proposition~\ref{prop:filler-through}). From Chapter~\ref{ch:coheratorfillers} it
+uses the operations $\extops\id$ of $\gext A$ and the filler set $\cohfillers$ of $\gext A$
+(Definitions~\ref{def:coherator-ops} and~\ref{def:coherator-filler-set},
+Theorem~\ref{thm:coherator-filler-set}) and the lemma on low cells (Lemma~\ref{lem:low-cells}).
+
+Throughout, $\Theta$ is a globular completion, $\gext A$ is a presented extension over $\Theta$
+and $\chi$ is an admissible contraction of $\gext A$. Most results also assume that the set of all
+generators of $\gext A$ has the dimension property; we then say that the generators of $\gext A$
+have the dimension property. We write $\gext M$ also for the presented extension
+of $(P,s)$ (Definition~\ref{def:presented-of-relcellular}) and $\gext M_n$ for its stage $n$
+(Definition~\ref{def:presented-tower-stage}). The generators of $\gext M$ correspond to the
+generators of $P$. We write $g$ for both, and the \emph{level} of $g$ is $\genLevel g$
+(Definition~\ref{def:tower-generator}). A morphism of presented extensions consists of a morphism of
+globular extensions and a map of generators. We write it with one letter $\sigma$, and $\sigma W$
+is the image of a generator $W$ under its map of generators. Let $\gext E$ be a presented extension
+over $\Theta$ and $\upsilon\colon\gext A\to\gext E$ a morphism of presented extensions. In the
+models of $\gext E$, composites, reversals and identity cells are those of the operations
+$\extops\upsilon$, formed with $\chi$. Relative cylinders, filler sets, values, canonical cells and fillers are those of
+Chapter~\ref{ch:relcylinders} over $(\gext E,\extops\upsilon)$, and the constructions of
+Chapter~\ref{ch:verticaltable} are taken along $\upsilon$. The formal coherences of $\gext E$ are the generators
+$\upsilon X_0$, for $X_0$ a generator of $\gext A$
+(Definition~\ref{def:formal-coherences-of-extension}). For a generator $X$
+of dimension $n$, the output $\outp X$ is an $(n+1)$-cell of $\trep{\artab X}$. A vertical filler of
+a marked generator $(X,S)$ is a generator of arity table $\vtab S$ and dimension $n+1$, and a filler
+of $(X,S)$ is an $(n+2)$-cell of $\relcyl S$. Each statement still lists its hypotheses in full.
+
+\paragraph{Why generators are adjoined.}
+Let $(X,S)$ be a marked generator of $\gext E$, with $X$ of dimension $n$, and let $\Phi$ be a filler
+set. Chapter~\ref{ch:verticaltable} forms the filler of $(X,S)$ through a cell $w$ of
+$\trep{\vtab S}$ that fills the vertical pair of $(X,S)$. The vertical pair consists of two
+$(n+1)$-cells of $\trep{\vtab S}$, and
+\[
+  \dim\vtab S\le\dim\artab X+1
+\]
+by Lemma~\ref{lem:vertical-table-dim}. The generators of $\gext A$ have the dimension property.
+For a generator $X$ of $\gext A$ this gives $\dim\artab X\le n+1$, so $\dim\vtab S\le n+2$ and the
+vertical pair is admissible when its two cells are parallel
+(Definition~\ref{def:admissible-pair}). The admissible contraction $\chi$ then fills it, and
+Chapter~\ref{ch:coheratorfillers} takes the filler through the value of $\chi$ at the vertical
+pair. The set of generators of $\gext M$ need not have the dimension property: a generator $X$ of
+$\gext M$ of dimension $n$ may have $\dim\artab X>n+1$. The vertical pair of $(X,S)$ may then fail
+to be admissible, and $\chi$ need not fill it. The vertical
+extension therefore adjoins a new generator $\vfiller XS$ whose output fills the vertical pair, the
+\emph{vertical filler} of $(X,S)$. The value of the filler set at $(X,S)$ is the filler through the
+output of $\vfiller XS$.
+
+\paragraph{The construction.}
+The construction has two parts. The first part adjoins the generators of $\gext M$ to
+$\gext A$ along the tower of $P$ (Section~\ref{sec:verticalext-extended}). It starts from
+$\cohextst 0=\gext A$. The stage $\cohextst{n+1}$ adds to $\cohextst n$ one generator for each
+generator $g$ of $\gext M$ of level $n$, filling the image of the pair $p_g$ that $g$ fills in the
+tower of $P$ under a morphism $\incM_n\colon\gext M_n\to\cohextst n$. The next morphism $\incM_{n+1}$ is given by the universal
+property of the step of the tower. The colimit of these stages is \emph{$\gext A$ extended by
+$\gext M$}, written $\cohext{\gext M}$, and it receives an inclusion
+$\incM\colon\gext M\to\cohext{\gext M}$. The second part adjoins vertical fillers in rounds
+(Sections~\ref{sec:verticalext-step} and~\ref{sec:verticalext-extension}). A stage of this part
+consists of a presented extension, a morphism of presented extensions from $\gext A$ to it, a
+filler set, and the vertical fillers adjoined so far. The first stage is $\cohext{\gext M}$ with
+the filler set $\cohfillers$ read along the leg $\cohextleg 0\colon\gext A\to\cohext{\gext M}$
+and no vertical fillers. One step adjoins a vertical filler for every marked generator $(X,S)$ that
+is due. This means that $X$ is not a formal coherence, that $(X,S)$ has no vertical filler yet, and
+that the cylinder datum of $\relcyl S$ is compatible at the proper faces of $\outp X$ outside
+$\tgensub S$. The last condition makes the two cells of the vertical pair parallel. The step then
+considers every marked generator that has a vertical filler but no value. If the filler through
+the output of its vertical filler is a filler, the step adds that cell as the value; otherwise the
+marked generator keeps no value. A
+vertical filler $W$ is itself a generator, so the marked generators $(W,S')$ of later stages receive
+vertical fillers in turn. The vertical extension $\vext{\gext M}$ is the chosen colimit of
+the stages $\vstage r$. The filler set $\vfsall$ takes, at a marked generator of
+$\vext{\gext M}$, the value of a stage at which one is defined.
+
+\paragraph{Why every marked generator receives a filler.}
+The proof is an induction carried out at the stages (Sections~\ref{sec:verticalext-ancestry}
+to~\ref{sec:verticalext-totality}). Every generator $W$ of a stage has an \emph{ancestor}
+$\ancof W$, which is a generator of $\gext M$ or none, and a \emph{generation} $\genof W$, which is
+a natural number. A formal coherence has no ancestor. The image of a generator $g$ of $\gext M$ has
+the ancestor $g$ and the generation $0$. The vertical filler of $(X,S)$ has the ancestor of $X$ and
+the generation $\genof X+1$. Let $g$ be a generator of $\gext M$ and $h$ a natural number. A cell is
+\emph{below} $(g,h)$ if every occurrence $(W,f)$ of it satisfies one of three conditions. Either
+$W$ is a formal coherence, or the ancestor of $W$ has a level less than $\genLevel g$, or the
+ancestor of $W$ is $g$, $\genof W<h$, and $f$ sends every generating cell of $\trep{\artab W}$ to a
+cell over the formal coherences. Three bounds hold at every stage. For a generator $W$ with ancestor
+$g$, the proper faces of $\outp W$ are below $(g,\genof W)$, and the values of the filler set at the
+marked generators $(W,S)$ are below $(g,\genof W+2)$. The values at the marked formal coherences are
+over the formal coherences. The bounds hold at the first stage. They pass to the next stage because,
+in complexes whose attached cells have faces over the formal coherences, faces, composites and
+conjugates of cells below $(g,h)$ are
+below $(g,h)$, and so are their images
+under morphisms that send attached cells to cells over the formal coherences. Let $d$ be a cylinder datum whose
+bottom and top are such morphisms and whose components are over the formal coherences. Its values
+$\dval dz$ at cells $z$ below $(g,h)$ are below $(g,h+1)$.
+
+The filler at a marked generator $(X,S)$ reads the filler set at three kinds of marked generators.
+The first are the occurrences of the proper faces of $\outp X$, the second are the occurrences of
+the canonical conjugate outside the partial ends $\pends S$, and the third is $(X,\enlarged S)$ when
+$S$ has marks of more than one dimension. Let $\alpha$ be the ancestry of a stage. If $X$ has the
+ancestor $g$, the \emph{key} of $(X,S)$ relative to $\alpha$ is the triple of natural numbers
+\[
+  \vkey\alpha XS=\bigl(\genLevel g+1,\ \genof X,\ \dim\artab g+\genof X-\leastdim S\bigr),
+\]
+and the key of a marked formal coherence is $(0,0,0)$. Keys are compared in the lexicographic order
+$\lexlt$ on triples of natural numbers. The bounds show that every marked generator read at $(X,S)$
+has a smaller key than that of $(X,S)$. An occurrence of a proper face has a formal coherence as generator,
+or an ancestor of lower level, or a smaller generation. An occurrence of the canonical conjugate
+either has one of these three properties or keeps the ancestor and the generation of $X$. In the
+second case its marking has a least mark dimension larger than $\leastdim S$, by the lemma on low
+cells. The enlarged marking also has a least mark dimension larger than $\leastdim S$. Keys do not change along
+the steps.
+
+The induction on keys then shows that every marked generator $(X,S)$ of a stage, with $X$ not a
+formal coherence, eventually receives a vertical filler and a value. A marked generator reads only
+finitely many marked generators, and by the induction hypothesis they have values at some later
+stage. Once the reads at the proper faces of $\outp X$ have values, $(X,S)$ is due unless it already
+has a vertical filler, and the next stage has its vertical filler. Once the other reads have values as well, the filler through the
+output of the vertical filler is a filler by Proposition~\ref{prop:filler-through}, and the next
+stage takes it as value. Marked formal coherences have values at every stage. Every marked generator
+of $\vext{\gext M}$ is the image of a marked generator of a stage, so $\vfsall$ is defined there.
+
+\paragraph{Choices in the formalization.}
+The stages of the vertical extension are defined by recursion on $r$, as the iterates of one
+function on stages, and whether a marked generator is due is decided by the current stage alone. A
+step adds the filler through the output of the vertical filler exactly when that cell is a filler.
+The consistency of each stage therefore follows directly from that of the stage before it, and the
+conditions under which the cell is a filler are proved where they are used, in the induction on
+keys. Ancestries, the cells below $(g,h)$ and the bounds are defined for every presented extension
+over $\Theta$ with a morphism from $\gext A$ and an ancestry over $\gext M$, so the lemmas
+about them do not depend on the construction. The dimension property of the generators of
+$\gext A$ enters only where the top of the vertical table, the vertical pair, chosen fillers or the
+order are used: the first part of the construction, ancestries, formal morphisms and the cells
+below $(g,h)$ need it nowhere. The bound on the generation in the definition of the
+cells below $(g,h)$ is strict, so that $h$ ranges over the natural numbers. The constructions of
+Chapters~\ref{ch:relcylinders} and~\ref{ch:verticaltable} are total, with identity cells where a
+value is missing, so the bounds need no hypothesis that values are defined. The order, the reads
+and the induction are formed at the stages, and no ancestry or order is defined on
+$\vext{\gext M}$. The filler at $(X,S)$ also reads the filler set at the occurrences of the proper
+faces of the attached cells of $\relcyl S$. These occurrences are formal coherences, at which every
+filler set of the construction is defined, so they need no place in the order. The stages of
+$\cohext{\gext M}$ adjoin fillers of pairs at the arities of the generators of $P$, read through
+the given structures $s$, so the morphisms $\incM_{n+1}$ come directly from the universal property
+of the steps of the tower. The steps that adjoin vertical fillers use the construction
+$\adjpairs{\gext E}{Q}$ of Chapter~\ref{ch:presentedcomplexes}
+(Definition~\ref{def:adjoin-pairs}), since vertical pairs have no
+prescribed arity. Finally, the key is not the key of Chapter~\ref{ch:coheratorfillers}. It has
+three entries, and its third entry is shifted by $\dim\artab g$ so that it is a natural number.
+Induction on keys is three nested inductions on natural numbers.

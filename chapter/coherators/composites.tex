@@ -1,0 +1,660 @@
+% Lean: HomotopyHypothesis/Coherator/Composites.lean, IdentityCells.lean, CompositeFaces.lean,
+% CompositesSubmodels.lean.
+% Hypothesis ledger: blueprint/ledger/coherators-composites.md.
+\section{Composites, reversals and identity cells}
+\label{sec:aracoherators-composites}
+
+This section turns composition operations on a globular extension into composites, reversals and
+identity cells of the cells of its models, computes the faces of these cells, and shows that
+morphisms of models preserve them.
+
+The composite of a $(j+1)$-cell $m$ after a $b$-cell $x$ of a model is the restriction of the
+element $\pairof mx$ of the model at a binary globular sum (Definition~\ref{def:pair-element})
+along a whiskering operation, and its faces are computed from the faces in every dimension and the
+elements of binary sums of Section~\ref{sec:composite-cells}. The proofs use only the equations of
+Definition~\ref{def:composition-operations}, which state that each operation fills its pair. This
+gives the composites and reversals (Definition~\ref{def:ops-composites}) and their faces in
+codimension one (Lemmas~\ref{lem:ops-composites-faces}, \ref{lem:ops-composites-faces-right}
+and~\ref{lem:ops-reversal-faces}). It also gives their faces in every dimension
+(Lemmas~\ref{lem:ops-composites-all-faces} and~\ref{lem:ops-composites-all-faces-right},
+Corollary~\ref{cor:ops-composites-faces-below}) and their preservation by morphisms of models
+(Lemma~\ref{lem:ops-composites-natural}). The identity cell of a $j$-cell $y$ is the restriction of
+$y$ along the identity operation $\idop j$ (Definition~\ref{def:ops-identity-cells}), and its source
+and target are $y$ because those of $\idop j$ are identities (Lemma~\ref{lem:ops-identity-faces}).
+Finally, a submodel contains the composites of two of its cells, and a sub-presheaf contains the
+reversals and the identity cells of its cells (Lemmas~\ref{lem:composites-in-submodel}
+and~\ref{lem:reversals-in-sub-presheaf}).
+
+\begin{definition}[Composites and reversals for composition operations]
+  \label{def:ops-composites}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.whiskerL,
+    HomotopyHypothesis.Globular.CompositionOps.whiskerR,
+    HomotopyHypothesis.Globular.CompositionOps.reversal}
+  \leanok
+  \uses{def:composition-operations, def:model, def:presheaf-cell, def:iterated-face,
+    def:pair-sum, def:pair-element}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$
+  (Definition~\ref{def:composition-operations}) and $Y$ a model of $\gext E$.
+  \begin{enumerate}
+    \item[(1)] Let $j<b$ be natural numbers, and let $m\in\modcell{Y}{j+1}$ and
+      $x\in\modcell{Y}{b}$ satisfy $\src(m)=\modres{\tauf_{j,b}}x$. Since
+      $\src(m)=\modres{\sigmaf_{j,j+1}}m$, the element $\pairof{m}{x}\in Y(\pairsum{j+1}{j}{b})$ is
+      defined (Definitions~\ref{def:iterated-face} and~\ref{def:pair-element}). The
+      \emph{composite of $m$ after $x$} is the $b$-cell
+      \[
+        m\whcomp{j}x=\modres{\whopL{j}{b}}{\pairof{m}{x}}\in\modcell{Y}{b},
+      \]
+      the restriction of $\pairof{m}{x}$ along the left whiskering operation
+      $\whopL{j}{b}\colon\incl(\D{b})\to\pairsum{j+1}{j}{b}$ of $\cops$.
+    \item[(2)] Let $j<b$ be natural numbers, and let $x\in\modcell{Y}{b}$ and
+      $m\in\modcell{Y}{j+1}$ satisfy $\modres{\sigmaf_{j,b}}x=\tgt(m)$. Since
+      $\tgt(m)=\modres{\tauf_{j,j+1}}m$, the element $\pairof{x}{m}\in Y(\pairsum{b}{j}{j+1})$ is
+      defined. The \emph{composite of $x$ after $m$} is the $b$-cell
+      \[
+        x\whcomp{j}m=\modres{\whopR{j}{b}}{\pairof{x}{m}}\in\modcell{Y}{b},
+      \]
+      the restriction of $\pairof{x}{m}$ along the right whiskering operation
+      $\whopR{j}{b}\colon\incl(\D{b})\to\pairsum{b}{j}{j+1}$ of $\cops$.
+    \item[(3)] Let $j\geq0$ be a natural number and $m\in\modcell{Y}{j+1}$. The \emph{reversal}
+      of $m$ is the $(j+1)$-cell
+      \[
+        \rev{m}=\modres{\revop{j}}m\in\modcell{Y}{j+1},
+      \]
+      the restriction of $m$ along the reversal operation
+      $\revop{j}\colon\incl(\D{j+1})\to\incl(\D{j+1})$ of $\cops$.
+  \end{enumerate}
+  The notation $m\whcomp{j}x$, $x\whcomp{j}m$ and $\rev{m}$ leaves the operations $\cops$
+  implicit.
+\end{definition}
+
+\begin{remark}[The order of the factors, and the two composites of two $(j+1)$-cells]
+  \label{rem:ops-composites-order}
+  In $m\whcomp{j}x$ the cell $x$ is applied first and $m$ last, as in a composite of morphisms. The
+  element $\pairof{m}{x}$ has $m$ at position $0$ of the table $\pairtab{j+1}{j}{b}$, the position
+  applied last (Remark~\ref{rem:pair-table}), and the composite has the source of $x$ and the target
+  of $m$ in dimension $j$ (Lemma~\ref{lem:ops-composites-all-faces}(2)). For $b>j+1$ the composites
+  $m\whcomp{j}x$ and $x\whcomp{j}m$ are the whiskerings of $x$ by $m$ on the two sides.
+
+  For $b=j+1$, two $(j+1)$-cells $u$ and $v$ with $\src(u)=\tgt(v)$ have two composites
+  under Definition~\ref{def:ops-composites}, one by part~(1) with $m=u$ and $x=v$, and one by
+  part~(2) with $x=u$ and $m=v$. The notation $u\whcomp{j}v$ does not tell them apart. Both
+  restrict the element
+  $\pairof{u}{v}\in Y(\pairsum{j+1}{j}{j+1})$, the first along $\whopL{j}{j+1}$ and the second
+  along $\whopR{j}{j+1}$. These two cells of $\gext E$ have the same source and the same target,
+  by the equations of Definition~\ref{def:composition-operations}, so the two composites are
+  parallel (Lemmas~\ref{lem:ops-composites-faces}(1) and~\ref{lem:ops-composites-faces-right}(1)).
+  For the operations generated by an admissible contraction in Chapter~\ref{ch:aracoherators},
+  among them those of a global contraction, the two cells are equal, because both are the value of
+  the contraction at one parallel pair (Remark~\ref{rem:ops-of-contraction-pairs}). For arbitrary
+  composition operations,
+  Definition~\ref{def:composition-operations} imposes no equation between $\whopL{j}{j+1}$ and
+  $\whopR{j}{j+1}$ (Remark~\ref{rem:composition-operations}), and this section treats the two
+  composites as separate operations.
+\end{remark}
+
+\begin{remark}[Composites in the formalization]
+  \label{rem:ops-composites-encoding}
+  In the formalization the composites of Definition~\ref{def:ops-composites} are total functions of
+  the two cells: when
+  $\src(m)\neq\modres{\tauf_{j,b}}x$ the value at $(m,x)$ is $x$, and when
+  $\modres{\sigmaf_{j,b}}x\neq\tgt(m)$ the value at $(x,m)$ is $x$. Every statement about a
+  composite assumes its two cells composable, so this value appears in no statement. The defining
+  equations of parts~(1) and~(2), under the composability hypothesis, are recorded as two separate
+  lemmas of the formalization.
+
+  Where a statement of this section has on its right side a composite whose composability is not
+  among its hypotheses, as in Lemma~\ref{lem:ops-composites-faces}(2), the blueprint statement
+  asserts that composability first; the formalized statement omits it, since its composite is
+  total. The inequalities $j<b$, $a<b$ and $a<j$ are arguments of the composites and of the faces
+  $\modres{\varepsilon_{a,b}}x$ in the formalization, and the values do not depend on their proofs.
+\end{remark}
+
+\begin{remark}[Composites as images of operations]
+  \label{rem:ops-composites-images}
+  The composite $m\whcomp{j}x$ is also the image of the operation $\whopL{j}{b}$ under the
+  morphism of models named by the element $\pairof{m}{x}$, because the morphism named by an
+  element $w$ sends a cell $f$ to the restriction $\modres{f}{w}$
+  (Definition~\ref{def:yoneda-maps}). The same holds for $x\whcomp{j}m$ and $\rev{m}$. For the
+  operations of an extension of a presented extension with an admissible contraction this is
+  Lemma~\ref{lem:extension-ops-images}.
+\end{remark}
+
+\begin{definition}[Identity cells]
+  \label{def:ops-identity-cells}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.identity}
+  \leanok
+  \uses{def:composition-operations, def:model, def:presheaf-cell, def:model-cat}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$
+  (Definition~\ref{def:composition-operations}), $Y$ a model of $\gext E$, $j\geq0$ a natural
+  number and $y\in\modcell{Y}{j}$. The \emph{identity cell} of $y$ is the $(j+1)$-cell
+  \[
+    \idcell{y}=\modres{\idop{j}}y\in\modcell{Y}{j+1},
+  \]
+  the restriction of $y$ along the identity operation $\idop{j}\colon\incl(\D{j+1})\to\incl(\D{j})$
+  of $\cops$. The notation $\idcell{y}$ leaves the operations $\cops$ implicit.
+\end{definition}
+
+\begin{remark}[No laws relate composites, reversals and identity cells]
+  \label{rem:ops-identity-cells}
+  Definition~\ref{def:composition-operations} imposes on each operation only the equations which
+  state that it fills its pair, and no equation relates two operations
+  (Remark~\ref{rem:composition-operations}). So this section proves that $\idcell{y}$ is a cell from $y$ to $y$
+  and that $\rev{m}$ is a cell from $\tgt(m)$ to $\src(m)$, and it states no unit, inverse or
+  associativity law. For instance, no equation relates $m\whcomp{j}\idcell{\src(m)}$ or
+  $m\whcomp{j}\rev{m}$ to another cell.
+\end{remark}
+
+\begin{lemma}[Faces of composites $m\whcomp{j}x$ in codimension one]
+  \label{lem:ops-composites-faces}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.whiskerL_src_base,
+    HomotopyHypothesis.Globular.CompositionOps.whiskerL_tgt_base,
+    HomotopyHypothesis.Globular.CompositionOps.whiskerL_restrictCell_succ}
+  \leanok
+  \uses{def:composition-operations, def:model, def:presheaf-cell, def:iterated-face,
+    def:ops-composites}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $Y$ a model
+  of $\gext E$ and $j\geq0$ a natural number. Composites are computed with $\cops$.
+  \begin{enumerate}
+    \item[(1)] For $m,x\in\modcell{Y}{j+1}$ with $\src(m)=\tgt(x)$,
+      \[
+        \src(m\whcomp{j}x)=\src(x),\qquad\tgt(m\whcomp{j}x)=\tgt(m).
+      \]
+    \item[(2)] Let $b>j$ be a natural number, $\varepsilon\in\{\sigmaf,\tauf\}$ a label,
+      $m\in\modcell{Y}{j+1}$ and $x\in\modcell{Y}{b+1}$ with $\src(m)=\modres{\tauf_{j,b+1}}x$.
+      Then $\src(m)=\modres{\tauf_{j,b}}{\bigl(\modres{\varepsilon_{b,b+1}}x\bigr)}$, and
+      \[
+        \modres{\varepsilon_{b,b+1}}{(m\whcomp{j}x)}=m\whcomp{j}\modres{\varepsilon_{b,b+1}}x .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:ops-composites, def:composition-operations, def:presheaf, def:cell, def:cell-face,
+    def:pair-element, lem:pair-element-components, lem:iterated-face-face,
+    lem:pair-element-extend}
+  Both parts compute a face of the composite as the restriction of the element $\pairof{m}{x}$
+  along a face of the cell $\whopL{j}{b}$ of $\gext E$, and then use the equations of
+  Definition~\ref{def:composition-operations} for that face.
+
+  (1) Let $w=\pairof{m}{x}\in Y(\pairsum{j+1}{j}{j+1})$, so that
+  $m\whcomp{j}x=\modres{\whopL{j}{j+1}}w$ (Definition~\ref{def:ops-composites}). By the
+  composition law of Definition~\ref{def:presheaf}, $\src(m\whcomp{j}x)$ is the restriction of $w$
+  along $\whopL{j}{j+1}\circ\incl(\sigmaf_{j,j+1})$, the source of the cell $\whopL{j}{j+1}$
+  (Definition~\ref{def:cell}). By Definition~\ref{def:composition-operations} this source is
+  $\pleg{1}\circ\incl(\sigmaf_{j,j+1})$. Hence
+  $\src(m\whcomp{j}x)=\modres{\sigmaf_{j,j+1}}{\bigl(\modres{\pleg{1}}w\bigr)}=\src(x)$ by
+  Lemma~\ref{lem:pair-element-components}. In the same way the target of $\whopL{j}{j+1}$ is
+  $\pleg{0}\circ\incl(\tauf_{j,j+1})$, and
+  $\tgt(m\whcomp{j}x)=\modres{\tauf_{j,j+1}}{\bigl(\modres{\pleg{0}}w\bigr)}=\tgt(m)$.
+
+  (2) First, $\modres{\tauf_{j,b}}{\bigl(\modres{\varepsilon_{b,b+1}}x\bigr)}
+  =\modres{\tauf_{j,b+1}}x=\src(m)$ by Lemma~\ref{lem:iterated-face-face}(1), so the composite on
+  the right is defined. Let $w=\pairof{m}{x}\in Y(\pairsum{j+1}{j}{b+1})$. By
+  Definition~\ref{def:presheaf}, the cell $\modres{\varepsilon_{b,b+1}}{(m\whcomp{j}x)}$ is the
+  restriction of $w$ along the $\varepsilon$-face $\whopL{j}{b+1}\circ\incl(\varepsilon_{b,b+1})$
+  of the cell $\whopL{j}{b+1}$ (Definition~\ref{def:cell-face}). The equations of
+  Definition~\ref{def:composition-operations} for the source and for the target of
+  $\whopL{j}{b+1}$, used according to the label $\varepsilon$, identify this face with
+  $\pext{1}{\varepsilon}\circ\whopL{j}{b}$, where
+  $\pext{1}{\varepsilon}\colon\pairsum{j+1}{j}{b}\to\pairsum{j+1}{j}{b+1}$. Hence
+  \[
+    \modres{\varepsilon_{b,b+1}}{(m\whcomp{j}x)}
+      =\modres{\whopL{j}{b}}{\bigl(\modres{\pext{1}{\varepsilon}}w\bigr)}
+      =\modres{\whopL{j}{b}}{\pairof{m}{\modres{\varepsilon_{b,b+1}}x}}
+      =m\whcomp{j}\modres{\varepsilon_{b,b+1}}x,
+  \]
+  by Definition~\ref{def:presheaf}, by Lemma~\ref{lem:pair-element-extend}(1) with $p=j+1$, $q=b$,
+  $u=m$ and $v=x$, and by Definition~\ref{def:ops-composites}.
+\end{proof}
+
+\begin{lemma}[Faces of composites $x\whcomp{j}m$ in codimension one]
+  \label{lem:ops-composites-faces-right}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.whiskerR_src_base,
+    HomotopyHypothesis.Globular.CompositionOps.whiskerR_tgt_base,
+    HomotopyHypothesis.Globular.CompositionOps.whiskerR_restrictCell_succ}
+  \leanok
+  \uses{def:composition-operations, def:model, def:presheaf-cell, def:iterated-face,
+    def:ops-composites}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $Y$ a model
+  of $\gext E$ and $j\geq0$ a natural number. Composites are computed with $\cops$.
+  \begin{enumerate}
+    \item[(1)] For $x,m\in\modcell{Y}{j+1}$ with $\src(x)=\tgt(m)$,
+      \[
+        \src(x\whcomp{j}m)=\src(m),\qquad\tgt(x\whcomp{j}m)=\tgt(x).
+      \]
+    \item[(2)] Let $b>j$ be a natural number, $\varepsilon\in\{\sigmaf,\tauf\}$ a label,
+      $x\in\modcell{Y}{b+1}$ and $m\in\modcell{Y}{j+1}$ with $\modres{\sigmaf_{j,b+1}}x=\tgt(m)$.
+      Then $\modres{\sigmaf_{j,b}}{\bigl(\modres{\varepsilon_{b,b+1}}x\bigr)}=\tgt(m)$, and
+      \[
+        \modres{\varepsilon_{b,b+1}}{(x\whcomp{j}m)}
+          =\bigl(\modres{\varepsilon_{b,b+1}}x\bigr)\whcomp{j}m .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:ops-composites, def:composition-operations, def:presheaf, def:cell, def:cell-face,
+    def:pair-element, lem:pair-element-components, lem:iterated-face-face,
+    lem:pair-element-extend}
+  The argument is the one given for the composites $m\whcomp{j}x$, with the right whiskering
+  operations, the element $\pairof{x}{m}$ and the extensions at position $0$.
+
+  (1) Let $w=\pairof{x}{m}\in Y(\pairsum{j+1}{j}{j+1})$, so that
+  $x\whcomp{j}m=\modres{\whopR{j}{j+1}}w$ (Definition~\ref{def:ops-composites}). By
+  Definition~\ref{def:presheaf}, $\src(x\whcomp{j}m)$ and $\tgt(x\whcomp{j}m)$ are the restrictions
+  of $w$ along the source and the target of the cell $\whopR{j}{j+1}$
+  (Definition~\ref{def:cell}). By Definition~\ref{def:composition-operations} these are
+  $\pleg{1}\circ\incl(\sigmaf_{j,j+1})$ and $\pleg{0}\circ\incl(\tauf_{j,j+1})$. So
+  $\src(x\whcomp{j}m)=\modres{\sigmaf_{j,j+1}}{\bigl(\modres{\pleg{1}}w\bigr)}=\src(m)$ and
+  $\tgt(x\whcomp{j}m)=\modres{\tauf_{j,j+1}}{\bigl(\modres{\pleg{0}}w\bigr)}=\tgt(x)$ by
+  Lemma~\ref{lem:pair-element-components}.
+
+  (2) First, $\modres{\sigmaf_{j,b}}{\bigl(\modres{\varepsilon_{b,b+1}}x\bigr)}
+  =\modres{\sigmaf_{j,b+1}}x=\tgt(m)$ by Lemma~\ref{lem:iterated-face-face}(1), so the composite on
+  the right is defined. Let $w=\pairof{x}{m}\in Y(\pairsum{b+1}{j}{j+1})$. The cell
+  $\modres{\varepsilon_{b,b+1}}{(x\whcomp{j}m)}$ is the restriction of $w$ along the
+  $\varepsilon$-face of the cell $\whopR{j}{b+1}$ (Definitions~\ref{def:presheaf}
+  and~\ref{def:cell-face}). By Definition~\ref{def:composition-operations} this face is
+  $\pext{0}{\varepsilon}\circ\whopR{j}{b}$, where
+  $\pext{0}{\varepsilon}\colon\pairsum{b}{j}{j+1}\to\pairsum{b+1}{j}{j+1}$. Hence
+  \[
+    \modres{\varepsilon_{b,b+1}}{(x\whcomp{j}m)}
+      =\modres{\whopR{j}{b}}{\bigl(\modres{\pext{0}{\varepsilon}}w\bigr)}
+      =\modres{\whopR{j}{b}}{\pairof{\modres{\varepsilon_{b,b+1}}x}{m}}
+      =\bigl(\modres{\varepsilon_{b,b+1}}x\bigr)\whcomp{j}m,
+  \]
+  by Lemma~\ref{lem:pair-element-extend}(2) with $p=b$, $q=j+1$, $u=x$ and $v=m$, and by
+  Definition~\ref{def:ops-composites}.
+\end{proof}
+
+\begin{lemma}[Faces of reversals]
+  \label{lem:ops-reversal-faces}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.reversal_src,
+    HomotopyHypothesis.Globular.CompositionOps.reversal_tgt,
+    HomotopyHypothesis.Globular.CompositionOps.reversal_cellFace_below}
+  \leanok
+  \uses{def:composition-operations, def:model, def:presheaf-cell, def:iterated-face,
+    def:ops-composites}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $Y$ a model
+  of $\gext E$, $j\geq0$ a natural number and $m\in\modcell{Y}{j+1}$. Reversals are computed with
+  $\cops$.
+  \begin{enumerate}
+    \item[(1)] The source and the target of the reversal are
+      \[
+        \src(\rev{m})=\tgt(m),\qquad\tgt(\rev{m})=\src(m).
+      \]
+    \item[(2)] For every natural number $a<j$ and every label $\varepsilon\in\{\sigmaf,\tauf\}$,
+      \[
+        \modres{\varepsilon_{a,j+1}}{\rev{m}}=\modres{\varepsilon_{a,j+1}}m .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:ops-composites, def:composition-operations, def:presheaf, def:cell,
+    lem:iterated-face-face}
+  (1) By Definition~\ref{def:ops-composites} and the composition law of
+  Definition~\ref{def:presheaf}, $\src(\rev{m})=\modres{\sigmaf_{j,j+1}}{\bigl(\modres{\revop{j}}m\bigr)}$
+  is the restriction of $m$ along $\revop{j}\circ\incl(\sigmaf_{j,j+1})$, the source of the cell
+  $\revop{j}$ (Definition~\ref{def:cell}). By Definition~\ref{def:composition-operations} this
+  source is $\incl(\tauf_{j,j+1})$, so $\src(\rev{m})=\modres{\tauf_{j,j+1}}m=\tgt(m)$. Likewise the
+  target of $\revop{j}$ is $\incl(\sigmaf_{j,j+1})$, which gives $\tgt(\rev{m})=\src(m)$.
+
+  (2) A face of a $(j+1)$-cell in a dimension $a<j$ is a face of its source. By
+  Lemma~\ref{lem:iterated-face-face}(1), applied once with the inner label $\sigmaf$ and once with
+  the inner label $\tauf$, and by part~(1),
+  \[
+    \modres{\varepsilon_{a,j+1}}{\rev{m}}
+      =\modres{\varepsilon_{a,j}}{\src(\rev{m})}
+      =\modres{\varepsilon_{a,j}}{\tgt(m)}
+      =\modres{\varepsilon_{a,j+1}}m .
+  \]
+  The double reversal filler of Section~\ref{sec:aracoherators-chosen} uses this part.
+\end{proof}
+
+\begin{lemma}[Source, target and naturality of identity cells]
+  \label{lem:ops-identity-faces}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.identity_src_tgt,
+    HomotopyHypothesis.Globular.CompositionOps.identity_map}
+  \leanok
+  \uses{def:composition-operations, def:model, def:model-cat, def:presheaf-cell,
+    def:ops-identity-cells}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $Y$ a model
+  of $\gext E$ and $j\geq0$ a natural number. Identity cells are computed with $\cops$.
+  \begin{enumerate}
+    \item[(1)] For every $y\in\modcell{Y}{j}$,
+      \[
+        \src(\idcell{y})=y,\qquad\tgt(\idcell{y})=y.
+      \]
+    \item[(2)] For every model $Y'$ of $\gext E$, every morphism of models $g\colon Y\to Y'$ and
+      every $y\in\modcell{Y}{j}$,
+      \[
+        g(\idcell{y})=\idcell{g(y)}.
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:ops-identity-cells, def:composition-operations, def:presheaf, def:cell,
+    def:presheaf-hom, def:model-cat}
+  (1) By Definition~\ref{def:ops-identity-cells} and the composition law of
+  Definition~\ref{def:presheaf}, $\src(\idcell{y})=\modres{\sigmaf_{j,j+1}}{\bigl(\modres{\idop{j}}y\bigr)}$
+  is the restriction of $y$ along $\idop{j}\circ\incl(\sigmaf_{j,j+1})$, the source of the cell
+  $\idop{j}$ (Definition~\ref{def:cell}). By Definition~\ref{def:composition-operations} this
+  source is the identity of $\incl(\D{j})$, and restriction along an identity is the identity map
+  (Definition~\ref{def:presheaf}). Hence $\src(\idcell{y})=y$. The same argument with the target
+  of $\idop{j}$, which is also the identity of $\incl(\D{j})$, gives $\tgt(\idcell{y})=y$.
+
+  (2) A morphism of models is a morphism of presheaves (Definition~\ref{def:model-cat}). Its
+  naturality at the morphism $\idop{j}$ (Definition~\ref{def:presheaf-hom}) gives
+  $g\bigl(\modres{\idop{j}}y\bigr)=\modres{\idop{j}}{g(y)}$, which is the claim by
+  Definition~\ref{def:ops-identity-cells}.
+\end{proof}
+
+\begin{lemma}[Faces of a composite $m\whcomp{j}x$ in every dimension]
+  \label{lem:ops-composites-all-faces}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.whiskerL_cellFace_above,
+    HomotopyHypothesis.Globular.CompositionOps.whiskerL_cellFace_src,
+    HomotopyHypothesis.Globular.CompositionOps.whiskerL_cellFace_tgt}
+  \leanok
+  \uses{def:composition-operations, def:model, def:presheaf-cell, def:iterated-face,
+    def:ops-composites}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $Y$ a model
+  of $\gext E$, $j<b$ natural numbers, and $m\in\modcell{Y}{j+1}$ and $x\in\modcell{Y}{b}$ with
+  $\src(m)=\modres{\tauf_{j,b}}x$. Composites are computed with $\cops$.
+  \begin{enumerate}
+    \item[(1)] For every natural number $a$ with $j<a<b$ and every label
+      $\varepsilon\in\{\sigmaf,\tauf\}$,
+      $\src(m)=\modres{\tauf_{j,a}}{\bigl(\modres{\varepsilon_{a,b}}x\bigr)}$, and
+      \[
+        \modres{\varepsilon_{a,b}}{(m\whcomp{j}x)}=m\whcomp{j}\modres{\varepsilon_{a,b}}x .
+      \]
+    \item[(2)] In dimension $j$,
+      \[
+        \modres{\sigmaf_{j,b}}{(m\whcomp{j}x)}=\modres{\sigmaf_{j,b}}x,\qquad
+        \modres{\tauf_{j,b}}{(m\whcomp{j}x)}=\tgt(m).
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:ops-composites-faces, lem:iterated-face-face, def:iterated-face}
+  Both parts are proved by induction on $b$, for all $x$, with $j$ fixed, and with $a$ fixed in
+  part~(1). For $b=0$ there is nothing to prove, since $j<b$. Let $b=n+1$. Whenever $j<n$, the $n$-cell
+  $y=\modres{\sigmaf_{n,n+1}}x$ satisfies
+  $\modres{\tauf_{j,n}}y=\modres{\tauf_{j,n+1}}x=\src(m)$ by Lemma~\ref{lem:iterated-face-face}(1).
+  So the induction hypothesis applies to $y$, and
+  \[
+    \modres{\sigmaf_{n,n+1}}{(m\whcomp{j}x)}=m\whcomp{j}y
+  \]
+  by Lemma~\ref{lem:ops-composites-faces}(2) with $b=n$ and $\varepsilon=\sigmaf$.
+
+  (1) The equation $\src(m)=\modres{\tauf_{j,a}}{\bigl(\modres{\varepsilon_{a,b}}x\bigr)}$ holds
+  because the right side is $\modres{\tauf_{j,b}}x$ by Lemma~\ref{lem:iterated-face-face}(1).
+  Since $a<n+1$, either $a=n$ or $a<n$. If $a=n$, the claim is
+  Lemma~\ref{lem:ops-composites-faces}(2) with $b=n$, which applies because $j<a=n$. If $a<n$,
+  then $j<n$, and by Lemma~\ref{lem:iterated-face-face}(1), the displayed equation and the
+  induction hypothesis,
+  \[
+    \modres{\varepsilon_{a,n+1}}{(m\whcomp{j}x)}
+      =\modres{\varepsilon_{a,n}}{(m\whcomp{j}y)}
+      =m\whcomp{j}\modres{\varepsilon_{a,n}}y
+      =m\whcomp{j}\modres{\varepsilon_{a,n+1}}x,
+  \]
+  the last step by Lemma~\ref{lem:iterated-face-face}(1) again.
+
+  (2) Since $j<n+1$, either $j=n$ or $j<n$. If $j=n$, the faces in dimension $j$ of a $(j+1)$-cell
+  are its source and its target (Definition~\ref{def:iterated-face}), and the claims are
+  Lemma~\ref{lem:ops-composites-faces}(1). If $j<n$, then by Lemma~\ref{lem:iterated-face-face}(1),
+  the displayed equation and the induction hypothesis,
+  \[
+    \begin{aligned}
+      \modres{\sigmaf_{j,n+1}}{(m\whcomp{j}x)}&=\modres{\sigmaf_{j,n}}{(m\whcomp{j}y)}
+        =\modres{\sigmaf_{j,n}}y=\modres{\sigmaf_{j,n+1}}x,\\
+      \modres{\tauf_{j,n+1}}{(m\whcomp{j}x)}&=\modres{\tauf_{j,n}}{(m\whcomp{j}y)}=\tgt(m).
+    \end{aligned}
+  \]
+\end{proof}
+
+\begin{lemma}[Faces of a composite $x\whcomp{j}m$ in every dimension]
+  \label{lem:ops-composites-all-faces-right}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.whiskerR_cellFace_above,
+    HomotopyHypothesis.Globular.CompositionOps.whiskerR_cellFace_src,
+    HomotopyHypothesis.Globular.CompositionOps.whiskerR_cellFace_tgt}
+  \leanok
+  \uses{def:composition-operations, def:model, def:presheaf-cell, def:iterated-face,
+    def:ops-composites}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $Y$ a model
+  of $\gext E$, $j<b$ natural numbers, and $x\in\modcell{Y}{b}$ and $m\in\modcell{Y}{j+1}$ with
+  $\modres{\sigmaf_{j,b}}x=\tgt(m)$. Composites are computed with $\cops$.
+  \begin{enumerate}
+    \item[(1)] For every natural number $a$ with $j<a<b$ and every label
+      $\varepsilon\in\{\sigmaf,\tauf\}$,
+      $\modres{\sigmaf_{j,a}}{\bigl(\modres{\varepsilon_{a,b}}x\bigr)}=\tgt(m)$, and
+      \[
+        \modres{\varepsilon_{a,b}}{(x\whcomp{j}m)}
+          =\bigl(\modres{\varepsilon_{a,b}}x\bigr)\whcomp{j}m .
+      \]
+    \item[(2)] In dimension $j$,
+      \[
+        \modres{\sigmaf_{j,b}}{(x\whcomp{j}m)}=\src(m),\qquad
+        \modres{\tauf_{j,b}}{(x\whcomp{j}m)}=\modres{\tauf_{j,b}}x.
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:ops-composites-faces-right, lem:iterated-face-face, def:iterated-face}
+  The argument is the one given for the composites $m\whcomp{j}x$, with
+  Lemma~\ref{lem:ops-composites-faces-right} for the faces in codimension one. Both parts are
+  proved by induction on $b$, for all $x$, with $j$ fixed, and with $a$ fixed in part~(1), and
+  there is nothing to prove for $b=0$. Let $b=n+1$. Whenever $j<n$, the $n$-cell $y=\modres{\sigmaf_{n,n+1}}x$ satisfies
+  $\modres{\sigmaf_{j,n}}y=\modres{\sigmaf_{j,n+1}}x=\tgt(m)$ by
+  Lemma~\ref{lem:iterated-face-face}(1). So the induction hypothesis applies to $y$, and
+  $\modres{\sigmaf_{n,n+1}}{(x\whcomp{j}m)}=y\whcomp{j}m$ by
+  Lemma~\ref{lem:ops-composites-faces-right}(2) with $b=n$ and $\varepsilon=\sigmaf$.
+
+  (1) The equation $\modres{\sigmaf_{j,a}}{\bigl(\modres{\varepsilon_{a,b}}x\bigr)}=\tgt(m)$ holds
+  because the left side is $\modres{\sigmaf_{j,b}}x$ by Lemma~\ref{lem:iterated-face-face}(1). If
+  $a=n$, the claim is Lemma~\ref{lem:ops-composites-faces-right}(2) with $b=n$. If $a<n$, then
+  $j<n$, and
+  \[
+    \modres{\varepsilon_{a,n+1}}{(x\whcomp{j}m)}
+      =\modres{\varepsilon_{a,n}}{(y\whcomp{j}m)}
+      =\bigl(\modres{\varepsilon_{a,n}}y\bigr)\whcomp{j}m
+      =\bigl(\modres{\varepsilon_{a,n+1}}x\bigr)\whcomp{j}m
+  \]
+  by Lemma~\ref{lem:iterated-face-face}(1), the induction hypothesis, and
+  Lemma~\ref{lem:iterated-face-face}(1) again.
+
+  (2) If $j=n$, the claims are Lemma~\ref{lem:ops-composites-faces-right}(1), since the faces in
+  dimension $j$ of a $(j+1)$-cell are its source and its target
+  (Definition~\ref{def:iterated-face}). If $j<n$, then
+  \[
+    \begin{aligned}
+      \modres{\sigmaf_{j,n+1}}{(x\whcomp{j}m)}&=\modres{\sigmaf_{j,n}}{(y\whcomp{j}m)}=\src(m),\\
+      \modres{\tauf_{j,n+1}}{(x\whcomp{j}m)}&=\modres{\tauf_{j,n}}{(y\whcomp{j}m)}
+        =\modres{\tauf_{j,n}}y=\modres{\tauf_{j,n+1}}x,
+    \end{aligned}
+  \]
+  by Lemma~\ref{lem:iterated-face-face}(1) and the induction hypothesis.
+\end{proof}
+
+\begin{corollary}[Faces of composites in the dimensions below $j$]
+  \label{cor:ops-composites-faces-below}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.whiskerL_cellFace_below,
+    HomotopyHypothesis.Globular.CompositionOps.whiskerR_cellFace_below}
+  \leanok
+  \uses{def:composition-operations, def:model, def:presheaf-cell, def:iterated-face,
+    def:ops-composites}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $Y$ a model
+  of $\gext E$, $a<j<b$ natural numbers and $\varepsilon\in\{\sigmaf,\tauf\}$ a label. Composites
+  are computed with $\cops$.
+  \begin{enumerate}
+    \item[(1)] For $m\in\modcell{Y}{j+1}$ and $x\in\modcell{Y}{b}$ with
+      $\src(m)=\modres{\tauf_{j,b}}x$,
+      \[
+        \modres{\varepsilon_{a,b}}{(m\whcomp{j}x)}=\modres{\varepsilon_{a,b}}x .
+      \]
+    \item[(2)] For $x\in\modcell{Y}{b}$ and $m\in\modcell{Y}{j+1}$ with
+      $\modres{\sigmaf_{j,b}}x=\tgt(m)$,
+      \[
+        \modres{\varepsilon_{a,b}}{(x\whcomp{j}m)}=\modres{\varepsilon_{a,b}}x .
+      \]
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{lem:iterated-face-face, lem:ops-composites-all-faces,
+    lem:ops-composites-all-faces-right}
+  No induction is needed. Each face below dimension $j$ factors through a face in dimension $j$
+  that the composite shares with $x$.
+
+  (1) The composite and $x$ have the same source in dimension $j$. By
+  Lemma~\ref{lem:iterated-face-face}(1) and Lemma~\ref{lem:ops-composites-all-faces}(2),
+  \[
+    \modres{\varepsilon_{a,b}}{(m\whcomp{j}x)}
+      =\modres{\varepsilon_{a,j}}{\bigl(\modres{\sigmaf_{j,b}}{(m\whcomp{j}x)}\bigr)}
+      =\modres{\varepsilon_{a,j}}{\bigl(\modres{\sigmaf_{j,b}}x\bigr)}
+      =\modres{\varepsilon_{a,b}}x .
+  \]
+
+  (2) The composite and $x$ have the same target in dimension $j$. By
+  Lemma~\ref{lem:iterated-face-face}(1) and Lemma~\ref{lem:ops-composites-all-faces-right}(2),
+  \[
+    \modres{\varepsilon_{a,b}}{(x\whcomp{j}m)}
+      =\modres{\varepsilon_{a,j}}{\bigl(\modres{\tauf_{j,b}}{(x\whcomp{j}m)}\bigr)}
+      =\modres{\varepsilon_{a,j}}{\bigl(\modres{\tauf_{j,b}}x\bigr)}
+      =\modres{\varepsilon_{a,b}}x .
+  \]
+\end{proof}
+
+\begin{lemma}[Morphisms of models preserve composites and reversals]
+  \label{lem:ops-composites-natural}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.whiskerL_map,
+    HomotopyHypothesis.Globular.CompositionOps.whiskerR_map,
+    HomotopyHypothesis.Globular.CompositionOps.reversal_map}
+  \leanok
+  \uses{def:composition-operations, def:model, def:model-cat, def:presheaf-cell,
+    def:iterated-face, def:ops-composites}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $Y$ and $Y'$
+  models of $\gext E$, $g\colon Y\to Y'$ a morphism of models, and $j\geq0$ a natural number.
+  Composites and reversals are computed with $\cops$, in $Y$ and in $Y'$.
+  \begin{enumerate}
+    \item[(1)] For a natural number $b>j$, $m\in\modcell{Y}{j+1}$ and $x\in\modcell{Y}{b}$ with
+      $\src(m)=\modres{\tauf_{j,b}}x$, the cells satisfy $\src(g(m))=\modres{\tauf_{j,b}}{g(x)}$,
+      and
+      \[
+        g(m\whcomp{j}x)=g(m)\whcomp{j}g(x).
+      \]
+    \item[(2)] For a natural number $b>j$, $x\in\modcell{Y}{b}$ and $m\in\modcell{Y}{j+1}$ with
+      $\modres{\sigmaf_{j,b}}x=\tgt(m)$, the cells satisfy
+      $\modres{\sigmaf_{j,b}}{g(x)}=\tgt(g(m))$, and
+      \[
+        g(x\whcomp{j}m)=g(x)\whcomp{j}g(m).
+      \]
+    \item[(3)] For $m\in\modcell{Y}{j+1}$,
+      \[
+        g(\rev{m})=\rev{g(m)}.
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:iterated-face-face, def:ops-composites, def:presheaf-hom, def:model-cat,
+    lem:pair-element}
+  (1) By Lemma~\ref{lem:iterated-face-face}(2) and the hypothesis,
+  $\src(g(m))=g(\src(m))=g\bigl(\modres{\tauf_{j,b}}x\bigr)=\modres{\tauf_{j,b}}{g(x)}$, so the
+  composite $g(m)\whcomp{j}g(x)$ is defined. A morphism of models is a morphism of presheaves
+  (Definition~\ref{def:model-cat}). By Definition~\ref{def:ops-composites}, the naturality of $g$
+  at $\whopL{j}{b}$ (Definition~\ref{def:presheaf-hom}) and Lemma~\ref{lem:pair-element}(2),
+  \[
+    g(m\whcomp{j}x)=g\bigl(\modres{\whopL{j}{b}}{\pairof{m}{x}}\bigr)
+      =\modres{\whopL{j}{b}}{g\bigl(\pairof{m}{x}\bigr)}
+      =\modres{\whopL{j}{b}}{\pairof{g(m)}{g(x)}}=g(m)\whcomp{j}g(x).
+  \]
+  (2) The same argument applies, with
+  $\modres{\sigmaf_{j,b}}{g(x)}=g\bigl(\modres{\sigmaf_{j,b}}x\bigr)=g(\tgt(m))=\tgt(g(m))$, the
+  operation $\whopR{j}{b}$ and the element $\pairof{x}{m}$.
+  (3) By Definition~\ref{def:ops-composites} and the naturality of $g$ at $\revop{j}$,
+  $g(\rev{m})=g\bigl(\modres{\revop{j}}m\bigr)=\modres{\revop{j}}{g(m)}=\rev{g(m)}$.
+\end{proof}
+
+Composites of cells of a submodel stay in the submodel, and reversals and identity cells of cells
+of a sub-presheaf stay in the sub-presheaf. A submodel of a model $Y$ is a sub-presheaf of $Y$
+closed under amalgamation (Definition~\ref{def:submodel}).
+
+\begin{lemma}[Composites of cells of a submodel]
+  \label{lem:composites-in-submodel}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.whiskerL_mem,
+    HomotopyHypothesis.Globular.CompositionOps.whiskerR_mem}
+  \leanok
+  \uses{def:composition-operations, def:ops-composites, def:submodel, def:presheaf-cell,
+    def:model-cat, def:presheaf-category}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, $Y$ a model of
+  $\gext E$ and $P$ a submodel of $Y$ (Definition~\ref{def:submodel}). Let $j<b$ be natural
+  numbers, and let $m$ be a $(j+1)$-cell and $x$ a $b$-cell of $Y$ that lie in $P$.
+  \begin{enumerate}
+    \item[(1)] If $\src(m)=\modres{\tauf_{j,b}}x$, then the composite $m\whcomp jx$
+      (Definition~\ref{def:ops-composites}) lies in $P$.
+    \item[(2)] If $\modres{\sigmaf_{j,b}}x=\tgt(m)$, then the composite $x\whcomp jm$ lies in $P$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-element-components, lem:chosen-cocone-colimit, lem:amalgamation-closed-long}
+  (1) By Definition~\ref{def:ops-composites}, the composite $m\whcomp jx$ is the restriction of
+  the element $\pairof mx$ of $Y(\pairsum{j+1}jb)$ along an operation of $\cops$. The components
+  of $\pairof mx$, its restrictions along the two long legs of the chosen cocone of the pair table,
+  are $m$ and $x$ (Lemma~\ref{lem:pair-element-components}), and both lie in $P$. The chosen
+  cocone is a colimit cocone (Lemma~\ref{lem:chosen-cocone-colimit}), so $\pairof mx$ lies in $P$
+  by Lemma~\ref{lem:amalgamation-closed-long}. Since $P$ is a sub-presheaf, it contains the
+  restriction $m\whcomp jx$. (2) The same argument applies to the element $\pairof xm$ of
+  $Y(\pairsum bj{j+1})$.
+\end{proof}
+
+\begin{lemma}[Reversals and identity cells of cells of a sub-presheaf]
+  \label{lem:reversals-in-sub-presheaf}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.reversal_mem,
+    HomotopyHypothesis.Globular.CompositionOps.identity_mem}
+  \leanok
+  \uses{def:composition-operations, def:ops-composites, def:ops-identity-cells, def:sub-presheaf,
+    def:presheaf-cell, def:model-cat, def:presheaf-category}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, $Y$ a model of
+  $\gext E$, $P$ a sub-presheaf of $Y$, and $j\ge0$.
+  \begin{enumerate}
+    \item[(1)] For every $(j+1)$-cell $m$ of $Y$ that lies in $P$, the reversal $\rev m$
+      (Definition~\ref{def:ops-composites}) lies in $P$.
+    \item[(2)] For every $j$-cell $y$ of $Y$ that lies in $P$, the identity cell $\idcell y$
+      (Definition~\ref{def:ops-identity-cells}) lies in $P$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:sub-presheaf}
+  The reversal $\rev m$ is the restriction of $m$ along the reversal operation of $\cops$, and
+  the identity cell $\idcell y$ is the restriction of $y$ along the identity operation. A
+  sub-presheaf is closed under restriction (Definition~\ref{def:sub-presheaf}).
+\end{proof}
+
+\begin{remark}[Composites in the formalization]
+  \label{rem:composites-in-submodel-encoding}
+  In the formalization the composites are total functions, with value $x$ when the two cells are
+  not composable (Remark~\ref{rem:ops-composites-encoding}). The formalized forms of
+  Lemma~\ref{lem:composites-in-submodel} therefore have no composability hypothesis: when the
+  cells are not composable, the value $x$ lies in $P$ by hypothesis. For the same reason
+  Lemma~\ref{lem:conjugates-in-submodel} of Chapter~\ref{ch:relcylinders} needs no hypothesis on
+  the faces of the conjugated cell or on the compatibility of the middle cells.
+  Lemma~\ref{lem:reversals-in-sub-presheaf} holds for every sub-presheaf, without closure under
+  amalgamation.
+\end{remark}

@@ -1,0 +1,92 @@
+% Lean: HomotopyHypothesis/Lifting/Complexes.lean.
+% Hypothesis ledger: blueprint/ledger/lifting-complexes.md.
+\section{Relative cell complexes of a family}
+\label{sec:lifting-complexes}
+
+Throughout this section $A=(A_\lambda\colon P_\lambda\to Q_\lambda)_{\lambda\in\Lambda}$ is a family
+of morphisms of $\cat M$. For a chain $\chain X$ in $\cat M$ starting at an object $X$
+(Definition~\ref{def:chain}) we write its objects as $X=X_0,X_1,X_2,\dots$ and its steps as
+$x_n\colon X_n\to X_{n+1}$.
+
+\begin{definition}[Cell chain of a family]
+  \label{def:cell-chain}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.IsCellChain}
+  \leanok
+  \uses{def:chain, def:family-attachment}
+  A chain $\chain X$ in $\cat M$ starting at $X$ is an \emph{$A$-cell chain} if for every natural
+  number $n$ the step $x_n\colon X_n\to X_{n+1}$ attaches $A$-cells to $X_n$ along some attaching
+  maps for $A$ on $X_n$ with some characteristic maps (Definition~\ref{def:family-attachment}).
+\end{definition}
+
+\begin{definition}[Relative cell complex of a family]
+  \label{def:family-cell-complex}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.IsCellComplex}
+  \leanok
+  \uses{def:cell-chain, def:chain-cocone, def:chain-colimit}
+  A morphism $f\colon X\to Y$ of $\cat M$ is a \emph{relative $A$-cell complex} if there are an
+  $A$-cell chain $\chain X$ starting at $X$ and a cocone $\gamma$ under $\chain X$ with vertex $Y$
+  that is a colimit (Definitions~\ref{def:chain-cocone} and~\ref{def:chain-colimit}) and satisfies
+  $\gamma_0=f$.
+\end{definition}
+
+\begin{remark}[Relative cell complexes of a family and of models]
+  \label{rem:family-cell-complex}
+  Definition~\ref{def:family-cell-complex} has the form of Definition~\ref{def:rel-cell-complex}, with
+  attachments of cells of a family in place of attachments along cell data. Unlike there, no
+  presentation is recorded: being a relative $A$-cell complex is a property of the morphism, the
+  existence of a chain, of attaching maps and characteristic maps at each step, and of a colimit
+  cocone. For models of a globular extension, the relative cell complexes of
+  Definition~\ref{def:rel-cell-complex} are the relative cell complexes of the family of boundary
+  inclusions (Corollary~\ref{cor:rel-cell-complex-family}), and the relative $\Jsig$-cell complexes
+  of Definition~\ref{def:source-complex} those of the family of source inclusions
+  (Corollary~\ref{cor:source-complex-family}).
+\end{remark}
+
+\begin{lemma}[The first leg of a colimit of a chain inherits lifting properties]
+  \label{lem:lifting-chain}
+  \lean{HomotopyHypothesis.CategoryTheory.hasLift_leg_zero}
+  \leanok
+  \uses{def:chain, def:chain-cocone, def:chain-colimit, def:lifting-property}
+  Let $\chain X$ be a chain in $\cat M$ starting at $X$, with steps $x_n$, let $\gamma$ be a colimit
+  cocone under $\chain X$ with vertex $Z$, and let $p\colon E\to B$ be a morphism of $\cat M$ such
+  that every step $x_n$ has the left lifting property against $p$. Then $\gamma_0\colon X\to Z$ has
+  the left lifting property against $p$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-cocone, def:chain-colimit, lem:chain-colimit-hom-ext}
+  \leanok
+  Let $(u,v)$ be a square from $\gamma_0$ to $p$, so $p\circ u=v\circ\gamma_0$.
+
+  Step~1: lifts at the stages. Define morphisms $w_n\colon X_n\to E$ with
+  $p\circ w_n=v\circ\gamma_n$ by recursion on $n$. Put $w_0=u$. Given $w_n$, the cocone condition
+  $\gamma_{n+1}\circ x_n=\gamma_n$ (Definition~\ref{def:chain-cocone}) gives
+  $p\circ w_n=v\circ\gamma_n=v\circ\gamma_{n+1}\circ x_n$, so $(w_n,v\circ\gamma_{n+1})$ is a square
+  from $x_n$ to $p$; let $w_{n+1}$ be a chosen lift of it. Then $w_{n+1}\circ x_n=w_n$ and
+  $p\circ w_{n+1}=v\circ\gamma_{n+1}$.
+
+  Step~2: the lift. The morphisms $w_n$ form a cocone under $\chain X$ with vertex $E$, so the
+  universal property of $\gamma$ (Definition~\ref{def:chain-colimit}) gives $w\colon Z\to E$ with
+  $w\circ\gamma_n=w_n$ for every $n$; in particular $w\circ\gamma_0=w_0=u$.
+
+  Step~3: $p\circ w=v$. For every $n$, $p\circ w\circ\gamma_n=p\circ w_n=v\circ\gamma_n$, so
+  $p\circ w=v$ by Lemma~\ref{lem:chain-colimit-hom-ext}.
+\end{proof}
+
+\begin{lemma}[Relative cell complexes lift against the injectives]
+  \label{lem:cell-complex-lifting}
+  \lean{HomotopyHypothesis.CategoryTheory.MorphismFamily.IsCellComplex.hasLift}
+  \leanok
+  \uses{def:family-cell-complex, def:injective, def:lifting-property}
+  Let $f\colon X\to Y$ be a relative $A$-cell complex and $p$ an $A$-injective morphism of $\cat M$.
+  Then $f$ has the left lifting property against $p$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:family-cell-complex, def:cell-chain, lem:lifting-attachment, lem:lifting-chain}
+  \leanok
+  Let $\chain X$ and $\gamma$ be a chain and a cocone as in Definition~\ref{def:family-cell-complex},
+  with $\gamma_0=f$. Every step of $\chain X$ attaches $A$-cells (Definition~\ref{def:cell-chain}),
+  so it has the left lifting property against $p$ by Lemma~\ref{lem:lifting-attachment}. Hence
+  $f=\gamma_0$ has it, by Lemma~\ref{lem:lifting-chain}.
+\end{proof}

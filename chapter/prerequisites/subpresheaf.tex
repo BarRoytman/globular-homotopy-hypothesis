@@ -1,0 +1,301 @@
+\section{Sub-presheaves and the element subfunctor}
+\label{sec:sub-presheaves}
+
+Throughout this section $\cat{C}$ is a small category and $X$ is a presheaf on
+$\cat{C}$ (Definition~\ref{def:presheaf}).
+
+Recall that an element of $X$ at an object $a$ is a member $x$ of the set
+$X(a)$ (Definition~\ref{def:presheaf}). The object $a$ is part of the data,
+since the sets $X(a)$ at different objects need not be disjoint. By the Yoneda
+bijection (Lemma~\ref{lem:yoneda}), the elements of $X$ at $a$ correspond
+bijectively to the morphisms of presheaves $\yon(a) \to X$: the element $x$
+names the morphism $\yelt{x}$, whose component at an object $b$ sends
+$f \colon b \to a$ to $X(f)(x)$. Besides the morphism $\yelt{x}$ into $X$, this
+section attaches to $x$ a sub-presheaf of $X$: the element subfunctor
+$\eltsub{x}$ (Definition~\ref{def:element-sub}), which consists of all
+restrictions of $x$. It is the image of $\yelt{x}$
+(Lemma~\ref{lem:element-sub-yoneda}), and it is the least sub-presheaf of $X$
+containing $x$ (Lemma~\ref{lem:element-sub-least}). The proofs of both
+lemmas unfold the definitions; the second uses the identity law of $X$ and
+the closure of a sub-presheaf under restriction.
+
+Sub-presheaves are formalized from scratch, as families of subsets closed under
+restriction, and the formalization develops no general theory of subobjects.
+Remarks~\ref{rem:sub-presheaf-encoding} and~\ref{rem:element-sub-image} record
+what this means for the definitions below. The section ends with the preimages
+of sub-presheaves and the images of morphisms of presheaves, which are again
+sub-presheaves (Definition~\ref{def:sub-presheaf-preimage}), the corestriction
+of a morphism to a sub-presheaf containing its values and the inclusions of
+sub-presheaves (Definition~\ref{def:sub-presheaf-corestrict}), and the
+isomorphism of a morphism of presheaves that is bijective at every object
+(Definition~\ref{def:presheaf-iso-of-bijective}).
+
+\begin{definition}[Sub-presheaf]
+  \label{def:sub-presheaf}
+  \lean{HomotopyHypothesis.CategoryTheory.SubPresheaf}
+  \leanok
+  \uses{def:presheaf}
+  Let $X$ be a presheaf on a small category $\cat{C}$. A \emph{sub-presheaf}
+  $P$ of $X$ is a family of subsets $P(a) \subseteq X(a)$, one for each object
+  $a$ of $\cat{C}$, that is closed under restriction: for every morphism
+  $f \colon a \to b$ of $\cat{C}$ and every $x \in P(b)$, the element
+  $X(f)(x)$ lies in $P(a)$.
+\end{definition}
+
+\begin{definition}[Inclusion of sub-presheaves]
+  \label{def:sub-presheaf-le}
+  \lean{HomotopyHypothesis.CategoryTheory.SubPresheaf.Le}
+  \leanok
+  \uses{def:sub-presheaf}
+  Let $P$ and $Q$ be sub-presheaves of a presheaf $X$ on a small category
+  $\cat{C}$. We write $P \subseteq Q$, and say that $P$ is \emph{contained in}
+  $Q$, if $P(a) \subseteq Q(a)$ for every object $a$ of $\cat{C}$.
+\end{definition}
+
+\begin{definition}[A sub-presheaf as a presheaf]
+  \label{def:sub-presheaf-presheaf}
+  \lean{HomotopyHypothesis.CategoryTheory.SubPresheaf.toPresheaf}
+  \leanok
+  \uses{def:sub-presheaf, def:presheaf}
+  Let $P$ be a sub-presheaf of a presheaf $X$ on a small category $\cat{C}$.
+  We regard $P$ as a presheaf on $\cat{C}$, denoted $P$ again: its set at an
+  object $a$ is $P(a)$, and its restriction map along a morphism
+  $f \colon a \to b$ is the map $P(b) \to P(a)$, $x \mapsto X(f)(x)$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:sub-presheaf, def:presheaf}
+  The construction is well defined. For a morphism $f \colon a \to b$ and
+  $x \in P(b)$, the element $X(f)(x)$ lies in $P(a)$ because $P$ is closed
+  under restriction (Definition~\ref{def:sub-presheaf}), so the restriction
+  map takes values in $P(a)$. The identity and composition laws of
+  Definition~\ref{def:presheaf} for $P$ are instances of those of $X$: for
+  $x \in P(a)$, the restriction of $x$ along $\id_a$ is $X(\id_a)(x) = x$, and
+  for morphisms $f \colon a \to b$ and $g \colon b \to c$ and $x \in P(c)$,
+  the restriction of $x$ along $g \circ f$ is
+  $X(g \circ f)(x) = X(f)(X(g)(x))$, its restriction along $g$ and then
+  along $f$.
+\end{proof}
+
+\begin{remark}[Encoding of sub-presheaves]
+  \label{rem:sub-presheaf-encoding}
+  In the categorical description, a sub-presheaf of $X$ is a subobject of $X$,
+  represented by a presheaf together with a morphism into $X$ whose components
+  are injective. The formalization records instead, for each object $a$, the
+  predicate ``lies in $P(a)$'' on the set $X(a)$, together with the closure
+  property of Definition~\ref{def:sub-presheaf}. The presheaf of
+  Definition~\ref{def:sub-presheaf-presheaf} is a separate construction. Its
+  set at $a$ consists of the elements $x \in X(a)$ paired with a proof that
+  $x \in P(a)$; since any two such proofs are equal, this set is identified
+  with $P(a)$, and two of its elements are equal as soon as their underlying
+  elements of $X(a)$ are. The inclusion of this presheaf into $X$, the
+  morphism whose components are the inclusions $P(a) \subseteq X(a)$, is
+  Definition~\ref{def:sub-presheaf-corestrict}(2).
+\end{remark}
+
+\begin{definition}[Element subfunctor]
+  \label{def:element-sub}
+  \lean{HomotopyHypothesis.CategoryTheory.SubPresheaf.ofElement}
+  \leanok
+  \uses{def:sub-presheaf, def:presheaf}
+  Let $X$ be a presheaf on a small category $\cat{C}$, let $a$ be an object of
+  $\cat{C}$, and let $x \in X(a)$ be an element of $X$ at $a$
+  (Definition~\ref{def:presheaf}). The \emph{element subfunctor} of $x$ is the
+  sub-presheaf $\eltsub{x}$ of $X$ whose set at an object $b$ of $\cat{C}$ is
+  \[
+    \eltsub{x}(b) = \{\, X(f)(x) \mid f \colon b \to a \text{ a morphism of } \cat{C} \,\}.
+  \]
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:sub-presheaf, def:presheaf}
+  The family $\eltsub{x}$ is closed under restriction, as
+  Definition~\ref{def:sub-presheaf} requires. Let $y \in \eltsub{x}(b)$, so
+  that $y = X(f)(x)$ for a morphism $f \colon b \to a$, and let
+  $h \colon c \to b$ be a morphism of $\cat{C}$. By the composition law of
+  Definition~\ref{def:presheaf},
+  $X(h)(y) = X(h)(X(f)(x)) = X(f \circ h)(x)$, and this element lies in
+  $\eltsub{x}(c)$, witnessed by the morphism $f \circ h \colon c \to a$.
+\end{proof}
+
+\begin{lemma}[The element subfunctor as an image]
+  \label{lem:element-sub-yoneda}
+  \lean{HomotopyHypothesis.CategoryTheory.SubPresheaf.mem_ofElement_iff}
+  \leanok
+  \uses{def:element-sub, def:yoneda-maps, def:representable}
+  Let $X$ be a presheaf on a small category $\cat{C}$, let $a$ and $b$ be
+  objects of $\cat{C}$, and let $x \in X(a)$ and $y \in X(b)$. Let
+  $\yelt{x} \colon \yon(a) \to X$ be the morphism named by $x$
+  (Definition~\ref{def:yoneda-maps}). Then $y \in \eltsub{x}(b)$ if and only
+  if $\yelt{x}_b(f) = y$ for some morphism $f \colon b \to a$ of $\cat{C}$.
+  That is, $\eltsub{x}(b)$ is the image of the component
+  $\yelt{x}_b \colon \yon(a)(b) \to X(b)$, where
+  $\yon(a)(b) = \Hom_{\cat{C}}(b, a)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:yoneda-maps, def:element-sub}
+  The component $\yelt{x}_b$ sends a morphism $f \colon b \to a$ to $X(f)(x)$
+  (Definition~\ref{def:yoneda-maps}). The condition $\yelt{x}_b(f) = y$ is
+  therefore the condition $X(f)(x) = y$ by which
+  Definition~\ref{def:element-sub} defines membership in $\eltsub{x}(b)$, and
+  the two sides of the equivalence agree by definition.
+\end{proof}
+
+\begin{remark}[Images of morphisms of presheaves]
+  \label{rem:element-sub-image}
+  For a morphism of presheaves $\alpha \colon Y \to X$, the images
+  $\alpha_b(Y(b)) \subseteq X(b)$ form a sub-presheaf of $X$, the image of
+  $\alpha$. Closure under restriction follows from the naturality of $\alpha$
+  (Definition~\ref{def:presheaf-hom}): for a morphism $f \colon a \to b$ of
+  $\cat{C}$ and $z \in Y(b)$, we have $X(f)(\alpha_b(z)) = \alpha_a(Y(f)(z))$,
+  which lies in $\alpha_a(Y(a))$. This image is $\img{\alpha}$, defined at the
+  end of this section (Definition~\ref{def:sub-presheaf-preimage}(2)).
+  Lemma~\ref{lem:element-sub-yoneda} states the instance $\alpha = \yelt{x}$,
+  objectwise and as a membership condition, and the element subfunctor is
+  defined directly as the set of restrictions of $x$.
+\end{remark}
+
+\begin{lemma}[The element subfunctor is the least sub-presheaf containing its element]
+  \label{lem:element-sub-least}
+  \lean{HomotopyHypothesis.CategoryTheory.SubPresheaf.mem_ofElement_self,
+    HomotopyHypothesis.CategoryTheory.SubPresheaf.ofElement_le}
+  \leanok
+  \uses{def:element-sub, def:sub-presheaf, def:sub-presheaf-le}
+  Let $X$ be a presheaf on a small category $\cat{C}$, let $a$ be an object of
+  $\cat{C}$, and let $x \in X(a)$.
+  \begin{enumerate}
+    \item $x \in \eltsub{x}(a)$.
+    \item For every sub-presheaf $P$ of $X$ with $x \in P(a)$, we have
+      $\eltsub{x} \subseteq P$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:presheaf, def:element-sub, def:sub-presheaf, def:sub-presheaf-le}
+  Part 1. By the identity law of the presheaf $X$
+  (Definition~\ref{def:presheaf}), $X(\id_a)(x) = x$. The morphism
+  $\id_a \colon a \to a$ therefore witnesses $x \in \eltsub{x}(a)$ in the sense
+  of Definition~\ref{def:element-sub}.
+
+  Part 2. Let $P$ be a sub-presheaf of $X$ with $x \in P(a)$. By
+  Definition~\ref{def:sub-presheaf-le} it suffices to show, for every object
+  $b$ of $\cat{C}$ and every $y \in \eltsub{x}(b)$, that $y \in P(b)$. By
+  Definition~\ref{def:element-sub} there is a morphism $f \colon b \to a$ with
+  $X(f)(x) = y$. The closure of $P$ under restriction along $f$
+  (Definition~\ref{def:sub-presheaf}), applied to $x \in P(a)$, gives
+  $X(f)(x) \in P(b)$, that is, $y \in P(b)$.
+\end{proof}
+
+\begin{definition}[Preimages and images of sub-presheaves]
+  \label{def:sub-presheaf-preimage}
+  \lean{HomotopyHypothesis.CategoryTheory.SubPresheaf.preimage,
+    HomotopyHypothesis.CategoryTheory.SubPresheaf.range}
+  \leanok
+  \uses{def:sub-presheaf, def:presheaf-hom}
+  Let $f\colon X\to Y$ be a morphism of presheaves on a small category
+  $\cat{C}$ (Definition~\ref{def:presheaf-hom}).
+  \begin{enumerate}
+    \item[(1)] For a sub-presheaf $P$ of $Y$, the \emph{preimage} of $P$ under
+      $f$ is the sub-presheaf $\preim fP$ of $X$ whose set at an object $a$ of
+      $\cat{C}$ is
+      \[
+        (\preim fP)(a)=\{\,x\in X(a)\mid f_a(x)\in P(a)\,\}.
+      \]
+    \item[(2)] The \emph{image} of $f$ is the sub-presheaf $\img f$ of $Y$ whose
+      set at an object $a$ of $\cat{C}$ is
+      \[
+        (\img f)(a)=\{\,f_a(x)\mid x\in X(a)\,\}.
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:sub-presheaf, def:presheaf-hom}
+  Both families are closed under restriction, as
+  Definition~\ref{def:sub-presheaf} requires. Let $g\colon a\to b$ be a
+  morphism of $\cat{C}$. By the naturality of $f$
+  (Definition~\ref{def:presheaf-hom}), $f_a(X(g)(x))=Y(g)(f_b(x))$ for every
+  $x\in X(b)$. (1) If $x\in(\preim fP)(b)$, then $f_b(x)\in P(b)$, so
+  $Y(g)(f_b(x))\in P(a)$ because $P$ is closed under restriction; that is,
+  $X(g)(x)\in(\preim fP)(a)$. (2) The restriction $Y(g)(f_b(x))$ of an element
+  $f_b(x)$ of $(\img f)(b)$ is $f_a(X(g)(x))$, an element of $(\img f)(a)$.
+\end{proof}
+
+\begin{definition}[Corestrictions and inclusions]
+  \label{def:sub-presheaf-corestrict}
+  \lean{HomotopyHypothesis.CategoryTheory.PresheafHom.corestrict,
+    HomotopyHypothesis.CategoryTheory.SubPresheaf.incl,
+    HomotopyHypothesis.CategoryTheory.SubPresheaf.inclOfLe}
+  \leanok
+  \uses{def:sub-presheaf-presheaf, def:sub-presheaf-le, def:presheaf-hom}
+  Let $Y$ be a presheaf on a small category $\cat{C}$, and regard the
+  sub-presheaves of $Y$ as presheaves on $\cat{C}$
+  (Definition~\ref{def:sub-presheaf-presheaf}).
+  \begin{enumerate}
+    \item[(1)] Let $P$ be a sub-presheaf of $Y$ and $f\colon X\to Y$ a morphism
+      of presheaves on $\cat{C}$ such that $f_a(x)\in P(a)$ for every object $a$
+      of $\cat{C}$ and every $x\in X(a)$. The \emph{corestriction} of $f$ to $P$
+      is the morphism of presheaves $\corestr fP\colon X\to P$ whose component
+      at $a$ is $x\mapsto f_a(x)$.
+    \item[(2)] For a sub-presheaf $P$ of $Y$, the \emph{inclusion} of $P$ is the
+      morphism of presheaves $P\to Y$ whose components are the maps
+      $x\mapsto x$.
+    \item[(3)] For sub-presheaves $P\subseteq P'$ of $Y$
+      (Definition~\ref{def:sub-presheaf-le}), the \emph{inclusion} of $P$ into
+      $P'$ is the morphism of presheaves $P\to P'$ whose components are the maps
+      $x\mapsto x$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:presheaf-hom, def:sub-presheaf-presheaf}
+  The three families of maps are well defined: the values of $f$ lie in $P$ by
+  hypothesis, and an element of $P(a)$ lies in $P'(a)$ since $P\subseteq P'$.
+  They are natural (Definition~\ref{def:presheaf-hom}) because the restriction
+  maps of $P$ and of $P'$ are those of $Y$
+  (Definition~\ref{def:sub-presheaf-presheaf}): the naturality of
+  $\corestr fP$ is that of $f$, and both sides of the naturality equation of
+  either inclusion, at a morphism $g\colon a\to b$ and an element $x$, are
+  $Y(g)(x)$.
+\end{proof}
+
+\begin{definition}[The isomorphism of a bijective morphism of presheaves]
+  \label{def:presheaf-iso-of-bijective}
+  \lean{HomotopyHypothesis.CategoryTheory.PresheafHom.isoOfBijective,
+    HomotopyHypothesis.CategoryTheory.PresheafHom.invOfBijective}
+  \leanok
+  \uses{def:presheaf-hom, def:iso, def:presheaf-category}
+  Let $f\colon X\to Y$ be a morphism of presheaves on a small category
+  $\cat{C}$ such that the map $f_a\colon X(a)\to Y(a)$ is injective and
+  surjective for every object $a$ of $\cat{C}$. The inverse maps
+  $f_a^{-1}\colon Y(a)\to X(a)$ are the components of a morphism of presheaves
+  $f^{-1}\colon Y\to X$, and $f$ is the forward morphism of the isomorphism
+  $f\colon X\iso Y$ in $\Psh{\cat{C}}$ (Definitions~\ref{def:iso}
+  and~\ref{def:presheaf-category}) whose inverse morphism is $f^{-1}$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:presheaf-hom, lem:presheaf-hom-ext}
+  For $y\in Y(a)$, the element $f_a^{-1}(y)$ is a preimage of $y$ under $f_a$,
+  which exists since $f_a$ is surjective and is the only one since $f_a$ is
+  injective. First, $f^{-1}$ is natural. Let $g\colon a\to b$ be a morphism of
+  $\cat{C}$ and $y\in Y(b)$. By the naturality of $f$
+  (Definition~\ref{def:presheaf-hom}),
+  \[
+    f_a\bigl(X(g)(f_b^{-1}(y))\bigr)=Y(g)\bigl(f_b(f_b^{-1}(y))\bigr)=Y(g)(y)
+      =f_a\bigl(f_a^{-1}(Y(g)(y))\bigr),
+  \]
+  so $X(g)(f_b^{-1}(y))=f_a^{-1}(Y(g)(y))$, since $f_a$ is injective. Next, the
+  composite $f^{-1}\circ f$ has the components $x\mapsto f_a^{-1}(f_a(x))=x$, by
+  the injectivity of $f_a$, and $f\circ f^{-1}$ has the components
+  $y\mapsto f_a(f_a^{-1}(y))=y$; so both composites are identities, by
+  Lemma~\ref{lem:presheaf-hom-ext}.
+\end{proof}

@@ -1,0 +1,489 @@
+\section{Operations along a morphism of globular extensions}
+\label{sec:aracoherators-images}
+
+This section carries composition operations $\cops$ on a globular extension $\gext E$ along a
+morphism of globular extensions $\sigma\colon\gext E\to\gext E'$ to composition operations
+$\opsimg\sigma\cops$ on $\gext E'$. It shows that the composites, reversals and identity cells
+that $\opsimg\sigma\cops$ defines in a model $Y$ of $\gext E'$ are those that $\cops$ defines in
+the restriction $\psres\sigma Y$, read as cells of $Y$.
+
+Throughout the section, $\sigma\colon\gext E\to\gext E'$ is a morphism of globular extensions
+(Definition~\ref{def:globular-functor}), and every statement repeats this hypothesis. A model $Y$
+of $\gext E'$ has the restriction $\psres\sigma Y$, a model of $\gext E$
+(Definition~\ref{def:restrict-model}). The $n$-cells of $Y$ are read as $n$-cells of
+$\psres\sigma Y$, and conversely, through the identification of
+Definition~\ref{def:cell-to-restrict}. For a table $T$ of width $k$ and a position $i\le k$, the
+main disk of $\trepin{\gext E}T$ at $i$ is the leg $(\thzCh{\gext E}T)_{\zlong i}$ of the chosen
+cocone (Definition~\ref{def:table-representable}). For the binary table $\pairtab pjq$ the two
+main disks are the legs $\pleg0$ and $\pleg1$ of the binary globular sum $\pairsum pjq$
+(Definition~\ref{def:pair-sum}). The letter $\sigma$ also names the source label of the faces
+$\sigmaf_{a,b}\colon\D a\to\D b$ of the globes; the label always carries its subscript.
+
+\subsection{The image of composition operations}
+
+\begin{definition}[The image of composition operations]
+  \label{def:ops-image}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.image}
+  \leanok
+  \uses{def:composition-operations, def:repcell-image, def:pair-table, def:point-table}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions and $\cops$
+  composition operations on $\gext E$ (Definition~\ref{def:composition-operations}). For $j<b$
+  the left whiskering operation $\whopL jb(\cops)$ is a $b$-cell of $\gext E$ at
+  $\pairsum{j+1}jb$, that is, a $b$-cell of $\trepin{\gext E}{\pairtab{j+1}jb}$, and the right
+  whiskering operation $\whopR jb(\cops)$ is a $b$-cell of $\trepin{\gext E}{\pairtab bj{j+1}}$.
+  For $j\ge0$ the reversal operation $\revop j(\cops)$ is a $(j+1)$-cell of
+  $\trepin{\gext E}{\pt{j+1}}$, and the identity operation $\idop j(\cops)$ is a $(j+1)$-cell of
+  $\trepin{\gext E}{\pt j}$. The \emph{image} of $\cops$ along $\sigma$ is the composition
+  operations $\opsimg\sigma\cops$ on $\gext E'$ with
+  \[
+    \whopL jb(\opsimg\sigma\cops)=\sigma\bigl(\whopL jb(\cops)\bigr),\qquad
+    \whopR jb(\opsimg\sigma\cops)=\sigma\bigl(\whopR jb(\cops)\bigr)\qquad(j<b),
+  \]
+  \[
+    \revop j(\opsimg\sigma\cops)=\sigma\bigl(\revop j(\cops)\bigr),\qquad
+    \idop j(\opsimg\sigma\cops)=\sigma\bigl(\idop j(\cops)\bigr)\qquad(j\ge0),
+  \]
+  the images of Definition~\ref{def:repcell-image}.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:repcell-image-faces, lem:repcell-image-disks, lem:repcell-image-extend}
+  The construction is well defined: the cells of the statement satisfy the filler equations of
+  Definition~\ref{def:composition-operations}. Each filler equation of $\cops$ states that a face
+  of an operation is a certain cell, and its image under $\sigma$ is the corresponding equation of
+  $\opsimg\sigma\cops$. The image of the face is the face of the image
+  (Lemma~\ref{lem:repcell-image-faces}(a)), so it remains to compute the images of the right
+  sides, which are of three kinds.
+  \begin{enumerate}
+    \item[(1)] For the whiskering operations at $b=j+1$ the right sides are
+      $\pleg1\circ\incl(\sigmaf_{j,j+1})$ and $\pleg0\circ\incl(\tauf_{j,j+1})$, main disks of
+      $\pairtab{j+1}j{j+1}$ composed with faces. The morphism $\sigma$ sends them to the
+      corresponding cells of $\gext E'$, by
+      Lemma~\ref{lem:repcell-image-disks}(a).
+    \item[(2)] For the whiskering operations at $b+1$ with $j<b$ the right sides are
+      $\pext1\varepsilon\circ\whopL jb(\cops)$ and $\pext0\varepsilon\circ\whopR jb(\cops)$ for
+      $\varepsilon\in\{\sigmaf,\tauf\}$. Their images are
+      $\pext1\varepsilon\circ\sigma(\whopL jb(\cops))$ and
+      $\pext0\varepsilon\circ\sigma(\whopR jb(\cops))$ by
+      Lemma~\ref{lem:repcell-image-extend}(b), and these are the right sides of the equations of
+      $\opsimg\sigma\cops$.
+    \item[(3)] For the reversal operation the right sides are $\incl(\tauf_{j,j+1})$ and
+      $\incl(\sigmaf_{j,j+1})$, and for the identity operation both are the identity of
+      $\incl(\D j)$. The morphism $\sigma$ sends them to the corresponding cells of $\gext E'$, by
+      Lemma~\ref{lem:repcell-image-disks}(b).
+  \end{enumerate}
+\end{proof}
+
+\begin{remark}[Composites for the image operations]
+  \label{rem:ops-image-composites-values}
+  The composites of the models of $\gext E'$ for $\opsimg\sigma\cops$ are those of
+  Definition~\ref{def:ops-composites}. By Lemma~\ref{lem:pair-element-family}(a) below, the
+  composite of $m$ after $x$ is the value of the morphism $\pairof mx$ at the image under $\sigma$
+  of the whiskering operation of $\cops$. Lemma~\ref{lem:ops-image-composites} shows that these
+  composites are computed in the underlying model of $\gext E$. Let $\gext A$ be a presented
+  extension with an admissible contraction $\chi$. The operations of an extension $\gext E$ of
+  $\gext A$ (Definition~\ref{def:extension-ops}) are the image of the operations generated by
+  $\chi$. For a morphism of globular extensions $\sigma\colon\gext E\to\gext E'$,
+  Lemma~\ref{lem:ops-image-functorial}(b) below shows that the operations which $\gext E'$
+  receives along the composite morphism out of $\gext A$ are the image along $\sigma$ of those of
+  $\gext E$.
+\end{remark}
+
+\begin{lemma}[Images of composition operations along identities and composites]
+  \label{lem:ops-image-functorial}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.image_id,
+    HomotopyHypothesis.Globular.CompositionOps.image_comp}
+  \leanok
+  \uses{def:ops-image, def:composition-operations, def:ext-cat}
+  Let $\cops$ be composition operations on a globular extension $\gext E$.
+  \begin{enumerate}
+    \item[(a)] The image of $\cops$ along the identity morphism of $\gext E$ is $\cops$.
+    \item[(b)] For all morphisms of globular extensions $\sigma\colon\gext E\to\gext E'$ and
+      $\tau\colon\gext E'\to\gext E''$,
+      \[
+        \opsimg{(\tau\circ\sigma)}\cops=\opsimg\tau{\bigl(\opsimg\sigma\cops\bigr)} .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:repcell-image-compose, lem:composition-ops-ext}
+  By Lemma~\ref{lem:composition-ops-ext}, two composition operations on a globular extension are
+  equal when their whiskering, reversal and identity operations are equal. By
+  Definition~\ref{def:ops-image} each operation of an image is the image of the corresponding
+  operation. Part~(a) follows from Lemma~\ref{lem:repcell-image-compose}(a), and part~(b) from
+  Lemma~\ref{lem:repcell-image-compose}(b), applied to each operation.
+\end{proof}
+
+\subsection{Elements of a binary globular sum and the morphisms they name}
+
+Composites are restrictions of elements of a model at a binary globular sum
+(Definition~\ref{def:ops-composites}). To compare composites in a model with composites in its
+restriction, the elements are replaced by the morphisms of models they name.
+
+\begin{definition}[The morphism named by two cells]
+  \label{def:pair-morphism}
+  \lean{HomotopyHypothesis.Model.pairMap, HomotopyHypothesis.Model.pairCells}
+  \leanok
+  \uses{def:model, def:model-cat, def:pair-table, def:family-morphism, def:table-representable,
+    def:iterated-face}
+  Let $\gext E$ be a globular extension, $Y$ a model of $\gext E$, and $p$, $j$, $q$ natural
+  numbers with $j<p$ and $j<q$. Let $u\in\modcell Yp$ and $v\in\modcell Yq$ satisfy
+  \[
+    \modres{\sigmaf_{j,p}}u=\modres{\tauf_{j,q}}v .
+  \]
+  Then $(u,v)$ is a family over $\pairtab pjq$ in $Y$ (Definition~\ref{def:table-family}). The
+  \emph{morphism named by $u$ and $v$} is the morphism of models
+  \[
+    \pairof uv\colon\trepin{\gext E}{\pairtab pjq}\to Y
+  \]
+  named by this family, written $\fm{u,v}$ in Definition~\ref{def:family-morphism}.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:pair-table, def:table-family}
+  The binary table $\pairtab pjq$ has width $1$, long labels $p$, $q$ and short label $j$
+  (Definition~\ref{def:pair-table}). Its only gluing equation is the displayed hypothesis, so
+  $(u,v)$ is a family.
+\end{proof}
+
+\begin{lemma}[The values of the morphism named by two cells at the legs]
+  \label{lem:pair-morphism-legs}
+  \lean{HomotopyHypothesis.Model.pairMap_leg0, HomotopyHypothesis.Model.pairMap_leg1}
+  \leanok
+  \uses{def:pair-morphism, def:pair-sum, def:model, def:iterated-face}
+  Let $\gext E$ be a globular extension, $Y$ a model of $\gext E$, and $p$, $j$, $q$ natural
+  numbers with $j<p$ and $j<q$. Let $u\in\modcell Yp$ and $v\in\modcell Yq$ satisfy
+  $\modres{\sigmaf_{j,p}}u=\modres{\tauf_{j,q}}v$. Then
+  \[
+    \pairof uv(\pleg0)=u,\qquad\pairof uv(\pleg1)=v .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:table-representable-families, lem:chosen-cocone-colimit}
+  The chosen cocone of $\pairtab pjq$ is a colimit cocone
+  (Lemma~\ref{lem:chosen-cocone-colimit}), and its legs at the two positions are $\pleg0$ and
+  $\pleg1$ (Definition~\ref{def:pair-sum}). The two values are part~(b) of
+  Theorem~\ref{thm:table-representable-families}.
+\end{proof}
+
+\begin{remark}[One notation for the element and the morphism]
+  \label{rem:pair-morphism-notation}
+  The Coherators chapter writes $\pairof uv$ for the element of $Y(\pairsum pjq)$ with components
+  $u$ and $v$ (Definition~\ref{def:pair-element}). Definition~\ref{def:pair-morphism} uses the same
+  brackets for the morphism of models, because the two correspond under the Yoneda bijection
+  (Lemma~\ref{lem:pair-element-family}). The text distinguishes them by their use: the element is
+  restricted, $\modres w{\pairof uv}$, and the morphism is applied, $\pairof uv(w)$. In the
+  formalization the morphism is a separate declaration, defined through the general morphism named
+  by a family, and the family $(u,v)$ is defined by cases on the position.
+\end{remark}
+
+\begin{lemma}[Elements of a binary globular sum and the morphisms they name]
+  \label{lem:pair-element-family}
+  \lean{HomotopyHypothesis.Model.restrict_pairElt, HomotopyHypothesis.Model.composable_map,
+    HomotopyHypothesis.Model.comp_pairMap}
+  \leanok
+  \uses{def:pair-element, def:pair-morphism, def:model, def:model-cat, def:iterated-face,
+    def:pair-sum}
+  Let $\gext E$ be a globular extension, $Y$ a model of $\gext E$, $p$, $j$, $q$ natural numbers
+  with $j<p$ and $j<q$, and $u\in\modcell Yp$, $v\in\modcell Yq$ with
+  $\modres{\sigmaf_{j,p}}u=\modres{\tauf_{j,q}}v$.
+  \begin{enumerate}
+    \item[(a)] For every $n\ge0$ and every $n$-cell $w$ of $\gext E$ at $\pairsum pjq$, the
+      restriction of the element $\pairof uv\in Y(\pairsum pjq)$ of
+      Definition~\ref{def:pair-element} along $w$ is the value at $w$ of the morphism $\pairof uv$
+      of Definition~\ref{def:pair-morphism}:
+      \[
+        \modres w{\pairof uv}=\pairof uv(w).
+      \]
+    \item[(b)] For every morphism of models $g\colon Y\to Y'$, the cells $g(u)$ and $g(v)$
+      satisfy $\modres{\sigmaf_{j,p}}{g(u)}=\modres{\tauf_{j,q}}{g(v)}$, and
+      \[
+        g\circ\pairof uv=\pairof{g(u)}{g(v)} .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-element-components, thm:table-representable-families, lem:chosen-cocone-colimit,
+    lem:iterated-face-face, lem:family-morphism-comp, lem:pair-morphism-legs}
+  (a) Let $\yelt{\pairof uv}\colon\yon(\pairsum pjq)\to Y$ be the morphism named by the element
+  $\pairof uv$ (Definition~\ref{def:yoneda-maps}), whose value at a cell $w$ is
+  $\modres w{\pairof uv}$. Its values at the legs are $\modres{\pleg0}{\pairof uv}=u$ and
+  $\modres{\pleg1}{\pairof uv}=v$ (Lemma~\ref{lem:pair-element-components}), the values of the
+  morphism $\pairof uv$ at the legs (Lemma~\ref{lem:pair-morphism-legs}). The domain
+  $\yon(\pairsum pjq)$ is the representable of $\pairtab pjq$ at its chosen cocone, a colimit
+  cocone (Lemma~\ref{lem:chosen-cocone-colimit}), whose legs are $\pleg0$ and $\pleg1$. So the two
+  morphisms are equal by part~(c) of Theorem~\ref{thm:table-representable-families}, and~(a) is
+  their equality at $w$.
+
+  (b) Morphisms of models commute with faces, by Lemma~\ref{lem:iterated-face-face}, and this
+  gives the equation of faces. For the equation of morphisms, both sides send $\pleg0$
+  to $g(u)$ and $\pleg1$ to $g(v)$, by part~(b) of Theorem~\ref{thm:table-representable-families},
+  and part~(c) of that theorem gives the equality. This is the case of the family $(u,v)$ of
+  Lemma~\ref{lem:family-morphism-comp}, which the formalized proof does not invoke.
+\end{proof}
+
+\subsection{Composites of image operations}
+
+The next two lemmas compare the composites, reversals and identity cells that
+$\opsimg\sigma\cops$ defines in a model $Y$ of $\gext E'$ with those that $\cops$ defines in the
+restriction $\psres\sigma Y$. Both are relative to the operations named in the statement
+(Definitions~\ref{def:ops-composites} and~\ref{def:ops-identity-cells}).
+
+\begin{lemma}[Composability in the restriction]
+  \label{lem:composable-restrict}
+  \lean{HomotopyHypothesis.Model.composable_cellToRestrict}
+  \leanok
+  \uses{def:restrict-model, def:cell-to-restrict, def:iterated-face, def:model}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions, $Y$ a model of
+  $\gext E'$, and $p$, $j$, $q$ natural numbers with $j<p$ and $j<q$. For a cell $c$ of $Y$ write
+  $\bar c$ for $c$ read as a cell of $\psres\sigma Y$. Let $u\in\modcell Yp$ and
+  $v\in\modcell Yq$ satisfy $\modres{\sigmaf_{j,p}}u=\modres{\tauf_{j,q}}v$. Then
+  \[
+    \modres{\sigmaf_{j,p}}{\bar u}=\modres{\tauf_{j,q}}{\bar v}
+  \]
+  in $\psres\sigma Y$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:cell-to-restrict-globe}
+  Reading cells commutes with restriction along the morphisms of globes
+  (Lemma~\ref{lem:cell-to-restrict-globe}). Applied to $\sigmaf_{j,p}$ and $u$, and to
+  $\tauf_{j,q}$ and $v$, it carries the hypothesis to the claimed equation.
+\end{proof}
+
+\begin{lemma}[Composites of image operations]
+  \label{lem:ops-image-composites}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.image_whiskerL,
+    HomotopyHypothesis.Globular.CompositionOps.image_whiskerR}
+  \leanok
+  \uses{def:ops-image, def:ops-composites, def:composition-operations, def:restrict-model,
+    def:cell-to-restrict, def:iterated-face, def:model}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions, $\cops$ composition
+  operations on $\gext E$, $Y$ a model of $\gext E'$ and $j<b$ natural numbers. For a cell $c$ of
+  $Y$ write $\bar c$ for $c$ read as a cell of $\psres\sigma Y$.
+  \begin{enumerate}
+    \item[(a)] Let $m\in\modcell Y{j+1}$ and $x\in\modcell Yb$ with
+      $\src(m)=\modres{\tauf_{j,b}}x$. Then the composite $m\whcomp jx$ computed with
+      $\opsimg\sigma\cops$ in $Y$ is the composite $\bar m\whcomp j\bar x$ computed with $\cops$
+      in $\psres\sigma Y$, read as a cell of $Y$.
+    \item[(b)] Let $x\in\modcell Yb$ and $m\in\modcell Y{j+1}$ with
+      $\modres{\sigmaf_{j,b}}x=\tgt(m)$. Then the composite $x\whcomp jm$ computed with
+      $\opsimg\sigma\cops$ in $Y$ is the composite $\bar x\whcomp j\bar m$ computed with $\cops$
+      in $\psres\sigma Y$, read as a cell of $Y$.
+  \end{enumerate}
+  The composites in $\psres\sigma Y$ are defined by Lemma~\ref{lem:composable-restrict}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-element-family, lem:composable-restrict, lem:cell-of-restrict-map, lem:pair-morphism-legs,
+    lem:cell-to-restrict-map, thm:table-representable-families, lem:chosen-cocone-colimit}
+  We prove~(a); part~(b) is the same argument with the right whiskering operation and the
+  element $\pairof xm$. Write $T=\pairtab{j+1}jb$ and $w=\whopL jb(\cops)$, a $b$-cell of
+  $\trepin{\gext E}T$, so that $\whopL jb(\opsimg\sigma\cops)=\sigma(w)$
+  (Definition~\ref{def:ops-image}).
+
+  Step 1, the condition in the restriction. By Lemma~\ref{lem:composable-restrict}, with $p=j+1$
+  and $q=b$, the condition $\src(m)=\modres{\tauf_{j,b}}x$ holds for $\bar m$ and $\bar x$ in
+  $\psres\sigma Y$. Both
+  composites of the statement are therefore defined, and both elements $\pairof mx$ and
+  $\pairof{\bar m}{\bar x}$ exist.
+
+  Step 2, the composite in $Y$ as a value of a morphism. By Definition~\ref{def:ops-composites}
+  and Lemma~\ref{lem:pair-element-family}(a) in $Y$,
+  \[
+    m\whcomp jx=\modres{\sigma(w)}{\pairof mx}=\pairof mx\bigl(\sigma(w)\bigr).
+  \]
+  The cell $\sigma(w)$ is $\repcmp\sigma T(w)$ read back in $\trepin{\gext E'}T$, so by
+  Lemma~\ref{lem:cell-of-restrict-map} the right side is
+  $\bigl(\psres\sigma{\pairof mx}\circ\repcmp\sigma T\bigr)(w)$, read as a cell of $Y$.
+
+  Step 3, the morphism in the restriction. The morphisms of models
+  $\psres\sigma{\pairof mx}\circ\repcmp\sigma T$ and $\pairof{\bar m}{\bar x}$ from
+  $\trepin{\gext E}T$ to $\psres\sigma Y$ are equal. Indeed, $\repcmp\sigma T$ sends the leg
+  $\pleg0$ of $\gext E$ to the leg $\pleg0$ of $\gext E'$ read in the restriction
+  (Definition~\ref{def:representable-comparison} and part~(b) of
+  Theorem~\ref{thm:table-representable-families}). The morphism $\psres\sigma{\pairof mx}$ sends
+  it to $\pairof mx(\pleg0)=m$ read in $\psres\sigma Y$ (Lemma~\ref{lem:cell-to-restrict-map}(1)
+  and Lemma~\ref{lem:pair-morphism-legs}), that is, to $\bar m=\pairof{\bar m}{\bar x}(\pleg0)$.
+  The leg $\pleg1$ goes to $\bar x$ in the same way. The chosen cocone of $T$ is a colimit cocone
+  (Lemma~\ref{lem:chosen-cocone-colimit}), and part~(c) of
+  Theorem~\ref{thm:table-representable-families} gives the equality.
+
+  Step 4, the composite in the restriction. By Step 3 and Lemma~\ref{lem:pair-element-family}(a)
+  in $\psres\sigma Y$, the value of Step 2 is
+  $\pairof{\bar m}{\bar x}(w)=\modres w{\pairof{\bar m}{\bar x}}=\bar m\whcomp j\bar x$, computed
+  with $\cops$ (Definition~\ref{def:ops-composites}), and read as a cell of $Y$.
+\end{proof}
+
+\begin{lemma}[Reversals and identity cells of image operations]
+  \label{lem:ops-image-reversal}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.image_reversal,
+    HomotopyHypothesis.Globular.CompositionOps.image_identity}
+  \leanok
+  \uses{def:ops-image, def:ops-composites, def:ops-identity-cells, def:composition-operations,
+    def:restrict-model, def:cell-to-restrict, def:model}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions, $\cops$ composition
+  operations on $\gext E$, $Y$ a model of $\gext E'$ and $j\ge0$. For a cell $c$ of $Y$ write
+  $\bar c$ for $c$ read as a cell of $\psres\sigma Y$.
+  \begin{enumerate}
+    \item[(a)] For every $m\in\modcell Y{j+1}$, the reversal $\rev m$ computed with
+      $\opsimg\sigma\cops$ in $Y$ is the reversal $\rev{\bar m}$ computed with $\cops$ in
+      $\psres\sigma Y$, read as a cell of $Y$.
+    \item[(b)] For every $y\in\modcell Yj$, the identity cell $\idcell y$ computed with
+      $\opsimg\sigma\cops$ in $Y$ is the identity cell $\idcell{\bar y}$ computed with $\cops$ in
+      $\psres\sigma Y$, read as a cell of $Y$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:family-morphism-point, def:chosen-cocone, lem:cell-of-restrict-map,
+    lem:cell-to-restrict-map, thm:table-representable-families}
+  Both parts are instances of the following claim. Let $a,n\ge0$, let $w$ be an $n$-cell of
+  $\gext E$ at $\incl(\D a)$, that is, an $n$-cell of $\trepin{\gext E}{\pt a}$, and let
+  $x\in\modcell Ya$. Then
+  \[
+    \modres{\sigma(w)}x=\modres w{\bar x}\quad\text{read as a cell of }Y .
+  \]
+  Part~(a) is the claim for $a=j+1$ and $w=\revop j(\cops)$, and part~(b) the claim for $a=j$ and
+  $w=\idop j(\cops)$. In both cases $\sigma(w)$ is the corresponding operation of
+  $\opsimg\sigma\cops$ (Definition~\ref{def:ops-image}), and the reversal and the identity cell
+  are the restrictions along these operations (Definitions~\ref{def:ops-composites}
+  and~\ref{def:ops-identity-cells}).
+
+  The claim is proved by the argument of the preceding lemma, with the morphism
+  $\fm x\colon\trepin{\gext E'}{\pt a}\to Y$ named by $x$ in place of $\pairof mx$.
+
+  Step 1, restrictions as values. Let $\gext D$ be a globular extension, $W$ a model of $\gext D$
+  and $c\in\modcell Wa$. The restriction of $c$ along an $n$-cell $w$ of $\gext D$ at
+  $\incl(\D a)$ is $\fm c(w)$. Indeed, the morphism $\yelt c$ named by the element $c$
+  (Definition~\ref{def:yoneda-maps}) sends the main disk of $\trepin{\gext D}{\pt a}$, which is the
+  identity of $\incl(\D a)$ by the first case of Definition~\ref{def:chosen-cocone}, to the
+  restriction of $c$ along the identity, which is $c$. So $\yelt c=\fm c$ by
+  Lemma~\ref{lem:family-morphism-point}(b), and the value of $\yelt c$ at $w$ is $\modres wc$.
+
+  Step 2. By Step 1 in $Y$, $\modres{\sigma(w)}x=\fm x(\sigma(w))$. By
+  Lemma~\ref{lem:cell-of-restrict-map} this is
+  $\bigl(\psres\sigma{\fm x}\circ\repcmp\sigma{\pt a}\bigr)(w)$, read in $Y$.
+
+  Step 3. The morphism $\psres\sigma{\fm x}\circ\repcmp\sigma{\pt a}$ sends the main disk of
+  $\trepin{\gext E}{\pt a}$ to $\bar x$. Indeed, $\repcmp\sigma{\pt a}$ sends it to the main disk
+  of $\trepin{\gext E'}{\pt a}$ read in the restriction
+  (Definition~\ref{def:representable-comparison} and part~(b) of
+  Theorem~\ref{thm:table-representable-families}), and $\fm x$ sends that main disk to $x$
+  (Lemma~\ref{lem:family-morphism-point}(a)), read in $\psres\sigma Y$ by
+  Lemma~\ref{lem:cell-to-restrict-map}(1). So
+  $\psres\sigma{\fm x}\circ\repcmp\sigma{\pt a}=\fm{\bar x}$ by
+  Lemma~\ref{lem:family-morphism-point}(b).
+
+  Step 4. By Step 1 in $\psres\sigma Y$, $\fm{\bar x}(w)=\modres w{\bar x}$, which proves the
+  claim.
+\end{proof}
+
+\begin{remark}[Reading cells in the formalization]
+  \label{rem:ops-image-composites-encoding}
+  On paper $\bar c$ is the cell $c$ itself, and the two lemmas say that $Y$ and $\psres\sigma Y$
+  have the same composites, reversals and identity cells. In the formalization a cell of $Y$ and a
+  cell of $\psres\sigma Y$ have different types, related by the identification of
+  Definition~\ref{def:cell-to-restrict} and its reverse
+  (Remark~\ref{rem:cell-to-restrict-encoding}), so the statements read the cells in
+  $\psres\sigma Y$ and the result back in $Y$. The composites of the formalization are defined for
+  every two cells, with the value $x$ when the condition on faces fails, and no statement uses that
+  value. The equations of Lemma~\ref{lem:ops-image-composites} therefore carry the condition in
+  $Y$ only as a hypothesis, and the condition for $\bar m$ and $\bar x$ is
+  Lemma~\ref{lem:composable-restrict}. The proof of Lemma~\ref{lem:ops-image-composites}
+  describes composites as values of named morphisms, and it uses
+  Lemma~\ref{lem:pair-element-family} to pass between elements and named morphisms.
+\end{remark}
+
+\subsection{Images of generated operations}
+
+\begin{lemma}[Images of the operations generated by an admissible contraction]
+  \label{lem:ops-image-contraction}
+  \lean{HomotopyHypothesis.Globular.AdmissibleContraction.image_compositionOps}
+  \leanok
+  \uses{def:ops-image, def:ops-of-contraction, def:admissible-contraction, def:admissible-pair,
+    def:repcell-image, def:table-representable}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions, $\chi$ an admissible
+  contraction of $\gext E$ and $\chi'$ an admissible contraction of $\gext E'$
+  (Definition~\ref{def:admissible-contraction}). Suppose that
+  \[
+    \sigma\bigl(\chi_U(y,y')\bigr)=\chi'_U\bigl(\sigma(y),\sigma(y')\bigr)
+  \]
+  for every table $U$, every $n\ge0$ and every admissible pair $(y,y')$ of $n$-cells of
+  $\trepin{\gext E}U$; here $(\sigma(y),\sigma(y'))$ is an admissible pair of
+  $\trepin{\gext E'}U$ by Lemma~\ref{lem:repcell-image-faces}(b). Then
+  \[
+    \opsimg\sigma{\opsof\chi}=\opsof{\chi'} .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:repcell-image-extend, lem:repcell-image-disks, lem:composition-ops-ext,
+    lem:repcell-image-faces, lem:point-table-dim, lem:point-pair-table-dim}
+  Two composition operations are equal when their operations are equal
+  (Lemma~\ref{lem:composition-ops-ext}), and the operations of $\opsimg\sigma{\opsof\chi}$
+  are the images of those of $\opsof\chi$ (Definition~\ref{def:ops-image}). Each operation of
+  $\opsof\chi$ is the filler that $\chi$ gives an admissible pair
+  (Definitions~\ref{def:ops-of-contraction-whiskers} and~\ref{def:ops-of-contraction}), so the
+  hypothesis applies to it. It turns the image of the operation into the filler that $\chi'$ gives
+  the image pair. It remains to show that the image pair is the pair that defines the
+  corresponding operation of $\opsof{\chi'}$, because $\chi'$ assigns one filler to each
+  admissible pair. In the formalization the value of an admissible contraction takes the proof
+  that the pair is admissible, and a congruence lemma states that the filler depends only on the
+  two cells. The image pairs are admissible because images of parallel cells are parallel
+  (Lemma~\ref{lem:repcell-image-faces}(b)), and the pairs of the recursion are admissible by
+  Lemmas~\ref{lem:point-table-dim} and~\ref{lem:point-pair-table-dim}.
+
+  Left whiskering operations. Fix $j$. We show
+  $\sigma(\whopL jb(\opsof\chi))=\whopL jb(\opsof{\chi'})$ for every $b>j$ by induction on $b$,
+  following the recursion of Definition~\ref{def:ops-of-contraction-whiskers}. For $b=0$ there is
+  nothing to prove. For $b+1$ we split cases on whether $j<b$.
+  \begin{enumerate}
+    \item[(1)] Case $j\not<b$, that is, $b=j$. The pair is $(\pleg1\circ\incl(\sigmaf_{j,j+1}),
+      \pleg0\circ\incl(\tauf_{j,j+1}))$ of $\trepin{\gext E}{\pairtab{j+1}j{j+1}}$. By
+      Lemma~\ref{lem:repcell-image-disks}(a) its image is the same pair over $\gext E'$, which
+      defines $\whopL j{j+1}(\opsof{\chi'})$.
+    \item[(2)] Case $j<b$. The pair is $(\pext1\sigmaf\circ\whopL jb(\opsof\chi),
+      \pext1\tauf\circ\whopL jb(\opsof\chi))$ of $\trepin{\gext E}{\pairtab{j+1}j{b+1}}$. By
+      Lemma~\ref{lem:repcell-image-extend}(b) and the induction hypothesis, its image is
+      $(\pext1\sigmaf\circ\whopL jb(\opsof{\chi'}),\pext1\tauf\circ\whopL jb(\opsof{\chi'}))$, the
+      pair that defines $\whopL j{b+1}(\opsof{\chi'})$.
+  \end{enumerate}
+  The right whiskering operations are treated in the same way, with the extensions
+  $\pext0\varepsilon$ in place of $\pext1\varepsilon$.
+
+  Reversal and identity operations. The reversal operation $\revop j(\opsof\chi)$ fills the pair
+  \[
+    \bigl(\incl(\tauf_{j,j+1}),\ \incl(\sigmaf_{j,j+1})\bigr)
+  \]
+  of $\trepin{\gext E}{\pt{j+1}}$, and the identity operation $\idop j(\opsof\chi)$ fills the pair
+  formed by the identity of $\incl(\D j)$ twice. By Lemma~\ref{lem:repcell-image-disks}(b),
+  $\sigma$ sends both pairs to the same pairs over $\gext E'$, which define $\revop j(\opsof{\chi'})$
+  and $\idop j(\opsof{\chi'})$.
+\end{proof}
+
+\begin{remark}[Use of the lemma]
+  \label{rem:ops-image-contraction}
+  The hypothesis is stated for all admissible pairs, although the proof uses it only at the pairs
+  of the recursion of Definitions~\ref{def:ops-of-contraction-whiskers}
+  and~\ref{def:ops-of-contraction}, which are pairs of the representables of binary tables and of
+  point tables. The hypothesis is kept in this form because it says that $\sigma$ carries $\chi$ to
+  $\chi'$, a condition that does not refer to the recursion, and because the only application
+  supplies it for all admissible pairs. The lemma is applied to the morphism out of the standard
+  Ara coherator induced by an admissible contraction $\chi$ and to the formal contraction
+  (Definitions~\ref{def:induced-morphism} and~\ref{def:formal-contraction}): the hypothesis is then
+  Theorem~\ref{thm:induced-ops}(a), and the conclusion is that the induced morphism carries the
+  formal operations to $\opsof\chi$.
+\end{remark}

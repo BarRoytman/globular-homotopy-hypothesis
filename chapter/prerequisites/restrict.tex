@@ -1,0 +1,83 @@
+\section{Restriction of presheaves along a functor}
+\label{sec:presheaf-restrict}
+
+A functor $F \colon \cat C \to \cat D$ of small categories turns every
+presheaf on $\cat D$ into a presheaf on $\cat C$, by evaluating it at the
+images under $F$, and every morphism of presheaves on $\cat D$ into a morphism
+of presheaves on $\cat C$. Section~\ref{sec:lan} constructs, for every
+presheaf $X$ on $\cat C$, a presheaf on $\cat D$ that is universal among the
+presheaves $W$ on $\cat D$ equipped with a morphism $X \to \psres{F}{W}$.
+Chapter~\ref{ch:globular} restricts presheaves along morphisms of globular
+extensions (Section~\ref{sec:presheaf-cells-restrict}), and
+Chapter~\ref{ch:restriction} restricts models.
+
+\begin{definition}[Restriction along a functor]
+  \label{def:presheaf-restrict-along}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.restrictAlong,
+    HomotopyHypothesis.CategoryTheory.PresheafHom.restrictAlong}
+  \leanok
+  \uses{def:presheaf, def:presheaf-hom, def:functor}
+  Let $F \colon \cat C \to \cat D$ be a functor between small categories. For
+  a presheaf $X$ on $\cat D$, the \emph{restriction} of $X$ along $F$ is the
+  presheaf $\psres{F}{X}$ on $\cat C$ with $(\psres{F}{X})(c) = X(F(c))$ for
+  every object $c$ of $\cat C$, whose restriction map along a morphism
+  $h \colon c \to c'$ of $\cat C$ is
+  $(\psres{F}{X})(h) = X(F(h)) \colon X(F(c')) \to X(F(c))$. For a morphism
+  of presheaves $\varphi \colon X \to Y$ on $\cat D$, the \emph{restriction}
+  of $\varphi$ along $F$ is the morphism of presheaves
+  $\psres{F}{\varphi} \colon \psres{F}{X} \to \psres{F}{Y}$ on $\cat C$ with
+  components $(\psres{F}{\varphi})_c = \varphi_{F(c)}$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:presheaf, def:presheaf-hom, def:functor}
+  \leanok
+  The construction is well defined. The two conditions of
+  Definition~\ref{def:presheaf} hold for $\psres{F}{X}$ because $F$
+  preserves identities and composites (Definition~\ref{def:functor}): the map
+  $X(F(\id_c)) = X(\id_{F(c)})$ is the identity of $X(F(c))$, and for
+  morphisms $f \colon c \to c'$ and $g \colon c' \to c''$ of $\cat C$ the map
+  $X(F(g \circ f)) = X(F(g) \circ F(f))$ sends $x$ to $X(F(f))(X(F(g))(x))$.
+  The naturality condition of Definition~\ref{def:presheaf-hom} for
+  $\psres{F}{\varphi}$ at a morphism $h$ of $\cat C$ is the naturality
+  condition of $\varphi$ at $F(h)$.
+\end{proof}
+
+\begin{lemma}[Restriction preserves identities and composites]
+  \label{lem:presheaf-restrict-functorial}
+  \lean{HomotopyHypothesis.CategoryTheory.PresheafHom.restrictAlong_id,
+    HomotopyHypothesis.CategoryTheory.PresheafHom.restrictAlong_comp}
+  \leanok
+  \uses{def:presheaf-restrict-along, def:presheaf-hom}
+  Let $F \colon \cat C \to \cat D$ be a functor between small categories. Then
+  $\psres{F}{\id_X} = \id_{\psres{F}{X}}$ for every presheaf $X$ on $\cat D$,
+  and $\psres{F}{(\psi \circ \varphi)} = \psres{F}{\psi} \circ
+  \psres{F}{\varphi}$ for all morphisms of presheaves
+  $\varphi \colon X \to Y$ and $\psi \colon Y \to Z$ on $\cat D$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-restrict-along, def:presheaf-hom}
+  \leanok
+  At an object $c$ of $\cat C$, both sides of the first equation have the
+  component $\id_{X(F(c))}$, and both sides of the second equation have the
+  component $\psi_{F(c)} \circ \varphi_{F(c)}$
+  (Definitions~\ref{def:presheaf-restrict-along}
+  and~\ref{def:presheaf-hom}). In the formalization both equations hold by
+  definition, since components are composed as maps.
+\end{proof}
+
+\begin{remark}
+  \label{rem:presheaf-restrict}
+  With presheaves on $\cat D$ regarded as functors $\cat D^{\op} \to \Set$,
+  the restriction $\psres{F}{X}$ is the composite of $X$ with the opposite
+  functor of $F$. Since the formalization writes presheaves directly as
+  contravariant functors (Remark~\ref{rem:presheaf}), it writes the
+  restriction out as in Definition~\ref{def:presheaf-restrict-along}. The
+  sets, the restriction maps and the components of the restriction are those
+  of $X$ and of $\varphi$ at the images under $F$ by definition, not by an
+  equation that would have to be invoked, and the later chapters compute
+  with them in this form. Lemma~\ref{lem:presheaf-restrict-functorial} says
+  that the restriction is a functor $\Psh{\cat D} \to \Psh{\cat C}$; the
+  formalization does not name this functor.
+\end{remark}

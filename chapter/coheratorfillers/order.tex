@@ -1,0 +1,194 @@
+% Section "The order on marked generators" of the chapter "Relative cylinders over Ara coherators".
+% Lean: HomotopyHypothesis/CoheratorFillers/Key.lean; the front restatement of the induction on keys
+% is in HomotopyHypothesis/CoheratorFillers/Main.lean.
+% The key \mkeyat{n}{S} of a marking in dimension n is a macro of macros/coheratorfillers.tex.
+
+\section{The order on marked generators}
+\label{sec:coheratorfillers-order}
+
+The filler of $\gext A$ at a marked generator is formed from values of a filler set at other
+marked generators, and this section fixes the order in which these values are defined. A marked
+generator $(X,S)$ with $X$ of dimension $n$ is compared with others through a pair of natural
+numbers, the key of the marking $S$ in dimension $n$, in the lexicographic order. This order is the
+order of the well-ordered set $\lexst{\mathbb N}$ of the lexicographic stages of $\mathbb N$
+(Definition~\ref{def:lex-stages}), whose elements are all the pairs of natural numbers
+(Lemma~\ref{lem:nat-pairs-lex-stages}), so its transitivity and its well-foundedness are not
+proved again. The results of this section hold over every globular extension $\Theta$: the hypothesis of
+the chapter that $\Theta$ is a globular completion is not used here.
+
+\begin{definition}[The key of a marking in a dimension]
+  \label{def:marked-key}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.key,
+    HomotopyHypothesis.Globular.Table.Marking.KeyLt}
+  \leanok
+  \uses{def:nat-well-order, def:lex-stages, def:lex-block, def:table-marking,
+    def:marking-least-dim}
+  \begin{enumerate}
+    \item[(1)] Let $S$ be a marking of a table $T$ (Definition~\ref{def:table-marking}) and $n$
+      a natural number. The \emph{key of $S$ in dimension $n$} is the lexicographic stage
+      \[
+        \mkeyat nS=
+        \begin{cases}
+          \bigl(n+1,\ (n+1)-\leastdim S\bigr) & \text{if } \leastdim S\le n+1,\\
+          (n+1,\ 0) & \text{if } \leastdim S>n+1
+        \end{cases}
+      \]
+      of the well-ordered set $\mathbb N$ (Definition~\ref{def:nat-well-order}), in the block of
+      $n+1$ (Definition~\ref{def:lex-block}), where $\leastdim S$ is the least mark dimension of
+      $S$ (Definition~\ref{def:marking-least-dim}).
+    \item[(2)] Let $S'$ be a marking of a table $T'$, $S$ a marking of a table $T$, and $n'$ and
+      $n$ natural numbers. The key of $S'$ in dimension $n'$ is \emph{smaller} than the key of $S$
+      in dimension $n$ if
+      \[
+        \mkeyat{n'}{S'}<\mkeyat nS
+      \]
+      in $\lexst{\mathbb N}$ (Definition~\ref{def:lex-stages}(3)).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:nat-pairs-lex-stages}
+  By Lemma~\ref{lem:nat-pairs-lex-stages}, the number $n+1$ has a successor in $\mathbb N$, so the
+  block of $n+1$ contains $(n+1,e)$ for every natural number $e$. In particular the two pairs
+  displayed in~(1) are elements of $\lexst{\mathbb N}$.
+\end{proof}
+
+\begin{remark}[Keys of marked generators]
+  \label{rem:marked-key-coherator}
+  Let $\Theta$ be a globular extension and $\gext A$ a presented extension over $\Theta$. Let
+  $(X,S)$ be a marked generator of $\gext A$ (Definition~\ref{def:filler-set}(1)), with
+  $X\in\pgenof{\gext A}Tn$. Its \emph{key} is the key of $S$ in the dimension of $X$,
+  \[
+    \mkey XS=\mkeyat nS ,
+  \]
+  and its first entry $n+1$ is the dimension of the output $\outp X$
+  (Definition~\ref{def:generated-cell}). A marked generator $(X',S')$ with
+  $X'\in\pgenof{\gext A}{T'}{n'}$ \emph{has a smaller key} than $(X,S)$ if
+  $\mkeyat{n'}{S'}<\mkeyat nS$. The key of $(X,S)$ depends on $X$ only through its dimension. For
+  this reason Definition~\ref{def:marked-key} is stated for a marking and a number, and so are the
+  statements of this chapter that compare keys; they compare $\mkeyat{n'}{S'}$ with $\mkeyat nS$.
+
+  Suppose that the set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}). Then $\leastdim S\le\dim T$ by
+  Lemma~\ref{lem:marking-least-dim-bound}, and $\dim T\le n+1$. So the first case of
+  Definition~\ref{def:marked-key}(1) applies, and
+  \[
+    \mkey XS=\bigl(\dim\outp X,\ \dim\outp X-\leastdim S\bigr).
+  \]
+  The second entry of this key is at most its first, so every key of a marked generator of
+  $\gext A$ with first entry $D$ lies below $(D,D+1)$; the recursion of
+  Section~\ref{sec:coheratorfillers-fillerset} uses this. The second case of
+  Definition~\ref{def:marked-key}(1) never occurs for such a marked generator. It records the
+  value of the subtraction of natural numbers used by the formalization, whose result is $0$ when
+  the difference is negative.
+\end{remark}
+
+\begin{lemma}[Comparing keys]
+  \label{lem:coherator-key-order}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.keyLt_of_lt,
+    HomotopyHypothesis.Globular.Table.Marking.keyLt_of_leastDim_lt}
+  \leanok
+  \uses{def:marked-key, def:table-marking, def:marking-least-dim}
+  \begin{enumerate}
+    \item[(a)] Let $S'$ and $S$ be markings of tables $T'$ and $T$, and let $n'<n$ be natural
+      numbers. Then
+      \[
+        \mkeyat{n'}{S'}<\mkeyat nS .
+      \]
+    \item[(b)] Let $S'$ and $S$ be markings of tables $T'$ and $T$, and let $n$ be a natural
+      number such that
+      \[
+        \leastdim S<\leastdim{S'}\le n+1 .
+      \]
+      Then
+      \[
+        \mkeyat n{S'}<\mkeyat nS .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:marked-key, lem:nat-pairs-lex-stages}
+  (a) The first entries of the two keys are $n'+1$ and $n+1$, and $n'+1<n+1$. By the order of
+  $\lexst{\mathbb N}$ (Lemma~\ref{lem:nat-pairs-lex-stages}) the second entries are not compared.
+
+  (b) The first entries of the two keys are both $n+1$, so the second entries decide. By
+  hypothesis $\leastdim S<\leastdim{S'}\le n+1$, so both keys are given by the first case of
+  Definition~\ref{def:marked-key}(1), and
+  \[
+    (n+1)-\leastdim{S'}<(n+1)-\leastdim S .
+  \]
+  Without the bound $\leastdim{S'}\le n+1$ the second entry of $\mkeyat n{S'}$ could be the
+  value $0$ of the second case, and the inequality could fail.
+\end{proof}
+
+Read for marked generators (Remark~\ref{rem:marked-key-coherator}),
+Lemma~\ref{lem:coherator-key-order}(a) says that a marked generator $(X',S')$ of a presented
+extension has a smaller key than a marked generator $(X,S)$ whenever $\dim\outp{X'}<\dim\outp X$.
+Suppose that the generators of $\gext A$ have the dimension property, and let $(X',S')$ be a marked
+generator of $\gext A$ with $X'\in\pgenof{\gext A}{T'}n$. Then
+$\leastdim{S'}\le\dim T'\le n+1$ by Lemma~\ref{lem:marking-least-dim-bound}, so part~(b) says
+that $(X',S')$ has a smaller key than every marked generator $(X,S)$ of $\gext A$ with $X$ of the
+same dimension as $X'$ and $\leastdim S<\leastdim{S'}$.
+
+\begin{lemma}[Induction on keys]
+  \label{lem:coherator-key-induction}
+  \lean{HomotopyHypothesis.Globular.Table.Marking.KeyLt.trans,
+    HomotopyHypothesis.Globular.AraCoherator.keyLt_induction,
+    HomotopyHypothesis.CoheratorFillers.keyLt_induction}
+  \leanok
+  \uses{def:marked-key, def:table-marking, def:presented-extension}
+  \begin{enumerate}
+    \item[(a)] Let $S''$, $S'$ and $S$ be markings of tables, and $n''$, $n'$ and $n$ natural
+      numbers. If $\mkeyat{n''}{S''}<\mkeyat{n'}{S'}$ and $\mkeyat{n'}{S'}<\mkeyat nS$, then
+      $\mkeyat{n''}{S''}<\mkeyat nS$.
+    \item[(b)] Let $\Theta$ be a globular extension and $\gext A$ a presented extension over
+      $\Theta$. Let $P$ be a property of the pairs $(X,S)$ of a generator $X$ of $\gext A$ and a
+      marking $S$ of its arity table, with the following closure property. For all tables $T$,
+      natural numbers $n$, generators $X\in\pgenof{\gext A}Tn$ and markings $S$ of $T$: if $P$
+      holds at every pair $(X',S')$ with $X'\in\pgenof{\gext A}{T'}{n'}$ and
+      $\mkeyat{n'}{S'}<\mkeyat nS$, then $P$ holds at $(X,S)$. Then $P$ holds at every pair
+      $(X,S)$ of a generator $X$ of $\gext A$ and a marking $S$ of its arity table.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:marked-key, def:lex-stages, def:well-order}
+  (a) The set $\lexst{\mathbb N}$ is a well-ordered set (Definition~\ref{def:lex-stages}(3)), so
+  its order is transitive (Definition~\ref{def:well-order}(ii)).
+
+  (b) The proof runs an induction on the key rather than on the pairs $(X,S)$. For a
+  lexicographic stage $q$ of $\mathbb N$, let $Q(q)$ be the statement that $P$ holds at every pair
+  $(X,S)$ with $X\in\pgenof{\gext A}Tn$ and $\mkeyat nS=q$. Let $B$ be the set of the stages $q$
+  such that $Q(q)$ holds. First, $B$ contains every stage $q$ such that every stage below $q$ lies
+  in $B$. Indeed, let $(X,S)$ be a pair with $X\in\pgenof{\gext A}Tn$ and $\mkeyat nS=q$, and let
+  $(X',S')$ be a pair with $X'\in\pgenof{\gext A}{T'}{n'}$ and $\mkeyat{n'}{S'}<\mkeyat nS$. Then
+  $\mkeyat{n'}{S'}<q$, so $Q(\mkeyat{n'}{S'})$ holds, and $P$ holds at $(X',S')$. The closure
+  property of $P$ then gives $P$ at $(X,S)$. Second, every element of $\lexst{\mathbb N}$ is
+  accessible (Definition~\ref{def:well-order}(iv)), so it lies in every set with the property just
+  shown, in particular in $B$. Finally, for a pair $(X,S)$ with $X\in\pgenof{\gext A}Tn$ the
+  statement $Q(\mkeyat nS)$ gives $P$ at $(X,S)$.
+\end{proof}
+
+The pairs $(X,S)$ of Lemma~\ref{lem:coherator-key-induction}(b) are the marked generators of
+$\gext A$ (Definition~\ref{def:filler-set}(1)), and its closure property asks that $P$ hold at
+$(X,S)$ whenever it holds at every marked generator of smaller key (Remark~\ref{rem:marked-key-coherator}).
+
+\begin{remark}[Marked generators with equal keys]
+  \label{rem:coherator-key-ties}
+  Having a smaller key is a transitive relation on the marked generators of $\gext A$, and
+  induction along it holds by Lemma~\ref{lem:coherator-key-induction}. The relation is not total.
+  Two marked generators with equal keys, for instance $(X,S)$ and $(X,S')$ for markings $S$ and
+  $S'$ of $\artab X$ with $\leastdim S=\leastdim{S'}$, are not comparable: neither has a smaller
+  key than the other. The recursion of Section~\ref{sec:coheratorfillers-fillerset} therefore
+  defines the values at all marked
+  generators of one key in one step. This suffices because the filler at $(X,S)$ reads the
+  filler set only at marked generators of smaller key (Section~\ref{sec:coheratorfillers-earlier}).
+  The second entry of the key is $\dim\outp X-\leastdim S$ rather than $\leastdim S$ because
+  for a fixed output dimension a larger least mark dimension has to come earlier. With the
+  difference, keys are compared in the lexicographic order on pairs of natural numbers, and
+  neither entry is compared in the reverse order.
+\end{remark}

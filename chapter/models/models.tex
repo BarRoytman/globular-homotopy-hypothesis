@@ -1,0 +1,343 @@
+\section{Models}
+\label{sec:models-models}
+
+Throughout this section $\gext E$ is a globular extension with functor
+$\incl\colon\Glob\to\gext E$. Restrictions $\modres fx$ and values $g(x)$ of
+morphisms of presheaves are written as in Section~\ref{sec:presheaves}, and
+$\modres hx=\modres{\incl(h)}x$ for a morphism $h$ of $\Glob$, as in
+Section~\ref{sec:presheaf-cells}.
+
+A model of $\gext E$ is a presheaf on $\gext E$ that sends every colimit cocone
+under every table diagram to a limit of sets. It suffices to check this at one
+colimit cocone for each table (Lemma~\ref{lem:model-of-one}). With the cocones
+chosen in Definition~\ref{def:chosen-cocone}, the models are therefore the
+presheaves that send the finite cocone data $\modtabdata{\gext E}$ of the
+chosen cocones to limits (Lemma~\ref{lem:model-iff-sends-to-limits}), and the
+results of Sections~\ref{sec:cocone-data}, \ref{sec:chain-amalgam}
+and~\ref{sec:cocone-data-reflection} on such presheaves apply to models. The
+models form a full subcategory of the presheaves on $\gext E$; the
+representable presheaves, among them the globe models, and the empty presheaf
+are models. When $\gext E$ is tabular, an element of a model at an object of
+$\gext E$ is determined by its restrictions along the legs of a colimit cocone
+of a table diagram, which are cells; so a morphism of presheaves out of a
+model that is injective on cells is injective at every object
+(Lemma~\ref{lem:tabular-injective-cells}). For every presheaf that sends a
+cocone under a table diagram to a limit, whether or not the cocone is a
+colimit, an element at the vertex is already determined by its restrictions
+along the legs at the long vertices of the zigzag
+(Lemma~\ref{lem:element-ext-long}); this is the form for elements of
+Lemma~\ref{lem:hom-ext-long}, on morphisms out of a colimit of a table
+diagram.
+
+\begin{definition}[Model]
+  \label{def:model}
+  \lean{HomotopyHypothesis.Model.IsModel}
+  \leanok
+  \uses{def:globular-extension, def:presheaf, def:table, def:table-diagram,
+    def:zigzag, def:cocone, def:colimit, def:sends-to-limit}
+  A presheaf $X$ on $\gext E$ is a \emph{model} of $\gext E$ if, for every
+  table $T$ and every colimit cocone $c$ under the diagram
+  $\incl\circ\diag T\colon\Zig{\width(T)}\to\gext E$, $X$ sends $c$ to a
+  limit of sets (Definition~\ref{def:sends-to-limit}).
+\end{definition}
+
+Explicitly, let $c$ have vertex $Z$ and legs $c_v\colon\incl(\diag T(v))\to Z$.
+Then for every family $s=(s_v)_v$, indexed by the objects $v$ of
+$\Zig{\width(T)}$, with $s_v\in X(\incl(\diag T(v)))$ and
+$\modres{\incl(\diag T(f))}{s_w}=s_v$ for every morphism $f\colon v\to w$ of
+$\Zig{\width(T)}$ (a compatible family, Definition~\ref{def:compatible-family}),
+there is exactly one $x\in X(Z)$ with $\modres{c_v}x=s_v$ for every object $v$
+of $\Zig{\width(T)}$: the \emph{amalgamation} $\amal cs$ of $s$ along $c$
+(Definition~\ref{def:amalgamation}).
+
+\begin{lemma}[One colimit cocone for each table suffices]
+  \label{lem:model-of-one}
+  \lean{HomotopyHypothesis.Model.isModel_of_one}
+  \leanok
+  \uses{def:model, def:presheaf, def:table, def:table-diagram, def:cocone,
+    def:colimit, def:sends-to-limit}
+  Let $X$ be a presheaf on $\gext E$ such that, for every table $T$, there is
+  a colimit cocone under $\incl\circ\diag T$ that $X$ sends to a limit. Then
+  $X$ is a model of $\gext E$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:colimit-unique, lem:sends-to-limit-iso}
+  \leanok
+  Let $T$ be a table and $c'$ a colimit cocone under $\incl\circ\diag T$; we
+  show that $X$ sends $c'$ to a limit. By hypothesis there is a colimit cocone
+  $c$ under $\incl\circ\diag T$ that $X$ sends to a limit. By
+  Lemma~\ref{lem:colimit-unique} there is an isomorphism $e$ from the vertex
+  of $c$ to the vertex of $c'$ with $e\circ c_v=c'_v$ for every object $v$ of
+  $\Zig{\width(T)}$. By Lemma~\ref{lem:sends-to-limit-iso}, applied to $c$,
+  $c'$ and $e$, the presheaf $X$ sends $c'$ to a limit.
+\end{proof}
+
+\begin{remark}
+  \label{rem:model-globular-product}
+  The vertex $Z$ of a colimit cocone under $\incl\circ\diag T$ is a globular
+  sum of $T$ (Definition~\ref{def:globular-sum}), and the compatible families
+  of Definition~\ref{def:model} are the elements of the limit of the sets
+  $X(\incl(\diag T(v)))$ along the restriction maps, the corresponding globular
+  product. The condition states that $X(Z)$, with the maps
+  $x\mapsto\modres{c_v}x$, has the universal property of this limit. A model
+  is thus a presheaf that sends globular sums to globular products, which is
+  the form in which Grothendieck $\infty$-groupoids are defined as the models
+  of a coherator.
+
+  The condition is imposed on every colimit cocone under every table diagram,
+  not on one chosen colimit for each table. Imposing it on one colimit cocone
+  for each table gives the same notion (Lemma~\ref{lem:model-of-one}): two
+  colimit cocones under one diagram are isomorphic compatibly with their legs
+  (Lemma~\ref{lem:colimit-unique}), and a presheaf that sends one of them to a
+  limit sends the other to a limit (Lemma~\ref{lem:sends-to-limit-iso}).
+\end{remark}
+
+\begin{definition}[The cocone data of a globular extension]
+  \label{def:chosen-cocone-data}
+  \lean{HomotopyHypothesis.Model.tableCoconeData}
+  \leanok
+  \uses{def:cocone-data, def:chosen-cocone, def:table, def:table-diagram,
+    def:zigzag}
+  The \emph{cocone data} of $\gext E$ are the cocone data
+  \[
+    \modtabdata{\gext E}
+      =\bigl(\ZigGr{\width(T)},\ \incl\circ\diag T,\ \thzCh{\gext E}T\bigr)_T
+  \]
+  in $\gext E$ (Definition~\ref{def:cocone-data}), indexed by the set of
+  tables $T$: the entry at $T$ consists of the zigzag graph
+  $\ZigGr{\width(T)}$, the diagram
+  $\incl\circ\diag T\colon\Zig{\width(T)}=\Free{\ZigGr{\width(T)}}\to\gext E$
+  of $T$, and the chosen cocone $\thzCh{\gext E}T$ under it
+  (Definition~\ref{def:chosen-cocone}).
+\end{definition}
+
+\begin{lemma}[The cocone data of a globular extension are finite]
+  \label{lem:chosen-cocone-data-finite}
+  \lean{HomotopyHypothesis.Model.tableCoconeData_isFinite}
+  \leanok
+  \uses{def:chosen-cocone-data, def:finite-cocone-data}
+  The cocone data $\modtabdata{\gext E}$ are finite
+  (Definition~\ref{def:finite-cocone-data}).
+\end{lemma}
+
+\begin{proof}
+  \uses{def:finite-cocone-data, lem:zigzag-finite}
+  \leanok
+  Cocone data are finite when each of their graphs is finite
+  (Definition~\ref{def:finite-cocone-data}). The graph of
+  $\modtabdata{\gext E}$ at a table $T$ is the zigzag graph
+  $\ZigGr{\width(T)}$, which is finite by Lemma~\ref{lem:zigzag-finite}.
+\end{proof}
+
+\begin{lemma}[Models are the presheaves sending the chosen cocones to limits]
+  \label{lem:model-iff-sends-to-limits}
+  \lean{HomotopyHypothesis.Model.isModel_iff_sendsAllToLimits}
+  \leanok
+  \uses{def:model, def:chosen-cocone-data, def:sends-cocone-data-to-limits}
+  A presheaf $X$ on $\gext E$ is a model of $\gext E$ if and only if $X$ sends
+  the cocone data $\modtabdata{\gext E}$ to limits
+  (Definition~\ref{def:sends-cocone-data-to-limits}), that is, if and only if
+  $X$ sends the chosen cocone $\thzCh{\gext E}T$ to a limit for every table
+  $T$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:model, lem:chosen-cocone-colimit, lem:model-of-one}
+  \leanok
+  Each chosen cocone $\thzCh{\gext E}T$ is a colimit cocone under
+  $\incl\circ\diag T$ (Lemma~\ref{lem:chosen-cocone-colimit}). If $X$ is a
+  model, it sends every colimit cocone under a table diagram to a limit
+  (Definition~\ref{def:model}), in particular each $\thzCh{\gext E}T$.
+  Conversely, if $X$ sends every $\thzCh{\gext E}T$ to a limit, then for every
+  table $T$ the cocone $\thzCh{\gext E}T$ is a colimit cocone under
+  $\incl\circ\diag T$ that $X$ sends to a limit, and $X$ is a model by
+  Lemma~\ref{lem:model-of-one}.
+\end{proof}
+
+\begin{definition}[Category of models]
+  \label{def:model-cat}
+  \lean{HomotopyHypothesis.Model.modelCat, HomotopyHypothesis.Model.Mod}
+  \leanok
+  \uses{def:model, def:full-subcategory, def:presheaf-category}
+  The \emph{category of models} $\Mod{\gext E}$ is the full subcategory of
+  $\Psh{\gext E}$ on the models of $\gext E$. We write $\Mod{\gext E}$ also for
+  its collection of objects, the models of $\gext E$. A morphism of models is a
+  morphism of presheaves between them, and composition is that of
+  $\Psh{\gext E}$.
+\end{definition}
+
+In the formalization a model is a presheaf together with the proof that it is
+a model; we identify it with its underlying presheaf throughout.
+
+\begin{lemma}[Representable presheaves are models]
+  \label{lem:yoneda-model}
+  \lean{HomotopyHypothesis.Model.isModel_representable,
+    HomotopyHypothesis.Model.isModel_yoneda}
+  \leanok
+  \uses{def:model, def:representable}
+  For every object $a$ of $\gext E$, the representable presheaf $\yon(a)$ is a
+  model of $\gext E$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:yoneda-sends-to-limit}
+  \leanok
+  By Lemma~\ref{lem:yoneda-sends-to-limit}, $\yon(a)$ sends every colimit
+  cocone, under a diagram of any shape, to a limit of sets; apply it to each
+  colimit cocone under a table diagram $\incl\circ\diag T$. In that lemma a
+  compatible family of $\yon(a)$ is a cocone with vertex $a$, and its unique
+  amalgamation is the mediating morphism out of the colimit.
+\end{proof}
+
+\begin{definition}[Representable model]
+  \label{def:representable-model}
+  \lean{HomotopyHypothesis.Model.yonedaModel}
+  \leanok
+  \uses{def:model-cat, def:representable}
+  For an object $a$ of $\gext E$, the \emph{representable model} on $a$ is the
+  representable presheaf $\yon(a)$, regarded as an object of $\Mod{\gext E}$;
+  it is denoted $\yon(a)$ as well.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:yoneda-model}
+  \leanok
+  The presheaf $\yon(a)$ is a model by Lemma~\ref{lem:yoneda-model}.
+\end{proof}
+
+\begin{definition}[Globe models]
+  \label{def:globe-model}
+  \lean{HomotopyHypothesis.Model.globeModel}
+  \leanok
+  \uses{def:representable-model, def:globe-category, def:globular-extension}
+  For $n\ge0$, the \emph{$n$-globe model} is the representable model
+  $\Dm n=\yon(\incl(\D n))$ on the image of the $n$-globe.
+\end{definition}
+
+\begin{lemma}[The empty presheaf is a model]
+  \label{lem:empty-presheaf-model}
+  \lean{HomotopyHypothesis.Model.isModel_emptyPresheaf}
+  \leanok
+  \uses{def:model, def:empty-presheaf}
+  The empty presheaf $\modempty$ on $\gext E$, that is, on its underlying
+  small category, is a model of $\gext E$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:zigzag}
+  \leanok
+  Let $T$ be a table and $c$ a colimit cocone under $\incl\circ\diag T$. The
+  zigzag category $\Zig{\width(T)}$ has the long vertex $\zlong 0$
+  (Definition~\ref{def:zigzag}), so a family $(s_v)_v$ as in the definition of
+  a model would have a member $s_{\zlong 0}$ in the empty set
+  $\modempty(\incl(\diag T(\zlong 0)))$. There is no such family, and the
+  condition holds vacuously.
+\end{proof}
+
+\begin{definition}[Empty model]
+  \label{def:empty-model}
+  \lean{HomotopyHypothesis.Model.emptyModel}
+  \leanok
+  \uses{def:empty-presheaf, def:model-cat}
+  The \emph{empty model} is the empty presheaf $\modempty$ on $\gext E$,
+  regarded as an object of $\Mod{\gext E}$; it is denoted $\modempty$ as well.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:empty-presheaf-model}
+  \leanok
+  The empty presheaf is a model by Lemma~\ref{lem:empty-presheaf-model}.
+\end{proof}
+
+\begin{remark}
+  \label{rem:empty-model-initial}
+  The empty model is an initial object of $\Mod{\gext E}$: for every model $X$
+  of $\gext E$ there is exactly one morphism of models $\modempty\to X$. Indeed
+  a morphism of models $\modempty\to X$ is a morphism of presheaves
+  (Definition~\ref{def:model-cat}), and there is exactly one morphism of
+  presheaves from the empty presheaf to any presheaf on $\gext E$
+  (Lemma~\ref{lem:empty-presheaf-initial}). The formalization has no separate
+  statement for models: where the initiality of the empty model is needed, it
+  applies Lemma~\ref{lem:empty-presheaf-initial} to the underlying presheaf of
+  $X$.
+\end{remark}
+
+\begin{lemma}[Over a tabular extension, injectivity on cells gives injectivity]
+  \label{lem:tabular-injective-cells}
+  \lean{HomotopyHypothesis.Model.injective_of_injective_globes}
+  \leanok
+  \uses{def:tabular, def:model, def:presheaf, def:presheaf-hom,
+    def:presheaf-cell, def:model-cat}
+  Let $\gext E$ be a tabular globular extension, $X$ a model of $\gext E$, $Y$
+  a presheaf on $\gext E$ and $f\colon X\to Y$ a morphism of presheaves such
+  that the map $f\colon\modcell Xn\to\modcell Yn$ is injective for every
+  $n\ge0$. Then the map $f\colon X(b)\to Y(b)$ is injective for every object
+  $b$ of $\gext E$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:tabular, def:globular-sum, def:table-diagram, def:presheaf-hom,
+    def:model, lem:sends-to-limit-ext}
+  \leanok
+  Let $b$ be an object of $\gext E$ and $x,x'\in X(b)$ with $f(x)=f(x')$.
+  First, a cocone at $b$. Since $\gext E$ is tabular, $b$ is a globular sum of
+  some table $T$ (Definitions~\ref{def:tabular} and~\ref{def:globular-sum}):
+  there is a colimit cocone $c$ under $\incl\circ\diag T$ with vertex $b$. Its
+  leg at an object $v$ of $\Zig{\width(T)}$ is a morphism
+  $c_v\colon\incl(\D{T(v)})\to b$, since $\diag T(v)=\D{T(v)}$
+  (Definition~\ref{def:table-diagram}).
+
+  Next, the restrictions along the legs agree. For every object $v$ of
+  $\Zig{\width(T)}$, the elements $\modres{c_v}x$ and $\modres{c_v}{x'}$ are
+  $T(v)$-cells of $X$, and the naturality of $f$
+  (Definition~\ref{def:presheaf-hom}) gives
+  \[
+    f\bigl(\modres{c_v}x\bigr)=\modres{c_v}{f(x)}=\modres{c_v}{f(x')}
+      =f\bigl(\modres{c_v}{x'}\bigr).
+  \]
+  Since $f$ is injective on $T(v)$-cells, $\modres{c_v}x=\modres{c_v}{x'}$.
+
+  Finally, $X$ is a model, so it sends $c$ to a limit
+  (Definition~\ref{def:model}), and an element of $X(b)$ is determined by its
+  restrictions along the legs of $c$ (Lemma~\ref{lem:sends-to-limit-ext}).
+  Hence $x=x'$. The model condition is used for $X$ only; $Y$ is any presheaf.
+\end{proof}
+
+% Lean: HomotopyHypothesis/Models/LongLegs.lean.
+\begin{lemma}[Elements at the vertex are determined by the long legs]
+  \label{lem:element-ext-long}
+  \lean{HomotopyHypothesis.Model.sendsToLimit_ext_long}
+  \leanok
+  \uses{def:globular-extension, def:presheaf, def:table, def:zigzag,
+    def:table-diagram, def:cocone, def:sends-to-limit}
+  Let $\gext E$ be a globular extension, $X$ a presheaf on $\gext E$, $T$ a
+  table of width $k$, and $c$ a cocone under
+  $\incl\circ\diag T\colon\Zig k\to\gext E$ with vertex $Z$ such that $X$ sends
+  $c$ to a limit (Definition~\ref{def:sends-to-limit}). Let $x,x'\in X(Z)$ be
+  such that $\modres{c_{\zlong j}}x=\modres{c_{\zlong j}}{x'}$ for every
+  $j\le k$. Then $x=x'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:sends-to-limit-ext, def:zigzag, lem:cocone-short-leg,
+    def:presheaf}
+  \leanok
+  By Lemma~\ref{lem:sends-to-limit-ext}, it suffices that
+  $\modres{c_v}x=\modres{c_v}{x'}$ for every vertex $v$ of the zigzag graph
+  $\ZigGr k$; such a vertex is a long vertex $\zlong j$ with $j\le k$ or a
+  short vertex $\zshort j$ with $j<k$ (Definition~\ref{def:zigzag}). At
+  $\zlong j$ this is the hypothesis. At $\zshort j$, let $f$ be the source face
+  $\sigmaf_{T(\zshort j),T(\zlong j)}\colon\D{T(\zshort j)}\to\D{T(\zlong j)}$.
+  Lemma~\ref{lem:cocone-short-leg} gives
+  $c_{\zshort j}=c_{\zlong j}\circ\incl(f)$, so the composition law of the
+  presheaf $X$ (Definition~\ref{def:presheaf}) and the hypothesis at $\zlong j$
+  give
+  \[
+    \modres{c_{\zshort j}}x=\modres f{\bigl(\modres{c_{\zlong j}}x\bigr)}
+      =\modres f{\bigl(\modres{c_{\zlong j}}{x'}\bigr)}
+      =\modres{c_{\zshort j}}{x'}.
+  \]
+  No colimit property of $c$ is used: the hypothesis that $X$ sends $c$ to a
+  limit enters only through Lemma~\ref{lem:sends-to-limit-ext}.
+\end{proof}

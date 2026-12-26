@@ -1,0 +1,458 @@
+\section{Runs and chains}
+\label{sec:tablecells-runs}
+
+This section groups the positions of a table into $n$-runs, for each natural number $n$, and
+shows that every $n$-cell of $\gs T$ comes from exactly one $n$-run.
+
+Throughout the section, $T$ is a table of width $k$, with long labels $a_i$ for $i\le k$ and short
+labels $b_j$ for $j<k$. An \emph{interval} is a pair of natural numbers $p$ and $q$, written
+$[p,q]$, and a natural number $i$ \emph{lies in} $[p,q]$ if $p\le i\le q$.
+
+\subsection{Runs}
+
+\begin{definition}[Linked intervals and runs]
+  \label{def:table-run}
+  \lean{HomotopyHypothesis.Globular.Table.IsLinked, HomotopyHypothesis.Globular.Table.IsRun}
+  \leanok
+  \uses{def:table}
+  Let $T$ be a table of width $k$, and let $n$, $p$ and $q$ be natural numbers.
+  \begin{enumerate}
+    \item[(a)] The interval $[p,q]$ is \emph{$n$-linked} if $p\le q\le k$, if $a_i\ge n$ for every
+      $i$ with $p\le i\le q$, and if $b_i\ge n$ for every $i$ with $p\le i<q$.
+    \item[(b)] The interval $[p,q]$ is an \emph{$n$-run} if it is $n$-linked and if every
+      $n$-linked interval $[p',q']$ with $p'\le p$ and $q\le q'$ satisfies $p'=p$ and $q'=q$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}
+  \label{rem:table-run-positions}
+  An $n$-run is thus an $n$-linked interval that is maximal under inclusion among the $n$-linked
+  intervals. A position $i$ with $a_i<n$ lies in no $n$-linked interval, and hence in no $n$-run.
+  In the formalization a position is a natural number $i$ together with a proof of $i<k+1$, and
+  the labels are read at such pairs. A condition of the form ``$b_{p-1}<n$ if $p>0$'' is stated
+  there as ``$b_i<n$ for every $i<k$ with $i+1=p$''. The two forms are equivalent in each
+  statement of this section where they occur, because there $p\le k$, so that $p-1<k$ when
+  $p>0$.
+\end{remark}
+
+\begin{lemma}[The short labels at the ends of a run]
+  \label{lem:table-run-ends}
+  \lean{HomotopyHypothesis.Globular.Table.IsRun.of_ends,
+    HomotopyHypothesis.Globular.Table.IsRun.short_lt_start,
+    HomotopyHypothesis.Globular.Table.IsRun.short_lt_end}
+  \leanok
+  \uses{def:table-run}
+  Let $T$ be a table of width $k$, and let $n$, $p$ and $q$ be natural numbers.
+  \begin{enumerate}
+    \item[(a)] Suppose that $[p,q]$ is $n$-linked, that $b_{p-1}<n$ if $p>0$, and that $b_q<n$ if
+      $q<k$. Then $[p,q]$ is an $n$-run.
+    \item[(b)] Suppose that $[p,q]$ is an $n$-run. Then $b_{p-1}<n$ if $p>0$, and $b_q<n$ if
+      $q<k$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table, def:table-run}
+  Recall from Definition~\ref{def:table} that $b_j<a_j$ and $b_j<a_{j+1}$ for every $j<k$.
+
+  (b) Let $[p,q]$ be an $n$-run. Suppose first that $p>0$ and $b_{p-1}\ge n$. Then the interval
+  $[p-1,q]$ is $n$-linked. Its long label at $p-1$ satisfies $a_{p-1}>b_{p-1}\ge n$, its short
+  label at $p-1$ is $b_{p-1}\ge n$, and its other labels are those of $[p,q]$. Maximality of
+  $[p,q]$, applied to $[p-1,q]$, gives $p-1=p$, which is impossible. Suppose next that $q<k$ and
+  $b_q\ge n$. In the same way the interval $[p,q+1]$ is $n$-linked, because $a_{q+1}>b_q\ge n$,
+  and maximality gives $q+1=q$, which is impossible.
+
+  (a) Let $[p',q']$ be an $n$-linked interval with $p'\le p$ and $q\le q'$. Suppose that $p'<p$.
+  Then $p'\le p-1<p\le q\le q'$, so $b_{p-1}\ge n$ because $[p',q']$ is $n$-linked, and this
+  contradicts the hypothesis on $b_{p-1}$. Hence $p'=p$. Suppose that $q<q'$. Then $q<q'\le k$
+  and $p'\le q<q'$, so $b_q\ge n$ because $[p',q']$ is $n$-linked, and this contradicts the
+  hypothesis on $b_q$. Hence $q'=q$.
+\end{proof}
+
+\begin{lemma}[The runs through a position]
+  \label{lem:table-run-position}
+  \lean{HomotopyHypothesis.Globular.Table.exists_run,
+    HomotopyHypothesis.Globular.Table.IsRun.eq_of_mem}
+  \leanok
+  \uses{def:table-run}
+  Let $T$ be a table of width $k$, and let $n$ be a natural number.
+  \begin{enumerate}
+    \item[(a)] Let $i\le k$ be a position with $a_i\ge n$. Then there is an $n$-run $[p,q]$ in
+      which $i$ lies.
+    \item[(b)] Let $[p,q]$ and $[p',q']$ be $n$-runs, and let $i$ be a natural number that lies in
+      both. Then $p=p'$ and $q=q'$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table, lem:table-run-ends}
+  (a) Two inductions find the ends of the run. First, by induction on $i$, there is $p\le i$ such
+  that $b_l\ge n$ for every $l$ with $p\le l<i$, and $b_{p-1}<n$ if $p>0$. For $i=0$ take $p=0$.
+  In the step from $i$ to $i+1$, take $p=i+1$ if $b_i<n$, and otherwise the number $p$ found for
+  $i$. Second, by induction on $k-i$, there is $q$ with $i\le q\le k$ such that $b_l\ge n$ for
+  every $l$ with $i\le l<q$, and $b_q<n$ if $q<k$. For $i=k$ take $q=k$. For $i<k$, take $q=i$ if
+  $b_i<n$, and otherwise the number $q$ found for $i+1$.
+
+  The interval $[p,q]$ is $n$-linked. Its short labels are at least $n$ by the two inductions. Its
+  long label at $i$ is at least $n$ by hypothesis. For $p\le l<i$ we have $a_l>b_l\ge n$, and for
+  $i<l\le q$ we have $a_l>b_{l-1}\ge n$, by Definition~\ref{def:table}. The two inductions also
+  give the hypotheses of Lemma~\ref{lem:table-run-ends}(a) on $b_{p-1}$ and $b_q$, so $[p,q]$ is an
+  $n$-run.
+
+  (b) We prove $p=p'$ by a case split on the order of $p$ and $p'$. Suppose that $p<p'$. Then
+  $p\le p'-1<p'\le i\le q$, so $b_{p'-1}\ge n$ because $[p,q]$ is $n$-linked. On the other hand
+  $b_{p'-1}<n$ by Lemma~\ref{lem:table-run-ends}(b) applied to the run $[p',q']$. The case $p'<p$
+  is the same with the two runs exchanged.
+
+  We prove $q=q'$ in the same way. Suppose that $q<q'$. Then $q<k$ and $p'\le i\le q<q'$, so
+  $b_q\ge n$ because $[p',q']$ is $n$-linked, whereas $b_q<n$ by Lemma~\ref{lem:table-run-ends}(b)
+  applied to the run $[p,q]$. The case $q'<q$ is the same with the two runs exchanged.
+\end{proof}
+
+\subsection{The run starting at a position}
+
+\begin{definition}[The end of the run from a position]
+  \label{def:table-run-end}
+  \lean{HomotopyHypothesis.Globular.Table.runEnd}
+  \leanok
+  \uses{def:table, def:table-labels-at, def:nat-search}
+  Let $T$ be a table of width $k$, and let $n$ and $p$ be natural numbers. Write $b_j$ for the
+  short label of $T$ at a natural number $j$ (Definition~\ref{def:table-labels-at}). The
+  \emph{end of the $n$-run from $p$} is the search (Definition~\ref{def:nat-search})
+  \[
+    \runend np=\natsearch Qkp,
+  \]
+  where $Q$ is the property $b_j<n$ of a natural number $j$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:table-run-end}
+  By Lemma~\ref{lem:nat-search},
+  $\runend np=\min\bigl(\{\,j : p\le j<k \text{ and } b_j<n\,\}\cup\{k\}\bigr)$: it is the
+  least $j$ with $p\le j<k$ and $b_j<n$, and it is $k$ if there is no such $j$, in particular if
+  $p\ge k$. Only short labels $b_j$ with $j<k$ enter this description, so the value $0$ that
+  Definition~\ref{def:table-labels-at} gives to the short labels past the width plays no role.
+  Lemma~\ref{lem:table-run-end}(a) reads $a_p$ and $b_{p-1}$ at natural numbers in the same way,
+  which agrees with the labels of $T$ because $p\le k$.
+\end{remark}
+
+\begin{lemma}[The run starting at a position]
+  \label{lem:table-run-end}
+  \lean{HomotopyHypothesis.Globular.Table.isRun_runEnd,
+    HomotopyHypothesis.Globular.Table.IsRun.eq_runEnd}
+  \leanok
+  \uses{def:table-run, def:table-run-end, def:table-labels-at}
+  Let $T$ be a table of width $k$, and let $n$ be a natural number. Write $a_i$ and $b_j$ for the
+  long and the short labels of $T$ at natural numbers $i$ and $j$
+  (Definition~\ref{def:table-labels-at}).
+  \begin{enumerate}
+    \item[(a)] Let $p\le k$ be a position with $a_p\ge n$, and suppose that $b_{p-1}<n$ if $p>0$.
+      Then $[p,\runend np]$ is an $n$-run.
+    \item[(b)] Let $p$ and $q$ be natural numbers such that $[p,q]$ is an $n$-run. Then
+      $q=\runend np$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table, def:table-run-end, lem:table-run-ends, lem:nat-search}
+  Let $p\le k$ and write $e=\runend np$. By Lemma~\ref{lem:nat-search}(a), applied to the search
+  of Definition~\ref{def:table-run-end}, the number $e$ has the following three properties:
+  \begin{enumerate}
+    \item[(i)] the inequalities $p\le e\le k$ hold;
+    \item[(ii)] every $j$ with $p\le j<e$ satisfies $b_j\ge n$;
+    \item[(iii)] if $e<k$, then $b_e<n$.
+  \end{enumerate}
+  By Lemma~\ref{lem:nat-search}(b), it is the only natural number with these properties.
+
+  (a) The interval $[p,e]$ is $n$-linked. Indeed, $p\le e\le k$ by (i), the long label $a_p$ is at
+  least $n$ by hypothesis, every long label $a_i$ with $p<i\le e$ satisfies $a_i>b_{i-1}\ge n$ by
+  Definition~\ref{def:table} and (ii), and the short labels are at least $n$ by (ii). The
+  hypothesis on $b_{p-1}$ and property (iii) are the remaining hypotheses of
+  Lemma~\ref{lem:table-run-ends}(a), which shows that $[p,e]$ is an $n$-run.
+
+  (b) Let $[p,q]$ be an $n$-run. Then $p\le q\le k$, so $q$ has property (i), and it has property
+  (ii) because $[p,q]$ is $n$-linked. It has property (iii) by Lemma~\ref{lem:table-run-ends}(b).
+  By the uniqueness shown above, $q=e$.
+\end{proof}
+
+\subsection{Chains}
+
+\begin{definition}[Chains]
+  \label{def:table-run-chain}
+  \lean{HomotopyHypothesis.Globular.Table.InChain}
+  \leanok
+  \uses{def:table-cells}
+  Let $T$ be a table of width $k$, and let $n$, $p$ and $q$ be natural numbers. The
+  \emph{$n$-chain} of the interval $[p,q]$ is the set of $n$-cells
+  \[
+    \chainof npq=\bigl\{\,\thzcl{\zlong i}y : i\le k,\ p\le i\le q \text{ and }
+    y\in\Hom_{\Glob}(\D n,\D{a_i})\,\bigr\}\subseteq\gs T_n .
+  \]
+\end{definition}
+
+\begin{remark}
+  \label{rem:table-run-chain-disks}
+  The elements of an $n$-chain are main disks and their faces. Let $i\le k$ be a position and
+  $y\colon\D n\to\D{a_i}$ a morphism of $\Glob$. Then $n\le a_i$ by
+  Lemma~\ref{lem:globe-hom-descend}, and $\thzcl{\zlong i}y=\modres y{\mdisk i}$ by
+  Lemma~\ref{lem:table-main-disk-restrict}. If $a_i=n$, then $y=\id_n$ by
+  Lemma~\ref{lem:globe-hom}(1), so the cell is $\mdisk i$. If $a_i>n$, then
+  $y=\varepsilon_{n,a_i}$ for a label $\varepsilon$, by Definition~\ref{def:globe-kind} and
+  Lemma~\ref{lem:globe-hom}(2), so the cell is $\src_n(\mdisk i)$ or $\tgt_n(\mdisk i)$. Hence
+  $\chainof npq$ consists of the main disks $\mdisk i$ with $a_i=n$ and the cells
+  $\src_n(\mdisk i)$ and $\tgt_n(\mdisk i)$ with $a_i>n$, for the positions $i$ that lie in
+  $[p,q]$. The definition is made for every interval, but it is used for runs. The $n$-chain of an
+  interval is unrelated to the chains of Definition~\ref{def:chain}.
+\end{remark}
+
+\begin{lemma}[Faces below dimension $n$ along an $n$-linked interval]
+  \label{lem:table-run-faces}
+  \lean{HomotopyHypothesis.Globular.Table.IsLinked.gsFace_disk_eq,
+    HomotopyHypothesis.Globular.Table.IsLinked.gsFace_inChain_eq_disk,
+    HomotopyHypothesis.Globular.Table.IsLinked.gsFace_inChain_eq}
+  \leanok
+  \uses{def:table-run, def:table-run-chain, def:table-main-disk, def:gs-faces, def:table-globular-set}
+  Let $T$ be a table, let $n$, $p$ and $q$ be natural numbers such that $[p,q]$ is $n$-linked,
+  and let $\varepsilon\in\{\sigmaf,\tauf\}$ be a label.
+  \begin{enumerate}
+    \item[(a)] For every $j<n$ and all natural numbers $i$ and $i'$ that lie in $[p,q]$,
+      \[
+        \modres{\varepsilon_{j,a_i}}{\mdisk i}=\modres{\varepsilon_{j,a_{i'}}}{\mdisk{i'}}.
+      \]
+    \item[(b)] For every $x\in\chainof npq$ and every $m<n$,
+      \[
+        \modres{\varepsilon_{m,n}}x=\modres{\varepsilon_{m,a_p}}{\mdisk p}.
+      \]
+    \item[(c)] For all $x,x'\in\chainof npq$ and every $m<n$,
+      \[
+        \modres{\varepsilon_{m,n}}x=\modres{\varepsilon_{m,n}}{x'}.
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-reps, def:table-globular-set, def:table-main-disk, def:table-run-chain,
+    lem:globe-comp-face, lem:globe-hom-descend, lem:globe-laws}
+  The faces in the statement are defined, because $j<n\le a_i$ and $m<n\le a_p$ for the numbers
+  involved: the long labels in $[p,q]$ are at least $n$ because $[p,q]$ is $n$-linked, and for
+  $x=\thzcl{\zlong i}y\in\chainof npq$ the existence of $y\colon\D n\to\D{a_i}$ gives $n\le a_i$
+  by Lemma~\ref{lem:globe-hom-descend}. The proof has three steps.
+
+  First, we cross one short label. Let $l<k$, let $j<b_l$, and let $\varepsilon$ be a label.
+  By the gluing relation of Definition~\ref{def:table-reps}, the representative
+  $(\zshort l,\varepsilon_{j,b_l})$ is related to
+  $(\zlong l,\sigmaf_{b_l,a_l}\circ\varepsilon_{j,b_l})$ and to
+  $(\zlong{l+1},\tauf_{b_l,a_{l+1}}\circ\varepsilon_{j,b_l})$. By
+  Lemma~\ref{lem:globe-comp-face}, these composites are $\varepsilon_{j,a_l}$ and
+  $\varepsilon_{j,a_{l+1}}$, and therefore
+  \begin{equation}
+    \label{eq:tablecells-run-step}
+    \thzcl{\zlong l}{\varepsilon_{j,a_l}}=\thzcl{\zlong{l+1}}{\varepsilon_{j,a_{l+1}}} .
+  \end{equation}
+
+  Second, we walk along the interval. Let $j<n$. We show by induction on $i$ that
+  $\thzcl{\zlong i}{\varepsilon_{j,a_i}}=\thzcl{\zlong p}{\varepsilon_{j,a_p}}$ for every $i$ in
+  $[p,q]$. For $i=p$ there is nothing to prove. For $p\le i<q$, the short label $b_i$ is at least
+  $n$ because $[p,q]$ is $n$-linked, so $j<b_i$, and~\eqref{eq:tablecells-run-step} with $l=i$
+  carries the equation from $i$ to $i+1$.
+
+  Third, we compute the faces of cells at long vertices. For a position $i$, a morphism
+  $y\colon\D c\to\D{a_i}$ and $m<c$, restriction in $\gs T$ (Definition~\ref{def:table-globular-set})
+  and Lemma~\ref{lem:globe-comp-face} give
+  $\modres{\varepsilon_{m,c}}{\thzcl{\zlong i}y}=\thzcl{\zlong i}{y\circ\varepsilon_{m,c}}
+  =\thzcl{\zlong i}{\varepsilon_{m,a_i}}$. For $c=a_i$ and $y=\id_{a_i}$ this reads
+  $\modres{\varepsilon_{m,a_i}}{\mdisk i}=\thzcl{\zlong i}{\varepsilon_{m,a_i}}$, by
+  Definition~\ref{def:table-main-disk} and the unit law of Lemma~\ref{lem:globe-laws}.
+
+  Part (a) follows from the third step at $i$ and at $i'$, together with the second step. For (b),
+  write $x=\thzcl{\zlong i}y$ with $i$ in $[p,q]$ and $y\colon\D n\to\D{a_i}$, as
+  Definition~\ref{def:table-run-chain} allows. The third step gives
+  $\modres{\varepsilon_{m,n}}x=\thzcl{\zlong i}{\varepsilon_{m,a_i}}$, the second step identifies
+  this cell with $\thzcl{\zlong p}{\varepsilon_{m,a_p}}$, and the third step identifies the
+  latter with $\modres{\varepsilon_{m,a_p}}{\mdisk p}$. Part (c) follows from (b) applied to $x$
+  and to $x'$. The formalization proves (c) without passing through (b): the third step writes the
+  two faces as $\thzcl{\zlong i}{\varepsilon_{m,a_i}}$ and $\thzcl{\zlong{i'}}{\varepsilon_{m,a_{i'}}}$,
+  and the second step identifies both with $\thzcl{\zlong p}{\varepsilon_{m,a_p}}$.
+\end{proof}
+
+\begin{lemma}[Every cell lies in the chain of exactly one run]
+  \label{lem:table-run-cells}
+  \lean{HomotopyHypothesis.Globular.Table.exists_run_of_cell,
+    HomotopyHypothesis.Globular.Table.IsRun.eq_of_inChain,
+    HomotopyHypothesis.TableCells.existsUnique_run_of_cell}
+  \leanok
+  \uses{def:table-run, def:table-run-chain}
+  Let $T$ be a table, let $n$ be a natural number, and let $x\in\gs T_n$.
+  \begin{enumerate}
+    \item[(a)] There is an $n$-run $[p,q]$ with $x\in\chainof npq$.
+    \item[(b)] Let $[p,q]$ and $[p',q']$ be $n$-runs with $x\in\chainof npq$ and
+      $x\in\chainof n{p'}{q'}$. Then $p=p'$ and $q=q'$.
+    \item[(c)] There is exactly one $n$-run $[p,q]$ with $x\in\chainof npq$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-cell-main-disk, lem:globe-hom-descend, lem:table-run-position,
+    lem:table-run-ends, def:table-cell-slot, def:table-run-chain}
+  (a) By Lemma~\ref{lem:table-cell-main-disk}(a), $x=\thzcl{\zlong i}y$ for a position $i\le k$
+  and a morphism $y\colon\D n\to\D{a_i}$. Lemma~\ref{lem:globe-hom-descend} gives $n\le a_i$, so
+  Lemma~\ref{lem:table-run-position}(a) gives an $n$-run $[p,q]$ in which $i$ lies, and
+  $x\in\chainof npq$ by Definition~\ref{def:table-run-chain}.
+
+  (b) First we prove a claim. Let $i\le i'\le k$ be positions, and let $y\colon\D n\to\D{a_i}$ and
+  $y'\colon\D n\to\D{a_{i'}}$ satisfy $\thzcl{\zlong i}y=\thzcl{\zlong{i'}}{y'}$. Then
+  $b_l\ge n$ for every $l$ with $i\le l<i'$. To see this, compare slots
+  (Definition~\ref{def:table-cell-slot}). The two representatives define the same cell, so
+  \[
+    \slotpos ni+\slotbit y=\slotpos n{i'}+\slotbit{y'} .
+  \]
+  Suppose that $b_l<n$ for some $l$ with $i\le l<i'$. Then $\lvlwt n{b_l}=2$. The slot
+  $\slotpos nh$ of a position is a sum of weights, so it increases weakly with $h$, and therefore
+  $\slotpos n{i'}\ge\slotpos n{l+1}=\slotpos nl+2\ge\slotpos ni+2$. Since source
+  bits are $0$ or $1$, it follows that
+  $\slotpos ni+\slotbit y\le\slotpos ni+1<\slotpos n{i'}\le\slotpos n{i'}+\slotbit{y'}$, which
+  contradicts the displayed equation.
+
+  Now write $x=\thzcl{\zlong i}y=\thzcl{\zlong{i'}}{y'}$ with $i$ in $[p,q]$ and $i'$ in
+  $[p',q']$, as Definition~\ref{def:table-run-chain} allows, and split on the order of $i$ and
+  $i'$. Suppose that $i\le i'$. If $q<i'$, then $q<k$, so $b_q<n$ by
+  Lemma~\ref{lem:table-run-ends}(b) applied to $[p,q]$, while the claim with $l=q$ gives
+  $b_q\ge n$, because $i\le q<i'$. Hence $i'\le q$, so $i'$ lies in both runs, and
+  Lemma~\ref{lem:table-run-position}(b) gives $p=p'$ and $q=q'$. The case $i'\le i$ is the same
+  with the two runs exchanged.
+
+  (c) Existence is (a), and uniqueness is (b).
+
+  The proof of (b) uses only that the slot of a cell does not depend on its representative, not
+  that slots determine cells.
+\end{proof}
+
+\begin{lemma}[A main disk lies in its own chain]
+  \label{lem:table-disk-chain}
+  \lean{HomotopyHypothesis.Globular.Table.disk_inChain}
+  \leanok
+  \uses{def:table-run-chain, def:table-main-disk}
+  Let $T$ be a table of width $k$, and let $p\le k$ be a position. Then
+  $\mdisk p\in\chainof{a_p}pp$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-main-disk, def:table-run-chain}
+  The main disk is $\mdisk p=\thzcl{\zlong p}{\id_{a_p}}$ by Definition~\ref{def:table-main-disk},
+  and $p$ lies in $[p,p]$, so $\mdisk p\in\chainof{a_p}pp$ by
+  Definition~\ref{def:table-run-chain}.
+\end{proof}
+
+\begin{lemma}[The two kinds of linked intervals]
+  \label{lem:table-run-kinds}
+  \lean{HomotopyHypothesis.Globular.Table.IsLinked.lt_long,
+    HomotopyHypothesis.Globular.Table.IsLinked.eq_or_lt_long,
+    HomotopyHypothesis.Globular.Table.inChain_eq_of_dim_eq}
+  \leanok
+  \uses{def:table-run, def:table-run-chain}
+  Let $T$ be a table of width $k$, and let $n$ be a natural number.
+  \begin{enumerate}
+    \item[(a)] Let $[p,q]$ be an $n$-linked interval with $p<q$. Then $a_i>n$ for every $i$ that
+      lies in $[p,q]$.
+    \item[(b)] Let $[p,q]$ be an $n$-linked interval. Either $p=q$ and $a_p=n$, or $a_i>n$ for
+      every $i$ that lies in $[p,q]$.
+    \item[(c)] Let $p\le k$ be a position with $a_p=n$. Then the set $\chainof npp$ has at most
+      one element.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table, def:table-run, def:table-run-chain, lem:globe-hom}
+  (a) Let $i$ lie in $[p,q]$, and split on whether $i<q$ or $i=q$. If $i<q$, then $p\le i<q$, so
+  $b_i\ge n$ because $[p,q]$ is $n$-linked, and $a_i>b_i$ by Definition~\ref{def:table}. If $i=q$,
+  then $p\le q-1<q$ because $p<q$, so $b_{q-1}\ge n$, and $a_q>b_{q-1}$ by
+  Definition~\ref{def:table}.
+
+  (b) If $p<q$, the second alternative holds by (a). If $p=q$, then $p$ is the only number in
+  $[p,q]$, and $a_p\ge n$ because $[p,q]$ is $n$-linked. Either $a_p=n$, which is the first
+  alternative, or $a_p>n$, which is the second.
+
+  (c) The only number in $[p,p]$ is $p$, so by Definition~\ref{def:table-run-chain} every element
+  of $\chainof npp$ has the form $\thzcl{\zlong p}y$ with $y\colon\D n\to\D{a_p}$. Since $a_p=n$,
+  Lemma~\ref{lem:globe-hom}(1) shows that $y=\id_n$. Hence every element of $\chainof npp$ is
+  equal to $\thzcl{\zlong p}{\id_n}$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:table-disk-chain}
+  Lemma~\ref{lem:table-disk-chain} and Lemma~\ref{lem:table-run-kinds}(c), applied with
+  $n=a_p$, show that $\chainof{a_p}pp=\{\mdisk p\}$. Together with
+  Lemma~\ref{lem:table-run-kinds}(b) this describes the runs that contain a main disk of their own
+  dimension. If an $n$-run $[p,q]$ has a position $i$ with $a_i=n$, then the second alternative
+  of Lemma~\ref{lem:table-run-kinds}(b) fails, so $p=q$ and $a_p=n$, and the $n$-chain of the run
+  is $\{\mdisk p\}$. In the formalization the set of $a_p$-cells and the set of $n$-cells of
+  $\gs T$ are indexed by the numbers $a_p$ and $n$ themselves, and a proof of the equation
+  $a_p=n$ does not make them the same set. The statement $\chainof npp=\{\mdisk p\}$ therefore
+  cannot be written there, and the two lemmas replace it.
+\end{remark}
+
+\subsection{The run of a cell}
+
+\begin{definition}[The run of a cell]
+  \label{def:table-cell-run}
+  \lean{HomotopyHypothesis.Globular.Table.runStart}
+  \leanok
+  \uses{def:table-run, def:table-run-chain}
+  Let $T$ be a table, let $n$ be a natural number, and let $x\in\gs T_n$. The \emph{run of $x$} is
+  the $n$-run $[p,q]$ with $x\in\chainof npq$, and its first position $p$ is written
+  $\runstart x$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-run-cells}
+  By Lemma~\ref{lem:table-run-cells}(c), there is exactly one $n$-run whose $n$-chain contains
+  $x$, so the run of $x$ and its first position $\runstart x$ are well defined.
+\end{proof}
+
+\begin{remark}
+  \label{rem:table-cell-run-choice}
+  The formalization defines $\runstart x$ as the first position of an $n$-run whose $n$-chain
+  contains $x$, extracted with the axiom of choice from the existence statement of
+  Lemma~\ref{lem:table-run-cells}(a). By Lemma~\ref{lem:table-run-cells}(b) every such run has the
+  same first position, so the value does not depend on the extraction; part (b) of
+  Lemma~\ref{lem:table-cell-run} records this. The last position of the run is not extracted. It
+  is $\runend n{\runstart x}$, by Lemma~\ref{lem:table-cell-run}(a).
+\end{remark}
+
+\begin{lemma}[The run of a cell, characterized]
+  \label{lem:table-cell-run}
+  \lean{HomotopyHypothesis.Globular.Table.isRun_runStart,
+    HomotopyHypothesis.Globular.Table.inChain_runStart,
+    HomotopyHypothesis.Globular.Table.runStart_eq_of_inChain}
+  \leanok
+  \uses{def:table-cell-run, def:table-run-end}
+  Let $T$ be a table, let $n$ be a natural number, and let $x\in\gs T_n$.
+  \begin{enumerate}
+    \item[(a)] The interval $[\runstart x,\runend n{\runstart x}]$ is an $n$-run, and
+      $x\in\chainof n{\runstart x}{\runend n{\runstart x}}$.
+    \item[(b)] Let $[p,q]$ be an $n$-run with $x\in\chainof npq$. Then $\runstart x=p$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-cell-run, lem:table-run-end, lem:table-run-cells}
+  By Definition~\ref{def:table-cell-run}, there is a natural number $q_0$ such that
+  $[\runstart x,q_0]$ is an $n$-run and $x\in\chainof n{\runstart x}{q_0}$. In the
+  formalization the existence of $q_0$ is a lemma about $\runstart x$, and no value of $q_0$ is
+  extracted (Remark~\ref{rem:table-cell-run-choice}).
+
+  (a) Lemma~\ref{lem:table-run-end}(b), applied to the run $[\runstart x,q_0]$, gives
+  $q_0=\runend n{\runstart x}$, and both assertions follow.
+
+  (b) Lemma~\ref{lem:table-run-cells}(b), applied to the runs $[\runstart x,q_0]$ and $[p,q]$,
+  gives $\runstart x=p$.
+\end{proof}

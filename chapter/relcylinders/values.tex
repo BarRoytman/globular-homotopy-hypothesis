@@ -1,0 +1,768 @@
+\section{Properties of values}
+\label{sec:relcylinders-values}
+
+% Lean: HomotopyHypothesis/RelativeCylinder/ValuesNatural.lean, ValuesMono.lean,
+% ValuesPullbackSteps.lean, ValuesPullback.lean, ValuesDefined.lean, ValuesAlong.lean,
+% SubPairRestrict.lean and SubPairs.lean.
+% Hypothesis ledger: blueprint/ledger/relcylinders-values.md.
+
+This section shows how the values of a cylinder datum of a pair behave under morphisms of models,
+under enlarging the filler set, along the morphisms $\cylmor u$, under morphisms of pairs and on
+sub-pairs. It proves that a datum is compatible at a generated cell once it is compatible at the
+members, and it determines, for a consistent filler set and a compatible datum, the cells at which a
+value is defined: those at whose occurrences the filler set is defined.
+
+The pairs are pairs relative to a model (Definition~\ref{def:complex-pair}). Most proofs below are
+inductions on the cells of a complex $Z$ relative to a model $B$, with base map $i\colon B\to Z$,
+over its base (Lemma~\ref{lem:relative-cell-induction}). For a pair $(Z,A)$ the old cells $i(b)$ lie
+in $\subon ZA$ (Lemma~\ref{lem:submodel-on-generators}(2)), where no cylinder datum has a value
+(Lemma~\ref{lem:pair-values-unfold}(a)); so the step at an old cell is immediate, and we do not
+mention it again. The proofs that induct on the cells of a representable complex use
+Lemma~\ref{lem:presented-cell-induction}.
+
+Recall from Definition~\ref{def:pair-compatible} that a cylinder datum $d=(f_0,f_1,x)$ for a pair
+$(Z,A)$ is compatible at a cell $z$ of $Z$ and its faces, relative to a filler set $\Phi$, if the
+values of $d$ relative to $\Phi$ are compatible with $d$ (Definition~\ref{def:family-compatible-at})
+at $z$, when $z$ lies outside $\subon ZA$, and at every face $\src_i(z)$, $\tgt_i(z)$, $i<\dim z$,
+that lies outside $\subon ZA$. Let $T'$ be a table, $u\colon\trep{T'}\to Z$ a morphism of models and $S'$ a marking of $T'$ with
+$S'=\tpre u{\subon ZA}$, and suppose that $d$ is compatible at $u(e)$ and its faces for every mark
+$e$ of $S'$. Then the morphism $\cylmor u\colon\relcyl{T',S'}\to Y$ is the lift of the datum pulled
+back along $u$ with the values of $d$ (Definitions~\ref{def:datum-pullback}
+and~\ref{def:pair-compatible}); when two data are present we say with which one it is formed. For a
+marking $S$ of a table $T$, $\pairdat{\relcyl S}$ is the datum of $\relcyl{T,S}$ as a datum for the
+pair $(\trep T,\tidx S)$, whose values are the canonical cells (Definition~\ref{def:canonical-cells}).
+
+\subsection{Morphisms of models and larger filler sets}
+
+\begin{lemma}[Compatibility at one cell under morphisms of models]
+  \label{lem:family-compatible-natural}
+  \lean{HomotopyHypothesis.Globular.FillerSet.isCompatibleAt_map_of}
+  \leanok
+  \uses{def:presented-extension, def:composition-operations, def:complex-pair,
+    def:pair-cylinder-datum, def:family-compatible-at, def:iterated-face, def:model-cat}
+  Let $\Theta$ be a globular extension, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $B$ a model of $\gext E$, $(Z,A)$ a pair
+  over $\gext E$ relative to $B$, $Y$ and $Y'$ models of $\gext E$, $d$ a cylinder datum for $(Z,A)$
+  in $Y$ and $g\colon Y\to Y'$ a morphism of models. Let $y$ be a $k$-cell of $Z$ outside
+  $\subon ZA$, and let $V$ and $V'$ be partial families of cells of $Y$ and of $Y'$
+  (Definition~\ref{def:family-compatible-at}). Suppose that $V$ is compatible with $d$ at $y$ and at
+  every proper face of $y$ outside $\subon ZA$, and that $V'(y')=g(V(y'))$ whenever $V$ is defined
+  at $y'$, for $y'$ equal to $y$ or to a proper face of $y$. Then $V'$ is compatible with
+  $\dimg gd$ at $y$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:conjugate-natural, lem:pair-cylinder-datum, lem:iterated-face-face}
+  Write $d=(f_0,f_1,x)$, and let $\tilde V$ and $\tilde V'$ be the extensions of $V$ and $V'$ by
+  identity cells, for $d$ and for $\dimg gd$. Since $V$ is compatible with $d$ at $y$, the cell
+  $V(y)$ is defined and $V(y)\colon\cnjf{f_0(y)}{\tilde V}\Rightarrow f_1(y)$. By hypothesis
+  $V'(y)=g(V(y))$, and since $g$ commutes with faces (Lemma~\ref{lem:iterated-face-face}(2)),
+  \[
+    V'(y)\colon g\bigl(\cnjf{f_0(y)}{\tilde V}\bigr)\Rightarrow g(f_1(y)).
+  \]
+  Apply Lemma~\ref{lem:conjugate-natural} to $g$, the bottom $f_0$ and the top $f_1$, the family
+  $\tilde V$, the $k$-cell $y$ of $Z$, the cell $f_0(y)$ and the family $\tilde V'$, with all bounds
+  equal to $k$. The bottom
+  and the top agree on $\subon ZA$ (Lemma~\ref{lem:pair-cylinder-datum}(a)). Condition~(i) is the
+  compatibility of $V$ with $d$ at the proper faces of $y$ outside $\subon ZA$. Condition~(ii)
+  holds because $f_0$ commutes with faces. Condition~(iii) holds because $V$ is defined at these
+  faces, so that $\tilde V'(y')=V'(y')=g(V(y'))=g(\tilde V(y'))$ there. Hence
+  $g(\cnjf{f_0(y)}{\tilde V})=\cnjf{g(f_0(y))}{\tilde V'}$. Since $g(f_0(y))$ and $g(f_1(y))$ are
+  the bottom and the top of $\dimg gd$ at $y$, the family $V'$ is compatible with $\dimg gd$ at $y$.
+\end{proof}
+
+\begin{lemma}[Values under morphisms of models]
+  \label{lem:values-natural}
+  \lean{HomotopyHypothesis.Globular.FillerSet.value_map,
+    HomotopyHypothesis.Globular.FillerSet.isCompatibleAtFaces_map,
+    HomotopyHypothesis.Globular.FillerSet.cylMor_map}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:complex-pair, def:pair-cylinder-datum, def:pair-values, def:pair-compatible,
+    def:table-preimage, def:table-marking, def:table-representable,
+    def:chosen-relative-cylinder, def:model-cat}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$, $Y$ and $Y'$ models of
+  $\gext E$, $d$ a cylinder datum for $(Z,A)$ in $Y$, and $g\colon Y\to Y'$ a morphism of models.
+  Values are relative to $\Phi$, and $\dimg gd$ is the image of $d$ under $g$.
+  \begin{enumerate}
+    \item[(a)] Let $z$ be a $k$-cell of $Z$ and $v$ a $(k+1)$-cell of $Y$. If $\dval dz$ is
+      defined and equals $v$, then the value of $\dimg gd$ at $z$ is defined and equals $g(v)$.
+    \item[(b)] Let $z$ be a cell of $Z$. If $d$ is compatible at $z$ and its faces, then $\dimg gd$
+      is compatible at $z$ and its faces.
+    \item[(c)] Let $T'$ be a table, $u\colon\trep{T'}\to Z$ a morphism of models and $S'$ a
+      marking of $T'$ with $S'=\tpre u{\subon ZA}$, and suppose that $d$ is compatible at $u(e)$ and
+      its faces for every mark $e$ of $S'$, and let $c\colon\relcyl{T',S'}\to Y$ be the morphism
+      $\cylmor u$ formed with $d$. Then $\dimg gd$ is compatible at $u(e)$ and its faces for every
+      mark $e$ of $S'$, and
+      \[
+        g\circ c=c',
+      \]
+      where $c'\colon\relcyl{T',S'}\to Y'$ is the morphism $\cylmor u$ formed with $\dimg gd$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:family-compatible-natural, lem:iterated-face-face, lem:relative-cell-induction,
+    lem:pair-values-unfold, lem:submodel-on-generators, lem:marking-relative-cylinder,
+    lem:marking-cylinder-datum}
+  \emph{Step 1: part (a).} By induction on the cells of $Z$ over the base
+  (Lemma~\ref{lem:relative-cell-induction}). If $z$ lies in $\subon ZA$ it has no value
+  (Lemma~\ref{lem:pair-values-unfold}(a)); this covers an attached cell $z_a$ with $a\in A$, which
+  lies in $\subon ZA$ (Lemma~\ref{lem:submodel-on-generators}(3)). If $z=z_a$ with $a\notin A$, its
+  value is the component $x_a$, and the component of $\dimg gd$ at $a$ is $g(x_a)$
+  (Lemma~\ref{lem:pair-values-unfold}(b)). Let $z=\gcell Xu$ be generated, outside $\subon ZA$, with
+  $X\in\pgen Tn$, and $S=\tpre u{\subon ZA}$. By Lemma~\ref{lem:pair-values-unfold}(c), $\Phi$ is
+  defined at $(X,S)$, the values of $d$ are compatible with $d$ at $u(e)$ for every mark $e$ of $S$,
+  and $v=\cylmor u(\Phi(X,S))$. The faces of $u(e)$ are the cells $u(e')$ for the faces $e'$ of $e$
+  (Lemma~\ref{lem:iterated-face-face}(2)),
+  and those outside $\subon ZA$ are those with $e'$ a mark; all of them are members of $z$. The
+  induction hypothesis at these members and Lemma~\ref{lem:family-compatible-natural} show that the
+  values of $\dimg gd$ are compatible with $\dimg gd$ at every $u(e)$, so the value of $\dimg gd$ at
+  $z$ is defined. The datum pulled
+  back along $u$ from $\dimg gd$ has bottom $gf_0u$, top $gf_1u$ and, by the induction hypothesis,
+  middle cell $g(\dval d{u(e)})$ at a mark $e$: it is the image under $g$ of the datum pulled back
+  from $d$. The morphism $g\circ\cylmor u$ carries the datum of $\relcyl{T,S}$ to that image, since
+  $\cylmor u$ carries it to the pulled-back datum and $g$ carries that datum to its image
+  (Lemma~\ref{lem:marking-cylinder-datum}(b)). So it is the lift $\cylmor u$ formed with
+  $\dimg gd$ by the uniqueness of lifts (Lemma~\ref{lem:marking-relative-cylinder}). Applied to $\Phi(X,S)$, this gives the value $g(v)$.
+
+  \emph{Step 2: parts (b) and (c).} For~(b), apply Lemma~\ref{lem:family-compatible-natural} with
+  $V$ and $V'$ the values of $d$ and of $\dimg gd$, at $z$ and at each proper face of $z$ outside
+  $\subon ZA$; the proper faces of a face of $z$ are faces of $z$, and the hypothesis
+  $V'(y')=g(V(y'))$ is part~(a). The first assertion
+  of~(c) is~(b) at the cells $u(e)$. For the equation, the datum pulled back along $u$ from $\dimg
+  gd$ is the image under $g$ of the one pulled back from $d$: its middle cell at a mark $e$ is the
+  value of $\dimg gd$ at $u(e)$, which is $g$ of the value of $d$ there by~(a), the latter being
+  defined by the hypothesis on $u$. As in Step~1, $g\circ c$ carries the datum of $\relcyl{T',S'}$
+  to it, so $g\circ c=c'$ by Lemma~\ref{lem:marking-relative-cylinder}.
+\end{proof}
+
+\begin{corollary}[Images of compatible data]
+  \label{cor:compatible-image}
+  \lean{HomotopyHypothesis.Globular.FillerSet.isCompatible_map}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:complex-pair, def:pair-cylinder-datum, def:pair-compatible, def:model-cat}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$, $B$ a
+  model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$, $Y$ and $Y'$ models of
+  $\gext E$, $d$ a cylinder datum for $(Z,A)$ in $Y$, and $g\colon Y\to Y'$ a morphism of models. If
+  $d$ is compatible relative to $\Phi$, then so is $\dimg gd$.
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{lem:values-natural}
+  Compatibility is compatibility at $z_a$ and its faces for every index $a\notin A$; apply
+  Lemma~\ref{lem:values-natural}(b) at each of these cells.
+\end{proof}
+
+\begin{lemma}[Values relative to a larger filler set]
+  \label{lem:values-mono}
+  \lean{HomotopyHypothesis.Globular.FillerSet.value_mono,
+    HomotopyHypothesis.Globular.FillerSet.isCompatibleAtFaces_mono}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:complex-pair, def:pair-cylinder-datum, def:pair-values, def:pair-compatible}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, and $\Phi$, $\Phi'$ filler sets on
+  $\gext E$ with $\Phi\le\Phi'$. Let $B$ be a model of $\gext E$, $(Z,A)$ a pair over $\gext E$
+  relative to $B$, $Y$ a model of $\gext E$ and $d$ a cylinder datum for $(Z,A)$ in $Y$.
+  \begin{enumerate}
+    \item[(a)] Let $z$ be a $k$-cell of $Z$ and $v$ a $(k+1)$-cell of $Y$. If the value of $d$
+      at $z$ relative to $\Phi$ is defined and equals $v$, then the value of $d$ at $z$ relative to
+      $\Phi'$ is defined and equals $v$.
+    \item[(b)] Let $z$ be a cell of $Z$. If $d$ is compatible at $z$ and its faces relative to
+      $\Phi$, then $d$ is compatible at $z$ and its faces relative to $\Phi'$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{cor:family-compatible-transport, lem:relative-cell-induction, lem:pair-values-unfold,
+    lem:submodel-on-generators, lem:iterated-face-face}
+  \emph{Step 1: one cell.} Let $y$ be a cell of $Z$ outside $\subon ZA$ such that the values
+  relative to $\Phi$ are compatible with $d$ at $y$ and defined at every proper face of $y$ outside
+  $\subon ZA$, and such that the values relative to $\Phi'$ agree with them at $y$ and at these
+  faces. Then the values relative to $\Phi'$ are compatible with $d$ at $y$, by
+  Corollary~\ref{cor:family-compatible-transport} with $j$ the identity of $Z$ and $d'=d$.
+
+  \emph{Step 2: part (a).} By induction on the cells of $Z$ over the base
+  (Lemma~\ref{lem:relative-cell-induction}). Cells of $\subon ZA$ have no value, among them the
+  attached cells $z_a$ with $a\in A$ (Lemma~\ref{lem:submodel-on-generators}(3)), and at an
+  attached cell $z_a$ with $a\notin A$ both values are the component $x_a$
+  (Lemma~\ref{lem:pair-values-unfold}(a), (b)). Let $z=\gcell Xu$ be generated, outside $\subon ZA$,
+  with value $v$ relative to $\Phi$, and $S=\tpre u{\subon ZA}$. By
+  Lemma~\ref{lem:pair-values-unfold}(c), $\Phi(X,S)$ is defined, the values relative to $\Phi$ are
+  compatible with $d$ at $u(e)$ for every mark $e$ of $S$, and $v=\cylmor u(\Phi(X,S))$. Since
+  $\Phi\le\Phi'$, the filler set $\Phi'$ takes the same value at $(X,S)$. The faces of a member
+  $u(e)$ are the members $u(e')$ at the faces $e'$ of $e$, since $u$ and the generating cells
+  commute with faces (Lemma~\ref{lem:iterated-face-face}(2)). The induction hypothesis at the
+  members $u(e)$ and at their faces, with Step~1, shows that the values relative to $\Phi'$
+  are compatible with $d$ at every $u(e)$. The two data pulled back along $u$ have the same bottom,
+  top and middle cells, by the induction hypothesis, so the two morphisms $\cylmor u$ are equal, and
+  the value at $z$ relative to $\Phi'$ is $v$ by Lemma~\ref{lem:pair-values-unfold}(c).
+
+  \emph{Step 3: part (b).} Apply Step~1 at $z$ and at each proper face of $z$ outside $\subon ZA$;
+  part~(a) gives the agreement of the values, and the proper faces of a face of $z$ are faces of
+  $z$, at which the values relative to $\Phi$ are defined by the hypothesis.
+\end{proof}
+
+\begin{corollary}[Fillers relative to a larger filler set]
+  \label{cor:filler-mono}
+  \lean{HomotopyHypothesis.Globular.FillerSet.IsFiller.mono,
+    HomotopyHypothesis.Globular.FillerSet.isConsistent_of_le}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:filler-relative, def:consistent-filler-set, def:chosen-relative-cylinder}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, and $\Phi$, $\Phi'$ filler sets on
+  $\gext E$ with $\Phi\le\Phi'$.
+  \begin{enumerate}
+    \item[(a)] Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$, $S$ a marking of $T$ and $y$ an
+      $(n+2)$-cell of $\relcyl{T,S}$. If $y$ is a filler of $(X,S)$ relative to $\Phi$, then $y$ is
+      a filler of $(X,S)$ relative to $\Phi'$.
+    \item[(b)] Suppose that $\Phi$ is consistent, and that for every marked generator $(X,S)$ at
+      which $\Phi'$ is defined and $\Phi$ is not, the cell $\Phi'(X,S)$ is a filler of $(X,S)$
+      relative to $\Phi'$. Then $\Phi'$ is consistent.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{lem:values-mono, lem:conjugate-congr}
+  (a) The datum $\pairdat{\relcyl S}$ is compatible relative to $\Phi$ at every proper face of $\outp X$
+  outside $\tgensub S$ and its faces, hence relative to $\Phi'$ (Lemma~\ref{lem:values-mono}(b)). At
+  these faces the canonical cells relative to $\Phi$ are defined, by that compatibility, and equal
+  to those relative to $\Phi'$ (Lemma~\ref{lem:values-mono}(a)). So the two canonical conjugates of
+  $\beta(\outp X)$ are equal (Lemma~\ref{lem:conjugate-congr}), and $y$ runs from the canonical
+  conjugate relative to $\Phi'$ to $\theta(\outp X)$.
+
+  (b) Let $(X,S)$ be a marked generator at which $\Phi'$ is defined. If $\Phi$ is not defined there,
+  $\Phi'(X,S)$ is a filler relative to $\Phi'$ by hypothesis. Otherwise $\Phi'(X,S)=\Phi(X,S)$,
+  since $\Phi\le\Phi'$; this cell is a filler relative to $\Phi$ because $\Phi$ is consistent, and
+  so relative to $\Phi'$ by~(a).
+\end{proof}
+
+\begin{remark}[Values of every cylinder datum]
+  \label{rem:values-natural-scope}
+  Values are defined for every cylinder datum, not only for the universal datum of a cylinder of a
+  pair. So the fact that a morphism of models out of a cylinder of a pair carries canonical cells to
+  values is an instance of Lemma~\ref{lem:values-natural}, which holds for every filler set: no
+  consistency is assumed. Lemma~\ref{lem:values-mono} and Corollary~\ref{cor:filler-mono} are used
+  when a filler set is enlarged during a recursion, as in the recursion of a later chapter that
+  constructs the filler set of the coherator.
+\end{remark}
+
+\subsection{Values along a pulled-back datum}
+
+\begin{lemma}[Values along a pulled-back datum]
+  \label{lem:values-pullback}
+  \lean{HomotopyHypothesis.Globular.FillerSet.value_app_eq_cylMor,
+    HomotopyHypothesis.Globular.FillerSet.isCompatibleAtFaces_app}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:complex-pair, def:pair-cylinder-datum, def:pair-values, def:pair-compatible,
+    def:table-preimage, def:table-marking, def:table-representable,
+    def:canonical-cells, def:chosen-relative-cylinder}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$,
+  $B$ a model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$, $Y$ a model of $\gext E$
+  and $d$ a cylinder datum for $(Z,A)$ in $Y$; values, canonical cells and compatibility are
+  relative to $\Phi$. Let $T'$ be a table, $u\colon\trep{T'}\to Z$ a morphism of models and $S'$ a
+  marking of $T'$ with $S'=\tpre u{\subon ZA}$, and suppose that $d$ is compatible at $u(e)$ and its
+  faces for every mark $e$ of $S'$.
+  \begin{enumerate}
+    \item[(a)] Let $y$ be a $k$-cell of $\trep{T'}$ and $m$ a $(k+1)$-cell of
+      $\relcyl{T',S'}$. If the canonical cell $\cancell{S'}y$ is defined and equals $m$, then $\dval
+      d{u(y)}$ is defined and
+      \[
+        \dval d{u(y)}=\cylmor u(m).
+      \]
+    \item[(b)] Let $y$ be a cell of $\trep{T'}$. If the datum $\pairdat{\relcyl{S'}}$ of
+      $\relcyl{T',S'}$ for the pair $(\trep{T'},\tidx{S'})$ (Definition~\ref{def:canonical-cells})
+      is compatible at $y$ and its faces, then $d$ is compatible at $u(y)$ and its faces.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:presented-cell-induction, lem:representable-complex-cells,
+    cor:representable-complex-index, lem:submodel-on-generators, lem:canonical-cell-output,
+    lem:pair-values-unfold, thm:membership-preimage, lem:iterated-face-face,
+    lem:marking-relative-cylinder, lem:family-compatible-natural, cor:family-compatible-transport}
+  Recall that $\cylmor u$, the lift of the datum pulled back
+  along $u$ (Definition~\ref{def:datum-pullback}), carries the bottom and the top of $\pairdat{\relcyl{S'}}$ to
+  $f_0u$ and $f_1u$, and the middle cell at a mark $e$ to $\dval d{u(e)}$
+  (Lemma~\ref{lem:marking-relative-cylinder}(1)). By Theorem~\ref{thm:membership-preimage}(a) and
+  $S'=\tpre u{\subon ZA}$, a cell $y'$ of $\trep{T'}$ lies in $\tgensub{S'}$ if and only if $u(y')$
+  lies in $\subon ZA$.
+
+  \emph{Step 1: one cell.} Let $y$ be a cell of $\trep{T'}$ outside $\tgensub{S'}$ such that the
+  canonical cells are compatible with $\pairdat{\relcyl{S'}}$ at $y$ and at every proper face of $y$ outside
+  $\tgensub{S'}$, and such that~(a) holds at $y$ and at these faces. Then the values of $d$ are
+  compatible with $d$ at $u(y)$. First, the family $y'\mapsto\dval d{u(y')}$ is compatible at $y$
+  with the image $\dimg{\cylmor u}{\pairdat{\relcyl{S'}}}$, by
+  Lemma~\ref{lem:family-compatible-natural} for the morphism $\cylmor u$, with the canonical cells
+  as $V$ and this family as $V'$: its hypothesis $V'(y')=\cylmor u(V(y'))$ is~(a) at $y$ and at the
+  proper faces of $y$. The bottom and the top of $\dimg{\cylmor u}{\pairdat{\relcyl{S'}}}$ are
+  $f_0u$ and $f_1u$. Then Corollary~\ref{cor:family-compatible-transport}, applied to $u$, which
+  preserves and reflects the subcomplexes $\tgensub{S'}$ and $\subon ZA$, to the data
+  $\dimg{\cylmor u}{\pairdat{\relcyl{S'}}}$ and $d$, and to the family $y'\mapsto\dval d{u(y')}$
+  and the values of $d$, which agree along $u$, carries this compatibility at $y$ to the
+  compatibility of the values of $d$ with $d$ at $u(y)$.
+
+  \emph{Step 2: part (a).} By induction on the rank of $y$ in the representable complex of $T'$
+  (Lemma~\ref{lem:presented-cell-induction}).
+  The attached cell of an index $a$ of the representable complex is the generating cell of the
+  cell $e$ of $\gs{T'}$ with $\tidxcell{T'}(a)=(k,e)$
+  (Lemma~\ref{lem:representable-complex-cells}). If $e$ lies in $S'$, its generating cell lies in
+  $\tgensub{S'}$ (Corollary~\ref{cor:representable-complex-index} and
+  Lemma~\ref{lem:submodel-on-generators}(3)) and has no canonical cell
+  (Lemma~\ref{lem:pair-values-unfold}(a)). If $e$ is a mark, its canonical cell is the middle cell
+  $\mu_e$ (Lemma~\ref{lem:canonical-cell-output}(a)), and $\cylmor u(\mu_e)=\dval d{u(e)}$; this
+  value is defined by the hypothesis on $u$. Let $y=\gcell{X'}{w'}$ be generated, with canonical
+  cell $m$, and $S''=\tpre{w'}{\tgensub{S'}}$. By Lemma~\ref{lem:pair-values-unfold}(c) for $\pairdat{\relcyl{S'}}$,
+  the filler set $\Phi$ is defined at $(X',S'')$, the canonical cells are compatible with $\pairdat{\relcyl{S'}}$
+  at $w'(e')$ for every mark $e'$ of $S''$, and $m=\cylmor{w'}(\Phi(X',S''))$, with $\cylmor{w'}$
+  formed with $\pairdat{\relcyl{S'}}$. Now $u(y)=\gcell{X'}{u\circ w'}$, since $\gcell{X'}{w'}=w'(\outp{X'})$
+  (Definition~\ref{def:generated-cell}); the cell $u(y)$ lies outside $\subon ZA$ because $y$ lies
+  outside $\tgensub{S'}$, and $\tpre{(u\circ w')}{\subon ZA}=S''$
+  (Theorem~\ref{thm:membership-preimage}(b)). The proper faces of a member $w'(e')$ are the members
+  $w'(e'')$ at the faces $e''$ of $e'$ (Lemma~\ref{lem:iterated-face-face}(2)); those outside
+  $\tgensub{S'}$ are those with $e''$ a mark of $S''$, so the canonical cells are compatible with
+  $\pairdat{\relcyl{S'}}$ at them as well. The members and their faces have smaller rank, so the induction
+  hypothesis gives~(a) at them, and Step~1 shows that the values of $d$ are compatible with $d$ at
+  the cells $u(w'(e'))$. Next, $\cylmor u\circ\cylmor{w'}=\cylmor{u\circ w'}$: the morphism
+  $\cylmor u\circ\cylmor{w'}$ carries the datum of $\relcyl{T'',S''}$ to the datum pulled back along
+  $u\circ w'$ from $d$, its bottom and top by Lemma~\ref{lem:marking-relative-cylinder}(1) for both
+  lifts, and its middle cell at a mark $e'$ because $\cylmor u(\cancell{S'}{w'(e')})=\dval
+  d{u(w'(e'))}$ by the induction hypothesis; so it is the lift
+  (Lemma~\ref{lem:marking-relative-cylinder}(2)). Hence, by Lemma~\ref{lem:pair-values-unfold}(c)
+  for $d$, the value $\dval d{u(y)}$ is defined and equals
+  $\cylmor{u\circ w'}(\Phi(X',S''))=\cylmor u(m)$.
+
+  \emph{Step 3: part (b).} Apply Step~1 at $y$ and at each proper face of $y$ outside
+  $\tgensub{S'}$, with~(a) at these cells; the proper faces of $u(y)$ outside $\subon ZA$ are the
+  images of these faces (Lemma~\ref{lem:iterated-face-face}(2) and
+  Theorem~\ref{thm:membership-preimage}(a)), and the proper faces of a face of $y$ are faces of $y$.
+
+  The proof uses Lemma~\ref{lem:family-compatible-natural} at one cell only, in Step~1, and does not
+  apply the image of $d$ under a morphism at generated cells. The equation
+  $\cylmor u\circ\cylmor{w'}=\cylmor{u\circ w'}$ is obtained directly from the uniqueness of lifts.
+  The induction proves part~(a) alone, and the compatibility of $d$ at the cells $u(w'(e'))$ is
+  recovered inside the inductive step.
+\end{proof}
+
+\begin{lemma}[Pulling back along composites]
+  \label{lem:values-compose}
+  \lean{HomotopyHypothesis.Globular.FillerSet.tablePreimage_comp_iff,
+    HomotopyHypothesis.Globular.FillerSet.cylMor_comp}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:complex-pair, def:pair-cylinder-datum, def:pair-compatible,
+    def:table-preimage, def:table-generated-submodel, def:table-marking, def:table-representable,
+    def:canonical-cells, def:chosen-relative-cylinder, def:model-cat}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $B$ a model
+  of $\gext E$ and $(Z,A)$ a pair over $\gext E$ relative to $B$. Let $T'$ and $T''$ be tables,
+  $u\colon\trep{T'}\to Z$ and $w'\colon\trep{T''}\to\trep{T'}$ morphisms of models, $S'$ a marking
+  of $T'$ with $S'=\tpre u{\subon ZA}$ and $S''$ a marking of $T''$ with
+  $S''=\tpre{w'}{\tgensub{S'}}$.
+  \begin{enumerate}
+    \item[(a)] The marking $S''$ equals $\tpre{(u\circ w')}{\subon ZA}$.
+    \item[(b)] Let moreover $\cops$ be composition operations on the globular extension of
+      $\gext E$, $\Phi$ a filler set on $\gext E$, $Y$ a model of $\gext E$ and $d$ a cylinder datum
+      for $(Z,A)$ in $Y$, with compatibility relative to $\Phi$. Suppose that $d$ is compatible at
+      $u(e)$ and its faces for every mark $e$ of $S'$, and that the datum $\pairdat{\relcyl{S'}}$ of
+      $\relcyl{T',S'}$ for the pair $(\trep{T'},\tidx{S'})$ (Definition~\ref{def:canonical-cells})
+      is compatible at $w'(e')$ and its faces for every mark $e'$ of $S''$. Then $d$ is compatible
+      at $u(w'(e'))$ and its faces for every mark $e'$ of $S''$, so that the morphism
+      $\cylmor{u\circ w'}\colon\relcyl{T'',S''}\to Y$ formed with $d$ is defined, and
+      \[
+        \cylmor{u\circ w'}=\cylmor u\circ\cylmor{w'},
+      \]
+      where $\cylmor u$ is formed with $d$ and $\cylmor{w'}\colon\relcyl{T'',S''}\to\relcyl{T',S'}$
+      with $\pairdat{\relcyl{S'}}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:membership-preimage, lem:values-pullback, lem:marking-relative-cylinder}
+  (a) By Theorem~\ref{thm:membership-preimage}(b) and $S'=\tpre u{\subon ZA}$,
+  \[
+    \tpre{(u\circ w')}{\subon ZA}=\tpre{w'}{\tgensub{\tpre u{\subon
+    ZA}}}=\tpre{w'}{\tgensub{S'}}=S''.
+  \]
+
+  (b) The compatibility of $d$
+  at $u(w'(e'))$ and its faces is Lemma~\ref{lem:values-pullback}(b) at the cell $w'(e')$. Both
+  morphisms out of $\relcyl{T'',S''}$ are lifts of cylinder data for $S''$ in $Y$, and they carry
+  the datum of $\relcyl{T'',S''}$ to the same datum. The bottoms are $f_0uw'$: the morphism
+  $\cylmor{w'}$ carries the bottom of $\relcyl{T'',S''}$ to $\beta w'$, and $\cylmor u$ carries
+  $\beta$ to $f_0u$. The tops are $f_1uw'$ in the same way. At a mark $e'$ of $S''$ the middle cell
+  of the left side is $\dval d{u(w'(e'))}$; on the right, $\cylmor{w'}$ sends the middle cell at
+  $e'$ to the canonical cell $\cancell{S'}{w'(e')}$, which is defined by the compatibility
+  hypothesis at $w'(e')$, and $\cylmor u$ sends it to $\dval d{u(w'(e'))}$ by
+  Lemma~\ref{lem:values-pullback}(a). Two morphisms out of a relative cylinder that carry its datum
+  to the same datum are equal (Lemma~\ref{lem:marking-relative-cylinder}).
+\end{proof}
+
+\begin{remark}[The equations between markings in the formalization]
+  \label{rem:values-pullback-encoding}
+  In the formalization the marking $S'$ is given together with the equivalence, for every cell $e$
+  of $\gs{T'}$, between $e\in S'$ and $u(e)\in\subon ZA$; this is the hypothesis $S'=\tpre u{\subon
+  ZA}$, and likewise for $S''$. The morphism $\cylmor{u\circ w'}$ of
+  Lemma~\ref{lem:values-compose}(b) is formed with the marking equation of part~(a) and with the
+  compatibility of $d$ at the cells $u(w'(e'))$ given by Lemma~\ref{lem:values-pullback}(b); both
+  enter the Lean statement as proofs, not as hypotheses.
+\end{remark}
+
+\subsection{When values are defined}
+
+\begin{lemma}[Compatibility at a generated cell]
+  \label{lem:values-generated-compatible}
+  \lean{HomotopyHypothesis.Globular.FillerSet.isCompatibleAtFaces_generated}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:consistent-filler-set, def:complex-pair, def:pair-cylinder-datum, def:pair-compatible,
+    def:generated-cell, def:table-representable, def:preimage-marking}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, and $\Phi$ a consistent filler set on
+  $\gext E$. Let $B$ be a model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$, $Y$ a
+  model of $\gext E$ and $d$ a cylinder datum for $(Z,A)$ in $Y$; compatibility is relative to
+  $\Phi$. Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$ and $u\colon\trep T\to Z$ a morphism of
+  models such that $\gcell Xu$ lies outside $\subon ZA$, and let $S=\tpre u{\subon ZA}$ be the
+  marking of $\gcell Xu$ relative to $A$ (Definition~\ref{def:preimage-marking}). Suppose that
+  $\Phi$ is defined at $(X,S)$ and that $d$ is compatible at $u(e)$ and its faces for every mark
+  $e$ of $S$. Then $d$ is compatible at $\gcell Xu$ and its faces.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:canonical-cell-output, lem:values-pullback}
+  Let $x=\Phi(X,S)$. Since $\Phi$ is consistent, $x$ is a filler of $(X,S)$ relative to $\Phi$
+  (Definition~\ref{def:filler-relative}), and the canonical cell of $\relcyl S$ at the output
+  $\outp X$ is $x$ (Lemma~\ref{lem:canonical-cell-output}(c)). So the datum $\pairdat{\relcyl S}$ is
+  compatible at $\outp X$, since $x$ runs from $\canconj S{\outp X}$ to $\theta(\outp X)$, and at
+  the proper faces of $\outp X$ outside $\tgensub S$ and their faces, by clause~(i) of
+  Definition~\ref{def:filler-relative}. The hypothesis on the members is the hypothesis of
+  Lemma~\ref{lem:values-pullback} for $u$ and $S$, and Lemma~\ref{lem:values-pullback}(b) at the
+  cell $\outp X$ carries the compatibility of $\pairdat{\relcyl S}$ to the compatibility of $d$ at
+  $u(\outp X)=\gcell Xu$ (Definition~\ref{def:generated-cell}) and its faces.
+
+  The proof does not compute the faces and the source of $\dval d{\gcell Xu}$: it obtains the
+  compatibility of $\pairdat{\relcyl S}$ at $\outp X$ from the consistency of $\Phi$ and transports
+  it along $u$, so the results on conjugates and on preimages enter only through
+  Lemma~\ref{lem:values-pullback}.
+\end{proof}
+
+\begin{definition}[Filler sets defined at the occurrences of a cell]
+  \label{def:defined-at-occurrences}
+  \lean{HomotopyHypothesis.Globular.FillerSet.DefinedAtOccurrences}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:complex-pair, def:subterm, def:generated-cell, def:preimage-marking}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$ for
+  $\cops$, $B$ a model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$, and $z$ a cell
+  of $Z$. The filler set $\Phi$ is \emph{defined at the occurrences of $z$} (relative to the pair
+  $(Z,A)$) if the following holds. Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$ a generator and
+  $u\colon\trep T\to Z$ a morphism of models such that $(X,u)$ is an occurrence of $z$
+  (Definition~\ref{def:subterm}) and the generated cell $\gcell Xu$ lies outside $\subon ZA$. Then
+  $\Phi$ is defined at the marked generator $(X,\tpre u{\subon ZA})$, where $\tpre u{\subon ZA}$ is
+  the marking of $\gcell Xu$ relative to $A$ (Definition~\ref{def:preimage-marking}).
+\end{definition}
+
+\begin{remark}[Occurrences, values and the faces of a pair]
+  \label{rem:defined-at-occurrences}
+  Part~(a) of the next theorem says that, for a consistent filler set and a compatible cylinder
+  datum, the value at a cell $z$ outside $\subon ZA$ is defined if and only if $\Phi$ is defined at
+  the occurrences of $z$. The condition of the existence theorem for cylinders of pairs asks for it
+  at the proper faces of the attached cells $z_a$, $a\notin A$
+  (Definition~\ref{def:defined-at-faces}), and Lemma~\ref{lem:sub-pair-occurrences} compares the
+  occurrences of a cell of a sub-pair with those of its image in the pair.
+\end{remark}
+
+\begin{theorem}[When values are defined]
+  \label{thm:values-defined}
+  \lean{HomotopyHypothesis.RelCylinders.isSome_value_iff,
+    HomotopyHypothesis.Globular.FillerSet.isCompatibleAtFaces_of_isSome}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:consistent-filler-set, def:complex-pair, def:pair-cylinder-datum, def:pair-values,
+    def:pair-compatible, def:defined-at-occurrences}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, and $\Phi$ a consistent filler set on
+  $\gext E$. Let $B$ be a model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$, $Y$ a
+  model of $\gext E$ and $d$ a cylinder datum for $(Z,A)$ in $Y$ that is compatible relative to
+  $\Phi$; values and compatibility are relative to $\Phi$.
+  \begin{enumerate}
+    \item[(a)] Let $z$ be a cell of $Z$ outside $\subon ZA$. The value $\dval dz$ is defined if and
+      only if $\Phi$ is defined at the occurrences of $z$
+      (Definition~\ref{def:defined-at-occurrences}).
+    \item[(b)] Let $z$ be a cell of $Z$. If $\dval dz$ is defined, then $d$ is compatible at $z$ and
+      its faces.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:relative-cell-induction, lem:pair-values-unfold, lem:submodel-on-generators,
+    lem:values-generated-compatible, cor:subterm-over, lem:subterm-basic,
+    thm:relative-normal-form, lem:generated-cell-natural, thm:membership}
+  Part~(b) is proved first, by induction on the cells of $Z$ over the base
+  (Lemma~\ref{lem:relative-cell-induction}), and part~(a) afterwards, by a second such induction
+  that applies part~(b) at the members of a generated cell. Cells of $\subon ZA$ have no value
+  (Lemma~\ref{lem:pair-values-unfold}(a)); among them are the old cells and the attached cells $z_a$
+  with $a\in A$ (Lemma~\ref{lem:submodel-on-generators}(2), (3)).
+
+  \emph{Part (b), attached cells.} If $z=z_a$ has a value, then $a\notin A$, and the compatibility
+  of $d$ at $z_a$ and its faces is part of the hypothesis that $d$ is compatible.
+
+  \emph{Part (b), generated cells.} Let $z=\gcell Xu$, with $X\in\pgen Tn$, have a value, and let
+  $S=\tpre u{\subon ZA}$. By Lemma~\ref{lem:pair-values-unfold}(c), $\Phi$ is defined at $(X,S)$
+  and the values of $d$ are compatible with $d$ at $u(e)$ for every mark $e$ of $S$. In particular
+  the values at these members $u(e)$ are defined, so by the induction hypothesis $d$ is compatible
+  at each of them and its faces. Lemma~\ref{lem:values-generated-compatible} gives the
+  compatibility of $d$ at $z$ and its faces.
+
+  \emph{Part (a), attached cells.} Let $z=z_a$, $a\notin A$. Its value is the component $x_a$
+  (Lemma~\ref{lem:pair-values-unfold}(b)), and no generated cell is a subterm of $z_a$
+  (Corollary~\ref{cor:subterm-over}(b)), so $\Phi$ is defined at the occurrences of $z_a$ and both
+  sides of the equivalence hold.
+
+  \emph{Part (a), generated cells.} Let $z=\gcell Xu$ with $X\in\pgen Tn$ and $u$ not factoring
+  through $i$ lie outside $\subon ZA$, and $S=\tpre u{\subon ZA}$. A generated subterm of $z$ is $z$
+  itself or a subterm of a member $u(e)$ (Lemma~\ref{lem:subterm-basic}(c)), and a generated cell
+  $\gcell{X'}{u'}$ equal to $z$ has $X'=X$ and $u'=u$: if $u'$ factors through $i$, then
+  $\gcell{X'}{u'}$ is an old cell (Lemma~\ref{lem:generated-cell-natural}(a)), and otherwise the
+  uniqueness in Theorem~\ref{thm:relative-normal-form}(a) applies. A member $u(e)$ in $\subon ZA$
+  has all its subterms in $\subon ZA$, by Theorem~\ref{thm:membership}(1) and the transitivity of the
+  subterm relation (Lemma~\ref{lem:subterm-basic}(a)); the members outside $\subon ZA$ are the cells
+  $u(e)$ with $e$ a mark of $S$. Suppose that the value at $z$ is defined. Then $\Phi$ is defined at
+  $(X,S)$ and the values at the members $u(e)$, $e$ a mark, are defined
+  (Lemma~\ref{lem:pair-values-unfold}(c)), so by the induction hypothesis $\Phi$ is defined at the
+  occurrences of each such $u(e)$, and with it at the occurrences of $z$. Conversely, suppose that
+  $\Phi$ is defined at the occurrences of $z$. Then $\Phi$ is defined at $(X,S)$, and for every
+  mark $e$ of $S$ every generated subterm of $u(e)$ is a subterm of $z$, so the induction hypothesis shows that the value at $u(e)$ is defined,
+  and part~(b) shows that $d$ is compatible there. Lemma~\ref{lem:pair-values-unfold}(c) gives the
+  value at $z$.
+\end{proof}
+
+\begin{remark}[The marking of a generated cell in the formalization]
+  \label{rem:values-defined-encoding}
+  The marking $\tpre u{\subon ZA}$ in Theorem~\ref{thm:values-defined}(a) is a marking because
+  $\gcell Xu$ lies outside $\subon ZA$: some member $u(e)$ then lies outside $\subon ZA$
+  (Theorem~\ref{thm:membership}(2)). In the formalization the marking is formed from the preimage
+  and from that hypothesis on $\gcell Xu$, and ``$\Phi$ is defined at'' is the statement that an
+  optional cell is present. Section~\ref{sec:relcylinders-paircylinders} uses the theorem at the
+  proper faces of the attached cells of a pair to decide when the cylinder of the pair exists.
+\end{remark}
+
+\subsection{Morphisms of pairs and sub-pairs}
+
+\begin{lemma}[Values under a morphism of pairs]
+  \label{lem:values-pair-morphism}
+  \lean{HomotopyHypothesis.Globular.FillerSet.value_pairMorphism,
+    HomotopyHypothesis.Globular.FillerSet.isCompatibleAtFaces_pairMorphism_iff}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:complex-pair, def:presentation-index, def:pair-cylinder-datum,
+    def:pair-values, def:pair-compatible}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$,
+  $B$ and $B'$ models of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$, with attached
+  cells $z_a$, $(Z',A')$ a pair over $\gext E$ relative to $B'$, and $Y$ a model of $\gext E$; values
+  and compatibility are relative to $\Phi$. Let $j\colon Z\to Z'$ be a morphism of models such that
+  a cell $z$ of $Z$ lies in $\subon ZA$ if and only if $j(z)$ lies in $\subon{Z'}{A'}$; we call such a $j$ a \emph{morphism of pairs} from $(Z,A)$ to
+  $(Z',A')$. Let $d=(f_0,f_1,x)$ be a cylinder datum for $(Z,A)$ in $Y$ and $d'=(f'_0,f'_1,x')$ a
+  cylinder datum for $(Z',A')$ in $Y$ such that $f_0=f'_0\circ j$, $f_1=f'_1\circ j$, and, for every
+  index $a\notin A$, the value $\dval{d'}{j(z_a)}$ is defined and equals $x_a$.
+  \begin{enumerate}
+    \item[(a)] For every cell $z$ of $Z$, the value $\dval dz$ is defined if and only if
+      $\dval{d'}{j(z)}$ is defined, and then the two are equal.
+    \item[(b)] For every cell $z$ of $Z$, the datum $d$ is compatible at $z$ and its faces if and
+      only if $d'$ is compatible at $j(z)$ and its faces.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:relative-cell-induction, lem:submodel-on-generators, lem:iterated-face-face,
+    lem:pair-values-unfold, cor:family-compatible-transport}
+  (a) By induction on the cells of $Z$ over its base (Lemma~\ref{lem:relative-cell-induction}). If
+  $z$ lies in $\subon ZA$, then $j(z)$ lies in $\subon{Z'}{A'}$, and neither has a value
+  (Lemma~\ref{lem:pair-values-unfold}(a)). Let $z=z_a$ be attached. If $a\in A$, then $z_a$ lies in
+  $\subon ZA$ (Lemma~\ref{lem:submodel-on-generators}(3)); otherwise $\dval d{z_a}=x_a$
+  (Lemma~\ref{lem:pair-values-unfold}(b)), which is $\dval{d'}{j(z_a)}$ by hypothesis. Let
+  $z=\gcell Xu$ be generated and outside $\subon ZA$. Its image is $\gcell X{j\circ u}$, since
+  $\gcell Xu=u(\outp X)$ (Definition~\ref{def:generated-cell}); it lies outside $\subon{Z'}{A'}$,
+  and the marking $S=\tpre u{\subon ZA}$ has the same cells as $\tpre{(j\circ u)}{\subon{Z'}{A'}}$.
+  The values at the members $u(e)$ and $j(u(e))$, and at their faces, agree by the induction
+  hypothesis, since $j$ commutes with faces (Lemma~\ref{lem:iterated-face-face}(2)). By
+  Corollary~\ref{cor:family-compatible-transport}, the conditions of
+  Lemma~\ref{lem:pair-values-unfold}(c) at the two cells agree, and the two data pulled back along
+  $u$ and along $j\circ u$ are equal: their bottoms are $f_0u=f'_0ju$, their tops $f_1u=f'_1ju$,
+  and their middle cells agree by the induction hypothesis. So their lifts out of $\relcyl{T,S}$
+  are equal, and so are the two values.
+
+  (b) Apply Corollary~\ref{cor:family-compatible-transport} at $z$ and at each of its proper faces,
+  with the values of $d$ and of $d'$, which agree by~(a); the faces of $j(z)$ are the images of
+  those of $z$ (Lemma~\ref{lem:iterated-face-face}(2)), and they lie outside $\subon{Z'}{A'}$
+  exactly when the faces of $z$ lie outside $\subon ZA$.
+\end{proof}
+
+The inclusion of the sub-pair on a closed set $G\supseteq A$ is a morphism of pairs, and the next
+lemma is Lemma~\ref{lem:values-pair-morphism} for this inclusion. The construction of cylinders of
+pairs in Section~\ref{sec:relcylinders-paircylinders} also applies
+Lemma~\ref{lem:values-pair-morphism} to the inclusion $\stincl i$ of the stage at $i$ into the
+stage at $i+1$ (Definition~\ref{def:stage-inclusion}). That inclusion is not the inclusion of a
+sub-pair of the stage at $i+1$: its domain corresponds to
+such a sub-pair only through a correspondence of indices, since the indices of the sub-pair on
+$G_i$ are indices of $Z$ and those of a sub-pair of the sub-pair on $G_{i+1}$ are indices of
+$\subon Z{G_{i+1}}$ (Remark~\ref{rem:cylinder-stages}).
+
+\begin{lemma}[Values on a sub-pair]
+  \label{lem:pair-datum-restrict}
+  \lean{HomotopyHypothesis.Globular.FillerSet.value_restrict,
+    HomotopyHypothesis.Globular.FillerSet.isCompatibleAtFaces_restrict_iff,
+    HomotopyHypothesis.Globular.FillerSet.isCompatible_restrict_iff}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:complex-pair, def:presentation-index, def:closed-index-set, def:sub-pair,
+    def:pair-cylinder-datum, def:pair-values, def:pair-compatible}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$,
+  $B$ a model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ with presentation $Q$, $Y$
+  a model of $\gext E$ and $d$ a cylinder datum for $(Z,A)$ in $Y$; values and compatibility are
+  relative to $\Phi$. Let
+  $G\subseteq\modidx Q$ be a closed set with $A\subseteq G$, let $(\subon ZG,\idxrestr AG)$ be the
+  sub-pair on $G$, with inclusion $j_G\colon\subon ZG\to Z$, and $\dres dG$ the restriction of $d$
+  to it.
+  \begin{enumerate}
+    \item[(a)] For every cell $z$ of $\subon ZG$, the value of $\dres dG$ at $z$ is defined if and
+      only if $\dval d{j_G(z)}$ is defined, and then the two are equal.
+    \item[(b)] For every cell $z$ of $\subon ZG$, the datum $\dres dG$ is compatible at $z$ and its
+      faces if and only if $d$ is compatible at $j_G(z)$ and its faces.
+    \item[(c)] The datum $\dres dG$ is compatible if and only if $d$ is compatible at $z_a$ and its
+      faces for every $a\in G$ with $a\notin A$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:values-pair-morphism, lem:complex-subcomplex-closed, lem:complex-subcomplex-indices,
+    lem:pair-values-unfold}
+  (a), (b) The inclusion $j_G$ is a morphism of pairs from $(\subon ZG,\idxrestr AG)$ to $(Z,A)$:
+  a cell $z$ of $\subon ZG$ lies in the subcomplex $\subon{(\subon ZG)}{\idxrestr AG}$ of the
+  sub-pair if and only if $j_G(z)$ lies in $\subon ZA$ (Lemma~\ref{lem:complex-subcomplex-closed}(2),
+  which needs $A\subseteq G$). The bottom and the top of $\dres dG$ are $f_0\circ j_G$ and
+  $f_1\circ j_G$ (Definition~\ref{def:sub-pair}). Let $t$ be an index of the sub-pair outside
+  $\idxrestr AG$, and $k_G$ the index map. The inclusion sends the attached cell of $t$ to
+  $z_{k_G(t)}$ (Lemma~\ref{lem:complex-subcomplex-indices}(3)), and $k_G(t)\notin A$ by the
+  definition of $\idxrestr AG$, so the value of $d$ at this cell is defined and equals
+  $x_{k_G(t)}$ (Lemma~\ref{lem:pair-values-unfold}(b)), which is the component of $\dres dG$ at
+  $t$. So Lemma~\ref{lem:values-pair-morphism} applies to $j_G$ and the data $\dres dG$ and $d$; its
+  parts~(a) and~(b) are parts~(a) and~(b).
+
+  (c) The indices of the sub-pair outside $\idxrestr AG$ correspond, through $k_G$, to the indices
+  $a\in G$ with $a\notin A$ (Lemma~\ref{lem:complex-subcomplex-indices}(2)), and $j_G$ sends the
+  attached cell of such an index to $z_a$; apply~(b) at these cells.
+\end{proof}
+
+\begin{lemma}[Values on a closed set depend only on the data there]
+  \label{lem:pair-datum-congr}
+  \lean{HomotopyHypothesis.Globular.FillerSet.value_congr}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:complex-pair, def:presentation-index, def:closed-index-set, def:submodel-on,
+    def:pair-cylinder-datum, def:pair-values}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a filler set on $\gext E$,
+  $B$ a model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ with presentation $Q$, and
+  $Y$ a model of $\gext E$.
+  Let $d=(f_0,f_1,x)$ and $d'=(f_0,f_1,x')$ be cylinder data for $(Z,A)$ in $Y$ with the same
+  bottom and the same top, and $G\subseteq\modidx Q$ a closed set such that $x_a=x'_a$ for every
+  $a\in G$ with $a\notin A$. Then for every cell $z$ of $Z$ that lies in $\subon ZG$, the value of
+  $d$ at $z$ relative to $\Phi$ is defined if and only if that of $d'$ is, and then the two are
+  equal.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:closed-union-truncation, lem:complex-subcomplex-indices, lem:submodel-on-least,
+    lem:pair-datum-restrict}
+  Let $H=G\cup A$; it is closed (Lemma~\ref{lem:closed-union-truncation}(1)) and contains $A$. Let
+  $(\subon ZH,\idxrestr AH)$ be the sub-pair on $H$, with inclusion $j_H$ and index map $k_H$. The
+  restrictions $\dres dH$ and $\dres{d'}H$ are equal. They have the bottom $f_0\circ j_H$ and the top
+  $f_1\circ j_H$; and an index $t$ of the sub-pair outside $\idxrestr AH$ has $k_H(t)\in H$
+  (Lemma~\ref{lem:complex-subcomplex-indices}(1)) and $k_H(t)\notin A$, so $k_H(t)\in G$, and the
+  components $x_{k_H(t)}$ and $x'_{k_H(t)}$ of the two restrictions at $t$ are equal. A cell $z$ of
+  $Z$ that lies in $\subon ZG$ lies in $\subon ZH$ (Lemma~\ref{lem:submodel-on-least}(2)), so
+  $z=j_H(y)$ for a cell $y$ of $\subon ZH$. By Lemma~\ref{lem:pair-datum-restrict}(a) for $d$ and
+  for $d'$, the values of $d$ and of $d'$ at $z$ are the values of $\dres dH=\dres{d'}H$ at $y$.
+\end{proof}
+
+\begin{lemma}[Extending over one attached cell]
+  \label{lem:pair-datum-extend}
+  \lean{HomotopyHypothesis.Model.RelComplex.isClosedSet_insert,
+    HomotopyHypothesis.Globular.FillerSet.isCompatibleAtFaces_congr}
+  \leanok
+  \uses{def:cellular, def:presented-complex, def:presentation-index, def:closed-index-set,
+    def:submodel-on, def:presheaf-cell, def:completion, def:presented-extension,
+    def:composition-operations, def:filler-set, def:complex-pair, def:pair-cylinder-datum,
+    def:pair-compatible}
+  \begin{enumerate}
+    \item[(a)] Let $\gext D$ be a cellular globular extension, $B$ a model of $\gext D$, $Z$ a
+      complex over $\gext D$ relative to $B$ with presentation $Q$ and attached cells $z_b$,
+      $b\in\modidx Q$, $G\subseteq\modidx Q$ a closed set and $a\in\modidx Q$. Suppose that for
+      every $m\ge0$ and every $(m+1)$-cell $y$ of $Z$ with $\modcellof Qa=(m+1,y)$, the source and
+      the target of $y$ lie in $\subon ZG$. Then the set $G\cup\{a\}$ is closed.
+    \item[(b)] Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$
+      with composition operations $\cops$ on its globular extension, $\Phi$ a filler set on
+      $\gext E$, $B$ a model of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ with
+      presentation $Q$, $Y$ a model of $\gext E$, and $d=(f_0,f_1,x)$ and $d'=(f_0,f_1,x')$ cylinder
+      data for $(Z,A)$ in $Y$ with the same bottom and the same top. Let $G\subseteq\modidx Q$ be a
+      closed set with $x_b=x'_b$ for every $b\in G$ with $b\notin A$, and $a\in\modidx Q$ such that
+      the source and the target of $z_a$ lie in $\subon ZG$, in the sense of~(a), and such that
+      $x_a=x'_a$ if $a\notin A$. Then $d$ is compatible at $z_a$ and its faces relative to $\Phi$ if
+      and only if $d'$ is.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:closed-iff-support, thm:supports, lem:pair-values-unfold, lem:submodel-on-generators,
+    lem:iterated-face-face, lem:pair-datum-congr, cor:family-compatible-transport}
+  (a) By Theorem~\ref{thm:closed-iff-support}(2) it suffices that, for every $s\in G\cup\{a\}$ and
+  every $(m+1)$-cell $y$ with $\modcellof Qs=(m+1,y)$, the supports of the source and of the target
+  of $y$ are contained in $G\cup\{a\}$. For $s\in G$ they are contained in $G$, by the same theorem
+  applied to the closed set $G$. For $s=a$, the source and the target of $y$ lie in $\subon ZG$ by
+  hypothesis, so their supports are contained in $G$ by Theorem~\ref{thm:supports}(3).
+
+  (b) The two data have the same value at $z_a$: none if $a\in A$, since $z_a$ then lies in
+  $\subon ZA$ (Lemma~\ref{lem:submodel-on-generators}(3)), and $x_a=x'_a$ otherwise
+  (Lemma~\ref{lem:pair-values-unfold}(a), (b)). The proper faces of $z_a$ are faces of its source
+  and its target (Lemma~\ref{lem:iterated-face-face}(1)), so they lie in $\subon ZG$, and the two
+  data have the same values there and at their faces by Lemma~\ref{lem:pair-datum-congr}.
+  Compatibility at $z_a$ and at each of its proper faces outside $\subon ZA$ reads only the bottom,
+  the top, the value at the cell and the values at its proper faces outside $\subon ZA$
+  (Corollary~\ref{cor:family-compatible-transport} with $j$ the identity of $Z$), and these agree.
+\end{proof}
+
+\begin{remark}[Sub-pairs and cylinder data]
+  \label{rem:sub-pairs-data}
+  The lemmas of this subsection are stated for cylinder data, so that they hold in every model and
+  for every filler set. The statements about cylinders of pairs, such as the morphism from the
+  cylinder of a sub-pair to the cylinder of the pair, are in
+  Section~\ref{sec:relcylinders-paircylinders}.
+  Lemma~\ref{lem:pair-datum-extend}(b) is stated as an equivalence between two data that agree on
+  $G$ and at $a$, rather than as the extension of a datum, because the cylinder of a pair is built
+  by adding the components of one step at a time to a datum whose compatibility on $G$ is already
+  known. Lemma~\ref{lem:pair-datum-congr} does not need $A\subseteq G$.
+\end{remark}

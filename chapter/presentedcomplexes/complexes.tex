@@ -1,0 +1,1004 @@
+% Lean: HomotopyHypothesis/PresentedComplexes/{Complexes,Pairs,Subcomplex,FreeChain,FreeStages,FreeComplex}.lean.
+% Hypothesis ledger: blueprint/ledger/presentedcomplexes-complexes.md.
+
+\section{Complexes and pairs}
+\label{sec:presentedcomplexes-complexes}
+
+This section defines complexes relative to a model and pairs over a globular extension, presents
+the representable of a table as a complex, and shows that the free model of a complex relative to
+a model along a morphism of globular extensions is again a complex with the same indices.
+
+Throughout, $\gext E$ and $\gext E'$ are globular extensions. For a presentation $Q$ of a morphism
+of models $i\colon X\to Y$ of $\gext E$ as a relative cell complex we use the notation of
+Section~\ref{sec:supports-submodels}. The presentation $Q$ has stages $Q_n$ with $Q_0=X$, steps
+$x_n\colon Q_n\to Q_{n+1}$, cell data $K_n$ on $Q_n$ with set $A_n$, dimensions $\dim_n a$ and
+boundary data $\beta_{n,a}$, cells $c_{n,a}$ of $Q_{n+1}$ attached at step $n$, and legs
+$\lambda_n\colon Q_n\to Y$ with $\lambda_0=i$. An index $s=(n,a)\in\modidx Q$ has the step
+$\stepof s=n$ and the attached cell $z_s=\lambda_{n+1}(c_{n,a})$, so that
+$\modcellof Qs=(\dim_n a,z_s)$. For a set $S\subseteq\modidx Q$, $\subon YS$ is the submodel on $S$
+(Definition~\ref{def:submodel-on}). A morphism of presheaves $g$ acts on a cell with its dimension
+by $g(m,y)=(m,g(y))$, as in Section~\ref{sec:models-complexes}.
+
+A complex relative to a model $X$ is a model $Z$ together with a morphism of models $X\to Z$ and
+a presentation of it as a relative cell complex; a complex is a complex relative to the empty model
+(Definition~\ref{def:presented-complex}). The representable of a table is a complex that attaches
+the generating cell of each cell of the globular set of the table at the step given by its
+dimension (Theorem~\ref{thm:representable-complex} and Lemma~\ref{lem:representable-complex-cells}).
+A pair relative to $X$ is a complex relative to $X$ with a closed set of indices, and a pair of
+complexes is a pair relative to the empty model (Definition~\ref{def:complex-pair}). The
+statements about pairs in this chapter and in Chapter~\ref{ch:relcylinders} are made for pairs
+relative to an arbitrary model, except the comparisons along morphisms of presented extensions
+(Sections~\ref{sec:presentedcomplexes-enlarging} and~\ref{sec:relcylinders-persistence}), which are
+stated for pairs of complexes.
+Over a cellular extension, distinct indices have distinct attached cells
+(Lemma~\ref{lem:complex-attached-cells}). A set of indices is closed when the source and the target
+of each of its attached cells of positive dimension are attached cells with indices in the set
+(Lemma~\ref{lem:closed-of-attached-faces}). The subcomplex of a pair is a complex whose indices
+correspond to the members of its closed set (Definition~\ref{def:complex-subcomplex} and
+Lemmas~\ref{lem:complex-subcomplex-indices} and~\ref{lem:complex-subcomplex-closed}). Two
+morphisms that agree on the attached cells of a set agree on the submodel on it
+(Lemma~\ref{lem:agree-on-submodel-on}). Finally, let $\sigma\colon\gext E\to\gext E'$ be a
+morphism of globular extensions. Free models along $\sigma$ of the stages of a chain of models
+form a chain, and they carry a colimit of the chain to a colimit
+(Lemma~\ref{lem:free-chain-colimit}). Free models of a morphism that attaches cells are related by
+a morphism that attaches the images of the cells (Lemma~\ref{lem:free-complex-attach}). So the
+free model of a complex relative to $X$ is a complex relative to a free model of $X$, with the same
+indices (Definition~\ref{def:free-complex}). Its attached cells are the images of the attached
+cells of the complex, and the closed sets of the complex are closed for it
+(Theorem~\ref{thm:free-complex}).
+
+\subsection{Complexes}
+
+\begin{definition}[The morphism from the empty model]
+  \label{def:empty-model-hom}
+  \lean{HomotopyHypothesis.Model.emptyHom}
+  \leanok
+  \uses{def:empty-model, def:model-cat}
+  Let $\gext E$ be a globular extension and $Y$ a model of $\gext E$. The \emph{morphism from the
+  empty model} to $Y$ is the morphism of models $\modempty\to Y$ (Definitions~\ref{def:empty-model}
+  and~\ref{def:model-cat}) whose component at every object of $\gext E$ is the map out of the
+  empty set.
+\end{definition}
+
+\begin{definition}[Complexes over a globular extension]
+  \label{def:presented-complex}
+  \lean{HomotopyHypothesis.Model.RelComplex, HomotopyHypothesis.Model.CellComplex}
+  \leanok
+  \uses{def:empty-model, def:model-cat, def:rel-cell-complex}
+  Let $\gext E$ be a globular extension and $X$ a model of $\gext E$.
+  \begin{enumerate}
+    \item[(1)] A \emph{complex over $\gext E$ relative to $X$} is a triple $(Z,i,Q)$ of a model $Z$
+      of $\gext E$, a morphism of models $i\colon X\to Z$ (Definition~\ref{def:model-cat}), and a
+      presentation $Q$ of $i$ as a relative cell complex (Definition~\ref{def:rel-cell-complex}).
+    \item[(2)] A \emph{complex over $\gext E$} is a complex over $\gext E$ relative to the empty
+      model $\modempty$ (Definition~\ref{def:empty-model}).
+  \end{enumerate}
+  We call $i$ the \emph{base map} and $Q$ the \emph{presentation} of the complex, and we write $Z$
+  for the complex when $i$ and $Q$ are clear.
+\end{definition}
+
+The \emph{indices} of a complex $(Z,i,Q)$ relative to $X$ are the indices of its presentation, the
+elements of $\modidx Q$ (Definition~\ref{def:presentation-index}). The \emph{attached cell} of an
+index $a$ is the cell $z_a$ of $Z$ such that $\modcellof Qa=(k,z_a)$ for its dimension $k$. The
+\emph{old cells} of $Z$ are the cells $i(x)$ for the cells $x$ of $X$; the image $\img i$ of $i$
+(Definition~\ref{def:sub-presheaf-preimage}) is the \emph{base} of $Z$.
+
+\begin{remark}[The base map, and the stages]
+  \label{rem:presented-complex}
+  For a complex there is exactly one morphism of models from $\modempty$ to $Z$
+  (Remark~\ref{rem:empty-model-initial}), so its base map carries no information. It is part of
+  the data because a presentation is a presentation of a given morphism. A model is a cell complex
+  (Definition~\ref{def:cell-complex}) if some such presentation exists, and the model of a complex
+  is one (Lemma~\ref{lem:presented-complex-cell-complex}). For a complex relative to an arbitrary
+  model $X$ the base map is part of the structure. Pairs and their cylinders
+  (Chapter~\ref{ch:relcylinders}) are relative to an arbitrary model, and Chapter~\ref{ch:jsigma}
+  applies them to the complex of an attachment along sources. A complex fixes the presentation, and the constructions of the later
+  chapters are made along the fixed presentation.
+
+  For every $n\ge0$ the set $\idxbelow n$ of the indices of step less than $n$ is closed, and the
+  elements of $Z$ that lie in stage $n$ of $Q$ lie in $\subon Z{\idxbelow n}$
+  (Lemma~\ref{lem:stages-submodels}). Let $a$ be an index whose attached cell $z_a$ has dimension
+  $m+1$. The source and the target of $z_a$ are the images under $\lambda_{\stepof a}$ of the two
+  members of the boundary datum along which $Q$ attaches $z_a$, and they lie in stage $\stepof a$
+  of $Q$ (Lemma~\ref{lem:attached-cell-boundary}).
+\end{remark}
+
+\begin{lemma}[The model of a complex is a cell complex]
+  \label{lem:presented-complex-cell-complex}
+  \lean{HomotopyHypothesis.Model.CellComplex.isCellComplex}
+  \leanok
+  \uses{def:presented-complex, def:cell-complex}
+  Let $\gext E$ be a globular extension and $(Z,i,Q)$ a complex over $\gext E$. Then the model $Z$
+  is a cell complex (Definition~\ref{def:cell-complex}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:presented-complex, def:cell-complex, def:rel-cell-complex}
+  The morphism $i\colon\modempty\to Z$ has the presentation $Q$, so it is a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}), which is the condition of
+  Definition~\ref{def:cell-complex}.
+\end{proof}
+
+\begin{lemma}[Depth relative to the empty sub-presheaf is the dimension]
+  \label{lem:depth-empty}
+  \lean{HomotopyHypothesis.Model.depth_emptySub}
+  \leanok
+  \uses{def:globular-set, def:empty-sub-globular-set, def:depth}
+  Let $W$ be a globular set and $\varnothing_W$ the empty sub-globular set of $W$
+  (Definition~\ref{def:empty-sub-globular-set}). Then
+  \[
+    \gsdepth{\varnothing_W}w=n
+  \]
+  for every $n\ge0$ and every $n$-cell $w$ of $W$ (Definition~\ref{def:depth}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:depth}
+  By induction on $n$. For $n=0$ the depth is $0$ by Definition~\ref{def:depth}. Let $n=m+1$ and
+  $w\in\modcell Wn$. Its faces $\modres{\sigmaf_{m,m+1}}w$ and $\modres{\tauf_{m,m+1}}w$ are
+  $m$-cells that do not lie in $\varnothing_W$, so the contribution of each is its depth plus one,
+  which is $m+1$ by the induction hypothesis. The depth of $w$ is the maximum of the two
+  contributions, that is, $m+1$. Remark~\ref{rem:depth} states this fact without proof.
+\end{proof}
+
+\subsection{The representable complex of a table}
+
+The representable $\trepin{\gext E}T$ of a table $T$ (Definition~\ref{def:table-representable}) is
+free on the globular set $\gs T$ through its generating cells, so the standard presentation of
+Theorem~\ref{thm:free-on-relative-complex}, taken relative to the empty sub-presheaf of $\gs T$,
+makes it a complex. For a table $T$ we write $\modcells{\gs T}$ for the set of the cells of $\gs T$
+of all dimensions, the pairs $(n,e)$ of $n\ge0$ and $e\in\gs T_n$.
+
+\begin{theorem}[The representable of a table is a complex]
+  \label{thm:representable-complex}
+  \lean{HomotopyHypothesis.Model.exists_tableRepPres}
+  \leanok
+  \uses{def:table-representable, def:table-globular-set, def:empty-sub-globular-set,
+    def:empty-model, def:empty-model-hom, def:rel-cell-complex, def:attaches-exactly, def:depth}
+  Let $\gext E$ be a globular extension, $T$ a table, $\varnothing_{\gs T}$ the empty sub-globular
+  set of $\gs T$ (Definition~\ref{def:empty-sub-globular-set}), and
+  $i\colon\modempty\to\trepin{\gext E}T$ the morphism from the empty model
+  (Definition~\ref{def:empty-model-hom}). There is a presentation $Q$ of $i$ as a relative cell complex that attaches
+  exactly the generating cells
+  \[
+    \bigl(n,\tblcell{\thzCh{\gext E}T}(e)\bigr)\in\modcells{\trepin{\gext E}T},
+  \]
+  indexed by the set $\modcells{\gs T}$ of the cells of $\gs T$ of all dimensions, the pairs
+  $(n,e)$ of $n\ge0$ and $e\in\gs T_n$, with the stage clause of $(n,e)$ that holds at
+  $k$ if and only if $\gsdepth{\varnothing_{\gs T}}e=k$ (Definitions~\ref{def:attaches-exactly}
+  and~\ref{def:depth}).
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:free-on-relative-complex, lem:table-representable-free, lem:presheaf-hom-ext,
+    def:free-on}
+  This is Theorem~\ref{thm:free-on-relative-complex} for the globular set $W=\gs T$, its
+  sub-presheaf $A=\varnothing_{\gs T}$, the model $F_A=\modempty$ with the morphism of globular
+  sets $\eta_A$ with empty components, the model $F_W=\trepin{\gext E}T$ with
+  $\eta_W=\tblcell{\thzCh{\gext E}T}$, and the morphism $i$. Its hypotheses hold, as follows.
+  First, $\modempty$ is free on $\varnothing_{\gs T}$ through $\eta_A$
+  (Definition~\ref{def:free-on}): for every model $Y$, the morphism of models $\modempty\to Y$ with
+  empty components satisfies the equation of the definition, and it is the only morphism of models
+  $\modempty\to Y$. Both facts are equations between morphisms of presheaves out of presheaves with
+  no element, which hold by Lemma~\ref{lem:presheaf-hom-ext}. Next, $\trepin{\gext E}T$ is free on
+  $\gs T$ through $\tblcell{\thzCh{\gext E}T}$ by Lemma~\ref{lem:table-representable-free}.
+  Finally, the compatibility of $i$ with $\eta_A$ and $\eta_W$ is an equation between morphisms
+  out of the globular set $\varnothing_{\gs T}$, which has no element, so it holds by
+  Lemma~\ref{lem:presheaf-hom-ext} as well. Every cell of $\gs T$ lies outside $\varnothing_{\gs T}$, so the
+  presentation that the theorem provides attaches exactly the cells
+  $(n,\tblcell{\thzCh{\gext E}T}(e))$ for all $(n,e)\in\modcells{\gs T}$, each with the stage
+  clause given by its depth relative to $\varnothing_{\gs T}$.
+\end{proof}
+
+\begin{remark}[Reading the theorem]
+  \label{rem:representable-complex}
+  In the formalization the family of Theorem~\ref{thm:representable-complex} is indexed by the
+  cells of $\gs T$ outside $\varnothing_{\gs T}$, as in Theorem~\ref{thm:free-on-relative-complex}
+  for $A=\varnothing_{\gs T}$. Every cell lies outside, and the statement above drops the
+  condition. The theorem keeps the depth relative to $\varnothing_{\gs T}$ in its stage clauses; by
+  Lemma~\ref{lem:depth-empty} the depth of an $n$-cell is $n$, so the generating cell of an
+  $n$-cell is attached at step $n$ (Lemma~\ref{lem:representable-complex-cells}). So the
+  representable is a complex whose attached cells are its generating cells, attached in the order
+  of their dimensions. A presentation and its indexing of the
+  generating cells are chosen once (Definition~\ref{def:representable-complex}), and no result of
+  this chapter depends on the choice beyond the properties listed in
+  Lemma~\ref{lem:representable-complex-cells} and Corollary~\ref{cor:representable-complex-index}.
+\end{remark}
+
+\begin{definition}[The representable complex of a table]
+  \label{def:representable-complex}
+  \lean{HomotopyHypothesis.Model.tableRepComplex, HomotopyHypothesis.Model.tableRepCell,
+    HomotopyHypothesis.Model.tableRepIdx}
+  \leanok
+  \uses{def:presented-complex, def:table-representable, def:table-globular-set,
+    def:presentation-index, def:empty-sub-globular-set, def:empty-model-hom,
+    def:attaches-exactly, def:depth}
+  Let $\gext E$ be a globular extension and $T$ a table, and let $\varnothing_{\gs T}$ be the empty
+  sub-globular set of $\gs T$. Fix, once and for all, a presentation $Q_T$ of the morphism
+  $i\colon\modempty\to\trepin{\gext E}T$ from the empty model
+  (Definition~\ref{def:empty-model-hom}) as a relative cell complex that attaches exactly the
+  generating cells of $\trepin{\gext E}T$ (Definition~\ref{def:attaches-exactly}), together with a
+  bijection
+  \[
+    \tidxcell T\colon\modidx{Q_T}\to\modcells{\gs T}
+  \]
+  onto the set of the cells of $\gs T$ of all dimensions, the pairs $(n,e)$ of $n\ge0$ and
+  $e\in\gs T_n$, that witnesses it: for every index $a$ with $\tidxcell T(a)=(n,e)$
+  \[
+    \modcellof{Q_T}a=\bigl(n,\tblcell{\thzCh{\gext E}T}(e)\bigr)
+    \quad\text{and}\quad
+    \gsdepth{\varnothing_{\gs T}}e=\stepof a .
+  \]
+  The \emph{representable complex} of $T$ is the complex $(\trepin{\gext E}T,i,Q_T)$ over
+  $\gext E$, written $\trepin{\gext E}T$ again. The map $\tidxcell T$ sends an index of the
+  representable complex to the \emph{cell of $\gs T$ of the index}, and its inverse
+  $\tidxcell T^{-1}$ sends a cell of $\gs T$ to its index.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:representable-complex, def:attaches-exactly}
+  The choice is possible by Theorem~\ref{thm:representable-complex}. A presentation that attaches
+  exactly a family of cells comes with a bijection from its index set onto the index set of the
+  family that matches the attached cells and satisfies the stage clauses
+  (Definition~\ref{def:attaches-exactly}). For the presentation of the theorem this bijection has
+  the two properties required of $\tidxcell T$.
+\end{proof}
+
+\begin{lemma}[The attached cells of the representable complex]
+  \label{lem:representable-complex-cells}
+  \lean{HomotopyHypothesis.Model.tableRepCell_spec}
+  \leanok
+  \uses{def:representable-complex, def:presentation-index, def:index-truncation}
+  Let $\gext E$ be a globular extension and $T$ a table, and let $Q_T$ and $\tidxcell T$ be as in
+  Definition~\ref{def:representable-complex}. Then $\tidxcell T$ is a bijection, and for every
+  index $a\in\modidx{Q_T}$ with $\tidxcell T(a)=(n,e)$,
+  \[
+    \modcellof{Q_T}a=\bigl(n,\tblcell{\thzCh{\gext E}T}(e)\bigr)
+    \quad\text{and}\quad
+    \stepof a=n .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:representable-complex, def:representable-complex, lem:depth-empty}
+  The bijectivity and the first equation are properties of $\tidxcell T$ fixed in
+  Definition~\ref{def:representable-complex}: the presentation $Q_T$ is chosen among those of
+  Theorem~\ref{thm:representable-complex}, and $\tidxcell T$ is the bijection that comes with it. The same definition gives
+  $\gsdepth{\varnothing_{\gs T}}e=\stepof a$, and the depth of the $n$-cell $e$ relative to
+  $\varnothing_{\gs T}$ is $n$ by Lemma~\ref{lem:depth-empty}.
+\end{proof}
+
+\begin{corollary}[The index of a cell of $\gs T$]
+  \label{cor:representable-complex-index}
+  \lean{HomotopyHypothesis.Model.tableRepCell_idx, HomotopyHypothesis.Model.tableRepIdx_cell,
+    HomotopyHypothesis.Model.cellOf_tableRepIdx}
+  \leanok
+  \uses{def:representable-complex, def:presentation-index}
+  Let $\gext E$ be a globular extension and $T$ a table, and let $Q_T$, $\tidxcell T$ and
+  $\tidxcell T^{-1}$ be as in Definition~\ref{def:representable-complex}.
+  \begin{enumerate}
+    \item[(1)] For every $(n,e)\in\modcells{\gs T}$,
+      $\tidxcell T\bigl(\tidxcell T^{-1}(n,e)\bigr)=(n,e)$.
+    \item[(2)] For every $a\in\modidx{Q_T}$, $\tidxcell T^{-1}\bigl(\tidxcell T(a)\bigr)=a$.
+    \item[(3)] For every $n\ge0$ and every $e\in\gs T_n$,
+      $\modcellof{Q_T}{\tidxcell T^{-1}(n,e)}=\bigl(n,\tblcell{\thzCh{\gext E}T}(e)\bigr)$.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{lem:representable-complex-cells}
+  Parts~(1) and~(2) hold because $\tidxcell T$ is a bijection
+  (Lemma~\ref{lem:representable-complex-cells}) and $\tidxcell T^{-1}$ is its inverse. In the
+  formalization $\tidxcell T^{-1}(n,e)$ is an index chosen with $\tidxcell T$-image $(n,e)$, which
+  is~(1), and~(2) follows from~(1) and the injectivity of $\tidxcell T$. For~(3), apply the first
+  equation of Lemma~\ref{lem:representable-complex-cells} to the index
+  $a=\tidxcell T^{-1}(n,e)$, whose cell of $\gs T$ is $(n,e)$ by~(1).
+\end{proof}
+
+\subsection{Pairs}
+
+\begin{definition}[Pairs]
+  \label{def:complex-pair}
+  \lean{HomotopyHypothesis.Model.ComplexPair, HomotopyHypothesis.Model.ComplexPair.Mem}
+  \leanok
+  \uses{def:presented-complex, def:closed-index-set, def:submodel-on, def:presheaf-cell}
+  Let $\gext E$ be a globular extension and $X$ a model of $\gext E$. A \emph{pair over $\gext E$
+  relative to $X$} is a pair $(Z,S)$ of a complex $Z$ over $\gext E$ relative to $X$, with base map
+  $i\colon X\to Z$ and presentation $Q$ of $i$ (Definition~\ref{def:presented-complex}), and a
+  closed set $S\subseteq\modidx Q$ (Definition~\ref{def:closed-index-set}). The \emph{subcomplex}
+  of the pair is the submodel $\subon ZS$ on $S$ (Definition~\ref{def:submodel-on}). An $n$-cell $z$ of $Z$ \emph{lies in the subcomplex} of
+  $(Z,S)$ if $z\in\subon ZS(\incl(\D n))$ (Definition~\ref{def:presheaf-cell}). A \emph{pair of
+  complexes over $\gext E$} is a pair over $\gext E$ relative to the empty model.
+\end{definition}
+
+\begin{remark}[Stages, unions and subcomplexes]
+  \label{rem:complex-pair}
+  The subcomplex $\subon ZS$ of a pair contains the base $\img i$, that is, $i(x)$ for every element
+  $x$ of $X$ (Lemma~\ref{lem:submodel-on-generators}(2)). For
+  every complex $Z$ relative to $X$ with presentation $Q$ and every $n\ge0$, $(Z,\idxbelow n)$ is a
+  pair
+  (Lemma~\ref{lem:stages-submodels}(2)), and unions and truncations of closed sets are closed
+  (Lemma~\ref{lem:closed-union-truncation}). The subcomplex of a pair is a subcomplex of $Z$ for
+  $Q$ in the sense of Definition~\ref{def:subcomplex}. Over a cellular globular extension the
+  subcomplex of a pair can equally be described by a set of attached cells;
+  Remark~\ref{rem:complex-attached-cells} compares the two descriptions.
+\end{remark}
+
+\begin{lemma}[Distinct indices have distinct attached cells]
+  \label{lem:complex-attached-cells}
+  \lean{HomotopyHypothesis.Model.RelComplex.cellOf_injective}
+  \leanok
+  \uses{def:cellular, def:presented-complex, def:presentation-index}
+  Let $\gext E$ be a cellular globular extension (Definition~\ref{def:cellular}), $X$ a model of
+  $\gext E$ and $Z$ a complex over $\gext E$ relative to $X$ with presentation $Q$. For all indices
+  $a,b\in\modidx Q$, if $\modcellof Qa=\modcellof Qb$, then $a=b$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:cellular, def:cellular-over, def:rel-cellular, def:normal-cell-map, thm:normal-form}
+  Since $\gext E$ is cellular, there are a globular completion $\Theta$ and a morphism of globular
+  extensions $F\colon\Theta\to\gext E$ with a presentation $P$ as a relative cellular morphism
+  (Definitions~\ref{def:cellular}, \ref{def:cellular-over} and~\ref{def:rel-cellular}). By
+  Theorem~\ref{thm:normal-form}, the normal-form map $\ncmap PQ$ of $P$ and $Q$
+  (Definition~\ref{def:normal-cell-map}) is injective. On the summand $\modidx Q$ of its domain it
+  sends an index $a$ to $\modcellof Qa$. So $\modcellof Qa=\modcellof Qb$ says that $a$ and $b$,
+  read in that summand, have the same image, and injectivity gives $a=b$.
+\end{proof}
+
+\begin{remark}[Sets of indices and sets of attached cells]
+  \label{rem:complex-attached-cells}
+  Let $\gext E$ be cellular and $Z$ a complex over $\gext E$ relative to $X$, with base map $i$ and
+  presentation $Q$. By Lemma~\ref{lem:complex-attached-cells}, a set $G$ of attached cells and the
+  set $S_G=\{a\in\modidx Q\mid z_a\in G\}$ of their indices determine each other. Call $G$
+  \emph{face-closed} if each element of $G$ is attached along cells of the submodel generated by
+  $\img i$ and the elements of $G$ attached at earlier steps. The submodel generated by $\img i$ and
+  a set of attached cells is the submodel on their indices (Definition~\ref{def:submodel-on}); for
+  a complex $\img i$ is empty. Hence $G$ is face-closed exactly when $S_G$ is closed
+  (Definition~\ref{def:closed-index-set}), and the submodel that $\img i$ and $G$ generate is
+  $\subon Z{S_G}$. Conversely, for a closed set $S$ an
+  attached cell $z_a$ lies in $\subon ZS$ if and only if $a\in S$
+  (Corollary~\ref{cor:cell-in-submodel-on}(1)), so $S$ is the set of indices of the attached
+  cells that lie in $\subon ZS$. The formalization works with closed sets of indices throughout.
+\end{remark}
+
+\begin{lemma}[Closedness from attached faces]
+  \label{lem:closed-of-attached-faces}
+  \lean{HomotopyHypothesis.Model.RelComplex.isClosedSet_of_attached_faces}
+  \leanok
+  \uses{def:cellular, def:presented-complex, def:presentation-index, def:presheaf-cell,
+    def:closed-index-set}
+  Let $\gext E$ be a cellular globular extension, $X$ a model of $\gext E$, $Z$ a complex over
+  $\gext E$ relative to $X$ with presentation $Q$, and $S\subseteq\modidx Q$. Suppose that for every $a\in S$, every $m\ge0$ and every
+  $(m+1)$-cell $y$ of $Z$ with $\modcellof Qa=(m+1,y)$ there are indices $b,b'\in S$ with
+  \[
+    \modcellof Qb=(m,\src(y))\quad\text{and}\quad\modcellof Q{b'}=(m,\tgt(y)).
+  \]
+  Then $S$ is closed (Definition~\ref{def:closed-index-set}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:attached-cell-boundary, thm:support-attached, lem:support-restrict,
+    lem:submodel-on-generators}
+  Let $a\in S$, $n=\stepof a$, and let $y$ be an $(m+1)$-cell of $Z$ with $\modcellof Qa=(m+1,y)$.
+  We show that $\src(y)$ lies in $\subon Z{\trunc Sn}$; the argument for $\tgt(y)$ is the same.
+  By hypothesis $\src(y)=z_b$ for an index $b\in S$. The cell $\src(y)$ lies in stage $n$ of $Q$
+  (Lemma~\ref{lem:attached-cell-boundary}(2)). The index $b$ lies in the support of its attached
+  cell $z_b$ (Theorem~\ref{thm:support-attached}(1)); this is where the cellularity of $\gext E$
+  is used. Every member of the support of an element of stage $n$ has step less than $n$
+  (Lemma~\ref{lem:support-restrict}(3)), so $\stepof b<n$ and $b\in\trunc Sn$. Hence $z_b$ lies in
+  $\subon Z{\trunc Sn}$ by Lemma~\ref{lem:submodel-on-generators}(3). This is the condition of
+  Definition~\ref{def:closed-index-set} at $a$.
+\end{proof}
+
+\begin{lemma}[Morphisms that agree on the attached cells of a set]
+  \label{lem:agree-on-submodel-on}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.app_eq_of_mem_submodelOn}
+  \leanok
+  \uses{def:rel-cell-complex, def:model-cat, def:presentation-index, def:submodel-on}
+  Let $\gext E$ be a globular extension, $Q$ a presentation of a morphism of models
+  $i\colon X\to Y$ of $\gext E$ as a relative cell complex, $S\subseteq\modidx Q$, $W$ a model of
+  $\gext E$, and $f,g\colon Y\to W$ morphisms of models such that $f\circ i=g\circ i$ and
+  $f(z_a)=g(z_a)$ for every $a\in S$. Then $f(y)=g(y)$ for every object $b$ of $\gext E$ and every
+  $y\in\subon YS(b)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:sub-presheaf, def:submodel, def:model, lem:sends-to-limit-ext, lem:submodel-on-least}
+  Let $P$ be the family of the sets $P(b)=\{y\in Y(b)\mid f(y)=g(y)\}$. It is a sub-presheaf of
+  $Y$ (Definition~\ref{def:sub-presheaf}), since $f$ and $g$ commute with restriction. It is
+  closed under amalgamation in $Y$ (Definition~\ref{def:submodel}). Let $U$ be a table, $c$ a
+  colimit cocone under $\incl\circ\diag U$ with vertex $B$ and legs $c_v$, and $x\in Y(B)$ with
+  $\modres{c_v}x\in P$ for every vertex $v$. Then
+  $\modres{c_v}{f(x)}=f(\modres{c_v}x)=g(\modres{c_v}x)=\modres{c_v}{g(x)}$ for every $v$. The
+  model $W$ sends $c$ to a limit (Definition~\ref{def:model}), so $f(x)=g(x)$ by
+  Lemma~\ref{lem:sends-to-limit-ext}. This step uses that $W$ is a model. The sub-presheaf $P$
+  contains $i(x)$ for every element $x$ of $X$, because $f\circ i=g\circ i$, and it contains $z_a$
+  for every $a\in S$ by hypothesis. By Lemma~\ref{lem:submodel-on-least}(1),
+  $\subon YS\subseteq P$, which is the claim.
+\end{proof}
+
+\begin{corollary}[Morphisms out of a complex that agree on the attached cells of a set]
+  \label{cor:complex-agree-on-submodel-on}
+  \lean{HomotopyHypothesis.Model.CellComplex.app_eq_of_mem_submodelOn}
+  \leanok
+  \uses{def:presented-complex, def:model-cat, def:submodel-on}
+  Let $\gext E$ be a globular extension, $Z$ a complex over $\gext E$ with presentation $Q$,
+  $S\subseteq\modidx Q$, $W$ a model of $\gext E$, and $f,g\colon Z\to W$ morphisms of models such
+  that $f(z_a)=g(z_a)$ for every $a\in S$. Then $f(y)=g(y)$ for every object $b$ of $\gext E$ and
+  every $y\in\subon ZS(b)$.
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{lem:agree-on-submodel-on, lem:presheaf-hom-ext}
+  Let $i\colon\modempty\to Z$ be the base map of the complex. The composites $f\circ i$ and
+  $g\circ i$ are morphisms out of the empty model. The empty model has no element, so they are
+  equal by Lemma~\ref{lem:presheaf-hom-ext}.
+  Lemma~\ref{lem:agree-on-submodel-on} applies.
+\end{proof}
+
+\subsection{The subcomplex of a pair as a complex}
+
+Over a cellular extension, the submodel on a closed set of indices has the presentation of
+Definition~\ref{def:subcomplex-presentation}, which attaches the cells of the indices of the set at
+their steps (Theorem~\ref{thm:subcomplex-complex}). For a pair relative to $X$ this makes the
+subcomplex a complex relative to $X$.
+
+\begin{definition}[The subcomplex of a pair as a complex]
+  \label{def:complex-subcomplex}
+  \lean{HomotopyHypothesis.Model.ComplexPair.subcomplex,
+    HomotopyHypothesis.Model.ComplexPair.subcomplexIncl,
+    HomotopyHypothesis.Model.ComplexPair.subcomplexIdx}
+  \leanok
+  \uses{def:cellular, def:complex-pair, def:presented-complex, def:submodel-on-model,
+    def:subcomplex-presentation, def:sub-presheaf-corestrict, def:presentation-index}
+  Let $\gext E$ be a cellular globular extension, $X$ a model of $\gext E$ and $(Z,S)$ a pair over
+  $\gext E$ relative to $X$, with base map $i\colon X\to Z$ and presentation $Q$ of $i$.
+  \begin{enumerate}
+    \item[(1)] The \emph{subcomplex of $(Z,S)$ as a complex} is the complex
+      $(\subon ZS,i_S,\subpres QS)$ over $\gext E$ relative to $X$: the submodel $\subon ZS$
+      regarded as a model, its base map $i_S\colon X\to\subon ZS$, the corestriction of $i$
+      (Definition~\ref{def:submodel-on-model}), and the presentation $\subpres QS$ of $i_S$
+      (Definition~\ref{def:subcomplex-presentation}).
+    \item[(2)] Its \emph{inclusion} is the morphism of models $j_S\colon\subon ZS\to Z$, the
+      inclusion of the sub-presheaf $\subon ZS$ (Definition~\ref{def:sub-presheaf-corestrict}),
+      which sends every element to itself.
+    \item[(3)] Its \emph{index map} is the map $k_S\colon\modidx{\subpres QS}\to\modidx Q$ that
+      sends an index $(n,a)$ of $\subpres QS$, a pair of $n\ge0$ and $a\in A^S_n$
+      (Definition~\ref{def:subcomplex-chain}), to the index $(n,a)$ of $Q$.
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[The indices and attached cells of the subcomplex]
+  \label{lem:complex-subcomplex-indices}
+  \lean{HomotopyHypothesis.Model.ComplexPair.subcomplexIdx_mem,
+    HomotopyHypothesis.Model.ComplexPair.subcomplexIdx_bijective,
+    HomotopyHypothesis.Model.ComplexPair.subcomplexIncl_cellOf}
+  \leanok
+  \uses{def:cellular, def:complex-pair, def:complex-subcomplex, def:presentation-index}
+  Let $\gext E$ be a cellular globular extension, $X$ a model of $\gext E$ and $(Z,S)$ a pair over
+  $\gext E$ relative to $X$ with presentation $Q$, and let $\subpres QS$, $j_S$ and $k_S$ be as in
+  Definition~\ref{def:complex-subcomplex}.
+  \begin{enumerate}
+    \item[(1)] For every $t\in\modidx{\subpres QS}$, $k_S(t)\in S$.
+    \item[(2)] The map $k_S$ is injective, and every $a\in S$ is $k_S(t)$ for some
+      $t\in\modidx{\subpres QS}$.
+    \item[(3)] For every $t\in\modidx{\subpres QS}$,
+      $j_S\bigl(\modcellof{\subpres QS}t\bigr)=\modcellof Q{k_S(t)}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:complex-subcomplex, def:subcomplex-chain, def:subcomplex-presentation,
+    def:presentation-index}
+  An index of $\subpres QS$ is a pair $(n,a)$ with $a\in A^S_n$, that is, with $a\in A_n$ and
+  $(n,a)\in S$ (Definitions~\ref{def:presentation-index} and~\ref{def:subcomplex-chain}). This
+  gives~(1). The map $k_S$ keeps the pair, so it is injective, and an index $(n,a)\in S$ has
+  $a\in A^S_n$, which gives~(2). For~(3), the attached cell of $(n,a)$ in $\subpres QS$ is the
+  image of the cell $c^S_{n,a}=z_{(n,a)}$ of $\subon Z{\trunc S{n+1}}$ under the inclusion into
+  $\subon ZS$, with dimension $\dim_n a$ (Definition~\ref{def:subcomplex-presentation}); the
+  inclusion $j_S$ sends it to $z_{(n,a)}$, and $\modcellof Q{n,a}=(\dim_n a,z_{(n,a)})$.
+\end{proof}
+
+\begin{definition}[A set of indices read in the subcomplex]
+  \label{def:complex-subcomplex-set}
+  \lean{HomotopyHypothesis.Model.ComplexPair.subcomplexSet}
+  \leanok
+  \uses{def:cellular, def:complex-pair, def:complex-subcomplex, def:presentation-index}
+  Let $\gext E$ be a cellular globular extension, $X$ a model of $\gext E$, $(Z,S)$ a pair over
+  $\gext E$ relative to $X$ with presentation $Q$, and $k_S\colon\modidx{\subpres QS}\to\modidx Q$
+  the index map of its subcomplex (Definition~\ref{def:complex-subcomplex}). For a set $S'\subseteq\modidx Q$, its
+  \emph{reading in the subcomplex} is the set
+  \[
+    \idxrestr{S'}S=\{\,t\in\modidx{\subpres QS}\mid k_S(t)\in S'\,\}.
+  \]
+\end{definition}
+
+\begin{lemma}[Sets of indices read in the subcomplex]
+  \label{lem:complex-subcomplex-closed}
+  \lean{HomotopyHypothesis.Model.ComplexPair.mem_subcomplexSet_of_mem,
+    HomotopyHypothesis.Model.ComplexPair.mem_subcomplexSet_iff,
+    HomotopyHypothesis.Model.ComplexPair.isClosedSet_subcomplexSet}
+  \leanok
+  \uses{def:cellular, def:complex-pair, def:complex-subcomplex, def:complex-subcomplex-set,
+    def:closed-index-set, def:submodel-on, def:presheaf-cell}
+  Let $\gext E$ be a cellular globular extension, $X$ a model of $\gext E$, $(Z,S)$ a pair over
+  $\gext E$ relative to $X$ with presentation $Q$, with the subcomplex $(\subon ZS,i_S,\subpres QS)$
+  and the inclusion
+  $j_S\colon\subon ZS\to Z$ of Definition~\ref{def:complex-subcomplex}, and let
+  $S'\subseteq\modidx Q$. For an $n$-cell $z$ of $\subon ZS$, consider the two conditions
+  \begin{enumerate}
+    \item[(i)] $z$ lies in the submodel $\subon{(\subon ZS)}{\idxrestr{S'}S}$ on
+      $\idxrestr{S'}S$ for $\subpres QS$;
+    \item[(ii)] $j_S(z)$ lies in $\subon Z{S'}$.
+  \end{enumerate}
+  \begin{enumerate}
+    \item[(1)] If $S'\subseteq S$, then for every $n\ge0$ and every $n$-cell $z$ of $\subon ZS$,
+      condition~(ii) implies condition~(i).
+    \item[(2)] If $S'\subseteq S$, then for every $n\ge0$ and every $n$-cell $z$ of $\subon ZS$,
+      conditions~(i) and~(ii) are equivalent.
+    \item[(3)] If $S'$ is closed (Definition~\ref{def:closed-index-set}), then the set
+      $\idxrestr{S'}S$ is closed for $\subpres QS$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:submodel-on-generators, lem:submodel-preimage, lem:submodel-image,
+    lem:submodel-on-least, lem:complex-subcomplex-indices, lem:closed-union-truncation,
+    lem:closed-intersection, def:sub-presheaf-preimage, def:submodel-on-model}
+  (1) Regard $\subon{(\subon ZS)}{\idxrestr{S'}S}$ as a model
+  (Definition~\ref{def:submodel-on-model}). The composite of its inclusion into $\subon ZS$ with
+  $j_S$ is injective, so its image is a submodel of $Z$ (Lemma~\ref{lem:submodel-image}). The image
+  contains $i(x)=j_S(i_S(x))$ for every element $x$ of $X$, since $i_S(x)$ lies in the submodel of
+  the subcomplex on $\idxrestr{S'}S$ (Lemma~\ref{lem:submodel-on-generators}(2)). It contains
+  $z_a$ for every $a\in S'$: since $S'\subseteq S$,
+  $a=k_S(t)$ for some $t$ (Lemma~\ref{lem:complex-subcomplex-indices}(2)), so
+  $t\in\idxrestr{S'}S$, and $z_a$ is the image of the attached cell of $t$
+  (Lemma~\ref{lem:complex-subcomplex-indices}(3)), which lies in
+  $\subon{(\subon ZS)}{\idxrestr{S'}S}$ (Lemma~\ref{lem:submodel-on-generators}(3)). By
+  Lemma~\ref{lem:submodel-on-least}(1), $\subon Z{S'}$ is contained in the image. So if $j_S(z)$
+  lies in $\subon Z{S'}$, then $j_S(z)=j_S(w)$ for a cell $w$ of
+  $\subon{(\subon ZS)}{\idxrestr{S'}S}$, and $z=w$ since $j_S$ is injective. Neither closedness
+  of $S'$ nor its truncations enter this part.
+
+  (2) That~(ii) implies~(i) is~(1). Conversely, the preimage $\preim{j_S}{\subon Z{S'}}$
+  (Definition~\ref{def:sub-presheaf-preimage}) is closed under amalgamation in $\subon ZS$ by
+  Lemma~\ref{lem:submodel-preimage}, since $\subon Z{S'}$ is a submodel of $Z$
+  (Lemma~\ref{lem:submodel-on-generators}(1)). It contains the attached cell of every
+  $t\in\idxrestr{S'}S$: by Lemma~\ref{lem:complex-subcomplex-indices}(3), $j_S$ sends that cell to
+  $z_{k_S(t)}$, which lies in $\subon Z{S'}$ because $k_S(t)\in S'$
+  (Lemma~\ref{lem:submodel-on-generators}(3)). It contains $i_S(x)$ for every element $x$ of $X$,
+  since $j_S(i_S(x))=i(x)$ lies in $\subon Z{S'}$ (Lemma~\ref{lem:submodel-on-generators}(2)). By
+  Lemma~\ref{lem:submodel-on-least}(1) the preimage contains
+  $\subon{(\subon ZS)}{\idxrestr{S'}S}$, which is the implication from~(i) to~(ii).
+
+  (3) Let $t\in\idxrestr{S'}S$ with $\modcellof{\subpres QS}t=(m+1,y)$, and let $n=\stepof t$,
+  which is also the step of $a=k_S(t)$. By Lemma~\ref{lem:complex-subcomplex-indices}(3),
+  $\modcellof Qa=(m+1,j_S(y))$, and $a\in S'$. Since $S'$ is closed, the cell
+  $\src(j_S(y))=j_S(\src(y))$ lies in $\subon Z{\trunc{S'}n}$; it also lies in $\subon ZS$, as the
+  image of an element of $\subon ZS$. The sets $S$ and $\trunc{S'}n$ are closed, the second by
+  Lemma~\ref{lem:closed-union-truncation}(2). By Lemma~\ref{lem:closed-intersection}(2), applied
+  to these two sets, $j_S(\src(y))$ lies in the submodel on $R=\trunc{S'}n\cap S$; this is where
+  the cellularity of $\gext E$ is used. Since $R\subseteq S$, part~(1) for $R$ shows that
+  $\src(y)$ lies in the submodel of the subcomplex on $\idxrestr RS$. Every member of
+  $\idxrestr RS$ lies in $\idxrestr{S'}S$ and has step less than $n$, because $k_S$ keeps steps, so
+  $\src(y)$ lies in the submodel on the truncation of $\idxrestr{S'}S$ below $n$
+  (Lemma~\ref{lem:submodel-on-least}(2)). The same argument applies to the target of $y$, and
+  $\idxrestr{S'}S$ is closed (Definition~\ref{def:closed-index-set}).
+\end{proof}
+
+\begin{remark}[The indices of the subcomplex]
+  \label{rem:complex-subcomplex}
+  By Lemma~\ref{lem:complex-subcomplex-indices}, the subcomplex of a pair relative to $X$ is a
+  complex relative to $X$ whose
+  attached cells are the attached cells of the closed set, and the inclusion $j_S$ sends each of
+  them to itself. The index map $k_S$ is the bijection of Theorem~\ref{thm:subcomplex-complex}. In the formalization an index of
+  $\subpres QS$ is a pair $(n,a)$ together with a proof that $(n,a)\in S$, and $k_S$ forgets the
+  proof. For this reason $k_S$ is a map rather than an identity. A set of indices of $Z$ must
+  therefore be read in the subcomplex (Definition~\ref{def:complex-subcomplex-set}) before it can be
+  used there.
+\end{remark}
+
+\subsection{Free models along a morphism}
+
+Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions. Free models along
+$\sigma$ of the stages of a chain of models form a chain, and a colimit cocone under the chain is
+carried to a colimit cocone under the chain of free models (Lemma~\ref{lem:free-chain-colimit}).
+Free models of the source and the target of a morphism that attaches cells are related by a
+morphism that attaches the images of the cells (Lemma~\ref{lem:free-complex-attach}). A free model
+of the first stage of a chain extends to free models of all its stages, the later ones chosen once
+and for all (Definition~\ref{def:free-complex-chain}). Together, the free model of a complex
+relative to a model $X$ is a complex relative to a free model of $X$,
+with the indices of the complex (Definition~\ref{def:free-complex} and
+Theorem~\ref{thm:free-complex}).
+
+\begin{definition}[Free models of the stages of a chain]
+  \label{def:free-stages}
+  \lean{HomotopyHypothesis.Model.FreeStages}
+  \leanok
+  \uses{def:globular-functor, def:chain, def:model-cat, def:restrict-model, def:free-model}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions and
+  a chain $\modstage X0\to\modstage X1\to\cdots$ in $\Mod{\gext E}$ (Definition~\ref{def:chain}).
+  \emph{Free models of its stages along $\sigma$} are models $M_n$ of $\gext E'$ and morphisms of
+  models $u_n\colon\modstage Xn\to\psres\sigma{M_n}$, for $n\ge0$, such that $u_n$ exhibits $M_n$
+  as a free model of $\gext E'$ on $\modstage Xn$ along $\sigma$ (Definition~\ref{def:free-model})
+  for every $n$.
+\end{definition}
+
+\begin{definition}[The chain and the cocone of free models]
+  \label{def:free-stages-chain}
+  \lean{HomotopyHypothesis.Model.FreeStages.chain, HomotopyHypothesis.Model.FreeStages.coconeLeg,
+    HomotopyHypothesis.Model.FreeStages.cocone}
+  \leanok
+  \uses{def:free-stages, def:free-model-lift, def:chain, def:chain-cocone, def:restrict-model,
+    def:model-cat}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions,
+  a chain $\modstage X0\to\modstage X1\to\cdots$ in $\Mod{\gext E}$ with steps $x_n$, and
+  $(M_n,u_n)_{n\ge0}$ free models of its stages along $\sigma$ (Definition~\ref{def:free-stages}).
+  \begin{enumerate}
+    \item[(1)] The \emph{chain of free models} is the chain $M_0\to M_1\to\cdots$ in
+      $\Mod{\gext E'}$ whose step $x'_n\colon M_n\to M_{n+1}$ is the factorization
+      \[
+        x'_n=\freelift\sigma{u_{n+1}\circ x_n}
+      \]
+      of $u_{n+1}\circ x_n\colon\modstage Xn\to\psres\sigma{M_{n+1}}$ through $u_n$
+      (Definition~\ref{def:free-model-lift}), so that
+      $\psres\sigma{x'_n}\circ u_n=u_{n+1}\circ x_n$.
+    \item[(2)] Let $\lambda$ be a cocone under the chain $(\modstage Xn)_n$ with vertex $Y$, with
+      legs $\lambda_n$, let $Z$ be a model of $\gext E'$ and $\eta\colon Y\to\psres\sigma Z$ a
+      morphism of models. The \emph{cocone of free models} into $Z$ is the cocone $\ell$ with
+      vertex $Z$ under the chain of free models (Definition~\ref{def:chain-cocone}) with the legs
+      \[
+        \ell_n=\freelift\sigma{\eta\circ\lambda_n}\colon M_n\to Z,
+      \]
+      the factorizations of $\eta\circ\lambda_n$ through $u_n$, so that
+      $\psres\sigma{\ell_n}\circ u_n=\eta\circ\lambda_n$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:free-model-lift, lem:presheaf-restrict-functorial, def:chain-cocone}
+  \leanok
+  The legs of~(2) form a cocone: $\ell_{n+1}\circ x'_n=\ell_n$ for every $n$. Since $u_n$ exhibits
+  a free model, by Lemma~\ref{lem:free-model-lift}(3) it suffices to compare the composites with
+  $u_n$. By Lemma~\ref{lem:presheaf-restrict-functorial}, by Lemma~\ref{lem:free-model-lift}(1)
+  for $x'_n$ and for $\ell_{n+1}$, and since $\lambda$ is a cocone
+  (Definition~\ref{def:chain-cocone}),
+  \[
+    \psres\sigma{(\ell_{n+1}\circ x'_n)}\circ u_n
+      =\psres\sigma{\ell_{n+1}}\circ u_{n+1}\circ x_n
+      =\eta\circ\lambda_{n+1}\circ x_n
+      =\eta\circ\lambda_n
+      =\psres\sigma{\ell_n}\circ u_n.
+  \]
+\end{proof}
+
+\begin{lemma}[Free models preserve colimits of chains]
+  \label{lem:free-chain-colimit}
+  \lean{HomotopyHypothesis.Model.FreeStages.cocone_isColimit}
+  \leanok
+  \uses{def:globular-functor, def:free-stages, def:free-stages-chain, def:free-model,
+    def:chain-colimit}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions,
+  a chain $\modstage X0\to\modstage X1\to\cdots$ in $\Mod{\gext E}$, $(M_n,u_n)_{n\ge0}$ free
+  models of its stages along $\sigma$, and $\lambda$ a cocone under the chain with vertex $Y$ that
+  is a colimit in $\Mod{\gext E}$ (Definition~\ref{def:chain-colimit}). Let $Z$ be a model of
+  $\gext E'$ and $\eta\colon Y\to\psres\sigma Z$ a morphism of models that exhibits $Z$ as a free
+  model of $\gext E'$ on $Y$ along $\sigma$. Then the cocone of free models $\ell$ into $Z$
+  (Definition~\ref{def:free-stages-chain}) is a colimit in $\Mod{\gext E'}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:free-model-lift, lem:presheaf-restrict-functorial, def:chain-colimit,
+    def:free-stages-chain}
+  \leanok
+  Let $\delta$ be a cocone with vertex $W$ under the chain of free models. First, the morphisms
+  $\delta^\flat_n=\psres\sigma{\delta_n}\circ u_n\colon\modstage Xn\to\psres\sigma W$ form a cocone
+  under the chain $(\modstage Xn)_n$: by the equation
+  $\psres\sigma{x'_n}\circ u_n=u_{n+1}\circ x_n$ of Definition~\ref{def:free-stages-chain} and
+  Lemma~\ref{lem:presheaf-restrict-functorial},
+  $\delta^\flat_{n+1}\circ x_n=\psres\sigma{(\delta_{n+1}\circ x'_n)}\circ u_n=\delta^\flat_n$.
+  Since $\lambda$ is a colimit, there is exactly one $m\colon Y\to\psres\sigma W$ with
+  $m\circ\lambda_n=\delta^\flat_n$ for every $n$. Next, since $\eta$ exhibits $Z$ as a free
+  model, $m'=\freelift\sigma m\colon Z\to W$ satisfies $\psres\sigma{m'}\circ\eta=m$; this is where
+  the freeness of $\eta$ is used. Then $m'\circ\ell_n=\delta_n$ for every $n$, since the composites
+  with $u_n$ agree,
+  $\psres\sigma{m'}\circ\psres\sigma{\ell_n}\circ u_n=\psres\sigma{m'}\circ\eta\circ\lambda_n
+  =m\circ\lambda_n=\delta^\flat_n$, and Lemma~\ref{lem:free-model-lift}(3) applies. Finally, if
+  $m''\colon Z\to W$ satisfies $m''\circ\ell_n=\delta_n$ for every $n$, then
+  $\psres\sigma{m''}\circ\eta\circ\lambda_n=\psres\sigma{(m''\circ\ell_n)}\circ u_n=\delta^\flat_n$,
+  so $\psres\sigma{m''}\circ\eta=m$ by the uniqueness of $m$, and $m''=m'$ by
+  Lemma~\ref{lem:free-model-lift}(2).
+\end{proof}
+
+\begin{definition}[Boundary data of a restricted presheaf read in the presheaf]
+  \label{def:bdry-of-restrict}
+  \lean{HomotopyHypothesis.Model.bdryOfRestrict}
+  \leanok
+  \uses{def:globular-functor, def:presheaf-restrict-along, def:presheaf-bdry, def:cell-to-restrict}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions, $Y$ a presheaf on
+  $\gext E'$ and $n\ge0$. A boundary datum $\beta\in\Bd{(\psres\sigma Y)}n$ of the restriction
+  $\psres\sigma Y$ (Definitions~\ref{def:presheaf-restrict-along} and~\ref{def:presheaf-bdry}) is
+  \emph{read in $Y$} as the boundary datum of $Y$ of dimension $n$ given as follows: if $n=0$, it is
+  $\modbdzero$; if $n=m+1$ and $\beta=(p,q)$, it is the pair of the $m$-cells $p$ and $q$ read as
+  $m$-cells of $Y$ (Definition~\ref{def:cell-to-restrict}).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:cell-to-restrict-inv, lem:cell-to-restrict-face, def:presheaf-parallel}
+  For $n=m+1$ the pair read in $Y$ is parallel (Definition~\ref{def:presheaf-parallel}). Let
+  $\bar p$ and $\bar q$ be $p$ and $q$ read as cells of $Y$. Read back in $\psres\sigma Y$ they are
+  $p$ and $q$ (Lemma~\ref{lem:cell-to-restrict-inv}), and the source and the target of a cell of
+  $Y$, read in $\psres\sigma Y$, are its source and its target there
+  (Lemma~\ref{lem:cell-to-restrict-face}). Since $p$ and $q$ have the same source and the same
+  target in $\psres\sigma Y$, the sources of $\bar p$ and $\bar q$, and their targets, agree once
+  read in $\psres\sigma Y$, hence agree in $Y$ by the injectivity of the identification
+  (Lemma~\ref{lem:cell-to-restrict-inv}).
+\end{proof}
+
+\begin{definition}[Cell data of a restriction read in the presheaf]
+  \label{def:free-complex-cells}
+  \lean{HomotopyHypothesis.Model.CellData.ofRestrict}
+  \leanok
+  \uses{def:globular-functor, def:presheaf-restrict-along, def:cell-data, def:bdry-of-restrict}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions, $Y$ a presheaf on
+  $\gext E'$ and $K$ cell data on the restriction $\psres\sigma Y$
+  (Definitions~\ref{def:presheaf-restrict-along} and~\ref{def:cell-data}), with set $A$,
+  dimensions $n_a$ and boundary data $\beta_a$. The cell data $K$ \emph{read in $Y$} are the cell
+  data on $Y$ with the set $A$, the dimensions $n_a$ and the boundary data $\beta_a$ read in $Y$
+  (Definition~\ref{def:bdry-of-restrict}).
+\end{definition}
+
+\begin{lemma}[Free models of an attachment]
+  \label{lem:free-complex-attach}
+  \lean{HomotopyHypothesis.Model.IsAttachment.freeLift}
+  \leanok
+  \uses{def:globular-functor, def:is-attachment, def:free-model, def:free-model-lift,
+    def:cell-data-operations, def:free-complex-cells, def:cell-to-restrict}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions, $i\colon X\to X'$ a
+  morphism of models of $\gext E$ that attaches cells $c_a$, $a\in A$, to $X$ along cell data $K$
+  on $X$ with boundary data $\beta_a$ (Definition~\ref{def:is-attachment}), and
+  $u\colon X\to\psres\sigma M$ and $u'\colon X'\to\psres\sigma{M'}$ morphisms of models that
+  exhibit $M$ and $M'$ as free models of $\gext E'$ on $X$ and on $X'$ along $\sigma$
+  (Definition~\ref{def:free-model}). Then the factorization
+  \[
+    F(i)=\freelift\sigma{u'\circ i}\colon M\to M'
+  \]
+  of $u'\circ i$ through $u$ (Definition~\ref{def:free-model-lift}) attaches the cells $u'(c_a)$,
+  read as cells of $M'$ (Definition~\ref{def:cell-to-restrict}), to $M$ along the cell data $u(K)$
+  (Definition~\ref{def:cell-data-operations}(1)) read in $M$
+  (Definition~\ref{def:free-complex-cells}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:free-model-lift, lem:presheaf-bdry-of-map, lem:presheaf-bdry-map-comp,
+    lem:cell-to-restrict-map, lem:cell-to-restrict-inv, lem:bdry-to-restrict-bdry,
+    lem:cell-of-restrict-map}
+  Write $\beta'_a$ for the boundary datum $u(\beta_a)$ read in $M$, and $c'_a$ for the cell
+  $u'(c_a)$ read in $M'$. Two facts are used. First, the square
+  $\psres\sigma{F(i)}\circ u=u'\circ i$ (Lemma~\ref{lem:free-model-lift}(1)). Second, two
+  morphisms of models $h_1,h_2\colon M\to Y$ with $\psres\sigma{h_1}\circ u=\psres\sigma{h_2}\circ u$
+  are equal, since $u$ exhibits $M$ as a free model (Lemma~\ref{lem:free-model-lift}(3)).
+
+  Condition~(1) of Definition~\ref{def:is-attachment}. Since $i$ attaches the cells $c_a$,
+  $\modbdry c_a=i(\beta_a)$. Morphisms commute with boundaries
+  (Lemma~\ref{lem:presheaf-bdry-of-map}), so the boundary of $u'(c_a)$ in $\psres\sigma{M'}$ is
+  $u'(i(\beta_a))=\psres\sigma{F(i)}(u(\beta_a))$ by the square, since a composite of morphisms acts
+  on boundary data as the composite of their actions (Lemma~\ref{lem:presheaf-bdry-map-comp}). By
+  Lemma~\ref{lem:cell-to-restrict-map}(2) and Lemma~\ref{lem:cell-to-restrict-inv}, this is
+  $F(i)(\beta'_a)$ read in $\psres\sigma{M'}$, and Lemma~\ref{lem:bdry-to-restrict-bdry}(3) gives
+  $\modbdry c'_a=F(i)(\beta'_a)$ in $M'$.
+
+  Condition~(2). Let $Y$ be a model of $\gext E'$, $g\colon M\to Y$ a morphism of models, and
+  $y_a\in\modcell Y{n_a}$, $a\in A$, cells with $\modbdry y_a=g(\beta'_a)$. Put
+  $g^\flat=\psres\sigma g\circ u\colon X\to\psres\sigma Y$. Read in $\psres\sigma Y$, the cell $y_a$
+  has the boundary $\psres\sigma g$ of $\beta'_a$ read in $\psres\sigma M$
+  (Lemma~\ref{lem:cell-to-restrict-map}(3)), that is, $g^\flat(\beta_a)$
+  (Lemma~\ref{lem:cell-to-restrict-inv}). Since $i$ attaches the cells $c_a$ along $K$, there is
+  exactly one morphism of models $h\colon X'\to\psres\sigma Y$ with $h\circ i=g^\flat$ and
+  $h(c_a)=y_a$ for every $a$. Let $h'=\freelift\sigma h\colon M'\to Y$ be its factorization
+  through $u'$ (Lemma~\ref{lem:free-model-lift}(1)). Then
+  $\psres\sigma{(h'\circ F(i))}\circ u=\psres\sigma{h'}\circ u'\circ i=h\circ i
+  =\psres\sigma g\circ u$, so $h'\circ F(i)=g$ by the second fact, and
+  $h'(c'_a)=\psres\sigma{h'}(u'(c_a))=h(c_a)=y_a$, read in $Y$
+  (Lemma~\ref{lem:cell-of-restrict-map}). For uniqueness, let $h''\colon M'\to Y$ satisfy
+  $h''\circ F(i)=g$ and $h''(c'_a)=y_a$. Then $\psres\sigma{h''}\circ u'$ has the two properties
+  that determine $h$, by the square and Lemma~\ref{lem:cell-of-restrict-map}, so it is $h$, and
+  $h''=\freelift\sigma h=h'$ by Lemma~\ref{lem:free-model-lift}(2).
+\end{proof}
+
+\begin{definition}[The chosen free models of the stages of a chain]
+  \label{def:free-complex-chain}
+  \lean{HomotopyHypothesis.Model.FreeStages.ofBase}
+  \leanok
+  \uses{def:globular-functor, def:chain, def:model-cat, def:restrict-model, def:free-model,
+    def:free-stages, def:free-model-construction}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions,
+  a chain $\modstage X0\to\modstage X1\to\cdots$ in $\Mod{\gext E}$ (Definition~\ref{def:chain}),
+  and $u\colon\modstage X0\to\psres\sigma F$ a morphism of models that exhibits $F$ as a free model
+  of $\gext E'$ on $\modstage X0$ along $\sigma$ (Definition~\ref{def:free-model}). The
+  \emph{chosen free models of the stages} of the chain, with $(F,u)$ at stage $0$, are the free
+  models of its stages (Definition~\ref{def:free-stages}) given by
+  \[
+    (M_0,u_0)=(F,u),\qquad
+    (M_{n+1},u_{n+1})=\bigl(\freemod\sigma{\modstage X{n+1}},\freeunit\sigma{\modstage X{n+1}}\bigr)
+    \quad(n\ge0)
+  \]
+  (Definition~\ref{def:free-model-construction}). For a complex $Z$ over $\gext E$ relative to $X$
+  with presentation $Q$, the \emph{chosen free models of the stages of $Q$} are those of the chain
+  $(Q_n)_n$ of $Q$, which starts at $Q_0=X$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:free-model-exists}
+  The morphism $u_0=u$ exhibits a free model by hypothesis, and each $u_{n+1}$ does by
+  Theorem~\ref{thm:free-model-exists}.
+\end{proof}
+
+\begin{definition}[The free model of a complex, as a complex]
+  \label{def:free-complex}
+  \lean{HomotopyHypothesis.Model.RelComplex.freePres,
+    HomotopyHypothesis.Model.RelComplex.freeAlong, HomotopyHypothesis.Model.CellComplex.freeAlong}
+  \leanok
+  \uses{def:globular-functor, def:presented-complex, def:free-model, def:free-model-lift,
+    def:free-complex-chain, def:free-stages-chain, def:free-complex-cells,
+    def:cell-data-operations, def:cell-to-restrict, def:rel-cell-complex, def:empty-model-hom}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions.
+  \begin{enumerate}
+    \item[(1)] Let $Z$ be a complex over $\gext E$ relative to a model $X$, with base map
+      $i\colon X\to Z$ and presentation $Q$ with cell data $K_n$ and attached cells $c_{n,a}$, and
+      let $u_X\colon X\to\psres\sigma{F_X}$ and $\eta\colon Z\to\psres\sigma{Z'}$ be morphisms of
+      models that exhibit $F_X$ and $Z'$ as free models of $\gext E'$ on $X$ and on $Z$ along
+      $\sigma$ (Definition~\ref{def:free-model}). Let $(M_n,u_n)$ be the chosen free models of the
+      stages of $Q$, with $(F_X,u_X)$ at stage $0$ (Definition~\ref{def:free-complex-chain}). The
+      presentation $\freepres\sigma Q$ of
+      \[
+        F(i)=\freelift\sigma{\eta\circ i}\colon F_X\to Z'
+      \]
+      (Definition~\ref{def:free-model-lift}) as a relative cell complex consists of the chain of
+      free models (Definition~\ref{def:free-stages-chain}(1)), at step $n$ the cell data $u_n(K_n)$
+      read in $M_n$ (Definition~\ref{def:free-complex-cells}) and the cells $u_{n+1}(c_{n,a})$
+      read in $M_{n+1}$ (Definition~\ref{def:cell-to-restrict}), and the cocone of free models into
+      $Z'$ (Definition~\ref{def:free-stages-chain}(2)). The triple $(Z',F(i),\freepres\sigma Q)$ is
+      a complex over $\gext E'$ relative to $F_X$, the \emph{free model of $Z$ along $\sigma$}.
+    \item[(2)] For a complex $Z$ over $\gext E$, take for $F_X$ the empty model of $\gext E'$ with
+      the morphism from the empty model of $\gext E$ (Definition~\ref{def:empty-model-hom}); the
+      free model of $Z$ along $\sigma$ is then a complex over $\gext E'$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:free-complex-attach, lem:free-chain-colimit, def:rel-cell-complex,
+    lem:presheaf-hom-ext}
+  The conditions of Definition~\ref{def:rel-cell-complex} hold. The chain of free models starts at
+  $M_0=F_X$. Its step $x'_n=\freelift\sigma{u_{n+1}\circ x_n}$ attaches the cells
+  $u_{n+1}(c_{n,a})$ along $u_n(K_n)$, read in $M_{n+1}$ and $M_n$, by
+  Lemma~\ref{lem:free-complex-attach} for the step $x_n$ of $Q$ and the units $u_n$ and $u_{n+1}$.
+  The cocone of free models is a colimit by Lemma~\ref{lem:free-chain-colimit}, since the cocone of
+  $Q$ is a colimit and $\eta$ exhibits a free model; this is where the freeness of $\eta$ is used.
+  Its leg at $0$ is $\freelift\sigma{\eta\circ\lambda_0}=\freelift\sigma{\eta\circ i}=F(i)$, since
+  $\lambda_0=i$. For~(2), every morphism of models out of the empty model of $\gext E$ is the
+  morphism from the empty model (Lemma~\ref{lem:presheaf-hom-ext}), so the empty model of
+  $\gext E'$ is a free model on it.
+\end{proof}
+
+The cell data of $\freepres\sigma Q$ at step $n$ have the set $A_n$ of $K_n$, so the index set of
+$\freepres\sigma Q$ is the set of the pairs $(n,a)$ with $a\in A_n$
+(Definition~\ref{def:presentation-index}):
+\[
+  \modidx{\freepres\sigma Q}=\modidx Q,
+\]
+and each index has the same step for $\freepres\sigma Q$ as for $Q$. This holds by definition, and
+the results below use it without comment.
+
+\begin{theorem}[Free models of complexes]
+  \label{thm:free-complex}
+  \lean{HomotopyHypothesis.PresentedComplexes.freeAlong_cellOf,
+    HomotopyHypothesis.Model.RelComplex.mem_freeAlong_submodelOn,
+    HomotopyHypothesis.Model.RelComplex.freeAlong_isClosedSet}
+  \leanok
+  \uses{def:free-complex, def:free-model, def:presentation-index, def:cell-to-restrict,
+    def:closed-index-set, def:submodel-on, def:presheaf-cell}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions, $Z$ a complex over
+  $\gext E$ relative to a model $X$ with presentation $Q$, and $u_X\colon X\to\psres\sigma{F_X}$
+  and $\eta\colon Z\to\psres\sigma{Z'}$ morphisms of models that exhibit $F_X$ and $Z'$ as free
+  models of $\gext E'$ on $X$ and on $Z$ along $\sigma$, and let $\freepres\sigma Q$ be the
+  presentation of Definition~\ref{def:free-complex}. For a cell $z$ of $Z$, write $\eta(z)$ also
+  for the cell $\eta(z)$ of $\psres\sigma{Z'}$ read as a cell of $Z'$
+  (Definition~\ref{def:cell-to-restrict}).
+  \begin{enumerate}
+    \item[(a)] For every index $a\in\modidx Q$ with $\modcellof Qa=(k,z_a)$,
+      \[
+        \modcellof{\freepres\sigma Q}a=\bigl(k,\eta(z_a)\bigr).
+      \]
+    \item[(b)] Let $S\subseteq\modidx Q$. For every $n\ge0$ and every $n$-cell $z$ of $Z$ that
+      lies in $\subon ZS$, the cell $\eta(z)$ lies in the submodel $\subon{Z'}S$ on $S$ for
+      $\freepres\sigma Q$.
+    \item[(c)] Let $S\subseteq\modidx Q$ be closed for $Q$ (Definition~\ref{def:closed-index-set}).
+      Then $S$ is closed for $\freepres\sigma Q$, and for every $n\ge0$ and every $n$-cell $z$ of
+      $Z$ that lies in $\subon ZS$, the cell $\eta(z)$ lies in $\subon{Z'}S$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:free-model-lift, lem:cell-of-restrict-map, def:complex-cell, def:restrict-sub,
+    lem:restrict-sub-closed, lem:submodel-preimage, lem:submodel-on-generators,
+    lem:submodel-on-least, lem:presheaf-map-src-tgt, lem:cell-to-restrict-face,
+    lem:cell-to-restrict-inv}
+  Let $(M_n,u_n)$ be the chosen free models of the stages of $Q$, with $(F_X,u_X)$ at stage $0$
+  (Definition~\ref{def:free-complex-chain}), $\lambda_n$ the legs of $Q$ and $\ell_n$ those of the
+  cocone of free models.
+
+  (a) Let $a=(n,a')$. The attached cell of $a$ for $\freepres\sigma Q$ is the image under
+  $\ell_{n+1}$ of the cell $u_{n+1}(c_{n,a'})$ read in $M_{n+1}$
+  (Definition~\ref{def:complex-cell}). By Lemma~\ref{lem:cell-of-restrict-map} it is
+  $\psres\sigma{\ell_{n+1}}(u_{n+1}(c_{n,a'}))$ read in $Z'$, and
+  $\psres\sigma{\ell_{n+1}}\circ u_{n+1}=\eta\circ\lambda_{n+1}$
+  (Lemma~\ref{lem:free-model-lift}(1)). So it is $\eta(\lambda_{n+1}(c_{n,a'}))=\eta(z_a)$, read in
+  $Z'$, of dimension $\dim_n a'=k$.
+
+  (b) Let $\psres\sigma{(\subon{Z'}S)}$ be the restriction of the sub-presheaf $\subon{Z'}S$ of
+  $Z'$ along $\sigma$, a sub-presheaf of $\psres\sigma{Z'}$ (Definition~\ref{def:restrict-sub}). It
+  is closed under amalgamation in $\psres\sigma{Z'}$ (Lemma~\ref{lem:restrict-sub-closed}),
+  because $\subon{Z'}S$ is a submodel of $Z'$ (Lemma~\ref{lem:submodel-on-generators}(1)). So its
+  preimage $P$ under $\eta$ is a submodel of $Z$ (Lemma~\ref{lem:submodel-preimage}). It contains
+  $z_s$ for every $s\in S$: by~(a) the cell $\eta(z_s)$ read in $Z'$ is the attached cell of $s$
+  for $\freepres\sigma Q$, which lies in $\subon{Z'}S$ (Lemma~\ref{lem:submodel-on-generators}(3)),
+  and reading it back in $\psres\sigma{Z'}$ gives $\eta(z_s)$
+  (Lemma~\ref{lem:cell-to-restrict-inv}). It contains $i(x)$ for every element $x$ of $X$: by the
+  square of Lemma~\ref{lem:free-model-lift}(1), $\eta(i(x))=\psres\sigma{F(i)}(u_X(x))$, and
+  $F(i)$ is the base map of $\freepres\sigma Q$, whose image lies in $\subon{Z'}S$
+  (Lemma~\ref{lem:submodel-on-generators}(2)). By Lemma~\ref{lem:submodel-on-least}(1),
+  $\subon ZS\subseteq P$, which is the claim.
+
+  (c) The second claim is~(b). For closedness, let $a\in S$ with
+  $\modcellof{\freepres\sigma Q}a=(m+1,y')$ and $n=\stepof a$. By~(a), $y'=\eta(z_a)$ with $z_a$
+  of dimension $m+1$. Since $S$ is closed for $Q$, the source and the target of $z_a$ lie in
+  $\subon Z{\trunc Sn}$, so by~(b) for the set $\trunc Sn$ the cells $\eta(\src(z_a))$ and
+  $\eta(\tgt(z_a))$ lie in $\subon{Z'}{\trunc Sn}$. They are the source and the target of $y'$:
+  the morphism $\eta$ commutes with sources and targets (Lemma~\ref{lem:presheaf-map-src-tgt}), and
+  reading a cell of $\psres\sigma{Z'}$ in $Z'$ commutes with them as well
+  (Lemmas~\ref{lem:cell-to-restrict-face} and~\ref{lem:cell-to-restrict-inv}). The step of $a$ is
+  the same for $\freepres\sigma Q$, so this is the condition of
+  Definition~\ref{def:closed-index-set} at $a$.
+\end{proof}
+
+\begin{remark}[The free model of a complex: choices]
+  \label{rem:free-complex}
+  The model $Z'$ of Definition~\ref{def:free-complex} and Theorem~\ref{thm:free-complex} is a given
+  free model with its unit $\eta$, not the construction $\freemod\sigma Z$ of
+  Definition~\ref{def:free-model-construction}, which is one instance; so is the free model $F_X$ of
+  the base. The construction is used only for the stages $M_{n+1}=\freemod\sigma{Q_{n+1}}$ inside
+  the presentation $\freepres\sigma Q$; stage $0$ is the given free model $F_X$, so that the chain
+  starts at the domain of the morphism it presents.
+
+  The index set of $\freepres\sigma Q$ is that of $Q$ by definition. A closed set $S$ for $Q$ is
+  therefore a set of indices for $\freepres\sigma Q$, and Theorem~\ref{thm:free-complex}(c) says
+  that it is closed there. By Theorem~\ref{thm:free-complex}(a), the attached cells of the
+  indices in $S$ for $\freepres\sigma Q$ are the images $\eta(z_a)$, for $a\in S$, of the attached
+  cells of the subcomplex of $(Z,S)$. Here the cell $\eta(z_a)$ of $\psres\sigma{Z'}$ is carried to
+  a cell of $Z'$ by the reverse identification of Definition~\ref{def:cell-to-restrict}, which is
+  the identity on paper.
+
+  The presentation is built stage by stage, not one cell at a time: the chosen free models of the
+  stages (Definition~\ref{def:free-complex-chain}) form a chain whose steps are attachments
+  (Lemma~\ref{lem:free-complex-attach}), and the induced cocone into $Z'$ is a colimit
+  (Lemma~\ref{lem:free-chain-colimit}). Part~(b) of Theorem~\ref{thm:free-complex} holds for every
+  set of indices; the proof of closedness in part~(c) applies it to the truncations $\trunc Sn$.
+\end{remark}

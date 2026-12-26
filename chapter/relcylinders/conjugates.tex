@@ -1,0 +1,859 @@
+% Lean: HomotopyHypothesis/RelativeCylinder/ConjugateDefs.lean, ConjugateSteps.lean,
+% ConjugateFaces.lean, ConjugateNatural.lean, ConjugateCompatible.lean, ConjugateImage.lean.
+\section{Conjugates}
+\label{sec:relcylinders-conjugates}
+
+This section defines the conjugate of a cell of a model along a cell of a globular set by a family
+of middle cells, computes its faces, and shows that conjugates are preserved by morphisms of
+models, by morphisms of globular sets and by the image of composition operations along a morphism
+of globular extensions. Compatibility of middle cells is preserved and reflected by a morphism of
+globular sets that preserves and reflects the sub-presheaves (Lemma~\ref{lem:compatible-transport}).
+
+The faces of a cell $w$ of a globular set are written as in Definition~\ref{def:gs-faces}: for an
+$n$-cell $w$, $j<n$ and a label $\varepsilon\in\{\sigmaf,\tauf\}$, the face of $w$ with label
+$\varepsilon$ in dimension $j$ is $\modres{\varepsilon_{j,n}}w$, and $\src_j(w)$, $\tgt_j(w)$ are
+its source and target in dimension $j$. The faces of a cell $y$ of a model are written in the same
+way (Definition~\ref{def:iterated-face}): for a $b$-cell $y$ and $j<b$,
+\[
+  \src_j(y)=\modres{\sigmaf_{j,b}}y,\qquad \tgt_j(y)=\modres{\tauf_{j,b}}y,
+\]
+and $\src(y)$, $\tgt(y)$ are the source and the target of $y$ when $b\ge1$. A face of $w$ or of
+$y$ in a dimension less than its own is a \emph{proper face}.
+
+\subsection{Partial conjugates}
+
+\begin{definition}[Families of middle cells]
+  \label{def:middle-cells}
+  \lean{HomotopyHypothesis.Model.MiddleCellsBelow, HomotopyHypothesis.Model.MiddleCells}
+  \leanok
+  \uses{def:globular-set, def:sub-presheaf, def:model-cat, def:presheaf-cell}
+  Let $\gext E$ be a globular extension, $W$ a globular set, $A$ a sub-presheaf of $W$ and $Y$ a
+  model of $\gext E$, and let $e$ be a natural number. A \emph{family of middle cells below $e$}
+  (for $A\subseteq W$ in $Y$) assigns to every natural number $k<e$ and every $k$-cell $v$ of $W$
+  outside $A$ a $(k+1)$-cell $h(v)$ of $Y$. A \emph{family of middle cells without bound} assigns
+  such a cell $h(v)$ to every cell $v$ of $W$ outside $A$, in every dimension. The restriction of a
+  family $h$ without bound to the cells of dimension less than $e$ is a family below $e$, also
+  written $h$.
+\end{definition}
+
+\begin{definition}[The steps of a conjugation]
+  \label{def:conjugate-step}
+  \lean{HomotopyHypothesis.Model.conjLeft, HomotopyHypothesis.Model.conjRight,
+    HomotopyHypothesis.Model.conjStep}
+  \leanok
+  \uses{def:globular-extension, def:composition-operations, def:model, def:model-cat,
+    def:globular-set, def:sub-presheaf, def:gs-faces, def:middle-cells, def:ops-composites}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $W$ a
+  globular set, $A$ a sub-presheaf of $W$ and $Y$ a model of $\gext E$. Composites and reversals
+  in $Y$ are those of $\cops$ (Definition~\ref{def:ops-composites}).
+  \begin{enumerate}
+    \item[(1)] Let $j<b$ be natural numbers and $u$ a $j$-cell of $W$, and, if $u$ lies outside
+      $A$, let $m$ be a $(j+1)$-cell of $Y$. The \emph{left factor over $u$ by $m$} is the map
+      $\modcell Yb\to\modcell Yb$ defined by
+      \[
+        y\longmapsto
+        \begin{cases}
+          m\whcomp jy & \text{if } u\notin A \text{ and } \src(m)=\tgt_j(y),\\
+          y & \text{otherwise}.
+        \end{cases}
+      \]
+      Let $v$ be a $j$-cell of $W$, and, if $v$ lies outside $A$, let $m$ be a $(j+1)$-cell
+      of $Y$. The \emph{right factor over $v$ by $m$} is the map $\modcell Yb\to\modcell Yb$ defined by
+      \[
+        y\longmapsto
+        \begin{cases}
+          y\whcomp j\rev m & \text{if } v\notin A \text{ and } \src_j(y)=\tgt(\rev m),\\
+          y & \text{otherwise}.
+        \end{cases}
+      \]
+    \item[(2)] Let $n\le b$ be natural numbers, $w$ an $n$-cell of $W$, $h$ a family of middle
+      cells below $n$ (Definition~\ref{def:middle-cells}), and $j<n$. \emph{Step $j$ along $w$
+      by $h$} is the map $\modcell Yb\to\modcell Yb$ that applies first the left factor over
+      $\tgt_j(w)$ by $h(\tgt_j(w))$ and then the right factor over $\src_j(w)$ by $h(\src_j(w))$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Partial conjugates and conjugates]
+  \label{def:conjugate-along}
+  \lean{HomotopyHypothesis.Model.conjugateUpTo, HomotopyHypothesis.Model.conjugate}
+  \leanok
+  \uses{def:conjugate-step, def:middle-cells}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $W$ a
+  globular set, $A$ a sub-presheaf of $W$ and $Y$ a model of $\gext E$. Let $n\le b$ be natural
+  numbers, $w$ an $n$-cell of $W$, $x$ a $b$-cell of $Y$ and $h$ a family of middle cells below
+  $n$ (Definition~\ref{def:middle-cells}). The \emph{partial conjugates} of $x$ along $w$ by $h$
+  are the $b$-cells $x_0,\dots,x_n$ of $Y$ defined by recursion on $j$: $x_0=x$, and for $j<n$ the
+  cell $x_{j+1}$ is the image of $x_j$ under step $j$ along $w$ by $h$. For $d\le n$, the
+  \emph{conjugate of $x$ along $w$ by $h$ below $d$} is
+  \[
+    \cnj xhwd=x_d .
+  \]
+  For an $n$-cell $x$ of $Y$, the \emph{conjugate of $x$ along $w$ by $h$} is $\cnj xhwn$. When
+  $x=f(w)$ is the value at $w$ of a function $f$ from the cells of $W$ to the cells of $Y$, this
+  conjugate is written $\cnjf{f(w)}h$. Conjugates by a family without bound are formed with its
+  restriction below $n$.
+\end{definition}
+
+When the faces $\tgt_j(w)$ and $\src_j(w)$ lie outside $A$ and both composites of step $j$ are
+composable, the recursion reads
+\[
+  x_{j+1}=\bigl(h(\tgt_jw)\whcomp jx_j\bigr)\whcomp j\rev{h(\src_jw)} ,
+\]
+and a factor over a face that lies in $A$ is left out. The conjugate of a $0$-cell, and the
+conjugate below $0$ of every cell, is the cell itself.
+
+\begin{remark}[Composites that are not composable]
+  \label{rem:conjugate-total}
+  The composites of Definition~\ref{def:ops-composites} are defined only for composable cells.
+  The factors of Definition~\ref{def:conjugate-step} return their argument when the two cells are
+  not composable, so every partial conjugate is a cell of $Y$ for all inputs. This is the
+  convention of the formalization, in which a composite is a total function whose value off
+  composability is the cell being composed with (Remark~\ref{rem:ops-composites-encoding}), and
+  the left factor is formalized as ``$y$ if $u\in A$, and the total composite $m\whcomp jy$
+  otherwise''. Under the hypotheses of Lemma~\ref{lem:conjugate-faces}, every factor over a face
+  outside $A$ in the steps $j<d$ is a composite of composable cells (Lemma~\ref{lem:conjugate-composable}), so the
+  default value does not occur there. This is how the formalization states that all composites of
+  a conjugate are defined. Lemmas~\ref{lem:conjugate-natural}
+  and~\ref{lem:conjugate-image}, which use properties of composites other than their faces, carry
+  the hypotheses of Lemma~\ref{lem:conjugate-faces}. Lemmas~\ref{lem:conjugate-in-sub},
+  \ref{lem:conjugate-congr}, \ref{lem:conjugate-transport}, \ref{lem:conjugate-step-faces-above}
+  and~\ref{lem:conjugate-faces-above}, and the variants
+  Lemmas~\ref{lem:conjugate-faces-in-sub}, \ref{lem:conjugate-congr-below}
+  and~\ref{lem:conjugate-same-faces}, hold for the factors as defined, with no hypothesis on
+  composability.
+\end{remark}
+
+\begin{lemma}[Conjugates along a cell of the sub-presheaf]
+  \label{lem:conjugate-in-sub}
+  \lean{HomotopyHypothesis.Model.conjugateUpTo_of_mem}
+  \leanok
+  \uses{def:conjugate-along, def:sub-presheaf}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $W$ a
+  globular set, $A$ a sub-presheaf of $W$ and $Y$ a model of $\gext E$. Let $n\le b$ be natural
+  numbers, $w$ an $n$-cell of $W$ that lies in $A$, $x$ a $b$-cell of $Y$ and $h$ a family of
+  middle cells below $n$. Then
+  \[
+    \cnj xhwj=x\qquad\text{for every } j\le n .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:sub-presheaf, def:conjugate-step}
+  We induct on $j$. The partial conjugate below $0$ is $x$ by Definition~\ref{def:conjugate-along}.
+  Let $j<n$ and suppose that $\cnj xhwj=x$. The faces $\tgt_j(w)$ and $\src_j(w)$ are restrictions
+  of $w$, and a sub-presheaf is closed under restriction (Definition~\ref{def:sub-presheaf}), so
+  both faces lie in $A$. Both factors of step $j$ are therefore over cells of $A$, and they return
+  their argument (Definition~\ref{def:conjugate-step}). Hence $\cnj xhw{j+1}=\cnj xhwj=x$.
+\end{proof}
+
+The next lemma extends Lemma~\ref{lem:conjugate-in-sub}, which is the case $w\in A$: then every
+proper face of $w$ lies in $A$, because $A$ is a sub-presheaf.
+
+\begin{lemma}[Conjugates along a cell whose low faces lie in the sub-presheaf]
+  \label{lem:conjugate-faces-in-sub}
+  \lean{HomotopyHypothesis.Model.conjugateUpTo_of_faces_mem}
+  \leanok
+  \uses{def:conjugate-along, def:middle-cells, def:sub-presheaf, def:gs-faces}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $W$ a
+  globular set, $A$ a sub-presheaf of $W$ and $Y$ a model of $\gext E$. Let $n\le b$ and $d\le n$ be
+  natural numbers and $w$ an $n$-cell of $W$ such that $\src_j(w)$ and $\tgt_j(w)$ lie in $A$ for
+  every $j<d$. Let $x$ be a $b$-cell of $Y$ and $h$ a family of middle cells below $n$. Then
+  \[
+    \cnj xhwd=x .
+  \]
+  In particular, if $\src_j(w)$ and $\tgt_j(w)$ lie in $A$ for every $j<n$, then
+  $\cnj xhwj=x$ for every $j\le n$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:conjugate-along, def:conjugate-step}
+  We induct on $d$. For $d=0$ the partial conjugate below $0$ is $x$
+  (Definition~\ref{def:conjugate-along}). Let $d=j+1$. The faces $\src_{j'}(w)$ and $\tgt_{j'}(w)$
+  with $j'<j$ lie in $A$, so $\cnj xhwj=x$ by the induction hypothesis. Step $j$ along $w$ applies
+  the left factor over $\tgt_j(w)$ and the right factor over $\src_j(w)$
+  (Definition~\ref{def:conjugate-step}). Both cells lie in $A$, since $j<d$, so both factors return
+  their argument, and $\cnj xhw{j+1}=\cnj xhwj=x$. The last sentence is the case $d=j$, for each
+  $j\le n$.
+\end{proof}
+
+\begin{lemma}[Conjugates depend only on the middle cells at the faces]
+  \label{lem:conjugate-congr}
+  \lean{HomotopyHypothesis.Model.conjugateUpTo_congr}
+  \leanok
+  \uses{def:conjugate-along, def:gs-faces}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $W$ a
+  globular set, $A$ a sub-presheaf of $W$ and $Y$ a model of $\gext E$. Let $n\le b$ be natural
+  numbers, $w$ an $n$-cell of $W$, $x$ a $b$-cell of $Y$, and $h$ and $h'$ families of middle cells
+  below $n$ such that $h(v)=h'(v)$ for every proper face $v$ of $w$ that lies outside $A$. Then
+  \[
+    \cnj xhwj=\cnj x{h'}wj\qquad\text{for every } j\le n .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:conjugate-step}
+  We induct on $j$. Both partial conjugates below $0$ are $x$. Let $j<n$. Step $j$ along $w$
+  reads the family only at the faces $\tgt_j(w)$ and $\src_j(w)$, and only when they lie outside
+  $A$ (Definition~\ref{def:conjugate-step}). These are proper faces of $w$, at which $h$ and $h'$
+  agree by hypothesis. So step $j$ along $w$ by $h$ and step $j$ along $w$ by $h'$ are the same
+  map, and by the induction hypothesis they are applied to the same cell.
+\end{proof}
+
+The following refinement of Lemma~\ref{lem:conjugate-congr} bounds the dimension of the faces at
+which the families are compared, and the lemma after it compares conjugates along two cells with
+the same proper faces.
+
+\begin{lemma}[Partial conjugates depend only on the faces below their bound]
+  \label{lem:conjugate-congr-below}
+  \lean{HomotopyHypothesis.Model.conjugateUpTo_congr_below}
+  \leanok
+  \uses{def:composition-operations, def:middle-cells, def:conjugate-along, def:gs-faces,
+    def:sub-presheaf}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $W$ a
+  globular set, $A$ a sub-presheaf of $W$ and $Y$ a model of $\gext E$. Let $n\le b$ and $j\le n$
+  be natural numbers, $w$ an $n$-cell of $W$, $x$ a $b$-cell of $Y$, and $h$ and $h'$ families of
+  middle cells below $n$ such that $h(c)=h'(c)$ for every proper face $c$ of $w$ of dimension less
+  than $j$ that lies outside $A$. Then
+  \[
+    \cnj xhwj=\cnj x{h'}wj .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:conjugate-step}
+  By induction on $j$. Both partial
+  conjugates below $0$ are $x$. For the step from $j$ to $j+1\le n$, step $j$ along $w$ uses the
+  families only at the faces $\tgt_j(w)$ and $\src_j(w)$, which have dimension $j<j+1$
+  (Definition~\ref{def:conjugate-step}). There $h$ and $h'$ agree, and by the induction hypothesis
+  step $j$ is applied to the same cell.
+\end{proof}
+
+\begin{lemma}[Conjugates along cells with the same proper faces]
+  \label{lem:conjugate-same-faces}
+  \lean{HomotopyHypothesis.Model.conjugateUpTo_congr_parallel}
+  \leanok
+  \uses{def:conjugate-along, def:gs-faces, def:middle-cells}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $W$ a
+  globular set, $A$ a sub-presheaf of $W$ and $Y$ a model of $\gext E$. Let $n\le b$ be natural
+  numbers, and let $w$ and $w'$ be $n$-cells of $W$ with
+  \[
+    \src_i(w)=\src_i(w')\qquad\text{and}\qquad\tgt_i(w)=\tgt_i(w')\qquad\text{for every }i<n .
+  \]
+  Let $x$ be a $b$-cell of $Y$ and $h$ a family of middle cells below $n$. Then
+  \[
+    \cnj xhwj=\cnj xh{w'}j\qquad\text{for every }j\le n .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:conjugate-step}
+  We induct on $j$. Both partial conjugates below $0$ are $x$. Let $j<n$. Step $j$ along $w$ by
+  $h$ depends on $w$ only through the faces $\tgt_j(w)$ and $\src_j(w)$: it applies the left factor
+  over
+  $\tgt_j(w)$ by $h(\tgt_j(w))$ and then the right factor over $\src_j(w)$ by $h(\src_j(w))$
+  (Definition~\ref{def:conjugate-step}). These faces are those of $w'$, so step $j$ along $w$ and
+  step $j$ along $w'$ are the same map, and the induction hypothesis gives the claim for $j+1$.
+\end{proof}
+
+\begin{lemma}[Conjugates along a morphism of globular sets]
+  \label{lem:conjugate-transport}
+  \lean{HomotopyHypothesis.Model.conjugateUpTo_transport}
+  \leanok
+  \uses{def:conjugate-along, def:presheaf-hom, def:sub-presheaf}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$ and $Y$ a
+  model of $\gext E$. Let $W$ and $W'$ be globular sets, $A$ a sub-presheaf of $W$, $A'$ a
+  sub-presheaf of $W'$, and $p\colon W'\to W$ a morphism of globular sets such that, for every
+  cell $v$ of $W'$, $v$ lies in $A'$ if and only if $p(v)$ lies in $A$. Let $n\le b$ be natural
+  numbers, $w'$ an $n$-cell of $W'$, $x$ a $b$-cell of $Y$, and $h$ a family of middle cells below
+  $n$ for $A\subseteq W$ in $Y$. Let $h\circ p$ be the family of middle cells below $n$ for
+  $A'\subseteq W'$ in $Y$ with
+  \[
+    (h\circ p)(v)=h\bigl(p(v)\bigr)
+  \]
+  for every cell $v$ of $W'$ outside $A'$ of dimension less than $n$; here $p(v)$ lies outside
+  $A$ by the hypothesis on $p$. Then
+  \[
+    \cnj x{h\circ p}{w'}j=\cnj xh{p(w')}j\qquad\text{for every } j\le n,
+  \]
+  the left side formed for $A'\subseteq W'$ and the right side for $A\subseteq W$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:presheaf-hom, def:conjugate-step}
+  We induct on $j$. Both partial conjugates below $0$ are $x$. Let $j<n$. The morphism $p$
+  commutes with restriction (Definition~\ref{def:presheaf-hom}), so
+  \[
+    p\bigl(\tgt_j(w')\bigr)=\tgt_j\bigl(p(w')\bigr),\qquad p\bigl(\src_j(w')\bigr)=\src_j\bigl(p(w')\bigr).
+  \]
+  By the hypothesis on $p$, the face $\tgt_j(w')$ lies in $A'$ if and only if $\tgt_j(p(w'))$ lies
+  in $A$, and when it lies outside $A'$ the middle cell $(h\circ p)(\tgt_j(w'))$ is
+  $h(\tgt_j(p(w')))$. So the left factor over $\tgt_j(w')$ by $(h\circ p)(\tgt_j(w'))$, for
+  $A'\subseteq W'$, and the left factor over $\tgt_j(p(w'))$ by $h(\tgt_j(p(w')))$, for
+  $A\subseteq W$, are the same map (Definition~\ref{def:conjugate-step}); both test the same
+  composability condition. The same holds for the right factors over $\src_j(w')$ and
+  $\src_j(p(w'))$. Hence step $j$ along $w'$ by $h\circ p$ is step $j$ along $p(w')$ by $h$, and
+  the induction hypothesis gives the claim for $j+1$.
+\end{proof}
+
+\begin{lemma}[A step commutes with the faces above its dimension]
+  \label{lem:conjugate-step-faces-above}
+  \lean{HomotopyHypothesis.Model.conjStep_cellFace_above}
+  \leanok
+  \uses{def:conjugate-step, def:iterated-face}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $W$ a
+  globular set, $A$ a sub-presheaf of $W$ and $Y$ a model of $\gext E$. Let $n\le b$ be natural
+  numbers, $w$ an $n$-cell of $W$, $h$ a family of middle cells below $n$, $j<n$ and $i$ natural
+  numbers with $j<i<b$, $\varepsilon\in\{\sigmaf,\tauf\}$ a label and $y$ a $b$-cell of $Y$. Let
+  $y'$ be the image of $y$ under step $j$ along $w$ by $h$. Then $\modres{\varepsilon_{i,b}}{y'}$
+  is the image of the $i$-cell $\modres{\varepsilon_{i,b}}y$ under the left factor over
+  $\tgt_j(w)$ by $h(\tgt_j(w))$ followed by the right factor over $\src_j(w)$ by $h(\src_j(w))$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:iterated-face-face, lem:ops-composites-all-faces, lem:ops-composites-all-faces-right}
+  We treat the two factors one at a time. Let $u$ be a $j$-cell of $W$, let $m$ be a $(j+1)$-cell of $Y$
+  if $u$ lies outside $A$, and let $z$ be a $b$-cell of $Y$ with image $z'$ under the left factor
+  over $u$ by $m$. We show, by cases, that $\modres{\varepsilon_{i,b}}{z'}$ is the image of
+  $\modres{\varepsilon_{i,b}}z$ under the left factor over $u$ by $m$.
+  \begin{enumerate}
+    \item[(1)] If $u$ lies in $A$, the factor returns its argument, and both cells are
+      $\modres{\varepsilon_{i,b}}z$.
+    \item[(2)] Let $u$ lie outside $A$. Since $j<i<b$, Lemma~\ref{lem:iterated-face-face}(1) gives
+      $\tgt_j(\modres{\varepsilon_{i,b}}z)=\tgt_j(z)$. So $m$ and $z$ are composable if and only if
+      $m$ and $\modres{\varepsilon_{i,b}}z$ are. If they are,
+      Lemma~\ref{lem:ops-composites-all-faces}(1) gives
+      $\modres{\varepsilon_{i,b}}{(m\whcomp jz)}=m\whcomp j\modres{\varepsilon_{i,b}}z$. If they
+      are not, the factor returns its argument at $z$ and at $\modres{\varepsilon_{i,b}}z$, and
+      both cells are $\modres{\varepsilon_{i,b}}z$.
+  \end{enumerate}
+  The right factor is treated in the same way, with
+  $\src_j(\modres{\varepsilon_{i,b}}z)=\src_j(z)$ and
+  Lemma~\ref{lem:ops-composites-all-faces-right}(1). The claim follows by applying the statement
+  for the left factor to $z=y$ and the statement for the right factor to the image of $y$ under
+  the left factor.
+\end{proof}
+
+\begin{lemma}[Faces of partial conjugates above the dimension of the cell]
+  \label{lem:conjugate-faces-above}
+  \lean{HomotopyHypothesis.Model.cellFace_conjugateUpTo_above}
+  \leanok
+  \uses{def:conjugate-along, def:iterated-face}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $W$ a
+  globular set, $A$ a sub-presheaf of $W$ and $Y$ a model of $\gext E$. Let $n\le i<b$ be natural
+  numbers, $w$ an $n$-cell of $W$, $x$ a $b$-cell of $Y$, $h$ a family of middle cells below $n$
+  and $\varepsilon\in\{\sigmaf,\tauf\}$ a label. Then
+  \[
+    \modres{\varepsilon_{i,b}}{\bigl(\cnj xhwj\bigr)}
+      =\cnj{\bigl(\modres{\varepsilon_{i,b}}x\bigr)}hwj\qquad\text{for every } j\le n,
+  \]
+  the right side being a partial conjugate of the $i$-cell $\modres{\varepsilon_{i,b}}x$ along
+  $w$, which is defined since $n\le i$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:conjugate-step-faces-above}
+  We induct on $j$. For $j=0$ both sides are $\modres{\varepsilon_{i,b}}x$. Let $j<n$, write
+  $x_j=\cnj xhwj$, and suppose that
+  $\modres{\varepsilon_{i,b}}{x_j}=\cnj{(\modres{\varepsilon_{i,b}}x)}hwj$. Since $j<n\le i$,
+  Lemma~\ref{lem:conjugate-step-faces-above} applies to $y=x_j$: the face
+  $\modres{\varepsilon_{i,b}}{x_{j+1}}$ is the image of $\modres{\varepsilon_{i,b}}{x_j}$ under the
+  left factor over $\tgt_j(w)$ by $h(\tgt_j(w))$ followed by the right factor over $\src_j(w)$ by
+  $h(\src_j(w))$. On $i$-cells, with $n\le i$, these two factors form step $j$ along $w$ by $h$.
+  By the induction hypothesis the face is therefore the image of
+  $\cnj{(\modres{\varepsilon_{i,b}}x)}hwj$ under step $j$, which is
+  $\cnj{(\modres{\varepsilon_{i,b}}x)}hw{j+1}$.
+\end{proof}
+
+\subsection{Compatible middle cells and the faces of conjugates}
+
+\begin{definition}[Graded maps]
+  \label{def:graded-map}
+  \lean{HomotopyHypothesis.Model.GradedMap}
+  \leanok
+  \uses{def:globular-set, def:model-cat, def:presheaf-cell}
+  Let $\gext E$ be a globular extension, $W$ a globular set and $Y$ a model of $\gext E$. A
+  \emph{graded map} $f\colon W\to Y$ assigns to every natural number $k$ and every $k$-cell $v$ of
+  $W$ a $k$-cell $f(v)$ of $Y$. It need not commute with faces.
+\end{definition}
+
+A morphism of globular sets from $W$ to the underlying globular set $\psres\incl Y$ of $Y$
+(Definition~\ref{def:underlying-globular-set}) has an underlying graded map, which determines it.
+
+\begin{definition}[Compatible middle cells]
+  \label{def:compatible-at}
+  \lean{HomotopyHypothesis.Model.IsCompatibleAt}
+  \leanok
+  \uses{def:graded-map, def:middle-cells, def:conjugate-along, def:presheaf-cell, def:model-cat}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $W$ a
+  globular set, $A$ a sub-presheaf of $W$ and $Y$ a model of $\gext E$. Let $f_0,f_1\colon W\to Y$
+  be graded maps (Definition~\ref{def:graded-map}), $h$ a family of middle cells without bound
+  (Definition~\ref{def:middle-cells}) and $v$ a $k$-cell of $W$ outside $A$. The family $h$ is
+  \emph{compatible at $v$} (with $f_0$ and $f_1$, for the operations $\cops$) if
+  \[
+    \src\bigl(h(v)\bigr)=\cnjf{f_0(v)}h,\qquad \tgt\bigl(h(v)\bigr)=f_1(v),
+  \]
+  where $\cnjf{f_0(v)}h$ is the conjugate of $f_0(v)$ along $v$ by $h$, formed with $\cops$
+  (Definition~\ref{def:conjugate-along}).
+\end{definition}
+
+The conjugate $\cnjf{f_0(v)}h$ reads $h$ only at the proper faces of $v$ outside $A$
+(Lemma~\ref{lem:conjugate-congr}). For a $0$-cell $v$ it is $f_0(v)$, and compatibility at $v$
+says that $h(v)$ is a $1$-cell from $f_0(v)$ to $f_1(v)$.
+
+\begin{lemma}[Faces of partial conjugates]
+  \label{lem:conjugate-faces}
+  \lean{HomotopyHypothesis.Model.cellFace_conjugateUpTo_below,
+    HomotopyHypothesis.Model.cellFace_conjugateUpTo_mid,
+    HomotopyHypothesis.RelCylinders.conjugateUpTo_faces}
+  \leanok
+  \uses{def:conjugate-along, def:compatible-at, def:iterated-face, def:gs-faces}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $W$ a
+  globular set, $A$ a sub-presheaf of $W$ and $Y$ a model of $\gext E$. Let $f_0,f_1\colon W\to Y$
+  be graded maps with $f_0(v)=f_1(v)$ for every cell $v$ of $A$, and let $h$ be a family of middle
+  cells without bound. Let $n\le b$ and $d\le n$ be natural numbers, $w$ an $n$-cell of $W$ and
+  $x$ a $b$-cell of $Y$, and suppose that the following two conditions hold.
+  \begin{enumerate}
+    \item[(i)] For every $k<d$ and every label $\varepsilon\in\{\sigmaf,\tauf\}$ such that the face
+      $\modres{\varepsilon_{k,n}}w$ lies outside $A$, the family $h$ is compatible at
+      $\modres{\varepsilon_{k,n}}w$ with $f_0$ and $f_1$.
+    \item[(ii)] For every $i<n$ and every label $\varepsilon\in\{\sigmaf,\tauf\}$,
+      \[
+        \modres{\varepsilon_{i,b}}x=f_0\bigl(\modres{\varepsilon_{i,n}}w\bigr).
+      \]
+  \end{enumerate}
+  Write $x_j=\cnj xhwj$ for $j\le n$. Then for every $j\le d$ and every label
+  $\varepsilon\in\{\sigmaf,\tauf\}$ the following hold.
+  \begin{enumerate}
+    \item[(a)] For every $i<j$,
+      \[
+        \modres{\varepsilon_{i,b}}{x_j}=f_1\bigl(\modres{\varepsilon_{i,n}}w\bigr).
+      \]
+    \item[(b)] For every $i$ with $j\le i<n$, the face $u=\modres{\varepsilon_{i,n}}w$ satisfies
+      \[
+        \modres{\varepsilon_{i,b}}{x_j}=\cnj{f_0(u)}huj .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:conjugate-in-sub, lem:conjugate-step-faces-above, lem:ops-composites-all-faces,
+    lem:ops-composites-all-faces-right, cor:ops-composites-faces-below, lem:ops-reversal-faces,
+    lem:gs-face-face}
+  We prove (a) and (b) together by induction on $j\le d$, for all $i$ and all labels at once. For
+  $j=0$, part~(a) is empty, and part~(b) is hypothesis~(ii), since $x_0=x$ and the partial
+  conjugate below $0$ of $f_0(u)$ is $f_0(u)$.
+
+  Let $j<d$ and suppose that (a) and (b) hold for $j$. Put $u=\tgt_j(w)$ and $v=\src_j(w)$, two
+  $j$-cells of $W$. By (b) for $j$ with $i=j$, the faces of $x_j$ in dimension $j$ are
+  \[
+    \tgt_j(x_j)=\cnjf{f_0(u)}h,\qquad \src_j(x_j)=\cnjf{f_0(v)}h .
+  \]
+  Since $j<d$, hypothesis~(i) makes $h$ compatible at $u$ if $u$ lies outside $A$, and at $v$ if
+  $v$ lies outside $A$.
+
+  Step 1, the left factor. Let $y$ be the image of $x_j$ under the left factor over $u$ by
+  $h(u)$. If $u$ lies outside $A$, compatibility at $u$ gives
+  $\src(h(u))=\cnjf{f_0(u)}h=\tgt_j(x_j)$, so $y=h(u)\whcomp jx_j$ is a composite of composable
+  cells, and Lemma~\ref{lem:ops-composites-all-faces}(2) and compatibility give
+  $\src_j(y)=\src_j(x_j)$ and $\tgt_j(y)=\tgt(h(u))=f_1(u)$. If $u$ lies in $A$, then $y=x_j$, and
+  $\tgt_j(y)=\cnjf{f_0(u)}h=f_0(u)=f_1(u)$ by Lemma~\ref{lem:conjugate-in-sub} and because $f_0$
+  and $f_1$ agree on $A$. In both cases
+  \[
+    \src_j(y)=\cnjf{f_0(v)}h,\qquad \tgt_j(y)=f_1(u),
+  \]
+  and the faces of $y$ in the dimensions below $j$ are those of $x_j$
+  (Corollary~\ref{cor:ops-composites-faces-below}(1)).
+
+  Step 2, the right factor. If $v$ lies outside $A$, compatibility at $v$ and
+  Lemma~\ref{lem:ops-reversal-faces}(1) give
+  $\tgt(\rev{h(v)})=\src(h(v))=\cnjf{f_0(v)}h=\src_j(y)$. So $x_{j+1}=y\whcomp j\rev{h(v)}$ is a
+  composite of composable cells, and by Lemmas~\ref{lem:ops-composites-all-faces-right}(2)
+  and~\ref{lem:ops-reversal-faces}(1),
+  \[
+    \src_j(x_{j+1})=\src(\rev{h(v)})=\tgt(h(v))=f_1(v),\qquad \tgt_j(x_{j+1})=\tgt_j(y)=f_1(u).
+  \]
+  If $v$ lies in $A$, then $x_{j+1}=y$ and $\src_j(y)=\cnjf{f_0(v)}h=f_0(v)=f_1(v)$, again by
+  Lemma~\ref{lem:conjugate-in-sub}. The faces in the dimensions below $j$ are unchanged
+  (Corollary~\ref{cor:ops-composites-faces-below}(2)), so they are given by (a) for $j$. This
+  proves (a) for $j+1$.
+
+  Step 3, the faces above dimension $j$. Let $j<i<n$, let $\varepsilon$ be a label and put
+  $u'=\modres{\varepsilon_{i,n}}w$. By Lemma~\ref{lem:conjugate-step-faces-above}, the face
+  $\modres{\varepsilon_{i,b}}{x_{j+1}}$ is the image of $\modres{\varepsilon_{i,b}}{x_j}$ under the
+  left factor over $\tgt_j(w)$ by $h(\tgt_j(w))$ followed by the right factor over $\src_j(w)$ by
+  $h(\src_j(w))$. By Lemma~\ref{lem:gs-face-face}, $\tgt_j(w)=\tgt_j(u')$ and
+  $\src_j(w)=\src_j(u')$, so these two factors form step $j$ along the $i$-cell $u'$ by $h$. By
+  (b) for $j$, the cell $\modres{\varepsilon_{i,b}}{x_j}$ is $\cnj{f_0(u')}h{u'}j$, and its image
+  under step $j$ along $u'$ is $\cnj{f_0(u')}h{u'}{j+1}$. This proves (b) for $j+1$.
+\end{proof}
+
+\begin{lemma}[The composites of a conjugate are composable]
+  \label{lem:conjugate-composable}
+  \lean{HomotopyHypothesis.Model.conjugateUpTo_composable_left,
+    HomotopyHypothesis.Model.conjugateUpTo_composable_right}
+  \leanok
+  \uses{def:conjugate-step, def:conjugate-along, def:compatible-at, def:ops-composites}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $W$ a
+  globular set, $A$ a sub-presheaf of $W$ and $Y$ a model of $\gext E$. Let $f_0,f_1\colon W\to Y$
+  be graded maps with $f_0(v)=f_1(v)$ for every cell $v$ of $A$, and let $h$ be a family of middle
+  cells without bound. Let $n\le b$ and $d\le n$ be natural numbers, $w$ an $n$-cell of $W$ and
+  $x$ a $b$-cell of $Y$, and suppose that the following two conditions hold.
+  \begin{enumerate}
+    \item[(i)] For every $k<d$ and every label $\varepsilon\in\{\sigmaf,\tauf\}$ such that the face
+      $\modres{\varepsilon_{k,n}}w$ lies outside $A$, the family $h$ is compatible at
+      $\modres{\varepsilon_{k,n}}w$ with $f_0$ and $f_1$.
+    \item[(ii)] For every $i<n$ and every label $\varepsilon\in\{\sigmaf,\tauf\}$,
+      $\modres{\varepsilon_{i,b}}x=f_0\bigl(\modres{\varepsilon_{i,n}}w\bigr)$.
+  \end{enumerate}
+  Let $j<d$, write $x_j=\cnj xhwj$, and let $y_j$ be the image of $x_j$ under the left factor over
+  $\tgt_j(w)$ by $h(\tgt_j(w))$. Then the following hold.
+  \begin{enumerate}
+    \item[(1)] If $\tgt_j(w)$ lies outside $A$, then $\src\bigl(h(\tgt_j(w))\bigr)=\tgt_j(x_j)$.
+    \item[(2)] If $\src_j(w)$ lies outside $A$, then
+      $\src_j(y_j)=\tgt\bigl(\rev{h(\src_j(w))}\bigr)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:conjugate-faces, lem:ops-composites-all-faces, lem:ops-reversal-faces}
+  Put $u=\tgt_j(w)$ and $v=\src_j(w)$. By Lemma~\ref{lem:conjugate-faces}(b) with $i=j$,
+  $\tgt_j(x_j)=\cnjf{f_0(u)}h$ and $\src_j(x_j)=\cnjf{f_0(v)}h$.
+
+  (1) Since $j<d$ and $u$ lies outside $A$, hypothesis~(i) makes $h$ compatible at $u$, so
+  $\src(h(u))=\cnjf{f_0(u)}h=\tgt_j(x_j)$.
+
+  (2) If $u$ lies in $A$, then $y_j=x_j$. Otherwise, by part~(1), $y_j=h(u)\whcomp jx_j$ is a
+  composite of composable cells, and $\src_j(y_j)=\src_j(x_j)$ by
+  Lemma~\ref{lem:ops-composites-all-faces}(2). In both cases
+  $\src_j(y_j)=\cnjf{f_0(v)}h$. By hypothesis~(i), $h$ is compatible at $v$, so
+  $\cnjf{f_0(v)}h=\src(h(v))$, and $\src(h(v))=\tgt(\rev{h(v)})$ by
+  Lemma~\ref{lem:ops-reversal-faces}(1).
+
+  So in the partial conjugates $x_0,\dots,x_d$ every factor over a face of $w$ outside $A$ is a
+  composite of composable cells.
+\end{proof}
+
+\begin{corollary}[The conjugate is parallel to the top]
+  \label{cor:conjugate-parallel}
+  \lean{HomotopyHypothesis.Model.cellFace_conjugate, HomotopyHypothesis.Model.conjugate_parallel}
+  \leanok
+  \uses{def:conjugate-along, def:compatible-at, def:underlying-globular-set, def:presheaf-hom}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $W$ a
+  globular set, $A$ a sub-presheaf of $W$ and $Y$ a model of $\gext E$. Let
+  $f_0,f_1\colon W\to\psres\incl Y$ be morphisms of globular sets into the underlying globular set
+  of $Y$ with $f_0(v)=f_1(v)$ for every cell $v$ of $A$, and let $h$ be a family of middle cells
+  without bound. Let $w$ be an $n$-cell of $W$ such that $h$ is compatible, with
+  the graded maps underlying $f_0$ and $f_1$, at every proper face of $w$ that lies outside $A$.
+  Then the following hold.
+  \begin{enumerate}
+    \item[(1)] For every $i<n$ and every label $\varepsilon\in\{\sigmaf,\tauf\}$,
+      \[
+        \modres{\varepsilon_{i,n}}{\cnjf{f_0(w)}h}=f_1\bigl(\modres{\varepsilon_{i,n}}w\bigr).
+      \]
+    \item[(2)] If $n\ge1$, then
+      \[
+        \src\bigl(\cnjf{f_0(w)}h\bigr)=\src\bigl(f_1(w)\bigr),\qquad
+        \tgt\bigl(\cnjf{f_0(w)}h\bigr)=\tgt\bigl(f_1(w)\bigr).
+      \]
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{lem:conjugate-faces, def:presheaf-hom, def:underlying-globular-set}
+  (1) Apply Lemma~\ref{lem:conjugate-faces}(a) with $b=d=j=n$ and $x=f_0(w)$. Hypothesis~(i) of
+  the lemma is the compatibility of $h$ at the proper faces of $w$ outside $A$. Hypothesis~(ii)
+  holds because $f_0$ is a morphism of globular sets: it commutes with restriction
+  (Definition~\ref{def:presheaf-hom}), and restriction in $\psres\incl Y$ is the face of
+  Definition~\ref{def:iterated-face} (Definition~\ref{def:underlying-globular-set}), so
+  $\modres{\varepsilon_{i,n}}{f_0(w)}=f_0(\modres{\varepsilon_{i,n}}w)$.
+
+  (2) Let $n=m+1$. By part~(1) with $i=m$, the source and the target of $\cnjf{f_0(w)}h$ are
+  $f_1(\src(w))$ and $f_1(\tgt(w))$. Since $f_1$ commutes with restriction, these are
+  $\src(f_1(w))$ and $\tgt(f_1(w))$.
+\end{proof}
+
+\begin{remark}[The hypotheses of the face lemmas]
+  \label{rem:conjugate-hypotheses}
+  Lemmas~\ref{lem:conjugate-faces} and~\ref{lem:conjugate-composable} read the graded maps $f_0$
+  and $f_1$ and the family $h$ only at the proper faces of $w$, and $h$ only below the dimension
+  $d$. No face condition on $f_0$ or $f_1$ is used: the faces of $f_0$ enter only through
+  hypothesis~(ii) on the cell $x$, and the top $f_1$ only through its values. So the lemmas apply
+  in recursions on the dimension, in which the top or the middle cells are known only in low
+  dimensions. The family $h$ is taken without bound because compatibility
+  (Definition~\ref{def:compatible-at}) reads $h$ at the faces of every cell; a family known only
+  below a bound $e$ is first extended by identity cells (Definition~\ref{def:family-extension}),
+  which changes no conjugate along a cell of dimension at most $e$
+  (Lemma~\ref{lem:conjugate-family-extension}). Corollary~\ref{cor:conjugate-parallel} is the case
+  in which $f_0$ and $f_1$ commute with faces, which is the case of cylinder data.
+\end{remark}
+
+\subsection{Conjugates under morphisms}
+
+\begin{lemma}[Morphisms of models carry conjugates to conjugates]
+  \label{lem:conjugate-natural}
+  \lean{HomotopyHypothesis.Model.map_conjugateUpTo}
+  \leanok
+  \uses{def:conjugate-along, def:compatible-at, def:middle-cells, def:model-cat}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $W$ a
+  globular set, $A$ a sub-presheaf of $W$, $Y$ and $Y'$ models of $\gext E$ and $g\colon Y\to Y'$
+  a morphism of models. Let $f_0,f_1\colon W\to Y$ be graded maps with $f_0(v)=f_1(v)$ for every
+  cell $v$ of $A$, and let $h$ be a family of middle cells without bound in $Y$. Let $n\le b$ and
+  $d\le n$ be natural numbers, $w$ an $n$-cell of $W$, $x$ a $b$-cell of $Y$ and $h'$ a family of
+  middle cells below $n$ in $Y'$ (Definition~\ref{def:middle-cells}), and suppose that the
+  following three conditions hold.
+  \begin{enumerate}
+    \item[(i)] For every $k<d$ and every label $\varepsilon\in\{\sigmaf,\tauf\}$ such that the face
+      $\modres{\varepsilon_{k,n}}w$ lies outside $A$, the family $h$ is compatible at
+      $\modres{\varepsilon_{k,n}}w$ with $f_0$ and $f_1$.
+    \item[(ii)] For every $i<n$ and every label $\varepsilon\in\{\sigmaf,\tauf\}$,
+      $\modres{\varepsilon_{i,b}}x=f_0\bigl(\modres{\varepsilon_{i,n}}w\bigr)$.
+    \item[(iii)] For every $k<d$ and every label $\varepsilon\in\{\sigmaf,\tauf\}$ such that the
+      face $v=\modres{\varepsilon_{k,n}}w$ lies outside $A$,
+      \[
+        h'(v)=g\bigl(h(v)\bigr).
+      \]
+  \end{enumerate}
+  Then
+  \[
+    g\bigl(\cnj xhwj\bigr)=\cnj{g(x)}{h'}wj\qquad\text{for every } j\le d .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:conjugate-faces, lem:ops-composites-all-faces, lem:ops-reversal-faces,
+    lem:ops-composites-natural, lem:conjugate-composable, lem:conjugate-congr-below}
+  \emph{Step 1: the family $g\circ h$.} We show that
+  $g(\cnj xhwj)=\cnj{g(x)}{g\circ h}wj$ for every $j\le d$, by induction on $j$. For $j=0$ both
+  sides are $g(x)$. Let $j<d$, write $x_j=\cnj xhwj$, and
+  suppose that $g(x_j)=\cnj{g(x)}{g\circ h}wj$. Put $u=\tgt_j(w)$ and $v=\src_j(w)$, and let $y$ be
+  the image of $x_j$ under the left factor over $u$ by $h(u)$.
+
+  The composability. By Lemma~\ref{lem:conjugate-faces}(b) with $i=j$,
+  $\tgt_j(x_j)=\cnjf{f_0(u)}h$ and $\src_j(x_j)=\cnjf{f_0(v)}h$. Since $j<d$, hypothesis~(i) makes
+  $h$ compatible at $u$ and at $v$ when these lie outside $A$. If $u$ lies outside $A$, this gives
+  $\src(h(u))=\tgt_j(x_j)$. If $v$ lies outside $A$, then $\src_j(y)=\src_j(x_j)$, by
+  Lemma~\ref{lem:ops-composites-all-faces}(2) when $u$ lies outside $A$ and because $y=x_j$
+  otherwise, and compatibility at $v$ with Lemma~\ref{lem:ops-reversal-faces}(1) gives
+  $\src_j(y)=\src(h(v))=\tgt(\rev{h(v)})$.
+
+  The left factor. If $u$ lies in $A$, the left factors in $Y$ and in $Y'$ return their
+  arguments. Otherwise $h(u)$ and $x_j$ are composable, and
+  Lemma~\ref{lem:ops-composites-natural}(1) shows
+  that $g(h(u))$ and $g(x_j)$ are composable and that
+  $g(h(u)\whcomp jx_j)=g(h(u))\whcomp jg(x_j)$. In both cases $g(y)$ is the image of $g(x_j)$ under
+  the left factor over $u$ by $g(h(u))$.
+
+  The right factor. If $v$ lies in $A$, both right factors return their arguments. Otherwise
+  $y$ and $\rev{h(v)}$ are composable, and
+  Lemma~\ref{lem:ops-composites-natural}(2) and~(3) show that $g(y)$ and
+  $\rev{g(h(v))}=g(\rev{h(v)})$ are composable and that
+  $g(y\whcomp j\rev{h(v)})=g(y)\whcomp j\rev{g(h(v))}$.
+
+  So $g(x_{j+1})$ is the image of $g(x_j)$ under step $j$ along $w$ by $g\circ h$, and the
+  induction hypothesis gives $g(x_{j+1})=\cnj{g(x)}{g\circ h}w{j+1}$. The preservation of
+  composites used here requires the composability of their factors, which is derived inside the
+  induction from Lemma~\ref{lem:conjugate-faces}(b). The two equations obtained are those of
+  Lemma~\ref{lem:conjugate-composable}, which the formalized proof does not apply.
+
+  \emph{Step 2: the family $h'$.} Let $j\le d$. The partial conjugates below $j$ along $w$ read a
+  family only at the proper faces of $w$ of dimension less than $j$ that lie outside $A$
+  (Lemma~\ref{lem:conjugate-congr-below}). At these faces $h'$ agrees with $g\circ h$ by~(iii),
+  since their dimension is less than $j\le d$. So
+  $\cnj{g(x)}{g\circ h}wj=\cnj{g(x)}{h'}wj$, and Step~1 gives the claim.
+\end{proof}
+
+The family $g\circ h$ with $(g\circ h)(v)=g(h(v))$ satisfies condition~(iii) of
+Lemma~\ref{lem:conjugate-natural}. The condition asks for agreement only at the faces of $w$ that
+the partial conjugates read, so $h'$ may be a family defined in $Y'$ by other means, which agrees
+with $g\circ h$ at these faces only.
+
+\begin{lemma}[Compatibility along a morphism of globular sets]
+  \label{lem:compatible-transport}
+  \lean{HomotopyHypothesis.Model.isCompatibleAt_transport_iff}
+  \leanok
+  \uses{def:compatible-at, def:graded-map, def:middle-cells, def:presheaf-hom, def:sub-presheaf}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$ and $Y$ a
+  model of $\gext E$. Let $W$ and $W'$ be globular sets, $A$ a sub-presheaf of $W$, $A'$ a
+  sub-presheaf of $W'$, and $p\colon W'\to W$ a morphism of globular sets such that, for every
+  cell $v$ of $W'$, $v$ lies in $A'$ if and only if $p(v)$ lies in $A$. Let $f_0,f_1\colon W\to Y$
+  and $f'_0,f'_1\colon W'\to Y$ be graded maps (Definition~\ref{def:graded-map}), $h$ a family of
+  middle cells without bound for $A\subseteq W$ in $Y$ and $h'$ a family of middle cells without
+  bound for $A'\subseteq W'$ in $Y$ (Definition~\ref{def:middle-cells}). Let $w'$ be a $k$-cell of
+  $W'$ outside $A'$ such that
+  \[
+    f'_0(w')=f_0\bigl(p(w')\bigr),\qquad f'_1(w')=f_1\bigl(p(w')\bigr),\qquad
+    h'(w')=h\bigl(p(w')\bigr),
+  \]
+  and $h'(v)=h(p(v))$ for every proper face $v$ of $w'$ that lies outside $A'$; the cells $p(w')$
+  and $p(v)$ lie outside $A$ by the hypothesis on $p$. Then $h'$ is compatible at $w'$ with $f'_0$
+  and $f'_1$ if and only if $h$ is compatible at $p(w')$ with $f_0$ and $f_1$
+  (Definition~\ref{def:compatible-at}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:conjugate-congr, lem:conjugate-transport}
+  Let $h\circ p$ be the family of middle cells below $k$ for $A'\subseteq W'$ with
+  $(h\circ p)(v)=h(p(v))$, as in Lemma~\ref{lem:conjugate-transport}. It agrees with $h'$ at the
+  proper faces of $w'$ outside $A'$, so by Lemma~\ref{lem:conjugate-congr} the conjugate of
+  $f'_0(w')=f_0(p(w'))$ along $w'$ by $h'$ is its conjugate along $w'$ by $h\circ p$, and by
+  Lemma~\ref{lem:conjugate-transport} this is the conjugate $\cnjf{f_0(p(w'))}h$ of $f_0(p(w'))$
+  along $p(w')$ by $h$. Since $h'(w')=h(p(w'))$, the two equations
+  \[
+    \src\bigl(h'(w')\bigr)=\cnjf{f'_0(w')}{h'},\qquad
+    \src\bigl(h(p(w'))\bigr)=\cnjf{f_0(p(w'))}h
+  \]
+  are the same equation, and since moreover $f'_1(w')=f_1(p(w'))$, so are the equations
+  $\tgt(h'(w'))=f'_1(w')$ and $\tgt(h(p(w')))=f_1(p(w'))$.
+\end{proof}
+
+For $W'=W$, $A'=A$ and $p$ the identity, Lemma~\ref{lem:compatible-transport} says that
+compatibility at a cell $w$ outside $A$ depends only on $f_0(w)$, $f_1(w)$, $h(w)$ and the values of
+$h$ at the proper faces of $w$ outside $A$.
+
+\begin{lemma}[Conjugates for the image of composition operations]
+  \label{lem:conjugate-image}
+  \lean{HomotopyHypothesis.Model.conjugateUpTo_image,
+    HomotopyHypothesis.Model.isCompatibleAt_image_iff}
+  \leanok
+  \uses{def:conjugate-along, def:compatible-at, def:globular-functor, def:ops-image,
+    def:restrict-model, def:cell-to-restrict}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions, $\cops$ composition
+  operations on $\gext E$, $W$ a globular set, $A$ a sub-presheaf of $W$ and $Y$ a model of
+  $\gext E'$. Conjugates and compatibility in $Y$ are formed with the operations
+  $\opsimg\sigma\cops$ (Definition~\ref{def:ops-image}), and in the restriction $\psres\sigma Y$, a
+  model of $\gext E$ (Definition~\ref{def:restrict-model}), with $\cops$. For a cell $c$ of $Y$
+  write $\bar c$ for $c$ read as a cell of $\psres\sigma Y$ (Definition~\ref{def:cell-to-restrict}),
+  and for a graded map or a family $f$ with values in $Y$ write $\bar f$ for $v\mapsto\overline{f(v)}$.
+  Let $f_0,f_1\colon W\to Y$ be graded maps with $f_0(v)=f_1(v)$ for every cell $v$ of $A$, and let
+  $h$ be a family of middle cells without bound in $Y$.
+  \begin{enumerate}
+    \item[(a)] Let $n\le b$ and $d\le n$ be natural numbers, $w$ an $n$-cell of $W$ and $x$ a
+      $b$-cell of $Y$. Suppose that for every $k<d$ and every label $\varepsilon\in\{\sigmaf,\tauf\}$
+      such that $\modres{\varepsilon_{k,n}}w$ lies outside $A$, the family $h$ is compatible at
+      $\modres{\varepsilon_{k,n}}w$ with $f_0$ and $f_1$ (for $\opsimg\sigma\cops$), and that
+      $\modres{\varepsilon_{i,b}}x=f_0(\modres{\varepsilon_{i,n}}w)$ for every $i<n$ and every
+      label $\varepsilon$. Then for every $j\le d$ the partial conjugate $\cnj xhwj$, formed in $Y$
+      with $\opsimg\sigma\cops$, is the partial conjugate $\cnj{\bar x}{\bar h}wj$, formed in
+      $\psres\sigma Y$ with $\cops$, read as a cell of $Y$.
+    \item[(b)] Let $v$ be a $k$-cell of $W$ outside $A$. Suppose that $h$ is
+      compatible with $f_0$ and $f_1$ (for $\opsimg\sigma\cops$) at every proper face of $v$ that
+      lies outside $A$, and that
+      $\modres{\varepsilon_{i,k}}{f_0(v)}=f_0(\modres{\varepsilon_{i,k}}v)$ for every $i<k$ and
+      every label $\varepsilon$. Then $h$ is compatible at $v$ with $f_0$ and $f_1$, for
+      $\opsimg\sigma\cops$ in $Y$, if and only if $\bar h$ is compatible at $v$ with $\bar f_0$
+      and $\bar f_1$, for $\cops$ in $\psres\sigma Y$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:conjugate-faces, lem:ops-composites-all-faces, lem:ops-reversal-faces,
+    lem:ops-image-composites, lem:ops-image-reversal,
+    lem:cell-to-restrict-inv, lem:cell-to-restrict-face}
+  (a) We induct on $j\le d$. Write $x_j$ for the partial conjugates in $Y$ and $x'_j$ for those in
+  $\psres\sigma Y$. For $j=0$, the cell $x$ is $\bar x$ read back in $Y$, by
+  Lemma~\ref{lem:cell-to-restrict-inv}. Let $j<d$ and suppose that $x_j$ is $x'_j$ read in $Y$, so
+  that $\overline{x_j}=x'_j$ by Lemma~\ref{lem:cell-to-restrict-inv}. Put $u=\tgt_j(w)$ and
+  $v=\src_j(w)$. The factors of step $j$ over $u$ and $v$, when these lie outside $A$, are
+  composites of composable cells in $Y$, for the operations $\opsimg\sigma\cops$: this follows from
+  Lemma~\ref{lem:conjugate-faces}(b) with $i=j$, the compatibility at $u$ and at $v$ given by the
+  hypothesis, the source of a left composite (Lemma~\ref{lem:ops-composites-all-faces}(2)) and the
+  target of a reversal (Lemma~\ref{lem:ops-reversal-faces}(1)).
+  \begin{enumerate}
+    \item[(1)] The left factor. If $u$ lies in $A$, both left factors return their arguments.
+      Otherwise Lemma~\ref{lem:ops-image-composites}(a) shows that $\overline{h(u)}$ and $x'_j$ are
+      composable in $\psres\sigma Y$ and that $h(u)\whcomp jx_j$, formed with
+      $\opsimg\sigma\cops$, is $\overline{h(u)}\whcomp jx'_j$, formed with $\cops$, read in $Y$.
+    \item[(2)] The right factor. If $v$ lies in $A$, both right factors return their arguments.
+      Otherwise, by Lemma~\ref{lem:ops-image-reversal}(a) and
+      Lemma~\ref{lem:cell-to-restrict-inv}, the reversal $\rev{h(v)}$ formed with
+      $\opsimg\sigma\cops$, read in $\psres\sigma Y$, is $\rev{\overline{h(v)}}$ formed with
+      $\cops$. Lemma~\ref{lem:ops-image-composites}(b) then identifies the right composite in $Y$
+      with the right composite in $\psres\sigma Y$, read in $Y$.
+  \end{enumerate}
+  Hence $x_{j+1}$ is $x'_{j+1}$ read in $Y$.
+
+  (b) Apply part~(a) with $n=b=d=j=k$, $w=v$ and $x=f_0(v)$. Its hypotheses are the compatibility
+  of $h$ at the proper faces of $v$ outside $A$ and the equations for the faces of $f_0(v)$. So
+  $\cnjf{f_0(v)}h$, formed in $Y$, is $\cnjf{\bar f_0(v)}{\bar h}$, formed in $\psres\sigma Y$,
+  read in $Y$. By Lemma~\ref{lem:cell-to-restrict-face}, the source and the target of
+  $\overline{h(v)}$ in $\psres\sigma Y$ are $\overline{\src(h(v))}$ and $\overline{\tgt(h(v))}$.
+  If $h$ is compatible at $v$, reading its two equations in $\psres\sigma Y$ and using
+  Lemma~\ref{lem:cell-to-restrict-inv} gives the two equations of compatibility of $\bar h$ at
+  $v$. Conversely, the two equations of compatibility of $\bar h$ at $v$ are the readings in
+  $\psres\sigma Y$ of the two equations of compatibility of $h$ at $v$, and reading cells is
+  injective (Lemma~\ref{lem:cell-to-restrict-inv}).
+\end{proof}
+
+\subsection{Families given below a bound}
+
+\begin{definition}[The extension of a family by identity cells]
+  \label{def:family-extension}
+  \lean{HomotopyHypothesis.Model.extendFamily, HomotopyHypothesis.Model.extendFamily_of_lt}
+  \leanok
+  \uses{def:graded-map, def:middle-cells, def:ops-identity-cells, def:model-cat}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $W$ a
+  globular set, $A$ a sub-presheaf of $W$ and $Y$ a model of $\gext E$. Let $f_0\colon W\to Y$ be a
+  graded map (Definition~\ref{def:graded-map}), $e$ a natural number and $h$ a family of middle
+  cells below $e$ (Definition~\ref{def:middle-cells}). The \emph{extension} of $h$ by identity cells is the family of middle cells without bound
+  $\tilde h$ with
+  \[
+    \tilde h(v)=
+    \begin{cases}
+      h(v) & \text{if } k<e,\\
+      \idcell{f_0(v)} & \text{if } k\ge e,
+    \end{cases}
+  \]
+  for every $k$-cell $v$ of $W$ outside $A$, the identity cell being that of $\cops$
+  (Definition~\ref{def:ops-identity-cells}).
+\end{definition}
+
+\begin{lemma}[Conjugates by the extended family]
+  \label{lem:conjugate-family-extension}
+  \lean{HomotopyHypothesis.Model.conjugateUpTo_extendFamily}
+  \leanok
+  \uses{def:family-extension, def:conjugate-along}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, $W$ a
+  globular set, $A$ a sub-presheaf of $W$ and $Y$ a model of $\gext E$. Let $f_0\colon W\to Y$ be a
+  graded map, $e$ a natural number, $h$ a family of middle cells below $e$ and $\tilde h$ its
+  extension by identity cells. Let $n\le e$ and $n\le b$ be natural numbers, $w$ an $n$-cell of
+  $W$ and $x$ a $b$-cell of $Y$. Then
+  \[
+    \cnj x{\tilde h}wj=\cnj xhwj\qquad\text{for every } j\le n,
+  \]
+  the right side formed with the restriction of $h$ below $n$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:conjugate-congr}
+  The proper faces of $w$ have dimension less than $n\le e$, and at a cell of dimension less than
+  $e$ the extension $\tilde h$ takes the value of $h$ (Definition~\ref{def:family-extension}).
+  So the restrictions of $\tilde h$ and $h$ below $n$ agree at the proper faces of $w$, and
+  Lemma~\ref{lem:conjugate-congr} gives the claim.
+\end{proof}
+
+\begin{remark}[The generality of the setting]
+  \label{rem:conjugate-setting}
+  The bottom and the top in this section are graded maps $f_0,f_1$ from a globular set $W$, which
+  agree on a sub-presheaf $A$ of $W$; they need not commute with faces. Two morphisms of models
+  $f_0,f_1\colon Z\to Y$ that agree on a set of cells of $Z$ closed under faces are the case in
+  which $W$ is the underlying globular set of $Z$ (Definition~\ref{def:underlying-globular-set}).
+  The families of middle cells are total, and a family known only in low dimensions is extended by
+  identity cells (Definition~\ref{def:family-extension}). Partial conjugates start at step $0$ and
+  apply to cells of every dimension $b\ge n$. Their faces in the dimensions from $n$ on are given
+  by Lemma~\ref{lem:conjugate-faces-above}.
+\end{remark}

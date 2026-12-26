@@ -1,0 +1,116 @@
+% Lean: HomotopyHypothesis/WeakEquivalences/Chains.lean; the headline result is restated in
+% HomotopyHypothesis/WeakEquivalences/Main.lean.
+% Hypothesis ledger: blueprint/ledger/weakequiv-chains.md.
+\section{Colimits of chains}
+\label{sec:weakequiv-chains}
+
+This section proves that the leg at the first stage of a colimit cocone of a chain of weak
+equivalences is a weak equivalence, and that a morphism of chains whose components are weak
+equivalences induces a weak equivalence of the colimits. Both are instances of the lemmas of
+Section~\ref{sec:balllifting-chains}: the globe models and the boundary models are small for a
+colimit cocone of a chain of models, and the boundary models are separated for it
+(Lemma~\ref{lem:model-chain-small}), because they are finitely presentable
+(Lemmas~\ref{lem:globe-boundary-finitely-presentable} and~\ref{lem:finitely-presentable-chain}).
+
+Throughout the section $\gext E$ is a globular extension, $X_i$ ($i\in\mathbb N$) are models of
+$\gext E$ and $x_i\colon X_i\to X_{i+1}$ are morphisms of models, the steps of the chain
+$(X_i,x_i)_i$. For natural numbers $m\le l$, $\chcomp xml\colon X_m\to X_l$ is the composite of the
+steps from $m$ to $l$ (Definition~\ref{def:chain-composite}). Recall that
+$\chcomp xmm=\id_{X_m}$, $\chcomp xm{m+1}=x_m$ and
+$\chcomp xlr\circ\chcomp xml=\chcomp xmr$ for $m\le l\le r$ (Lemma~\ref{lem:chain-composite}), and
+that the legs $\gamma_i$ of a colimit cocone satisfy $\gamma_l\circ\chcomp xml=\gamma_m$
+(Lemma~\ref{lem:chain-steps-cocone-composite}).
+
+\begin{lemma}[Globes and boundaries are small for colimits of chains]
+  \label{lem:model-chain-small}
+  \lean{HomotopyHypothesis.Model.isSmallFor_globeModel, HomotopyHypothesis.Model.isSmallFor_bdryModel,
+    HomotopyHypothesis.Model.isSeparatedFor_bdryModel}
+  \leanok
+  \uses{def:model-cat, def:chain-colimit-unbundled, def:globe-model,
+    def:boundary-model-construction, def:small-for-cocone, def:separated-for-cocone}
+  Let $\gext E$ be a globular extension, $X_i$ ($i\in\mathbb N$) models of $\gext E$,
+  $x_i\colon X_i\to X_{i+1}$ morphisms of models, and $\gamma_i\colon X_i\to V$ morphisms of models
+  that form a colimit cocone of $(X_i,x_i)_i$ in $\Mod{\gext E}$. Then for every $n\ge0$:
+  \begin{enumerate}
+    \item[(1)] the globe model $\Dm n$ is small for $(\gamma_i)_i$
+      (Definition~\ref{def:small-for-cocone});
+    \item[(2)] the boundary model $\modbdmodel n$ is small for $(\gamma_i)_i$;
+    \item[(3)] the boundary model $\modbdmodel n$ is separated for $(\gamma_i)_i$
+      (Definition~\ref{def:separated-for-cocone}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:globe-boundary-finitely-presentable, thm:boundary-model-exists,
+    lem:finitely-presentable-chain}
+  \leanok
+  The globe model $\Dm n$ is finitely presentable
+  (Lemma~\ref{lem:globe-boundary-finitely-presentable}(1)), and so is the boundary model
+  $\modbdmodel n$, a boundary model by Theorem~\ref{thm:boundary-model-exists}
+  (Lemma~\ref{lem:globe-boundary-finitely-presentable}(2)). Lemma~\ref{lem:finitely-presentable-chain}
+  gives (1) and (2) from its part~(1), and (3) from its part~(2).
+\end{proof}
+
+\begin{lemma}[Colimits of chains of weak equivalences]
+  \label{lem:weq-chain}
+  \lean{HomotopyHypothesis.WeakEquivalences.isWeakEquivalence_chain_leg_zero}
+  \leanok
+  \uses{def:weak-equivalence, def:composition-operations, def:model-cat,
+    def:chain-colimit-unbundled}
+  Let $\gext E$ be a globular extension and $\cops$ composition operations on $\gext E$
+  (Definition~\ref{def:composition-operations}). Let $X_i$ ($i\in\mathbb N$) be models of
+  $\gext E$ and $x_i\colon X_i\to X_{i+1}$ morphisms of models that are weak equivalences, and let
+  $\gamma_i\colon X_i\to V$ ($i\in\mathbb N$) be morphisms of models that form a colimit cocone of
+  $(X_i,x_i)_i$ in $\Mod{\gext E}$ (Definitions~\ref{def:model-cat}
+  and~\ref{def:chain-colimit-unbundled}). Then the leg $\gamma_0\colon X_0\to V$ is a weak
+  equivalence.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-lifting-chain, lem:weq-is-ball-lifting, lem:model-chain-small}
+  \leanok
+  Lemma~\ref{lem:ball-lifting-chain} for the ball shapes of models with the operations of $\cops$
+  (Definition~\ref{def:model-ball-operations}), through Lemma~\ref{lem:weq-is-ball-lifting}: the
+  legs satisfy the cocone equations, the globe models are small and the boundary models separated
+  for them by Lemma~\ref{lem:model-chain-small}(1) and~(3). In cells: a cell $b$ of $V$ with
+  $\modbdry b=\gamma_0(\beta)$ comes from a cell $b'$ of a stage $X_k$; the boundary of $b'$ and the
+  image of $\beta$ in $X_k$ agree at a later stage $X_M$, where the lifting criterion for the
+  composite $\chcomp x0M$ of weak equivalences applies, and $\gamma_M$ carries its cells to $V$.
+\end{proof}
+
+\begin{lemma}[Morphisms of chains of weak equivalences]
+  \label{lem:weq-chain-map}
+  \lean{HomotopyHypothesis.Model.isWeakEquivalence_of_chain_map}
+  \leanok
+  \uses{def:weak-equivalence, def:model-cat, def:chain-colimit-unbundled}
+  Let $\gext E$ be a globular extension. Let $X_i$ and $Y_i$ ($i\in\mathbb N$) be models of
+  $\gext E$ with morphisms of models $x_i\colon X_i\to X_{i+1}$ and $y_i\colon Y_i\to Y_{i+1}$, and
+  let $\lambda_i\colon X_i\to X'$ and $\mu_i\colon Y_i\to Y'$ form colimit cocones of
+  $(X_i,x_i)_i$ and $(Y_i,y_i)_i$ in $\Mod{\gext E}$ (Definition~\ref{def:chain-colimit-unbundled}).
+  Let $f_i\colon X_i\to Y_i$ be weak equivalences with $f_{i+1}\circ x_i=y_i\circ f_i$, and
+  $g\colon X'\to Y'$ a morphism of models with $g\circ\lambda_i=\mu_i\circ f_i$ for every $i$. Then
+  $g$ is a weak equivalence.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-lifting-chain-map, lem:weq-is-ball-lifting, lem:model-chain-small}
+  \leanok
+  Lemma~\ref{lem:ball-lifting-chain-map} for the ball shapes of models, through
+  Lemma~\ref{lem:weq-is-ball-lifting}. The boundary models are small for $(\lambda_i)_i$, and the
+  globe models small and the boundary models separated for $(\mu_i)_i$, by
+  Lemma~\ref{lem:model-chain-small}. No composition operations are needed.
+\end{proof}
+
+\begin{remark}[Chains starting at a model]
+  \label{rem:weq-chain-forms}
+  Let $\chain X$ be a chain in $\Mod{\gext E}$ starting at a model $X$, with objects $X_i$ and
+  steps $x_i$ (Definition~\ref{def:chain}), and $\gamma$ a colimit of $\chain X$
+  (Definition~\ref{def:chain-colimit}). By Lemma~\ref{lem:chain-colimit-unbundled} the legs
+  $\gamma_i$ form a colimit cocone of $(X_i,x_i)_i$ in the sense of
+  Definition~\ref{def:chain-colimit-unbundled}. So Lemma~\ref{lem:weq-chain} applies to $\gamma$:
+  if every step $x_i$ is a weak equivalence, then $\gamma_0\colon X\to V$ is a weak equivalence.
+  Composition operations enter the proof of Lemma~\ref{lem:weq-chain} only through
+  Lemma~\ref{lem:ball-lifting-chain}, whose proof uses identities and composites of morphisms with
+  homotopy lifting for balls (Lemmas~\ref{lem:ball-lifting-identity}
+  and~\ref{lem:ball-lifting-comp}).
+\end{remark}

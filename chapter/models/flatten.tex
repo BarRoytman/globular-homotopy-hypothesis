@@ -1,0 +1,1209 @@
+% Lean: HomotopyHypothesis/Models/{Enlargement,EnlargementUnion,EnlargementUnionAttach,
+% EnlargementUnionColimit,EnlargementInsert,EnlargementInsertCocone,EnlargementSchedule,
+% Flatten,FlattenCells}.lean.
+\section{Composites of relative cell complexes}
+\label{sec:models-flatten}
+
+Throughout this section $\gext E$ is a globular extension, and the notation of
+Sections~\ref{sec:models-attaching}, \ref{sec:models-complexes}
+and~\ref{sec:models-chains} is in force. Several presentations of relative
+cell complexes appear at once, so their stages are written with subscripts: a
+presentation $P$ of a morphism of models $f\colon X\to Z$ as a relative cell
+complex has stages $P_n$ (the models $\modstage Xn$ of
+Definition~\ref{def:rel-cell-complex}), with $P_0=X$, steps
+$x_n\colon P_n\to P_{n+1}$, cell data $K_n$ on $P_n$ with set $A_n$,
+dimensions $\dim_n a$ and boundary data $\beta_{n,a}$, cells $c_{n,a}$ of
+$P_{n+1}$ attached at step $n$, and the legs $\lambda_n\colon P_n\to Z$ of its
+colimit cocone, with $\lambda_0=f$.
+
+The section proves that a chain of relative cell complexes, indexed by the
+natural numbers, composes to one relative cell complex, with control of the
+stage at which each cell is attached (Theorem~\ref{thm:flatten}). Let
+$\modstage X0\to\modstage X1\to\cdots$ be a chain of models with a colimit
+cocone $\lambda_m\colon\modstage Xm\to Y$, and let every step
+$\modstage Xm\to\modstage X{m+1}$ have a presentation $Q_m$, each attached cell
+of which comes with finitely many elements of the stage it is attached to, its
+dependencies. Then $\lambda_0$ has a presentation that attaches exactly the
+cells of all the $Q_m$, carried to $Y$, each at a step whose source stage
+contains its dependencies.
+
+The presentation is built from enlargements
+(Definition~\ref{def:presentation-enlargement}). An enlargement of a
+presentation $P$ of $f\colon X\to Z$ along $g\colon Z\to Z'$ is a presentation
+of $g\circ f$ whose stages receive those of $P$ and whose steps attach the cells
+of $P$ together with new cells. Three constructions produce enlargements. The
+union of a sequence of enlargements, each enlarging the one before along the
+steps of a chain of targets, is an enlargement along the colimit of that chain
+(Definitions~\ref{def:presentation-union-sequence}
+to~\ref{def:presentation-union-enlargement});
+it rests on two facts, that a
+colimit of nested attachments attaches the union of the families, and that two
+colimits commute (Lemma~\ref{lem:presentation-union}). An attachment made at
+the target of $P$, of cells whose boundary data come from the stages of $P$,
+can be inserted into $P$ stage by stage
+(Definitions~\ref{def:presentation-insert-cells}
+to~\ref{def:presentation-insert-enlargement}).
+Finally, every cell attached at
+the target of $P$ can be scheduled at a stage of $P$ that contains preimages of
+its boundary datum and of its dependencies
+(Definitions~\ref{def:presentation-stage} and~\ref{def:presentation-schedule}).
+The composite of $P$ with a
+presentation $Q$ of $g$ is the union, over the steps of $Q$, of the insertions
+of the scheduled cells of each step (Definition~\ref{def:presentation-compose}).
+The flattened presentation of $\lambda_0$ is the union, over the steps of the
+chain, of the composites with the $Q_m$, starting from the trivial presentation
+of the identity (Definitions~\ref{def:flat-presentation-step}
+to~\ref{def:flat-presentation}).
+
+\begin{definition}[Finite families of elements]
+  \label{def:element-family}
+  \lean{HomotopyHypothesis.Model.EltFamily}
+  \leanok
+  \uses{def:presheaf, def:finite-set, def:globular-extension}
+  Let $Y$ be a presheaf on $\gext E$. A \emph{finite family of elements} $w$ of
+  $Y$, written $w=(b_j,w_j)_{j\in J}$, consists of a finite set $J$
+  (Definition~\ref{def:finite-set}), an object $b_j$ of $\gext E$ for every
+  $j\in J$, and an element $w_j\in Y(b_j)$ for every $j\in J$.
+\end{definition}
+
+\begin{definition}[Families of at most one element]
+  \label{def:element-family-at-most-one}
+  \lean{HomotopyHypothesis.Model.EltFamily.empty,
+    HomotopyHypothesis.Model.EltFamily.single,
+    HomotopyHypothesis.Model.EltFamily.ofOption}
+  \leanok
+  \uses{def:element-family}
+  Let $Y$ be a presheaf on $\gext E$. The \emph{empty family} of elements of $Y$
+  has the empty set of indices. For an object $b$ of $\gext E$ and $y\in Y(b)$,
+  the \emph{family of the single element} $y$ has one index $j$, with $b_j=b$
+  and $w_j=y$. An \emph{optional element} of $Y$ is either nothing or a pair
+  $(b,y)$ of an object $b$ of $\gext E$ and an element $y\in Y(b)$; its family
+  is the empty family in the first case and the family of the single element
+  $y$ in the second.
+\end{definition}
+
+\begin{proof}
+  \uses{def:finite-set}
+  \leanok
+  The two index sets are finite (Definition~\ref{def:finite-set}): a family of
+  natural numbers indexed by the empty set is bounded by $0$, and a family
+  indexed by a set with one element is bounded by its value.
+\end{proof}
+
+\begin{lemma}[A boundary datum and finitely many elements come from one stage]
+  \label{lem:model-chain-bdry-elts}
+  \lean{HomotopyHypothesis.Model.exists_stage_bdry_elts}
+  \leanok
+  \uses{def:chain, def:chain-colimit, def:model-cat, def:presheaf-bdry,
+    def:presheaf-bdry-map, def:element-family}
+  Let $\chain X$ be a chain in $\Mod{\gext E}$ starting at a model $X$, with
+  objects $\modstage Xn$, and $\gamma$ a colimit cocone under $\chain X$ with
+  vertex $Z$. Let $k\ge0$, $\beta\in\Bd Zk$ and $w=(b_j,w_j)_{j\in J}$ a finite
+  family of elements of $Z$. Then there are $n\ge0$, a boundary datum
+  $\beta'\in\Bd{\modstage Xn}k$ with $\gamma_n(\beta')=\beta$, and for every
+  $j\in J$ an element $x_j\in\modstage Xn(b_j)$ with $\gamma_n(x_j)=w_j$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:model-chain-bdry, lem:model-chain-elt, def:finite-set,
+    lem:presheaf-bdry-map-comp, lem:chain-cocone-composite}
+  \leanok
+  First, each datum comes from some stage. By Lemma~\ref{lem:model-chain-bdry},
+  $\beta=\gamma_{n_0}(\beta_0)$ for some $n_0$ and some
+  $\beta_0\in\Bd{\modstage X{n_0}}k$, and by Lemma~\ref{lem:model-chain-elt}
+  each $w_j$ is $\gamma_{n_j}(y_j)$ for some $n_j$ and some
+  $y_j\in\modstage X{n_j}(b_j)$. Next, one stage for all of them: since $J$ is
+  finite, the family $(n_j)_{j\in J}$ has an upper bound $B$
+  (Definition~\ref{def:finite-set}). Put $n=n_0+B$,
+  $\beta'=\chcomp i{n_0}n(\beta_0)$ and $x_j=\chcomp i{n_j}n(y_j)$, where
+  $\chcomp ipq$ is the composite of the steps of $\chain X$ from $p$ to $q$.
+  Finally, by Lemmas~\ref{lem:presheaf-bdry-map-comp}
+  and~\ref{lem:chain-cocone-composite},
+  $\gamma_n(\beta')=(\gamma_n\circ\chcomp i{n_0}n)(\beta_0)
+  =\gamma_{n_0}(\beta_0)=\beta$, and in the same way
+  $\gamma_n(x_j)=\gamma_{n_j}(y_j)=w_j$.
+\end{proof}
+
+\begin{definition}[Enlargement of a presentation]
+  \label{def:presentation-enlargement}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Enlargement,
+    HomotopyHypothesis.Model.RelCellComplex.Enlargement.toComplex,
+    HomotopyHypothesis.Model.RelCellComplex.Enlargement.ofEq}
+  \leanok
+  \uses{def:rel-cell-complex, def:chain, def:chain-cocone, def:chain-colimit,
+    def:is-attachment, def:cell-data-operations,
+    def:cell-data-empty-sum-cells, def:model-cat}
+  Let $P$ be a presentation of a morphism of models $f\colon X\to Z$ as a
+  relative cell complex, with stages $P_n$, steps $x_n$, cell data $K_n$ with
+  sets $A_n$, attached cells $c_{n,a}$ and legs $\lambda_n$, and let
+  $g\colon Z\to Z'$ be a morphism of models. An \emph{enlargement} of $P$ along
+  $g$ consists of the following data.
+  \begin{enumerate}
+    \item[(1)] A chain $X=P'_0\to P'_1\to P'_2\to\cdots$ in $\Mod{\gext E}$
+      starting at $X$, with steps $x'_n$, and morphisms of models
+      $h_n\colon P_n\to P'_n$, the \emph{comparison morphisms}, with
+      $h_0=\id_X$ and $h_{n+1}\circ x_n=x'_n\circ h_n$ for every $n\ge0$.
+    \item[(2)] For every $n\ge0$, cell data $N_n$ on $P'_n$, the \emph{new cell
+      data}, with set $B_n$, and cells $d_{n,b}$ of $P'_{n+1}$, $b\in B_n$, the
+      \emph{new cells}, each of the dimension that $N_n$ gives to $b$, such that
+      $x'_n$ attaches the cells
+      $(h_{n+1}(c_{n,a}))_{a\in A_n}\sqcup(d_{n,b})_{b\in B_n}$ to $P'_n$ along
+      the sum $h_n(K_n)\sqcup N_n$.
+    \item[(3)] A colimit cocone $\lambda'$ under the chain of~(1) with vertex
+      $Z'$, such that $\lambda'_0=g\circ f$ and
+      $\lambda'_n\circ h_n=g\circ\lambda_n$ for every $n\ge0$.
+  \end{enumerate}
+  The \emph{presentation of $g\circ f$ given by} an enlargement has the chain
+  of~(1), the cell data $h_n(K_n)\sqcup N_n$ with the cells of~(2), and the
+  cocone $\lambda'$ of~(3). If $g'\colon Z\to Z'$ is a morphism of models
+  with $g'=g$, an enlargement of $P$ along $g$ is, with the same data, an
+  enlargement of $P$ along $g'$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:presentation-enlargement}
+  At step $n$ an enlargement attaches the old cells, through $h_{n+1}$, and the
+  new ones; the cell data of the step are the sum of $h_n(K_n)$ and $N_n$, so
+  that every old cell keeps its index and its dimension. In the formalization
+  this is what lets the old cells of a step be read off those of $P$, with no
+  transport of a cell along an equation between dimensions. The composite and
+  the flattened presentation of this section are enlargements, and their cells
+  are read off this sum.
+\end{remark}
+
+\begin{definition}[The trivial presentation]
+  \label{def:trivial-presentation}
+  \lean{HomotopyHypothesis.Model.trivialComplex}
+  \leanok
+  \uses{def:rel-cell-complex, def:const-chain, def:cell-data-empty-sum-cells}
+  Let $X$ be a model of $\gext E$. The \emph{trivial presentation}
+  $\modtriv X$ of $\id_X$ has the constant chain
+  $X\xrightarrow{\ \id\ }X\xrightarrow{\ \id\ }\cdots$ at $X$
+  (Definition~\ref{def:const-chain}), the empty cell data and the empty family
+  of cells at every step, and the cocone of identities of $X$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:attachment-empty, lem:const-chain-colimit, def:rel-cell-complex}
+  \leanok
+  The data form a presentation of $\id_X$ (Definition~\ref{def:rel-cell-complex}):
+  every step $\id_X$ attaches the empty family of cells along the empty cell
+  data (Lemma~\ref{lem:attachment-empty}), the cocone of identities is a
+  colimit (Lemma~\ref{lem:const-chain-colimit}), and its leg at $0$ is $\id_X$.
+\end{proof}
+
+\begin{definition}[The sequence of presentations of a sequence of enlargements]
+  \label{def:presentation-union-sequence}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Union.unionMap,
+    HomotopyHypothesis.Model.RelCellComplex.Union.unionPres,
+    HomotopyHypothesis.Model.RelCellComplex.Union.vhom}
+  \leanok
+  \uses{def:presentation-enlargement, def:model-cat}
+  Let $(Z_i,j_i)_i$ be a chain in $\Mod{\gext E}$ given by its stages and steps
+  (Definition~\ref{def:chain-colimit-unbundled}), and $f_0\colon X\to Z_0$ a
+  morphism of models; for $i\ge0$ let $f_{i+1}=j_i\circ f_i\colon X\to Z_{i+1}$.
+  Let $P^0$ be a presentation of $f_0$, and suppose that for every $i\ge0$ and
+  every presentation $R$ of $f_i$ an enlargement $\mathsf{e}_i(R)$ of $R$ along
+  $j_i$ is given. The \emph{sequence of presentations} of these enlargements is
+  defined by recursion on $i$: it starts at $P^0$, and $P^{i+1}$ is the
+  presentation of $j_i\circ f_i=f_{i+1}$ given by $\mathsf{e}_i(P^i)$
+  (Definition~\ref{def:presentation-enlargement}). Write $P^i_n$, $x^i_n$,
+  $K^i_n$ (with set $A^i_n$), $c^i_{n,a}$ and $\lambda^i_n$ for the stages,
+  steps, cell data, attached cells and legs of $P^i$, and
+  $h^i_n\colon P^i_n\to P^{i+1}_n$, $N^i_n$ (with set $B^i_n$) and $d^i_{n,b}$
+  for the comparison morphisms, new cell data and new cells of
+  $\mathsf{e}_i(P^i)$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:presentation-enlargement}
+  \leanok
+  The recursion is well defined: $P^{i+1}$ is a presentation of $f_{i+1}$
+  (Definition~\ref{def:presentation-enlargement}), so
+  $\mathsf{e}_{i+1}(P^{i+1})$ is defined.
+\end{proof}
+
+\begin{definition}[The colimits of the stages of a sequence of enlargements]
+  \label{def:presentation-union-stages}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Union.vobj,
+    HomotopyHypothesis.Model.RelCellComplex.Union.ustage,
+    HomotopyHypothesis.Model.RelCellComplex.Union.ustep}
+  \leanok
+  \uses{def:presentation-union-sequence, def:model-chain-steps-colimit,
+    def:presheaf-chain-colimit-desc}
+  Let $(Z_i,j_i)_i$ be a chain in $\Mod{\gext E}$ given by its stages and
+  steps, $f_0\colon X\to Z_0$ a morphism of models, $P^0$ a presentation of
+  $f_0$ and $\mathsf{e}_i$ enlargements, with the sequence of presentations
+  $P^i$ of Definition~\ref{def:presentation-union-sequence}. Let $n\ge0$.
+  \begin{enumerate}
+    \item[(1)] The stages $n$ of the presentations form the chain
+      $(P^i_n,h^i_n)_i$ in $\Mod{\gext E}$ given by its stages and steps. Its
+      objectwise colimit (Definition~\ref{def:model-chain-steps-colimit}) is
+      written $V_n$, with legs $w^i_n\colon P^i_n\to V_n$.
+    \item[(2)] The \emph{induced step} $t_n\colon V_n\to V_{n+1}$
+      is the morphism of models with $t_n\circ w^i_n=w^i_{n+1}\circ x^i_n$
+      for every $i\ge0$: the morphism out of the colimit $V_n$ given by the
+      legs $w^i_{n+1}\circ x^i_n$
+      (Definition~\ref{def:presheaf-chain-colimit-desc}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:presentation-enlargement, lem:model-chain-steps-colimit,
+    lem:chain-colimit-unbundled-desc, lem:chain-colimit-unbundled-hom-ext}
+  \leanok
+  The induced step is well defined. The legs $w^i_n$ are a colimit cocone of
+  $(P^i_n,h^i_n)_i$ by Lemma~\ref{lem:model-chain-steps-colimit}. The morphisms
+  $w^i_{n+1}\circ x^i_n$ satisfy
+  $w^{i+1}_{n+1}\circ x^{i+1}_n\circ h^i_n=w^{i+1}_{n+1}\circ h^i_{n+1}\circ
+  x^i_n=w^i_{n+1}\circ x^i_n$, by condition~(1) of
+  Definition~\ref{def:presentation-enlargement} and the cocone equation
+  $w^{i+1}_{n+1}\circ h^i_{n+1}=w^i_{n+1}$. So they factor through
+  $(w^i_n)_i$, by Lemma~\ref{lem:chain-colimit-unbundled-desc}, and uniquely,
+  by Lemma~\ref{lem:chain-colimit-unbundled-hom-ext}.
+\end{proof}
+
+\begin{definition}[The union of a sequence of enlargements]
+  \label{def:presentation-union}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Union.uchain,
+    HomotopyHypothesis.Model.RelCellComplex.Union.vleg}
+  \leanok
+  \uses{def:presentation-union-sequence, def:presentation-union-stages,
+    def:presentation-enlargement, def:model-chain-steps-colimit, def:chain}
+  Let $(Z_i,j_i)_i$ be a chain in $\Mod{\gext E}$ given by its stages and
+  steps, $f_0\colon X\to Z_0$ a morphism of models, $P^0$ a presentation of
+  $f_0$ and $\mathsf{e}_i$ enlargements, with the sequence of presentations
+  $P^i$ of Definition~\ref{def:presentation-union-sequence}. The \emph{union}
+  of the sequence is the chain $U$ in $\Mod{\gext E}$ starting at $X$, with
+  \emph{legs} $v^i_n\colon P^i_n\to U_n$, defined as follows. For $n\ge1$, its
+  stage $U_n$ is the colimit $V_n$ of
+  Definition~\ref{def:presentation-union-stages}, and $v^i_n=w^i_n$ are its
+  legs; for $n=0$, $U_0=X$ and $v^i_0=\id_X$ for every $i$. Its step
+  $s_0\colon X\to U_1$ is $v^0_1\circ x^0_0$, and for $n\ge1$ its step
+  $s_n\colon U_n\to U_{n+1}$ is the induced step $t_n$, the morphism of models
+  with $s_n\circ v^i_n=v^i_{n+1}\circ x^i_n$ for every $i$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:model-chain-steps-colimit, lem:chain-colimit-constant,
+    def:presentation-enlargement}
+  \leanok
+  Two facts about the construction are used below. At every stage $n$ the legs
+  $v^i_n$ are a colimit cocone of $(P^i_n,h^i_n)_i$: for $n\ge1$ by
+  Lemma~\ref{lem:model-chain-steps-colimit}, and for $n=0$ by
+  Lemma~\ref{lem:chain-colimit-constant}, since $P^i_0=X$ and $h^i_0=\id_X$ for
+  every $i$ (condition~(1) of Definition~\ref{def:presentation-enlargement}).
+  The equations $s_n\circ v^i_n=v^i_{n+1}\circ x^i_n$ hold for every $i$ and
+  $n$: for $n\ge1$ by the definition of $s_n$, and for $n=0$ by induction on
+  $i$, from $h^i_1\circ x^i_0=x^{i+1}_0\circ h^i_0=x^{i+1}_0$ and
+  $v^{i+1}_1\circ h^i_1=v^i_1$.
+\end{proof}
+
+\begin{definition}[The new cells of the union]
+  \label{def:presentation-union-new-cells}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Union.unew,
+    HomotopyHypothesis.Model.RelCellComplex.Union.unewCell}
+  \leanok
+  \uses{def:presentation-union, def:presentation-enlargement,
+    def:cell-data-operations, def:presheaf-cell}
+  Let $(Z_i,j_i)_i$ be a chain in $\Mod{\gext E}$ given by its stages and
+  steps, $f_0\colon X\to Z_0$ a morphism of models, $P^0$ a presentation of
+  $f_0$ and $\mathsf{e}_i$ enlargements as in
+  Definition~\ref{def:presentation-union-sequence}, with union $U$ and legs
+  $v^i_n$ (Definition~\ref{def:presentation-union}). At step $n\ge0$, the
+  \emph{new cell data} of the union are the cell data
+  $\bigsqcup_{i\ge0}v^{i+1}_n(N^i_n)$ on $U_n$
+  (Definition~\ref{def:cell-data-operations}), with the pairs $(i,b)$, $b\in
+  B^i_n$, as indices, and its \emph{new cells} are the cells
+  $v^{i+1}_{n+1}(d^i_{n,b})$ of $U_{n+1}$, one at each index $(i,b)$.
+\end{definition}
+
+\begin{definition}[The cell data of the union]
+  \label{def:presentation-union-cells}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Union.ucells,
+    HomotopyHypothesis.Model.RelCellComplex.Union.ucellsNew}
+  \leanok
+  \uses{def:presentation-union, def:presentation-union-new-cells,
+    def:cell-data-operations, def:cell-data-empty-sum-cells}
+  Let $(Z_i,j_i)_i$ be a chain in $\Mod{\gext E}$ given by its stages and
+  steps, $f_0\colon X\to Z_0$ a morphism of models, $P^0$ a presentation of
+  $f_0$ and $\mathsf{e}_i$ enlargements as in
+  Definition~\ref{def:presentation-union-sequence}, with union $U$ and legs
+  $v^i_n$. At step $n\ge0$, the union carries the cell data
+  $v^0_n(K^0_n)\sqcup\bigsqcup_{i\ge0}v^{i+1}_n(N^i_n)$ on $U_n$, the sum
+  (Definition~\ref{def:cell-data-operations}) of the image of $K^0_n$ and the
+  new cell data of Definition~\ref{def:presentation-union-new-cells}, with the
+  family of cells of $U_{n+1}$ for this sum
+  (Definition~\ref{def:cell-data-empty-sum-cells}) that is
+  $v^0_{n+1}(c^0_{n,a})$ at $a\in A^0_n$ and the new cell
+  $v^{i+1}_{n+1}(d^i_{n,b})$ at $(i,b)$ with $b\in B^i_n$.
+\end{definition}
+
+\begin{definition}[The cocone of the union]
+  \label{def:presentation-union-cocone}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Union.ucocone,
+    HomotopyHypothesis.Model.RelCellComplex.Union.uleg}
+  \leanok
+  \uses{def:presentation-union, def:presentation-enlargement, def:chain-cocone,
+    def:presheaf-chain-colimit-desc}
+  Let $(Z_i,j_i)_i$ be a chain in $\Mod{\gext E}$ given by its stages and
+  steps, $f_0\colon X\to Z_0$ a morphism of models, $P^0$ a presentation of
+  $f_0$ and $\mathsf{e}_i$ enlargements as in
+  Definition~\ref{def:presentation-union-sequence}, with union $U$ and legs $v^i_n$, and
+  let $\delta_i\colon Z_i\to Z_\infty$ be morphisms of models with
+  $\delta_{i+1}\circ j_i=\delta_i$ for every $i\ge0$. The \emph{cocone of the
+  union} at $Z_\infty$ is the cocone $u$ under $U$ with vertex $Z_\infty$
+  (Definition~\ref{def:chain-cocone}) whose legs are $u_0=\delta_0\circ f_0$
+  and, for $n\ge1$, the morphism of models $u_n\colon U_n\to Z_\infty$ with
+  $u_n\circ v^i_n=\delta_i\circ\lambda^i_n$ for every $i$: the morphism out
+  of the colimit $U_n$ given by the legs $\delta_i\circ\lambda^i_n$
+  (Definition~\ref{def:presheaf-chain-colimit-desc}).
+\end{definition}
+
+\begin{proof}
+  \uses{def:presentation-union, def:presentation-enlargement,
+    lem:chain-colimit-unbundled-desc, lem:chain-colimit-unbundled-hom-ext,
+    def:rel-cell-complex}
+  \leanok
+  The construction is well defined. First, the legs $u_n$ for $n\ge1$. The
+  morphisms $\delta_i\circ\lambda^i_n$ satisfy
+  $\delta_{i+1}\circ\lambda^{i+1}_n\circ h^i_n=\delta_{i+1}\circ
+  j_i\circ\lambda^i_n=\delta_i\circ\lambda^i_n$, by condition~(3) of
+  Definition~\ref{def:presentation-enlargement} and the hypothesis on $\delta$,
+  so they factor through the colimit cocone $(v^i_n)_i$, by
+  Lemma~\ref{lem:chain-colimit-unbundled-desc}, and uniquely, by
+  Lemma~\ref{lem:chain-colimit-unbundled-hom-ext}.
+
+  Second, $u$ is a cocone: $u_{n+1}\circ s_n=u_n$ for every $n$. The equations
+  $u_n\circ v^i_n=\delta_i\circ\lambda^i_n$ hold for every $i$ and $n$: for
+  $n\ge1$ by the definition of $u_n$, and for $n=0$ because
+  $\lambda^i_0=f_i$ (Definition~\ref{def:rel-cell-complex}) and
+  $\delta_i\circ f_i=\delta_0\circ f_0$, by induction on $i$. With the
+  equations $s_n\circ v^i_n=v^i_{n+1}\circ x^i_n$ shown in the construction of
+  Definition~\ref{def:presentation-union},
+  \[
+    u_{n+1}\circ s_n\circ v^i_n=u_{n+1}\circ v^i_{n+1}\circ x^i_n
+      =\delta_i\circ\lambda^i_{n+1}\circ x^i_n=\delta_i\circ\lambda^i_n
+      =u_n\circ v^i_n
+  \]
+  for every $i$, and $u_{n+1}\circ s_n=u_n$ by
+  Lemma~\ref{lem:chain-colimit-unbundled-hom-ext}, since the legs $v^i_n$ are
+  a colimit cocone at every stage, as shown in the same construction.
+\end{proof}
+
+\begin{lemma}[The union of a sequence of enlargements]
+  \label{lem:presentation-union}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Union.uattach,
+    HomotopyHypothesis.Model.RelCellComplex.Union.uleg_vleg,
+    HomotopyHypothesis.Model.RelCellComplex.Union.ucocone_isColimit}
+  \leanok
+  \uses{def:presentation-union, def:presentation-union-cells,
+    def:presentation-union-cocone, def:is-attachment,
+    def:chain-colimit-unbundled, def:chain-colimit}
+  Let $(Z_i,j_i)_i$ be a chain in $\Mod{\gext E}$ given by its stages and
+  steps, $f_0\colon X\to Z_0$ a morphism of models, $P^0$ a presentation of
+  $f_0$ and $\mathsf{e}_i$ enlargements as in
+  Definition~\ref{def:presentation-union-sequence}, with union $U$, steps $s_n$ and legs
+  $v^i_n$.
+  \begin{enumerate}
+    \item[(1)] For every $n\ge0$, the step $s_n$ attaches the cells
+      $v^0_{n+1}(c^0_{n,a})$, $a\in A^0_n$, and $v^{i+1}_{n+1}(d^i_{n,b})$,
+      $i\ge0$, $b\in B^i_n$, to $U_n$ along the cell data
+      $v^0_n(K^0_n)\sqcup\bigsqcup_{i\ge0}v^{i+1}_n(N^i_n)$ of
+      Definition~\ref{def:presentation-union-cells}.
+    \item[(2)] Let $\delta_i\colon Z_i\to Z_\infty$ be morphisms of models with
+      $\delta_{i+1}\circ j_i=\delta_i$ for every $i$, and $u$ the cocone of the
+      union at $Z_\infty$ (Definition~\ref{def:presentation-union-cocone}). Then $u_n\circ v^i_n=\delta_i\circ\lambda^i_n$ for
+      all $i,n\ge0$.
+    \item[(3)] Let $(\delta_i)_i$ be a colimit cocone of $(Z_i,j_i)_i$ in
+      $\Mod{\gext E}$ with vertex $Z_\infty$ (Definition~\ref{def:chain-colimit-unbundled}).
+      Then the cocone $u$ of the union at $Z_\infty$ is a colimit
+      (Definition~\ref{def:chain-colimit}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presentation-union, def:presentation-union-cells,
+    def:presentation-union-cocone, def:presentation-enlargement,
+    def:is-attachment, lem:presheaf-bdry-of-map, lem:presheaf-bdry-map-comp,
+    lem:attachment-hom-ext, lem:model-chain-steps-colimit,
+    lem:chain-colimit-unbundled-desc,
+    lem:chain-colimit-unbundled-hom-ext, lem:chain-colimit-hom-ext,
+    def:chain-colimit, lem:chain-colimit-desc}
+  \leanok
+  The equations $s_n\circ v^i_n=v^i_{n+1}\circ x^i_n$ and the colimit cocones
+  $(v^i_n)_i$ at every stage $n$, shown in the construction of
+  Definition~\ref{def:presentation-union}, are used throughout.
+
+  Part~(1), boundaries. The cell $c^0_{n,a}$ has boundary
+  $x^0_n(\beta^0_{n,a})$ (Definition~\ref{def:is-attachment}), so by
+  Lemmas~\ref{lem:presheaf-bdry-of-map} and~\ref{lem:presheaf-bdry-map-comp}
+  the cell $v^0_{n+1}(c^0_{n,a})$ has boundary
+  $v^0_{n+1}(x^0_n(\beta^0_{n,a}))=s_n(v^0_n(\beta^0_{n,a}))$. In the same way
+  a new cell $d^i_{n,b}$ is attached by the step $x^{i+1}_n$ of $P^{i+1}$
+  (condition~(2) of Definition~\ref{def:presentation-enlargement}), and the
+  boundary of $v^{i+1}_{n+1}(d^i_{n,b})$ is the image under $s_n$ of the
+  boundary datum of $v^{i+1}_n(N^i_n)$ at $b$.
+
+  Part~(1), the universal property. Let $W$ be a model, $g\colon U_n\to W$ a
+  morphism of models, and $z$ a family of cells of $W$, one for each index of
+  the cell data of~(1), with the prescribed boundaries. The cell data
+  $K^{i+1}_n=h^i_n(K^i_n)\sqcup N^i_n$ consist of those of $P^i$ and the new
+  ones, so by induction on $i$ every index of $K^i_n$ names an index of the
+  cell data of~(1), with the image under $v^i_n$ of its boundary datum, and $z$
+  gives a cell of $W$ for every index of $K^i_n$. The step $x^i_n$ attaches the
+  cells $c^i_{n,a}$ to $P^i_n$ along $K^i_n$, so there is exactly one morphism
+  $g_i\colon P^i_{n+1}\to W$ with $g_i\circ x^i_n=g\circ v^i_n$ that sends each
+  $c^i_{n,a}$ to its cell of $z$. The $g_i$ are compatible,
+  $g_{i+1}\circ h^i_{n+1}=g_i$: both sides agree after $x^i_n$ and on the cells
+  $c^i_{n,a}$, so they are equal by Lemma~\ref{lem:attachment-hom-ext}. Since
+  $n+1\ge1$, they factor through the colimit cocone $(v^i_{n+1})_i$ by a morphism
+  $g'\colon U_{n+1}\to W$ (Lemmas~\ref{lem:model-chain-steps-colimit}
+  and~\ref{lem:chain-colimit-unbundled-desc}). Then $g'\circ s_n=g$, as both
+  sides agree after every $v^i_n$
+  (Lemma~\ref{lem:chain-colimit-unbundled-hom-ext}), and $g'$ sends every cell
+  of~(1) to its cell of $z$. If $g''$ has these two properties, then
+  $g''\circ v^i_{n+1}=g_i$ for every $i$, by the uniqueness of $g_i$, so
+  $g''=g'$ by Lemma~\ref{lem:chain-colimit-unbundled-hom-ext}.
+
+  Part~(2) is shown in the construction of
+  Definition~\ref{def:presentation-union-cocone}.
+
+  Part~(3): the two colimits commute. Let $e$ be a cocone under $U$ with vertex
+  $W$. For every $i$, the morphisms $e_n\circ v^i_n$ form a cocone under $P^i$,
+  by the equations $s_n\circ v^i_n=v^i_{n+1}\circ x^i_n$, so there is exactly
+  one morphism $m_i\colon Z_i\to W$ with $m_i\circ\lambda^i_n=e_n\circ v^i_n$
+  for every $n$ (Definition~\ref{def:chain-colimit}), the mediating morphism
+  (Lemma~\ref{lem:chain-colimit-desc}). These satisfy
+  $m_{i+1}\circ j_i=m_i$: after every $\lambda^i_n$,
+  $m_{i+1}\circ j_i\circ\lambda^i_n=m_{i+1}\circ\lambda^{i+1}_n\circ h^i_n
+  =e_n\circ v^{i+1}_n\circ h^i_n=e_n\circ v^i_n$, by condition~(3) of
+  Definition~\ref{def:presentation-enlargement} and the cocone equations of
+  $(v^i_n)_i$, and Lemma~\ref{lem:chain-colimit-hom-ext} applies. So there is
+  exactly one $m\colon Z_\infty\to W$ with $m\circ\delta_i=m_i$ for every $i$.
+  It satisfies $m\circ u_n=e_n$: after every $v^i_n$,
+  $m\circ u_n\circ v^i_n=m\circ\delta_i\circ\lambda^i_n=m_i\circ\lambda^i_n
+  =e_n\circ v^i_n$, by part~(2). Conversely, if $m'\circ u_n=e_n$ for every
+  $n$, then $m'\circ\delta_i\circ\lambda^i_n=e_n\circ v^i_n=m_i\circ\lambda^i_n$
+  for every $n$, so $m'\circ\delta_i=m_i$ by Lemma~\ref{lem:chain-colimit-hom-ext},
+  and $m'=m$ by the uniqueness of $m$.
+\end{proof}
+
+\begin{definition}[The union as an enlargement]
+  \label{def:presentation-union-enlargement}
+  \lean{HomotopyHypothesis.Model.unionExt}
+  \leanok
+  \uses{def:presentation-union, def:presentation-union-new-cells,
+    def:presentation-union-cocone, def:presentation-enlargement,
+    def:chain-colimit-unbundled}
+  Let $(Z_i,j_i)_i$ be a chain in $\Mod{\gext E}$ given by its stages and
+  steps, $f_0\colon X\to Z_0$ a morphism of models, $P^0$ a presentation of
+  $f_0$ and $\mathsf{e}_i$ enlargements as in
+  Definition~\ref{def:presentation-union-sequence}, and let $(\delta_i)_i$ be a colimit
+  cocone of $(Z_i,j_i)_i$ in $\Mod{\gext E}$ with vertex $Z_\infty$. The
+  \emph{union} of the sequence, as an enlargement of $P^0$ along $\delta_0$,
+  has the chain $U$ of the union, the comparison morphisms
+  $v^0_n\colon P^0_n\to U_n$, the new cell data
+  $\bigsqcup_{i\ge0}v^{i+1}_n(N^i_n)$ with the new cells
+  $v^{i+1}_{n+1}(d^i_{n,b})$
+  (Definition~\ref{def:presentation-union-new-cells}), and the cocone of the union at $Z_\infty$
+  (Definition~\ref{def:presentation-union-cocone}).
+\end{definition}
+
+\begin{proof}
+  \uses{def:presentation-enlargement, def:presentation-union,
+    lem:presentation-union}
+  \leanok
+  The data form an enlargement (Definition~\ref{def:presentation-enlargement}).
+  Condition~(1): $v^0_0=\id_X$, and $v^0_{n+1}\circ x^0_n=s_n\circ v^0_n$, as
+  shown in the construction of Definition~\ref{def:presentation-union}.
+  Condition~(2) is part~(1) of Lemma~\ref{lem:presentation-union}.
+  Condition~(3): the cocone is a colimit by part~(3) of that lemma, its leg at
+  $0$ is $\delta_0\circ f_0$, and $u_n\circ v^0_n=\delta_0\circ\lambda^0_n$ by
+  part~(2).
+\end{proof}
+
+\begin{definition}[The cell data of an insertion]
+  \label{def:presentation-insert-cells}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Insert.insCells}
+  \leanok
+  \uses{def:rel-cell-complex, def:cell-data, def:cell-data-operations}
+  Let $P$ be a presentation of a morphism of models $f\colon X\to Z$ as a
+  relative cell complex, with stages $P_n$ and legs $\lambda_n$, and for every
+  $n\ge0$ let $L_n$ be cell data on $P_n$, with set $B_n$, dimensions $\dim b$
+  and boundary data $\beta^L_{n,b}$. The cell data
+  $\widehat L=\bigsqcup_{n\ge0}\lambda_n(L_n)$ on $Z$
+  (Definition~\ref{def:cell-data-operations}) have the pairs $(n,b)$ with
+  $b\in B_n$ as indices, with dimension $\dim b$ and boundary datum
+  $\lambda_n(\beta^L_{n,b})$ at $(n,b)$.
+\end{definition}
+
+\begin{definition}[One step of an insertion]
+  \label{def:presentation-insert-step}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Insert.insK,
+    HomotopyHypothesis.Model.RelCellComplex.Insert.insStep}
+  \leanok
+  \uses{def:rel-cell-complex, def:cell-data-operations, def:attach-model,
+    def:model-cat}
+  Let $P$ be a presentation of a morphism of models $f\colon X\to Z$ as a
+  relative cell complex, with stages $P_n$, steps $x_n$, cell data $K_n$ with
+  sets $A_n$ and boundary data $\beta_{n,a}$, and attached cells $c_{n,a}$, and
+  for every $n\ge0$ let $L_n$ be cell data on $P_n$, with set $B_n$. Let
+  $n\ge0$, $V$ a model of $\gext E$ and $\psi\colon P_n\to V$ a morphism of
+  models.
+  \begin{enumerate}
+    \item[(1)] The \emph{cell data of step $n$ at $\psi$} are the sum
+      $\psi(K_n)\sqcup\psi(L_n)$ on $V$
+      (Definition~\ref{def:cell-data-operations}).
+    \item[(2)] The \emph{step $n$ at $\psi$} consists of the model $V'$
+      obtained from $V$ by attaching the cells of the cell data of~(1), with
+      the morphism of models $\iota\colon V\to V'$ of
+      Definition~\ref{def:attach-model} and its attached cells $e_a$,
+      $a\in A_n$, and $e'_b$, $b\in B_n$, of the two summands, together with a
+      chosen morphism of models $\psi'\colon P_{n+1}\to V'$ such that
+      $\psi'\circ x_n=\iota\circ\psi$ and $\psi'(c_{n,a})=e_a$ for every
+      $a\in A_n$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{thm:attachment-exists, def:is-attachment, lem:presheaf-bdry-map-comp}
+  \leanok
+  The construction is well defined: $\psi'$ exists. The step $x_n$ attaches
+  the cells $c_{n,a}$ to $P_n$ along $K_n$, and the cells $e_a$ are admissible
+  fillers for the morphism $\iota\circ\psi$: by
+  Theorem~\ref{thm:attachment-exists}, $\iota$ attaches its cells $e_a$, $e'_b$
+  to $V$ along $\psi(K_n)\sqcup\psi(L_n)$, so
+  $\modbdry e_a=\iota(\psi(\beta_{n,a}))=(\iota\circ\psi)(\beta_{n,a})$, the
+  last equality by Lemma~\ref{lem:presheaf-bdry-map-comp}. So condition~(2) of
+  Definition~\ref{def:is-attachment} for the step $x_n$ gives $\psi'$.
+\end{proof}
+
+\begin{definition}[Inserting an attachment made at the target]
+  \label{def:presentation-insert}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Insert.insNext,
+    HomotopyHypothesis.Model.RelCellComplex.Insert.insChain,
+    HomotopyHypothesis.Model.RelCellComplex.Insert.insHom}
+  \leanok
+  \uses{def:presentation-insert-step, def:rel-cell-complex, def:cell-data,
+    def:attach-model, def:chain}
+  Let $P$ be a presentation of a morphism of models $f\colon X\to Z$ as a
+  relative cell complex, with stages $P_n$, steps $x_n$, cell data $K_n$ with
+  sets $A_n$ and boundary data $\beta_{n,a}$, attached cells $c_{n,a}$ and legs
+  $\lambda_n$, and for every $n\ge0$ let $L_n$ be cell data on $P_n$, with set
+  $B_n$, dimensions $\dim b$ and boundary data $\beta^L_{n,b}$. The
+  \emph{inserted chain} $X=P'_0\to P'_1\to\cdots$, with steps $x'_n$, and the
+  \emph{comparison morphisms} $h_n\colon P_n\to P'_n$ are defined by recursion
+  on $n$. First, $P'_0=X$ and $h_0=\id_X$. Next, $P'_{n+1}$, $x'_n$ and
+  $h_{n+1}$ are the model $V'$, the morphism $\iota\colon P'_n\to V'$ and the
+  morphism $\psi'\colon P_{n+1}\to V'$ of the step $n$ at $h_n$
+  (Definition~\ref{def:presentation-insert-step}). So $P'_{n+1}$ is the model
+  obtained from $P'_n$ by attaching the cells of the cell data
+  $h_n(K_n)\sqcup h_n(L_n)$, $x'_n$ is the morphism of models of
+  Definition~\ref{def:attach-model}, with attached cells $e_a$, $a\in A_n$,
+  and $e'_{n,b}$, $b\in B_n$, and $h_{n+1}\circ x_n=x'_n\circ h_n$ and
+  $h_{n+1}(c_{n,a})=e_a$ for every $a\in A_n$.
+\end{definition}
+
+\begin{proof}
+  \uses{thm:attachment-exists}
+  \leanok
+  A fact used below: $x'_n$ attaches the cells $h_{n+1}(c_{n,a})$, $a\in A_n$,
+  and $e'_{n,b}$, $b\in B_n$, to $P'_n$ along $h_n(K_n)\sqcup h_n(L_n)$. These
+  are its attached cells (Theorem~\ref{thm:attachment-exists}), since
+  $h_{n+1}(c_{n,a})=e_a$.
+\end{proof}
+
+\begin{definition}[The cells attached at a step of an insertion]
+  \label{def:presentation-insert-new-cells}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Insert.insNewCell,
+    HomotopyHypothesis.Model.RelCellComplex.Insert.insCell}
+  \leanok
+  \uses{def:presentation-insert, def:presentation-insert-step,
+    def:attach-model, def:cell-data-empty-sum-cells}
+  Let $P$ be a presentation of a morphism of models $f\colon X\to Z$ as a
+  relative cell complex and $L_n$ cell data on its stages $P_n$, for $n\ge0$,
+  with inserted chain $P'$, steps $x'_n$ and comparison morphisms $h_n$ as in
+  Definition~\ref{def:presentation-insert}. Let $n\ge0$. The \emph{new cells}
+  at step $n$ are the cells $e'_{n,b}$, $b\in B_n$, of $P'_{n+1}$ that $x'_n$
+  attaches at the indices of the summand $h_n(L_n)$ of the cell data of step
+  $n$ at $h_n$ (Definition~\ref{def:presentation-insert-step}). The
+  \emph{cells attached at step $n$} are the family of cells of $P'_{n+1}$ for
+  the sum $h_n(K_n)\sqcup h_n(L_n)$
+  (Definition~\ref{def:cell-data-empty-sum-cells}) that is $h_{n+1}(c_{n,a})$
+  at $a\in A_n$ and $e'_{n,b}$ at $b\in B_n$.
+\end{definition}
+
+\begin{definition}[The cocone of an insertion]
+  \label{def:presentation-insert-cocone}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Insert.insCocone,
+    HomotopyHypothesis.Model.RelCellComplex.Insert.insLegCell,
+    HomotopyHypothesis.Model.RelCellComplex.Insert.insLeg}
+  \leanok
+  \uses{def:presentation-insert, def:presentation-insert-cells,
+    def:presentation-insert-new-cells,
+    def:presheaf-cell, def:presheaf-bdry-of, def:presheaf-bdry-map,
+    def:cell-data-empty-sum-cells, def:chain-cocone}
+  Let $P$ be a presentation of a morphism of models $f\colon X\to Z$ as a
+  relative cell complex and $L_n$ cell data on its stages $P_n$, for $n\ge0$,
+  with inserted chain $P'$, steps $x'_n$, comparison morphisms $h_n$ and new
+  cells $e'_{n,b}$ as in Definitions~\ref{def:presentation-insert}
+  and~\ref{def:presentation-insert-new-cells}. Let
+  $g\colon Z\to Z'$ be a morphism of models and $d=(d_{(n,b)})$ a family of
+  cells of $Z'$, one of dimension $\dim b$ for every index $(n,b)$ of the cell
+  data $\widehat L$ of Definition~\ref{def:presentation-insert-cells}, with
+  $\modbdry d_{(n,b)}=g(\lambda_n(\beta^L_{n,b}))$. For $n\ge0$, the
+  \emph{prescribed cells} at step $n$ are the family of cells of $Z'$ for the
+  sum $h_n(K_n)\sqcup h_n(L_n)$
+  (Definition~\ref{def:cell-data-empty-sum-cells}) that is
+  $g(\lambda_{n+1}(c_{n,a}))$ at $a\in A_n$ and $d_{(n,b)}$ at $b\in B_n$. The
+  \emph{legs} $\mu_n\colon P'_n\to Z'$ are defined by recursion on $n$:
+  $\mu_0=g\circ f$, and $\mu_{n+1}$ is the morphism of models with
+  $\mu_{n+1}\circ x'_n=\mu_n$ that sends the cells $h_{n+1}(c_{n,a})$ and
+  $e'_{n,b}$ attached by $x'_n$ at step $n$
+  (Definition~\ref{def:presentation-insert-new-cells}) to the prescribed cells at step $n$:
+  $\mu_{n+1}(h_{n+1}(c_{n,a}))=g(\lambda_{n+1}(c_{n,a}))$ for every
+  $a\in A_n$ and $\mu_{n+1}(e'_{n,b})=d_{(n,b)}$ for every $b\in B_n$. They
+  form a cocone $\mu$ under the inserted chain with vertex $Z'$
+  (Definition~\ref{def:chain-cocone}), and $\mu_n\circ h_n=g\circ\lambda_n$ for
+  every $n$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:presentation-insert, def:is-attachment, lem:presheaf-bdry-of-map,
+    lem:presheaf-bdry-map-comp, lem:attachment-hom-ext, def:chain-cocone}
+  \leanok
+  The construction is well defined; two facts are needed, at each $n$.
+
+  First, $\mu_{n+1}$ exists, given $\mu_n$ with $\mu_n\circ h_n=g\circ\lambda_n$.
+  The step $x'_n$ attaches the cells $h_{n+1}(c_{n,a})$ and $e'_{n,b}$, as
+  shown in the construction of Definition~\ref{def:presentation-insert}, so
+  by condition~(2) of Definition~\ref{def:is-attachment} it suffices that the
+  prescribed cells are admissible fillers for $\mu_n$. By
+  Lemmas~\ref{lem:presheaf-bdry-of-map} and~\ref{lem:presheaf-bdry-map-comp},
+  condition~(1) of Definition~\ref{def:is-attachment} for $x_n$, the cocone
+  equation $\lambda_{n+1}\circ x_n=\lambda_n$ and the equation
+  $\mu_n\circ h_n=g\circ\lambda_n$,
+  \[
+    \modbdry g(\lambda_{n+1}(c_{n,a}))=g(\lambda_{n+1}(x_n(\beta_{n,a})))
+      =g(\lambda_n(\beta_{n,a}))=\mu_n(h_n(\beta_{n,a})),
+  \]
+  and, by the hypothesis on $d$ and the same equation,
+  $\modbdry d_{(n,b)}=g(\lambda_n(\beta^L_{n,b}))=\mu_n(h_n(\beta^L_{n,b}))$.
+
+  Second, $\mu_{n+1}\circ h_{n+1}=g\circ\lambda_{n+1}$. Both sides agree after
+  $x_n$, since $\mu_{n+1}\circ h_{n+1}\circ x_n=\mu_{n+1}\circ x'_n\circ h_n
+  =\mu_n\circ h_n=g\circ\lambda_n=g\circ\lambda_{n+1}\circ x_n$, and on the
+  cells $c_{n,a}$, which both send to $g(\lambda_{n+1}(c_{n,a}))$; so they are
+  equal by Lemma~\ref{lem:attachment-hom-ext} for $x_n$. The equations
+  $\mu_{n+1}\circ x'_n=\mu_n$ are those of a cocone
+  (Definition~\ref{def:chain-cocone}).
+\end{proof}
+
+\begin{lemma}[Inserting an attachment made at the target]
+  \label{lem:presentation-insert}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Insert.insAttach,
+    HomotopyHypothesis.Model.RelCellComplex.Insert.insCocone_cell,
+    HomotopyHypothesis.Model.RelCellComplex.Insert.insCocone_isColimit}
+  \leanok
+  \uses{def:presentation-insert, def:presentation-insert-cells,
+    def:presentation-insert-new-cells, def:presentation-insert-cocone,
+    def:is-attachment, def:chain-colimit}
+  Let $P$ be a presentation of a morphism of models $f\colon X\to Z$ as a
+  relative cell complex, and $L_n$ cell data on its stages $P_n$, for $n\ge0$,
+  with inserted chain $P'$, steps $x'_n$, comparison morphisms $h_n$ and new
+  cells $e'_{n,b}$ as in Definitions~\ref{def:presentation-insert}
+  and~\ref{def:presentation-insert-new-cells}.
+  \begin{enumerate}
+    \item[(1)] For every $n\ge0$, the step $x'_n$ attaches the cells
+      $h_{n+1}(c_{n,a})$, $a\in A_n$, and $e'_{n,b}$, $b\in B_n$, to $P'_n$
+      along $h_n(K_n)\sqcup h_n(L_n)$.
+    \item[(2)] Let $g\colon Z\to Z'$ be a morphism of models and $d$ a family of
+      cells of $Z'$, one of dimension $\dim b$ for every index $(n,b)$ of the
+      cell data $\widehat L$ of Definition~\ref{def:presentation-insert-cells},
+      with $\modbdry d_{(n,b)}=g(\lambda_n(\beta^L_{n,b}))$, and let $\mu$ be
+      the legs of Definition~\ref{def:presentation-insert-cocone}. Then
+      $\mu_{n+1}(h_{n+1}(c_{n,a}))=g(\lambda_{n+1}(c_{n,a}))$ and
+      $\mu_{n+1}(e'_{n,b})=d_{(n,b)}$ for every $n\ge0$, $a\in A_n$ and
+      $b\in B_n$.
+    \item[(3)] Let $g\colon Z\to Z'$ be a morphism of models that attaches cells
+      $d=(d_{(n,b)})$ to $Z$ along $\widehat L$. Then the cocone $\mu$ under
+      the inserted chain with vertex $Z'$ is a colimit
+      (Definition~\ref{def:chain-colimit}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:attachment-exists, def:presentation-insert,
+    def:presentation-insert-cocone, def:is-attachment,
+    def:chain-colimit, lem:chain-colimit-desc, lem:presheaf-bdry-of-map,
+    lem:presheaf-bdry-map-comp, lem:attachment-hom-ext, lem:chain-colimit-hom-ext}
+  \leanok
+  Part~(1). The step $x'_n$ is the morphism of models that attaches the cells of
+  $h_n(K_n)\sqcup h_n(L_n)$ to $P'_n$, so it attaches its cells $e_a$ and
+  $e'_{n,b}$ (Theorem~\ref{thm:attachment-exists}), and $e_a=h_{n+1}(c_{n,a})$
+  by the definition of $h_{n+1}$ (Definition~\ref{def:presentation-insert}).
+
+  Part~(2) holds by the definition of $\mu_{n+1}$
+  (Definition~\ref{def:presentation-insert-cocone}).
+
+  Part~(3). The cells $d$ have the boundaries required in~(2), by
+  condition~(1) of Definition~\ref{def:is-attachment} for $g$. Let $e$ be a
+  cocone under the inserted chain with vertex $W$. First, a morphism out of
+  $Z$: the morphisms $e_n\circ h_n$ form a cocone under the chain of $P$, since
+  $h_{n+1}\circ x_n=x'_n\circ h_n$, so there is exactly one
+  $m_0\colon Z\to W$ with $m_0\circ\lambda_n=e_n\circ h_n$ for every $n$
+  (Definition~\ref{def:chain-colimit}), the mediating morphism
+  (Lemma~\ref{lem:chain-colimit-desc}). Next, a morphism out of $Z'$: the cells
+  $e_{n+1}(e'_{n,b})$ of $W$ have boundaries
+  $e_{n+1}(x'_n(h_n(\beta^L_{n,b})))=e_n(h_n(\beta^L_{n,b}))
+  =m_0(\lambda_n(\beta^L_{n,b}))$, by part~(1) and
+  Lemmas~\ref{lem:presheaf-bdry-of-map} and~\ref{lem:presheaf-bdry-map-comp},
+  so the attachment $g$ gives a morphism $m\colon Z'\to W$ with $m\circ g=m_0$
+  and $m(d_{(n,b)})=e_{n+1}(e'_{n,b})$. Then $m\circ\mu_n=e_n$ for every $n$, by
+  induction on $n$: $m\circ\mu_0=m\circ g\circ f=m_0\circ\lambda_0=e_0\circ
+  h_0=e_0$; and $m\circ\mu_{n+1}$ and $e_{n+1}$ agree after $x'_n$, where both
+  are $e_n$, on the cells $h_{n+1}(c_{n,a})$, where both are
+  $m_0(\lambda_{n+1}(c_{n,a}))$, and on the cells $e'_{n,b}$, so they are equal
+  by Lemma~\ref{lem:attachment-hom-ext} and part~(1). Finally, uniqueness: if
+  $m'\circ\mu_n=e_n$ for every $n$, then $m'\circ g\circ\lambda_n=m'\circ\mu_n\circ
+  h_n=e_n\circ h_n$, so $m'\circ g=m_0$ by Lemma~\ref{lem:chain-colimit-hom-ext},
+  and $m'(d_{(n,b)})=m'(\mu_{n+1}(e'_{n,b}))=e_{n+1}(e'_{n,b})$; so $m'=m$ by
+  Lemma~\ref{lem:attachment-hom-ext} for $g$.
+\end{proof}
+
+\begin{definition}[The insertion as an enlargement]
+  \label{def:presentation-insert-enlargement}
+  \lean{HomotopyHypothesis.Model.insertExt}
+  \leanok
+  \uses{def:presentation-insert, def:presentation-insert-cells,
+    def:presentation-insert-new-cells, def:presentation-insert-cocone,
+    def:presentation-enlargement, def:is-attachment}
+  Let $P$ be a presentation of a morphism of models $f\colon X\to Z$ as a
+  relative cell complex, $L_n$ cell data on its stages $P_n$, for $n\ge0$, and
+  $g\colon Z\to Z'$ a morphism of models that attaches cells $d=(d_{(n,b)})$ to
+  $Z$ along $\widehat L=\bigsqcup_{n\ge0}\lambda_n(L_n)$
+  (Definition~\ref{def:presentation-insert-cells}). The \emph{insertion} of $g$
+  into $P$ is the enlargement of $P$ along $g$ with the inserted chain $P'$ and
+  the comparison morphisms $h_n$ of Definition~\ref{def:presentation-insert},
+  the new cell data $h_n(L_n)$ with the new cells $e'_{n,b}$
+  (Definition~\ref{def:presentation-insert-new-cells}), and the cocone
+  $\mu$ at $Z'$ of Definition~\ref{def:presentation-insert-cocone}.
+\end{definition}
+
+\begin{proof}
+  \uses{def:presentation-enlargement, def:presentation-insert,
+    def:presentation-insert-cocone, lem:presentation-insert}
+  \leanok
+  The data form an enlargement (Definition~\ref{def:presentation-enlargement}).
+  Condition~(1): $h_0=\id_X$ and $h_{n+1}\circ x_n=x'_n\circ h_n$, by the
+  construction of Definition~\ref{def:presentation-insert}. Condition~(2) is
+  part~(1) of Lemma~\ref{lem:presentation-insert}. Condition~(3): $\mu$ is a
+  colimit by part~(3) of that lemma, $\mu_0=g\circ f$, and
+  $\mu_n\circ h_n=g\circ\lambda_n$ by the construction of
+  Definition~\ref{def:presentation-insert-cocone}.
+\end{proof}
+
+\begin{definition}[Stages for a boundary datum]
+  \label{def:presentation-stage}
+  \lean{HomotopyHypothesis.Model.StageFor,
+    HomotopyHypothesis.Model.StageFor.bdryAt,
+    HomotopyHypothesis.Model.StageFor.eltAt}
+  \leanok
+  \uses{def:rel-cell-complex, def:element-family, def:presheaf-bdry,
+    def:presheaf-bdry-map}
+  Let $R$ be a presentation of a morphism of models $h\colon X\to Y$ as a
+  relative cell complex, with stages $R_n$ and legs $\lambda_n$. Let $k\ge0$,
+  $\beta\in\Bd Yk$ and $w=(b_j,w_j)_{j\in J}$ a finite family of elements of
+  $Y$. A \emph{stage of $R$ for $\beta$ and $w$} is a triple
+  $\sigma=(n_\sigma,\beta'_\sigma,(x_{\sigma,j})_{j\in J})$ of a natural number
+  $n_\sigma$, a boundary datum $\beta'_\sigma\in\Bd{R_{n_\sigma}}k$ with
+  $\lambda_{n_\sigma}(\beta'_\sigma)=\beta$, and an element
+  $x_{\sigma,j}\in R_{n_\sigma}(b_j)$ with $\lambda_{n_\sigma}(x_{\sigma,j})=w_j$
+  for every $j\in J$. For every $n$ with $n_\sigma=n$, the boundary datum
+  $\beta'_\sigma$ is a boundary datum of $R_n$ and the elements $x_{\sigma,j}$
+  are elements of $R_n(b_j)$.
+\end{definition}
+
+\begin{definition}[Scheduled cells]
+  \label{def:presentation-schedule}
+  \lean{HomotopyHypothesis.Model.schedCells}
+  \leanok
+  \uses{def:presentation-stage, def:element-family, def:cell-data}
+  Let $R$ be a presentation of a morphism of models $h\colon X\to Y$ as a
+  relative cell complex, with stages $R_n$. Let $K$ be cell data on $Y$, with
+  set $A$, dimensions $\dim a$ and boundary data $\beta_a$; for every $a\in A$
+  let $w^a$ be a finite family of elements of $Y$ and $\sigma_a$ a stage of $R$
+  for $\beta_a$ and $w^a$ (Definition~\ref{def:presentation-stage}). For
+  $n\ge0$, the cells of $K$ \emph{scheduled at stage $n$} are the cell data
+  $S_n$ on $R_n$ with set $\{a\in A:n_{\sigma_a}=n\}$, dimension $\dim a$ and
+  boundary datum $\beta'_{\sigma_a}$ at $a$.
+\end{definition}
+
+\begin{lemma}[Scheduling an attachment made at the target]
+  \label{lem:presentation-schedule}
+  \lean{HomotopyHypothesis.Model.nonempty_stageFor,
+    HomotopyHypothesis.Model.isAttachment_insCells_sched}
+  \leanok
+  \uses{def:presentation-stage, def:presentation-schedule, def:element-family,
+    def:is-attachment, def:cell-data-operations, def:presentation-insert-cells}
+  Let $R$ be a presentation of a morphism of models $h\colon X\to Y$ as a
+  relative cell complex, with stages $R_n$ and legs $\lambda_n$.
+  \begin{enumerate}
+    \item[(1)] For every $k\ge0$, every $\beta\in\Bd Yk$ and every finite family
+      $w$ of elements of $Y$ there is a stage of $R$ for $\beta$ and $w$
+      (Definition~\ref{def:presentation-stage}).
+    \item[(2)] Let $g\colon Y\to Z'$ be a morphism of models that attaches cells
+      $(c_a)_{a\in A}$ to $Y$ along cell data $K$ with set $A$ and boundary
+      data $\beta_a$, and for every $a\in A$ let $w^a$ be a finite family of
+      elements of $Y$ and $\sigma_a$ a stage of $R$ for $\beta_a$ and $w^a$,
+      with scheduled cell data $S_n$
+      (Definition~\ref{def:presentation-schedule}). Then $g$ attaches the
+      cells $c_a$, indexed by the pairs $(n,a)$ with $n_{\sigma_a}=n$, to $Y$
+      along the cell data $\bigsqcup_{n\ge0}\lambda_n(S_n)$
+      (Definition~\ref{def:presentation-insert-cells}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:model-chain-bdry-elts, def:rel-cell-complex, def:is-attachment,
+    def:cell-data-operations}
+  \leanok
+  Part~(1) is Lemma~\ref{lem:model-chain-bdry-elts} for the cocone of $R$,
+  which is a colimit (Definition~\ref{def:rel-cell-complex}).
+
+  Part~(2). The cell data $\bigsqcup_n\lambda_n(S_n)$ have the pairs $(n,a)$
+  with $n_{\sigma_a}=n$ as indices, with dimension $\dim a$ and boundary datum
+  $\lambda_n(\beta'_{\sigma_a})=\beta_a$ at $(n,a)$
+  (Definition~\ref{def:cell-data-operations}). The map $(n,a)\mapsto a$ is a
+  bijection from this index set onto $A$, since $n$ is determined as
+  $n_{\sigma_a}$. So
+  these cell data are $K$ indexed anew, and the two conditions of
+  Definition~\ref{def:is-attachment} for them are those for $K$: the boundary of
+  $c_a$ is $g(\beta_a)=g(\lambda_{n_{\sigma_a}}(\beta'_{\sigma_a}))$, and a
+  family of fillers indexed by the pairs $(n_{\sigma_a},a)$ is a family
+  indexed by $A$.
+\end{proof}
+
+\begin{definition}[The composite of two presentations]
+  \label{def:presentation-compose}
+  \lean{HomotopyHypothesis.Model.compExt,
+    HomotopyHypothesis.Model.RelCellComplex.Flatten.compStep,
+    HomotopyHypothesis.Model.RelCellComplex.Flatten.compSched}
+  \leanok
+  \uses{def:rel-cell-complex, def:element-family, def:presentation-stage,
+    def:presentation-schedule, def:presentation-insert-enlargement,
+    def:presentation-union-enlargement, def:presentation-enlargement}
+  Let $P$ be a presentation of a morphism of models $f\colon X\to Z$ and $Q$ a
+  presentation of a morphism of models $g\colon Z\to Z'$, with stages $Q_k$,
+  steps $y_k$, cell data $K^Q_k$ with sets $A^Q_k$ and boundary data
+  $\beta^Q_{k,a}$, attached cells $c^Q_{k,a}$ and legs $\lambda^Q_k$. For every
+  $k\ge0$ and $a\in A^Q_k$ let $w^{k,a}$ be a finite family of elements of $Q_k$,
+  the \emph{dependencies} of $(k,a)$. For $k\ge0$ let $f_k\colon X\to Q_k$ be
+  the composite of $f$ with the first $k$ steps of $Q$: $f_0=f$ and
+  $f_{k+1}=y_k\circ f_k$.
+  \begin{enumerate}
+    \item[(1)] For $k\ge0$ and a presentation $R$ of a morphism of models
+      $X\to Q_k$, the \emph{schedule} of step $k$ of $Q$ on $R$ is a choice,
+      for every $a\in A^Q_k$, of a stage of $R$ for $\beta^Q_{k,a}$ and
+      $w^{k,a}$ (Definition~\ref{def:presentation-stage}).
+    \item[(2)] For $k\ge0$ and a presentation $R$ of $f_k$, the
+      \emph{insertion of step $k$} of $Q$ into $R$ is the insertion of the step
+      $y_k\colon Q_k\to Q_{k+1}$ into $R$
+      (Definition~\ref{def:presentation-insert-enlargement}), for the cell data
+      on the stages of $R$ of the cells of $K^Q_k$ scheduled by the schedule
+      of~(1) (Definition~\ref{def:presentation-schedule}): an enlargement of
+      $R$ along $y_k$.
+    \item[(3)] The \emph{composite} of $P$ and $Q$ with the dependencies $w$ is
+      the union (Definition~\ref{def:presentation-union-enlargement}) of the
+      sequence of insertions of~(2), over the steps of $Q$, starting from $P$,
+      along the cocone $(\lambda^Q_k)_k$: an enlargement of $P$ along
+      $\lambda^Q_0=g$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:presentation-schedule, def:rel-cell-complex,
+    lem:chain-colimit-unbundled, def:presentation-union-sequence}
+  \leanok
+  The construction is well defined. The stages of~(1) exist by part~(1) of
+  Lemma~\ref{lem:presentation-schedule}. In~(2), $y_k$ attaches the cells
+  $c^Q_{k,a}$ to $Q_k$ along $K^Q_k$ (Definition~\ref{def:rel-cell-complex}),
+  so by part~(2) of Lemma~\ref{lem:presentation-schedule} it attaches them
+  along the cell data $\bigsqcup_n\lambda^R_n(S^R_n)$ of the scheduled cells,
+  where $\lambda^R$ is the cocone of $R$; this is the attachment that
+  Definition~\ref{def:presentation-insert-enlargement} inserts. In~(3), the
+  legs $\lambda^Q_k$ are a colimit cocone of the chain $(Q_k,y_k)_k$ given by
+  its stages and steps (Lemma~\ref{lem:chain-colimit-unbundled}), the
+  morphisms $f_k$ are those of Definition~\ref{def:presentation-union-sequence} for
+  $f_0=f$, and the insertions of~(2) are the enlargements that definition asks
+  for. The union is an enlargement of $P$ along $\lambda^Q_0$, which is $g$
+  (Definition~\ref{def:rel-cell-complex}).
+\end{proof}
+
+\begin{definition}[Composing with a step of a chain]
+  \label{def:flat-presentation-step}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Flatten.flatStep}
+  \leanok
+  \uses{def:presentation-compose, def:presentation-union-sequence,
+    def:element-family, def:model-cat}
+  Let $(\modstage Xm,i_m)_m$ be a chain in $\Mod{\gext E}$ given by its stages
+  and steps (Definition~\ref{def:chain-colimit-unbundled}), $Q_m$ a
+  presentation of $i_m$ as a relative cell complex for every $m\ge0$, with cell
+  data $K^{Q_m}_k$ with sets $A^{Q_m}_k$, and $w^{m,k,a}$ a finite family of
+  elements of the stage $(Q_m)_k$ for all $m,k\ge0$ and $a\in A^{Q_m}_k$, the
+  \emph{dependencies} of $(k,a)$. For $m\ge0$, let
+  $\modstage X0\to\modstage Xm$ be the composite of the first $m$ steps of the
+  chain (the morphism $f_m$ of
+  Definition~\ref{def:presentation-union-sequence} for $f_0=\id_{\modstage X0}$).
+  For $m\ge0$ and a presentation $R$ of this composite, the \emph{composite of
+  $R$ with step $m$} is the composite of $R$ and $Q_m$ with the dependencies
+  $w^{m,\bullet,\bullet}$ (Definition~\ref{def:presentation-compose}): an
+  enlargement of $R$ along $i_m$.
+\end{definition}
+
+\begin{definition}[The intermediate presentations of the flattening]
+  \label{def:flat-presentation-intermediate}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Flatten.flatRow,
+    HomotopyHypothesis.Model.RelCellComplex.Flatten.flatInner,
+    HomotopyHypothesis.Model.RelCellComplex.Flatten.flatSched}
+  \leanok
+  \uses{def:flat-presentation-step, def:presentation-union-sequence,
+    def:presentation-compose, def:trivial-presentation, def:presentation-stage}
+  Let $(\modstage Xm,i_m)_m$ be a chain in $\Mod{\gext E}$ given by its stages
+  and steps, $Q_m$ presentations of its steps and $w$ dependencies of their
+  cells, as in Definition~\ref{def:flat-presentation-step}.
+  \begin{enumerate}
+    \item[(1)] For $m\ge0$, $R^m$ is the $m$-th presentation of the sequence of
+      presentations (Definition~\ref{def:presentation-union-sequence}) of the
+      composites with the steps of the chain
+      (Definition~\ref{def:flat-presentation-step}), starting from the trivial
+      presentation $\modtriv{\modstage X0}$ of $\id_{\modstage X0}$
+      (Definition~\ref{def:trivial-presentation}): a presentation of the
+      composite $\modstage X0\to\modstage Xm$ of the first $m$ steps.
+    \item[(2)] For $m,k\ge0$, $R^{m,k}$ is the $k$-th presentation of the
+      sequence of presentations of the insertions of the steps of $Q_m$
+      (Definition~\ref{def:presentation-compose}, part~(2)), starting from
+      $R^m$: a presentation of the composite of $\modstage X0\to\modstage Xm$
+      with the first $k$ steps of $Q_m$.
+    \item[(3)] For $m,k\ge0$ and $a\in A^{Q_m}_k$, $\sigma^{m,k,a}$ is the stage
+      of $R^{m,k}$ (Definition~\ref{def:presentation-stage}) for the boundary
+      datum of $a$ in $K^{Q_m}_k$ and for $w^{m,k,a}$ that the schedule of
+      step $k$ of $Q_m$ on $R^{m,k}$ (Definition~\ref{def:presentation-compose},
+      part~(1)) gives to $a$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[The flattened presentation]
+  \label{def:flat-presentation}
+  \lean{HomotopyHypothesis.Model.flatExt, HomotopyHypothesis.Model.flatComplex,
+    HomotopyHypothesis.Model.flatLabel}
+  \leanok
+  \uses{def:chain-colimit-unbundled, def:rel-cell-complex,
+    def:presentation-index, def:element-family, def:presentation-compose,
+    def:flat-presentation-step, def:presentation-union-enlargement,
+    def:trivial-presentation}
+  Let $(\modstage Xm,i_m)_m$ be a chain in $\Mod{\gext E}$ given by its stages
+  and steps, $(\lambda_m)_m$ a colimit cocone of it in $\Mod{\gext E}$ with
+  vertex $Y$ (Definition~\ref{def:chain-colimit-unbundled}), $Q_m$ a
+  presentation of $i_m$ as a relative cell complex for every $m\ge0$, and
+  $w^{m,k,a}$ a finite family of elements of the stage $(Q_m)_k$ for every
+  $m\ge0$ and every index $(k,a)\in\modidx{Q_m}$.
+  \begin{enumerate}
+    \item[(1)] The \emph{flattened presentation} $R$ of $\lambda_0$ is the
+      presentation of $\lambda_0$ given by the union
+      (Definition~\ref{def:presentation-union-enlargement}), along the cocone
+      $(\lambda_m)_m$, of the sequence of the composites with the steps of the
+      chain (Definition~\ref{def:flat-presentation-step}), starting from the
+      trivial presentation $\modtriv{\modstage X0}$ of $\id_{\modstage X0}$.
+    \item[(2)] The trivial presentation attaches no cells, and the new cells of
+      a composite at step $n$ are the scheduled cells inserted at step $n$. So
+      the indices of $R$ at step $n$ are the triples $(m,k,a)$ of $m,k\ge0$
+      and $a\in A^{Q_m}_k$ such that the stage $\sigma^{m,k,a}$ of
+      Definition~\ref{def:flat-presentation-intermediate} has
+      $n_{\sigma^{m,k,a}}=n$. The \emph{label} of such an index is
+      $(m,(k,a))\in\coprod_{m\ge0}\modidx{Q_m}$.
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[The labels of the flattened presentation are a bijection]
+  \label{lem:flat-label-bijective}
+  \lean{HomotopyHypothesis.Model.flatLabel_injective,
+    HomotopyHypothesis.Model.flatLabel_surjective}
+  \leanok
+  \uses{def:flat-presentation, def:presentation-index}
+  Let $(\modstage Xm,i_m)_m$ be a chain in $\Mod{\gext E}$ given by its stages
+  and steps, $(\lambda_m)_m$ a colimit cocone of it with vertex $Y$, $Q_m$
+  presentations of the steps $i_m$ and $w$ dependencies of their cells, as in
+  Definition~\ref{def:flat-presentation}, and let $R$ be the flattened
+  presentation of $\lambda_0$. Then the labels are a bijection from
+  $\modidx R$ onto $\coprod_{m\ge0}\modidx{Q_m}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:flat-presentation}
+  \leanok
+  By part~(2) of Definition~\ref{def:flat-presentation}, an index of $R$ is a
+  step $n$ together with a triple $(m,k,a)$ whose scheduled stage is $n$.
+  Injectivity: the label $(m,(k,a))$ determines the triple, and the triple
+  determines its scheduled stage, which is the step $n$. Surjectivity: every
+  $(m,(k,a))$ is the label of the triple $(m,k,a)$ at the step $n$ equal to its
+  scheduled stage.
+\end{proof}
+
+\begin{definition}[The preimages of the dependencies of a flattened cell]
+  \label{def:flat-dependency-preimage}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.Flatten.flatDepElt}
+  \leanok
+  \uses{def:flat-presentation, def:flat-presentation-intermediate,
+    def:presentation-union, def:presentation-stage}
+  Let $(\modstage Xm,i_m)_m$ be a chain in $\Mod{\gext E}$ given by its stages
+  and steps, $(\lambda_m)_m$ a colimit cocone of it with vertex $Y$, $Q_m$
+  presentations of the steps $i_m$ and $w$ dependencies of their cells, as in
+  Definition~\ref{def:flat-presentation}, and let $R$ be the flattened
+  presentation of $\lambda_0$, with stages $R_n$. Let $n,m,k\ge0$ and
+  $a\in A^{Q_m}_k$ with $n_{\sigma^{m,k,a}}=n$
+  (Definition~\ref{def:flat-presentation-intermediate}), so that $(m,k,a)$ is
+  an index of $R$ at step $n$, and let $w^{m,k,a}=(b_j,w_j)_{j\in J}$. For
+  $j\in J$, the \emph{preimage} $\bar x_j\in R_n(b_j)$ of the dependency $w_j$
+  is the image of the element $x_{\sigma^{m,k,a},j}$ of $R^{m,k}_n(b_j)$
+  (Definition~\ref{def:presentation-stage}) under the leg at stage $n$
+  (Definition~\ref{def:presentation-union}) of the union of the insertions of
+  the steps of $Q_m$ starting from $R^m$, into the stage $R^{m+1}_n$,
+  followed by the leg at stage $n$ of the union of the composites with the
+  steps of the chain, into $R_n$.
+\end{definition}
+
+\begin{lemma}[The cells of the flattened presentation and their dependencies]
+  \label{lem:flat-presentation-cells}
+  \lean{HomotopyHypothesis.Model.flatComplex_cellAt,
+    HomotopyHypothesis.Model.RelCellComplex.Flatten.flatDepElt_leg}
+  \leanok
+  \uses{def:flat-presentation, def:flat-presentation-intermediate,
+    def:flat-dependency-preimage, def:complex-cell, def:presentation-union}
+  Let $(\modstage Xm,i_m)_m$ be a chain in $\Mod{\gext E}$ given by its stages
+  and steps, $(\lambda_m)_m$ a colimit cocone of it with vertex $Y$, $Q_m$
+  presentations of the steps $i_m$, with attached cells $c^{Q_m}_{k,a}$ and
+  legs $\mu^m_k$, and $w$ dependencies of their cells, as in
+  Definition~\ref{def:flat-presentation}, and let $R$ be the flattened
+  presentation of $\lambda_0$, with legs $\lambda^R_n$. Let $n,m,k\ge0$ and
+  $a\in A^{Q_m}_k$ with $n_{\sigma^{m,k,a}}=n$
+  (Definition~\ref{def:flat-presentation-intermediate}), so that $(m,k,a)$ is
+  an index of $R$ at step $n$.
+  \begin{enumerate}
+    \item[(1)] The attached cell of $R$ at this index
+      (Definition~\ref{def:complex-cell}) is
+      $\lambda_{m+1}(\mu^m_{k+1}(c^{Q_m}_{k,a}))$, the image under
+      $\lambda_{m+1}$ of the attached cell of $Q_m$ at $(k,a)$.
+    \item[(2)] Let $w^{m,k,a}=(b_j,w_j)_{j\in J}$, and let $\bar x_j\in R_n(b_j)$
+      be the preimages of the dependencies of
+      Definition~\ref{def:flat-dependency-preimage}. Then
+      $\lambda^R_n(\bar x_j)=\lambda_{m+1}(\mu^m_k(w_j))$ for every $j\in J$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:presentation-union, lem:presentation-insert, lem:presentation-schedule,
+    def:presentation-stage, def:flat-presentation-intermediate,
+    def:flat-dependency-preimage}
+  \leanok
+  Both parts are read off the equations of the two unions and of the
+  insertion, with the intermediate presentations $R^m$ and $R^{m,k}$ of
+  Definition~\ref{def:flat-presentation-intermediate}. Part~(1), in three
+  steps. First, the index is a new cell of the
+  outer union coming from its step $m$: the image under $v^{m+1}_{n+1}$ of a
+  new cell $d$ of the composite of $R^m$ with $Q_m$. By part~(2) of
+  Lemma~\ref{lem:presentation-union} for the outer union, whose cocone of tops
+  is $(\lambda_m)_m$, its image in $Y$ is $\lambda_{m+1}$ of the image of $d$
+  in $\modstage X{m+1}$ under the cocone of $R^{m+1}$. Second, $d$ is a new
+  cell of the inner union coming from its step $k$, and by the same lemma for
+  the inner union, whose cocone of tops is $(\mu^m_k)_k$, that image is
+  $\mu^m_{k+1}$ of the image of the new cell of the insertion of step $k$
+  under the cocone of the insertion. Third, the step $y_k$ of $Q_m$ attaches
+  its cells along the scheduled cell data
+  (Lemma~\ref{lem:presentation-schedule}(2)), so they have the boundaries that
+  part~(2) of Lemma~\ref{lem:presentation-insert} asks for, and by that part
+  this cocone sends the new cell to the cell $c^{Q_m}_{k,a}$ that $y_k$
+  attaches.
+
+  Part~(2). Write $x_j=x_{\sigma^{m,k,a},j}$, so that $\bar x_j$ is the image
+  of $x_j$ under the two legs (Definition~\ref{def:flat-dependency-preimage}).
+  By part~(2) of Lemma~\ref{lem:presentation-union} for the outer union and
+  then for the inner union, $\lambda^R_n(\bar x_j)
+  =\lambda_{m+1}(\mu^m_k(\lambda^{R^{m,k}}_n(x_j)))$, and
+  $\lambda^{R^{m,k}}_n(x_j)=w_j$ by the definition of a stage
+  (Definition~\ref{def:presentation-stage}).
+\end{proof}
+
+\begin{theorem}[Flattening a chain of relative cell complexes]
+  \label{thm:flatten}
+  \lean{HomotopyHypothesis.Model.exists_flatten,
+    HomotopyHypothesis.Model.exists_flatten_option}
+  \leanok
+  \uses{def:chain-colimit-unbundled, def:rel-cell-complex,
+    def:presentation-index, def:in-stage, def:element-family}
+  Let $(\modstage Xm,i_m)_m$ be a chain in $\Mod{\gext E}$ given by its stages
+  and steps, and $(\lambda_m)_m$ a colimit cocone of it in $\Mod{\gext E}$ with
+  vertex $Y$ (Definition~\ref{def:chain-colimit-unbundled}). For every $m\ge0$
+  let $Q_m$ be a presentation of $i_m$ as a relative cell complex, with legs
+  $\mu^m_k$, and for every index $(k,a)\in\modidx{Q_m}$ let
+  $w^{m,k,a}=(b_j,w_j)_{j\in J^{m,k,a}}$ be a finite family of elements of the
+  stage $(Q_m)_k$, the \emph{dependencies} of $(k,a)$. Then
+  $\lambda_0\colon\modstage X0\to Y$ has a presentation $R$ as a relative cell
+  complex with a bijection $e\colon\modidx R\to\coprod_{m\ge0}\modidx{Q_m}$
+  such that, for every index $r\in\modidx R$ attached at step $n$, with
+  $e(r)=(m,(k,a))$:
+  \begin{enumerate}
+    \item[(1)] $\modcellof Rr=\lambda_{m+1}\bigl(\modcellof{Q_m}{k,a}\bigr)$;
+    \item[(2)] for every $j\in J^{m,k,a}$, the element
+      $\lambda_{m+1}(\mu^m_k(w_j))$ of $Y$ lies in stage $n$ of $R$.
+  \end{enumerate}
+  The same holds when, for every index $(k,a)$ of $Q_m$, the family $w^{m,k,a}$
+  is replaced by either nothing or a pair $(b,w)$ of an object $b$ of $\gext E$
+  and an element $w\in(Q_m)_k(b)$, with part~(2) asked of $w$ in the second
+  case.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:flat-presentation, lem:flat-label-bijective,
+    lem:flat-presentation-cells, def:presentation-index, def:in-stage,
+    def:element-family-at-most-one}
+  \leanok
+  Let $R$ be the flattened presentation of $\lambda_0$ and $e$ its labels
+  (Definition~\ref{def:flat-presentation}); $e$ is a bijection by
+  Lemma~\ref{lem:flat-label-bijective}. Let $r$ be an index of $R$ at step $n$
+  with label $(m,(k,a))$. Part~(1): the attached cell of $R$ at $r$ is
+  $\lambda_{m+1}$ of the attached cell of $Q_m$ at $(k,a)$, by part~(1) of
+  Lemma~\ref{lem:flat-presentation-cells}, and both have the dimension of $a$
+  (Definition~\ref{def:presentation-index}). Part~(2): by part~(2) of
+  Lemma~\ref{lem:flat-presentation-cells}, $\lambda_{m+1}(\mu^m_k(w_j))$ is the
+  image under $\lambda^R_n$ of an element of $R_n$, so it lies in stage $n$ of
+  $R$ (Definition~\ref{def:in-stage}). The form with optional elements is the
+  case of the families of at most one element
+  (Definition~\ref{def:element-family-at-most-one}): the family of an optional
+  element has one index exactly when there is an element, and then its element
+  is that one.
+\end{proof}
+
+\begin{remark}
+  \label{rem:flatten-dependencies}
+  The dependencies of a cell are elements, not boundary data. The restriction
+  theorems of Chapter~\ref{ch:complex-restriction} need elements: there the
+  dependency of a generated cell $\modres{\genfill g}w$
+  (Section~\ref{sec:restricting-complexes}) is the element $w$, whose
+  restrictions include the source and the target of $\modres{\genfill g}w$,
+  and a stage that contains these need not contain $w$; for instance, $w$ can
+  be a cell with the same source and target as $\modres{\genfill g}w$, or a
+  cell of higher dimension. Scheduled by its boundary datum alone,
+  $\modres{\genfill g}w$ could be attached at a step whose source stage does
+  not contain $w$, and the stage clauses of those theorems would fail. The
+  boundary datum of a cell attached at step $k$ of $Q_m$ is a boundary datum
+  of the stage $(Q_m)_k$, and the schedule finds, for every cell, a stage of the
+  flattened presentation that contains a preimage of it together with
+  preimages of the dependencies. A flattened cell is attached at a stage that
+  contains its dependencies, but not necessarily at the least such stage: the
+  schedule of Definition~\ref{def:presentation-compose} chooses one stage among
+  those that contain the preimages. The theorem allows any finite family of
+  dependencies; the restriction theorems of Chapter~\ref{ch:complex-restriction}
+  use the form with at most one dependency per cell.
+\end{remark}

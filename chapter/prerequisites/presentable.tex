@@ -1,0 +1,168 @@
+% Lean: HomotopyHypothesis/Prerequisites/Presentable.lean.
+% Hypothesis ledger: blueprint/ledger/prerequisites-presentable.md.
+\section{Finitely presentable objects}
+\label{sec:presentable}
+
+This section defines finitely presentable objects and locally finitely presentable categories,
+following Ad\'amek and Rosick\'y, \emph{Locally presentable and accessible categories},
+Definitions~1.1 and~1.9, with colimits over the directed sets of
+Definition~\ref{def:directed-order}. An object $P$ is finitely presentable when every morphism from
+$P$ into the vertex of a colimit over a directed set factors through a leg, and two such
+factorizations through one leg become equal at a later stage
+(Definition~\ref{def:finitely-presentable}). A category is locally finitely presentable when it is
+cocomplete and every object is a colimit over a directed set of objects from a fixed set of finitely
+presentable objects (Definition~\ref{def:locally-finitely-presentable}). An object that represents
+some data, in the sense that the morphisms out of it correspond to the data, is finitely
+presentable as soon as the data in the vertex of a colimit over a directed set come from a stage
+and are identified at a later stage when their images agree
+(Lemma~\ref{lem:represented-finitely-presentable}). The globe models, the boundary models and the
+models presented by generators and relations are finitely presentable by this lemma
+(Section~\ref{sec:models-presentable}). For the colimit of a chain given by its stages and steps,
+conditions~(a) and~(b) of Definition~\ref{def:finitely-presentable} are named smallness and
+separation for the legs of a cocone (Definitions~\ref{def:small-for-cocone}
+and~\ref{def:separated-for-cocone}), the forms in which the small object argument and the
+passage of homotopy lifting to colimits of chains use them
+(Lemma~\ref{lem:finitely-presentable-chain}).
+
+For a functor $F \colon \dircat{I} \to \cat M$ out of the category of a directed set and
+$i \le j$, $F(i \le j)$ denotes the image of the morphism $i \to j$.
+
+\begin{definition}[Finitely presentable object]
+  \label{def:finitely-presentable}
+  \lean{HomotopyHypothesis.CategoryTheory.IsFinitelyPresentable}
+  \leanok
+  \uses{def:category, def:directed-order, def:functor, def:cocone, def:colimit}
+  Let $\cat M$ be a category. An object $P$ of $\cat M$ is \emph{finitely presentable} if for every
+  directed set $I$, every functor $F \colon \dircat{I} \to \cat M$ and every colimit cocone $c$
+  under $F$ with vertex $X$:
+  \begin{enumerate}
+    \item[(a)] for every morphism $w \colon P \to X$ there are $i \in I$ and a morphism
+      $v \colon P \to F(i)$ with $c_i \circ v = w$;
+    \item[(b)] for every $i \in I$ and all morphisms $v, v' \colon P \to F(i)$ with
+      $c_i \circ v = c_i \circ v'$ there is $k \in I$ with $i \le k$ and
+      $F(i \le k) \circ v = F(i \le k) \circ v'$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}
+  \label{rem:finitely-presentable}
+  Conditions~(a) and~(b) say that the map from the colimit of the sets $\Hom(P, F(i))$ to
+  $\Hom(P, X)$ is surjective and injective, that is, that $\Hom(P, -)$ preserves colimits over
+  directed sets. The library has no category of sets, so the definition states the two conditions.
+  The directed sets range over the sets of the lowest universe (Remark~\ref{rem:universes}).
+  Ad\'amek and Rosick\'y use directed partially ordered sets, while a directed set here need not be
+  antisymmetric (Definition~\ref{def:directed-order}). Every directed partially ordered set is a
+  directed set, so an object finitely presentable here is finitely presentable in their sense.
+  Conversely, in a directed set $I$ a choice of one element from each class of the relation
+  ``$i \le j$ and $j \le i$'' gives a directed partially ordered set that lies cofinally in $I$,
+  and a colimit cocone over $I$ restricts to a colimit cocone over it. So the two definitions of a
+  finitely presentable object agree, and so do the two definitions of a locally finitely
+  presentable category. The formalization proves neither comparison.
+\end{remark}
+
+\begin{definition}[Locally finitely presentable category]
+  \label{def:locally-finitely-presentable}
+  \lean{HomotopyHypothesis.CategoryTheory.IsLocallyFinitelyPresentable}
+  \leanok
+  \uses{def:complete-cocomplete, def:finitely-presentable, def:directed-order, def:functor,
+    def:cocone, def:colimit}
+  A category $\cat M$ is \emph{locally finitely presentable} if it is cocomplete
+  (Definition~\ref{def:complete-cocomplete}) and there are a set $A$ and a family
+  $(P_a)_{a \in A}$ of finitely presentable objects of $\cat M$ such that for every object $X$ of
+  $\cat M$ there are a directed set $I$, a functor $F \colon \dircat{I} \to \cat M$ and a colimit
+  cocone under $F$ with vertex $X$ such that for every $i \in I$ the object $F(i)$ is $P_a$ for some
+  $a \in A$.
+\end{definition}
+
+\begin{lemma}[Objects representing data that commute with directed colimits]
+  \label{lem:represented-finitely-presentable}
+  \lean{HomotopyHypothesis.CategoryTheory.isFinitelyPresentable_of_represents}
+  \leanok
+  \uses{def:finitely-presentable, def:directed-order, def:functor, def:cocone, def:colimit}
+  Let $\cat M$ be a category. Let $\Phi$ assign to every object $X$ of $\cat M$ a set $\Phi(X)$ and
+  to every morphism $f \colon X \to Y$ a map $\Phi(f) \colon \Phi(X) \to \Phi(Y)$, such that
+  $\Phi(g \circ f) = \Phi(g) \circ \Phi(f)$ for all morphisms $f \colon X \to Y$ and
+  $g \colon Y \to Z$. Let $P$ be an object of $\cat M$ and $e \in \Phi(P)$ such that for every
+  object $Y$ and every $d \in \Phi(Y)$ there is exactly one morphism $\varphi \colon P \to Y$ with
+  $\Phi(\varphi)(e) = d$. Suppose that for every directed set $I$, every functor
+  $F \colon \dircat{I} \to \cat M$ and every colimit cocone $c$ under $F$ with vertex $X$:
+  \begin{enumerate}
+    \item[(1)] for every $d \in \Phi(X)$ there are $i \in I$ and $d' \in \Phi(F(i))$ with
+      $\Phi(c_i)(d') = d$;
+    \item[(2)] for every $i \in I$ and all $d, d' \in \Phi(F(i))$ with
+      $\Phi(c_i)(d) = \Phi(c_i)(d')$ there is $k \in I$ with $i \le k$ and
+      $\Phi(F(i \le k))(d) = \Phi(F(i \le k))(d')$.
+  \end{enumerate}
+  Then $P$ is finitely presentable.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:finitely-presentable}
+  \leanok
+  Two morphisms $\varphi, \varphi' \colon P \to Y$ with $\Phi(\varphi)(e) = \Phi(\varphi')(e)$ are
+  equal, by the uniqueness in the hypothesis on $e$. Let $I$, $F$ and $c$ be as in
+  Definition~\ref{def:finitely-presentable}, with vertex $X$.
+
+  Condition~(a). Let $w \colon P \to X$. By~(1), $\Phi(w)(e) = \Phi(c_i)(d')$ for some $i \in I$
+  and some $d' \in \Phi(F(i))$. Let $v \colon P \to F(i)$ be the morphism with
+  $\Phi(v)(e) = d'$. Then
+  $\Phi(c_i \circ v)(e) = \Phi(c_i)(\Phi(v)(e)) = \Phi(c_i)(d') = \Phi(w)(e)$, so
+  $c_i \circ v = w$.
+
+  Condition~(b). Let $v, v' \colon P \to F(i)$ with $c_i \circ v = c_i \circ v'$. Then
+  $\Phi(c_i)(\Phi(v)(e)) = \Phi(c_i \circ v)(e) = \Phi(c_i \circ v')(e) = \Phi(c_i)(\Phi(v')(e))$,
+  so by~(2) there is $k \ge i$ with
+  $\Phi(F(i \le k))(\Phi(v)(e)) = \Phi(F(i \le k))(\Phi(v')(e))$, that is,
+  $\Phi(F(i \le k) \circ v)(e) = \Phi(F(i \le k) \circ v')(e)$. Hence
+  $F(i \le k) \circ v = F(i \le k) \circ v'$.
+\end{proof}
+
+\begin{definition}[Small objects for a cocone]
+  \label{def:small-for-cocone}
+  \lean{HomotopyHypothesis.CategoryTheory.IsSmallFor}
+  \leanok
+  \uses{def:category}
+  Let $\cat M$ be a category, $X_i$ ($i\in\mathbb N$) and $V$ objects of $\cat M$ and
+  $\lambda_i\colon X_i\to V$ morphisms. An object $P$ of $\cat M$ is \emph{small for}
+  $(\lambda_i)_i$ if every morphism $u\colon P\to V$ is $\lambda_k\circ g$ for some $k\in\mathbb N$
+  and some morphism $g\colon P\to X_k$.
+\end{definition}
+
+\begin{definition}[Separated objects for a cocone]
+  \label{def:separated-for-cocone}
+  \lean{HomotopyHypothesis.CategoryTheory.IsSeparatedFor}
+  \leanok
+  \uses{def:chain-composite}
+  Let $\cat M$ be a category, $X_i$ and $x_i\colon X_i\to X_{i+1}$ ($i\in\mathbb N$) the stages
+  and steps of a chain in $\cat M$ and $\lambda_i\colon X_i\to V$ morphisms. An object $P$ of
+  $\cat M$ is \emph{separated for} $(\lambda_i)_i$ if for every $k\in\mathbb N$ and all morphisms
+  $g,g'\colon P\to X_k$ with $\lambda_k\circ g=\lambda_k\circ g'$ there is $M\ge k$ with
+  $\chcomp xkM\circ g=\chcomp xkM\circ g'$ (Definition~\ref{def:chain-composite}).
+\end{definition}
+
+\begin{lemma}[Finitely presentable objects and colimits of chains]
+  \label{lem:finitely-presentable-chain}
+  \lean{HomotopyHypothesis.CategoryTheory.isSmallFor_of_isFinitelyPresentable,
+    HomotopyHypothesis.CategoryTheory.isSeparatedFor_of_isFinitelyPresentable}
+  \leanok
+  \uses{def:finitely-presentable, def:chain-colimit-unbundled, def:small-for-cocone,
+    def:separated-for-cocone}
+  Let $\cat M$ be a category and $P$ a finitely presentable object of $\cat M$. Let $X_i$ and
+  $x_i\colon X_i\to X_{i+1}$ ($i\in\mathbb N$) be the stages and steps of a chain in $\cat M$, and
+  let $\lambda_i\colon X_i\to V$ form a colimit cocone of $(X_i,x_i)_i$
+  (Definition~\ref{def:chain-colimit-unbundled}). Then
+  \begin{enumerate}
+    \item[(1)] $P$ is small for $(\lambda_i)_i$;
+    \item[(2)] $P$ is separated for $(\lambda_i)_i$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-steps-diagram-colimit, def:chain-steps-diagram}
+  \leanok
+  By Lemma~\ref{lem:chain-steps-diagram-colimit}, the morphisms $\lambda_i$ are the legs of a
+  colimit cocone with vertex $V$ under the diagram of the chain over the directed set $\mathbb N$
+  (Definition~\ref{def:chain-steps-diagram}), which sends $k\le M$ to $\chcomp xkM$. For this
+  cocone, condition~(a) of Definition~\ref{def:finitely-presentable} is~(1) and condition~(b)
+  is~(2).
+\end{proof}

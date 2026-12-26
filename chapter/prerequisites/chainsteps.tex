@@ -1,0 +1,420 @@
+\section{Colimits of chains given by their stages and steps}
+\label{sec:chain-steps}
+
+A chain in the sense of Definition~\ref{def:chain} starts at a named object,
+and in the formalization its $n$-th object is given by cases on $n$
+(Remark~\ref{rem:chain-unbundled}). A sequence of objects defined by
+recursion on $n$, or by a formula in $n$, is therefore not literally such a
+chain. This section defines colimit cocones of a chain given by two families,
+its stages and its steps, as Definition~\ref{def:chain-composite} already
+takes them, and proves for them counterparts of facts of
+Section~\ref{sec:chains} (Remark~\ref{rem:chain-colimit-unbundled}). For a
+chain in the sense of Definition~\ref{def:chain} the two notions of colimit
+agree (Lemma~\ref{lem:chain-colimit-unbundled}). A chain whose steps have
+sections from some stage on, and whose leg at that stage is an isomorphism,
+has a colimit cocone (Lemma~\ref{lem:chain-colimit-eventually-iso}); chains of
+identities are an instance (Lemma~\ref{lem:chain-colimit-constant}). The legs
+of a colimit cocone from stage $1$ on are a colimit cocone of the chain from
+stage $1$ on (Lemma~\ref{lem:chain-colimit-tail}). The section ends with the
+chain starting at the first stage of a chain given by its stages and steps
+(Definition~\ref{def:chain-of-steps}): a colimit cocone of the stages and
+steps is a colimit of this chain (Lemma~\ref{lem:chain-of-steps}), and the
+constant chain, which has its object as a colimit
+(Lemma~\ref{lem:const-chain-colimit}).
+
+\begin{definition}[Colimit cocone of a chain given by its stages and steps]
+  \label{def:chain-colimit-unbundled}
+  \lean{HomotopyHypothesis.CategoryTheory.IsChainColimit}
+  \leanok
+  \uses{def:category}
+  Let $\cat C$ be a category. A \emph{chain in $\cat C$ given by its stages
+  and steps}, written $(X_n, x_n)_n$, consists of objects $X_n$ of $\cat C$,
+  the \emph{stages}, and morphisms $x_n \colon X_n \to X_{n+1}$ of $\cat C$,
+  the \emph{steps}, for $n \in \mathbb N$. Let $B$ be an object of $\cat C$
+  and $\gamma_n \colon X_n \to B$, $n \in \mathbb N$, morphisms of $\cat C$.
+  The family $(\gamma_n)_n$ is a \emph{colimit cocone} of $(X_n, x_n)_n$ with
+  \emph{vertex} $B$ and \emph{legs} $\gamma_n$ if
+  \begin{enumerate}
+    \item[(1)] $\gamma_{n+1} \circ x_n = \gamma_n$ for every $n \in \mathbb N$,
+      and
+    \item[(2)] for every object $W$ of $\cat C$ and all morphisms
+      $e_n \colon X_n \to W$, $n \in \mathbb N$, with
+      $e_{n+1} \circ x_n = e_n$ for every $n$, there is exactly one morphism
+      $m \colon B \to W$ with $m \circ \gamma_n = e_n$ for every $n$.
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[Factoring through a colimit cocone]
+  \label{lem:chain-colimit-unbundled-desc}
+  \lean{HomotopyHypothesis.CategoryTheory.IsChainColimit.desc}
+  \leanok
+  \uses{def:chain-colimit-unbundled}
+  Let $(X_n, x_n)_n$ be a chain in a category $\cat C$ given by its stages
+  and steps, $(\gamma_n)_n$ a colimit cocone of it with vertex $B$, $W$ an
+  object of $\cat C$, and $e_n \colon X_n \to W$, $n \in \mathbb N$,
+  morphisms with $e_{n+1} \circ x_n = e_n$ for every $n$. Then there is a
+  morphism $m \colon B \to W$ with $m \circ \gamma_n = e_n$ for every $n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-colimit-unbundled}
+  \leanok
+  This is the existence half of condition~(2) of
+  Definition~\ref{def:chain-colimit-unbundled}.
+\end{proof}
+
+\begin{lemma}[Morphisms out of the vertex of a colimit cocone are determined by the legs]
+  \label{lem:chain-colimit-unbundled-hom-ext}
+  \lean{HomotopyHypothesis.CategoryTheory.IsChainColimit.hom_ext}
+  \leanok
+  \uses{def:chain-colimit-unbundled}
+  Let $(X_n, x_n)_n$ be a chain in a category $\cat C$ given by its stages
+  and steps, $(\gamma_n)_n$ a colimit cocone of it with vertex $B$, $W$ an
+  object of $\cat C$, and $m, m' \colon B \to W$ morphisms of $\cat C$ with
+  $m \circ \gamma_n = m' \circ \gamma_n$ for every $n \in \mathbb N$. Then
+  $m = m'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-colimit-unbundled}
+  \leanok
+  The morphisms $e_n = m' \circ \gamma_n$ satisfy
+  $e_{n+1} \circ x_n = m' \circ (\gamma_{n+1} \circ x_n) = m' \circ \gamma_n
+  = e_n$, by associativity and condition~(1) of
+  Definition~\ref{def:chain-colimit-unbundled}. The equations
+  $m \circ \gamma_n = e_n$ hold by hypothesis, and the equations
+  $m' \circ \gamma_n = e_n$ by the definition of $e_n$. So $m$ and $m'$ are
+  both the morphism that condition~(2) makes unique, and $m = m'$.
+\end{proof}
+
+\begin{lemma}[Recognizing a colimit cocone]
+  \label{lem:chain-colimit-of-desc}
+  \lean{HomotopyHypothesis.CategoryTheory.IsChainColimit.of_desc}
+  \leanok
+  \uses{def:chain-colimit-unbundled}
+  Let $(X_n, x_n)_n$ be a chain in a category $\cat C$ given by its stages
+  and steps, $B$ an object of $\cat C$ and $\gamma_n \colon X_n \to B$,
+  $n \in \mathbb N$, morphisms such that:
+  \begin{enumerate}
+    \item[(a)] $\gamma_{n+1} \circ x_n = \gamma_n$ for every $n$;
+    \item[(b)] for every object $W$ of $\cat C$ and all morphisms
+      $e_n \colon X_n \to W$ with $e_{n+1} \circ x_n = e_n$ for every $n$,
+      there is a morphism $m \colon B \to W$ with $m \circ \gamma_n = e_n$ for
+      every $n$;
+    \item[(c)] for every object $W$ of $\cat C$ and all morphisms
+      $m, m' \colon B \to W$ with $m \circ \gamma_n = m' \circ \gamma_n$ for
+      every $n$, $m = m'$.
+  \end{enumerate}
+  Then $(\gamma_n)_n$ is a colimit cocone of $(X_n, x_n)_n$ with vertex $B$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-colimit-unbundled}
+  \leanok
+  Condition~(1) of Definition~\ref{def:chain-colimit-unbundled} is~(a). For
+  condition~(2), let $W$ and $e_n$ be as there, and let $m$ be the morphism
+  given by~(b). If $m' \colon B \to W$ also satisfies
+  $m' \circ \gamma_n = e_n$ for every $n$, then
+  $m' \circ \gamma_n = m \circ \gamma_n$ for every $n$, so $m' = m$ by~(c).
+\end{proof}
+
+\begin{lemma}[The two notions of colimit of a chain agree]
+  \label{lem:chain-colimit-unbundled}
+  \lean{HomotopyHypothesis.CategoryTheory.isChainColimit_iff}
+  \leanok
+  \uses{def:chain, def:chain-cocone, def:chain-colimit, def:chain-colimit-unbundled}
+  Let $\chain{X}$ be a chain in a category $\cat C$ starting at $X$, with
+  objects $X_n$ and steps $x_n$, and let $\gamma$ be a cocone under
+  $\chain{X}$ with vertex $Y$. Then $\gamma$ is a colimit
+  (Definition~\ref{def:chain-colimit}) if and only if its legs $(\gamma_n)_n$
+  are a colimit cocone of $(X_n, x_n)_n$ with vertex $Y$
+  (Definition~\ref{def:chain-colimit-unbundled}).
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-cocone, def:chain-colimit, def:chain-colimit-unbundled}
+  \leanok
+  A cocone under $\chain{X}$ with vertex $W$ is a family of morphisms
+  $e_n \colon X_n \to W$ with $e_{n+1} \circ x_n = e_n$ for every $n$
+  (Definition~\ref{def:chain-cocone}). So condition~(2) of
+  Definition~\ref{def:chain-colimit-unbundled} for the legs of $\gamma$ is
+  the universal property of Definition~\ref{def:chain-colimit}, and
+  condition~(1) holds for the legs of every cocone.
+\end{proof}
+
+\begin{lemma}[Morphisms of chains and composites of steps]
+  \label{lem:chain-map-composite}
+  \lean{HomotopyHypothesis.CategoryTheory.chainUp_natural}
+  \leanok
+  \uses{def:chain-composite}
+  Let $\cat C$ be a category, $X_n$, $Y_n$, $n \in \mathbb N$, objects of $\cat C$, and
+  $x_n \colon X_n \to X_{n+1}$, $y_n \colon Y_n \to Y_{n+1}$ and $f_n \colon X_n \to Y_n$,
+  $n \in \mathbb N$, morphisms with $f_{n+1} \circ x_n = y_n \circ f_n$ for every $n$. Then
+  $f_s \circ \chcomp{x}{m}{s} = \chcomp{y}{m}{s} \circ f_m$ for all natural numbers $m \le s$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-composite, lem:climb-unique, lem:chain-composite-climb}
+  \leanok
+  First, $f_k \circ \chalong{x}{p} = \chalong{y}{p} \circ f_m$ for every climb $p$ from $m$ to $k$,
+  by induction on $p$. For the empty climb both sides are $f_m$. For a climb $p$ followed by
+  the step from $k$ to $k+1$, the recursive clause of Definition~\ref{def:chain-composite}, the
+  hypothesis at $k$ and the induction hypothesis give
+  $f_{k+1} \circ x_k \circ \chalong{x}{p} = y_k \circ f_k \circ \chalong{x}{p}
+  = y_k \circ \chalong{y}{p} \circ f_m$. Then, for $m \le s$, there is a climb $p$ from $m$ to $s$
+  (Lemma~\ref{lem:climb-unique}), and $\chcomp{x}{m}{s} = \chalong{x}{p}$ and
+  $\chcomp{y}{m}{s} = \chalong{y}{p}$ (Lemma~\ref{lem:chain-composite-climb}).
+\end{proof}
+
+\begin{lemma}[A chain whose steps have sections from some stage on]
+  \label{lem:chain-colimit-eventually-iso}
+  \lean{HomotopyHypothesis.CategoryTheory.IsChainColimit.of_eventually_iso}
+  \leanok
+  \uses{def:chain-colimit-unbundled}
+  Let $(X_n, x_n)_n$ be a chain in a category $\cat C$ given by its stages
+  and steps, $N$ a natural number, $B$ an object of $\cat C$ and
+  $\gamma_n \colon X_n \to B$, $n \in \mathbb N$, morphisms with
+  $\gamma_{n+1} \circ x_n = \gamma_n$ for every $n$. Suppose that
+  \begin{enumerate}
+    \item[(a)] there is a morphism $\rho \colon B \to X_N$ with
+      $\rho \circ \gamma_N = \id_{X_N}$ and $\gamma_N \circ \rho = \id_B$;
+    \item[(b)] for every $n \ge N$ the step $x_n$ has a section: a morphism
+      $y_n \colon X_{n+1} \to X_n$ with $x_n \circ y_n = \id_{X_{n+1}}$.
+  \end{enumerate}
+  Then $(\gamma_n)_n$ is a colimit cocone of $(X_n, x_n)_n$ with vertex $B$
+  (Definition~\ref{def:chain-colimit-unbundled}).
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-colimit-unbundled}
+  \leanok
+  Condition~(1) of Definition~\ref{def:chain-colimit-unbundled} is the
+  hypothesis on the $\gamma_n$. For condition~(2), let
+  $e_n \colon X_n \to W$ satisfy $e_{n+1} \circ x_n = e_n$ for every $n$,
+  and put $m = e_N \circ \rho$. We show $m \circ \gamma_k = e_k$ for every
+  $k$. At $k = N$, $m \circ \gamma_N = e_N \circ \rho \circ \gamma_N = e_N$
+  by~(a). If the equation holds at $k+1$, it holds at $k$:
+  $m \circ \gamma_k = m \circ \gamma_{k+1} \circ x_k = e_{k+1} \circ x_k
+  = e_k$. If it holds at $k \ge N$, it holds at $k+1$: with the section $y_k$
+  of~(b),
+  \[
+    m \circ \gamma_{k+1} = m \circ \gamma_{k+1} \circ x_k \circ y_k
+    = m \circ \gamma_k \circ y_k = e_k \circ y_k
+    = e_{k+1} \circ x_k \circ y_k = e_{k+1} .
+  \]
+  So the equation holds for $k \le N$ by induction on $N - k$, and for
+  $k \ge N$ by induction on $k - N$. If $m' \colon B \to W$ also satisfies
+  $m' \circ \gamma_n = e_n$ for every $n$, then
+  $m' = m' \circ \gamma_N \circ \rho = e_N \circ \rho = m$ by~(a).
+\end{proof}
+
+\begin{lemma}[The legs from stage $1$ on]
+  \label{lem:chain-colimit-tail}
+  \lean{HomotopyHypothesis.CategoryTheory.IsChainColimit.tail}
+  \leanok
+  \uses{def:chain-colimit-unbundled}
+  Let $(X_n, x_n)_n$ be a chain in a category $\cat C$ given by its stages
+  and steps, and $(\gamma_n)_n$ a colimit cocone of it with vertex $B$
+  (Definition~\ref{def:chain-colimit-unbundled}). Then $(\gamma_{n+1})_n$
+  is a colimit cocone with vertex $B$ of the chain $(X_{n+1}, x_{n+1})_n$
+  given by the stages $X_{n+1}$ and the steps $x_{n+1}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-colimit-unbundled}
+  \leanok
+  Condition~(1) of Definition~\ref{def:chain-colimit-unbundled} for the
+  $\gamma_{n+1}$ is that for the $\gamma_n$ at $n+1$. For condition~(2), let
+  $e_n \colon X_{n+1} \to W$ satisfy $e_{n+1} \circ x_{n+1} = e_n$ for every
+  $n$. The morphisms $e_0 \circ x_0 \colon X_0 \to W$ and
+  $e_n \colon X_{n+1} \to W$ satisfy the equations of a cocone under
+  $(X_n, x_n)_n$, so exactly one morphism $m \colon B \to W$ satisfies
+  $m \circ \gamma_0 = e_0 \circ x_0$ and $m \circ \gamma_{n+1} = e_n$ for
+  every $n$. If $m' \colon B \to W$ satisfies $m' \circ \gamma_{n+1} = e_n$
+  for every $n$, then also
+  $m' \circ \gamma_0 = m' \circ \gamma_1 \circ x_0 = e_0 \circ x_0$, so
+  $m' = m$.
+\end{proof}
+
+\begin{lemma}[A chain of identities has the identity as a colimit cocone]
+  \label{lem:chain-colimit-constant}
+  \lean{HomotopyHypothesis.CategoryTheory.isChainColimit_const}
+  \leanok
+  \uses{def:chain-colimit-unbundled}
+  Let $X$ be an object of a category $\cat C$ and $s_n \colon X \to X$,
+  $n \in \mathbb N$, morphisms with $s_n = \id_X$ for every $n$. Then the
+  identities $\id_X$, $n \in \mathbb N$, are a colimit cocone with vertex $X$
+  of the chain $(X, s_n)_n$ whose stages are all $X$ and whose steps are the
+  $s_n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-colimit-eventually-iso}
+  \leanok
+  The identities satisfy $\id_X \circ s_n = s_n = \id_X$, by the
+  hypothesis. Lemma~\ref{lem:chain-colimit-eventually-iso} applies with
+  $N = 0$: the leg $\id_X$ is its own inverse, and $\id_X$ is a section of
+  every step $s_n = \id_X$. The hypothesis on the steps cannot be dropped:
+  the cocone equations of the identities say $s_n = \id_X$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:chain-colimit-unbundled}
+  The formalization uses Definition~\ref{def:chain-colimit-unbundled} for
+  chains whose stages are defined by recursion or by a formula in the index.
+  Chapters~\ref{ch:models} and~\ref{ch:restriction} use it for chains of
+  models such as the restrictions of the stages of a chain of models along a
+  morphism of globular extensions, and the chains of stages built when
+  relative cell complexes are composed. For them the identification of the
+  $n$-th object with a stage, which a chain in the sense of
+  Definition~\ref{def:chain} would need after a case distinction on $n$
+  (Remark~\ref{rem:chain-unbundled}), does not arise. Condition~(1) of
+  Definition~\ref{def:chain-colimit-unbundled} is part of the notion, so a
+  hypothesis that a family is a colimit cocone includes the cocone
+  equations. Unlike Definition~\ref{def:chain-colimit}, the definition names
+  no mediating morphism: Lemma~\ref{lem:chain-colimit-unbundled-desc} is an
+  existence statement. Lemmas~\ref{lem:chain-colimit-unbundled-desc}
+  and~\ref{lem:chain-colimit-unbundled-hom-ext} are the counterparts for this
+  form of Lemmas~\ref{lem:chain-colimit-desc}
+  and~\ref{lem:chain-colimit-hom-ext}. The push of a colimit cocone along an
+  isomorphism (Lemma~\ref{lem:chain-colimit-unbundled-push}) is derived from
+  Lemma~\ref{lem:colimit-push} in Section~\ref{sec:directed-sets}, and the
+  compatibility of the legs with the composites of the steps is
+  Lemma~\ref{lem:chain-steps-cocone-composite}, of which
+  Lemma~\ref{lem:chain-cocone-composite} is the instance for a chain in the
+  sense of Definition~\ref{def:chain}. In the category of models of a
+  globular extension (Chapter~\ref{ch:models}), the notion is that of a
+  colimit of a chain of models, so no separate notion is needed there.
+\end{remark}
+
+\begin{definition}[The chain of the stages and steps]
+  \label{def:chain-of-steps}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.ofSteps,
+    HomotopyHypothesis.CategoryTheory.ChainFrom.ofStepsCocone,
+    HomotopyHypothesis.CategoryTheory.ChainFrom.ofStepsLeg}
+  \leanok
+  \uses{def:chain, def:chain-cocone}
+  Let $\cat C$ be a category, $X_n$, $n \in \mathbb N$, objects of $\cat C$,
+  and $x_n \colon X_n \to X_{n+1}$, $n \in \mathbb N$, morphisms of $\cat C$:
+  a chain given by its stages and steps, in the terms of
+  Definition~\ref{def:chain-colimit-unbundled}.
+  \begin{enumerate}
+    \item[(1)] The \emph{chain of the stages and steps} is the chain in
+      $\cat C$ starting at $X_0$ (Definition~\ref{def:chain}) whose $n$-th
+      object is $X_n$ and whose $n$-th step is $x_n \colon X_n \to X_{n+1}$,
+      for every $n \in \mathbb N$.
+    \item[(2)] Let $B$ be an object of $\cat C$ and $\gamma_n \colon X_n \to
+      B$, $n \in \mathbb N$, morphisms with $\gamma_{n+1} \circ x_n =
+      \gamma_n$ for every $n$. The \emph{cocone of the $\gamma_n$} is the
+      cocone under the chain of the stages and steps with vertex $B$ whose
+      $n$-th leg is $\gamma_n$ (Definition~\ref{def:chain-cocone}).
+    \item[(3)] Let $\delta$ be a cocone under the chain of the stages and
+      steps with vertex $V$. For every $n \in \mathbb N$, the \emph{leg of
+      $\delta$ at the stage $X_n$} is its $n$-th leg
+      $\delta_n \colon X_n \to V$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:chain, def:chain-cocone}
+  \leanok
+  In~(1), the data of Definition~\ref{def:chain} are the objects $X_{n+1}$
+  and the steps $x_n$, with $X_0$ as the object at which the chain starts.
+  In~(2), the condition of Definition~\ref{def:chain-cocone} is the
+  hypothesis $\gamma_{n+1} \circ x_n = \gamma_n$. In~(3), the $n$-th object
+  of the chain of~(1) is $X_n$, so $\delta_n$ is a morphism $X_n \to V$. In
+  the formalization the $n$-th object of a chain is given by cases on $n$
+  (Remark~\ref{rem:chain-unbundled}), so the steps, the legs of~(2) and the
+  morphisms of~(3) are given by cases on $n$, for $n = 0$ and $n = k + 1$, so
+  that in each case the source is $X_n$ by definition.
+\end{proof}
+
+\begin{lemma}[A colimit cocone of the stages and steps is a colimit of their chain]
+  \label{lem:chain-of-steps}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.ofStepsCocone_isColimit}
+  \leanok
+  \uses{def:chain-of-steps, def:chain-colimit-unbundled, def:chain-colimit}
+  Let $(X_n, x_n)_n$ be a chain in a category $\cat C$ given by its stages
+  and steps, and $(\gamma_n)_n$ a colimit cocone of it with vertex $B$
+  (Definition~\ref{def:chain-colimit-unbundled}). Then the cocone of the
+  $\gamma_n$ under the chain of the stages and steps
+  (Definition~\ref{def:chain-of-steps}), whose cocone equations are
+  condition~(1) of Definition~\ref{def:chain-colimit-unbundled}, is a
+  colimit (Definition~\ref{def:chain-colimit}).
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-cocone, def:chain-colimit-unbundled, def:chain-colimit}
+  \leanok
+  Let $\delta$ be a cocone under the chain of the stages and steps with
+  vertex $V$. Its legs $\delta_n \colon X_n \to V$ satisfy
+  $\delta_{n+1} \circ x_n = \delta_n$ for every $n$
+  (Definition~\ref{def:chain-cocone}). So condition~(2) of
+  Definition~\ref{def:chain-colimit-unbundled} gives exactly one morphism
+  $m \colon B \to V$ with $m \circ \gamma_n = \delta_n$ for every $n$, which
+  is the universal property of Definition~\ref{def:chain-colimit}. In the
+  formalization the legs of $\delta$ are read as morphisms out of the stages
+  $X_n$ by cases on $n$, and the factorization and its uniqueness are read
+  back case by case.
+\end{proof}
+
+\begin{definition}[Constant chain]
+  \label{def:const-chain}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.const,
+    HomotopyHypothesis.CategoryTheory.ChainFrom.constCocone}
+  \leanok
+  \uses{def:chain, def:chain-cocone}
+  Let $X$ be an object of a category $\cat C$. The \emph{constant chain} at
+  $X$ is the chain in $\cat C$ starting at $X$ whose objects $X_n$ are all
+  $X$ and whose steps $x_n$ are all $\id_X$. The \emph{cocone of identities}
+  under it is the cocone with vertex $X$ whose legs are all $\id_X$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:chain-cocone}
+  \leanok
+  The legs satisfy the condition of Definition~\ref{def:chain-cocone}:
+  $\id_X \circ \id_X = \id_X$.
+\end{proof}
+
+\begin{lemma}[The constant chain has its object as colimit]
+  \label{lem:const-chain-colimit}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.constCocone_isColimit}
+  \leanok
+  \uses{def:const-chain, def:chain-colimit}
+  Let $X$ be an object of a category $\cat C$. The cocone of identities under
+  the constant chain at $X$ is a colimit.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-colimit-constant, lem:chain-of-steps, def:chain-of-steps}
+  \leanok
+  The constant chain at $X$ is the chain of the stages and steps
+  (Definition~\ref{def:chain-of-steps}) whose stages are all $X$ and whose
+  steps are all $\id_X$, and its cocone of identities is the cocone of the
+  legs $\id_X$. These legs are a colimit cocone of the stages and steps by
+  Lemma~\ref{lem:chain-colimit-constant}, so the cocone is a colimit by
+  Lemma~\ref{lem:chain-of-steps}.
+\end{proof}
+
+\begin{remark}[Reading a colimit cocone of stages and steps as a colimit of a chain]
+  \label{rem:chain-of-steps}
+  On paper the chain of Definition~\ref{def:chain-of-steps} is the chain
+  $(X_n, x_n)_n$ itself. In the formalization the $n$-th object of a chain
+  starting at $X_0$ is $X_0$ for $n = 0$ and the object $X_{k+1}$ of the
+  data for $n = k + 1$ (Remark~\ref{rem:chain-unbundled}), so a family of
+  objects defined by recursion on $n$ is the family of the objects of a
+  chain only after a case distinction on $n$.
+  Lemma~\ref{lem:chain-colimit-unbundled} relates the two notions of colimit
+  for a chain in the sense of Definition~\ref{def:chain}, with its objects
+  and steps as the stages and steps. Lemma~\ref{lem:chain-of-steps} gives the
+  direction from Definition~\ref{def:chain-colimit-unbundled} to
+  Definition~\ref{def:chain-colimit} for stages and steps given as two
+  families, which are the objects and steps of their chain only after that
+  case distinction. Chapter~\ref{ch:transfinite} uses it in its proof that a
+  presentation of any length can be replaced by one indexed by the natural
+  numbers: the rounds of that proof are defined by recursion on $n$, their
+  colimit property is proved in the form of
+  Definition~\ref{def:chain-colimit-unbundled}, and the lemma reads it as a
+  colimit of a chain.
+\end{remark}

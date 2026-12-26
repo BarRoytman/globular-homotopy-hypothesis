@@ -1,0 +1,152 @@
+\section{Labels and dimension}
+\label{sec:tablecells-labels}
+
+This section reads the labels of a table at every natural number, writes a table as the sequence
+of its labels, and defines the dimension of a table as its largest long label. It and the next two
+sections study the globular set $\gs T$ of a table $T$ (Definition~\ref{def:table-globular-set})
+as a globular set.
+
+Throughout the three sections, $T$ is a table of width $k$ (Definition~\ref{def:table}). Its long
+labels are $a_i=T(\zlong i)$ for $i\le k$, and its short labels are $b_j=T(\zshort j)$ for $j<k$,
+so that $b_j<a_j$ and $b_j<a_{j+1}$. The numbers $i\le k$ are the positions of $T$, read in the
+order of Remark~\ref{rem:table-convention}. For a globular set $W$ (Definition~\ref{def:globular-set})
+and $n\ge0$ we write $W_n=W(\D n)$ for its set of $n$-cells, and $\modres fx$ for the restriction of
+$x\in W_n$ along a morphism of globes $f\colon\D m\to\D n$.
+
+\begin{definition}[Labels at every natural number]
+  \label{def:table-labels-at}
+  \lean{HomotopyHypothesis.Globular.Table.longAt, HomotopyHypothesis.Globular.Table.shortAt}
+  \leanok
+  \uses{def:table}
+  Let $T$ be a table of width $k$ (Definition~\ref{def:table}). For a natural number $i$, the
+  \emph{long label of $T$ at $i$} is the natural number
+  \[
+    a_i=T(\zlong i)\quad\text{if }i\le k,\qquad a_i=0\quad\text{if }i>k.
+  \]
+  For a natural number $j$, the \emph{short label of $T$ at $j$} is the natural number
+  \[
+    b_j=T(\zshort j)\quad\text{if }j<k,\qquad b_j=0\quad\text{if }j\ge k.
+  \]
+\end{definition}
+
+\begin{remark}[Reading labels at natural numbers]
+  \label{rem:table-labels-at}
+  For $i\le k$ and $j<k$ the labels of Definition~\ref{def:table-labels-at} are those of
+  Definition~\ref{def:table}, so the inequalities $b_j<a_j$ and $b_j<a_{j+1}$ hold for every
+  $j<k$. The value $0$ past the width is a convention. In the formalization the long vertices of
+  the zigzag graph $\ZigGr k$ are indexed by the numbers $i$ with $i\le k$, and the label
+  $T(\zlong i)$ can only be formed together with a proof of $i\le k$. The labels at natural
+  numbers carry no such proof, so a statement about labels can quantify over all natural numbers.
+  A statement that bounds its positions by $k$ is not affected by the convention.
+\end{remark}
+
+\begin{definition}[The table with given labels]
+  \label{def:table-of-labels}
+  \lean{HomotopyHypothesis.Globular.Table.ofLabels}
+  \leanok
+  \uses{def:table, def:zigzag}
+  Let $w$ be a natural number, and let $\alpha_0,\dots,\alpha_w$ and $\beta_0,\dots,\beta_{w-1}$
+  be natural numbers such that
+  \[
+    \beta_j<\alpha_j\quad\text{and}\quad\beta_j<\alpha_{j+1}\qquad\text{for every }j<w.
+  \]
+  The \emph{table with the labels $\alpha_0,\beta_0,\alpha_1,\dots,\beta_{w-1},\alpha_w$}, written
+  $(\alpha_0,\beta_0,\alpha_1,\dots,\beta_{w-1},\alpha_w)$, is the table $T$ of width $w$ given by
+  \[
+    T(\zlong i)=\alpha_i\quad(i\le w),\qquad T(\zshort j)=\beta_j\quad(j<w).
+  \]
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:table, def:zigzag}
+  The edges of the zigzag graph $\ZigGr w$ are $\zleft j\colon\zshort j\to\zlong j$ and
+  $\zright j\colon\zshort j\to\zlong{j+1}$ for $j<w$ (Definition~\ref{def:zigzag}). For these two
+  kinds of edges, the condition of Definition~\ref{def:table} reads $\beta_j<\alpha_j$ and
+  $\beta_j<\alpha_{j+1}$, which are the two hypotheses. The formalization checks the condition
+  by a case split on the kind of the edge.
+\end{proof}
+
+\begin{remark}[Sequences of labels]
+  \label{rem:table-of-labels}
+  The sequence $(\alpha_0,\beta_0,\alpha_1,\dots,\beta_{w-1},\alpha_w)$ lists the labels in the
+  order $\zlong0,\zshort0,\zlong1,\dots,\zshort{w-1},\zlong w$ of the vertices along the zigzag.
+  In this notation the point table $\pt n$ of Definition~\ref{def:point-table} is the table
+  $(n)$, and the binary table $\pairtab pjq$ of Chapter~\ref{ch:coherators}
+  (Definition~\ref{def:pair-table}) is the table $(p,j,q)$. In the formalization the labels are
+  given as two sequences $(\alpha_i)_{i\in\mathbb N}$ and $(\beta_j)_{j\in\mathbb N}$ of natural
+  numbers. The terms $\alpha_i$ with $i>w$ and
+  $\beta_j$ with $j\ge w$ do not enter the table, and the hypotheses are required only for $j<w$.
+  This lets later definitions give the labels of a new table by one formula in the position.
+\end{remark}
+
+\begin{definition}[Dimension of a table]
+  \label{def:table-dim}
+  \lean{HomotopyHypothesis.Globular.Table.dim}
+  \leanok
+  \uses{def:table, def:nat-max}
+  Let $T$ be a table of width $k$. The \emph{dimension} of $T$ is the maximum of its long labels
+  $a_0,\dots,a_k$ (Definition~\ref{def:nat-max}),
+  \[
+    \dim T=\max_{i<k+1}a_i .
+  \]
+\end{definition}
+
+\begin{remark}[The dimension is the largest long label]
+  \label{rem:table-dim}
+  By Remark~\ref{rem:nat-max}, $\dim T=\max\{a_i : i\le k\}$, the largest long label of $T$.
+\end{remark}
+
+\begin{lemma}[Bounds for the dimension]
+  \label{lem:table-dim}
+  \lean{HomotopyHypothesis.Globular.Table.label_le_dim, HomotopyHypothesis.Globular.Table.dim_le_of, HomotopyHypothesis.Globular.Table.longAt_le_dim}
+  \leanok
+  \uses{def:table-dim, def:table-labels-at}
+  Let $T$ be a table of width $k$.
+  \begin{enumerate}
+    \item[(a)] For every position $i\le k$, the long label $a_i$ satisfies $a_i\le\dim T$.
+    \item[(b)] Let $m$ be a natural number such that $a_i\le m$ for every $i\le k$. Then
+      $\dim T\le m$.
+    \item[(c)] For every natural number $i$, the long label $a_i$ of $T$ at $i$
+      (Definition~\ref{def:table-labels-at}) satisfies $a_i\le\dim T$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:table-dim, def:table-labels-at, def:nat-max}
+  Parts (a) and (b) say that $\dim T$ is an upper bound of the long labels of $T$ and lies below
+  every upper bound. We prove both for the maximum of Definition~\ref{def:nat-max}: writing
+  $M_r=\max_{i<r}g(i)$ for natural numbers $g(0),g(1),\dots$, and given a natural number $m$, we
+  show by induction on $r$ the two claims
+  \[
+    g(i)\le M_r\ \text{for every }i<r,\qquad\text{and}\qquad
+    M_r\le m\ \text{if }g(i)\le m\text{ for every }i<r.
+  \]
+
+  For $r=0$ the first claim is vacuous, and the second holds because $M_0=0$. For the step from
+  $r$ to $r+1$, recall $M_{r+1}=\max(g(r),M_r)$. For the first claim, the value $g(r)$ is at most
+  the first argument of this maximum, and a value $g(i)$ with $i<r$ is at most $M_r$ by the
+  induction hypothesis, hence at most $M_{r+1}$. For the second claim, suppose $g(i)\le m$ for
+  every $i\le r$. Then $g(r)\le m$, and $M_r\le m$ by the induction hypothesis, so
+  $M_{r+1}\le m$. Taking $r=k+1$ and $g(i)=a_i$, the first claim is (a) and the second is (b).
+
+  For (c) we split into two cases. If $i\le k$, then $a_i=T(\zlong i)$ by
+  Definition~\ref{def:table-labels-at}, and (a) applies. If $i>k$, then $a_i=0\le\dim T$.
+\end{proof}
+
+\begin{lemma}[Dimension of a point table]
+  \label{lem:point-table-dim}
+  \lean{HomotopyHypothesis.Globular.Table.dim_point_le}
+  \leanok
+  \uses{def:table-dim, def:point-table}
+  For every $n\ge0$, the point table $\pt n$ satisfies $\dim\pt n\le n$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-dim}
+  The only long label of $\pt n$ is $n$ (Definition~\ref{def:point-table}), and
+  Lemma~\ref{lem:table-dim}(b) bounds the dimension of a table by every common upper bound of its
+  long labels.
+\end{proof}

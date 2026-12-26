@@ -1,0 +1,361 @@
+\section{Chains}
+\label{sec:chains}
+
+\begin{definition}[Chain]
+  \label{def:chain}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom, HomotopyHypothesis.CategoryTheory.ChainFrom.obj,
+    HomotopyHypothesis.CategoryTheory.chainObj}
+  \leanok
+  \uses{def:category}
+  Let $X$ be an object of a category $\cat C$. A \emph{chain} $\chain{X}$ in
+  $\cat C$ \emph{starting at} $X$ consists of an object $X_{n+1}$ of $\cat C$
+  and a morphism $x_n \colon X_n \to X_{n+1}$ for every natural number $n$,
+  where $X_0$ denotes $X$:
+  \[
+    X = X_0 \xrightarrow{\ x_0\ } X_1 \xrightarrow{\ x_1\ } X_2
+    \xrightarrow{\ x_2\ } \cdots.
+  \]
+  The object $X_n$ is the \emph{$n$-th object} of the chain, and $x_n$ is its
+  \emph{$n$-th step}.
+\end{definition}
+
+\begin{definition}[Cocone under a chain]
+  \label{def:chain-cocone}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt}
+  \leanok
+  \uses{def:chain}
+  Let $\chain{X}$ be a chain in a category $\cat C$ starting at $X$, and let
+  $Z$ be an object of $\cat C$. A \emph{cocone} $\gamma$ under $\chain{X}$
+  \emph{with vertex} $Z$ consists of a morphism $\gamma_n \colon X_n \to Z$
+  for every natural number $n$, its \emph{$n$-th leg}, such that
+  $\gamma_{n+1} \circ x_n = \gamma_n$ for every $n$.
+\end{definition}
+
+\begin{definition}[Pushing a cocone under a chain along a morphism]
+  \label{def:chain-cocone-push}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.push}
+  \leanok
+  \uses{def:chain-cocone}
+  Let $\gamma$ be a cocone with vertex $Z$ under a chain $\chain{X}$ in a
+  category $\cat C$, and let $m \colon Z \to W$ be a morphism of $\cat C$. The
+  cocone $\pushc{m}{\gamma}$ under $\chain{X}$ with vertex $W$ has legs
+  $(\pushc{m}{\gamma})_n = m \circ \gamma_n$.
+\end{definition}
+
+\begin{definition}[Colimit of a chain]
+  \label{def:chain-colimit}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.IsColimit, HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.IsColimit.desc}
+  \leanok
+  \uses{def:chain-cocone}
+  Let $\gamma$ be a cocone with vertex $Z$ under a chain $\chain{X}$ in a
+  category $\cat C$. It is a \emph{colimit} if for every object $W$ of
+  $\cat C$ and every cocone $\delta$ under $\chain{X}$ with vertex $W$ there
+  is exactly one morphism $m \colon Z \to W$ such that
+  $m \circ \gamma_n = \delta_n$ for every natural number $n$. If $\gamma$ is a
+  colimit, this morphism is the \emph{mediating morphism} from $\gamma$ to
+  $\delta$, denoted $\desc{\gamma}{\delta} \colon Z \to W$.
+\end{definition}
+
+\begin{lemma}[The mediating morphism out of a chain colimit]
+  \label{lem:chain-colimit-desc}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.IsColimit.desc_leg}
+  \leanok
+  \uses{def:chain-colimit}
+  Let $\gamma$ be a colimit cocone with vertex $Z$ under a chain $\chain{X}$
+  in a category $\cat C$, and let $\delta$ be a cocone under $\chain{X}$ with
+  vertex $W$. Then $\desc{\gamma}{\delta} \circ \gamma_n = \delta_n$ for every
+  natural number $n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-colimit}
+  \leanok
+  The morphism $\desc{\gamma}{\delta}$ is chosen as a witness of the
+  existence statement in Definition~\ref{def:chain-colimit}, and the
+  equations are the first clause that the witness satisfies.
+\end{proof}
+
+\begin{lemma}[Morphisms out of a chain colimit are determined by the legs]
+  \label{lem:chain-colimit-hom-ext}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.IsColimit.hom_ext}
+  \leanok
+  \uses{def:chain-colimit}
+  Let $\gamma$ be a colimit cocone with vertex $Z$ under a chain $\chain{X}$
+  in a category $\cat C$, and let $m, m' \colon Z \to W$ be morphisms with
+  $m \circ \gamma_n = m' \circ \gamma_n$ for every natural number $n$. Then
+  $m = m'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-colimit, def:chain-cocone-push}
+  \leanok
+  Apply the universal property of $\gamma$
+  (Definition~\ref{def:chain-colimit}) to the cocone $\pushc{m}{\gamma}$ of
+  Definition~\ref{def:chain-cocone-push}, with vertex $W$. The morphism $m$
+  satisfies the equations $y \circ \gamma_n = m \circ \gamma_n$ trivially,
+  and $m'$ satisfies them by hypothesis. By uniqueness both equal the morphism
+  the universal property provides, so $m = m'$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:chain}
+  Chains are indexed by the natural numbers. Chains of length $I$, indexed by
+  the stages of a well-ordered set $I$, are a separate notion, defined in
+  Section~\ref{sec:transfinite-chains}. A chain starting at $X$ has $X$ as
+  its zeroth object by definition, not through a chosen isomorphism or a
+  recorded equation, so a
+  construction relative to $X$ needs no identification of its first stage
+  with $X$. Only the steps $x_n$ are data, and a cocone is required to be
+  compatible with the steps only. The composites
+  $\chcomp{x}{n}{m} \colon X_n \to X_m$ of the steps, for $n \le m$, are
+  defined from the steps below (Definition~\ref{def:chain-composite}), and a
+  cocone is compatible with them by Lemma~\ref{lem:chain-cocone-composite}, an
+  instance of Lemma~\ref{lem:chain-steps-cocone-composite}.
+  Unlike the vertex of a cocone in
+  Definition~\ref{def:cocone}, which is part of the data of the cocone, the
+  vertex of a cocone under a chain is a parameter of the notion: one speaks
+  of the cocones with a given vertex $Z$. The colimit of a chain is defined
+  directly, not as a colimit in the
+  sense of Definition~\ref{def:colimit} of a functor out of the ordered set of
+  natural numbers. The two notions agree: a cocone under a chain is a colimit
+  exactly when the cocone with the same vertex and the same legs under the
+  diagram of the chain, a functor out of the category of the directed set
+  $\mathbb N$, is a colimit (Lemma~\ref{lem:chain-diagram-colimit}, in
+  Section~\ref{sec:directed-sets}). Through that lemma, the uniqueness of
+  colimits of chains and their push along an isomorphism are derived from
+  Lemmas~\ref{lem:colimit-unique} and~\ref{lem:colimit-push}, in the same
+  section (Lemmas~\ref{lem:chain-colimit-unique}
+  and~\ref{lem:chain-colimit-push}).
+  The uniqueness of $\desc{\gamma}{\delta}$ is not recorded separately; it is
+  the case $m' = \desc{\gamma}{\delta}$ of
+  Lemma~\ref{lem:chain-colimit-hom-ext}, given
+  Lemma~\ref{lem:chain-colimit-desc}.
+\end{remark}
+
+\begin{definition}[Climb]
+  \label{def:climb}
+  \lean{HomotopyHypothesis.CategoryTheory.Climb, HomotopyHypothesis.CategoryTheory.Climb.trans}
+  \leanok
+  Let $n$ be a natural number. The \emph{climbs} from $n$ to a natural number
+  $m$ are defined inductively by two clauses: there is the \emph{empty climb}
+  from $n$ to $n$; and for a climb $p$ from $n$ to $m$ there is the climb
+  $\climbstep{p}$ from $n$ to $m+1$, which extends $p$ by one step. For a
+  climb $p$ from $n$ to $m$ and a climb $q$ from $m$ to $k$, the
+  \emph{concatenation} $\climbcat{p}{q}$, a climb from $n$ to $k$ which runs
+  along $p$ and then along $q$, is defined by recursion on $q$:
+  $\climbcat{p}{q} = p$ if $q$ is the empty climb from $m$ to $m$, and
+  $\climbcat{p}{\climbstep{q}} = \climbstep{(\climbcat{p}{q})}$.
+\end{definition}
+
+\begin{lemma}[Existence and uniqueness of climbs]
+  \label{lem:climb-unique}
+  \lean{HomotopyHypothesis.CategoryTheory.Climb.le, HomotopyHypothesis.CategoryTheory.Climb.eq, HomotopyHypothesis.CategoryTheory.Climb.nonempty}
+  \leanok
+  \uses{def:climb}
+  Let $n$ and $m$ be natural numbers. If there is a climb from $n$ to $m$,
+  then $n \le m$. Any two climbs from $n$ to $m$ are equal. If $n \le m$,
+  there is a climb from $n$ to $m$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:climb}
+  \leanok
+  The first claim is proved by induction on the climb
+  (Definition~\ref{def:climb}): the empty climb runs from $n$ to $n$, and if
+  $p$ runs from $n$ to $m$ with $n \le m$, then $\climbstep{p}$ runs from $n$
+  to $m + 1 \ge n$. The second claim is proved by induction on the first
+  climb $p$, with a case analysis on the second climb $q$. If both are empty,
+  they are equal. If $p = \climbstep{p'}$ and $q = \climbstep{q'}$, the
+  climbs $p'$ and $q'$ run from $n$ to the same number, so $p' = q'$ by the
+  induction hypothesis, and $p = q$. In the two mixed cases one climb is
+  empty, so that $m = n$, and the other is $\climbstep{r}$ for a climb $r$
+  from $n$ to a number $m'$ with $m' + 1 = n$; by the first claim
+  $n \le m'$, which is impossible. The third claim is proved by induction on
+  $m \ge n$: the empty climb runs from $n$ to $n$, and a climb $p$ from $n$
+  to $m$ gives the climb $\climbstep{p}$ from $n$ to $m + 1$.
+\end{proof}
+
+\begin{definition}[Composites of the steps of a chain]
+  \label{def:chain-composite}
+  \lean{HomotopyHypothesis.CategoryTheory.climbHom, HomotopyHypothesis.CategoryTheory.chainUp}
+  \leanok
+  \uses{def:category, def:climb}
+  Let $\cat C$ be a category, and let
+  $X_0 \xrightarrow{\ x_0\ } X_1 \xrightarrow{\ x_1\ } X_2
+  \xrightarrow{\ x_2\ } \cdots$ be objects $X_n$ and morphisms
+  $x_n \colon X_n \to X_{n+1}$ of $\cat C$, for $n \in \mathbb{N}$. For a
+  climb $p$ from $n$ to $m$, the \emph{composite} $\chalong{x}{p} \colon X_n
+  \to X_m$ \emph{along} $p$ is defined by recursion on $p$: along the empty
+  climb from $n$ to $n$ it is $\id_{X_n}$, and
+  $\chalong{x}{\climbstep{p}} = x_m \circ \chalong{x}{p}$ for a climb $p$
+  from $n$ to $m$. For natural numbers $n \le m$, the \emph{composite of the
+  steps} from $n$ to $m$ is $\chcomp{x}{n}{m} = \chalong{x}{p} \colon X_n \to
+  X_m$, for the climb $p$ from $n$ to $m$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:climb-unique}
+  \leanok
+  For $n \le m$ there is exactly one climb from $n$ to $m$
+  (Lemma~\ref{lem:climb-unique}), so $\chcomp{x}{n}{m}$ is well defined. The
+  formalization picks a climb from $n$ to $m$ by the axiom of choice from the
+  existence statement of that lemma; by its uniqueness statement, the choice
+  is immaterial.
+\end{proof}
+
+\begin{lemma}[Composites along climbs]
+  \label{lem:chain-composite-climb}
+  \lean{HomotopyHypothesis.CategoryTheory.climbHom_trans, HomotopyHypothesis.CategoryTheory.chainUp_eq}
+  \leanok
+  \uses{def:chain-composite, def:climb}
+  Let $\cat C$ be a category, and let $x_n \colon X_n \to X_{n+1}$,
+  $n \in \mathbb{N}$, be morphisms of $\cat C$.
+  \begin{enumerate}
+    \item[(i)] For a climb $p$ from $n$ to $m$ and a climb $q$ from $m$ to
+      $k$, $\chalong{x}{\climbcat{p}{q}} = \chalong{x}{q} \circ \chalong{x}{p}$.
+    \item[(ii)] For every climb $p$ from $n$ to $m$,
+      $\chcomp{x}{n}{m} = \chalong{x}{p}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-composite, def:climb, lem:climb-unique}
+  \leanok
+  Part~(i) is proved by induction on $q$. If $q$ is the empty climb from $m$
+  to $m$, then $\climbcat{p}{q} = p$ (Definition~\ref{def:climb}), and
+  $\chalong{x}{q} \circ \chalong{x}{p} = \id_{X_m} \circ \chalong{x}{p}
+  = \chalong{x}{p}$. If $q = \climbstep{q'}$ for a climb $q'$ from $m$ to
+  $k'$, then the recursive clauses of Definitions~\ref{def:climb}
+  and~\ref{def:chain-composite}, the induction hypothesis and associativity
+  give
+  \[
+    \chalong{x}{\climbcat{p}{\climbstep{q'}}}
+    = \chalong{x}{\climbstep{(\climbcat{p}{q'})}}
+    = x_{k'} \circ \chalong{x}{\climbcat{p}{q'}}
+    = x_{k'} \circ \chalong{x}{q'} \circ \chalong{x}{p}
+    = \chalong{x}{\climbstep{q'}} \circ \chalong{x}{p}.
+  \]
+  For part~(ii), first $n \le m$ by Lemma~\ref{lem:climb-unique}, since there
+  is a climb from $n$ to $m$, so the composite $\chcomp{x}{n}{m}$ is defined.
+  It is the composite along a climb from $n$ to $m$
+  (Definition~\ref{def:chain-composite}), and that climb is $p$, by the
+  uniqueness of climbs in the same lemma.
+\end{proof}
+
+\begin{lemma}[Composites of the steps compose]
+  \label{lem:chain-composite}
+  \lean{HomotopyHypothesis.CategoryTheory.chainUp_refl, HomotopyHypothesis.CategoryTheory.chainUp_succ, HomotopyHypothesis.CategoryTheory.chainUp_trans}
+  \leanok
+  \uses{def:chain-composite}
+  Let $\cat C$ be a category, and let $x_n \colon X_n \to X_{n+1}$,
+  $n \in \mathbb{N}$, be morphisms of $\cat C$. Then
+  $\chcomp{x}{n}{n} = \id_{X_n}$ and $\chcomp{x}{n}{n+1} = x_n$ for every
+  natural number $n$, and
+  $\chcomp{x}{m}{k} \circ \chcomp{x}{n}{m} = \chcomp{x}{n}{k}$ for all natural
+  numbers $n \le m \le k$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-composite-climb, lem:climb-unique, def:chain-composite}
+  \leanok
+  By Lemma~\ref{lem:chain-composite-climb}(ii), $\chcomp{x}{n}{n}$ is the
+  composite along the empty climb from $n$ to $n$, which is $\id_{X_n}$, and
+  $\chcomp{x}{n}{n+1}$ is the composite along that climb extended by one
+  step, which is $x_n \circ \id_{X_n} = x_n$
+  (Definition~\ref{def:chain-composite}). For $n \le m \le k$, choose climbs
+  $p$ from $n$ to $m$ and $q$ from $m$ to $k$
+  (Lemma~\ref{lem:climb-unique}). Lemma~\ref{lem:chain-composite-climb},
+  part~(ii) at $p$, $q$ and $\climbcat{p}{q}$ and part~(i) at $p$ and $q$,
+  gives $\chcomp{x}{m}{k} \circ \chcomp{x}{n}{m}
+  = \chalong{x}{q} \circ \chalong{x}{p} = \chalong{x}{\climbcat{p}{q}}
+  = \chcomp{x}{n}{k}$.
+\end{proof}
+
+\begin{lemma}[The legs are compatible with the composites of the steps]
+  \label{lem:chain-steps-cocone-composite}
+  \lean{HomotopyHypothesis.CategoryTheory.leg_comp_chainUp}
+  \leanok
+  \uses{def:chain-composite}
+  Let $\cat C$ be a category, $X_n$, $n \in \mathbb N$, objects of $\cat C$,
+  $x_n \colon X_n \to X_{n+1}$, $n \in \mathbb N$, morphisms of $\cat C$, $B$
+  an object of $\cat C$, and $\gamma_n \colon X_n \to B$,
+  $n \in \mathbb N$, morphisms with $\gamma_{n+1} \circ x_n = \gamma_n$ for
+  every $n$. Then $\gamma_s \circ \chcomp{x}{m}{s} = \gamma_m$ for all natural
+  numbers $m \le s$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-composite, lem:climb-unique, lem:chain-composite-climb}
+  \leanok
+  First, $\gamma_k \circ \chalong{x}{p} = \gamma_m$ for every climb $p$ from
+  $m$ to $k$, by induction on $p$. For the empty climb,
+  $\gamma_m \circ \id_{X_m} = \gamma_m$. For a climb $p$ from $m$ to $k$, the
+  recursive clause of Definition~\ref{def:chain-composite}, the hypothesis at
+  $k$ and the induction hypothesis give
+  $\gamma_{k+1} \circ \chalong{x}{\climbstep{p}}
+  = (\gamma_{k+1} \circ x_k) \circ \chalong{x}{p}
+  = \gamma_k \circ \chalong{x}{p} = \gamma_m$. Then, for $m \le s$, there is
+  a climb $p$ from $m$ to $s$ (Lemma~\ref{lem:climb-unique}), and
+  $\chcomp{x}{m}{s} = \chalong{x}{p}$
+  (Lemma~\ref{lem:chain-composite-climb}). Only the equations
+  $\gamma_{n+1} \circ x_n = \gamma_n$ are used, not a colimit property.
+\end{proof}
+
+\begin{lemma}[A cocone under a chain is compatible with the composites]
+  \label{lem:chain-cocone-composite}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.leg_chainUp}
+  \leanok
+  \uses{def:chain-cocone, def:chain-composite}
+  Let $\chain{X}$ be a chain in a category $\cat C$ starting at $X$, with
+  objects $X_n$ and steps $x_n$, and let $\gamma$ be a cocone under
+  $\chain{X}$ with vertex $Z$. Then $\gamma_m \circ \chcomp{x}{n}{m}
+  = \gamma_n$ for all natural numbers $n \le m$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-steps-cocone-composite, def:chain-cocone}
+  \leanok
+  The legs satisfy $\gamma_{k+1} \circ x_k = \gamma_k$ for every $k$
+  (Definition~\ref{def:chain-cocone}), so
+  Lemma~\ref{lem:chain-steps-cocone-composite} applies to the objects $X_k$, the
+  steps $x_k$ and the legs $\gamma_k$.
+\end{proof}
+
+\begin{lemma}[A leg through one more step]
+  \label{lem:chain-cocone-step}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.leg_succ_step_chainUp}
+  \leanok
+  \uses{def:chain-cocone, def:chain-composite}
+  Let $\chain{X}$ be a chain in a category $\cat C$ starting at $X$, with
+  objects $X_n$ and steps $x_n$, and let $\gamma$ be a cocone under
+  $\chain{X}$ with vertex $Z$. Then
+  $\gamma_{M+1} \circ (x_M \circ \chcomp{x}{k}{M}) = \gamma_k$ for all natural
+  numbers $k \le M$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-cocone, lem:chain-cocone-composite}
+  \leanok
+  By associativity and the condition $\gamma_{M+1} \circ x_M = \gamma_M$ of
+  Definition~\ref{def:chain-cocone}, the left side is
+  $\gamma_M \circ \chcomp{x}{k}{M}$, which is $\gamma_k$ by
+  Lemma~\ref{lem:chain-cocone-composite}.
+\end{proof}
+
+\begin{remark}
+  \label{rem:chain-unbundled}
+  Definition~\ref{def:chain-composite}, Lemma~\ref{lem:chain-steps-cocone-composite}, and the
+  colimit of a chain of presheaves in Section~\ref{sec:presheaf-chains}, take the objects $X_n$
+  and the morphisms $x_n$ as two separate families, not as a chain in the
+  sense of Definition~\ref{def:chain}. A chain $\chain{X}$ starting at $X$
+  supplies the two families, its objects and its steps, with $X_0 = X$, and
+  the composites of its steps are those of
+  Definition~\ref{def:chain-composite} for these families. The separation is
+  an encoding matter. In the formalization the objects of a chain are given
+  by cases on $n$: $X_0$ is $X$, and $X_{n+1}$ is part of the data. The
+  stages $\reflstage{X}{n}$ of the tower of the reflection
+  (Definition~\ref{def:refl-tower}) are defined by recursion on $n$ instead,
+  and the $n$-th object of that tower regarded as a chain would agree with
+  $\reflstage{X}{n}$ only after a case distinction on $n$, not by
+  definition.
+\end{remark}

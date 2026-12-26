@@ -1,0 +1,438 @@
+\section{Models of a filling extension}
+\label{sec:filling-models}
+
+Let $F\colon\gext E\to\gext E'$ be a morphism of globular extensions that adjoins
+exactly the fillers of filler data $K=(I,p,h)\in\Fill(F)$
+(Definition~\ref{def:is-filling-by}): $p_i=(a_i,b_i)$ is a parallel pair of $\gext E$
+of dimension $n_i$ at an object $S_i$, and $h_i$ a filler of its image $F(p_i)$. This
+section describes the models of $\gext E'$ by the models of $\gext E$. Operations on
+a model $X$ of $\gext E$ for the pairs of $K$ are functions
+$\ops\theta i\colon X(S_i)\to\modcell X{n_i+1}$ that send an element $w$ to a cell
+with source $\modres{a_i}w$ and target $\modres{b_i}w$
+(Definition~\ref{def:operations}), and for a model $Y$ of $\gext E'$ the fillers act on
+$\psres FY$ by restriction (Definition~\ref{def:filler-operations}). Every model of
+$\gext E$ with operations is isomorphic, compatibly with the operations, to the
+restriction of a model of $\gext E'$ (Theorem~\ref{thm:filling-model-objects}), and the
+morphisms between models of $\gext E'$ are exactly the morphisms between their
+restrictions that commute with the operations of the fillers
+(Theorem~\ref{thm:filling-model-morphisms}); so are the isomorphisms
+(Corollary~\ref{cor:filling-model-iso}). For objects, the proof extends
+$\hatX X\colon\gext E\to\End X$ along $F$, the operations being fillers in $\End X$
+(Definition~\ref{def:operations-fillers}); for morphisms, it extends $\hatX\beta$ along
+$F$ into $\Endsq\beta$ (Lemma~\ref{lem:hom-of-end-square}). The description is up to
+isomorphism (Remark~\ref{rem:filling-models-bijection}).
+
+\begin{definition}[Operations]
+  \label{def:operations}
+  \lean{HomotopyHypothesis.Model.Operations, HomotopyHypothesis.Model.CommutesWithOps}
+  \leanok
+  \uses{def:presheaf, def:presheaf-cell, def:parallel-pair, def:presheaf-hom}
+  Let $X$ be a presheaf on a globular extension $\gext E$, $I$ a set, and
+  $p=(p_i)_{i\in I}$ a family of parallel pairs $p_i=(a_i,b_i)$ of $\gext E$, of
+  dimension $n_i$ at an object $S_i$ (Definition~\ref{def:parallel-pair}).
+  \emph{Operations} $\theta$ on $X$ for $p$ are functions
+  $\ops\theta i\colon X(S_i)\to\modcell X{n_i+1}$, one for each $i\in I$, such that
+  \[
+    \src(\ops\theta i(w))=\modres{a_i}w\qquad\text{and}\qquad
+    \tgt(\ops\theta i(w))=\modres{b_i}w
+  \]
+  for every $i\in I$ and every $w\in X(S_i)$; here $\modres{a_i}w$ and
+  $\modres{b_i}w$ are the restrictions of $w$ along the $n_i$-cells
+  $a_i,b_i\colon\incl(\D{n_i})\to S_i$, which are $n_i$-cells of $X$. A morphism of
+  presheaves $\beta\colon X_1\to X_2$ \emph{commutes with} operations $\theta$ on $X_1$
+  and $\theta'$ on $X_2$ for the same family $p$ if
+  $\beta(\ops\theta i(w))=\ops{\theta'}i(\beta(w))$ for every $i\in I$ and every
+  $w\in X_1(S_i)$.
+\end{definition}
+
+\begin{lemma}[The boundary of a value of an operation]
+  \label{lem:operations-boundary}
+  \lean{HomotopyHypothesis.Model.Operations.bdryOf_op}
+  \leanok
+  \uses{def:operations, def:presheaf-bdry-of, def:pair-boundary}
+  Let $X$ be a presheaf on a globular extension $\gext E$, $p=(p_i)_{i\in I}$ a family
+  of parallel pairs of $\gext E$, $p_i$ of dimension $n_i$ at $S_i$, and $\theta$
+  operations on $X$ for $p$. Then for every $i\in I$ and every $w\in X(S_i)$ the
+  boundary of the cell $\ops\theta i(w)$ is the boundary datum of $w$ at $p_i$:
+  $\modbdry{(\ops\theta i(w))}=\pbd{p_i}w$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-bdry-of, def:operations, def:pair-boundary}
+  \leanok
+  By Definition~\ref{def:presheaf-bdry-of} the boundary of the $(n_i+1)$-cell
+  $\ops\theta i(w)$ is the parallel pair of its source and its target, and by
+  Definitions~\ref{def:operations} and~\ref{def:pair-boundary}
+  \[
+    \bigl(\src(\ops\theta i(w)),\tgt(\ops\theta i(w))\bigr)
+      =(\modres{a_i}w,\modres{b_i}w)=\pbd{p_i}w,
+  \]
+  two parallel pairs with the same members being equal.
+\end{proof}
+
+\begin{definition}[Operations from boundaries]
+  \label{def:operations-of-boundary}
+  \lean{HomotopyHypothesis.Model.Operations.ofBdry}
+  \leanok
+  \uses{def:operations, def:presheaf-bdry-of, def:pair-boundary}
+  Let $X$ be a presheaf on a globular extension $\gext E$, $p=(p_i)_{i\in I}$ a family
+  of parallel pairs of $\gext E$, $p_i$ of dimension $n_i$ at $S_i$, and
+  $\theta_i\colon X(S_i)\to\modcell X{n_i+1}$, for $i\in I$, functions with
+  $\modbdry{(\theta_i(w))}=\pbd{p_i}w$ for every $i\in I$ and every $w\in X(S_i)$. The
+  \emph{operations given by} these functions are the operations on $X$ for $p$ whose
+  functions are the $\theta_i$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:presheaf-bdry-of, def:pair-boundary, def:operations}
+  \leanok
+  The construction is well defined. By Definitions~\ref{def:presheaf-bdry-of}
+  and~\ref{def:pair-boundary} the hypothesis is the equation of parallel pairs
+  \[
+    \bigl(\src(\theta_i(w)),\tgt(\theta_i(w))\bigr)=(\modres{a_i}w,\modres{b_i}w),
+  \]
+  whose two members are the two conditions of Definition~\ref{def:operations}.
+\end{proof}
+
+\begin{definition}[Operations as fillers among restriction functions]
+  \label{def:operations-fillers}
+  \lean{HomotopyHypothesis.Model.Operations.toFillers,
+    HomotopyHypothesis.Model.Operations.ofFillers}
+  \leanok
+  \uses{def:operations, def:filler-data, def:filler-family, def:end-extension}
+  Let $F\colon\gext E\to\gext E'$ be a morphism of globular extensions,
+  $K=(I,p,h)\in\Fill(F)$, with $p_i=(a_i,b_i)$ of dimension $n_i$ at $S_i$, and $X$ a
+  model of $\gext E$. A family of functions
+  $\theta_i\colon X(S_i)\to\modcell X{n_i+1}$, $i\in I$, is a family of operations on
+  $X$ for the pairs of $K$ (Definition~\ref{def:operations}) if and only if it is a
+  family of fillers for $K$ along $\hatX X\colon\gext E\to\End X$
+  (Definitions~\ref{def:filler-family} and~\ref{def:end-extension}). The \emph{family
+  of fillers given by} operations $\theta$ is $\theta$ itself, read in this way, and
+  the \emph{operations given by} a family of fillers for $K$ along $\hatX X$ are that
+  family, read in the other way.
+\end{definition}
+
+\begin{proof}
+  \uses{def:cell, def:end-category, def:end-extension, def:image-cell, def:filler,
+    def:presheaf-cell}
+  \leanok
+  The two conditions are the same. An $(n_i+1)$-cell of $\End X$ at $S_i$ is a
+  morphism $\incl(\D{n_i+1})\to S_i$ of $\End X$ (Definition~\ref{def:cell}), that is,
+  a function $X(S_i)\to\modcell X{n_i+1}$ (Definition~\ref{def:end-category}). Its
+  source is its composite with the image $X(\incl(\sigmaf_{n_i,n_i+1}))$ of the face
+  (Definition~\ref{def:end-extension}), which, composition in $\End X$ being
+  composition of functions in the opposite order, is the function
+  $w\mapsto\src(\theta_i(w))$ (Definition~\ref{def:presheaf-cell}); its target is
+  $w\mapsto\tgt(\theta_i(w))$. The image of the cell $a_i$ under $\hatX X$ is the
+  function $w\mapsto\modres{a_i}w$ (Definition~\ref{def:image-cell}), and that of $b_i$
+  is $w\mapsto\modres{b_i}w$. So $\theta_i$ is a filler of $\hatX X(p_i)$
+  (Definition~\ref{def:filler}) exactly when $\src(\theta_i(w))=\modres{a_i}w$ and
+  $\tgt(\theta_i(w))=\modres{b_i}w$ for every $w\in X(S_i)$. The formalization converts
+  between the two notions by the same functions and the same equations.
+\end{proof}
+
+\begin{definition}[The operations of the fillers]
+  \label{def:filler-operations}
+  \lean{HomotopyHypothesis.Model.fillerOpsOf}
+  \leanok
+  \uses{def:filler-data, def:operations, def:presheaf-restrict-along,
+    def:cell-to-restrict}
+  Let $F\colon\gext E\to\gext E'$ be a morphism of globular extensions,
+  $K=(I,p,h)\in\Fill(F)$, with $p_i=(a_i,b_i)$ of dimension $n_i$ at $S_i$, and $Y$ a
+  presheaf on $\gext E'$. The \emph{operations of the fillers} on $\psres FY$ are the
+  operations $\fillops Y$ on $\psres FY$ for the pairs of $K$ given by
+  \[
+    \ops{\fillops Y}i(w)=\modres{h_i}w\qquad\text{for }i\in I\text{ and }
+    w\in(\psres FY)(S_i)=Y(F(S_i)),
+  \]
+  the restriction of $w$ along the filler $h_i\in\Cells{\gext E'}{n_i+1}{F(S_i)}$, an
+  $(n_i+1)$-cell of $Y$, read as an $(n_i+1)$-cell of $\psres FY$
+  (Definition~\ref{def:cell-to-restrict}).
+\end{definition}
+
+\begin{proof}
+  \uses{lem:cell-to-restrict-face, def:presheaf, def:filler-data, def:filler,
+    lem:cell-to-restrict-restrict-cell}
+  \leanok
+  The construction is well defined: the functions $\ops{\fillops Y}i$ satisfy the
+  conditions of Definition~\ref{def:operations}. Let $i\in I$ and $w\in Y(F(S_i))$.
+  The source of $\modres{h_i}w$ in $\psres FY$ is its source in $Y$, read in
+  $\psres FY$ (Lemma~\ref{lem:cell-to-restrict-face}). In $Y$ it is the restriction of
+  $w$ along the source of $h_i$, by the composition law of
+  Definition~\ref{def:presheaf}, and the source of $h_i$ is the image cell $F(a_i)$,
+  since $h_i$ fills $F(p_i)$ (Definitions~\ref{def:filler-data}
+  and~\ref{def:filler}). Finally, the restriction $\modres{F(a_i)}w$ in $Y$, read in
+  $\psres FY$, is the restriction $\modres{a_i}w$ in $\psres FY$
+  (Lemma~\ref{lem:cell-to-restrict-restrict-cell}). The target is treated in the same
+  way, with $b_i$ in place of $a_i$.
+\end{proof}
+
+\begin{lemma}[Restricted morphisms commute with the operations of the fillers]
+  \label{lem:restrict-commutes-operations}
+  \lean{HomotopyHypothesis.Model.restrictModelHom_commutesWithOps}
+  \leanok
+  \uses{def:filler-data, def:filler-operations, def:operations, def:restrict-model}
+  Let $F\colon\gext E\to\gext E'$ be a morphism of globular extensions, $K\in\Fill(F)$,
+  and $\alpha\colon Y_1\to Y_2$ a morphism of models of $\gext E'$. Then the
+  restriction $\psres F\alpha\colon\psres F{Y_1}\to\psres F{Y_2}$ commutes with the
+  operations $\fillops{Y_1}$ and $\fillops{Y_2}$ of the fillers.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:cell-to-restrict-map, def:presheaf-hom, def:restrict-model}
+  \leanok
+  Let $K=(I,p,h)$, $i\in I$, $S_i$ the object of $p_i$, and $w\in Y_1(F(S_i))$. By
+  Lemma~\ref{lem:cell-to-restrict-map}(1), the value of $\psres F\alpha$ at the cell
+  $\modres{h_i}w$, read in $\psres F{Y_1}$, is the cell $\alpha(\modres{h_i}w)$ of
+  $Y_2$, read in $\psres F{Y_2}$. By the naturality of $\alpha$ at $h_i$
+  (Definition~\ref{def:presheaf-hom}), $\alpha(\modres{h_i}w)=\modres{h_i}{(\alpha(w))}$,
+  and $\alpha(w)=(\psres F\alpha)(w)$ (Definition~\ref{def:restrict-model}). So
+  $(\psres F\alpha)(\ops{\fillops{Y_1}}i(w))=\ops{\fillops{Y_2}}i((\psres F\alpha)(w))$.
+\end{proof}
+
+\begin{definition}[The model given by operations]
+  \label{def:filling-model}
+  \lean{HomotopyHypothesis.Model.extendOps, HomotopyHypothesis.Model.modelOfOps,
+    HomotopyHypothesis.Model.modelOfOpsIso}
+  \leanok
+  \uses{def:is-filling-by, def:filler-data, def:operations, def:operations-fillers,
+    def:extends, def:model-of-end, def:end-extension, def:restrict-model}
+  Let $F\colon\gext E\to\gext E'$ be a morphism of globular extensions that adjoins
+  exactly the fillers of filler data $K=(I,p,h)\in\Fill(F)$, let $X$ be a model of
+  $\gext E$, and let $\theta$ be operations on $X$ for the pairs of $K$. Let
+  $U\colon\gext E'\to\End X$ be a morphism of globular extensions that extends
+  $\hatX X\colon\gext E\to\End X$ along $F$, carrying $h$ to the family of fillers
+  $\theta$ (Definitions~\ref{def:extends} and~\ref{def:operations-fillers}), chosen
+  once. The \emph{model given by} $X$ and $\theta$ is the model
+  $\opsmod X\theta=\psres U{\evx X}$ of $\gext E'$, the model of $U$
+  (Definition~\ref{def:model-of-end}), and its \emph{isomorphism} is the isomorphism
+  of models $\modeliso\theta=\modeliso U\colon X\iso\psres F{(\opsmod X\theta)}$ of
+  Definition~\ref{def:model-of-end}.
+\end{definition}
+
+\begin{proof}
+  \uses{def:is-filling-by, def:extends, def:model-of-end}
+  \leanok
+  The construction is well defined. A morphism $U$ as stated exists by
+  condition~(i) of Definition~\ref{def:is-filling-by}, applied to $\hatX X$ and the
+  family of fillers $\theta$; by condition~(ii) it is unique, which the construction
+  does not use. By condition~(i) of Definition~\ref{def:extends}, $U\circ F=\hatX X$,
+  so Definition~\ref{def:model-of-end} applies to $V=U$.
+\end{proof}
+
+\begin{theorem}[The models of a filling extension: objects]
+  \label{thm:filling-model-objects}
+  \lean{HomotopyHypothesis.Model.exists_model_of_operations,
+    HomotopyHypothesis.Model.modelOfOpsIso_commutesWithOps}
+  \leanok
+  \uses{def:is-filling-by, def:filler-data, def:operations, def:filler-operations,
+    def:filling-model, def:restrict-model, def:iso}
+  Let $F\colon\gext E\to\gext E'$ be a morphism of globular extensions that adjoins
+  exactly the fillers of filler data $K=(I,p,h)\in\Fill(F)$, where $p_i$ is at the
+  object $S_i$, let $X$ be a model of $\gext E$, and let $\theta$ be operations on $X$
+  for the pairs of $K$. Then the isomorphism
+  $\modeliso\theta\colon X\iso\psres F{(\opsmod X\theta)}$ of
+  Definition~\ref{def:filling-model} commutes with $\theta$ and with the operations
+  $\fillops{\opsmod X\theta}$ of the fillers:
+  $\modeliso\theta(\ops\theta i(w))=\ops{\fillops{\opsmod X\theta}}i(\modeliso\theta(w))$
+  for every $i\in I$ and every $w\in X(S_i)$. In particular there are a model $Y$ of
+  $\gext E'$ and an isomorphism of models $e\colon\psres FY\iso X$ that commutes with
+  the operations $\fillops Y$ of the fillers and with $\theta$:
+  $e(\ops{\fillops Y}i(z))=\ops\theta i(e(z))$ for every $i\in I$ and every
+  $z\in Y(F(S_i))$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:filling-model, def:extends, def:end-extension, def:model-of-end,
+    def:cell-to-restrict, def:presheaf, def:iso}
+  \leanok
+  Let $U$ be the morphism of Definition~\ref{def:filling-model}, and let $i\in I$ and
+  $w\in X(S_i)$.
+
+  First, the filler clause. Condition~(ii) of Definition~\ref{def:extends} for $U$
+  says that the image $U(h_i)$, an $(n_i+1)$-cell of $\End X$ at the object
+  $U(F(S_i))$, followed by the transport morphism of the equation $U(F(S_i))=S_i$
+  (Remark~\ref{rem:extends-transport}), is the cell $\ops\theta i$ of $\End X$ at
+  $S_i$.
+
+  Next, the transports. In $\End X$ a transport morphism along an equation of objects
+  is the restriction map of $X$ along the corresponding transport morphism of
+  $\gext E$ (Remark~\ref{rem:end-not-op}), and the components of $\modeliso\theta$ and
+  the identification of the cells of $\psres F{(\opsmod X\theta)}$ are restrictions
+  along transport morphisms as well (Definitions~\ref{def:model-of-end}
+  and~\ref{def:cell-to-restrict}). Read at $w$, the filler clause therefore becomes
+  $\modeliso\theta(\ops\theta i(w))=\ops{\fillops{\opsmod X\theta}}i(\modeliso\theta(w))$:
+  both sides are $\ops\theta i(w)$ moved along transport morphisms between the same
+  two objects, and these restrictions agree, since transport morphisms compose to
+  transport morphisms (Remark~\ref{rem:transport}) and $X$ satisfies the composition
+  law of Definition~\ref{def:presheaf}.
+
+  Finally, for the second statement let $Y=\opsmod X\theta$ and let $e$ be the
+  inverse of $\modeliso\theta$ (Definition~\ref{def:iso}). For $z\in Y(F(S_i))$, the
+  elements $e(\ops{\fillops Y}i(z))$ and $\ops\theta i(e(z))$ have the same image
+  $\ops{\fillops Y}i(z)$ under $\modeliso\theta$, by the first statement at $w=e(z)$, and
+  $\modeliso\theta$ is injective, having an inverse.
+\end{proof}
+
+\begin{lemma}[A morphism of models from an action on commuting squares]
+  \label{lem:hom-of-end-square}
+  \lean{HomotopyHypothesis.Model.exists_hom_of_endSquare}
+  \leanok
+  \uses{def:end-square-extension, def:end-square-extension-projections,
+    def:end-comparison, def:end-extension, def:restrict-model, def:ext-cat}
+  Let $F\colon\gext E\to\gext E'$ be a morphism of globular extensions, $Y_1$ and
+  $Y_2$ models of $\gext E'$, $\beta\colon\psres F{Y_1}\to\psres F{Y_2}$ a morphism of
+  models of $\gext E$, and $U\colon\gext E'\to\Endsq\beta$ a morphism of globular
+  extensions such that
+  \begin{enumerate}
+    \item[(a)] $U(F(a))=a$ for every object $a$ of $\gext E$, and
+    \item[(b)] $\Endcmp F{Y_1}\circ\pi_1\circ U=\hatX{Y_1}$ and
+      $\Endcmp F{Y_2}\circ\pi_2\circ U=\hatX{Y_2}$, as morphisms of globular
+      extensions $\gext E'\to\End{Y_1}$ and $\gext E'\to\End{Y_2}$.
+  \end{enumerate}
+  Then there is a morphism of models $\alpha\colon Y_1\to Y_2$ with
+  $\psres F\alpha=\beta$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:end-comparison, def:end-square-functors, def:end-square-category,
+    def:presheaf-hom, lem:presheaf-hom-ext}
+  \leanok
+  First, on objects. The comparison $\Endcmp F{Y_1}$ is $F$ on objects and $\pi_1$ is
+  the identity on objects (Definitions~\ref{def:end-comparison}
+  and~\ref{def:end-square-functors}), so~(b) gives $F(U(a'))=a'$ for every object $a'$
+  of $\gext E'$.
+
+  Next, the morphism. The component of $\alpha$ at $a'$ is the component
+  \[
+    \beta_{U(a')}\colon Y_1(F(U(a')))\to Y_2(F(U(a')))
+  \]
+  of $\beta$, read through the equation $F(U(a'))=a'$. It is natural: for a morphism
+  $f'\colon a'\to b'$ of $\gext E'$, the morphism $U(f')$ of $\Endsq\beta$ is a
+  commuting square $(u_1,u_2)$ over $\beta$
+  (Definition~\ref{def:end-square-category}), and by~(b), read at $f'$, its functions
+  $u_1$ and $u_2$ are $Y_1(f')$ and $Y_2(f')$, read through the same equations of
+  objects (Remark~\ref{rem:transport}); so the square condition
+  $\beta\circ u_1=u_2\circ\beta$ is the naturality of $\alpha$ at $f'$
+  (Definition~\ref{def:presheaf-hom}).
+
+  Finally, $\psres F\alpha=\beta$. The component of $\psres F\alpha$ at an object $a$
+  of $\gext E$ is $\alpha_{F(a)}$, which is $\beta_{U(F(a))}$ read through
+  $F(U(F(a)))=F(a)$; by~(a) and the naturality of $\beta$ at the transport morphism
+  of $U(F(a))=a$, this is $\beta_a$. So the two morphisms have the same components
+  (Lemma~\ref{lem:presheaf-hom-ext}). No condition on $F$ is used, and
+  condition~(a) holds in particular when $U\circ F=\hatX\beta$.
+\end{proof}
+
+\begin{theorem}[The models of a filling extension: morphisms]
+  \label{thm:filling-model-morphisms}
+  \lean{HomotopyHypothesis.Model.exists_unique_hom_of_commutesWithOps,
+    HomotopyHypothesis.Model.CommutesWithOps.exists_unique_hom,
+    HomotopyHypothesis.Model.exists_hom_of_commutesWithOps}
+  \leanok
+  \uses{def:is-filling-by, def:filler-data, def:operations, def:filler-operations,
+    def:restrict-model}
+  Let $F\colon\gext E\to\gext E'$ be a morphism of globular extensions that adjoins
+  exactly the fillers of filler data $K\in\Fill(F)$, and let $Y_1$ and $Y_2$ be
+  models of $\gext E'$. Then every morphism of models
+  $\beta\colon\psres F{Y_1}\to\psres F{Y_2}$ that commutes with the operations
+  $\fillops{Y_1}$ and $\fillops{Y_2}$ of the fillers is $\psres F\alpha$ for exactly one
+  morphism of models $\alpha\colon Y_1\to Y_2$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:end-square-extension, def:operations-fillers, def:is-filling-by,
+    def:extends, lem:extends-postcomp, def:carried-fillers, lem:cell-to-restrict-inv,
+    lem:hom-of-end-square, lem:filling-bijective, lem:restrict-faithful}
+  \leanok
+  Let $K=(I,p,h)$, and let $\beta$ commute with the operations of the fillers. The
+  existence of $\alpha$ takes three steps.
+
+  Step 1: an extension into the squares. For every $i\in I$ the pair
+  $(\ops{\fillops{Y_1}}i,\ops{\fillops{Y_2}}i)$ is a commuting square over $\beta$,
+  because $\beta$ commutes with the operations, and it is a filler in $\Endsq\beta$
+  (Definition~\ref{def:end-square-extension}) of the image of $p_i$ under
+  $\hatX\beta$, componentwise as in Definition~\ref{def:operations-fillers}. By
+  condition~(i) of Definition~\ref{def:is-filling-by} there is a morphism
+  $U\colon\gext E'\to\Endsq\beta$ that extends $\hatX\beta$ along $F$, carrying $h$ to
+  these squares (Definition~\ref{def:extends}).
+
+  Step 2: its projections. The composite $\Endcmp F{Y_1}\circ\pi_1\circ U$ extends
+  $\Endcmp F{Y_1}\circ\pi_1\circ\hatX\beta$, which is $\hatX{Y_1}\circ F$ by
+  definition, along $F$, carrying $h$ to the family of the operations
+  $\ops{\fillops{Y_1}}i$ read in $\End{Y_1}$ (Lemma~\ref{lem:extends-postcomp} and
+  Definition~\ref{def:carried-fillers}). The morphism $\hatX{Y_1}$ extends the same
+  morphism along $F$, carrying $h$ to the same family: the image of $h_i$ under
+  $\hatX{Y_1}$ is the restriction map $Y_1(h_i)$, and $\ops{\fillops{Y_1}}i$ is that
+  restriction, read through the identification of cells and back, which compose to the
+  identity (Lemma~\ref{lem:cell-to-restrict-inv}). By condition~(ii) of
+  Definition~\ref{def:is-filling-by},
+  $\Endcmp F{Y_1}\circ\pi_1\circ U=\hatX{Y_1}$; in the same way
+  $\Endcmp F{Y_2}\circ\pi_2\circ U=\hatX{Y_2}$.
+
+  Step 3: the morphism. By condition~(i) of Definition~\ref{def:extends},
+  $U\circ F=\hatX\beta$, so $U(F(a))=a$ for every object $a$ of $\gext E$, and
+  Lemma~\ref{lem:hom-of-end-square} gives a morphism of models $\alpha$ with
+  $\psres F\alpha=\beta$.
+
+  Uniqueness. The morphism $F$ is surjective on objects
+  (Lemma~\ref{lem:filling-bijective}), so restriction along $F$ is faithful
+  (Lemma~\ref{lem:restrict-faithful}).
+\end{proof}
+
+\begin{corollary}[The models of a filling extension: isomorphisms]
+  \label{cor:filling-model-iso}
+  \lean{HomotopyHypothesis.Model.exists_unique_iso_of_commutesWithOps,
+    HomotopyHypothesis.Model.CommutesWithOps.exists_unique_iso}
+  \leanok
+  \uses{def:is-filling-by, def:filler-data, def:operations, def:filler-operations,
+    def:restrict-model, def:iso}
+  Let $F\colon\gext E\to\gext E'$ be a morphism of globular extensions that adjoins
+  exactly the fillers of filler data $K\in\Fill(F)$, and let $Y_1$ and $Y_2$ be
+  models of $\gext E'$. Then every isomorphism of models
+  $e\colon\psres F{Y_1}\iso\psres F{Y_2}$ that commutes with the operations
+  $\fillops{Y_1}$ and $\fillops{Y_2}$ of the fillers is $\psres F{e'}$ for exactly one
+  isomorphism of models $e'\colon Y_1\iso Y_2$.
+\end{corollary}
+
+\begin{proof}
+  \uses{thm:filling-model-morphisms, lem:presheaf-restrict-functorial,
+    lem:filling-bijective, lem:restrict-faithful, lem:iso-ext, def:iso}
+  \leanok
+  The inverse $e^{-1}$ commutes with the operations as well: for $z$ in
+  $(\psres F{Y_2})(S_i)$, where $S_i$ is the object of the $i$-th pair of $K$, the
+  elements $e^{-1}(\ops{\fillops{Y_2}}i(z))$ and $\ops{\fillops{Y_1}}i(e^{-1}(z))$ have
+  the same image $\ops{\fillops{Y_2}}i(z)$ under the injective map $e$. By
+  Theorem~\ref{thm:filling-model-morphisms} there are morphisms of models
+  $u\colon Y_1\to Y_2$ and $v\colon Y_2\to Y_1$ with $\psres Fu=e$ and
+  $\psres Fv=e^{-1}$. Then $\psres F{(v\circ u)}=e^{-1}\circ e$ and
+  $\psres F{(u\circ v)}=e\circ e^{-1}$ are identities
+  (Lemma~\ref{lem:presheaf-restrict-functorial}). Since $F$ is surjective on objects
+  (Lemma~\ref{lem:filling-bijective}), restriction along $F$ is faithful
+  (Lemma~\ref{lem:restrict-faithful}), so $v\circ u=\id_{Y_1}$ and
+  $u\circ v=\id_{Y_2}$, and $u$ and $v$ form an isomorphism $e'\colon Y_1\iso Y_2$ with
+  $\psres F{e'}=e$. If an isomorphism $e''$ also satisfies $\psres F{e''}=e$, its
+  forward morphism is $u$ by Lemma~\ref{lem:restrict-faithful}, so $e''=e'$ by
+  Lemma~\ref{lem:iso-ext}.
+\end{proof}
+
+\begin{remark}[A description up to isomorphism]
+  \label{rem:filling-models-bijection}
+  Theorems~\ref{thm:filling-model-objects} and~\ref{thm:filling-model-morphisms} and
+  Corollary~\ref{cor:filling-model-iso} describe the models of $\gext E'$ as the models
+  of $\gext E$ with operations for the pairs of $K$, up to isomorphism. It follows that
+  the model $Y$ of Theorem~\ref{thm:filling-model-objects} is unique up to a unique
+  isomorphism compatible with the operations: if $e\colon\psres FY\iso X$ and
+  $e'\colon\psres F{Y'}\iso X$ both commute with the operations, then
+  $e'^{-1}\circ e\colon\psres FY\iso\psres F{Y'}$ commutes with the operations of the
+  fillers, and Corollary~\ref{cor:filling-model-iso} applies to it; the formalization
+  does not state this consequence separately. The stronger statement that
+  $Y\mapsto(\psres FY,\fillops Y)$ is a bijection from the models of $\gext E'$ onto the
+  models of $\gext E$ with operations is not formalized. The restriction of the model
+  $\opsmod X\theta$ is equal to $X$ only through the equation of functors
+  $U\circ F=\hatX X$ of Definition~\ref{def:filling-model}
+  (Remark~\ref{rem:model-of-end-encoding}), and an equality of models with operations
+  would compare operations on two presheaves that are equal only through that
+  equation; the isomorphism $\modeliso\theta$ makes the identification explicit
+  instead.
+\end{remark}

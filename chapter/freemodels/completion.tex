@@ -1,0 +1,288 @@
+% Lean: HomotopyHypothesis/FreeModels/Completion.lean. The headline results are stated there under
+% top-level names, which HomotopyHypothesis/FreeModels/Main.lean lists.
+\section{Models of a completion are globular sets}
+\label{sec:completion-globular}
+
+Throughout this section $\Theta$ is a globular completion (Definition~\ref{def:completion}) with
+functor $\incl\colon\Glob\to\Theta$, unless a statement says otherwise, and the notation of
+Section~\ref{sec:free-on} is in force: $\psres\incl X$ is the underlying globular set of a presheaf
+$X$ on $\Theta$, whose set of $n$-cells is $\modcell Xn=X(\incl(\D n))$; $\modcell Wn=W(\D n)$ is
+the set of $n$-cells of a globular set $W$; and $\modres fw$ is the restriction of a cell $w$ along
+a morphism of globes $f$. For an object $b$ of $\Theta$, an element $x\in X(b)$ and an $n$-cell
+$h\colon\incl(\D n)\to b$ of $\Theta$ at $b$ (Definition~\ref{def:cell}), the $n$-cell
+$\modres hx=X(h)(x)$ of $X$ is the \emph{cell of $x$ along $h$}.
+
+The section proves that restriction to the globes, the functor
+$\psres\incl{}\colon\Mod\Theta\to\Psh\Glob$ that sends a model to its underlying globular set
+(Definition~\ref{def:restrict-globes}), is bijective on each set of morphisms and is an
+equivalence of categories. The bijection is the main theorem: for all models $X$ and $Y$ of
+$\Theta$, every morphism of globular sets $\psres\incl X\to\psres\incl Y$ is $\psres\incl g$ for
+exactly one morphism of models $g\colon X\to Y$. In the terms of Section~\ref{sec:free-on}, every
+model is free on its underlying globular set through the identity
+(Theorem~\ref{thm:completion-model-free}); the bijection is natural in $X$ and $Y$ because it is
+the action of a functor on morphisms (Remark~\ref{rem:completion-model-free}). Every globular set
+$W$ is isomorphic to the underlying globular set of a model, the nerve $\nerve\Theta W$ of
+Section~\ref{sec:models-completion} (Lemma~\ref{lem:restrict-globes-ess-surj}). Since a full,
+faithful and essentially surjective functor is an equivalence (Theorem~\ref{thm:equivalence-iff}),
+restriction to the globes is an equivalence of categories
+(Theorem~\ref{thm:completion-models-globular-sets}).
+
+The proof of the main theorem uses two facts about the cells of $\Theta$. Every object $b$ is the
+vertex of a colimit cocone $c$ under $\incl\circ\diag T$ for a table $T$
+(Theorem~\ref{thm:completion-tabular}), whose legs $c_v$ are cells of $\Theta$ at $b$; so an
+element of a model at $b$ is determined by its cells. Every cell of $\Theta$ at $b$ is a leg $c_v$
+composed with the image of a morphism of globes (Theorem~\ref{thm:completion-table-cells}). Given
+a morphism of globular sets $\varphi\colon\psres\incl X\to\psres\incl Y$ and $x\in X(b)$, the
+second fact makes the amalgamation in $Y$ of the cells $\varphi(\modres{c_v}x)$ an element of
+$Y(b)$ whose cell along every cell $h$ of $\Theta$ at $b$ is $\varphi(\modres hx)$. These elements
+form the morphism $g$, and the first fact gives both its naturality and its uniqueness. Essential
+surjectivity rests on Corollary~\ref{cor:completion-globes-full}: since $\incl$ is bijective on
+the morphisms between globes, evaluation at the identity of $\incl(\D n)$ identifies the $n$-cells
+of $\nerve\Theta W$ with those of $W$.
+
+One point of the formalized proof is nonstandard: the value of $g$ at $x$ is defined as the
+element of $Y(b)$ with the prescribed cells, not as an amalgamation along a chosen cocone
+(Remark~\ref{rem:completion-model-free-cells}).
+
+\begin{definition}[Restriction to the globes]
+  \label{def:restrict-globes}
+  \lean{HomotopyHypothesis.Model.restrictGlobes}
+  \leanok
+  \uses{def:globular-extension, def:model-cat, def:underlying-globular-set,
+    def:presheaf-restrict-along, def:globular-set, def:functor}
+  Let $\gext E$ be a globular extension, with functor $\incl\colon\Glob\to\gext E$.
+  \emph{Restriction to the globes} is the functor $\psres\incl{}\colon\Mod{\gext E}\to\Psh\Glob$
+  that sends a model $X$ of $\gext E$ to its underlying globular set $\psres\incl X$
+  (Definition~\ref{def:underlying-globular-set}) and a morphism of models $g\colon X\to Y$ to its
+  restriction $\psres\incl g\colon\psres\incl X\to\psres\incl Y$ along $\incl$
+  (Definition~\ref{def:presheaf-restrict-along}), the morphism of globular sets whose component at
+  $\D n$ is $g_{\incl(\D n)}\colon X(\incl(\D n))\to Y(\incl(\D n))$, for every $n\ge0$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:model-cat, def:presheaf-restrict-along, lem:presheaf-restrict-functorial,
+    def:functor}
+  \leanok
+  The construction is well defined. A morphism of models is a morphism of presheaves
+  (Definition~\ref{def:model-cat}), and its restriction along $\incl$ is a morphism of globular
+  sets (Definition~\ref{def:presheaf-restrict-along}). Restriction along $\incl$ preserves
+  identities and composites (Lemma~\ref{lem:presheaf-restrict-functorial}), so $\psres\incl{}$ is
+  a functor (Definition~\ref{def:functor}); in the formalization both laws hold by definition.
+\end{proof}
+
+\begin{theorem}[Over a completion, every model is free on its underlying globular set]
+  \label{thm:completion-model-free}
+  \lean{HomotopyHypothesis.Model.isFreeOn_id_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:model-cat, def:underlying-globular-set, def:free-on,
+    def:presheaf-hom, def:presheaf-category}
+  Let $\Theta$ be a globular completion and $X$ a model of $\Theta$. Then $X$ is free on its
+  underlying globular set $\psres\incl X$ through the identity morphism $\id_{\psres\incl X}$
+  (Definitions~\ref{def:underlying-globular-set} and~\ref{def:free-on}). That is, for every model
+  $Y$ of $\Theta$ the map
+  \[
+    \Hom_{\Mod\Theta}(X,Y)\to\Hom_{\Psh\Glob}(\psres\incl X,\psres\incl Y),\qquad
+    g\mapsto\psres\incl g,
+  \]
+  is a bijection: every morphism of globular sets $\varphi\colon\psres\incl X\to\psres\incl Y$ is
+  $\psres\incl g$ for exactly one morphism of models $g\colon X\to Y$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:free-on, thm:completion-tabular, def:tabular, def:globular-sum, def:model,
+    lem:sends-to-limit-ext, def:compatible-family, def:cocone, def:amalgamation,
+    thm:completion-table-cells, def:table-cells, def:table-cell-map, def:presheaf,
+    def:presheaf-hom, lem:presheaf-hom-ext, def:underlying-globular-set, def:model-cat}
+  \leanok
+  Let $Y$ be a model of $\Theta$ and $\varphi\colon\psres\incl X\to\psres\incl Y$ a morphism of
+  globular sets. Its components are maps $\varphi\colon\modcell Xn\to\modcell Yn$, and its
+  naturality reads $\varphi(\modres fx)=\modres f{\varphi(x)}$ for every morphism of globes
+  $f\colon\D m\to\D n$ and every $x\in\modcell Xn$ (Definitions~\ref{def:underlying-globular-set}
+  and~\ref{def:presheaf-hom}). Since $\psres\incl g\circ\id_{\psres\incl X}=\psres\incl g$, by
+  Definition~\ref{def:free-on} it suffices to show that exactly one morphism of models
+  $g\colon X\to Y$ has $\psres\incl g=\varphi$. The proof runs in five steps.
+
+  Step~1: an element of $Y$ is determined by its cells. Let $b$ be an object of $\Theta$ and
+  $y,y'\in Y(b)$ with $\modres hy=\modres h{y'}$ for every $n\ge0$ and every $n$-cell $h$ of
+  $\Theta$ at $b$; then $y=y'$. Indeed, $\Theta$ is tabular
+  (Theorem~\ref{thm:completion-tabular}), so $b$ is the vertex of a colimit cocone $c$ under
+  $\incl\circ\diag T$ for a table $T$ (Definitions~\ref{def:tabular} and~\ref{def:globular-sum}).
+  Its legs $c_v\colon\incl(\D{T(v)})\to b$ are cells of $\Theta$ at $b$, so
+  $\modres{c_v}y=\modres{c_v}{y'}$ for every object $v$ of $\Zig{\width(T)}$. The model $Y$ sends
+  $c$ to a limit (Definition~\ref{def:model}), and $y=y'$ by Lemma~\ref{lem:sends-to-limit-ext}.
+
+  Step~2: an element with prescribed cells. Let $b$ be an object of $\Theta$ and $x\in X(b)$. There
+  is $y\in Y(b)$ with $\modres hy=\varphi(\modres hx)$ for every $n\ge0$ and every $n$-cell $h$ of
+  $\Theta$ at $b$. Take $T$ and $c$ as in Step~1, and put
+  $s_v=\varphi(\modres{c_v}x)\in\modcell Y{T(v)}$ for every object $v$ of $\Zig{\width(T)}$. The
+  family $s=(s_v)_v$ is compatible (Definition~\ref{def:compatible-family}): for a morphism
+  $p\colon v\to w$ of $\Zig{\width(T)}$, the naturality of $\varphi$ at $\diag T(p)$, the
+  composition law of $X$ (Definition~\ref{def:presheaf}) and the cocone equation
+  $c_w\circ\incl(\diag T(p))=c_v$ (Definition~\ref{def:cocone}) give
+  \[
+    \modres{\incl(\diag T(p))}{s_w}=\varphi(\modres{\incl(\diag T(p))}{(\modres{c_w}x)})
+    =\varphi(\modres{(c_w\circ\incl(\diag T(p)))}x)=\varphi(\modres{c_v}x)=s_v.
+  \]
+  Let $y=\amal cs$ be the amalgamation of $s$ in $Y$ along $c$ (Definition~\ref{def:amalgamation}),
+  so that $\modres{c_v}y=s_v$ for every $v$. By Theorem~\ref{thm:completion-table-cells}, an
+  $n$-cell $h$ of $\Theta$ at $b$ is $h=\tblcell c\thzcl vf=c_v\circ\incl(f)$ for a cell
+  $\thzcl vf$ of $T$, given by an object $v$ of $\Zig{\width(T)}$ and a morphism of globes
+  $f\colon\D n\to\D{T(v)}$ (Definitions~\ref{def:table-cells} and~\ref{def:table-cell-map}). Then
+  \[
+    \modres hy=\modres f{(\modres{c_v}y)}=\modres f{\varphi(\modres{c_v}x)}
+    =\varphi(\modres f{(\modres{c_v}x)})=\varphi(\modres hx),
+  \]
+  by the composition laws of $Y$ and $X$ and the naturality of $\varphi$ at $f$.
+
+  Step~3: the morphism. For every object $b$ of $\Theta$ and every $x\in X(b)$, let $g_b(x)$ be
+  an element of $Y(b)$ as in Step~2, so that $\modres h{g_b(x)}=\varphi(\modres hx)$ for every
+  cell $h$ of $\Theta$ at $b$; by Step~1 it is the only one. The maps $g_b$ form a morphism of
+  presheaves $g\colon X\to Y$ (Definition~\ref{def:presheaf-hom}), hence a morphism of models
+  (Definition~\ref{def:model-cat}). For naturality, let $f\colon a\to b$ be a morphism of
+  $\Theta$ and $x\in X(b)$. For every $n$-cell $h$ of $\Theta$ at $a$, the composite $f\circ h$ is
+  an $n$-cell of $\Theta$ at $b$, and by the composition laws of $X$ and $Y$
+  \[
+    \modres h{g_a(\modres fx)}=\varphi(\modres h{(\modres fx)})=\varphi(\modres{(f\circ h)}x)
+    =\modres{(f\circ h)}{g_b(x)}=\modres h{(\modres f{g_b(x)})}.
+  \]
+  So $g_a(\modres fx)=\modres f{g_b(x)}$ by Step~1.
+
+  Step~4: $\psres\incl g=\varphi$. Let $x\in\modcell Xn$. The identity of $\incl(\D n)$ is an
+  $n$-cell of $\Theta$ at $\incl(\D n)$, so the identity laws of $Y$ and $X$ give
+  $g(x)=\modres{\id}{g(x)}=\varphi(\modres{\id}x)=\varphi(x)$. So $\psres\incl g$ and $\varphi$
+  have the same components, and they are equal by Lemma~\ref{lem:presheaf-hom-ext}.
+
+  Step~5: uniqueness. Let $g'\colon X\to Y$ be a morphism of models with
+  $\psres\incl{g'}=\varphi$, let $b$ be an object of $\Theta$ and $x\in X(b)$. For every $n$-cell
+  $h$ of $\Theta$ at $b$, the cell $\modres hx$ lies in $\modcell Xn$, and the naturality of $g'$
+  gives $\modres h{g'(x)}=g'(\modres hx)=\varphi(\modres hx)=\modres h{g_b(x)}$. So
+  $g'(x)=g_b(x)$ by Step~1, and $g'=g$ by Lemma~\ref{lem:presheaf-hom-ext}.
+\end{proof}
+
+\begin{remark}[The bijection is natural]
+  \label{rem:completion-model-free}
+  The map $g\mapsto\psres\incl g$ of Theorem~\ref{thm:completion-model-free} is the action on
+  morphisms of the functor $\psres\incl{}$ of Definition~\ref{def:restrict-globes}. So the
+  bijection $\Hom_{\Mod\Theta}(X,Y)\to\Hom_{\Psh\Glob}(\psres\incl X,\psres\incl Y)$ is natural in
+  $X$ and in $Y$: for morphisms of models $u\colon X'\to X$, $g\colon X\to Y$ and
+  $v\colon Y\to Y'$,
+  $\psres\incl{(v\circ g\circ u)}=\psres\incl v\circ\psres\incl g\circ\psres\incl u$
+  (Lemma~\ref{lem:presheaf-restrict-functorial}). The formalization states no separate naturality
+  result; the equation holds by definition. The theorem is stated through
+  Definition~\ref{def:free-on}, with the identity of $\psres\incl X$ as the morphism of globular
+  sets through which $X$ is free; for this morphism the condition of that definition is the
+  bijectivity of $g\mapsto\psres\incl g$. The equivalence of
+  Theorem~\ref{thm:completion-models-globular-sets} is derived from the theorem.
+\end{remark}
+
+\begin{remark}[The morphism is defined by its cells]
+  \label{rem:completion-model-free-cells}
+  In the proof of Theorem~\ref{thm:completion-model-free}, the value $g_b(x)$ is the element of
+  $Y(b)$ whose cell along every cell $h$ of $\Theta$ at $b$ is $\varphi(\modres hx)$. The colimit
+  cocone of Step~2 shows that this element exists but does not enter the definition, so $g$
+  depends on no choice of cocones; the naturality of $g$ (Step~3) and its uniqueness (Step~5) both
+  follow from Step~1. In the formalization the element is chosen, once for each $b$ and $x$, from
+  the existence statement of Step~2. No step of the proof uses that $X$ is a model. The
+  formalization constructs $g$, with $\psres\incl g=\varphi$, for every presheaf $X$ on $\Theta$
+  and every model $Y$ of $\Theta$; the theorem is stated for a model $X$ because
+  Definition~\ref{def:free-on} is stated for models.
+\end{remark}
+
+\begin{lemma}[Over a completion, restriction to the globes is essentially surjective]
+  \label{lem:restrict-globes-ess-surj}
+  \lean{HomotopyHypothesis.Model.restrictGlobes_essSurj}
+  \leanok
+  \uses{def:completion, def:restrict-globes, def:ess-surj, def:model-cat}
+  Let $\Theta$ be a globular completion. Then restriction to the globes
+  $\psres\incl{}\colon\Mod\Theta\to\Psh\Glob$ (Definition~\ref{def:restrict-globes}) is
+  essentially surjective (Definition~\ref{def:ess-surj}): for every globular set $W$ there are a
+  model $X$ of $\Theta$ and an isomorphism of globular sets $\psres\incl X\iso W$.
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:nerve-model, def:nerve, def:restrict-globes, def:ess-surj,
+    cor:completion-globes-full, def:functor, def:category, def:presheaf, def:presheaf-hom,
+    lem:presheaf-hom-ext, def:iso}
+  \leanok
+  Let $W$ be a globular set. The nerve $\nerve\Theta W$ is a model of $\Theta$
+  (Theorem~\ref{thm:nerve-model}), and $\psres\incl{\nerve\Theta W}$ is its image under
+  restriction to the globes (Definition~\ref{def:restrict-globes}); by
+  Definition~\ref{def:ess-surj} it suffices to give an isomorphism of globular sets
+  $\psres\incl{\nerve\Theta W}\iso W$. By Definition~\ref{def:nerve}, an $n$-cell of
+  $\nerve\Theta W$ is a morphism of globular sets $\psi\colon\psres\incl{\yon(\incl(\D n))}\to W$.
+  The $k$-cells of $\psres\incl{\yon(\incl(\D n))}$ are the morphisms
+  $h\colon\incl(\D k)\to\incl(\D n)$ of $\Theta$, and the naturality of $\psi$ reads
+  $\psi(h\circ\incl(f))=\modres f{\psi(h)}$ for every morphism of globes $f\colon\D{k'}\to\D k$.
+  The restriction of $\psi$ along a morphism of globes $f\colon\D m\to\D n$ is the $m$-cell
+  $\modres f\psi\colon h\mapsto\psi(\incl(f)\circ h)$.
+
+  For a morphism $h\colon\incl(\D k)\to\incl(\D n)$ of $\Theta$, let
+  $\incl^{-1}(h)\colon\D k\to\D n$ be the morphism of globes with $\incl(\incl^{-1}(h))=h$, which
+  exists and is unique by Corollary~\ref{cor:completion-globes-full}. Since $\incl$ is a functor
+  (Definition~\ref{def:functor}), this uniqueness gives $\incl^{-1}(\id_{\incl(\D n)})=\id_{\D n}$,
+  and $\incl^{-1}(h\circ\incl(f))=\incl^{-1}(h)\circ f$ and
+  $\incl^{-1}(\incl(f)\circ h)=f\circ\incl^{-1}(h)$ for every morphism of globes $f$ for which the
+  composites are defined.
+
+  Step~1: evaluation at the identity. The maps $e(\psi)=\psi(\id_{\incl(\D n)})$, from the
+  $n$-cells of $\nerve\Theta W$ to $\modcell Wn$, form a morphism of globular sets
+  $e\colon\psres\incl{\nerve\Theta W}\to W$ (Definition~\ref{def:presheaf-hom}): for
+  $f\colon\D m\to\D n$, the unit laws of $\Theta$ (Definition~\ref{def:category}) and the
+  naturality of $\psi$ give
+  \[
+    e(\modres f\psi)=\psi(\incl(f)\circ\id_{\incl(\D m)})=\psi(\id_{\incl(\D n)}\circ\incl(f))
+    =\modres f{\psi(\id_{\incl(\D n)})}=\modres f{e(\psi)}.
+  \]
+
+  Step~2: the inverse. For $w\in\modcell Wn$, the maps $d(w)(h)=\modres{\incl^{-1}(h)}w$ form a
+  morphism of globular sets $d(w)\colon\psres\incl{\yon(\incl(\D n))}\to W$, that is, an $n$-cell
+  of $\nerve\Theta W$, since by the composition law of $W$ (Definition~\ref{def:presheaf})
+  \[
+    d(w)(h\circ\incl(f))=\modres{(\incl^{-1}(h)\circ f)}w=\modres f{(\modres{\incl^{-1}(h)}w)}
+    =\modres f{d(w)(h)}.
+  \]
+  The maps $w\mapsto d(w)$ form a morphism of globular sets
+  $d\colon W\to\psres\incl{\nerve\Theta W}$: for $f\colon\D m\to\D n$, $w\in\modcell Wn$ and
+  $h\colon\incl(\D k)\to\incl(\D m)$,
+  \[
+    d(\modres fw)(h)=\modres{(f\circ\incl^{-1}(h))}w=\modres{\incl^{-1}(\incl(f)\circ h)}w
+    =d(w)(\incl(f)\circ h)=(\modres f{d(w)})(h),
+  \]
+  so $d(\modres fw)=\modres f{d(w)}$ by Lemma~\ref{lem:presheaf-hom-ext}.
+
+  Step~3: the round trips. For $w\in\modcell Wn$,
+  $e(d(w))=\modres{\incl^{-1}(\id_{\incl(\D n)})}w=\modres{\id}w=w$. For an $n$-cell $\psi$ of
+  $\nerve\Theta W$ and $h\colon\incl(\D k)\to\incl(\D n)$, the naturality of $\psi$ at
+  $\incl^{-1}(h)$ gives
+  \[
+    d(e(\psi))(h)=\modres{\incl^{-1}(h)}{\psi(\id_{\incl(\D n)})}
+    =\psi(\id_{\incl(\D n)}\circ\incl(\incl^{-1}(h)))=\psi(h),
+  \]
+  so $d(e(\psi))=\psi$ by Lemma~\ref{lem:presheaf-hom-ext}. By the same lemma $e\circ d$ and
+  $d\circ e$ are identities, and $e$ is an isomorphism of globular sets with inverse $d$
+  (Definition~\ref{def:iso}).
+\end{proof}
+
+\begin{theorem}[Over a completion, restriction to the globes is an equivalence]
+  \label{thm:completion-models-globular-sets}
+  \lean{HomotopyHypothesis.Model.restrictGlobes_isEquivalence}
+  \leanok
+  \uses{def:completion, def:restrict-globes, def:equivalence, def:model-cat}
+  Let $\Theta$ be a globular completion. Then restriction to the globes
+  $\psres\incl{}\colon\Mod\Theta\to\Psh\Glob$ (Definition~\ref{def:restrict-globes}) is an
+  equivalence of categories (Definition~\ref{def:equivalence}).
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:equivalence-iff, def:full-faithful, def:restrict-globes, thm:completion-model-free,
+    lem:restrict-globes-ess-surj}
+  \leanok
+  By Theorem~\ref{thm:equivalence-iff} it suffices that $\psres\incl{}$ is full, faithful and
+  essentially surjective (Definition~\ref{def:full-faithful}). Let $X$ and $Y$ be models of
+  $\Theta$. Full: a morphism of globular sets $\varphi\colon\psres\incl X\to\psres\incl Y$ is
+  $\psres\incl g$ for some morphism of models $g\colon X\to Y$, by the existence part of
+  Theorem~\ref{thm:completion-model-free}. Faithful: if $f,g\colon X\to Y$ are morphisms of models
+  with $\psres\incl f=\psres\incl g$, then $f$ and $g$ both restrict to $\psres\incl g$, and $f=g$
+  by the uniqueness part of Theorem~\ref{thm:completion-model-free}. Essentially surjective:
+  Lemma~\ref{lem:restrict-globes-ess-surj}.
+\end{proof}

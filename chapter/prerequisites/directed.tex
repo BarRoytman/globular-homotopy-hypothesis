@@ -1,0 +1,395 @@
+% Lean: HomotopyHypothesis/Prerequisites/Directed.lean, DirectedBound.lean and ChainColimitUnique.lean.
+\section{Directed sets}
+\label{sec:directed-sets}
+
+A directed set is a nonempty set with a reflexive and transitive relation $\le$ in which any two
+elements have an upper bound; the relation need not be antisymmetric. Its category has exactly one
+morphism $i\to j$ when $i\le j$ and none otherwise, and a diagram over a directed set is a functor
+out of its category (Definition~\ref{def:directed-order}). The section provides what the colimits
+of diagrams of presheaves, of models and of globular extensions over a directed set
+(Sections~\ref{sec:presheaf-colimits}, \ref{sec:models-limits} and~\ref{sec:ext-colimits}) use.
+Finitely many properties that each hold from some element on hold together from some element on
+(Lemma~\ref{lem:directed-eventually}). For sets $X_i$, $i\in I$, and maps
+$p_{ij}\colon X_i\to X_j$, $i\le j$, two pairs $(i,x)$ and $(j,y)$ agree at a later stage when
+$x$ and $y$ have the same image at some element above $i$ and $j$
+(Definition~\ref{def:directed-agree}). When $p_{jk}\circ p_{ij}=p_{ik}$ for $i\le j\le k$, this
+is an equivalence relation (Lemma~\ref{lem:directed-agree} and
+Definition~\ref{def:directed-agree-equiv}), for which the objects and the morphisms of the
+colimits of Section~\ref{sec:ext-colimits} are classes. The maps are not assumed to satisfy
+$p_{ii}=\id$: only their composition law is used. Every family of elements indexed by a finite set has an
+upper bound (Lemma~\ref{lem:directed-finite-bound}). Finally, a chain, given by its stages and
+steps or starting at an object, is a diagram over the natural numbers, and a cocone under a chain
+is a colimit exactly when the corresponding cocone under this diagram is
+(Definitions~\ref{def:chain-steps-diagram} and~\ref{def:chain-diagram}, and
+Lemmas~\ref{lem:chain-steps-diagram-colimit} and~\ref{lem:chain-diagram-colimit}). Through these
+lemmas the uniqueness of colimits of chains and their push along an isomorphism follow from those
+of colimits of diagrams (Lemmas~\ref{lem:chain-colimit-unique}, \ref{lem:chain-colimit-push}
+and~\ref{lem:chain-colimit-unbundled-push}), and the facts about colimits of presheaves and of
+models over a directed set (Sections~\ref{sec:presheaf-colimits} and~\ref{sec:models-limits})
+apply to chains (Remark~\ref{rem:directed-overlaps}).
+
+\begin{definition}[Directed set]
+  \label{def:directed-order}
+  \lean{HomotopyHypothesis.CategoryTheory.DirectedOrder,
+    HomotopyHypothesis.CategoryTheory.DirectedOrder.cat,
+    HomotopyHypothesis.CategoryTheory.DirectedOrder.nat,
+    HomotopyHypothesis.CategoryTheory.DirectedOrder.base}
+  \leanok
+  \uses{def:small-category}
+  \begin{enumerate}
+    \item[(1)] A \emph{directed set} is a set $I$ together with a relation $\le$ on $I$ such that
+      \begin{enumerate}
+        \item[(a)] $i\le i$ for every $i\in I$;
+        \item[(b)] $i\le k$ for all $i,j,k\in I$ with $i\le j$ and $j\le k$;
+        \item[(c)] for all $i,j\in I$ there is $k\in I$ with $i\le k$ and $j\le k$, an
+          \emph{upper bound} of $i$ and $j$; and
+        \item[(d)] $I$ is nonempty.
+      \end{enumerate}
+    \item[(2)] The \emph{category} $\dircat{I}$ of a directed set $I$ is the small category whose
+      objects are the elements of $I$, with exactly one morphism $i\to j$ if $i\le j$ and no
+      morphism $i\to j$ otherwise; the identity of $i$ is the morphism $i\to i$, and the
+      composite of the morphisms $i\to j$ and $j\to k$ is the morphism $i\to k$.
+    \item[(3)] The set $\mathbb N$ of natural numbers with its order $\le$ is a directed set, the
+      \emph{directed set $\mathbb N$}.
+    \item[(4)] The \emph{chosen element} of a directed set $I$ is an element of $I$, chosen once
+      and for all by the axiom of choice from condition~(d).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:category, def:small-category}
+  \leanok
+  (2) The morphisms named exist: $i\to i$ by condition~(a), and $i\to k$, for $i\le j$ and
+  $j\le k$, by condition~(b). The unit and associativity laws of Definition~\ref{def:category}
+  hold because any two morphisms $i\to j$ are equal. The objects form the set $I$ and the
+  morphisms $i\to j$ a set with at most one element, so the category is small
+  (Definition~\ref{def:small-category}). (3) The order of $\mathbb N$ is reflexive and
+  transitive, $i+j$ is an upper bound of $i$ and $j$, and $0\in\mathbb N$.
+\end{proof}
+
+A \emph{diagram} over a directed set $I$ in a category $\cat C$ is a functor
+$\dircat{I}\to\cat C$ (Definition~\ref{def:functor}).
+
+\begin{lemma}[Finitely many properties that hold from some element on]
+  \label{lem:directed-eventually}
+  \lean{HomotopyHypothesis.CategoryTheory.DirectedOrder.eventually_forall_fin}
+  \leanok
+  \uses{def:directed-order}
+  Let $I$ be a directed set, $n$ a natural number and $P_0,\dots,P_{n-1}$ properties of the
+  elements of $I$. Suppose that for every $v<n$ there is $k_v\in I$ such that $P_v(M)$ holds for
+  every $M\in I$ with $k_v\le M$. Then there is $k\in I$ such that $P_v(M)$ holds for every
+  $M\in I$ with $k\le M$ and every $v<n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:directed-order}
+  \leanok
+  Induction on $n$. For $n=0$ there is no property to satisfy, and any element of $I$ will do;
+  there is one, since a directed set is nonempty (Definition~\ref{def:directed-order}(1)(d)).
+  For $n+1$, the induction hypothesis applied to $P_0,\dots,P_{n-1}$ gives $k'\in I$ such that
+  $P_v(M)$ holds for every $M$ with $k'\le M$ and every $v<n$. Let $k$ be an upper bound of $k'$
+  and $k_n$ (condition~(c)). For $M$ with $k\le M$, transitivity (condition~(b)) gives $k'\le M$
+  and $k_n\le M$, so $P_v(M)$ holds for every $v<n$, and $P_n(M)$ holds.
+\end{proof}
+
+\begin{lemma}[Upper bounds of finite families]
+  \label{lem:directed-finite-bound}
+  \lean{HomotopyHypothesis.CategoryTheory.DirectedOrder.exists_upper_of_isFinite}
+  \leanok
+  \uses{def:directed-order, def:finite-set}
+  Let $I$ be a directed set, $V$ a finite set (Definition~\ref{def:finite-set}) and
+  $(i_v)_{v\in V}$ a family of elements of $I$. There is $k\in I$ with $i_v\le k$ for every
+  $v\in V$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:directed-order, def:finite-set}
+  \leanok
+  By contradiction. Suppose that the family has no upper bound. Then for every $k\in I$ there is
+  $v\in V$ with $i_v\not\le k$; choose one, $\varepsilon(k)$, and an upper bound $\nu(k)$ of $k$
+  and $i_{\varepsilon(k)}$ (Definition~\ref{def:directed-order}). Let $k_0$ be the chosen element of
+  $I$ and $k_{n+1}=\nu(k_n)$, and put $v_n=\varepsilon(k_n)$. Then $k_m\le k_n$ for $m\le n$, by
+  induction on $n$, and $i_{v_m}\le k_{m+1}$ while $i_{v_n}\not\le k_n$. So for $m<n$,
+  $v_m\ne v_n$: otherwise $i_{v_n}=i_{v_m}\le k_{m+1}\le k_n$. Let $g$ be the family of natural
+  numbers indexed by $V$ with $g(v_n)=n$ for every $n$, which is well defined since the $v_n$ are
+  pairwise distinct, and $g(v)=0$ for the other $v\in V$. An upper bound $N$ of $g$
+  (Definition~\ref{def:finite-set}) would satisfy $N+1=g(v_{N+1})\le N$, which is impossible.
+\end{proof}
+
+\begin{definition}[Agreement at a later stage]
+  \label{def:directed-agree}
+  \lean{HomotopyHypothesis.CategoryTheory.DirectedOrder.AgreeLater}
+  \leanok
+  \uses{def:directed-order}
+  Let $I$ be a directed set, $X_i$ a set for every $i\in I$, and $p_{ij}\colon X_i\to X_j$ a map
+  for all $i,j\in I$ with $i\le j$. Two elements $(i,x)$ and $(j,y)$ of
+  \[
+    \coprod_{i\in I}X_i=\{(i,x) : i\in I,\ x\in X_i\}
+  \]
+  \emph{agree at a later stage} if there is $k\in I$ with $i\le k$, $j\le k$ and
+  $p_{ik}(x)=p_{jk}(y)$.
+\end{definition}
+
+\begin{lemma}[Agreement at a later stage is symmetric and transitive]
+  \label{lem:directed-agree}
+  \lean{HomotopyHypothesis.CategoryTheory.DirectedOrder.agreeLater_symm,
+    HomotopyHypothesis.CategoryTheory.DirectedOrder.agreeLater_trans}
+  \leanok
+  \uses{def:directed-agree, def:directed-order}
+  Let $I$ be a directed set, $X_i$ a set for every $i\in I$, and $p_{ij}\colon X_i\to X_j$ a map
+  for all $i,j\in I$ with $i\le j$.
+  \begin{enumerate}
+    \item[(1)] If $(i,x)$ and $(j,y)$ agree at a later stage, then $(j,y)$ and $(i,x)$ agree at a
+      later stage.
+    \item[(2)] Assume that $p_{jk}\circ p_{ij}=p_{ik}$ for all $i,j,k\in I$ with $i\le j$ and
+      $j\le k$. If $(i,x)$ and $(j,y)$ agree at a later stage, and $(j,y)$ and $(l,z)$ agree at a
+      later stage, then $(i,x)$ and $(l,z)$ agree at a later stage.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:directed-agree, def:directed-order}
+  \leanok
+  (1) At the same element $k$ of Definition~\ref{def:directed-agree}, with the equation reversed.
+
+  (2) Let the first agreement hold at $k_1$ and the second at $k_2$, so that
+  $p_{ik_1}(x)=p_{jk_1}(y)$ and $p_{jk_2}(y)=p_{lk_2}(z)$, and let $k$ be an upper bound of $k_1$
+  and $k_2$ (Definition~\ref{def:directed-order}). Then $i\le k$ and $l\le k$ by transitivity, and
+  the composition law, applied four times, and the two agreements give
+  \[
+    \begin{aligned}
+      p_{ik}(x)&=p_{k_1k}(p_{ik_1}(x))=p_{k_1k}(p_{jk_1}(y))=p_{jk}(y)\\
+        &=p_{k_2k}(p_{jk_2}(y))=p_{k_2k}(p_{lk_2}(z))=p_{lk}(z),
+    \end{aligned}
+  \]
+  where the second and the fifth equations are the two agreements. So $(i,x)$ and $(l,z)$ agree
+  at $k$. The law $p_{ii}=\id$ is not used.
+\end{proof}
+
+\begin{definition}[The equivalence relation of agreement]
+  \label{def:directed-agree-equiv}
+  \lean{HomotopyHypothesis.CategoryTheory.DirectedOrder.agreeSetoid}
+  \leanok
+  \uses{def:directed-agree, def:directed-order}
+  Let $I$ be a directed set, $X_i$ a set for every $i\in I$, and $p_{ij}\colon X_i\to X_j$ a map
+  for all $i,j\in I$ with $i\le j$, such that $p_{jk}\circ p_{ij}=p_{ik}$ for all $i,j,k\in I$
+  with $i\le j$ and $j\le k$. The \emph{equivalence relation of agreement} is the equivalence
+  relation $\sim$ on $\coprod_{i\in I}X_i$ with $(i,x)\sim(j,y)$ if and only if $(i,x)$ and
+  $(j,y)$ agree at a later stage.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:directed-agree, def:directed-agree}
+  \leanok
+  The relation is an equivalence relation. It is reflexive: $(i,x)$ agrees with itself at $k=i$,
+  since $p_{ii}(x)=p_{ii}(x)$ (Definition~\ref{def:directed-agree}); this does not need
+  $p_{ii}=\id$. It is symmetric by Lemma~\ref{lem:directed-agree}(1), and transitive by
+  Lemma~\ref{lem:directed-agree}(2), which uses the composition law.
+\end{proof}
+
+\begin{definition}[The diagram of a chain given by its stages and steps]
+  \label{def:chain-steps-diagram}
+  \lean{HomotopyHypothesis.CategoryTheory.chainDiagram}
+  \leanok
+  \uses{def:chain-composite, def:directed-order, def:functor}
+  Let $\cat C$ be a category, $X_n$ objects of $\cat C$ and $x_n\colon X_n\to X_{n+1}$ morphisms of
+  $\cat C$, for $n\in\mathbb N$. The \emph{diagram} of the chain $(X_n,x_n)_n$ is the functor
+  $\chdiag{X_\bullet}\colon\dircat{\mathbb N}\to\cat C$, a diagram over the directed set
+  $\mathbb N$ (Definition~\ref{def:directed-order}), with $\chdiag{X_\bullet}(n)=X_n$ for every
+  natural number $n$ and with $\chdiag{X_\bullet}(n\to m)=\chcomp{x}{n}{m}$, the composite of the
+  steps from $n$ to $m$ (Definition~\ref{def:chain-composite}), for all natural numbers $n\le m$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:chain-composite, def:functor}
+  \leanok
+  It is a functor (Definition~\ref{def:functor}). The identity $n\to n$ is sent to
+  $\chcomp{x}{n}{n}=\id_{X_n}$, and for $n\le m\le k$ the composite of $n\to m$ and $m\to k$,
+  which is $n\to k$, is sent to $\chcomp{x}{n}{k}=\chcomp{x}{m}{k}\circ\chcomp{x}{n}{m}$, both by
+  Lemma~\ref{lem:chain-composite}.
+\end{proof}
+
+\begin{definition}[The diagram of a chain]
+  \label{def:chain-diagram}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.toDiagram,
+    HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.toCocone,
+    HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.ofCocone}
+  \leanok
+  \uses{def:chain, def:chain-cocone, def:chain-steps-diagram, def:cocone}
+  Let $\cat C$ be a category and $\chain{X}$ a chain in $\cat C$ starting at an object $X$, with
+  objects $X_n$ and steps $x_n\colon X_n\to X_{n+1}$.
+  \begin{enumerate}
+    \item[(1)] The \emph{diagram} of $\chain{X}$ is the diagram
+      $\chdiag{\chain{X}}\colon\dircat{\mathbb N}\to\cat C$ of its objects and steps
+      (Definition~\ref{def:chain-steps-diagram}): $\chdiag{\chain{X}}(n)=X_n$ and
+      $\chdiag{\chain{X}}(n\to m)=\chcomp{x}{n}{m}$ for $n\le m$.
+    \item[(2)] For a cocone $\gamma$ under $\chain{X}$ with vertex $Z$
+      (Definition~\ref{def:chain-cocone}), $\chdiag{\gamma}$ is the cocone under
+      $\chdiag{\chain{X}}$ (Definition~\ref{def:cocone}) with vertex $Z$ and legs
+      $\chdiag{\gamma}_n=\gamma_n$.
+    \item[(3)] For a cocone $\delta$ under $\chdiag{\chain{X}}$ with vertex $Z$,
+      $\chundiag{\delta}$ is the cocone under $\chain{X}$ with vertex $Z$ and legs
+      $\chundiag{\delta}_n=\delta_n$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:chain-composite, lem:chain-cocone-composite, def:cocone, def:chain-cocone}
+  \leanok
+  (2) The legs satisfy the condition of Definition~\ref{def:cocone} at every morphism $n\to m$:
+  $\gamma_m\circ\chcomp{x}{n}{m}=\gamma_n$ by Lemma~\ref{lem:chain-cocone-composite}.
+
+  (3) The legs satisfy the condition of Definition~\ref{def:chain-cocone} at every $n$: the
+  condition of Definition~\ref{def:cocone} for $\delta$ at the morphism $n\to n+1$ is
+  $\delta_{n+1}\circ\chcomp{x}{n}{n+1}=\delta_n$, and $\chcomp{x}{n}{n+1}=x_n$ by
+  Lemma~\ref{lem:chain-composite}.
+\end{proof}
+
+\begin{lemma}[A colimit cocone of a chain given by its stages and steps]
+  \label{lem:chain-steps-diagram-colimit}
+  \lean{HomotopyHypothesis.CategoryTheory.isChainColimit_iff_isColimit_chainDiagram}
+  \leanok
+  \uses{def:chain-steps-diagram, def:chain-colimit-unbundled, def:colimit}
+  Let $\cat C$ be a category, $X_n$ objects of $\cat C$, $x_n\colon X_n\to X_{n+1}$ and
+  $\lambda_n\colon X_n\to B$ morphisms of $\cat C$ with $\lambda_{n+1}\circ x_n=\lambda_n$, for
+  $n\in\mathbb N$. The morphisms $\lambda_n$ are the legs of a cocone under the diagram
+  $\chdiag{X_\bullet}$ of the chain (Definition~\ref{def:chain-steps-diagram}), with vertex $B$. They
+  are a colimit cocone of the chain $(X_n,x_n)_n$ (Definition~\ref{def:chain-colimit-unbundled}) if
+  and only if this cocone under $\chdiag{X_\bullet}$ is a colimit (Definition~\ref{def:colimit}).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-steps-cocone-composite, lem:chain-composite, def:chain-colimit-unbundled,
+    def:colimit}
+  \leanok
+  The cocone condition at $n\to m$ is $\lambda_m\circ\chcomp{x}{n}{m}=\lambda_n$, which is
+  Lemma~\ref{lem:chain-steps-cocone-composite}. The same lemma shows that a family of morphisms
+  $e_n\colon X_n\to W$ with $e_{n+1}\circ x_n=e_n$ is the family of legs of a cocone under
+  $\chdiag{X_\bullet}$; conversely the legs of such a cocone satisfy
+  $e_{n+1}\circ x_n=e_{n+1}\circ\chcomp{x}{n}{n+1}=e_n$ (Lemma~\ref{lem:chain-composite}). So the
+  universal property of Definition~\ref{def:chain-colimit-unbundled} and that of
+  Definition~\ref{def:colimit} quantify over the same families of legs, and both ask for exactly
+  one morphism $m\colon B\to W$ with $m\circ\lambda_n=e_n$ for every $n$.
+\end{proof}
+
+\begin{lemma}[A cocone under a chain and under its diagram]
+  \label{lem:chain-diagram-colimit}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.isColimit_iff_toCocone}
+  \leanok
+  \uses{def:chain-diagram, def:chain-colimit, def:colimit}
+  Let $\cat C$ be a category, $\chain{X}$ a chain in $\cat C$ starting at an object $X$, and
+  $\gamma$ a cocone under $\chain{X}$ with vertex $Z$. Then $\gamma$ is a colimit of $\chain{X}$
+  (Definition~\ref{def:chain-colimit}) if and only if the cocone $\chdiag{\gamma}$ under the
+  diagram $\chdiag{\chain{X}}$ (Definition~\ref{def:chain-diagram}) is a colimit
+  (Definition~\ref{def:colimit}).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-colimit-unbundled, lem:chain-steps-diagram-colimit, def:chain-diagram}
+  \leanok
+  By Lemma~\ref{lem:chain-colimit-unbundled}, $\gamma$ is a colimit of $\chain{X}$ exactly when
+  its legs are a colimit cocone of the objects and steps of $\chain{X}$, and by
+  Lemma~\ref{lem:chain-steps-diagram-colimit} that holds exactly when the cocone with vertex $Z$
+  and legs $\gamma_n$ under the diagram of the objects and steps is a colimit. That cocone is
+  $\chdiag{\gamma}$ (Definition~\ref{def:chain-diagram}).
+\end{proof}
+
+\begin{lemma}[Uniqueness of chain colimits]
+  \label{lem:chain-colimit-unique}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.IsColimit.exists_iso_leg}
+  \leanok
+  \uses{def:chain-colimit, def:iso}
+  Let $\chain{X}$ be a chain in a category $\cat C$ starting at $X$, and let
+  $\gamma$ and $\gamma'$ be colimit cocones under $\chain{X}$ with vertices
+  $Z$ and $Z'$. Then there is an isomorphism $e \colon Z \iso Z'$ with
+  $e \circ \gamma_n = \gamma'_n$ for every natural number $n$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-diagram-colimit, lem:colimit-unique, def:chain-diagram}
+  \leanok
+  The cocones $\chdiag{\gamma}$ and $\chdiag{\gamma'}$ under the diagram
+  $\chdiag{\chain{X}}$ (Definition~\ref{def:chain-diagram}), with the vertices
+  $Z$ and $Z'$ and the legs $\gamma_n$ and $\gamma'_n$, are colimits by
+  Lemma~\ref{lem:chain-diagram-colimit}. Lemma~\ref{lem:colimit-unique} gives an
+  isomorphism $e \colon Z \iso Z'$ with $e \circ \gamma_n = \gamma'_n$ for every
+  object $n$ of $\dircat{\mathbb N}$, that is, for every natural number $n$.
+\end{proof}
+
+\begin{lemma}[Moving the vertex of a chain colimit along an isomorphism]
+  \label{lem:chain-colimit-push}
+  \lean{HomotopyHypothesis.CategoryTheory.ChainFrom.CoconeAt.IsColimit.push}
+  \leanok
+  \uses{def:chain-colimit, def:chain-cocone-push, def:iso}
+  Let $\gamma$ be a colimit cocone with vertex $Z$ under a chain $\chain{X}$
+  in a category $\cat C$, and let $e \colon Z \iso W$ be an isomorphism. Then
+  the cocone $\pushc{e}{\gamma}$, with vertex $W$ and legs
+  $e \circ \gamma_n$, is a colimit.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-diagram-colimit, lem:colimit-push, def:chain-diagram, def:cocone-push}
+  \leanok
+  The cocone $\chdiag{\gamma}$ under the diagram $\chdiag{\chain{X}}$ is a
+  colimit (Lemma~\ref{lem:chain-diagram-colimit}), so its push along $e$
+  (Definition~\ref{def:cocone-push}), with vertex $W$ and legs
+  $e \circ \gamma_n$, is a colimit by Lemma~\ref{lem:colimit-push}. This
+  cocone is $\chdiag{(\pushc{e}{\gamma})}$ (Definition~\ref{def:chain-diagram}),
+  so $\pushc{e}{\gamma}$ is a colimit by Lemma~\ref{lem:chain-diagram-colimit}
+  again.
+\end{proof}
+
+\begin{lemma}[Moving the vertex of a colimit cocone of stages and steps along an isomorphism]
+  \label{lem:chain-colimit-unbundled-push}
+  \lean{HomotopyHypothesis.CategoryTheory.IsChainColimit.push}
+  \leanok
+  \uses{def:chain-colimit-unbundled, def:iso}
+  Let $(X_n, x_n)_n$ be a chain in a category $\cat C$ given by its stages
+  and steps, $(\gamma_n)_n$ a colimit cocone of it with vertex $B$, and
+  $e \colon B \iso B'$ an isomorphism in $\cat C$. Then
+  $(e \circ \gamma_n)_n$ is a colimit cocone of $(X_n, x_n)_n$ with vertex
+  $B'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-steps-diagram-colimit, lem:colimit-push, def:chain-colimit-unbundled,
+    def:cocone-push}
+  \leanok
+  The morphisms $e \circ \gamma_n$ satisfy
+  $(e \circ \gamma_{n+1}) \circ x_n = e \circ \gamma_n$, by associativity and
+  condition~(1) of Definition~\ref{def:chain-colimit-unbundled}. The cocone with
+  vertex $B$ and legs $\gamma_n$ under the diagram $\chdiag{X_\bullet}$ is a
+  colimit by Lemma~\ref{lem:chain-steps-diagram-colimit}; its push along $e$
+  (Definition~\ref{def:cocone-push}), the cocone with vertex $B'$ and legs
+  $e \circ \gamma_n$, is a colimit by Lemma~\ref{lem:colimit-push}; and
+  Lemma~\ref{lem:chain-steps-diagram-colimit}, applied to this cocone, shows
+  that the $e \circ \gamma_n$ are a colimit cocone of $(X_n, x_n)_n$.
+\end{proof}
+
+\begin{remark}[Chains as diagrams over $\mathbb N$]
+  \label{rem:directed-overlaps}
+  A chain is a diagram over the directed set $\mathbb N$, and the library proves the facts about
+  colimits once, for diagrams, and reads them for chains through
+  Lemmas~\ref{lem:chain-steps-diagram-colimit} and~\ref{lem:chain-diagram-colimit}. In an
+  arbitrary category, the uniqueness of colimits and their push along an isomorphism
+  (Lemmas~\ref{lem:colimit-unique} and~\ref{lem:colimit-push}) give
+  Lemmas~\ref{lem:chain-colimit-unique}, \ref{lem:chain-colimit-push}
+  and~\ref{lem:chain-colimit-unbundled-push}, and colimits along a natural isomorphism of diagrams
+  (Lemma~\ref{lem:colimit-of-nat-iso}) give the colimits read along isomorphisms of chains of
+  Section~\ref{sec:chain-iso}. What Sections~\ref{sec:chains} and~\ref{sec:chain-steps} prove
+  about colimits of chains is the universal property read off
+  (Lemmas~\ref{lem:chain-colimit-desc}, \ref{lem:chain-colimit-hom-ext},
+  \ref{lem:chain-colimit-unbundled-desc}, \ref{lem:chain-colimit-unbundled-hom-ext}
+  and~\ref{lem:chain-colimit-of-desc}), the comparison of the two forms of chains, the chains whose
+  steps have sections from some stage on (Lemma~\ref{lem:chain-colimit-eventually-iso}, of which the
+  chains of identities and the constant chain are instances), and the legs from stage $1$ on
+  (Lemma~\ref{lem:chain-colimit-tail}). Agreement at a later stage (Definition~\ref{def:directed-agree}) is
+  the only relation of its kind: for a chain of presheaves, equality in its objectwise colimit is
+  agreement at a later stage for the directed set $\mathbb N$ and the composites of the steps
+  (Lemmas~\ref{lem:presheaf-directed-colimit} and~\ref{lem:presheaf-chain-colimit-eventually}).
+  Colimits of chains keep their own definition (Definition~\ref{def:chain-colimit}), in which a
+  cocone is compatible with the steps only, and Lemma~\ref{lem:chain-diagram-colimit} relates it
+  to Definition~\ref{def:colimit}. The chains of length $I$ of
+  Section~\ref{sec:transfinite-chains} are diagrams over the directed set of their stages in the
+  same way (Lemma~\ref{lem:transfinite-chain-diagram-colimit}).
+\end{remark}

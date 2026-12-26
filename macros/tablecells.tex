@@ -1,0 +1,43 @@
+% Macros added for the chapter "Tables and their cells" (ch:tablecells).
+% Each macro is the notation fixed in the section named in its comment. The chapter writes T for a
+% table of width k, a_i = T(\zlong{i}) and b_j = T(\zshort{j}) for its long and short labels (no
+% macro), \gs{T} for its globular set and \thzcl{X}{y} for its cells (common.tex, globular2.tex),
+% W_n = W(\D{n}) for the n-cells of a globular set W and \modres{f}{x} for restriction
+% (models.tex), and \src_j(x), \tgt_j(x) for the source and the target of a cell in dimension j
+% (\src, \tgt of common.tex). The main disks \mdisk{i}, the families \famgs{x}, the morphism
+% \srcmap{m}{a} and the slots \slotpos{n}{i}, \slotcell{x} come from the sections on the cells of
+% tables of the Globular chapter (globular2.tex), and the counts and listings \natcount, \natlist
+% from the Prerequisites chapter (prerequisites2.tex). The macros need no renderer-specific forms.
+
+% Runs and chains (Section "Runs and chains").
+\newcommand{\runend}[2]{\operatorname{end}_{#1}(#2)}    % \runend{n}{p}: the end of the n-run from the position p, the least j >= p with j < k and b_j < n, or k if there is none
+\newcommand{\chainof}[3]{\operatorname{chain}_{#1}[#2,#3]} % \chainof{n}{p}{q}: the n-chain of the interval [p,q], a set of n-cells of \gs{T}
+\newcommand{\runstart}[1]{\operatorname{start}(#1)}     % \runstart{x}: the first position of the run of the cell x
+
+% The chain of a thick run (Section "The chain of a thick run"); the table, the level n and the
+% interval [p,q] are fixed by the context.
+\newcommand{\cutcount}[1]{\operatorname{cuts}(#1)}          % \cutcount{l}: the number of j < l with p <= j and b_j = n
+\newcommand{\blkstart}[1]{\operatorname{first}(#1)}     % \blkstart{i}: the first position of the i-th sub-block, i >= 1
+\newcommand{\chainidx}[1]{\operatorname{index}(#1)}     % \chainidx{x}: the chain index \slotcell{x} - \slotpos{n}{p} of an n-cell x
+
+% Source truncation (Section "Source truncation"); the table U and the level q are fixed by the context.
+\newcommand{\keptpos}[1]{p_{#1}}                        % \keptpos{e}: the e-th kept position, counted from 0
+\newcommand{\srctrunc}[2]{#1_{\le #2}}                  % \srctrunc{U}{q}: the source truncation of the table U at the level q
+\newcommand{\truncmap}[1]{\varrho_{#1}}                 % \truncmap{q}: the truncation map \gs{\srctrunc{U}{q}} -> \gs{U}
+\newcommand{\lowcells}[2]{\gs{#1}_{<#2}}               % \lowcells{U}{q}: the sub-presheaf of \gs{U} of the cells of dimension less than q
+
+% Raising positions and inserting disks (Section "Raising positions and inserting disks").
+\newcommand{\raisetab}[2]{#1^{\uparrow #2}}             % \raisetab{T}{R}: the table T with the long labels at the positions in the set R raised by one
+\newcommand{\lowerfam}[1]{#1^{\downarrow}}              % \lowerfam{x}: the lowered family over T of a family x over \raisetab{T}{R}
+\newcommand{\insdisks}[2]{\operatorname{insert}(#1;#2)} % \insdisks{T}{D}: the table T with the disks of the insertion data D inserted
+\newcommand{\insblock}[1]{\operatorname{blk}(#1)}       % \insblock{P}: the block index of the natural number P, the number of p < k with \insoffset{p+1} <= P
+\newcommand{\insoffset}[1]{\operatorname{offset}(#1)}   % \insoffset{p}: the first position of the block of p in \insdisks{T}{D}, p plus the numbers of disks inserted in front of the positions less than p
+\newcommand{\olddisk}[1]{\bar{m}_{#1}}                  % \olddisk{j}: the old disk of j, the main disk of \insdisks{T}{D} at the old position of j
+\newcommand{\newdisk}[2]{\tilde{m}_{#1,#2}}             % \newdisk{p}{i}: the inserted disk (p,i), the main disk of \insdisks{T}{D} at the inserted position (p,i)
+\newcommand{\olddiskof}[2]{\bar{m}^{#1}_{#2}}           % \olddiskof{D}{j}: the old disk of j for the insertion data D, when two insertions occur
+\newcommand{\newdiskof}[3]{\tilde{m}^{#1}_{#2,#3}}      % \newdiskof{D}{p}{i}: the inserted disk (p,i) for the insertion data D, when two insertions occur
+
+% Markings (Section "Markings"); S is a marking of a table T.
+\newcommand{\leastdim}[1]{\ell(#1)}                     % \leastdim{S}: the least mark dimension of S
+\newcommand{\lowmarks}[1]{L_{#1}}                       % \lowmarks{S}: the set of the lowest marks of S, the marks of dimension \leastdim{S}
+\newcommand{\enlarged}[1]{B_{#1}}                       % \enlarged{S}: the enlarged set of S, the union of S and \lowmarks{S}

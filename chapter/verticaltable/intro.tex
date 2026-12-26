@@ -1,0 +1,289 @@
+% Chapter "Fillers through the vertical table": opening prose. The sections follow in table.tex,
+% folding.tex, vertical.tex, squares.tex, straightening.tex, completing.tex and filler.tex.
+
+This chapter forms fillers of marked generators over an extension $\gext E$ of a presented extension
+$\gext A$ that carries an admissible contraction $\chi$. Let $(X,S)$ be a marked generator and $\Phi$
+a filler set. The chapter defines a cell
+$\fthrough\Phi XSw$ of the relative cylinder $\relcyl S$, the filler of $(X,S)$ through $w$, from
+two ingredients. The first is a cell $w$ of the representable of a second table, the vertical table
+of $S$, that fills a pair of cells determined by $X$ and $S$, the vertical pair. The second is the
+filler of $X$ at the enlarged marking $\enlarged S$, when $S$ has a higher mark, that is, a mark of
+dimension greater than its least mark dimension (Definition~\ref{def:higher-mark}).
+The main result, Proposition~\ref{prop:filler-through}, states that the filler through $w$ is a
+filler of $(X,S)$ relative to $\Phi$ (Definition~\ref{def:filler-relative}), under hypotheses on
+$\Phi$ that later chapters supply. The least mark dimension of $\enlarged S$ is greater than that of
+$S$, so the construction is one step of a recursion on markings; later chapters run the recursion.
+
+The chapter uses the following notions of the earlier chapters. From
+Chapter~\ref{ch:tablecells} it uses markings, their marks, the least mark dimension $\leastdim S$,
+the lowest marks $\lowmarks S$, the enlarged set $\enlarged S$ and the enlarged marking
+(Definitions~\ref{def:table-marking}, \ref{def:marking-least-dim}, \ref{def:marking-enlarged}
+and~\ref{def:marking-enlarged-marking}). It also uses thick runs with their chain cells and the
+lowest marks along a chain (Definitions~\ref{def:table-thick-run}, \ref{def:table-chain-cells}
+and~\ref{def:marking-chain-lowest}), and the raised tables, insertion data, insertions of disks,
+old disks and inserted disks (Definitions~\ref{def:table-raise}, \ref{def:table-insert-data},
+\ref{def:table-insert-disks} and~\ref{def:table-old-new-disks}).
+
+From Chapter~\ref{ch:presentedcomplexes} it uses the representables $\trepin{\gext E}T$ of tables
+with their generating cells, the morphisms of models $\fm y$ named by families, and the comparison
+morphisms $\repcmp\sigma T$ (Definitions~\ref{def:table-representable}, \ref{def:family-morphism}
+and~\ref{def:representable-comparison}). It uses presented extensions and their morphisms
+(Definitions~\ref{def:presented-extension} and~\ref{def:presented-hom}), complexes and pairs of
+complexes (Definitions~\ref{def:presented-complex} and~\ref{def:complex-pair}), generated cells
+$\gcell Xu$ and outputs $\outp X$ (Definition~\ref{def:generated-cell}), and generated submodels
+$\tgensub V$ and preimages $\tpre wA$ (Definitions~\ref{def:table-generated-submodel}
+and~\ref{def:table-preimage}).
+
+From Chapter~\ref{ch:aracoherators} it uses the dimension property of a set of generators
+(Definition~\ref{def:generator-dimension-property}), admissible contractions
+(Definition~\ref{def:admissible-contraction}), and the operations $\extops\upsilon$ of an extension
+along a morphism out of a presented extension with an admissible contraction
+(Definition~\ref{def:extension-ops}). Composition operations (Chapter~\ref{ch:coherators}) define
+composites $m\whcomp jx$ and $x\whcomp jm$, reversals $\rev m$ and identity cells $\idcell y$
+(Definitions~\ref{def:ops-composites} and~\ref{def:ops-identity-cells}). The chapter also uses
+cells over the formal coherences (Definition~\ref{def:formal-coherences-of-extension}), chosen
+fillers $\chfill Uc{c'}$ (Definition~\ref{def:chosen-filler}) and double reversal fillers
+$\dblrev x$ (Definition~\ref{def:double-reversal-filler}).
+
+From Chapter~\ref{ch:relcylinders} it uses chain paths $\chpath li$
+(Definition~\ref{def:chain-path}), conjugates and compatibility (Definitions~\ref{def:conjugate-along}
+and~\ref{def:compatible-at}) with the lemmas that compare conjugates
+(Lemmas~\ref{lem:conjugate-faces-in-sub}, \ref{lem:conjugate-congr-below}
+and~\ref{lem:conjugate-same-faces}), and cylinder data for a marking, the chosen relative cylinders
+$\relcyl S$ and homotopies fixing a marking (Definitions~\ref{def:marking-cylinder-datum},
+\ref{def:chosen-relative-cylinder} and~\ref{def:homotopy-fixing-marking}). It uses the attached
+cells, the ends and the partial ends of a relative cylinder (Definitions~\ref{def:relative-cylinder-cells},
+\ref{def:relative-cylinder-ends} and~\ref{def:partial-ends}); filler sets, cylinder data for pairs, their values $\dval dz$
+and their compatibility (Definitions~\ref{def:filler-set}, \ref{def:pair-cylinder-datum},
+\ref{def:pair-values} and~\ref{def:pair-compatible}); and the morphism $\cylmor u$ of a
+pulled-back datum (Definition~\ref{def:datum-pullback}). Finally, it uses the canonical cells
+$\cancell S\psi$ and canonical conjugates $\canconj S\psi$ (Definition~\ref{def:canonical-cells}),
+fillers relative to a filler set and consistent filler sets (Definitions~\ref{def:filler-relative}
+and~\ref{def:consistent-filler-set}), and the condition under which a pair has a
+cylinder relative to a filler set (Definition~\ref{def:defined-at-faces} and
+Theorem~\ref{thm:pair-cylinder-exists}).
+
+Throughout, $T$ is a table, $S$ is a marking of $T$, and $d=\leastdim S$. The vertical table is
+defined from $T$ and $S$ alone, its bottom is defined over every globular extension, and the return
+paths and the folding map need only composition operations. From
+Section~\ref{sec:verticaltable-folding} on, $\Theta$ is a globular completion, $\gext A$ is a
+presented extension over $\Theta$, $\chi$ is an admissible contraction of $\gext A$, $\gext E$ is a
+presented extension over $\Theta$, and $\upsilon$ is the morphism of globular extensions of a
+morphism of presented extensions from $\gext A$ to $\gext E$ (Definition~\ref{def:presented-hom});
+its map of generators is not named in this chapter. Most results also assume that the set of all
+generators of $\gext A$ has the dimension property; we then say that the generators of $\gext A$
+have the dimension property. The top of the vertical table, and every construction made from it, is
+formed under this hypothesis: the cells of the top commute with faces because the chosen fillers in
+them fill their pairs (Lemmas~\ref{lem:chosen-filler} and~\ref{lem:vertical-top-cells}), and these
+lemmas use it. Unless a statement says otherwise, the
+composites, reversals and identity cells in the models of $\gext E$ are those of $\extops\upsilon$,
+chosen fillers and double reversal fillers are formed with $\chi$ and taken along this morphism, and
+$\relcyl S$ is the chosen relative cylinder of $S$ over $(\gext E,\extops\upsilon)$,
+with datum $(\beta,\theta,\mu)$ and middle cells $\mu_v$. We write $\trep T$ for $\trepin{\gext E}T$,
+and a cell $e$ of $\gs T$ is read in $\trep T$ as its generating cell, so that $f(e)$ is defined for
+every morphism of models $f$ out of $\trep T$. From
+Section~\ref{sec:verticaltable-straightening} on, $\Phi$ is a filler set on $\gext E$ for
+$\extops\upsilon$, and values, canonical cells and canonical conjugates are taken relative to
+$\Phi$. Each statement still lists its hypotheses in full.
+
+\paragraph{What the chapter proves.}
+The vertical table $\vtab S$ is obtained from $T$ in two steps
+(Section~\ref{sec:verticaltable-table}). First, the long label of every main disk that is a lowest
+mark is raised from $d$ to $d+1$. Second, in front of the first position of every thick $d$-run
+whose chain contains lowest marks, one pair of labels $d+1$, $d$ is inserted for each of these
+lowest marks. In this way every lowest mark $u$ receives a $(d+1)$-cell $\vdisk u$ of
+$\gs{\vtab S}$, its vertical disk, which is the raised main disk or an inserted disk. The bottom
+$\vbot\colon\trep T\to\trep{\vtab S}$ sends each main disk of $T$ that is not a lowest mark to its
+old disk, and each main disk that is a lowest mark to the source of its raised disk. The top
+$\vtp\colon\trep T\to\trep{\vtab S}$ agrees with $\vbot$ on $S$, sends each lowest mark $u$ to the
+target of $\vdisk u$, and sends each mark of dimension greater than $d$
+to a chosen filler (Section~\ref{sec:verticaltable-folding}). The source of $\vdisk u$ is joined to
+$\vbot(u)$ by the return path $\rpath u$. It is the composite of the reversals of the vertical disks
+that precede $u$ in its chain, followed by the reversal of the image under $\vbot$ of the chain path
+from $u$ to the first chain cell; it is an identity cell when $u$ is a main disk.
+
+The folding map $\vfold\colon\trep{\vtab S}\to\relcyl S$ satisfies $\vfold\circ\vbot=\beta$, sends
+the target of $\vdisk u$ to $\theta(u)$, and sends $\vdisk u$ to $\mu_u\whcomp d\rpathcyl u$, where
+$\rpathcyl u=\vfold(\rpath u)$. In the other direction, the bottom, the top, and the cells
+\[
+  \vgam u=\vdisk u\whcomp d\rev{\rpath u}\qquad(u\text{ a lowest mark}),
+\]
+together with chosen fillers $\vgam v$ at the marks $v$ of dimension greater than $d$, form a
+cylinder datum for $S$ in $\trep{\vtab S}$, the vertical datum. Its lift is the unfolding map
+$\vunfold\colon\relcyl S\to\trep{\vtab S}$, and the vertical homotopy is the composite
+\[
+  \vhtpy=\vfold\circ\vunfold\colon\relcyl S\to\relcyl S .
+\]
+It is a homotopy from $\beta$ to $\vfold\circ\vtp$ fixing $S$, and it fixes every cell of the
+subcomplex on the partial ends $\pends S$, the closed set of the indices of the attached cells
+$\beta(e)$, for the cells $e$ of $\gs T$, and $\theta(u)$, for the lowest marks $u$
+(Definition~\ref{def:partial-ends} and Section~\ref{sec:verticaltable-vertical}).
+
+The straightening homotopy $\shtpy$ is a cylinder datum for the pair $(\relcyl S,\pends S)$ in
+$\relcyl S$ with bottom $\vhtpy$ and top the identity of $\relcyl S$
+(Section~\ref{sec:verticaltable-straightening}). When $\Phi$ is consistent and defined at the faces
+of this pair, $\shtpy$ is compatible: it is a homotopy from $\vhtpy$ to the identity fixing the
+partial ends. When moreover $S$ has a higher mark, the set $\enlarged S$ is a marking, and the datum
+pulled back from $\shtpy$ along $\theta$ gives the completing homotopy
+\[
+  \chtpy=\cylmor\theta\colon\relcyl{\enlarged S}\to\relcyl S ,
+\]
+a homotopy from $\vfold\circ\vtp$ to $\theta$ fixing $\enlarged S$
+(Section~\ref{sec:verticaltable-completing}). The identity of $\relcyl S$ is a homotopy from $\beta$
+to $\theta$ fixing $S$. Its values are the canonical cells, and its value at the output $\outp X$
+of a generator $X$ such that $\Phi$ is defined at $(X,S)$ is $\Phi(X,S)$
+(Lemma~\ref{lem:canonical-cell-output}). The chapter replaces it by two
+homotopies placed end to end: the vertical homotopy, from $\beta$ to $\vfold\circ\vtp$, which
+factors through the vertical table, and the completing homotopy, from $\vfold\circ\vtp$ to $\theta$,
+which fixes the larger set $\enlarged S$.
+
+Let $X\in\pgen Tn$ be a generator of $\gext E$, so that $\outp X$ is an $(n+1)$-cell of $\trep T$,
+and let $\xi=\canconj S{\outp X}$. The vertical pair of $(X,S)$ is the pair of cells
+$\bigl(\vunfold(\xi),\vunfold(\theta(\outp X))\bigr)$ of $\trep{\vtab S}$
+(Section~\ref{sec:verticaltable-filler}). A filler $y$ of $(X,S)$ runs from $\xi$ to
+$\theta(\outp X)$, so $\vunfold(y)$ fills the vertical pair. The construction does not use $y$.
+It takes instead an $(n+2)$-cell $w$ of $\trep{\vtab S}$ that fills the vertical pair, and
+$\vfold(w)$ takes the place of $\vhtpy(y)=\vfold(\vunfold(y))$. In the later chapters $w$ is the
+value of $\chi$ at the vertical pair, when that pair is admissible, or the output of a generator of
+arity table $\vtab S$ adjoined to fill it.
+
+\paragraph{One square, read twice.}
+The recursion rests on one lemma about four cells, Lemma~\ref{lem:square} of
+Section~\ref{sec:verticaltable-squares}. Let $Y$ be a model of $\gext E$, $j\ge0$, and let
+\[
+  a\colon A\Rightarrow B,\qquad b\colon A\Rightarrow P,\qquad c\colon P\Rightarrow Q
+\]
+be $(j+1)$-cells of $Y$. The sides $a$ and $b$ leave the common corner $A$, and the third side $c$
+continues $b$. The lemma says that the fourth side
+\[
+  \fourthside cba=(c\whcomp jb)\whcomp j\rev a\colon B\Rightarrow Q
+\]
+closes the square
+\[
+  \begin{array}{ccc}
+    P & \overset{c}{\Longrightarrow} & Q\\[2pt]
+    {\scriptstyle b}\,\Big\Uparrow & & \Big\Uparrow\,{\scriptstyle \fourthside cba}\\[2pt]
+    A & \overset{a}{\Longrightarrow} & B
+  \end{array}
+\]
+and it gives a cell, the cancellation cell of the square, from the composite of the fourth side,
+$a$ and the reversal of $b$ back to $c$. Three sides of a square of cells thus determine the
+fourth. The chapter reads the lemma twice, in both readings with a consistent filler set $\Phi$
+that is defined at the faces of the pair $(\relcyl S,\pends S)$
+(Definitions~\ref{def:consistent-filler-set} and~\ref{def:defined-at-faces}). In both readings
+there is a cell $z$ of $\relcyl S$ such that the corner $A$ is a conjugate of $\vhtpy(z)$ by the
+values of a homotopy: $z$ is the source $\src\mu_v$ of the middle cell at a mark $v$ in
+the first reading, and the canonical conjugate $\xi$ in the second. One side out of $A$ is a
+correction, which runs from $A$ to $z$. The other side out of $A$ is the conjugate of the image under
+the folding map of a cell of $\trep{\vtab S}$, and it runs to a conjugate of $\vhtpy(\theta(y))$,
+where $y$ is the mark $v$ in the first reading and the output $\outp X$ in the second. In the first
+reading the correction is the side $b$ and the other side is $a$; in the second reading the two
+sides exchange their letters.
+
+The first reading takes place at a mark $v$ of the enlarged marking $\enlarged S$, that is, at a
+mark of $S$ of dimension $k>d$ (Section~\ref{sec:verticaltable-straightening}). The straightening
+homotopy is defined by recursion on $k$. When its components at the cells $\mu_u$, for the lowest
+marks $u$, and at the cells $\theta(v')$ and $\mu_{v'}$, for the marks $v'$ of dimension less than
+$k$, are defined, its values give two sides: the conjugated vertical cell $\vconj v$, the
+conjugate of $\vhtpy(\mu_v)$ along $\mu_v$ by these values, and the correction $\vcorr
+v=\dval\shtpy{\src\mu_v}$. The corners
+are
+\[
+  A=\cnjf{\vhtpy(\src\mu_v)}{\dvals\shtpy},\qquad B=\cnjf{\vhtpy(\theta v)}{\dvals\shtpy},\qquad
+  P=\src\mu_v,\qquad Q=\theta(v),
+\]
+where $\cnjf{\vhtpy(y)}{\dvals\shtpy}$ is the conjugate of $\vhtpy(y)$ along $y$ by the values of
+$\shtpy$, relative to the partial ends, and the sides are $a=\vconj v$ and $b=\vcorr v$. The third
+side is the middle cell $c=\mu_v\colon\src\mu_v\Rightarrow\theta(v)$, the value at $v$ of the
+identity of $\relcyl S$; it is
+given. The fourth side is formed. It is the component of the straightening homotopy at $\theta(v)$,
+which is also its value there (Lemma~\ref{lem:pair-values-unfold}(b)), and the completing
+homotopy sends the middle cell of $\relcyl{\enlarged S}$ at $v$ to it:
+\[
+  \dval\shtpy{\theta v}=\fourthside{\mu_v}{\vcorr v}{\vconj v}
+  \colon\cnjf{\vhtpy(\theta v)}{\dvals\shtpy}\Rightarrow\theta(v)
+\]
+(Lemma~\ref{lem:completing-homotopy}). The cancellation cell of the square is the component at
+$\mu_v$. Since $\theta(v)$ is a free face of $\mu_v$, adding the two cells to the subcomplex on which
+the straightening homotopy is known to be compatible is an elementary expansion.
+Lemma~\ref{lem:expansion} shows that a cylinder datum that is compatible on the smaller subcomplex,
+and whose components at $\theta(v)$ and $\mu_v$ are the fourth side and the cancellation cell of the
+square, is compatible at these two cells as well.
+
+The second reading takes place at the output $\outp X$
+(Section~\ref{sec:verticaltable-filler}). Suppose that $S$ has a higher mark, that $\Phi$ is defined
+at $(X,\enlarged S)$, and that $\xi$ lies outside the partial ends. When $\xi$ lies in the partial
+ends, the side $a$ below is replaced by the identity cell of $\xi$; when $S$ has no higher mark,
+the side $c$ is replaced by the identity cell of $\theta(\outp X)$. Write
+$\cnj z{\dvals\chtpy}{\outp X}{n+1}$ for the conjugate of a cell $z$ along $\outp X$ by the values of
+the completing homotopy, relative to $\tgensub{\enlarged S}$. The corners are
+\[
+  A=\cnj{\vhtpy(\xi)}{\dvals\chtpy}{\outp X}{n+1},\qquad B=\xi,\qquad
+  P=\cnj{\vfold(\vtp(\outp X))}{\dvals\chtpy}{\outp X}{n+1},\qquad Q=\theta(\outp X).
+\]
+The side $a$ is the value $\dval\shtpy\xi$ of the straightening homotopy at $\xi$, and the side $b$
+is the conjugate of $\vfold(w)$ along $\outp X$ by the values of $\chtpy$. The third side is the
+value of the completing homotopy at the output,
+\[
+  c=\dval\chtpy{\outp X}=\chtpy\bigl(\Phi(X,\enlarged S)\bigr)\colon P\Rightarrow\theta(\outp X).
+\]
+It is given by the filler of $X$ at the enlarged marking, that is, by the recursion on markings.
+The fourth side is formed, and it is the filler through $w$:
+\[
+  \fthrough\Phi XSw=\fourthside cba\colon\xi\Rightarrow\theta(\outp X)
+\]
+(Definition~\ref{def:filler-through}). The definition forms the sides $b$ and $c$ with the values of
+the straightening homotopy at the cells $\theta(y)$, which are the values of the completing homotopy
+at the cells $y$ (Lemma~\ref{lem:completing-homotopy}(c)), so that it needs no hypothesis on
+$\Phi$.
+
+The two readings exchange what is given and what is formed. At a mark $v$, the value of the identity
+of $\relcyl S$, the middle cell $\mu_v$, is given, and the image under the completing homotopy of
+the middle cell of $\relcyl{\enlarged S}$ at $v$ is formed. At the output $\outp X$, the value of
+the completing homotopy is given, by the recursion on markings, and the value of the identity of
+$\relcyl S$, the filler, is formed.
+Remark~\ref{rem:square-recursion} returns to this at the end of the chapter.
+
+\paragraph{The order of the sections.}
+Section~\ref{sec:verticaltable-table} constructs the vertical table, its vertical disks and its
+bottom; it is combinatorics of tables. Section~\ref{sec:verticaltable-folding} constructs the top,
+the return paths and the folding map, and Section~\ref{sec:verticaltable-vertical} the vertical
+datum, the unfolding map and the vertical homotopy.
+Section~\ref{sec:verticaltable-squares} defines the cancellation cells and states the square lemma.
+Section~\ref{sec:verticaltable-straightening} extends cylinder data over elementary expansions and
+constructs the straightening homotopy; this is the first reading.
+Section~\ref{sec:verticaltable-completing} constructs the completing homotopy and computes its
+components and values, and Section~\ref{sec:verticaltable-filler} defines the vertical pair and the
+filler through $w$, and proves that it is a filler; this is the second reading.
+
+\paragraph{Conventions.}
+First, every lowest mark has a return path, an identity cell when it is a main disk, and the
+extended chain path of the first chain cell of a chain is its identity cell. So one formula treats
+every lowest mark, in the folding map, in the vertical datum, in the vertical homotopy and in the
+straightening homotopy. Second, the correction at a mark $v$
+is left out exactly when $\src\mu_v$ lies in the partial ends, as the conjugates of
+Chapter~\ref{ch:relcylinders} leave out factors over a subcomplex. At the output, the value
+of the straightening homotopy at $\xi$ and the value of the completing homotopy are replaced by
+identity cells when they are
+not defined, so that the filler through $w$ is given by one formula. Third, in the formalization every
+construction of the chapter except the completing homotopy, in particular the straightening
+homotopy and the filler through $w$, is a definition that takes no hypotheses on the filler set and
+no gluing hypotheses; the constructions made from the top take the hypothesis that the generators of
+$\gext A$ have the dimension property, under which the top is a morphism of models. Values are read
+as partially defined cells, with identity cells where no value
+is defined, and the properties are proved afterwards under the hypotheses that they need. The
+completing homotopy is a lift out of a relative cylinder and needs
+a compatible datum, so it is defined under the hypotheses of
+Proposition~\ref{prop:straightening} and for a marking with a higher mark
+(Remark~\ref{rem:completing-homotopy}); the filler through $w$
+uses the values of the straightening homotopy instead. Later
+chapters use this when they define filler sets by recursion and prove their consistency afterwards.
+Fourth, the straightening homotopy is a cylinder datum for a pair and the completing homotopy is the
+morphism $\cylmor\theta$ of a pulled-back datum; the cylinder of the pair
+$(\relcyl S,\pends S)$ is not constructed. Fifth, the filler through $w$ takes an arbitrary cell
+$w$ of $\trep{\vtab S}$, not only the output of a generator. Finally, the constructions of the
+chapter compose a $(j+1)$-cell $m$ with a cell $x$ in the form
+$m\whcomp jx$, applying $m$ after $x$, with two exceptions, both of the form $x\whcomp jm$: the right
+factor of each step of a conjugate (Definition~\ref{def:conjugate-step}), and the last composite in
+the sources of the cancellation cells formed from three cells and of the cancellation cells of
+squares, which follow the same pattern.

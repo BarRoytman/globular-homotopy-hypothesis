@@ -4,4 +4,6 @@
 /main.fls
 /main.log
 /main.synctex.gz
-/main.toc
+/main.toc/main.out
+/main.xdv
+/lean/.lake/

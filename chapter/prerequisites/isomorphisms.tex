@@ -1,0 +1,295 @@
+\section{Isomorphisms}
+\label{sec:isomorphisms}
+
+\begin{definition}[Isomorphism]
+  \label{def:iso}
+  \lean{HomotopyHypothesis.CategoryTheory.Iso}
+  \leanok
+  \uses{def:category}
+  Let $X$ and $Y$ be objects of a category $\cat C$. An \emph{isomorphism}
+  $e \colon X \iso Y$ consists of a morphism $e \colon X \to Y$, its
+  \emph{forward morphism}, and a morphism $e^{-1} \colon Y \to X$, its
+  \emph{inverse morphism}, such that $e^{-1} \circ e = \id_X$ and
+  $e \circ e^{-1} = \id_Y$. An isomorphism and its forward morphism are
+  denoted by the same letter.
+\end{definition}
+
+\begin{definition}[Identity, inverse and composite isomorphisms]
+  \label{def:iso-ops}
+  \lean{HomotopyHypothesis.CategoryTheory.Iso.refl, HomotopyHypothesis.CategoryTheory.Iso.symm, HomotopyHypothesis.CategoryTheory.Iso.trans}
+  \leanok
+  \uses{def:iso}
+  Let $\cat C$ be a category. For an object $X$, the \emph{identity
+  isomorphism} $\id_X \colon X \iso X$ has forward and inverse morphism
+  $\id_X$. For an isomorphism $e \colon X \iso Y$, the \emph{inverse
+  isomorphism} $e^{-1} \colon Y \iso X$ has forward morphism $e^{-1}$ and
+  inverse morphism $e$. For isomorphisms $e \colon X \iso Y$ and
+  $e' \colon Y \iso Z$, the \emph{composite isomorphism}
+  $e' \circ e \colon X \iso Z$ has forward morphism $e' \circ e$ and inverse
+  morphism $e^{-1} \circ {e'}^{-1}$.
+\end{definition}
+
+\begin{lemma}[An isomorphism is determined by its forward morphism]
+  \label{lem:iso-ext}
+  \lean{HomotopyHypothesis.CategoryTheory.Iso.ext}
+  \leanok
+  \uses{def:iso}
+  Let $e, e' \colon X \iso Y$ be isomorphisms in a category $\cat C$ with the
+  same forward morphism. Then $e = e'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:iso}
+  \leanok
+  Write $f$ for the common forward morphism. Using
+  $f \circ {e'}^{-1} = \id_Y$ for $e'$ and then $e^{-1} \circ f = \id_X$ for
+  $e$ (Definition~\ref{def:iso}),
+  \[
+    e^{-1} = e^{-1} \circ \id_Y = e^{-1} \circ (f \circ {e'}^{-1})
+    = (e^{-1} \circ f) \circ {e'}^{-1} = \id_X \circ {e'}^{-1} = {e'}^{-1}.
+  \]
+  The two equations of an isomorphism are properties of its morphisms, so
+  $e = e'$.
+\end{proof}
+
+\begin{lemma}[A left inverse of an isomorphism is its inverse]
+  \label{lem:iso-inv-unique}
+  \lean{HomotopyHypothesis.CategoryTheory.Iso.inv_eq_of_comp}
+  \leanok
+  \uses{def:iso}
+  Let $e \colon X \iso Y$ be an isomorphism in a category $\cat C$ and
+  $m \colon Y \to X$ a morphism with $m \circ e = \id_X$. Then $e^{-1} = m$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:iso}
+  \leanok
+  Using $e \circ e^{-1} = \id_Y$ (Definition~\ref{def:iso}),
+  $e^{-1} = \id_X \circ e^{-1} = (m \circ e) \circ e^{-1}
+  = m \circ (e \circ e^{-1}) = m \circ \id_Y = m$.
+\end{proof}
+
+\begin{lemma}[Cancelling an isomorphism]
+  \label{lem:iso-cancel}
+  \lean{HomotopyHypothesis.CategoryTheory.Iso.eq_inv_comp}
+  \leanok
+  \uses{def:iso}
+  Let $e \colon X \iso Y$ be an isomorphism in a category $\cat C$, and let
+  $u \colon Z \to X$ and $v \colon Z \to Y$ be morphisms with $e \circ u = v$.
+  Then $u = e^{-1} \circ v$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:iso}
+  \leanok
+  Using $e^{-1} \circ e = \id_X$ (Definition~\ref{def:iso}),
+  $u = \id_X \circ u = (e^{-1} \circ e) \circ u = e^{-1} \circ (e \circ u)
+  = e^{-1} \circ v$.
+\end{proof}
+
+\begin{lemma}[Cancelling an isomorphism on the right]
+  \label{lem:iso-cancel-right}
+  \lean{HomotopyHypothesis.CategoryTheory.Iso.cancel_hom}
+  \leanok
+  \uses{def:iso}
+  Let $e \colon X \iso Y$ be an isomorphism in a category $\cat C$, and let
+  $f, g \colon Y \to Z$ be morphisms with $f \circ e = g \circ e$. Then
+  $f = g$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:iso}
+  \leanok
+  Using $e \circ e^{-1} = \id_Y$ (Definition~\ref{def:iso}) and
+  associativity,
+  $f = f \circ (e \circ e^{-1}) = (f \circ e) \circ e^{-1}
+  = (g \circ e) \circ e^{-1} = g \circ (e \circ e^{-1}) = g$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:iso-data}
+  In Definition~\ref{def:iso} the inverse morphism is part of the data of an
+  isomorphism, not a property of its forward morphism. By
+  Lemma~\ref{lem:iso-ext} it is determined by the forward morphism, so an
+  isomorphism $X \iso Y$ amounts to a morphism $X \to Y$ that has a two-sided
+  inverse, as in the textbook definition. Keeping the inverse as data makes it
+  available without the axiom of choice, which extracting it from an
+  existence statement would require.
+\end{remark}
+
+\begin{definition}[Image of an isomorphism under a functor]
+  \label{def:map-iso}
+  \lean{HomotopyHypothesis.CategoryTheory.Functor.mapIso}
+  \leanok
+  \uses{def:iso, def:functor}
+  Let $F \colon \cat C \to \cat D$ be a functor and $e \colon X \iso Y$ an
+  isomorphism in $\cat C$. The isomorphism $F(e) \colon F(X) \iso F(Y)$ has
+  forward morphism $F(e)$ and inverse morphism $F(e^{-1})$.
+\end{definition}
+
+\begin{definition}[Natural isomorphism]
+  \label{def:nat-iso}
+  \lean{HomotopyHypothesis.CategoryTheory.NatIso}
+  \leanok
+  \uses{def:iso, def:functor}
+  Let $F, G \colon \cat C \to \cat D$ be functors. A \emph{natural
+  isomorphism} $\alpha \colon F \iso G$ consists of an isomorphism
+  $\alpha_X \colon F(X) \iso G(X)$ in $\cat D$ for every object $X$ of
+  $\cat C$, the \emph{component} of $\alpha$ at $X$, such that the forward
+  morphisms satisfy $\alpha_Y \circ F(f) = G(f) \circ \alpha_X$ for every
+  morphism $f \colon X \to Y$ of $\cat C$.
+\end{definition}
+
+\begin{definition}[Identity, inverse and composite natural isomorphisms]
+  \label{def:nat-iso-ops}
+  \lean{HomotopyHypothesis.CategoryTheory.NatIso.refl, HomotopyHypothesis.CategoryTheory.NatIso.symm, HomotopyHypothesis.CategoryTheory.NatIso.trans}
+  \leanok
+  \uses{def:nat-iso, def:iso-ops}
+  Let $F, G, H \colon \cat C \to \cat D$ be functors. The \emph{identity}
+  $\id_F \colon F \iso F$ has as components the identity isomorphisms
+  $\id_{F(X)}$. For a natural isomorphism $\alpha \colon F \iso G$, the
+  \emph{inverse} $\alpha^{-1} \colon G \iso F$ has as components the inverse
+  isomorphisms $(\alpha_X)^{-1}$. For natural isomorphisms
+  $\alpha \colon F \iso G$ and $\beta \colon G \iso H$, the \emph{composite}
+  $\beta \circ \alpha \colon F \iso H$ has as components the composite
+  isomorphisms $\beta_X \circ \alpha_X$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:nat-iso, def:iso, def:iso-ops}
+  \leanok
+  The three families of isomorphisms satisfy the naturality condition of
+  Definition~\ref{def:nat-iso}. Let $f \colon X \to Y$ be a morphism of
+  $\cat C$; the forward morphisms of the components are those of
+  Definition~\ref{def:iso-ops}.
+
+  Identity. By the unit laws of $\cat D$,
+  $\id_{F(Y)} \circ F(f) = F(f) = F(f) \circ \id_{F(X)}$.
+
+  Inverse. The forward morphisms of the components of $\alpha^{-1}$ are the
+  inverse morphisms $\alpha_X^{-1}$. Composing the naturality equation
+  $\alpha_Y \circ F(f) = G(f) \circ \alpha_X$ with $\alpha_Y^{-1}$ on the
+  left and with $\alpha_X^{-1}$ on the right, and using
+  $\alpha_Y^{-1} \circ \alpha_Y = \id_{F(Y)}$ and
+  $\alpha_X \circ \alpha_X^{-1} = \id_{G(X)}$ (Definition~\ref{def:iso}),
+  gives $F(f) \circ \alpha_X^{-1} = \alpha_Y^{-1} \circ G(f)$, the naturality
+  condition of $\alpha^{-1}$.
+
+  Composite. By associativity and the naturality of $\alpha$ and of $\beta$,
+  $(\beta_Y \circ \alpha_Y) \circ F(f) = \beta_Y \circ G(f) \circ \alpha_X
+  = H(f) \circ (\beta_X \circ \alpha_X)$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:nat-iso}
+  Definition~\ref{def:nat-iso} imposes naturality on the forward morphisms
+  only. The inverse morphisms are then natural as well, since they are the
+  forward morphisms of the components of the inverse $\alpha^{-1}$ of
+  Definition~\ref{def:nat-iso-ops}.
+  The forward morphisms of a natural isomorphism $\alpha \colon F \iso G$ are
+  the components of a natural transformation $F \natto G$ in the sense of
+  Definition~\ref{def:nat-trans}. The formalization does not name this
+  transformation, and does not define natural isomorphisms as natural
+  transformations with an inverse.
+\end{remark}
+
+\begin{lemma}[Natural isomorphisms are determined by their forward morphisms]
+  \label{lem:nat-iso-ext}
+  \lean{HomotopyHypothesis.CategoryTheory.NatIso.ext}
+  \leanok
+  \uses{def:nat-iso}
+  Let $\alpha, \beta \colon F \iso G$ be natural isomorphisms between functors
+  $F, G \colon \cat C \to \cat D$ such that, for every object $X$ of $\cat C$,
+  the components $\alpha_X$ and $\beta_X$ have the same forward morphism. Then
+  $\alpha = \beta$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:iso-ext}
+  \leanok
+  By Lemma~\ref{lem:iso-ext}, applied at each object $X$, the isomorphisms
+  $\alpha_X$ and $\beta_X$ are equal. The naturality condition is a property
+  of the family of components, so $\alpha = \beta$.
+\end{proof}
+
+\begin{definition}[Whiskering]
+  \label{def:whiskering}
+  \lean{HomotopyHypothesis.CategoryTheory.NatIso.whiskerRight, HomotopyHypothesis.CategoryTheory.NatIso.whiskerLeft}
+  \leanok
+  \uses{def:nat-iso, def:map-iso, def:functor}
+  Let $F, G \colon \cat C \to \cat D$ be functors and $\alpha \colon F \iso G$
+  a natural isomorphism. For a functor $K \colon \cat C' \to \cat C$, the
+  natural isomorphism $\whiskR{\alpha}{K} \colon F \circ K \iso G \circ K$ has
+  components $(\whiskR{\alpha}{K})_X = \alpha_{K(X)}$. For a functor
+  $K \colon \cat D \to \cat E$, the natural isomorphism
+  $\whiskL{K}{\alpha} \colon K \circ F \iso K \circ G$ has components
+  $(\whiskL{K}{\alpha})_X = K(\alpha_X)$, the images of the components of
+  $\alpha$ under $K$ in the sense of Definition~\ref{def:map-iso}.
+\end{definition}
+
+\begin{definition}[Conjugating a functor by isomorphisms]
+  \label{def:conj-functor}
+  \lean{HomotopyHypothesis.CategoryTheory.conjFunctor, HomotopyHypothesis.CategoryTheory.conjNatIso}
+  \leanok
+  \uses{def:small-category, def:functor, def:nat-iso}
+  Let $\cat A$ and $\cat B$ be small categories, $M \colon \cat A \to \cat B$
+  a functor, $m$ a map from $\Ob\cat A$ to $\Ob\cat B$, and
+  $\kappa_a \colon M(a) \iso m(a)$ an isomorphism of $\cat B$ for every object
+  $a$ of $\cat A$. The \emph{conjugate} of $M$ by $\kappa$ is the functor
+  $\conjfun{M}{\kappa} \colon \cat A \to \cat B$ with
+  $\conjfun{M}{\kappa}(a) = m(a)$ for every object $a$ and
+  \[
+    \conjfun{M}{\kappa}(f) = \kappa_{a'} \circ M(f) \circ \kappa_a^{-1}
+  \]
+  for every morphism $f \colon a \to a'$. The isomorphisms $\kappa_a$ are the
+  components of a natural isomorphism $\kappa \colon M \iso \conjfun{M}{\kappa}$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:functor, def:nat-iso, def:iso}
+  \leanok
+  First, $\conjfun{M}{\kappa}$ is a functor (Definition~\ref{def:functor}).
+  At an identity, $\kappa_a \circ M(\id_a) \circ \kappa_a^{-1}
+  = \kappa_a \circ \kappa_a^{-1} = \id_{m(a)}$. At a composite $g \circ f$ of
+  $f \colon a \to a'$ and $g \colon a' \to a''$, the image $M(g \circ f)$ is
+  $M(g) \circ M(f)$, and in
+  $(\kappa_{a''} \circ M(g) \circ \kappa_{a'}^{-1}) \circ
+  (\kappa_{a'} \circ M(f) \circ \kappa_a^{-1})$ the middle factor
+  $\kappa_{a'}^{-1} \circ \kappa_{a'}$ is $\id_{M(a')}$
+  (Definition~\ref{def:iso}). Second, naturality of $\kappa$
+  (Definition~\ref{def:nat-iso}) at $f \colon a \to a'$ is the equation
+  $\kappa_{a'} \circ M(f)
+  = (\kappa_{a'} \circ M(f) \circ \kappa_a^{-1}) \circ \kappa_a$, which holds
+  because $\kappa_a^{-1} \circ \kappa_a = \id_{M(a)}$.
+\end{proof}
+
+\begin{remark}[Transport along equations between objects]
+  \label{rem:transport}
+  In the formalization, an equation $X = Y$ between objects of a category
+  that does not hold by definition does not turn a morphism out of $X$ into a
+  morphism out of $Y$. Such equations are accounted for by the transport
+  morphisms of Definition~\ref{def:transport}. There the transport morphism
+  of a proof $h$ of $X = Y$ is defined by case analysis on $h$, to be $\id_X$
+  when $h$ is the proof by reflexivity. A proof of $X = Y$ also determines an
+  isomorphism $X \iso Y$ whose forward and inverse morphisms are the
+  transport morphisms of $X = Y$ and $Y = X$. The laws of this calculus, such
+  as the facts that transport morphisms compose to transport morphisms, that
+  transport commutes with composition and with functors, and that transport
+  along a proof by reflexivity is the identity, are proved by case analysis
+  on the equations. Two facts about functors $G, H \colon \cat C \to \cat D$
+  with $G = H$ are used in the later chapters. The first, used in
+  Chapters~\ref{ch:globular} and~\ref{ch:cellular}, is that $G(X) = H(X)$ for
+  every object $X$ of $\cat C$. The second, used in
+  Chapter~\ref{ch:globular}, is that $t_Y \circ G(f) = H(f) \circ t_X$ for
+  every morphism $f \colon X \to Y$ of $\cat C$, where
+  $t_X \colon G(X) \to H(X)$ is the transport morphism of the equation
+  $G(X) = H(X)$.
+
+  On paper every transport morphism is an identity, and statements in this
+  blueprint are written as if the equations involved held by definition.
+  Transport occurs in the second version of Lemma~\ref{lem:functor-ext}
+  (Remark~\ref{rem:functor-ext}) and, in the later chapters, wherever an
+  equation between functors identifies objects that are not equal by
+  definition, such as the condition that a morphism of globular extensions
+  commute with the functors from the globes.
+\end{remark}

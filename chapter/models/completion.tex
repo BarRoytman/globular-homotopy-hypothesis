@@ -1,0 +1,692 @@
+% Lean: HomotopyHypothesis/Models/{Nerve,CompletionFormal,CompletionAttach,CompletionGenerated,
+% CompletionComplex}.lean; headlines in Models/Main.lean.
+\section{Models of a completion}
+\label{sec:models-completion}
+
+Throughout this section $\Theta$ is a globular completion
+(Definition~\ref{def:completion}) with functor $\incl\colon\Glob\to\Theta$,
+unless a statement says otherwise, and the notation of
+Sections~\ref{sec:models-attaching}, \ref{sec:models-complexes}
+and~\ref{sec:models-existence} is in force: $\modcells Y$ is the set of cells
+of all dimensions of a presheaf $Y$, and $\modfcpsh XK$ is the presheaf $X$
+with formal cells adjoined along cell data $K$.
+
+The section proves that attaching cells to a model of $\Theta$ adds exactly the
+attached cells. Let $i\colon X\to X'$ attach cells $c_a$ to a model $X$ of
+$\Theta$ along cell data $K$. Then $i$ is injective at every object, no $c_a$
+is the image of a cell of $X$, distinct indices give distinct cells
+(Theorem~\ref{thm:completion-attach-injective}), and every cell of $X'$ is the
+image of a cell of $X$ or one of the $c_a$
+(Theorem~\ref{thm:completion-attach-generated}). For a relative cell complex,
+every leg of a presentation is injective at every object
+(Theorem~\ref{thm:completion-complex-injective}), and every cell of the target
+is exactly one base cell or one attached cell
+(Theorem~\ref{thm:completion-complex-cells}).
+
+The route has three parts. First, in a completion the cells of a globular sum
+are the cells of its table (Theorem~\ref{thm:completion-table-cells}), so the
+nerve of every globular set is a model (Theorem~\ref{thm:nerve-model}). Second,
+an attachment is tested against one model, the nerve of the globular set of
+cells of $\modfcpsh XK$ (Lemma~\ref{lem:completion-attach-test}). At the globes
+of a completion, what a morphism carries a boundary datum to is unique, and
+the identity of a globe carries nothing
+(Lemmas~\ref{lem:completion-carries-unique}
+and~\ref{lem:completion-carries-id}); so the morphism $X\to\modfcpsh XK$ is
+injective on cells and the formal cells are new and pairwise distinct
+(Lemma~\ref{lem:completion-formal-cells}), and the test transfers this to the
+attachment. Third, the base cells and the attached cells generate a submodel,
+and the universal property of the attachment retracts $X'$ onto it
+(Theorem~\ref{thm:completion-attach-generated}). The statements for relative
+cell complexes follow by induction on the stage.
+
+Every statement is about models of $\Theta$. Globular sets appear only in the
+nerve, the test model of the second part. No equivalence between the models of
+a completion and globular sets is shown here, and none of the results uses
+one; Theorem~\ref{thm:completion-models-globular-sets} shows later that
+restriction to the globes, the functor $X\mapsto\psres\incl X$ from the models
+of $\Theta$ to globular sets, is one.
+
+\begin{definition}[The nerve of a globular set]
+  \label{def:nerve}
+  \lean{HomotopyHypothesis.Model.nerve}
+  \leanok
+  \uses{def:globular-set, def:globular-extension, def:presheaf-restrict-along,
+    def:representable, def:presheaf-hom, def:presheaf}
+  Let $\gext E$ be a globular extension and $W$ a globular set. For an object $b$
+  of $\gext E$, the restriction $\psres\incl{\yon(b)}$ of the representable
+  presheaf $\yon(b)$ along $\incl$ (Definition~\ref{def:presheaf-restrict-along})
+  is the \emph{globular set of cells} of $b$. The \emph{nerve}
+  $\nerve{\gext E}W$ of $W$ is the presheaf on $\gext E$ whose set at an
+  object $b$ is the set of morphisms of globular sets
+  $\psres\incl{\yon(b)}\to W$, and whose restriction along a morphism
+  $g\colon a\to b$ of $\gext E$ sends $\varphi$ to the composite
+  $\varphi\circ\psres\incl{\yon(g)}$, where
+  $\psres\incl{\yon(g)}\colon\psres\incl{\yon(a)}\to\psres\incl{\yon(b)}$ is
+  $h\mapsto g\circ h$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:presheaf, def:category, lem:presheaf-hom-ext}
+  \leanok
+  The construction is well defined. Each of the two laws of a presheaf
+  (Definition~\ref{def:presheaf}) is an equation between morphisms of
+  globular sets into $W$, so by Lemma~\ref{lem:presheaf-hom-ext} it suffices
+  to check it at every cell $h$. There it holds because restriction along the
+  identity of $b$ is precomposition with $h\mapsto\id_b\circ h=h$, and
+  restriction along a composite is precomposition with
+  $h\mapsto(g\circ g')\circ h=g\circ(g'\circ h)$: the unit and associativity
+  laws of $\gext E$ (Definition~\ref{def:category}).
+\end{proof}
+
+The set of $n$-cells of the globular set of cells $\psres\incl{\yon(b)}$ is
+$\yon(b)(\incl(\D n))=\Hom_{\gext E}(\incl(\D n),b)$, the set
+$\Cells{\gext E}nb$ of $n$-cells of $\gext E$ at $b$
+(Definition~\ref{def:cell}), and its restriction along a morphism
+$f\colon\D m\to\D n$ of $\Glob$ is $h\mapsto h\circ\incl(f)$.
+
+\begin{definition}[The unit of the nerve]
+  \label{def:nerve-unit}
+  \lean{HomotopyHypothesis.Model.nerveUnit}
+  \leanok
+  \uses{def:nerve, def:presheaf-restrict-along, def:presheaf-hom}
+  Let $\gext E$ be a globular extension and $P$ a presheaf on $\gext E$. The
+  \emph{unit} of the nerve at $P$ is the morphism of presheaves
+  $\nerveunit P\colon P\to\nerve{\gext E}{\psres\incl P}$ that sends $p\in P(b)$
+  to the morphism of globular sets $\psres\incl{\yon(b)}\to\psres\incl P$,
+  $h\mapsto\modres hp$, which sends an $n$-cell $h\colon\incl(\D n)\to b$ of
+  $\gext E$ at $b$ to the restriction of $p$ along $h$, an $n$-cell of $P$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:presheaf, def:presheaf-hom, lem:presheaf-hom-ext}
+  \leanok
+  The construction is well defined. The map $h\mapsto\modres hp$ is natural in
+  the dimension by the composition law
+  $\modres{(g\circ h)}p=\modres h{(\modres gp)}$ of $P$
+  (Definition~\ref{def:presheaf}). The map $p\mapsto(h\mapsto\modres hp)$ is
+  natural in $b$ (Definition~\ref{def:presheaf-hom}): for $g\colon a\to b$,
+  naturality at $g$ is an equation between morphisms of globular sets
+  $\psres\incl{\yon(a)}\to\psres\incl P$, which holds by
+  Lemma~\ref{lem:presheaf-hom-ext} because it holds at every cell $h$, by the
+  same composition law.
+\end{proof}
+
+\begin{lemma}[The unit of the nerve is injective on cells]
+  \label{lem:nerve-unit-injective}
+  \lean{HomotopyHypothesis.Model.nerveUnit_injective_globe}
+  \leanok
+  \uses{def:nerve-unit, def:presheaf-cell}
+  Let $\gext E$ be a globular extension and $P$ a presheaf on $\gext E$. For
+  every $n\ge0$ the map
+  $\nerveunit P\colon\modcell Pn\to\modcell{\nerve{\gext E}{\psres\incl P}}n$
+  is injective.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:nerve-unit, def:presheaf}
+  \leanok
+  The value of $\nerveunit P(p)$ at the identity $n$-cell
+  $\id_{\incl(\D n)}$ is $\modres{\id}p=p$ (Definitions~\ref{def:nerve-unit}
+  and~\ref{def:presheaf}), so $\nerveunit P(p)$ determines $p$.
+\end{proof}
+
+\begin{theorem}[Over a completion, the nerve of a globular set is a model]
+  \label{thm:nerve-model}
+  \lean{HomotopyHypothesis.Model.isModel_nerve_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:nerve, def:model, def:globular-set}
+  Let $\Theta$ be a globular completion and $W$ a globular set. Then the nerve
+  $\nerve\Theta W$ is a model of $\Theta$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:model, def:compatible-family, def:table-cells,
+    thm:completion-table-cells, lem:table-cell-map-restrict,
+    cor:completion-globes-full, def:table-cell-map, lem:presheaf-hom-ext}
+  \leanok
+  Let $T$ be a table, $c$ a colimit cocone under $\incl\circ\diag T$ in
+  $\Theta$ with vertex $Z$ and legs $c_v$, and $s=(s_v)_v$ a compatible family
+  over it in $\nerve\Theta W$ (Definitions~\ref{def:model}
+  and~\ref{def:compatible-family}). The proof runs in three steps.
+
+  Step~1: the family, read on the cells of $T$. For $n\ge0$, the map
+  $\sigma\colon\gs T_n\to W_n$, $\thzcl vy\mapsto s_v(\incl(y))$, is well
+  defined: for an edge $e\colon v\to v'$ of the zigzag, compatibility gives
+  $s_v=\modres{\incl(\diag T(e))}{s_{v'}}$, so
+  $s_v(\incl(y))=s_{v'}(\incl(\diag T(e)\circ y))$, which respects the gluing of
+  Definition~\ref{def:table-cells}. It is natural in the dimension, by the
+  naturality of each morphism of globular sets $s_v$.
+
+  Step~2: the amalgamation. By Theorem~\ref{thm:completion-table-cells}, every
+  $n$-cell $h$ of $\Theta$ at $Z$ is $\tblcell c(x)$ for exactly one
+  $x\in\gs T_n$; put $u(h)=\sigma(x)$. This is a morphism of globular sets
+  $\psres\incl{\yon(Z)}\to W$: for $f\colon\D m\to\D n$, the cell
+  $h\circ\incl(f)$ is $\tblcell c(\gs T(f)(x))$, by
+  Lemma~\ref{lem:table-cell-map-restrict}, and $\sigma$ is natural. Its
+  restriction along each leg $c_v$ is $s_v$: every cell of the globe
+  $\incl(\D{T(v)})$ of $\Theta$ is $\incl(y)$ for a morphism of globes $y$
+  (Corollary~\ref{cor:completion-globes-full}), and
+  $c_v\circ\incl(y)=\tblcell c\thzcl vy$ (Definition~\ref{def:table-cell-map}),
+  at which $u$ takes the value $\sigma\thzcl vy=s_v(\incl(y))$. So the
+  restriction of $u$ along $c_v$ and $s_v$ agree at every cell, and they are
+  equal by Lemma~\ref{lem:presheaf-hom-ext}.
+
+  Step~3: uniqueness. If $u'\in\nerve\Theta W(Z)$ restricts along every leg
+  $c_v$ to $s_v$, then at a cell $h=\tblcell c\thzcl vy=c_v\circ\incl(y)$ of
+  $Z$, which is every cell by Theorem~\ref{thm:completion-table-cells},
+  $u'(h)=(\modres{c_v}{u'})(\incl(y))=s_v(\incl(y))=u(h)$. Hence $u'=u$, by
+  Lemma~\ref{lem:presheaf-hom-ext}.
+\end{proof}
+
+\begin{lemma}[At the globes of a completion, carrying is unique]
+  \label{lem:completion-carries-unique}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.Bdry.restrictsTo_unique_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:bdry-carries, def:presheaf-bdry}
+  Let $\Theta$ be a globular completion, $X$ a presheaf on $\Theta$, $m,n\ge0$,
+  $\beta\in\Bd Xn$, $f\colon\incl(\D m)\to\incl(\D n)$ a morphism of $\Theta$
+  and $x,x'\in X(\incl(\D m))$. If $\modcarries f\beta x$ and
+  $\modcarries f\beta{x'}$, then $x=x'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:bdry-carries, cor:completion-globes-full,
+    lem:globe-top-face-cancel, lem:presheaf-pair-globular}
+  \leanok
+  By cases on $n$. For $n=0$ no morphism carries $\beta$
+  (Definition~\ref{def:bdry-carries}). Let $n=k+1$, and write
+  $f=\incl(\varepsilon_{k,k+1})\circ g$ with $x=\modres g{\beta_\varepsilon}$
+  and $f=\incl(\varepsilon'_{k,k+1})\circ g'$ with
+  $x'=\modres{g'}{\beta_{\varepsilon'}}$. By
+  Corollary~\ref{cor:completion-globes-full}, $g=\incl(\psi)$ and
+  $g'=\incl(\psi')$ for morphisms of globes $\psi,\psi'\colon\D m\to\D k$, and
+  $\varepsilon_{k,k+1}\circ\psi=\varepsilon'_{k,k+1}\circ\psi'$, since $\incl$
+  is injective on morphisms of globes. By Lemma~\ref{lem:globe-top-face-cancel},
+  $\psi=\psi'$, and $\varepsilon=\varepsilon'$ or $m<k$. If
+  $\varepsilon=\varepsilon'$, then $x=x'$. If $m<k$, then
+  $\modres\psi{\beta_\varepsilon}=\modres\psi{\beta_{\varepsilon'}}$ by
+  part~(2) of Lemma~\ref{lem:presheaf-pair-globular}, $\beta$ being a parallel
+  pair of $k$-cells; again $x=x'$.
+\end{proof}
+
+\begin{lemma}[In a completion, the identity of a globe carries nothing]
+  \label{lem:completion-carries-id}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.Bdry.not_restrictsTo_id_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:bdry-carries, def:presheaf-bdry}
+  Let $\Theta$ be a globular completion, $X$ a presheaf on $\Theta$, $n\ge0$,
+  $\beta\in\Bd Xn$ and $x\in X(\incl(\D n))$. The identity of $\incl(\D n)$
+  does not carry $\beta$ to $x$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:bdry-carries, cor:completion-globes-full, lem:globe-hom-descend}
+  \leanok
+  For $n=0$ no morphism carries $\beta$ (Definition~\ref{def:bdry-carries}). For
+  $n=k+1$, the identity would be $\incl(\varepsilon_{k,k+1})\circ g$ for a
+  label $\varepsilon$ and a morphism $g\colon\incl(\D{k+1})\to\incl(\D k)$, and
+  $g=\incl(\psi)$ for a morphism of globes $\psi\colon\D{k+1}\to\D k$ by
+  Corollary~\ref{cor:completion-globes-full}. There is no such morphism
+  (Lemma~\ref{lem:globe-hom-descend}).
+\end{proof}
+
+\begin{lemma}[In a completion, a cell of a globe is its identity or carries a boundary datum]
+  \label{lem:completion-carries-cases}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.Bdry.restrictsTo_or_eq_id_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:bdry-carries, def:presheaf-bdry}
+  Let $\Theta$ be a globular completion, $X$ a presheaf on $\Theta$, $m,n\ge0$,
+  $\beta\in\Bd Xn$ and $h\colon\incl(\D m)\to\incl(\D n)$ a morphism of
+  $\Theta$. Then either $m=n$ and $h$ is the identity of $\incl(\D n)$, or $h$
+  carries $\beta$ to some $x\in X(\incl(\D m))$.
+\end{lemma}
+
+\begin{proof}
+  \uses{cor:completion-globes-full, def:globe-morphisms, lem:globe-hom,
+    lem:globe-top-face-factor, def:bdry-carries}
+  \leanok
+  By Corollary~\ref{cor:completion-globes-full}, $h=\incl(\varphi)$ for a
+  morphism of globes $\varphi\colon\D m\to\D n$. By cases on $n$. For $n=0$:
+  there is no morphism $\D{m}\to\D 0$ for $m>0$
+  (Definition~\ref{def:globe-morphisms}), so $m=0$, and then $\varphi$ is the
+  identity of $\D 0$ (Lemma~\ref{lem:globe-hom}) and $h$ is the identity. For
+  $n=k+1$: by Lemma~\ref{lem:globe-top-face-factor}, either $m=k+1$ and
+  $\varphi$ is the identity, so that $h$ is the identity, or
+  $\varphi=\varepsilon_{k,k+1}\circ\psi$ for a label $\varepsilon$ and a
+  morphism $\psi\colon\D m\to\D k$; in the second case
+  $h=\incl(\varepsilon_{k,k+1})\circ\incl(\psi)$ carries $\beta$ to
+  $\modres\psi{\beta_\varepsilon}$ (Definition~\ref{def:bdry-carries}).
+\end{proof}
+
+\begin{lemma}[Over a completion, the formal cells are new and pairwise distinct]
+  \label{lem:completion-formal-cells}
+  \lean{HomotopyHypothesis.Model.formalCellBase_injective_of_isCompletion,
+    HomotopyHypothesis.Model.formalCell_ne_base_of_isCompletion,
+    HomotopyHypothesis.Model.formalCell_injective_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:cell-data, def:formal-cell-presheaf,
+    def:formal-cell-presheaf-maps, def:presheaf-cell}
+  Let $\Theta$ be a globular completion, $X$ a presheaf on $\Theta$, $K$ cell
+  data on $X$ with set $A$ and dimensions $\dim a$, and
+  $j\colon X\to\modfcpsh XK$ the canonical morphism.
+  \begin{enumerate}
+    \item[(1)] For every $m\ge0$ the map
+      $j\colon\modcell Xm\to\modcell{(\modfcpsh XK)}m$ is injective.
+    \item[(2)] For every $m\ge0$, every $x\in\modcell Xm$ and every $a\in A$,
+      $(m,j(x))\ne(\dim a,\modfccell a)$ in $\modcells{\modfcpsh XK}$.
+    \item[(3)] For all $a,a'\in A$, if
+      $(\dim a,\modfccell a)=(\dim a',\modfccell{a'})$ in
+      $\modcells{\modfcpsh XK}$, then $a=a'$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:formal-cell-presheaf, def:formal-cell-presheaf-maps,
+    lem:completion-carries-unique, lem:completion-carries-id}
+  \leanok
+  The proof decodes the elements of $\modfcpsh XK$ at the globes. Let $m\ge0$.
+  An element of $\modfcpsh XK(\incl(\D m))$ is a class $[x]$ with
+  $x\in X(\incl(\D m))$ or a class $[(a,f)]$ with
+  $f\colon\incl(\D m)\to\incl(\D{\dim a})$
+  (Definition~\ref{def:formal-cell-presheaf}). First, code a representative by
+  an element of $X(\incl(\D m))\sqcup A$: the representative $x$ by $x$, and
+  $(a,f)$ by an element that $f$ carries $\beta_a$ to, if there is one, and by
+  $a$ otherwise. The code respects the generating identifications
+  $(a,f)\sim x$, where $f$ carries $\beta_a$ to $x$: the code of $(a,f)$ is
+  then an element that $f$ carries $\beta_a$ to, which is $x$ by
+  Lemma~\ref{lem:completion-carries-unique}. So every element of
+  $\modfcpsh XK(\incl(\D m))$ has a code. Next, the code of $j(x)=[x]$ is $x$,
+  and the code of $\modfccell a=[(a,\id)]$ is $a$, because the identity carries
+  $\beta_a$ to nothing (Lemma~\ref{lem:completion-carries-id};
+  Definition~\ref{def:formal-cell-presheaf-maps}). Part~(1) follows: $j(x)$
+  determines its code $x$. For parts~(2) and~(3), send a cell of
+  $\modfcpsh XK$ of any dimension to a point $\ast$ if its code lies in $X$,
+  and to $a$ if its code is $a\in A$. The cells $(m,j(x))$ and
+  $(\dim a,\modfccell a)$ go to $\ast$ and $a$, which gives~(2), and the cells
+  $(\dim a,\modfccell a)$ and $(\dim a',\modfccell{a'})$ go to $a$ and $a'$,
+  which gives~(3).
+\end{proof}
+
+\begin{definition}[The test model of an attachment]
+  \label{def:completion-test-model}
+  \lean{HomotopyHypothesis.Model.formalCellNerve}
+  \leanok
+  \uses{def:completion, def:nerve, def:formal-cell-presheaf,
+    def:presheaf-restrict-along, def:model-cat, def:cell-data}
+  Let $\Theta$ be a globular completion, $X$ a model of $\Theta$ and $K$ cell
+  data on $X$. The \emph{test model} of $K$ is the nerve
+  $\nerve\Theta{\psres\incl{(\modfcpsh XK)}}$ of the globular set of cells of
+  the presheaf $\modfcpsh XK$ of formal cells, regarded as a model of $\Theta$.
+\end{definition}
+
+\begin{proof}
+  \uses{thm:nerve-model}
+  \leanok
+  It is a model by Theorem~\ref{thm:nerve-model}.
+\end{proof}
+
+\begin{lemma}[An attachment maps to its test model]
+  \label{lem:completion-attach-test}
+  \lean{HomotopyHypothesis.Model.IsAttachment.exists_hom_formalCellNerve}
+  \leanok
+  \uses{def:completion-test-model, def:is-attachment, def:nerve-unit,
+    def:formal-cell-presheaf-maps}
+  Let $\Theta$ be a globular completion, $X$ a model of $\Theta$, $K$ cell data
+  on $X$ with set $A$, and $i\colon X\to X'$ a morphism of models that attaches
+  cells $(c_a)_{a\in A}$ to $X$ along $K$. Let $j\colon X\to\modfcpsh XK$ be the
+  canonical morphism and $u$ the unit of the nerve at $\modfcpsh XK$. There is a
+  morphism of models $g'\colon X'\to\nerve\Theta{\psres\incl{(\modfcpsh XK)}}$
+  into the test model of $K$ with $g'\circ i=u\circ j$ and
+  $g'(c_a)=u(\modfccell a)$ for every $a\in A$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:is-attachment, def:completion-test-model, lem:presheaf-bdry-of-map,
+    lem:bdry-formal-cell, lem:presheaf-bdry-map-comp}
+  \leanok
+  By condition~(2) of Definition~\ref{def:is-attachment}, for the test model,
+  which is a model (Definition~\ref{def:completion-test-model}), it suffices
+  that the cells $u(\modfccell a)$ are fillers of the images of the boundary
+  data $\beta_a$ of $K$ under $u\circ j$. By
+  Lemmas~\ref{lem:presheaf-bdry-of-map}, \ref{lem:bdry-formal-cell}
+  and~\ref{lem:presheaf-bdry-map-comp},
+  $\modbdry u(\modfccell a)=u(\modbdry\modfccell a)=u(j(\beta_a))
+  =(u\circ j)(\beta_a)$.
+\end{proof}
+
+\begin{theorem}[Over a completion, attaching cells is injective and the attached cells are new]
+  \label{thm:completion-attach-injective}
+  \lean{HomotopyHypothesis.Model.attachment_injective_of_isCompletion,
+    HomotopyHypothesis.Model.IsAttachment.cell_ne_of_isCompletion,
+    HomotopyHypothesis.Model.IsAttachment.cell_injective_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:is-attachment, def:cell-data, def:presheaf-cell,
+    def:model-cat}
+  Let $\Theta$ be a globular completion, $X$ a model of $\Theta$, $K$ cell data
+  on $X$ with set $A$ and dimensions $\dim a$, and $i\colon X\to X'$ a morphism
+  of models that attaches cells $(c_a)_{a\in A}$ to $X$ along $K$.
+  \begin{enumerate}
+    \item[(1)] For every object $b$ of $\Theta$ the map $i\colon X(b)\to X'(b)$
+      is injective.
+    \item[(2)] For every $m\ge0$, every $x\in\modcell Xm$ and every $a\in A$,
+      $(m,i(x))\ne(\dim a,c_a)$ in $\modcells{X'}$.
+    \item[(3)] For all $a,a'\in A$, if $(\dim a,c_a)=(\dim a',c_{a'})$ in
+      $\modcells{X'}$, then $a=a'$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:completion-attach-test, lem:nerve-unit-injective,
+    lem:completion-formal-cells, thm:completion-tabular,
+    lem:tabular-injective-cells}
+  \leanok
+  Let $j$, $u$ and $g'$ be as in Lemma~\ref{lem:completion-attach-test}, so
+  that $g'\circ i=u\circ j$ and $g'(c_a)=u(\modfccell a)$ for every $a$. The
+  map $u$ is injective on $m$-cells for every $m$
+  (Lemma~\ref{lem:nerve-unit-injective}), and so is $j$, by part~(1) of
+  Lemma~\ref{lem:completion-formal-cells}.
+
+  Part~(1). First, $i$ is injective on cells: if $i(x)=i(x')$ for $m$-cells
+  $x,x'$ of $X$, then $u(j(x))=g'(i(x))=g'(i(x'))=u(j(x'))$, so $x=x'$. Next,
+  $\Theta$ is tabular (Theorem~\ref{thm:completion-tabular}) and $X$ is a
+  model, so Lemma~\ref{lem:tabular-injective-cells} turns injectivity on cells
+  into injectivity at every object.
+
+  Part~(2). If $(m,i(x))=(\dim a,c_a)$, then applying $g'$ gives
+  $(m,u(j(x)))=(\dim a,u(\modfccell a))$. So $m=\dim a$, and then
+  $j(x)=\modfccell a$ since $u$ is injective on cells of that dimension, which
+  part~(2) of Lemma~\ref{lem:completion-formal-cells} excludes.
+
+  Part~(3). In the same way, $(\dim a,c_a)=(\dim a',c_{a'})$ gives
+  $(\dim a,\modfccell a)=(\dim a',\modfccell{a'})$, and $a=a'$ by part~(3) of
+  Lemma~\ref{lem:completion-formal-cells}.
+\end{proof}
+
+\begin{corollary}[Over a completion, attaching cells is injective at the objects receiving a globe]
+  \label{cor:completion-attach-injective-globes}
+  \lean{HomotopyHypothesis.Model.attachInjectiveAtGlobes_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:attach-injective}
+  Let $\Theta$ be a globular completion. Then attaching cells to models of
+  $\Theta$ is injective at the objects receiving a globe
+  (Definition~\ref{def:attach-injective}).
+\end{corollary}
+
+\begin{proof}
+  \uses{thm:completion-attach-injective, def:attach-injective}
+  \leanok
+  By part~(1) of Theorem~\ref{thm:completion-attach-injective}, attaching cells
+  to models of $\Theta$ is injective at every object
+  (Definition~\ref{def:attach-injective}), whether it receives a globe or not.
+\end{proof}
+
+\begin{definition}[Base cells and attached cells, and the part they generate]
+  \label{def:base-or-attached}
+  \lean{HomotopyHypothesis.Model.IsBaseOrAttached,
+    HomotopyHypothesis.Model.baseOrAttachedPart}
+  \leanok
+  \uses{def:model-cat, def:cell-data, def:presheaf-cell, def:sub-presheaf,
+    def:cell}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models
+  of $\gext E$, $K$ cell data on $X$ with set $A$ and dimensions $\dim a$, and
+  $c_a\in\modcell{X'}{\dim a}$ cells, for $a\in A$.
+  \begin{enumerate}
+    \item[(1)] A cell $(m,y)\in\modcells{X'}$ is a \emph{base cell} if
+      $y=i(x)$ for some $x\in\modcell Xm$, and an \emph{attached cell} if
+      $(m,y)=(\dim a,c_a)$ for some $a\in A$.
+    \item[(2)] The \emph{part of $X'$ generated by base and attached cells} is
+      the sub-presheaf of $X'$ whose set at an object $b$ of $\gext E$
+      consists of the elements $y\in X'(b)$ such that, for every $m\ge0$ and
+      every $m$-cell $h\colon\incl(\D m)\to b$ of $\gext E$ at $b$, the cell
+      $(m,\modres hy)$ is a base cell or an attached cell.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:sub-presheaf, def:presheaf}
+  \leanok
+  The part of~(2) is a sub-presheaf (Definition~\ref{def:sub-presheaf}): if
+  $y$ lies in it and $g\colon b'\to b$ is a morphism of $\gext E$, every cell
+  $\modres h{(\modres gy)}=\modres{(g\circ h)}y$ of $\modres gy$ is a cell of
+  $y$ (Definition~\ref{def:presheaf}).
+\end{proof}
+
+\begin{lemma}[Over a completion, the generated part is closed under amalgamation]
+  \label{lem:base-or-attached-closed}
+  \lean{HomotopyHypothesis.Model.isClosedUnderAmalgamation_baseOrAttachedPart}
+  \leanok
+  \uses{def:completion, def:base-or-attached, def:submodel}
+  Let $\Theta$ be a globular completion, $i\colon X\to X'$ a morphism of models
+  of $\Theta$, $K$ cell data on $X$ with set $A$ and dimensions $\dim a$, and
+  $c_a\in\modcell{X'}{\dim a}$ cells, for $a\in A$. Then the part of $X'$
+  generated by base and attached cells is closed under amalgamation in $X'$
+  (Definition~\ref{def:submodel}).
+\end{lemma}
+
+\begin{proof}
+  \uses{def:submodel, thm:completion-table-cells, def:table-cell-map,
+    def:base-or-attached, def:presheaf}
+  \leanok
+  Let $T$ be a table, $c$ a colimit cocone under $\incl\circ\diag T$ in
+  $\Theta$ with vertex $Z$ and legs $c_v$, and $y\in X'(Z)$ such that
+  $\modres{c_v}y$ lies in the part for every object $v$ of $\Zig{\width(T)}$
+  (Definition~\ref{def:submodel}). Let $h$ be an $m$-cell of $\Theta$ at $Z$.
+  By Theorem~\ref{thm:completion-table-cells}, $h=\tblcell c\thzcl vg
+  =c_v\circ\incl(g)$ for a vertex $v$ and a morphism of globes $g$
+  (Definition~\ref{def:table-cell-map}). So
+  $\modres hy=\modres g{(\modres{c_v}y)}$ (Definition~\ref{def:presheaf}) is a
+  cell of $\modres{c_v}y$, and $(m,\modres hy)$ is a base cell or an attached
+  cell by hypothesis (Definition~\ref{def:base-or-attached}).
+\end{proof}
+
+\begin{lemma}[The generated part contains the base and the attached cells]
+  \label{lem:base-or-attached-contains}
+  \lean{HomotopyHypothesis.Model.base_mem_baseOrAttachedPart,
+    HomotopyHypothesis.Model.cell_mem_baseOrAttachedPart}
+  \leanok
+  \uses{def:base-or-attached, def:completion, def:presheaf-bdry-of,
+    def:presheaf-bdry-map}
+  Let $\gext E$ be a globular extension, $i\colon X\to X'$ a morphism of models
+  of $\gext E$, $K$ cell data on $X$ with set $A$, dimensions $\dim a$ and
+  boundary data $\beta_a$, and $c_a\in\modcell{X'}{\dim a}$ cells, for $a\in A$.
+  \begin{enumerate}
+    \item[(1)] For every object $b$ of $\gext E$ and every $x\in X(b)$, the
+      element $i(x)$ lies in the part of $X'$ generated by base and attached
+      cells.
+    \item[(2)] If $\gext E$ is a globular completion, then every $c_a$ with
+      $\modbdry c_a=i(\beta_a)$ lies in that part.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-hom, def:base-or-attached, lem:completion-carries-cases,
+    lem:bdry-carries-cell, def:presheaf}
+  \leanok
+  Part~(1). Every cell of $i(x)$ is $\modres h{i(x)}=i(\modres hx)$, by the
+  naturality of $i$ (Definition~\ref{def:presheaf-hom}), so it is a base cell
+  (Definition~\ref{def:base-or-attached}).
+
+  Part~(2). Let $h\colon\incl(\D m)\to\incl(\D{\dim a})$ be an $m$-cell at
+  $\incl(\D{\dim a})$. By Lemma~\ref{lem:completion-carries-cases}, either
+  $m=\dim a$ and $h$ is the identity, and then $(m,\modres h{c_a})=(\dim a,c_a)$
+  (Definition~\ref{def:presheaf}) is an attached cell; or $h$ carries $\beta_a$
+  to some $x\in X(\incl(\D m))$, and then $\modres h{c_a}=i(x)$ by part~(1) of
+  Lemma~\ref{lem:bdry-carries-cell}, since $\modbdry c_a=i(\beta_a)$, so it is a
+  base cell.
+\end{proof}
+
+\begin{definition}[The model generated by base and attached cells]
+  \label{def:base-or-attached-model}
+  \lean{HomotopyHypothesis.Model.baseOrAttachedModel,
+    HomotopyHypothesis.Model.baseOrAttachedBase,
+    HomotopyHypothesis.Model.baseOrAttachedIncl}
+  \leanok
+  \uses{def:base-or-attached, def:completion, def:sub-presheaf-presheaf,
+    def:model-cat}
+  Let $\Theta$ be a globular completion, $i\colon X\to X'$ a morphism of models
+  of $\Theta$, $K$ cell data on $X$ with set $A$ and dimensions $\dim a$, and
+  $c_a\in\modcell{X'}{\dim a}$ cells, for $a\in A$. The \emph{model generated by
+  base and attached cells} is the part $B$ of $X'$ generated by base and
+  attached cells, regarded as a presheaf on $\Theta$
+  (Definition~\ref{def:sub-presheaf-presheaf}) and as a model of $\Theta$. The
+  \emph{corestriction} of $i$ is the morphism of models $i'\colon X\to B$,
+  $x\mapsto i(x)$, and the \emph{inclusion} is the morphism of models
+  $\kappa\colon B\to X'$, $y\mapsto y$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:base-or-attached-closed, lem:submodel-model,
+    lem:base-or-attached-contains, def:presheaf-hom}
+  \leanok
+  The construction is well defined. The part is closed under amalgamation
+  (Lemma~\ref{lem:base-or-attached-closed}), so it is a model
+  (Lemma~\ref{lem:submodel-model}). The map $x\mapsto i(x)$ lands in it by
+  part~(1) of Lemma~\ref{lem:base-or-attached-contains}. Both maps are natural
+  (Definition~\ref{def:presheaf-hom}), by the naturality of $i$ and because the
+  restriction maps of $B$ are those of $X'$.
+\end{proof}
+
+\begin{theorem}[Over a completion, every cell of an attachment is a base cell or an attached cell]
+  \label{thm:completion-attach-generated}
+  \lean{HomotopyHypothesis.Model.IsAttachment.isBaseOrAttached_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:is-attachment, def:base-or-attached, def:presheaf-cell}
+  Let $\Theta$ be a globular completion, $X$ a model of $\Theta$, $K$ cell data
+  on $X$ with set $A$ and dimensions $\dim a$, and $i\colon X\to X'$ a morphism
+  of models that attaches cells $(c_a)_{a\in A}$ to $X$ along $K$. Then every
+  cell $(m,y)\in\modcells{X'}$ is a base cell or an attached cell: $y=i(x)$ for
+  some $x\in\modcell Xm$, or $(m,y)=(\dim a,c_a)$ for some $a\in A$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:base-or-attached-model, def:is-attachment,
+    lem:base-or-attached-contains, lem:presheaf-bdry-map-injective,
+    lem:presheaf-bdry-of-map, lem:presheaf-bdry-map-comp,
+    lem:attachment-hom-ext, def:base-or-attached}
+  \leanok
+  Let $B$ be the model generated by base and attached cells, with the
+  corestriction $i'\colon X\to B$ and the inclusion $\kappa\colon B\to X'$
+  (Definition~\ref{def:base-or-attached-model}).
+
+  First, the attached cells as cells of $B$. By condition~(1) of
+  Definition~\ref{def:is-attachment}, $\modbdry c_a=i(\beta_a)$, so $c_a$ lies
+  in $B$ by part~(2) of Lemma~\ref{lem:base-or-attached-contains}. Its boundary
+  in $B$ is $i'(\beta_a)$: the inclusion $\kappa$ is injective on cells, hence on
+  boundary data (Lemma~\ref{lem:presheaf-bdry-map-injective}), and it carries
+  both boundary data to $\modbdry c_a=i(\beta_a)$, by
+  Lemmas~\ref{lem:presheaf-bdry-of-map} and~\ref{lem:presheaf-bdry-map-comp}.
+
+  Next, a retraction. By condition~(2) of Definition~\ref{def:is-attachment},
+  applied to the model $B$, the morphism $i'$ and the cells $c_a$ of $B$, there
+  is a morphism of models $r\colon X'\to B$ with $r\circ i=i'$ and $r(c_a)=c_a$
+  for every $a$. The morphisms $\kappa\circ r$ and $\id_{X'}$ agree after $i$
+  and on the cells $c_a$, so $\kappa\circ r=\id_{X'}$ by
+  Lemma~\ref{lem:attachment-hom-ext}.
+
+  Finally, every element of $X'$ lies in $B$, since it is $\kappa(r(y))=y$. For
+  a cell $(m,y)$, the element $y$ lies in $B$, so its cell along the identity
+  of $\incl(\D m)$, which is $(m,y)$ itself, is a base cell or an attached cell
+  (Definition~\ref{def:base-or-attached}).
+\end{proof}
+
+\begin{theorem}[Over a completion, relative cell complexes are injective]
+  \label{thm:completion-complex-injective}
+  \lean{HomotopyHypothesis.Model.relCellComplex_injective_of_isCompletion,
+    HomotopyHypothesis.Model.RelCellComplex.leg_injective_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:rel-cell-complex}
+  Let $\Theta$ be a globular completion and $P$ a presentation of a morphism of
+  models $i\colon X\to X'$ of $\Theta$ as a relative cell complex, with stages
+  $\modstage Xn$ and legs $\lambda_n$. Then for every $n\ge0$ and every object
+  $b$ of $\Theta$ the map $\lambda_n\colon\modstage Xn(b)\to X'(b)$ is
+  injective; in particular, $i\colon X(b)\to X'(b)$ is injective for every
+  object $b$ of $\Theta$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:rel-cell-complex, thm:completion-attach-injective,
+    lem:model-chain-injective}
+  \leanok
+  Every step of $P$ attaches cells to a model of $\Theta$
+  (Definition~\ref{def:rel-cell-complex}), so it is injective at $b$ by part~(1)
+  of Theorem~\ref{thm:completion-attach-injective}. The cocone of $P$ is a
+  colimit, so $\lambda_n$ is injective at $b$ by
+  Lemma~\ref{lem:model-chain-injective}, its hypothesis holding for the steps
+  from $n$ on. Finally $i=\lambda_0$.
+\end{proof}
+
+\begin{lemma}[Over a completion, an attached cell does not come from the stage before]
+  \label{lem:completion-complex-attached-new}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.step_ne_cellAt_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:rel-cell-complex, def:presentation-index,
+    def:presheaf-cell}
+  Let $\Theta$ be a globular completion and $P$ a presentation of a morphism of
+  models $i\colon X\to X'$ of $\Theta$ as a relative cell complex, with stages
+  $\modstage Xn$, steps $i_n$ and legs $\lambda_n$. Let $M,j\ge0$,
+  $z\in\modcell{(\modstage XM)}j$ and $a\in A_M$. Then
+  $(j,\lambda_{M+1}(i_M(z)))\ne\modcellof P{M,a}$ in $\modcells{X'}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presentation-index, thm:completion-complex-injective,
+    thm:completion-attach-injective}
+  \leanok
+  Suppose the two cells are equal. By
+  Definition~\ref{def:presentation-index},
+  $\modcellof P{M,a}=(\dim_M a,\lambda_{M+1}(c_{M,a}))$. So $j=\dim_M a$,
+  and then $i_M(z)=c_{M,a}$, since $\lambda_{M+1}$ is injective on cells
+  (Theorem~\ref{thm:completion-complex-injective}): the cells
+  $(j,i_M(z))$ and $(\dim_M a,c_{M,a})$ of $\modstage X{M+1}$ are equal. The
+  step $i_M$ attaches the cells $c_{M,a}$ to $\modstage XM$, and part~(2) of
+  Theorem~\ref{thm:completion-attach-injective} excludes this equation.
+\end{proof}
+
+\begin{theorem}[Over a completion, the cells of a relative cell complex]
+  \label{thm:completion-complex-cells}
+  \lean{HomotopyHypothesis.Model.baseOrAttached_bijective_of_isCompletion}
+  \leanok
+  \uses{def:completion, def:rel-cell-complex, def:base-or-attached-map, def:presheaf-cell}
+  Let $\Theta$ be a globular completion and $P$ a presentation of a morphism of
+  models $i\colon X\to X'$ of $\Theta$ as a relative cell complex. Then the map
+  $\modba P\colon\modcells X\sqcup\modidx P\to\modcells{X'}$
+  (Definition~\ref{def:base-or-attached-map}) is injective and surjective: every
+  cell of $X'$ is exactly one of $(m,i(x))$, for a unique cell $(m,x)$ of $X$,
+  and $\modcellof P{k,a}$, for a unique index $(k,a)\in\modidx P$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:base-or-attached-map, thm:completion-complex-injective,
+    lem:complex-leg-step, lem:completion-complex-attached-new,
+    thm:completion-attach-injective, lem:model-chain-elt,
+    thm:completion-attach-generated, def:presentation-index}
+  \leanok
+  Write $\modstage Xn$, $i_n$, $c_{n,a}$ and $\lambda_n$ for the stages, steps,
+  attached cells and legs of $P$.
+
+  Injectivity, by cases on the two arguments. Two cells of $X$: $i$ is
+  injective on cells (Theorem~\ref{thm:completion-complex-injective}). A cell
+  $(m,x)$ of $X$ and an index $(M,a)$: by Lemma~\ref{lem:complex-leg-step} with
+  $k=0$, $(m,i(x))=(m,\lambda_{M+1}(i_M(\chcomp i0M(x))))$, which is not
+  $\modcellof P{M,a}$ by Lemma~\ref{lem:completion-complex-attached-new}. Two
+  indices $(N,a)$ and $(M,b)$ with $N<M$: by Lemma~\ref{lem:complex-leg-step}
+  with $k=N+1\le M$, the cell $\lambda_{N+1}(c_{N,a})$ is
+  $\lambda_{M+1}(i_M(z))$ for $z=\chcomp i{N+1}M(c_{N,a})$, so
+  $\modcellof P{N,a}\ne\modcellof P{M,b}$ by
+  Lemma~\ref{lem:completion-complex-attached-new}. Two indices $(N,a)$ and
+  $(N,b)$ of one step: $\lambda_{N+1}$ is injective on cells
+  (Theorem~\ref{thm:completion-complex-injective}), so
+  $\modcellof P{N,a}=\modcellof P{N,b}$ gives
+  $(\dim_N a,c_{N,a})=(\dim_N b,c_{N,b})$ in $\modcells{\modstage X{N+1}}$, and
+  $a=b$ by part~(3) of Theorem~\ref{thm:completion-attach-injective}.
+
+  Surjectivity. A cell $(m,y)$ of $X'$ has $y=\lambda_N(z)$ for some $N$ and
+  some $m$-cell $z$ of $\modstage XN$ (Lemma~\ref{lem:model-chain-elt}). By
+  induction on $N$, $(m,\lambda_N(z))$ is a value of $\modba P$. For $N=0$,
+  $(m,\lambda_0(z))=(m,i(z))$. For $N+1$, the step $i_N$ attaches cells to
+  $\modstage XN$, so by Theorem~\ref{thm:completion-attach-generated} either
+  $z=i_N(z')$ for an $m$-cell $z'$ of $\modstage XN$, and then
+  $\lambda_{N+1}(z)=\lambda_N(z')$ and the induction hypothesis applies, or
+  $(m,z)=(\dim_N a,c_{N,a})$ for some $a$, and then
+  $(m,\lambda_{N+1}(z))=\modcellof P{N,a}$ (Definition~\ref{def:presentation-index}).
+\end{proof}

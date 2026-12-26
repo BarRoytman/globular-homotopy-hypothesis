@@ -1,0 +1,31 @@
+% Macros added for the chapter "Relative cylinders over coherators" (ch:coheratorcylinders).
+% Each macro is the notation fixed in the section named in its comment. Throughout the chapter
+% \Theta is a globular completion, \lambda : \Theta -> \gext C a morphism of globular extensions
+% with a presentation P by a cellular tower, s a family of globular sum structures on the arities of
+% the generators of P, \gext C also the presented extension of (P,s), and \kappa a global
+% contraction of \gext C; the vertical extension is formed with the standard Ara coherator \stdcoh
+% and its formal contraction \fcontr. The chapter uses the macros of the vertical extension
+% \vext{\gext C}, \cohext{\gext C}, \cohextst{n}, \cohextstep{n}, \cohextleg{n}, \incM, \vstage{r},
+% \vstep{r}, \vleg{r}, \vfrom{r}, \incN, \vfsall (verticalext.tex);
+% \stdcoh, \fcontr, \gcops, \opsimg, \extops, \indmor (aracoherators.tex); \adjpairs (presentedcomplexes.tex);
+% \cops, \whcomp, \rev, \idcell (coherators.tex); \relcyl, \relcylin, \cylcmp, \cylmor, \dval,
+% \ffs (relcylinders.tex); \trep, \trepin, \fm, \repcmp, \repimg, \tgensub, \tpre, \outp
+% (presentedcomplexes.tex); \freelift (restriction.tex); \psres (prerequisites2.tex); \genfill
+% (cellular.tex); \modcell, \modres (models.tex); \pdisk (globular2.tex); and from common.tex the
+% globular notation \gs, \pt, \src, \tgt and \id.
+% No macro needs a renderer-specific form: each expands to plain TeX that MathJax renders.
+
+% The retraction of the vertical extension (Section "The retraction of the vertical extension").
+\newcommand{\retr}[1]{q_{#1}}                         % \retr{\kappa}: the retraction \vext{\gext C} -> \gext C of the vertical extension for the global contraction \kappa, with \retr{\kappa} \circ \incN = \id
+\newcommand{\retrext}[2]{q^{0}_{#1,#2}}               % \retrext{\kappa}{n}: the morphism \cohextst{n} -> \gext C out of the stage n of \stdcoh extended by \gext C, the composite of \retr{\kappa} with the legs \vleg{0} and \cohextleg{n}
+\newcommand{\retrcoh}[1]{q^{0}_{#1}}                  % \retrcoh{\kappa}: the morphism \cohext{\gext C} -> \gext C out of \stdcoh extended by \gext C, the composite of \retr{\kappa} with the leg \vleg{0}
+\newcommand{\retrst}[2]{q_{#1,#2}}                    % \retrst{\kappa}{r}: the morphism \vstage{r} -> \gext C out of the stage r of the vertical extension, the composite of \retr{\kappa} with the leg \vleg{r}; \retrst{\kappa}{0} is \retrcoh{\kappa}
+\newcommand{\vduepairs}[1]{\mathcal P_{#1}}             % \vduepairs{r}: the family of the due vertical pairs of the stage r of the vertical extension
+\newcommand{\vfilldata}[1]{K_{\mathcal P_{#1}}}         % \vfilldata{r}: the filler data of the chosen filling of \vduepairs{r}, over the step \vstep{r}
+\newcommand{\vfpair}[2]{p^{\mathcal N}_{#1,#2}}          % \vfpair{r}{i}: the pair of \vfilldata{r} at the index i
+\newcommand{\vfcell}[2]{h^{\mathcal N}_{#1,#2}}          % \vfcell{r}{i}: the filler of \vfilldata{r} at the index i
+
+% Relative cylinder functors along a retraction (Section "Relative cylinder functors along a
+% retraction"); \sigma : \gext C -> \gext E' and \rho : \gext E' -> \gext C with \rho \circ \sigma = \id,
+% composition operations \cops' on E' and \cops on C with \opsimg{\rho}{\cops'} = \cops.
+\newcommand{\cylalong}[2]{\operatorname{Cyl}^{#1}(#2)} % \cylalong{\rho}{w}: the morphism along \rho of relative cylinders over (\gext C,\cops) for the morphism w of representables over \gext C, defined from the morphism \cylmor{\repimg{\sigma}{w}} of a relative cylinder functor over (\gext E',\cops')

@@ -1,0 +1,282 @@
+% Lean: HomotopyHypothesis/Coherator/FacesAndElements.lean.
+% Hypothesis ledger: blueprint/ledger/coherators-cells.md.
+\section{Faces of cells and elements of binary sums}
+\label{sec:composite-cells}
+
+This section provides the two notions from which Section~\ref{sec:aracoherators-composites} builds
+the composites, the reversals and the identity cells of the cells of a model. Let $\gext E$ be a
+globular extension and $Y$ a model of $\gext E$. The face with label $\varepsilon$ of a $b$-cell
+$x$ in a dimension $a<b$ is the restriction $\modres{\varepsilon_{a,b}}x$
+(Definition~\ref{def:iterated-face}), and a face of a face is a face
+(Lemma~\ref{lem:iterated-face-face}). Cells $u\in\modcell{Y}{p}$ and $v\in\modcell{Y}{q}$ with
+$\modres{\sigmaf_{j,p}}u=\modres{\tauf_{j,q}}v$ determine an element $\pairof{u}{v}$ of $Y$ at the
+binary globular sum $\pairsum{p}{j}{q}$, since $Y$ is a model (Definition~\ref{def:pair-element}),
+and its restrictions along the two legs of the sum, its components, are $u$ and $v$
+(Lemma~\ref{lem:pair-element-components}). An element of $Y$ at $\pairsum{p}{j}{q}$ is determined
+by its two components (Lemma~\ref{lem:pair-element}), and restricting $\pairof{u}{v}$ along an
+extension of Definition~\ref{def:pair-sum-extend} replaces one component by a face of it
+(Lemma~\ref{lem:pair-element-extend}). The composite of a $(j+1)$-cell $m$ after a $b$-cell $x$ is
+the restriction of the element $\pairof{m}{x}$ along a left whiskering operation, and its faces
+are computed from these lemmas (Definition~\ref{def:ops-composites} and
+Lemma~\ref{lem:ops-composites-faces}).
+
+\begin{definition}[Faces of a cell in every dimension]
+  \label{def:iterated-face}
+  \lean{HomotopyHypothesis.Model.cellFace, HomotopyHypothesis.Model.cellFace_succ}
+  \leanok
+  \uses{def:globular-extension, def:presheaf, def:presheaf-cell, def:globe-face,
+    def:presheaf-cell-face}
+  Let $\gext E$ be a globular extension, $X$ a presheaf on $\gext E$, $a<b$ natural numbers,
+  $\varepsilon\in\{\sigmaf,\tauf\}$ a label and $x\in\modcell{X}{b}$ a $b$-cell of $X$
+  (Definition~\ref{def:presheaf-cell}). The \emph{face of $x$ with label $\varepsilon$ in
+  dimension $a$} is the $a$-cell
+  \[
+    \modres{\varepsilon_{a,b}}x=X(\incl(\varepsilon_{a,b}))(x)\in\modcell{X}{a},
+  \]
+  the restriction of $x$ along the image under $\incl$ of the face
+  $\varepsilon_{a,b}\colon\D{a}\to\D{b}$ (Definition~\ref{def:globe-face}). The faces
+  $\modres{\sigmaf_{a,b}}x$ and $\modres{\tauf_{a,b}}x$ are the \emph{source} and the
+  \emph{target of $x$ in dimension $a$}. For $b=a+1$ the face $\modres{\varepsilon_{a,a+1}}x$ is
+  the $\varepsilon$-face of $x$ (Definition~\ref{def:presheaf-cell-face}); in particular
+  $\modres{\sigmaf_{a,a+1}}x=\src(x)$ and $\modres{\tauf_{a,a+1}}x=\tgt(x)$.
+\end{definition}
+
+\begin{lemma}[Faces of faces, and faces under morphisms]
+  \label{lem:iterated-face-face}
+  \lean{HomotopyHypothesis.Model.cellFace_cellFace, HomotopyHypothesis.Model.cellFace_map}
+  \leanok
+  \uses{def:iterated-face, def:presheaf-hom}
+  Let $\gext E$ be a globular extension and $X$ a presheaf on $\gext E$.
+  \begin{enumerate}
+    \item[(1)] For natural numbers $a<b<c$, labels $\varepsilon,\varepsilon'\in\{\sigmaf,\tauf\}$
+      and every $c$-cell $x$ of $X$,
+      \[
+        \modres{\varepsilon_{a,b}}{\bigl(\modres{\varepsilon'_{b,c}}x\bigr)}
+          =\modres{\varepsilon_{a,c}}x .
+      \]
+    \item[(2)] For every presheaf $Y$ on $\gext E$, every morphism of presheaves $g\colon X\to Y$
+      (Definition~\ref{def:presheaf-hom}), natural numbers $a<b$, every label
+      $\varepsilon\in\{\sigmaf,\tauf\}$ and every $b$-cell $x$ of $X$,
+      $g\bigl(\modres{\varepsilon_{a,b}}x\bigr)=\modres{\varepsilon_{a,b}}{g(x)}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf, def:globular-extension, lem:globe-comp-face, def:presheaf-hom,
+    def:underlying-globular-set}
+  \leanok
+  (1) By the composition law of Definition~\ref{def:presheaf}, the left side is the restriction
+  of $x$ along $\incl(\varepsilon'_{b,c})\circ\incl(\varepsilon_{a,b})$, which is
+  $\incl(\varepsilon'_{b,c}\circ\varepsilon_{a,b})$ since $\incl$ is a functor
+  (Definition~\ref{def:globular-extension}). Lemma~\ref{lem:globe-comp-face}, applied to the
+  morphism $\varepsilon'_{b,c}\colon\D{b}\to\D{c}$ and the face $\varepsilon_{a,b}$, gives
+  $\varepsilon'_{b,c}\circ\varepsilon_{a,b}=\varepsilon_{a,c}$, whatever the label
+  $\varepsilon'$. The formalization runs this computation in the underlying globular set
+  $\psres{\incl}{X}$ (Definition~\ref{def:underlying-globular-set}), whose cells and faces are
+  those of $X$.
+  (2) This is the naturality of $g$ (Definition~\ref{def:presheaf-hom}) at the morphism
+  $\incl(\varepsilon_{a,b})$.
+\end{proof}
+
+\begin{definition}[The element of a binary globular sum with two given components]
+  \label{def:pair-element}
+  \lean{HomotopyHypothesis.Model.pairElt, HomotopyHypothesis.Model.pairFamily}
+  \leanok
+  \uses{def:model, def:model-cat, def:presheaf-cell, def:iterated-face, def:pair-table,
+    def:pair-sum, def:chosen-cocone, def:zigzag, def:amalgamation}
+  Let $\gext E$ be a globular extension, $Y\in\Mod{\gext E}$ a model of $\gext E$
+  (Definition~\ref{def:model-cat}), and $p$, $j$, $q$ natural numbers with $j<p$ and $j<q$. Let
+  $c=\thzCh{\gext E}{\pairtab{p}{j}{q}}$ be the chosen cocone of the table $\pairtab{p}{j}{q}$
+  (Definitions~\ref{def:pair-table} and~\ref{def:chosen-cocone}), whose vertex is the binary
+  globular sum $\pairsum{p}{j}{q}$ and whose legs at the vertices $\zlong{0}$ and $\zlong{1}$ of
+  $\Zig{1}$ are $\pleg{0}\colon\incl(\D{p})\to\pairsum{p}{j}{q}$ and
+  $\pleg{1}\colon\incl(\D{q})\to\pairsum{p}{j}{q}$ (Definition~\ref{def:pair-sum}). The
+  \emph{components} of an element $w\in Y(\pairsum{p}{j}{q})$ are the cells
+  $\modres{\pleg{0}}w\in\modcell{Y}{p}$ and $\modres{\pleg{1}}w\in\modcell{Y}{q}$. Let
+  $u\in\modcell{Y}{p}$ and $v\in\modcell{Y}{q}$ satisfy
+  \[
+    \modres{\sigmaf_{j,p}}u=\modres{\tauf_{j,q}}v .
+  \]
+  The \emph{element with components $u$ and $v$} is the amalgamation
+  \[
+    \pairof{u}{v}=\amal{c}{s}\in Y(\pairsum{p}{j}{q})
+  \]
+  (Definition~\ref{def:amalgamation}) of the family $s$ with $s_{\zlong{0}}=u$,
+  $s_{\zlong{1}}=v$ and $s_{\zshort{0}}=\modres{\tauf_{j,q}}v$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:zigzag, def:pair-table, def:table-path-map, def:compatible-family,
+    lem:compatible-of-edges, def:model, lem:chosen-cocone-colimit, def:amalgamation}
+  \leanok
+  First, the family $s$ is compatible (Definition~\ref{def:compatible-family}). The category
+  $\Zig{1}$ is free on the graph $\ZigGr{1}$ (Definition~\ref{def:zigzag}), whose two edges
+  $\zleft{0}\colon\zshort{0}\to\zlong{0}$ and $\zright{0}\colon\zshort{0}\to\zlong{1}$ the
+  diagram of $\pairtab{p}{j}{q}$ sends to the
+  faces $\sigmaf_{j,p}$ and $\tauf_{j,q}$ (Definitions~\ref{def:pair-table}
+  and~\ref{def:table-path-map}). By Lemma~\ref{lem:compatible-of-edges} it suffices to check the
+  two edges. Along $\zleft{0}$ the condition is $\modres{\sigmaf_{j,p}}u=\modres{\tauf_{j,q}}v$,
+  which is the hypothesis on $u$ and $v$; along $\zright{0}$ it is
+  $\modres{\tauf_{j,q}}v=\modres{\tauf_{j,q}}v$.
+
+  Next, the cocone $c$ is a colimit (Lemma~\ref{lem:chosen-cocone-colimit}) and $Y$ is a model,
+  so $Y$ sends $c$ to a limit (Definition~\ref{def:model}), and the amalgamation of $s$ along $c$
+  is defined (Definition~\ref{def:amalgamation}).
+\end{proof}
+
+\begin{lemma}[The components of the element $\pairof{u}{v}$]
+  \label{lem:pair-element-components}
+  \lean{HomotopyHypothesis.Model.pairElt_leg0, HomotopyHypothesis.Model.pairElt_leg1}
+  \leanok
+  \uses{def:model, def:model-cat, def:presheaf-cell, def:iterated-face, def:pair-sum,
+    def:pair-element}
+  Let $\gext E$ be a globular extension, $Y\in\Mod{\gext E}$ a model of $\gext E$
+  (Definition~\ref{def:model-cat}), $p$, $j$, $q$ natural numbers with $j<p$ and $j<q$, and
+  $u\in\modcell{Y}{p}$ and $v\in\modcell{Y}{q}$ with
+  $\modres{\sigmaf_{j,p}}u=\modres{\tauf_{j,q}}v$. Then
+  \[
+    \modres{\pleg{0}}{\pairof{u}{v}}=u,\qquad\modres{\pleg{1}}{\pairof{u}{v}}=v .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \uses{def:pair-element, def:pair-sum, lem:amalgamation-leg}
+  \leanok
+  By Definition~\ref{def:pair-element}, $\pairof{u}{v}$ is the amalgamation $\amal{c}{s}$ of a
+  compatible family $s$ along the chosen cocone $c$ of $\pairtab{p}{j}{q}$, which $Y$ sends to a
+  limit. By Lemma~\ref{lem:amalgamation-leg}, the restriction of $\pairof{u}{v}$ along the leg
+  of $c$ at an object $X$ of $\Zig{1}$ is $s_X$. At $X=\zlong{0}$ and $X=\zlong{1}$ the legs of
+  $c$ are $\pleg{0}$ and $\pleg{1}$ (Definition~\ref{def:pair-sum}), and $s_{\zlong{0}}=u$ and
+  $s_{\zlong{1}}=v$.
+\end{proof}
+
+\begin{lemma}[Elements of a binary globular sum are determined by their components]
+  \label{lem:pair-element}
+  \lean{HomotopyHypothesis.Model.pairElt_ext, HomotopyHypothesis.Model.pairElt_map}
+  \leanok
+  \uses{def:model, def:model-cat, def:presheaf-cell, def:pair-sum, def:iterated-face,
+    def:pair-element}
+  Let $\gext E$ be a globular extension, $Y$ a model of $\gext E$, and $p$, $j$, $q$ natural
+  numbers with $j<p$ and $j<q$.
+  \begin{enumerate}
+    \item[(1)] If $w,w'\in Y(\pairsum{p}{j}{q})$ satisfy $\modres{\pleg{0}}w=\modres{\pleg{0}}{w'}$
+      and $\modres{\pleg{1}}w=\modres{\pleg{1}}{w'}$, then $w=w'$.
+    \item[(2)] Let $Y'$ be a model of $\gext E$, $g\colon Y\to Y'$ a morphism of models, and
+      $u\in\modcell{Y}{p}$ and $v\in\modcell{Y}{q}$ with
+      $\modres{\sigmaf_{j,p}}u=\modres{\tauf_{j,q}}v$. Then
+      $\modres{\sigmaf_{j,p}}{g(u)}=\modres{\tauf_{j,q}}{g(v)}$, and
+      \[
+        g\bigl(\pairof{u}{v}\bigr)=\pairof{g(u)}{g(v)} .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:model, lem:chosen-cocone-colimit, lem:sends-to-limit-ext, def:pair-sum, def:cocone,
+    def:table-path-map, def:presheaf, lem:iterated-face-face, def:presheaf-hom, def:pair-element,
+    lem:pair-element-components}
+  \leanok
+  (1) The chosen cocone of $\pairtab{p}{j}{q}$ is a colimit
+  (Lemma~\ref{lem:chosen-cocone-colimit}), so the model $Y$ sends it to a limit
+  (Definition~\ref{def:model}). By Lemma~\ref{lem:sends-to-limit-ext} it suffices that $w$ and
+  $w'$ have the same restrictions along the legs at the three vertices $\zlong{0}$, $\zlong{1}$
+  and $\zshort{0}$. At $\zlong{0}$ and $\zlong{1}$ the legs are $\pleg{0}$ and $\pleg{1}$
+  (Definition~\ref{def:pair-sum}), and the restrictions agree by hypothesis. By the cocone
+  condition along the edge $\zleft{0}$ (Definitions~\ref{def:cocone}
+  and~\ref{def:table-path-map}), the leg at $\zshort{0}$ is $\pleg{0}\circ\incl(\sigmaf_{j,p})$,
+  so by the composition law of Definition~\ref{def:presheaf} the restriction of $w$ along it is
+  $\modres{\sigmaf_{j,p}}{\bigl(\modres{\pleg{0}}w\bigr)}$, and likewise for $w'$. These agree,
+  since $\modres{\pleg{0}}w=\modres{\pleg{0}}{w'}$.
+
+  (2) By Lemma~\ref{lem:iterated-face-face}(2) and the hypothesis,
+  $\modres{\sigmaf_{j,p}}{g(u)}=g\bigl(\modres{\sigmaf_{j,p}}u\bigr)
+  =g\bigl(\modres{\tauf_{j,q}}v\bigr)=\modres{\tauf_{j,q}}{g(v)}$, so the element
+  $\pairof{g(u)}{g(v)}$ is defined (Definition~\ref{def:pair-element}). By~(1), applied to $Y'$,
+  it suffices to compare the components. By the naturality of $g$
+  (Definition~\ref{def:presheaf-hom}) and Lemma~\ref{lem:pair-element-components}, in $Y$ and
+  in $Y'$,
+  $\modres{\pleg{0}}{g\bigl(\pairof{u}{v}\bigr)}=g\bigl(\modres{\pleg{0}}{\pairof{u}{v}}\bigr)
+  =g(u)=\modres{\pleg{0}}{\pairof{g(u)}{g(v)}}$, and in the same way the components at
+  $\pleg{1}$ are both $g(v)$.
+\end{proof}
+
+\begin{lemma}[Restricting an element of a binary globular sum along an extension]
+  \label{lem:pair-element-extend}
+  \lean{HomotopyHypothesis.Model.pairElt_restrict_ext1,
+    HomotopyHypothesis.Model.pairElt_restrict_ext0}
+  \leanok
+  \uses{def:model, def:model-cat, def:presheaf-cell, def:pair-sum, def:pair-sum-extend,
+    def:iterated-face, def:pair-element}
+  Let $\gext E$ be a globular extension, $Y\in\Mod{\gext E}$ a model of $\gext E$
+  (Definition~\ref{def:model-cat}), $p$, $j$, $q$ natural numbers with $j<p$ and $j<q$, and
+  $\varepsilon\in\{\sigmaf,\tauf\}$ a label.
+  \begin{enumerate}
+    \item[(1)] Let $u\in\modcell{Y}{p}$ and $v\in\modcell{Y}{q+1}$ with
+      $\modres{\sigmaf_{j,p}}u=\modres{\tauf_{j,q+1}}v$, so that
+      $\pairof{u}{v}\in Y(\pairsum{p}{j}{q+1})$ is defined. Then
+      $\modres{\sigmaf_{j,p}}u=\modres{\tauf_{j,q}}{\bigl(\modres{\varepsilon_{q,q+1}}v\bigr)}$,
+      and the extension $\pext{1}{\varepsilon}\colon\pairsum{p}{j}{q}\to\pairsum{p}{j}{q+1}$
+      satisfies
+      \[
+        \modres{\pext{1}{\varepsilon}}{\pairof{u}{v}}
+          =\pairof{u}{\modres{\varepsilon_{q,q+1}}v}\in Y(\pairsum{p}{j}{q}) .
+      \]
+    \item[(2)] Let $u\in\modcell{Y}{p+1}$ and $v\in\modcell{Y}{q}$ with
+      $\modres{\sigmaf_{j,p+1}}u=\modres{\tauf_{j,q}}v$, so that
+      $\pairof{u}{v}\in Y(\pairsum{p+1}{j}{q})$ is defined. Then
+      $\modres{\sigmaf_{j,p}}{\bigl(\modres{\varepsilon_{p,p+1}}u\bigr)}=\modres{\tauf_{j,q}}v$,
+      and the extension $\pext{0}{\varepsilon}\colon\pairsum{p}{j}{q}\to\pairsum{p+1}{j}{q}$
+      satisfies
+      \[
+        \modres{\pext{0}{\varepsilon}}{\pairof{u}{v}}
+          =\pairof{\modres{\varepsilon_{p,p+1}}u}{v}\in Y(\pairsum{p}{j}{q}) .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:iterated-face-face, lem:pair-element, lem:pair-element-components,
+    lem:pair-sum-extend-legs-one, lem:pair-sum-extend-legs-zero, def:presheaf, def:pair-element}
+  \leanok
+  (1) First, $\modres{\tauf_{j,q}}{\bigl(\modres{\varepsilon_{q,q+1}}v\bigr)}
+  =\modres{\tauf_{j,q+1}}v=\modres{\sigmaf_{j,p}}u$ by Lemma~\ref{lem:iterated-face-face}(1) and
+  the hypothesis, so the element on the right is defined (Definition~\ref{def:pair-element}).
+  By Lemma~\ref{lem:pair-element}(1) it suffices to compare the components of the two sides. The
+  extension satisfies $\pext{1}{\varepsilon}\circ\pleg{0}=\pleg{0}$ and
+  $\pext{1}{\varepsilon}\circ\pleg{1}=\pleg{1}\circ\incl(\varepsilon_{q,q+1})$, with the legs
+  of $\pairsum{p}{j}{q}$ on the left and those of $\pairsum{p}{j}{q+1}$ on the right
+  (Lemma~\ref{lem:pair-sum-extend-legs-one}). By the composition law of
+  Definition~\ref{def:presheaf} and Lemma~\ref{lem:pair-element-components},
+  \[
+    \begin{aligned}
+      \modres{\pleg{0}}{\bigl(\modres{\pext{1}{\varepsilon}}{\pairof{u}{v}}\bigr)}
+        &=\modres{\pleg{0}}{\pairof{u}{v}}=u,\\
+      \modres{\pleg{1}}{\bigl(\modres{\pext{1}{\varepsilon}}{\pairof{u}{v}}\bigr)}
+        &=\modres{\varepsilon_{q,q+1}}{\bigl(\modres{\pleg{1}}{\pairof{u}{v}}\bigr)}
+        =\modres{\varepsilon_{q,q+1}}v,
+    \end{aligned}
+  \]
+  which are the components of $\pairof{u}{\modres{\varepsilon_{q,q+1}}v}$, by
+  Lemma~\ref{lem:pair-element-components} again.
+
+  (2) The same, with the two positions exchanged: by Lemma~\ref{lem:iterated-face-face}(1),
+  $\modres{\sigmaf_{j,p}}{\bigl(\modres{\varepsilon_{p,p+1}}u\bigr)}
+  =\modres{\sigmaf_{j,p+1}}u=\modres{\tauf_{j,q}}v$, and the extension satisfies
+  $\pext{0}{\varepsilon}\circ\pleg{0}=\pleg{0}\circ\incl(\varepsilon_{p,p+1})$ and
+  $\pext{0}{\varepsilon}\circ\pleg{1}=\pleg{1}$ (Lemma~\ref{lem:pair-sum-extend-legs-zero}). So,
+  by Definition~\ref{def:presheaf} and Lemma~\ref{lem:pair-element-components}, both sides have
+  the components $\modres{\varepsilon_{p,p+1}}u$ and $v$, and Lemma~\ref{lem:pair-element}(1)
+  applies.
+\end{proof}
+
+\begin{remark}[Elements of binary sums in the formalization]
+  \label{rem:pair-element-encoding}
+  In the formalization the element $\pairof{u}{v}$ of Definition~\ref{def:pair-element} takes a
+  proof of $\modres{\sigmaf_{j,p}}u=\modres{\tauf_{j,q}}v$ as an argument, and its value does not
+  depend on that proof. In Lemmas~\ref{lem:pair-element}(2) and~\ref{lem:pair-element-extend} the
+  formalized statement contains a proof of the gluing equation of the element on its right, built
+  from Lemma~\ref{lem:iterated-face-face}; the blueprint states that equation as the first
+  conclusion. The inequalities $a<b$, $j<p$ and $j<q$ are arguments of the face
+  $\modres{\varepsilon_{a,b}}x$ and of the element $\pairof{u}{v}$ in the formalization, and the
+  values do not depend on their proofs.
+\end{remark}

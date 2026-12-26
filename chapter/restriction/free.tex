@@ -1,0 +1,420 @@
+\section{Free models}
+\label{sec:models-free}
+
+Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, and let
+$\psres F{}\colon\Mod{\gext D}\to\Mod{\gext C}$ be restriction of models
+(Definition~\ref{def:restrict-model}). A free model of $\gext D$ on a model $X$ of
+$\gext C$ is a model $Z$ of $\gext D$ with a morphism $\eta\colon X\to\psres FZ$
+through which every morphism from $X$ to the restriction of a model of $\gext D$
+factors in exactly one way (Definition~\ref{def:free-model}). Free models are unique
+up to a unique isomorphism (Lemma~\ref{lem:free-model-unique}), and they exist along
+every morphism of globular extensions (Theorem~\ref{thm:free-model-exists}): the free
+model on $X$ is the reflection into models (Section~\ref{sec:models-reflection}) of
+the left Kan extension of $X$ along $F$ (Section~\ref{sec:lan}). This free model
+$\freemod FX$ is the value at $X$ of a functor
+$\freemod F{}\colon\Mod{\gext C}\to\Mod{\gext D}$
+(Definition~\ref{def:free-model-functor}), which is left adjoint to $\psres F{}$ in the
+sense of Section~\ref{sec:adjunctions} (Theorem~\ref{thm:free-model-adjunction}); the
+unit of the adjunction has the units of the free models as its components
+(Lemma~\ref{lem:free-model-adjunction-unit}). On a representable model the free model
+is a representable model (Lemma~\ref{lem:yoneda-free-model}).
+
+\begin{definition}[Free model along a morphism]
+  \label{def:free-model}
+  \lean{HomotopyHypothesis.Model.IsFreeModel}
+  \leanok
+  \uses{def:restrict-model, def:model-cat}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $X$ a model of
+  $\gext C$, $Z$ a model of $\gext D$ and $\eta\colon X\to\psres FZ$ a morphism of
+  models of $\gext C$. The morphism $\eta$ \emph{exhibits $Z$ as a free model of
+  $\gext D$ on $X$ along $F$} if for every model $W$ of $\gext D$ and every morphism
+  of models $f\colon X\to\psres FW$ there is exactly one morphism of models
+  $u\colon Z\to W$ with $\psres Fu\circ\eta=f$. The morphism $\eta$ is then called the
+  \emph{unit} of the free model.
+\end{definition}
+
+\begin{definition}[Factorization through a free model]
+  \label{def:free-model-lift}
+  \lean{HomotopyHypothesis.Model.IsFreeModel.lift}
+  \leanok
+  \uses{def:free-model, def:restrict-model}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $X$ a model of
+  $\gext C$, $Z$ a model of $\gext D$, and $\eta\colon X\to\psres FZ$ a morphism of
+  models that exhibits $Z$ as a free model of $\gext D$ on $X$ along $F$. For a model
+  $W$ of $\gext D$ and a morphism of models $f\colon X\to\psres FW$, the
+  \emph{factorization} of $f$ through $\eta$ is the morphism of models
+  $\freelift Ff\colon Z\to W$ with $\psres F{(\freelift Ff)}\circ\eta=f$ that
+  Definition~\ref{def:free-model} provides.
+\end{definition}
+
+\begin{lemma}[The factorization through a free model]
+  \label{lem:free-model-lift}
+  \lean{HomotopyHypothesis.Model.IsFreeModel.lift_unit,
+    HomotopyHypothesis.Model.IsFreeModel.lift_unique,
+    HomotopyHypothesis.Model.IsFreeModel.hom_ext}
+  \leanok
+  \uses{def:free-model, def:free-model-lift, def:restrict-model}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $X$ a model of
+  $\gext C$, $Z$ a model of $\gext D$, $\eta\colon X\to\psres FZ$ a morphism of models
+  that exhibits $Z$ as a free model of $\gext D$ on $X$ along $F$, and $W$ a model of
+  $\gext D$.
+  \begin{enumerate}
+    \item[(1)] For every morphism of models $f\colon X\to\psres FW$,
+      $\psres F{(\freelift Ff)}\circ\eta=f$.
+    \item[(2)] For every morphism of models $f\colon X\to\psres FW$ and every
+      morphism of models $u\colon Z\to W$ with $\psres Fu\circ\eta=f$,
+      $u=\freelift Ff$.
+    \item[(3)] If $u_1,u_2\colon Z\to W$ are morphisms of models with
+      $\psres F{u_1}\circ\eta=\psres F{u_2}\circ\eta$, then $u_1=u_2$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:free-model, def:free-model-lift}
+  \leanok
+  Parts~(1) and~(2) are the existence clause and the uniqueness clause of
+  Definition~\ref{def:free-model} for $W$ and $f$, the morphism $\freelift Ff$ being
+  the one of Definition~\ref{def:free-model-lift}. For part~(3), put
+  $f=\psres F{u_1}\circ\eta$. Part~(2) gives $u_1=\freelift Ff$, and, applied to
+  $u_2$, which satisfies $\psres F{u_2}\circ\eta=f$ by hypothesis, it gives
+  $u_2=\freelift Ff$. Hence $u_1=u_2$.
+\end{proof}
+
+\begin{lemma}[Free models are unique]
+  \label{lem:free-model-unique}
+  \lean{HomotopyHypothesis.Model.IsFreeModel.exists_iso}
+  \leanok
+  \uses{def:free-model, def:restrict-model, def:iso}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions, $X$ a model of
+  $\gext C$, $Z_1$ and $Z_2$ models of $\gext D$, and $\eta_1\colon X\to\psres F{Z_1}$
+  and $\eta_2\colon X\to\psres F{Z_2}$ morphisms of models that exhibit $Z_1$ and
+  $Z_2$ as free models of $\gext D$ on $X$ along $F$. Then there is exactly one
+  isomorphism of models $e\colon Z_1\iso Z_2$ with $\psres Fe\circ\eta_1=\eta_2$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:free-model, lem:free-model-lift, lem:presheaf-restrict-functorial,
+    lem:iso-ext, def:iso}
+  \leanok
+  By Definition~\ref{def:free-model}, applied to $\eta_1$ and the morphism $\eta_2$,
+  there is a morphism of models $u\colon Z_1\to Z_2$ with $\psres Fu\circ\eta_1=\eta_2$,
+  and, applied to $\eta_2$ and $\eta_1$, a morphism of models $v\colon Z_2\to Z_1$
+  with $\psres Fv\circ\eta_2=\eta_1$. Then, by
+  Lemma~\ref{lem:presheaf-restrict-functorial},
+  \[
+    \psres F{(v\circ u)}\circ\eta_1=\psres Fv\circ\psres Fu\circ\eta_1
+      =\psres Fv\circ\eta_2=\eta_1=\psres F{\id_{Z_1}}\circ\eta_1,
+  \]
+  so $v\circ u=\id_{Z_1}$ by part~(3) of Lemma~\ref{lem:free-model-lift}, applied to
+  $\eta_1$; in the same way $u\circ v=\id_{Z_2}$. So $u$ and $v$ form an isomorphism
+  $e\colon Z_1\iso Z_2$ (Definition~\ref{def:iso}) with $\psres Fe\circ\eta_1=\eta_2$.
+  If an isomorphism $e'\colon Z_1\iso Z_2$ satisfies $\psres F{e'}\circ\eta_1=\eta_2$
+  as well, its forward morphism is $u$ by the uniqueness clause of
+  Definition~\ref{def:free-model}, so $e'=e$ by Lemma~\ref{lem:iso-ext}.
+\end{proof}
+
+\begin{definition}[The free model]
+  \label{def:free-model-construction}
+  \lean{HomotopyHypothesis.Model.freeModel, HomotopyHypothesis.Model.freeModelUnit}
+  \leanok
+  \uses{def:lan-presheaf, def:lan-unit, def:refl-model, def:restrict-model,
+    def:presheaf-restrict-along}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions and $X$ a model
+  of $\gext C$. The \emph{free model} $\freemod FX$ of $X$ along $F$ is the model
+  $\modrefl{(\Lan FX)}$ of $\gext D$, the reflection into models
+  (Definition~\ref{def:refl-model}) of the left Kan extension $\Lan FX$ of the
+  underlying presheaf of $X$ along the underlying functor of $F$
+  (Definition~\ref{def:lan-presheaf}). Its \emph{unit} is the composite
+  \[
+    \freeunit FX=\psres F{\reflunit{\Lan FX}}\circ\lanunit X\colon
+      X\to\psres F{(\Lan FX)}\to\psres F{(\freemod FX)}
+  \]
+  of the unit $\lanunit X$ of the left Kan extension
+  (Definition~\ref{def:lan-unit}) with the restriction
+  (Definition~\ref{def:presheaf-restrict-along}) of the unit
+  $\reflunit{\Lan FX}\colon\Lan FX\to\freemod FX$ of the reflection.
+\end{definition}
+
+\begin{proof}
+  \uses{def:refl-model, def:restrict-model, def:model-cat}
+  \leanok
+  The construction is well defined: $\freemod FX$ is a model of $\gext D$
+  (Definition~\ref{def:refl-model}), so $\psres F{(\freemod FX)}$ is a model of
+  $\gext C$ (Definition~\ref{def:restrict-model}), and $\freeunit FX$, a morphism of
+  presheaves between models, is a morphism of models
+  (Definition~\ref{def:model-cat}).
+\end{proof}
+
+\begin{theorem}[Free models exist]
+  \label{thm:free-model-exists}
+  \lean{HomotopyHypothesis.Model.isFreeModel_freeModelUnit,
+    HomotopyHypothesis.Model.exists_freeModel}
+  \leanok
+  \uses{def:free-model, def:free-model-construction, def:restrict-model}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions and $X$ a model
+  of $\gext C$. Then the unit $\freeunit FX\colon X\to\psres F{(\freemod FX)}$
+  exhibits $\freemod FX$ as a free model of $\gext D$ on $X$ along $F$. In particular
+  there are a model $Z$ of $\gext D$ and a morphism of models
+  $\eta\colon X\to\psres FZ$ that exhibits $Z$ as a free model of $\gext D$ on $X$
+  along $F$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:lan-desc, lem:lan-desc, thm:reflection, lem:reflection-lift,
+    lem:presheaf-restrict-functorial}
+  \leanok
+  Let $W$ be a model of $\gext D$ and $f\colon X\to\psres FW$ a morphism of models,
+  and write $r=\reflunit{\Lan FX}$. Existence: the morphism of presheaves
+  $\landesc f\colon\Lan FX\to W$ of Definition~\ref{def:lan-desc} factors through
+  the reflection as $u\circ r$, with $u=\modlift{\landesc f}$
+  (Theorem~\ref{thm:reflection} and Lemma~\ref{lem:reflection-lift}(1)). Then
+  \[
+    \psres Fu\circ\freeunit FX=\psres Fu\circ\psres Fr\circ\lanunit X
+      =\psres F{(u\circ r)}\circ\lanunit X=\psres F{\landesc f}\circ\lanunit X=f,
+  \]
+  by Lemma~\ref{lem:presheaf-restrict-functorial} and Lemma~\ref{lem:lan-desc}(1).
+  Uniqueness: if a morphism of models $u'\colon\freemod FX\to W$ satisfies
+  $\psres F{u'}\circ\freeunit FX=f$, then
+  $\psres F{(u'\circ r)}\circ\lanunit X=f=\psres F{\landesc f}\circ\lanunit X$, so
+  $u'\circ r=\landesc f$ by Lemma~\ref{lem:lan-desc}(2), and
+  $u'=\modlift{\landesc f}=u$ by Lemma~\ref{lem:reflection-lift}(2). The second
+  statement follows with $Z=\freemod FX$ and $\eta=\freeunit FX$.
+\end{proof}
+
+\begin{definition}[The comparison at a representable]
+  \label{def:yoneda-to-restrict}
+  \lean{HomotopyHypothesis.Model.yonedaToRestrict}
+  \leanok
+  \uses{def:representable-model, def:restrict-model}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions and $c$ an
+  object of $\gext C$. The \emph{comparison}
+  $\yoncmp Fc\colon\yon(c)\to\psres F{\yon(F(c))}$ is the morphism of models of
+  $\gext C$, from the representable model $\yon(c)$ of $\gext C$ to the restriction of
+  the representable model $\yon(F(c))$ of $\gext D$, that sends a morphism
+  $f\colon b\to c$ of $\gext C$ to its image $F(f)\colon F(b)\to F(c)$, an element of
+  $(\psres F{\yon(F(c))})(b)=\Hom_{\gext D}(F(b),F(c))$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:representable, def:presheaf-restrict-along, def:presheaf-hom, def:functor}
+  \leanok
+  The maps are natural (Definition~\ref{def:presheaf-hom}). For a morphism
+  $g\colon b'\to b$ of $\gext C$, the restriction of $F(f)$ along $g$ in
+  $\psres F{\yon(F(c))}$ is its restriction along $F(g)$ in $\yon(F(c))$
+  (Definition~\ref{def:presheaf-restrict-along}), the composite $F(f)\circ F(g)$
+  (Definition~\ref{def:representable}). Since $F$ preserves composites
+  (Definition~\ref{def:functor}), this is $F(f\circ g)$, the image of the restriction
+  $f\circ g$ of $f$ along $g$ in $\yon(c)$.
+\end{proof}
+
+\begin{lemma}[Free models on representables]
+  \label{lem:yoneda-free-model}
+  \lean{HomotopyHypothesis.Model.isFreeModel_yonedaToRestrict}
+  \leanok
+  \uses{def:free-model, def:yoneda-to-restrict}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions and $c$ an
+  object of $\gext C$. Then the comparison
+  $\yoncmp Fc\colon\yon(c)\to\psres F{\yon(F(c))}$ exhibits $\yon(F(c))$ as a free
+  model of $\gext D$ on $\yon(c)$ along $F$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:yoneda-maps, def:presheaf-hom, lem:presheaf-hom-ext, def:functor,
+    lem:yoneda, cor:yoneda-ext}
+  \leanok
+  Let $W$ be a model of $\gext D$ and $f\colon\yon(c)\to\psres FW$ a morphism of
+  models, and let $w=f_c(\id_c)$, an element of $(\psres FW)(c)=W(F(c))$.
+
+  Existence. Let $u=\yelt w\colon\yon(F(c))\to W$ be the morphism named by $w$
+  (Definition~\ref{def:yoneda-maps}), which sends $g\colon d\to F(c)$ to
+  $\modres gw$. For a morphism $g\colon a\to c$ of $\gext C$, the naturality of $f$
+  at $g$ (Definition~\ref{def:presheaf-hom}), applied to $\id_c$, whose restriction
+  along $g$ in $\yon(c)$ is $\id_c\circ g=g$, gives
+  $(\psres Fu\circ\yoncmp Fc)_a(g)=\modres{F(g)}w=f_a(g)$. So
+  $\psres Fu\circ\yoncmp Fc=f$ by Lemma~\ref{lem:presheaf-hom-ext}.
+
+  Uniqueness. If a morphism of models $u'\colon\yon(F(c))\to W$ satisfies
+  $\psres F{u'}\circ\yoncmp Fc=f$, then
+  $u'_{F(c)}(\id_{F(c)})=u'_{F(c)}(F(\id_c))=f_c(\id_c)=w$,
+  since $F$ preserves identities (Definition~\ref{def:functor}). By
+  Lemma~\ref{lem:yoneda}, $u=\yelt w$ also takes the value $w$ at $\id_{F(c)}$, so
+  $u'=u$ by Corollary~\ref{cor:yoneda-ext}.
+\end{proof}
+
+\begin{remark}
+  \label{rem:free-model-presheaf}
+  The construction of Definition~\ref{def:free-model-construction} uses only the
+  underlying presheaf of $X$, and so does the proof of
+  Theorem~\ref{thm:free-model-exists}; the notion of a free model is stated for
+  models, the case that is used. As for reflections
+  (Remark~\ref{rem:reflection-unit}), being a free model is a property of the unit,
+  stated in the form ``there is exactly one'', and the factorizations are extracted
+  from it by a choice (Definition~\ref{def:free-model-lift}). These factorizations make
+  $X\mapsto\freemod FX$ into a functor (Definition~\ref{def:free-model-functor}), which
+  is left adjoint to restriction of models (Theorem~\ref{thm:free-model-adjunction}),
+  with the units $\freeunit FX$ as the components of the unit of the adjunction
+  (Lemma~\ref{lem:free-model-adjunction-unit}).
+\end{remark}
+
+\begin{definition}[The free model functor]
+  \label{def:free-model-functor}
+  \lean{HomotopyHypothesis.Model.freeModelFunctor}
+  \leanok
+  \uses{def:free-model-construction, def:free-model-lift, def:restrict-model,
+    def:model-cat, def:functor}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions. The \emph{free
+  model functor} $\freemod F{}\colon\Mod{\gext C}\to\Mod{\gext D}$ sends a model $X$ of
+  $\gext C$ to its free model $\freemod FX$ (Definition~\ref{def:free-model-construction})
+  and a morphism of models $f\colon X\to X'$ to the factorization
+  \[
+    \freemod Ff=\freelift F{\freeunit F{X'}\circ f}\colon\freemod FX\to\freemod F{X'}
+  \]
+  of $\freeunit F{X'}\circ f\colon X\to\psres F{(\freemod F{X'})}$ through the unit
+  $\freeunit FX$ (Definition~\ref{def:free-model-lift}), the morphism of models with
+  $\psres F{(\freemod Ff)}\circ\freeunit FX=\freeunit F{X'}\circ f$.
+\end{definition}
+
+\begin{proof}
+  \uses{thm:free-model-exists, lem:free-model-lift, lem:presheaf-restrict-functorial,
+    def:free-model-lift, def:functor}
+  \leanok
+  The construction is well defined. By Theorem~\ref{thm:free-model-exists} the unit
+  $\freeunit FX$ exhibits $\freemod FX$ as a free model of $\gext D$ on $X$ along $F$,
+  so the factorization $\freemod Ff$ is defined (Definition~\ref{def:free-model-lift}),
+  and $\psres F{(\freemod Ff)}\circ\freeunit FX=\freeunit F{X'}\circ f$ by part~(1) of
+  Lemma~\ref{lem:free-model-lift}. The two conditions of Definition~\ref{def:functor}
+  follow from the uniqueness of factorizations through $\freeunit FX$, part~(2) of
+  Lemma~\ref{lem:free-model-lift}.
+
+  Identities. For a model $X$ of $\gext C$,
+  $\psres F{\id_{\freemod FX}}\circ\freeunit FX=\freeunit FX=\freeunit FX\circ\id_X$, by
+  Lemma~\ref{lem:presheaf-restrict-functorial}. So $\id_{\freemod FX}$ is the
+  factorization of $\freeunit FX\circ\id_X$, that is, $\freemod F{\id_X}=\id_{\freemod FX}$.
+
+  Composites. For morphisms of models $f\colon X\to X'$ and $g\colon X'\to X''$, by
+  Lemma~\ref{lem:presheaf-restrict-functorial} and by part~(1) of
+  Lemma~\ref{lem:free-model-lift} for $f$ and for $g$,
+  \[
+    \psres F{(\freemod Fg\circ\freemod Ff)}\circ\freeunit FX
+      =\psres F{(\freemod Fg)}\circ\psres F{(\freemod Ff)}\circ\freeunit FX
+      =\psres F{(\freemod Fg)}\circ\freeunit F{X'}\circ f
+      =\freeunit F{X''}\circ g\circ f.
+  \]
+  So $\freemod Fg\circ\freemod Ff$ is the factorization of
+  $\freeunit F{X''}\circ(g\circ f)$, that is,
+  $\freemod F{(g\circ f)}=\freemod Fg\circ\freemod Ff$. In the formalization,
+  restriction preserves identities and composites, and composition of morphisms of
+  models is associative, by definition.
+\end{proof}
+
+\begin{definition}[The adjunction between free models and restriction]
+  \label{def:free-model-adjunction}
+  \lean{HomotopyHypothesis.Model.freeModelAdjunction}
+  \leanok
+  \uses{def:adjunction, def:free-model-functor, def:restrict-model,
+    def:free-model-construction, def:free-model-lift, def:model-cat}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions. The
+  \emph{adjunction} $\freemod F{}\dashv\psres F{}$ is the adjunction
+  (Definition~\ref{def:adjunction}) between the free model functor
+  $\freemod F{}\colon\Mod{\gext C}\to\Mod{\gext D}$, the left adjoint, and restriction
+  of models $\psres F{}\colon\Mod{\gext D}\to\Mod{\gext C}$, the right adjoint, with
+  bijections and inverses
+  \[
+    \varphi_{X,Y}(u)=\psres Fu\circ\freeunit FX
+    \qquad\text{and}\qquad
+    \psi_{X,Y}(f)=\freelift Ff
+  \]
+  for every model $X$ of $\gext C$, every model $Y$ of $\gext D$, every morphism of
+  models $u\colon\freemod FX\to Y$ and every morphism of models $f\colon X\to\psres FY$,
+  where $\freelift Ff\colon\freemod FX\to Y$ is the factorization of $f$ through the
+  unit $\freeunit FX$ (Definition~\ref{def:free-model-lift}).
+\end{definition}
+
+\begin{proof}
+  \uses{thm:free-model-exists, lem:free-model-lift, lem:presheaf-restrict-functorial,
+    def:adjunction, def:free-model-functor}
+  \leanok
+  The construction is well defined: the factorizations exist because $\freeunit FX$
+  exhibits $\freemod FX$ as a free model of $\gext D$ on $X$ along $F$
+  (Theorem~\ref{thm:free-model-exists}), and the conditions of
+  Definition~\ref{def:adjunction} hold.
+
+  First, the inverses. For $f\colon X\to\psres FY$,
+  $\varphi_{X,Y}(\psi_{X,Y}(f))=\psres F{(\freelift Ff)}\circ\freeunit FX=f$ by part~(1)
+  of Lemma~\ref{lem:free-model-lift}. For $u\colon\freemod FX\to Y$, the morphism $u$
+  satisfies $\psres Fu\circ\freeunit FX=\varphi_{X,Y}(u)$, so part~(2) of
+  Lemma~\ref{lem:free-model-lift} gives $u=\freelift F{\varphi_{X,Y}(u)}
+  =\psi_{X,Y}(\varphi_{X,Y}(u))$.
+
+  Next, the naturality in $Y$. For a morphism of models $h\colon Y\to Y'$,
+  $\varphi_{X,Y'}(h\circ u)=\psres F{(h\circ u)}\circ\freeunit FX
+  =\psres Fh\circ\psres Fu\circ\freeunit FX=\psres Fh\circ\varphi_{X,Y}(u)$, by
+  Lemma~\ref{lem:presheaf-restrict-functorial}.
+
+  Finally, the naturality in $X$. For a morphism of models $f\colon X'\to X$, the
+  morphism $\freemod Ff$ satisfies
+  $\psres F{(\freemod Ff)}\circ\freeunit F{X'}=\freeunit FX\circ f$
+  (Definition~\ref{def:free-model-functor} and part~(1) of
+  Lemma~\ref{lem:free-model-lift}), so, by Lemma~\ref{lem:presheaf-restrict-functorial},
+  \[
+    \varphi_{X',Y}(u\circ\freemod Ff)
+      =\psres Fu\circ\psres F{(\freemod Ff)}\circ\freeunit F{X'}
+      =\psres Fu\circ\freeunit FX\circ f=\varphi_{X,Y}(u)\circ f.
+  \]
+  In the formalization the naturality in $Y$ holds by definition.
+\end{proof}
+
+\begin{theorem}[Free models are left adjoint to restriction]
+  \label{thm:free-model-adjunction}
+  \lean{HomotopyHypothesis.Model.exists_freeModelAdjunction}
+  \leanok
+  \uses{def:adjunction, def:free-model-functor, def:restrict-model,
+    def:free-model-construction, def:model-cat}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions. Then there is an
+  adjunction $\freemod F{}\dashv\psres F{}$, with the free model functor
+  $\freemod F{}\colon\Mod{\gext C}\to\Mod{\gext D}$ as the left adjoint and restriction
+  of models $\psres F{}\colon\Mod{\gext D}\to\Mod{\gext C}$ as the right adjoint, whose
+  bijections
+  \[
+    \varphi_{X,Y}\colon\Hom_{\Mod{\gext D}}(\freemod FX,Y)
+      \to\Hom_{\Mod{\gext C}}(X,\psres FY)
+  \]
+  send every morphism of models $u\colon\freemod FX\to Y$ to
+  $\psres Fu\circ\freeunit FX$, for every model $X$ of $\gext C$ and every model $Y$ of
+  $\gext D$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:free-model-adjunction}
+  \leanok
+  The adjunction of Definition~\ref{def:free-model-adjunction} is one: its bijections
+  are $\varphi_{X,Y}(u)=\psres Fu\circ\freeunit FX$ by definition. That it is an
+  adjunction, that is, that the factorizations through $\freeunit FX$ invert the maps
+  $\varphi_{X,Y}$ and that these maps are natural in $X$ and in $Y$, is the proof that
+  follows Definition~\ref{def:free-model-adjunction}.
+\end{proof}
+
+\begin{lemma}[The unit of the adjunction is the unit of the free models]
+  \label{lem:free-model-adjunction-unit}
+  \lean{HomotopyHypothesis.Model.freeModelAdjunction_unit_app}
+  \leanok
+  \uses{def:free-model-adjunction, def:adjunction-unit-counit,
+    def:free-model-construction, def:free-model-functor, def:restrict-model}
+  Let $F\colon\gext C\to\gext D$ be a morphism of globular extensions and $X$ a model
+  of $\gext C$. Then the component at $X$ of the unit of the adjunction
+  $\freemod F{}\dashv\psres F{}$ (Definitions~\ref{def:free-model-adjunction}
+  and~\ref{def:adjunction-unit-counit}) is the unit
+  $\freeunit FX\colon X\to\psres F{(\freemod FX)}$ of the free model on $X$
+  (Definition~\ref{def:free-model-construction}).
+\end{lemma}
+
+\begin{proof}
+  \uses{def:adjunction-unit-counit, def:free-model-adjunction,
+    lem:presheaf-restrict-functorial}
+  \leanok
+  By Definitions~\ref{def:adjunction-unit-counit} and~\ref{def:free-model-adjunction},
+  the component at $X$ of the unit is
+  $\varphi_{X,\freemod FX}(\id_{\freemod FX})=\psres F{\id_{\freemod FX}}\circ\freeunit FX$.
+  Restriction preserves identities (Lemma~\ref{lem:presheaf-restrict-functorial}), so
+  this is $\freeunit FX$. In the formalization the equation holds by definition.
+\end{proof}

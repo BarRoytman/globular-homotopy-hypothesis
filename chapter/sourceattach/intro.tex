@@ -1,0 +1,79 @@
+% Chapter "Attaching cells along their sources": opening prose. The sections follow in attaching.tex,
+% existence.tex, retraction.tex, complexes.tex (whose end compares the notions with those of
+% ch:lifting) and free.tex.
+
+This chapter defines relative $\Jsig$-cell complexes of models of a globular extension $\gext E$ and
+proves the facts about them that do not involve homotopies. The family $\Jsig$ consists of the
+source inclusions $\srcinc n\colon\Dm n\to\Dm{n+1}$, $n\ge0$, where $\srcinc n$ names the source
+of the generic $(n+1)$-cell (Definition~\ref{def:source-inclusion}). A relative $\Jsig$-cell complex is
+built from a model $X$ by attaching, in countably many steps, cells along their sources: at each
+step, for every index $a$, an $(n_a+1)$-cell $c_a$ whose source is a prescribed $n_a$-cell $s_a$ of
+the model built so far, and whose target is a new $n_a$-cell.
+
+As for attachments along boundary data in Chapter~\ref{ch:models}, an attachment along sources is
+defined by a universal property among models, not by a pushout
+(Definition~\ref{def:attaches-along-sources}): a morphism of models $i\colon X\to X'$ attaches cells
+$c_a$ along sources $s_a$ when $\src(c_a)=i(s_a)$ and a morphism of models out of $X'$ is the same
+as a morphism $g$ out of $X$ together with, for every $a$, a cell of the target whose source is
+$g(s_a)$. The source inclusion $\srcinc n$ attaches the generic $(n+1)$-cell along the generic
+$n$-cell (Lemma~\ref{lem:source-inclusion-attaches}). More generally, a morphism of models attaches
+cells along source data exactly when it is a pushout of the family of source inclusions
+$\srcinc{n_a}$ along the morphisms naming the sources (Lemma~\ref{lem:source-attachment-pushout}),
+and so a pushout of a coproduct of maps of $\Jsig$ (Remark~\ref{rem:source-attachment-pushout}).
+
+The chapter proves the following. Attachments along sources exist
+(Theorem~\ref{thm:source-attachment-exists}). Every attachment $i$ along sources is a relative cell
+complex with two steps, which attaches the targets $\tgt(c_a)$ at step $0$, along the boundaries of
+the sources, and the cells $c_a$ at step $1$, along the parallel pairs formed by the sources and the
+targets (Lemma~\ref{lem:source-attachment-presentation}). Over a globular extension with
+composition operations, $i$ has a canonical retraction $\canret i$, with $\canret i\circ i=\id$,
+$\canret i(c_a)=\idcell{s_a}$ and $\canret i(\tgt(c_a))=s_a$
+(Lemma~\ref{lem:canonical-retraction-target}). Finally, along a morphism of globular extensions
+$\sigma\colon\gext E\to\gext E'$, free models preserve attachments along sources
+(Lemma~\ref{lem:free-source-attachment}); since they also preserve colimits of chains of models
+(Lemma~\ref{lem:free-chain-colimit}), the morphism between free models induced by a relative
+$\Jsig$-cell complex is a relative $\Jsig$-cell complex (Corollary~\ref{cor:free-source-complex}).
+Section~\ref{sec:sourceattach-complexes} ends with the comparison with the general notions of
+Chapter~\ref{ch:lifting}. The
+pushouts of source inclusions are the attachments of $\Jsig$-cells, so the relative $\Jsig$-cell
+complexes are the relative cell complexes of the family $\Jsig$
+(Corollary~\ref{cor:source-complex-family}). Every source
+inclusion is a relative cell complex, so it has the left lifting property against every morphism
+with the right lifting property against the boundary inclusions
+(Lemma~\ref{lem:source-inclusion-cofibration}). The morphisms with the right lifting property
+against the boundary inclusions, or against the source inclusions, are described in cells
+(Lemma~\ref{lem:injective-cells}). The small object argument then gives every morphism of models
+a factorization as a relative cell complex of either family followed by a morphism with the right
+lifting property against that family, functorial in commutative squares
+(Theorem~\ref{thm:model-small-object}).
+
+\paragraph{The route.}
+An attachment along sources is the composite of two attachments along boundary data
+(Lemma~\ref{lem:source-attachment-two-steps}): first the targets, as cells parallel to the sources,
+then the cells, as fillers of the pairs of a source and a target. This gives the existence. For a
+given attachment $i$, the morphism out of an attachment of the targets that sends each new target to
+$\tgt(c_a)$ attaches the cells $c_a$ along the pairs
+(Lemma~\ref{lem:source-attachment-target-step}); this second step, with the attachment of the
+targets as first step, is the two-step presentation of $i$
+(Definition~\ref{def:two-step-presentation}). Its indices name the attached cells: the index
+$(0,a)$ has the attached cell $\tgt(c_a)$ and the index $(1,a)$ the attached cell $c_a$
+(Lemma~\ref{lem:two-step-presentation-cells}). The results on free models are derived from those
+for attachments along cell data and for chains of models
+(Section~\ref{sec:presentedcomplexes-complexes}): the morphisms between free models induced by the
+two steps of an attachment along sources attach cells by Lemma~\ref{lem:free-complex-attach}, and
+their composite attaches cells along sources by Lemma~\ref{lem:source-attachment-two-steps}.
+
+\paragraph{What is not standard.}
+Relative $\Jsig$-cell complexes are defined through attachments along source data, by universal
+properties (Definition~\ref{def:source-complex}). Such an attachment is a pushout of a family of
+source inclusions (Lemma~\ref{lem:source-attachment-pushout}); coproducts of models are never
+chosen, so the passage to pushouts of coproducts of maps of $\Jsig$ is a remark
+(Remark~\ref{rem:source-attachment-pushout}). The chains are indexed by the natural numbers: a
+relative $\Jsig$-cell complex here is the composite of a sequence of attachments along sources of
+length $\omega$, as for relative cell complexes (Remark~\ref{rem:model-complex-omega}). The usual
+definition allows transfinite composites. For relative cell complexes the natural numbers suffice
+(Theorem~\ref{thm:omega-suffices-models}); the corresponding statement for attachments along
+sources is not proved, and transfinite composites of attachments along sources are not treated
+(Remark~\ref{rem:source-complex}). The two-step presentation is a definition, not only a
+step of a proof, so that an attachment along sources can be used as a relative cell complex whose
+attached cells are known by their indices, and the results on relative cell complexes apply to it.

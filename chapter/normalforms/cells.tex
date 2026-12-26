@@ -1,0 +1,429 @@
+% Lean: HomotopyHypothesis/NormalForm/{Cells,Rank}.lean; headlines in NormalForm/Main.lean.
+\section{The ranked normal form of cells}
+\label{sec:normal-form-cells}
+
+Throughout this section $\Theta$ and $\gext D$ are globular extensions and
+$F\colon\Theta\to\gext D$ is a morphism of globular extensions with a presentation $P$ as a
+relative cellular morphism (Definition~\ref{def:rel-cellular}); the theorems assume that
+$\Theta$ is a globular completion. The generators $g$ of the tower of $P$ have arities
+$\arity g$, objects of $\Theta$, numbers $\gendim g$ and cells
+$\genfill g\in\Cells{\gext D}{\gendim g+1}{F(\arity g)}$, the generator system $\gensys P$ of
+Definition~\ref{def:presentation-generators}. For a model $Y$ of $\gext D$ and an element
+$w\in Y(F(\arity g))$, the generated cell $\modres{\genfill g}w$ is a $(\gendim g+1)$-cell of
+$Y$ (Section~\ref{sec:restricting-complexes}). As in Section~\ref{sec:models-flatten}, a
+presentation $Q$ of a morphism of models $i\colon X\to Y$ as a relative cell complex has stages
+$Q_n$, with $Q_0=X$, steps $x_n\colon Q_n\to Q_{n+1}$, cell data $K_n$ on $Q_n$ with set $A_n$,
+dimensions $\dim_n a$ and boundary data $\beta_{n,a}$, cells $c_{n,a}$ of $Q_{n+1}$ attached at
+step $n$, and legs $\lambda^Q_n\colon Q_n\to Y$ with $\lambda^Q_0=i$; its index set is
+$\modidx Q$ and its attached cells are $\modcellof Q{n,a}$
+(Definition~\ref{def:presentation-index}). The cells of a presheaf $Y$ on $\gext D$ are read as
+cells of $\psres FY$, and conversely, by the identifications of
+Section~\ref{sec:presheaf-cells-restrict}, which are identities on paper.
+
+The section proves that every cell of $Y$, for a relative cell complex $i\colon X\to Y$ of
+models of $\gext D$ presented by $Q$, is exactly one old cell $i(x)$, one cell attached by $Q$,
+or one generated cell $\modres{\genfill g}w$ with $w$ not in the image of $i$
+(Theorem~\ref{thm:normal-form}), and the ranked normal form: together with this description,
+the cells of $Y$ carry a rank, a natural number that is $0$ exactly on the old cells and
+decreases from an attached cell to its source and target, and from a generated cell
+$\modres{\genfill g}w$ to its source, its target and the cells $\modres{F(u)}w$ for the cells
+$u$ of $\Theta$ at $\arity g$ (Theorem~\ref{thm:normal-form-rank}). Both rest on a presentation
+$Q'$ of the restriction $\psres Fi$ as a relative cell complex of models of $\Theta$ that
+attaches the cells of $Q$ and the generated cells (Theorem~\ref{thm:restriction-cellular}). The
+normal form is the description of the cells of a relative cell complex over a completion
+(Theorem~\ref{thm:completion-complex-cells}), applied to $Q'$. The rank of a cell is its stage
+rank for $Q'$ (Definition~\ref{def:stage-rank}): over a completion, a cell attached at step $n$
+has stage rank $n+1$, and the source and the target of a cell of positive stage rank have
+smaller stage rank (Lemma~\ref{lem:stage-rank-attached}); a generated cell
+$\modres{\genfill g}w$ is attached at a step $n$ such that $w$ lies in stage $n$
+(Theorem~\ref{thm:restriction-cellular}), and then so does every restriction of $w$, which
+bounds the ranks of the cells $\modres{F(u)}w$ (Lemma~\ref{lem:normal-form-stage-rank}). The
+rank gives an induction principle on the cells of $Y$, with one case for each kind of cell
+(Lemma~\ref{lem:cell-induction}).
+
+\begin{definition}[The normal-form map of cells]
+  \label{def:normal-cell-map}
+  \lean{HomotopyHypothesis.Model.normalCellMap}
+  \leanok
+  \uses{def:rel-cellular, def:presentation-generators, def:rel-cell-complex,
+    def:presentation-index, def:restriction-index, def:presheaf-cell}
+  Let $\Theta$ and $\gext D$ be globular extensions, $F\colon\Theta\to\gext D$ a morphism of
+  globular extensions with a presentation $P$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}), whose generators $g$ have arities $\arity g$, numbers
+  $\gendim g$ and cells $\genfill g\in\Cells{\gext D}{\gendim g+1}{F(\arity g)}$
+  (Definition~\ref{def:presentation-generators}), and $Q$ a presentation of a morphism
+  $i\colon X\to Y$ of models of $\gext D$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}). The \emph{normal-form map} of $P$ and $Q$ is the map
+  \[
+    \ncmap PQ\colon\modcells X\sqcup\residx{\gensys P}Q\to\modcells Y,
+  \]
+  out of the disjoint union of the cells of $X$ and the restriction index set
+  $\residx{\gensys P}Q=\modidx Q\sqcup\genidx{\gensys P}i$
+  (Definition~\ref{def:restriction-index}), that sends a cell $(k,x)$ of $X$ to $(k,i(x))$, an
+  index $(n,a)\in\modidx Q$ to its attached cell $\modcellof Q{n,a}$
+  (Definition~\ref{def:presentation-index}), and a pair $(g,w)\in\genidx{\gensys P}i$, of a
+  generator $g$ of the tower of $P$ and an element $w\in Y(F(\arity g))$ that is not $i(x)$ for
+  any $x\in X(F(\arity g))$, to the generated cell $(\gendim g+1,\modres{\genfill g}w)$. The
+  values on the three summands $\modcells X$, $\modidx Q$ and $\genidx{\gensys P}i$ are the
+  \emph{old cells} of $Y$, the \emph{attached cells} of $Q$ and the \emph{generated cells}.
+\end{definition}
+
+\begin{theorem}[The normal form of cells]
+  \label{thm:normal-form}
+  \lean{HomotopyHypothesis.Model.normalCellMap_bijective,
+    HomotopyHypothesis.Globular.IsCompletion.normalCellMap_bijective}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:presentation-generators, def:restriction-index,
+    def:rel-cell-complex, def:presheaf-cell, def:normal-cell-map}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}),
+  $F\colon\Theta\to\gext D$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism (Definition~\ref{def:rel-cellular}), whose generators $g$ have
+  arities $\arity g$, numbers $\gendim g$ and cells $\genfill g$
+  (Definition~\ref{def:presentation-generators}), and $Q$ a presentation of a morphism
+  $i\colon X\to Y$ of models of $\gext D$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}). Then the map
+  \[
+    \ncmap PQ\colon\modcells X\sqcup\residx{\gensys P}Q\to\modcells Y
+  \]
+  (Definitions~\ref{def:normal-cell-map} and~\ref{def:restriction-index}) is injective and
+  surjective: for every $k\ge0$, every $k$-cell $y$ of $Y$ is exactly one of
+  \begin{enumerate}
+    \item[(1)] $i(x)$, for a unique $k$-cell $x$ of $X$;
+    \item[(2)] the attached cell of a unique index $(n,a)\in\modidx Q$, that is,
+      $\modcellof Q{n,a}=(k,y)$;
+    \item[(3)] the generated cell $\modres{\genfill g}w$, for a unique pair $(g,w)$ of a
+      generator $g$ of the tower of $P$ with $\gendim g+1=k$ and an element
+      $w\in Y(F(\arity g))$ that is not $i(x)$ for any $x\in X(F(\arity g))$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:completion-cellular, thm:restriction-cellular, def:attaches-exactly,
+    thm:completion-complex-cells, def:base-or-attached-map, lem:cell-to-restrict-inv,
+    lem:cell-to-restrict-map, def:restriction-index}
+  \leanok
+  First, the presentation of the restriction. The completion $\Theta$ is cellular
+  (Theorem~\ref{thm:completion-cellular}), so by Theorem~\ref{thm:restriction-cellular} the
+  restriction $\psres Fi\colon\psres FX\to\psres FY$ has a presentation $Q'$ as a relative cell
+  complex of models of $\Theta$ that attaches exactly the cells $\sigma_s$ of the indices
+  $s\in\residx{\gensys P}Q$: there is a bijection $e\colon\modidx{Q'}\to\residx{\gensys P}Q$
+  with $\sigma_{e(n,a)}=\modcellof{Q'}{n,a}$ for every $(n,a)\in\modidx{Q'}$
+  (Definition~\ref{def:attaches-exactly}). Over the completion $\Theta$ the map
+  $\modba{Q'}\colon\modcells{\psres FX}\sqcup\modidx{Q'}\to\modcells{\psres FY}$, which sends a
+  cell of $\psres FX$ to its image under $\psres Fi$ and an index to its attached cell
+  (Definition~\ref{def:base-or-attached-map}), is injective and surjective
+  (Theorem~\ref{thm:completion-complex-cells}).
+
+  Next, the comparison of the two maps. Let
+  $\alpha\colon\modcells{\psres FX}\sqcup\modidx{Q'}\to\modcells X\sqcup\residx{\gensys P}Q$ be
+  the reverse identification of the cells of $\psres FX$ with those of $X$
+  (Definition~\ref{def:cell-to-restrict}) on the first summand and $e$ on the second, and
+  $r\colon\modcells Y\to\modcells{\psres FY}$ the identification of the cells of $Y$ with those
+  of $\psres FY$. The identifications are bijections (Lemma~\ref{lem:cell-to-restrict-inv}), so
+  $r$ is injective and, $e$ being surjective, $\alpha$ is surjective. Moreover
+  $r\circ\ncmap PQ\circ\alpha=\modba{Q'}$. On a cell $x$ of $\psres FX$, read as a cell $x'$ of
+  $X$, this says that $i(x')$, read in $\psres FY$, is $(\psres Fi)(x)$; this holds by
+  Lemma~\ref{lem:cell-to-restrict-map}(1) for $x'$, since $x'$ read back in $\psres FX$ is $x$
+  (Lemma~\ref{lem:cell-to-restrict-inv}). On an index
+  $(n,a)$ of $Q'$, the value $\ncmap PQ(e(n,a))$ read in $\psres FY$ is the cell
+  $\sigma_{e(n,a)}$ of Definition~\ref{def:restriction-index}(2), which is
+  $\modcellof{Q'}{n,a}$.
+
+  Finally, injectivity and surjectivity. Every element of the source of $\ncmap PQ$ is
+  $\alpha(t)$ for some $t$. If $\ncmap PQ(\alpha(t))=\ncmap PQ(\alpha(t'))$, then
+  $\modba{Q'}(t)=\modba{Q'}(t')$, so $t=t'$; hence $\ncmap PQ$ is injective. For a cell $y$ of
+  $Y$, $r(y)=\modba{Q'}(t)=r(\ncmap PQ(\alpha(t)))$ for some $t$, and $y=\ncmap PQ(\alpha(t))$
+  since $r$ is injective. The proof uses only the surjectivity of $e$; the injectivity of
+  $\ncmap PQ$ comes from that of $\modba{Q'}$.
+\end{proof}
+
+\begin{remark}[Relative cell complexes of models of $\gext D$ are injective]
+  \label{rem:normal-form-injective}
+  Let $\Theta$ be a globular completion and $F\colon\Theta\to\gext D$ a relative cellular
+  morphism. Then $\gext D$ is cellular over $\Theta$ (Definitions~\ref{def:cellular-over}
+  and~\ref{def:cellular}), so every relative cell complex $i\colon X\to Y$ of models of
+  $\gext D$ is injective at every object of $\gext D$, by
+  Corollary~\ref{cor:complex-injective} for the cellular extension $\gext D$. The formalization
+  has no separate declaration for this case. On cells, the injectivity is also part of
+  Theorem~\ref{thm:normal-form}: the $k$-cell $x$ in part~(1) is unique.
+\end{remark}
+
+\begin{lemma}[Over a completion, the stage ranks of attached cells and of sources and targets]
+  \label{lem:stage-rank-attached}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.stageRank_cellAt,
+    HomotopyHypothesis.Model.RelCellComplex.stageRank_src_tgt_lt}
+  \leanok
+  \uses{def:completion, def:rel-cell-complex, def:complex-cell, def:stage-rank,
+    def:presheaf-cell}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}) and $Q$ a presentation
+  of a morphism $i\colon X\to X'$ of models of $\Theta$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}), with cell data $K_n$ with sets $A_n$, cells
+  $c_{n,a}$ attached at the steps $n$, and legs $\lambda^Q_n$.
+  \begin{enumerate}
+    \item[(1)] For every $n\ge0$ and every $a\in A_n$, the attached cell
+      $\lambda^Q_{n+1}(c_{n,a})$ (Definition~\ref{def:complex-cell}) has stage rank
+      $\modrank Q{\lambda^Q_{n+1}(c_{n,a})}=n+1$ (Definition~\ref{def:stage-rank}).
+    \item[(2)] For every $m\ge0$ and every $(m+1)$-cell $y$ of $X'$ with $\modrank Qy>0$,
+      $\modrank Q{\src(y)}<\modrank Qy$ and $\modrank Q{\tgt(y)}<\modrank Qy$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:stage-rank, lem:chain-cocone-composite, def:chain-cocone, def:in-stage,
+    lem:completion-complex-attached-new, thm:completion-attach-generated, def:is-attachment,
+    def:presheaf-bdry-of, def:presheaf-bdry-map, lem:presheaf-map-src-tgt}
+  \leanok
+  Write $x_n$ for the steps of $Q$. First, two facts about the stages of $Q$. The stages
+  increase: if $y=\lambda^Q_r(z)$ lies in stage $r$, then $y=\lambda^Q_n(\chcomp xrn(z))$ lies
+  in stage $n$ for every $n\ge r$, since $\lambda^Q_n\circ\chcomp xrn=\lambda^Q_r$
+  (Lemma~\ref{lem:chain-cocone-composite}). Hence an element $y$ of $X'$ that does not lie in
+  stage $n$ has $\modrank Qy>n$: it lies in stage $\modrank Qy$ by part~(1) of
+  Lemma~\ref{lem:stage-rank}, so it would lie in stage $n$ if $\modrank Qy\le n$.
+
+  (1) The cell $\lambda^Q_{n+1}(c_{n,a})$ lies in stage $n+1$ (Definition~\ref{def:in-stage}),
+  so its stage rank is at most $n+1$ by part~(2) of Lemma~\ref{lem:stage-rank}. It does not lie
+  in stage $n$: if $\lambda^Q_{n+1}(c_{n,a})=\lambda^Q_n(z)$ for a $(\dim_n a)$-cell $z$ of
+  $Q_n$, then $\lambda^Q_n(z)=\lambda^Q_{n+1}(x_n(z))$ by the cocone equation
+  (Definition~\ref{def:chain-cocone}), so the cell $(\dim_n a,\lambda^Q_{n+1}(x_n(z)))$ of
+  $X'$ is $\modcellof Q{n,a}$, which Lemma~\ref{lem:completion-complex-attached-new} excludes.
+  So its stage rank is greater than $n$, hence equal to $n+1$.
+
+  (2) Let $\modrank Qy=n+1$. Then $y$ lies in stage $n+1$ and not in stage $n$, by parts~(1)
+  and~(2) of Lemma~\ref{lem:stage-rank}: $y=\lambda^Q_{n+1}(z)$ for an $(m+1)$-cell $z$ of
+  $Q_{n+1}$. The step $x_n$ attaches the cells $c_{n,a}$ to $Q_n$, so by
+  Theorem~\ref{thm:completion-attach-generated} the cell $z$ is $x_n(z')$ for an $(m+1)$-cell
+  $z'$ of $Q_n$, or $(m+1,z)=(\dim_n a,c_{n,a})$ for some $a\in A_n$. In the first case
+  $y=\lambda^Q_{n+1}(x_n(z'))=\lambda^Q_n(z')$ would lie in stage $n$. In the second case
+  $\modbdry z=x_n(\beta_{n,a})$ (Definition~\ref{def:is-attachment}(1)); since
+  $\dim_n a=m+1$, the boundary datum $\beta_{n,a}$ is a parallel pair $(s',t')$ of $m$-cells of
+  $Q_n$, and $\modbdry z=(\src(z),\tgt(z))$, so $\src(z)=x_n(s')$ and $\tgt(z)=x_n(t')$
+  (Definitions~\ref{def:presheaf-bdry-of} and~\ref{def:presheaf-bdry-map}). By
+  Lemma~\ref{lem:presheaf-map-src-tgt},
+  $\src(y)=\lambda^Q_{n+1}(\src(z))=\lambda^Q_{n+1}(x_n(s'))=\lambda^Q_n(s')$, the last equality
+  by the cocone equation, so $\src(y)$ lies in stage $n$ and
+  $\modrank Q{\src(y)}\le n<\modrank Qy$ by part~(2) of Lemma~\ref{lem:stage-rank}. The target
+  is treated in the same way.
+\end{proof}
+
+\begin{lemma}[The stage ranks of a restricted presentation]
+  \label{lem:normal-form-stage-rank}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.stageRank_spec}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:presentation-generators, def:tower-generator,
+    def:rel-cell-complex, def:restrict-model, def:restriction-index, def:generated-indices,
+    def:presentation-index, def:in-stage, def:stage-rank, def:cell-to-restrict, def:cell,
+    def:image-cell, def:presheaf-cell}
+  Let $\Theta$ be a globular completion, $F\colon\Theta\to\gext D$ a morphism of globular
+  extensions with a presentation $P$ as a relative cellular morphism, whose generators $g$ have
+  arities $\arity g$, numbers $\gendim g$ and cells $\genfill g$, and $Q$ a presentation of a
+  morphism $i\colon X\to Y$ of models of $\gext D$ as a relative cell complex. Let $Q'$ be a
+  presentation of the restriction $\psres Fi\colon\psres FX\to\psres FY$
+  (Definition~\ref{def:restrict-model}) as a relative cell complex of models of $\Theta$ such
+  that, for every index $s$ of the restriction index set $\residx{\gensys P}Q$, with cell
+  $\sigma_s$ (Definition~\ref{def:restriction-index}), there is an index $(n,a)\in\modidx{Q'}$
+  with $\sigma_s=\modcellof{Q'}{n,a}$ and such that, if $s$ is a generated index
+  $(g,w)\in\genidx{\gensys P}i$ (Definition~\ref{def:generated-indices}), the element
+  $w\in Y(F(\arity g))=(\psres FY)(\arity g)$ lies in stage $n$ of $Q'$
+  (Definition~\ref{def:in-stage}). For a cell $y$ of $Y$ of any dimension, let
+  $\rho(y)=\modrank{Q'}y$ be the stage rank for $Q'$ of $y$ read as a cell of $\psres FY$
+  (Definitions~\ref{def:stage-rank} and~\ref{def:cell-to-restrict}). Then:
+  \begin{enumerate}
+    \item[(1)] for every $k\ge0$ and every $k$-cell $y$ of $Y$, $\rho(y)=0$ if and only if
+      $y=i(x)$ for some $k$-cell $x$ of $X$;
+    \item[(2)] for every index $(n,a)\in\modidx Q$, every $m\ge0$ and every $(m+1)$-cell $y$ of
+      $Y$ with $\modcellof Q{n,a}=(m+1,y)$, $\rho(\src(y))<\rho(y)$ and
+      $\rho(\tgt(y))<\rho(y)$;
+    \item[(3)] for every generator $g$ of the tower of $P$ and every $w\in Y(F(\arity g))$ that
+      is not $i(x)$ for any $x\in X(F(\arity g))$: for every $k\ge0$ and every $k$-cell
+      $u\in\Cells\Theta k{\arity g}$ of $\Theta$ at $\arity g$,
+      $\rho(\modres{F(u)}w)<\rho(\modres{\genfill g}w)$, where
+      $F(u)\in\Cells{\gext D}k{F(\arity g)}$ is the image of $u$
+      (Definition~\ref{def:image-cell}); and $\rho(\src(\modres{\genfill g}w))<
+      \rho(\modres{\genfill g}w)$ and $\rho(\tgt(\modres{\genfill g}w))<
+      \rho(\modres{\genfill g}w)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:stage-rank-attached, lem:stage-rank, lem:cell-to-restrict-face,
+    lem:cell-to-restrict-inv, lem:cell-to-restrict-map, lem:cell-of-restrict-map,
+    lem:cell-to-restrict-restrict-cell, def:restriction-index, def:in-stage, def:presheaf-hom}
+  \leanok
+  First, the cells $\sigma_s$. By hypothesis $\sigma_s=\modcellof{Q'}{p,b}$ for an index
+  $(p,b)$ of $Q'$, so the stage rank of $\sigma_s$ is $p+1$
+  (Lemma~\ref{lem:stage-rank-attached}(1)), and the stage clause of $s$ holds at $p$. Next,
+  for an $(m+1)$-cell $y$ of $Y$ with $\rho(y)>0$, $\rho(\src(y))<\rho(y)$ and
+  $\rho(\tgt(y))<\rho(y)$: this is Lemma~\ref{lem:stage-rank-attached}(2) for $y$ read in
+  $\psres FY$, whose source and target in $\psres FY$ are its source and target in $Y$
+  (Lemma~\ref{lem:cell-to-restrict-face}).
+
+  (1) By part~(3) of Lemma~\ref{lem:stage-rank}, $\rho(y)=0$ exactly when $y$, read in
+  $\psres FY$, is $(\psres Fi)(x)$ for a $k$-cell $x$ of $\psres FX$. The $k$-cells of
+  $\psres FX$ are those of $X$ (Lemma~\ref{lem:cell-to-restrict-inv}), and $\psres Fi$ acts on
+  them as $i$ (Lemma~\ref{lem:cell-to-restrict-map}(1) and
+  Lemma~\ref{lem:cell-of-restrict-map}), so this happens exactly when $y=i(x)$ for a $k$-cell
+  $x$ of $X$.
+
+  (2) The index $(n,a)$ of $Q$ lies in $\residx{\gensys P}Q$, and its cell $\sigma_{(n,a)}$ is
+  $\modcellof Q{n,a}=(m+1,y)$ read in $\psres FY$
+  (Definition~\ref{def:restriction-index}(2)). So $\rho(y)>0$ by the first step, and the second
+  step applies.
+
+  (3) The pair $(g,w)$ lies in $\genidx{\gensys P}i$, and its cell is the generated cell
+  $\modres{\genfill g}w$ read in $\psres FY$. By the first step, $\rho(\modres{\genfill g}w)=p+1$
+  for a step $p$ such that $w\in(\psres FY)(\arity g)$ lies in stage $p$ of $Q'$; in particular
+  $\rho(\modres{\genfill g}w)>0$, and the second step bounds the source and the target. For a
+  $k$-cell $u$ of $\Theta$ at $\arity g$, the cell $\modres{F(u)}w$ read in $\psres FY$ is the
+  restriction $\modres uw$ of $w$ along $u$ in $\psres FY$
+  (Lemma~\ref{lem:cell-to-restrict-restrict-cell}). The stages of $Q'$ are closed under
+  restriction: if $w=\lambda^{Q'}_p(z)$, then $\modres uw=\lambda^{Q'}_p(\modres uz)$ by the
+  naturality of $\lambda^{Q'}_p$ (Definition~\ref{def:presheaf-hom}). So $\modres uw$ lies in
+  stage $p$, and $\rho(\modres{F(u)}w)\le p<p+1$ by part~(2) of Lemma~\ref{lem:stage-rank}.
+\end{proof}
+
+\begin{theorem}[The ranked normal form of cells]
+  \label{thm:normal-form-rank}
+  \lean{HomotopyHypothesis.Model.exists_rank,
+    HomotopyHypothesis.Globular.IsCompletion.exists_rank}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:presentation-generators, def:tower-generator,
+    def:restriction-index, def:rel-cell-complex, def:presentation-index, def:normal-cell-map,
+    def:cell, def:image-cell, def:presheaf-cell}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}),
+  $F\colon\Theta\to\gext D$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism (Definition~\ref{def:rel-cellular}), whose generators $g$ have
+  arities $\arity g$, numbers $\gendim g$ and cells $\genfill g$
+  (Definition~\ref{def:presentation-generators}), and $Q$ a presentation of a morphism
+  $i\colon X\to Y$ of models of $\gext D$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}). Then:
+  \begin{enumerate}
+    \item[(a)] the map $\ncmap PQ$ (Definition~\ref{def:normal-cell-map}) is injective and
+      surjective: for every $k\ge0$, every $k$-cell $y$ of $Y$ is exactly one of $i(x)$, for a
+      unique $k$-cell $x$ of $X$; the attached cell of a unique index $(n,a)\in\modidx Q$,
+      that is, $\modcellof Q{n,a}=(k,y)$; or the generated cell $\modres{\genfill g}w$, for a
+      unique pair $(g,w)$ of a generator $g$ of the tower of $P$ with $\gendim g+1=k$ and an
+      element $w\in Y(F(\arity g))$ that is not $i(x)$ for any $x\in X(F(\arity g))$;
+    \item[(b)] there is a \emph{rank} on the cells of $Y$: a function
+      $\rho\colon\modcells Y\to\mathbb N$, written $\rho(y)$ for a cell $y$ of $Y$ of any
+      dimension, such that:
+      \begin{enumerate}
+        \item[(1)] for every $k\ge0$ and every $k$-cell $y$ of $Y$, $\rho(y)=0$ if and only if
+          $y=i(x)$ for some $k$-cell $x$ of $X$;
+        \item[(2)] for every index $(n,a)\in\modidx Q$, every $m\ge0$ and every $(m+1)$-cell $y$
+          of $Y$ with $\modcellof Q{n,a}=(m+1,y)$ (Definition~\ref{def:presentation-index}),
+          $\rho(\src(y))<\rho(y)$ and $\rho(\tgt(y))<\rho(y)$;
+        \item[(3)] for every generator $g$ of the tower of $P$ and every $w\in Y(F(\arity g))$
+          that is not $i(x)$ for any $x\in X(F(\arity g))$: for every $k\ge0$ and every
+          $k$-cell $u\in\Cells\Theta k{\arity g}$ of $\Theta$ at $\arity g$,
+          $\rho(\modres{F(u)}w)<\rho(\modres{\genfill g}w)$, where
+          $F(u)\in\Cells{\gext D}k{F(\arity g)}$ is the image of $u$
+          (Definition~\ref{def:image-cell}); and $\rho(\src(\modres{\genfill g}w))<
+          \rho(\modres{\genfill g}w)$ and $\rho(\tgt(\modres{\genfill g}w))<
+          \rho(\modres{\genfill g}w)$.
+      \end{enumerate}
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:normal-form, thm:completion-cellular, thm:restriction-cellular,
+    def:attaches-exactly, lem:normal-form-stage-rank}
+  \leanok
+  Part~(a) is Theorem~\ref{thm:normal-form}. For part~(b), the completion $\Theta$ is cellular
+  (Theorem~\ref{thm:completion-cellular}), so by Theorem~\ref{thm:restriction-cellular} the
+  restriction $\psres Fi$ has a presentation $Q'$ as a relative cell complex of models of
+  $\Theta$ that attaches exactly the cells $\sigma_s$, $s\in\residx{\gensys P}Q$, with the stage
+  clauses of parts~(a) and~(b) of that theorem: there is a bijection
+  $e\colon\modidx{Q'}\to\residx{\gensys P}Q$ with $\sigma_{e(n,a)}=\modcellof{Q'}{n,a}$ and such
+  that $w$ lies in stage $n$ of $Q'$ whenever $e(n,a)=(g,w)$
+  (Definition~\ref{def:attaches-exactly}). Since $e$ is surjective, every $s\in\residx{\gensys P}Q$
+  is $e(n,a)$ for an index $(n,a)$ of $Q'$, which is the hypothesis of
+  Lemma~\ref{lem:normal-form-stage-rank} on $Q'$; the injectivity of $e$ is not used. Let
+  $\rho(y)=\modrank{Q'}y$, for $y$ read as a cell of $\psres FY$. Then~(1), (2) and~(3) are the
+  three conclusions of Lemma~\ref{lem:normal-form-stage-rank}.
+\end{proof}
+
+\begin{lemma}[Induction on cells]
+  \label{lem:cell-induction}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.cell_induction}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:presentation-generators, def:tower-generator,
+    def:image-cell, def:rel-cell-complex, def:presentation-index, def:presheaf-cell}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}),
+  $F\colon\Theta\to\gext D$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism (Definition~\ref{def:rel-cellular}), whose generators $g$ have
+  arities $\arity g$, numbers $\gendim g$ and cells $\genfill g$
+  (Definition~\ref{def:presentation-generators}), and $Q$ a presentation of a morphism
+  $i\colon X\to Y$ of models of $\gext D$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}). Let $\mathcal R$ be a property of the cells of $Y$ of
+  all dimensions, that is, of the elements of $\modcells Y$; for a $k$-cell $y$ of $Y$ we write
+  $\mathcal R(y)$ for $\mathcal R(k,y)$. Suppose that:
+  \begin{enumerate}
+    \item[(1)] $\mathcal R(i(x))$ for every $k\ge0$ and every $k$-cell $x$ of $X$;
+    \item[(2)] for every index $(n,a)\in\modidx Q$: if $\mathcal R(\src(y))$ and
+      $\mathcal R(\tgt(y))$ for every $m\ge0$ and every $(m+1)$-cell $y$ of $Y$ with
+      $\modcellof Q{n,a}=(m+1,y)$, then $\mathcal R$ holds for the attached cell
+      $\modcellof Q{n,a}$ (Definition~\ref{def:presentation-index});
+    \item[(3)] for every generator $g$ of the tower of $P$ and every $w\in Y(F(\arity g))$ that
+      is not $i(x)$ for any $x\in X(F(\arity g))$: if $\mathcal R(\modres{F(u)}w)$ for every
+      $k\ge0$ and every $k$-cell $u$ of $\Theta$ at $\arity g$, where $F(u)$ is the image of $u$
+      (Definition~\ref{def:image-cell}), and $\mathcal R(\src(\modres{\genfill g}w))$ and
+      $\mathcal R(\tgt(\modres{\genfill g}w))$, then $\mathcal R(\modres{\genfill g}w)$.
+  \end{enumerate}
+  Then $\mathcal R$ holds for every cell of $Y$ of every dimension.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:normal-form-rank}
+  Let $\rho$ be the rank of part~(b) of Theorem~\ref{thm:normal-form-rank}. By induction on
+  $N$, $\mathcal R(y)$ holds for every cell $y$ of $Y$ with $\rho(y)<N$. For $N=0$ there is no
+  such cell. Let $\rho(y)<N+1$, so $\rho(y)\le N$. By part~(a) of
+  Theorem~\ref{thm:normal-form-rank}, $y$ is an old cell $i(x)$, the attached cell of an index
+  $(n,a)$ of $Q$, or a generated cell $\modres{\genfill g}w$ with $w$ not in the image of $i$.
+  In the first case~(1) applies. In the second, if $y$ has dimension $m+1$, its source and its
+  target have rank less than $\rho(y)\le N$ by part~(b)(2), so the induction hypothesis gives
+  the hypothesis of~(2). In the third, the cells $\modres{F(u)}w$ and the source and the target
+  of $\modres{\genfill g}w$ have rank less than $\rho(y)\le N$ by part~(b)(3), and~(3)
+  applies. Every cell $y$ satisfies $\rho(y)<\rho(y)+1$.
+\end{proof}
+
+\begin{remark}[Induction on cells]
+  \label{rem:normal-form-induction}
+  Lemma~\ref{lem:cell-induction} is the induction principle that the rank $\rho$ of
+  Theorem~\ref{thm:normal-form-rank} provides, with one case for each kind of cell. In its case
+  for a generated cell $\modres{\genfill g}w$, the cells $\modres{F(u)}w$ include the components
+  of $w$. The completion $\Theta$ is tabular
+  (Theorem~\ref{thm:completion-tabular}), so $\arity g$ is a globular sum of a table $T$: the
+  vertex of a colimit cocone under $\incl\circ\diag T$, whose legs $u_v$ are cells of $\Theta$
+  at $\arity g$ (Definitions~\ref{def:tabular} and~\ref{def:globular-sum}); the restriction
+  $\psres FY$ is a model (Lemma~\ref{lem:model-restrict-iff}), so $w\in(\psres FY)(\arity g)$
+  is the amalgamation of
+  its restrictions along the legs $u_v$ (Definition~\ref{def:model}), and the restriction of $w$
+  along $u_v$ in $\psres FY$ is the cell $\modres{F(u_v)}w$ of $Y$
+  (Lemma~\ref{lem:cell-to-restrict-restrict-cell}). The rank is defined through the
+  presentation $Q'$ chosen in the proof of Theorem~\ref{thm:normal-form-rank}; every
+  presentation of $\psres Fi$ with the property of Lemma~\ref{lem:normal-form-stage-rank} gives
+  a rank with the three properties. The ranks are natural numbers, that is, finite ordinals,
+  and no infinite ordinal is needed: the rank of a cell is the first stage of $Q'$ at which it
+  appears, and the stages of a presentation are indexed by the natural numbers
+  (Remark~\ref{rem:model-complex-omega}); a morphism that has a presentation of ordinal length
+  also has one of this kind (Corollary~\ref{cor:transfinite-iff}). The dimension of cells would
+  not serve in place of the rank: the dimensions $T(v)$ need not be at most $\gendim g+1$, and
+  for a vertex $v$ with $T(v)>\gendim g+1$ the component $\modres{F(u_v)}w$, which case~(3) of
+  Lemma~\ref{lem:cell-induction} assumes to satisfy $\mathcal R$, is a $T(v)$-cell, of larger
+  dimension than the $(\gendim g+1)$-cell $\modres{\genfill g}w$.
+\end{remark}
+
+\begin{remark}[Terms]
+  \label{rem:terms}
+  The cells of $Y$ are also described by terms (Section~\ref{sec:normal-form-cell-terms}). With a
+  globular sum structure $(T_g,c^g)$ fixed on the arity $\arity g$ of each generator $g$
+  (Definition~\ref{def:globular-sum-structure}), a term is an old leaf, an attached leaf, or a node
+  of a generator $g$ with one child for each long vertex of the zigzag graph of $T_g$. Over a
+  completion every cell $y$ of $Y$ is the value of exactly one reduced term
+  (Theorem~\ref{thm:cell-terms}), and that term has height at most $\rho(y)$ for every rank
+  $\rho$ of Theorem~\ref{thm:normal-form-rank} (Theorem~\ref{thm:cell-terms-height} and
+  Remark~\ref{rem:cell-terms-height}). That every cell is the value of a reduced term is proved
+  by induction on cells (Lemma~\ref{lem:cell-induction}), which is strong induction on the rank.
+  No result of this section uses terms.
+\end{remark}

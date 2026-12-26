@@ -1,0 +1,176 @@
+% Lean: HomotopyHypothesis/Prerequisites/CoconeData.lean.
+\section{Cocone data}
+\label{sec:cocone-data}
+
+Throughout this section $\cat C$ is a small category, and the notation
+$\modres{f}{x}$ and $g(x)$ of Section~\ref{sec:presheaves} is in force.
+
+The models of a globular extension are the presheaves that send the colimit
+cocones under the table diagrams to limits of sets
+(Definition~\ref{def:model}). The construction of reflections in
+Section~\ref{sec:cocone-data-reflection} uses only part of this structure: a
+set of cocones in $\cat C$, each under a diagram indexed by the free category
+on a graph. This section defines such cocone data
+(Definition~\ref{def:cocone-data}), the presheaves that send them to limits
+(Definition~\ref{def:sends-cocone-data-to-limits}), the compatible families
+that this condition asks to amalgamate
+(Definition~\ref{def:cocone-data-family}), and their amalgamations
+(Definition~\ref{def:cocone-data-fill} and Lemma~\ref{lem:cocone-data-fill}).
+The models of a globular extension are the presheaves that send one instance
+to limits (Definition~\ref{def:chosen-cocone-data} and
+Lemma~\ref{lem:model-iff-sends-to-limits}).
+
+Two choices depart from the case of models. The cocones need not be colimits
+(Remark~\ref{rem:cocone-data-cocones}). The graphs need not be finite:
+finiteness is a separate condition (Definition~\ref{def:finite-cocone-data}),
+and only Theorems~\ref{thm:chain-colimit-sends-to-limits},
+\ref{thm:refl-sends-to-limits} and~\ref{thm:cocone-data-reflection} assume it.
+
+\begin{definition}[Cocone data]
+  \label{def:cocone-data}
+  \lean{HomotopyHypothesis.CategoryTheory.CoconeData}
+  \leanok
+  \uses{def:small-category, def:graph, def:free-category, def:functor, def:cocone}
+  Let $\cat C$ be a small category. \emph{Cocone data} $\Phi$ in $\cat C$
+  consist of a set $I$ and, for every $i \in I$, a graph $G_i$, a functor
+  $D_i \colon \Free{G_i} \to \cat C$ and a cocone $c_i$ under $D_i$. We write
+  $\Phi = (G_i, D_i, c_i)_{i \in I}$ and call $I$ the set of \emph{indices} of
+  $\Phi$. The vertex of $c_i$ is denoted $\cvert{c_i}$, and its leg at a vertex
+  $v$ of $G_i$ is denoted $c_i(v) \colon D_i(v) \to \cvert{c_i}$.
+\end{definition}
+
+\begin{definition}[Finite cocone data]
+  \label{def:finite-cocone-data}
+  \lean{HomotopyHypothesis.CategoryTheory.CoconeData.IsFinite}
+  \leanok
+  \uses{def:cocone-data, def:finite-graph}
+  Let $\Phi = (G_i, D_i, c_i)_{i \in I}$ be cocone data in a small category
+  $\cat C$. The cocone data $\Phi$ are \emph{finite} if the graph $G_i$ is
+  finite for every $i \in I$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:cocone-data}
+  Finiteness of cocone data concerns the graphs, not the number of cocones:
+  the set of indices may be infinite. The cocone data of a globular extension
+  are indexed by the tables, and they are finite because the zigzag graphs
+  are (Definition~\ref{def:chosen-cocone-data} and
+  Lemmas~\ref{lem:zigzag-finite} and~\ref{lem:chosen-cocone-data-finite}).
+
+  The diagrams are indexed by free categories on graphs because over a free
+  category a family is compatible as soon as it is compatible along the edges
+  (Lemma~\ref{lem:compatible-of-edges}), so that over a finite graph
+  compatibility amounts to finitely many equations. Among the results on
+  cocone data, that lemma is applied only in the proof of
+  Lemma~\ref{lem:directed-colimit-amalgam-exists}, so this proof is the only
+  place where they use that the indexing categories are free; outside them it
+  is applied in the proof of Definition~\ref{def:pair-element}.
+
+  In textbook terms, the cocones $c_i$ are cones in the opposite category of
+  $\cat C$, so that cocone data in $\cat C$ form a limit sketch on that
+  opposite category, with one cone for each index, and the presheaves on
+  $\cat C$ that send them to limits
+  (Definition~\ref{def:sends-cocone-data-to-limits}) are the models of the
+  sketch. The formalization defines neither opposite categories nor sketches.
+\end{remark}
+
+\begin{definition}[Sending cocone data to limits]
+  \label{def:sends-cocone-data-to-limits}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.SendsAllToLimits}
+  \leanok
+  \uses{def:cocone-data, def:sends-to-limit}
+  Let $\Phi = (G_i, D_i, c_i)_{i \in I}$ be cocone data in a small category
+  $\cat C$, and let $X$ be a presheaf on $\cat C$. The presheaf $X$
+  \emph{sends $\Phi$ to limits} if it sends the cocone $c_i$ to a limit
+  (Definition~\ref{def:sends-to-limit}) for every $i \in I$.
+\end{definition}
+
+By Definition~\ref{def:sends-to-limit}, the presheaf $X$ sends $\Phi$ to
+limits if and only if, for every $i \in I$ and every compatible family
+$s \in \Compat{X}{D_i}$ (Definition~\ref{def:compatible-family}), there is
+exactly one $x \in X(\cvert{c_i})$ with $\modres{c_i(v)}{x} = s_v$ for every
+vertex $v$ of $G_i$.
+
+\begin{definition}[Families over cocone data]
+  \label{def:cocone-data-family}
+  \lean{HomotopyHypothesis.CategoryTheory.CoconeData.Family, HomotopyHypothesis.CategoryTheory.CoconeData.Family.map}
+  \leanok
+  \uses{def:cocone-data, def:compatible-family, def:presheaf-hom}
+  Let $\Phi = (G_i, D_i, c_i)_{i \in I}$ be cocone data in a small category
+  $\cat C$, and let $X$ be a presheaf on $\cat C$. A \emph{family over $\Phi$
+  in $X$} is a pair $p = (i, s)$ of an index $i \in I$ and a compatible family
+  $s \in \Compat{X}{D_i}$, whose entries are elements $s_v \in X(D_i(v))$, one
+  for each vertex $v$ of $G_i$. For a morphism of presheaves
+  $\beta \colon X \to Y$, the \emph{image} of $p$ is the family
+  $\beta(p) = (i, (\beta(s_v))_v)$ over $\Phi$ in $Y$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:presheaf-hom, def:compatible-family}
+  \leanok
+  The family $(\beta(s_v))_v$ is compatible. For a morphism
+  $f \colon v \to w$ of $\Free{G_i}$, the naturality of $\beta$
+  (Definition~\ref{def:presheaf-hom}) and the compatibility of $s$
+  (Definition~\ref{def:compatible-family}) give
+  \[
+    \modres{D_i(f)}{\beta(s_w)} = \beta(\modres{D_i(f)}{s_w}) = \beta(s_v).
+  \]
+\end{proof}
+
+\begin{definition}[Amalgamation of a family over cocone data]
+  \label{def:cocone-data-fill}
+  \lean{HomotopyHypothesis.CategoryTheory.CoconeData.Family.fill}
+  \leanok
+  \uses{def:cocone-data-family, def:sends-to-limit, def:amalgamation}
+  Let $\Phi = (G_i, D_i, c_i)_{i \in I}$ be cocone data in a small category
+  $\cat C$, let $Y$ be a presheaf on $\cat C$, and let $p = (i, s)$ be a
+  family over $\Phi$ in $Y$ such that $Y$ sends the cocone $c_i$ to a limit.
+  The \emph{amalgamation} of $p$ in $Y$ is the element
+  $\cdfill{Y}{p} = \amal{c_i}{s}$ of $Y(\cvert{c_i})$.
+\end{definition}
+
+\begin{lemma}[The amalgamation of a family over cocone data]
+  \label{lem:cocone-data-fill}
+  \lean{HomotopyHypothesis.CategoryTheory.CoconeData.Family.fill_leg, HomotopyHypothesis.CategoryTheory.CoconeData.Family.eq_fill}
+  \leanok
+  \uses{def:cocone-data-fill}
+  Let $\Phi = (G_i, D_i, c_i)_{i \in I}$ be cocone data in a small category
+  $\cat C$, let $Y$ be a presheaf on $\cat C$, and let $p = (i, s)$ be a
+  family over $\Phi$ in $Y$ such that $Y$ sends $c_i$ to a limit.
+  \begin{enumerate}
+    \item $\modres{c_i(v)}{\cdfill{Y}{p}} = s_v$ for every vertex $v$ of
+      $G_i$.
+    \item Every $y \in Y(\cvert{c_i})$ with $\modres{c_i(v)}{y} = s_v$ for
+      every vertex $v$ of $G_i$ is equal to $\cdfill{Y}{p}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:amalgamation-leg, lem:sends-to-limit-ext}
+  \leanok
+  Part~1 is Lemma~\ref{lem:amalgamation-leg} for the cocone $c_i$ and the
+  compatible family $s$. Part~2: the elements $y$ and $\cdfill{Y}{p}$ have the
+  same restriction $s_v$ along every leg $c_i(v)$, by hypothesis and by
+  part~1, so they are equal by Lemma~\ref{lem:sends-to-limit-ext}, which
+  applies since $Y$ sends $c_i$ to a limit.
+\end{proof}
+
+\begin{remark}
+  \label{rem:cocone-data-cocones}
+  The cocones $c_i$ need not be colimits, and no result on cocone data in
+  this chapter assumes that they are. They are used as cocones, not only
+  through their legs. Part~2 of Lemma~\ref{lem:cocone-data-fill} rests on
+  Lemma~\ref{lem:sends-to-limit-ext}, whose proof applies the condition of
+  Definition~\ref{def:sends-to-limit} to the family of restrictions of an
+  element along the legs of $c_i$; that family is compatible by
+  Lemma~\ref{lem:family-compatible}, which uses the equations
+  $c_i(w) \circ D_i(f) = c_i(v)$ for the morphisms $f \colon v \to w$ of
+  $\Free{G_i}$. Through Lemma~\ref{lem:sends-to-limit-ext} these equations
+  enter the extension of a morphism over a step of the small object argument for orthogonality
+  and the uniqueness of that extension (Definition~\ref{def:refl-step-lift}
+  and Lemma~\ref{lem:refl-step-lift}). The cocone data of a globular
+  extension consist of colimit cocones (Definition~\ref{def:chosen-cocone-data}
+  and Lemma~\ref{lem:chosen-cocone-colimit}), but no proof in this section or
+  in Sections~\ref{sec:chain-amalgam} and~\ref{sec:cocone-data-reflection}
+  uses that a cocone is a colimit.
+\end{remark}

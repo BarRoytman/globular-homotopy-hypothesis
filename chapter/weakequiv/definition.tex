@@ -1,0 +1,188 @@
+% Lean: HomotopyHypothesis/WeakEquivalences/Definition.lean; the headline results are restated in
+% HomotopyHypothesis/WeakEquivalences/Main.lean.
+% Hypothesis ledger: blueprint/ledger/weakequiv-definition.md.
+\section{The lifting criterion}
+\label{sec:weakequiv-definition}
+
+This section defines weak equivalences of models by the lifting criterion and proves that they are
+the morphisms with homotopy lifting for balls for the ball shapes of models
+(Section~\ref{sec:weakequiv-shapes}). The lemmas of Chapter~\ref{ch:balllifting} then give, in the
+presence of composition operations, that either half of the criterion implies the other, that
+identities and composites of weak equivalences are weak equivalences, and that $f$ is a weak
+equivalence when $g\circ f$ and $g$ are.
+
+Throughout the section $\gext E$ is a globular extension. The cells of a model of $\gext E$, their
+sources and targets, its boundary data and the boundary $\modbdry x$ of a cell $x$ are those of the
+underlying presheaf (Remark~\ref{rem:presheaf-cells-on-models}). Recall that
+$\modbdry x=\modbdzero$ for a $0$-cell $x$, and $\modbdry x=(\src(x),\tgt(x))$ for an
+$(m+1)$-cell $x$ (Definition~\ref{def:presheaf-bdry-of}). A morphism of models $f\colon X\to Y$
+carries a boundary datum $\beta\in\Bd Xn$ to a boundary datum $f(\beta)\in\Bd Yn$
+(Definition~\ref{def:presheaf-bdry-map}), and $f(\modbdry x)=\modbdry(f(x))$ for every cell $x$ of
+$X$ (Lemma~\ref{lem:presheaf-bdry-of-map}). An $(n+1)$-cell $u$ of $Y$ is a cell \emph{from} $c$
+\emph{to} $c'$ if $\src(u)=c$ and $\tgt(u)=c'$.
+
+\begin{definition}[Weak equivalences]
+  \label{def:weak-equivalence}
+  \lean{HomotopyHypothesis.Model.IsWeakEquivalence}
+  \leanok
+  \uses{def:model-cat, def:presheaf-cell, def:presheaf-bdry, def:presheaf-bdry-of,
+    def:presheaf-bdry-map}
+  Let $\gext E$ be a globular extension and $f\colon X\to Y$ a morphism of models of $\gext E$
+  (Definition~\ref{def:model-cat}). The morphism $f$ is a \emph{weak equivalence} if for every
+  $n\ge0$, every boundary datum $\beta\in\Bd Xn$ and every $n$-cell $b\in\modcell Yn$ with
+  $\modbdry b=f(\beta)$, there exist an $n$-cell $a\in\modcell Xn$ and $(n+1)$-cells
+  $u,v\in\modcell Y{n+1}$ with
+  \[
+    \modbdry a=\beta,\qquad \src(u)=b,\quad \tgt(u)=f(a),\qquad \src(v)=f(a),\quad \tgt(v)=b .
+  \]
+\end{definition}
+
+\begin{remark}[The lifting criterion in low dimensions]
+  \label{rem:weak-equivalence}
+  For $n=0$ the only boundary datum is $\modbdzero$, and $\modbdry b=\modbdzero$ for every
+  $0$-cell $b$. So the condition in dimension $0$ says that for every $0$-cell $b$ of $Y$ there is
+  a $0$-cell $a$ of $X$ such that $Y$ has a $1$-cell from $b$ to $f(a)$ and a $1$-cell from $f(a)$
+  to $b$. For $n=m+1$ a boundary datum is a parallel pair $\beta=(c,c')$ of $m$-cells of $X$, and
+  $\modbdry b=f(\beta)$ says that $b$ is an $(m+1)$-cell of $Y$ from $f(c)$ to $f(c')$. The
+  condition then asks for an $(m+1)$-cell $a$ of $X$ from $c$ to $c'$ and for $(m+2)$-cells of $Y$
+  in both directions between the parallel cells $b$ and $f(a)$.
+
+  The lifting criterion is often stated with morphisms $\partial\Dm n\to X$ out of the boundary of
+  the globe model. Here these are boundary data: for a boundary model $(S,u)$ of dimension $n$
+  (Definition~\ref{def:boundary-model}), the map $g\mapsto g(u)$ is a bijection from the morphisms
+  of models $S\to X$ to $\Bd Xn$, and likewise for $Y$ (Remark~\ref{rem:model-boundary-model}).
+  Under these bijections a morphism $g\colon S\to X$ corresponds to $\beta=g(u)$, and $f\circ g$
+  corresponds to $f(\beta)$; so Definition~\ref{def:weak-equivalence} is the usual criterion, with
+  $(S,u)$ in the role of $\partial\Dm n$.
+\end{remark}
+
+\begin{lemma}[Weak equivalences are the morphisms with homotopy lifting for balls]
+  \label{lem:weq-is-ball-lifting}
+  \lean{HomotopyHypothesis.Model.isWeakEquivalence_iff_hasBallLifting}
+  \leanok
+  \uses{def:weak-equivalence, def:ball-lifting, def:model-ball-shapes}
+  Let $\gext E$ be a globular extension and $f\colon X\to Y$ a morphism of models of $\gext E$.
+  Then $f$ is a weak equivalence if and only if $f$ has homotopy lifting for balls for the ball
+  shapes of models $\mshapes{\gext E}$ (Definitions~\ref{def:ball-lifting}
+  and~\ref{def:model-ball-shapes}).
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:boundary-model-exists, lem:globe-model-represents, lem:boundary-inclusion-square,
+    lem:model-ball-cell}
+  \leanok
+  The two conditions correspond term by term. A morphism $g\colon\modbdmodel n\to X$ is the boundary
+  datum $\beta=g(\modbdu n)$, and every $\beta\in\Bd Xn$ is $g(\modbdu n)$ for exactly one $g$
+  (Theorem~\ref{thm:boundary-model-exists}); a morphism $w\colon\Dm n\to Y$ is the cell
+  $w(\modgen n)$, and every cell $y$ is named by $\yelt y$ (Lemma~\ref{lem:globe-model-represents}).
+  By Lemma~\ref{lem:boundary-inclusion-square}, $w\circ\bdinc n=f\circ g$ if and only if
+  $\modbdry(w(\modgen n))=f(\beta)$, and, with the identity of $X$ in place of $f$,
+  $a\circ\bdinc n=g$ if and only if $\modbdry(a(\modgen n))=\beta$. By
+  Lemma~\ref{lem:model-ball-cell}, a cell from $w$ to $f\circ a$ for $\mshapes{\gext E}$ is a
+  morphism naming an $(n+1)$-cell of $Y$ from $w(\modgen n)$ to $f(a(\modgen n))$, and likewise
+  in the other direction.
+
+  If $f$ is a weak equivalence and $(g,w)$ is a lifting problem for $f$, the lifting criterion at
+  $g(\modbdu n)$ and $w(\modgen n)$ gives a cell $a$ and two $(n+1)$-cells, and $\yelt a$ with the
+  morphisms naming the two cells is a solution. Conversely, if $f$ lies in $\Wsh{\mshapes{\gext E}}$
+  and $\modbdry b=f(\beta)$, a solution of the lifting problem $(g,\yelt b)$, with $g(\modbdu n)=\beta$,
+  gives the cell $a(\modgen n)$ with boundary $\beta$ and the two $(n+1)$-cells named by its cells.
+\end{proof}
+
+\begin{lemma}[Either half of the lifting criterion suffices]
+  \label{lem:weq-one-side}
+  \lean{HomotopyHypothesis.Model.isWeakEquivalence_of_cells_to_image,
+    HomotopyHypothesis.Model.isWeakEquivalence_of_cells_from_image}
+  \leanok
+  \uses{def:weak-equivalence, def:composition-operations, def:model-cat, def:presheaf-cell,
+    def:presheaf-bdry, def:presheaf-bdry-of, def:presheaf-bdry-map}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$
+  (Definition~\ref{def:composition-operations}) and $f\colon X\to Y$ a morphism of models of
+  $\gext E$.
+  \begin{enumerate}
+    \item[(1)] Suppose that for every $n\ge0$, every $\beta\in\Bd Xn$ and every
+      $b\in\modcell Yn$ with $\modbdry b=f(\beta)$, there exist $a\in\modcell Xn$ and
+      $u\in\modcell Y{n+1}$ with $\modbdry a=\beta$, $\src(u)=b$ and $\tgt(u)=f(a)$. Then $f$ is a
+      weak equivalence.
+    \item[(2)] Suppose that for every $n\ge0$, every $\beta\in\Bd Xn$ and every
+      $b\in\modcell Yn$ with $\modbdry b=f(\beta)$, there exist $a\in\modcell Xn$ and
+      $v\in\modcell Y{n+1}$ with $\modbdry a=\beta$, $\src(v)=f(a)$ and $\tgt(v)=b$. Then $f$ is a
+      weak equivalence.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-lifting-one-side, lem:weq-is-ball-lifting, lem:boundary-inclusion-square,
+    lem:model-ball-cell}
+  \leanok
+  This is Lemma~\ref{lem:ball-lifting-one-side} for the ball shapes of models with the operations of
+  $\cops$ (Definition~\ref{def:model-ball-operations}), through
+  Lemma~\ref{lem:weq-is-ball-lifting}. The hypothesis of (1) is read as that of
+  Lemma~\ref{lem:ball-lifting-one-side}(1) as in the proof of Lemma~\ref{lem:weq-is-ball-lifting}:
+  for a lifting problem $(g,w)$, the boundary datum $g(\modbdu n)$ and the cell $w(\modgen n)$
+  satisfy $\modbdry(w(\modgen n))=f(g(\modbdu n))$ (Lemma~\ref{lem:boundary-inclusion-square}),
+  and the cell $a$ and the $(n+1)$-cell $v$ from $w(\modgen n)$ to $f(a)$ given by the hypothesis
+  are named by a solution $\yelt a$ and a cell $\yelt v$ from $w$ to $f\circ\yelt a$
+  (Lemmas~\ref{lem:boundary-inclusion-square} and~\ref{lem:model-ball-cell}). Part (2) is the same with
+  Lemma~\ref{lem:ball-lifting-one-side}(2).
+\end{proof}
+
+\begin{lemma}[Identities are weak equivalences]
+  \label{lem:weq-identity}
+  \lean{HomotopyHypothesis.WeakEquivalences.isWeakEquivalence_id}
+  \leanok
+  \uses{def:weak-equivalence, def:composition-operations, def:model-cat}
+  Let $\gext E$ be a globular extension and $\cops$ composition operations on $\gext E$
+  (Definition~\ref{def:composition-operations}). For every model $X$ of $\gext E$, the identity
+  $\id_X$ is a weak equivalence.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-lifting-identity, lem:weq-is-ball-lifting}
+  \leanok
+  Lemma~\ref{lem:ball-lifting-identity} for the ball shapes of models with the operations of
+  $\cops$ (Definition~\ref{def:model-ball-operations}), through Lemma~\ref{lem:weq-is-ball-lifting}.
+\end{proof}
+
+\begin{lemma}[Composites of weak equivalences]
+  \label{lem:weq-comp}
+  \lean{HomotopyHypothesis.WeakEquivalences.isWeakEquivalence_comp}
+  \leanok
+  \uses{def:weak-equivalence, def:composition-operations, def:model-cat}
+  Let $\gext E$ be a globular extension and $\cops$ composition operations on $\gext E$
+  (Definition~\ref{def:composition-operations}). If $f\colon X\to Y$ and $g\colon Y\to Z$ are weak
+  equivalences of models of $\gext E$, then $g\circ f$ is a weak equivalence.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-lifting-comp, lem:weq-is-ball-lifting}
+  \leanok
+  Lemma~\ref{lem:ball-lifting-comp} for the ball shapes of models with the operations of $\cops$
+  (Definition~\ref{def:model-ball-operations}), through Lemma~\ref{lem:weq-is-ball-lifting}. In
+  cells: for $\beta\in\Bd Xn$ and $b$ with $\modbdry b=g(f(\beta))$, the lifting criterion for $g$
+  at $f(\beta)$ and $b$ gives $a'$ with cells between $b$ and $g(a')$, the criterion for $f$ at
+  $\beta$ and $a'$ gives $a$ with cells between $a'$ and $f(a)$, and the composites along
+  dimension $n$ (Definition~\ref{def:ops-composites}) of the first cells with the images under $g$
+  of the second join $b$ and $g(f(a))$ in both directions.
+\end{proof}
+
+\begin{lemma}[Cancellation on the left]
+  \label{lem:weq-cancel-left}
+  \lean{HomotopyHypothesis.Model.isWeakEquivalence_cancel_left}
+  \leanok
+  \uses{def:weak-equivalence, def:composition-operations, def:model-cat}
+  Let $\gext E$ be a globular extension, $\cops$ composition operations on $\gext E$, and
+  $f\colon X\to Y$ and $g\colon Y\to Z$ morphisms of models of $\gext E$. If $g\circ f$ and $g$ are
+  weak equivalences, then $f$ is a weak equivalence.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-lifting-cancel-left, lem:weq-is-ball-lifting}
+  \leanok
+  Lemma~\ref{lem:ball-lifting-cancel-left} for the ball shapes of models with the operations of
+  $\cops$ (Definition~\ref{def:model-ball-operations}), through Lemma~\ref{lem:weq-is-ball-lifting}.
+  In cells: for $\beta\in\Bd Xn$ and $b$ with $\modbdry b=f(\beta)$, the criterion for $g\circ f$
+  at $\beta$ and $g(b)$ gives $a$ and a cell $h$ from $g(b)$ to $g(f(a))$; the pair $(b,f(a))$ is a
+  boundary datum of dimension $n+1$ of $Y$ whose image under $g$ is $\modbdry h$, and the criterion
+  for $g$ there gives a cell from $b$ to $f(a)$.
+\end{proof}

@@ -1,0 +1,169 @@
+% Lean: HomotopyHypothesis/WeakStrict/StrictTower.lean, Strictify.lean, WeaklyCellular.lean.
+\section{Weak is essentially strict}
+\label{sec:weak-essential}
+
+This section proves that, out of a tabular globular extension $\gext{E}$, every weakly relative
+cellular morphism $f \colon \gext{E} \to \gext{E}'$ of $\ExtUp$ is $w \circ \cls{F'}$ for a
+relative cellular morphism $F' \colon \gext{E} \to \gext{E}''$ and an isomorphism $w \colon
+\gext{E}'' \iso \gext{E}'$ of $\ExtUp$ (Theorem~\ref{thm:weak-strict}); conversely, every such
+composite is weakly relative cellular, by Corollary~\ref{cor:rel-cellular-weakly}(1) and
+Lemma~\ref{lem:weakly-rel-cellular-iso}(1). The proof replaces the steps of a chain of weak filling
+extensions, one at a time, by the filling extensions of Theorem~\ref{thm:filling-exists}, and
+compares the new steps with the old by the uniqueness of weak filling extensions
+(Lemma~\ref{lem:weak-filling-unique}). It constructs no colimit: the vertex of the colimit cocone
+is the image of a representative of $f$ (Definition~\ref{def:image-factorization}), and the colimit
+property comes from Lemma~\ref{lem:weak-colimit-strict}. Hence a cellular globular extension is
+equivalent to one cellular over any given globular completion
+(Corollary~\ref{cor:cellular-over-any-completion}).
+
+\begin{theorem}[Weak is essentially strict]
+  \label{thm:weak-strict}
+  \lean{HomotopyHypothesis.Globular.exists_relCellular_of_isWeaklyRelCellular}
+  \leanok
+  \uses{def:tabular, def:weakly-rel-cellular, def:is-rel-cellular, def:ext-up-to, def:iso}
+  Let $\gext{E}$ be a tabular globular extension, $\gext{E}'$ a globular extension and
+  $f \colon \gext{E} \to \gext{E}'$ a weakly relative cellular morphism of $\ExtUp$. Then there
+  are a globular extension $\gext{E}''$, a relative cellular morphism
+  $F' \colon \gext{E} \to \gext{E}''$ of globular extensions and an isomorphism
+  $w \colon \gext{E}'' \iso \gext{E}'$ of $\ExtUp$ such that $w \circ \cls{F'} = f$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:chosen-filling, thm:strict-weak-filling, lem:weak-filling-precomp,
+    lem:weak-filling-unique, lem:chain-colimit-of-chain-iso, lem:image-factor, lem:image-comparison,
+    lem:rectify, lem:chain-colimit-hom-ext, lem:chain-cocone-ext, lem:chain-colimit-push,
+    lem:filling-bijective, lem:weak-colimit-strict, def:weakly-rel-cellular,
+    def:filler-data-precomp, def:cellular-tower, def:chain-cocone-of-chain-iso,
+    def:image-factorization, def:reflects-fillers, def:class-functor, def:chain-cocone-push,
+    def:chain-colimit, def:rel-cellular, def:is-rel-cellular, def:is-filling, def:ext-up-to,
+    def:iso}
+  \leanok
+  By Definition~\ref{def:weakly-rel-cellular} there are a chain $\chain{\gext{E}}$ in $\ExtUp$
+  starting at $\gext{E}$, with objects $\gext{E}_n$ and steps $e_n = \cls{G_n}$, where
+  $G_n \colon \gext{E}_n \to \gext{E}_{n+1}$ adjoins the fillers of
+  $K_n = (I_n, p_n, h_n) \in \Fill(G_n)$ up to two-cells, and a weak colimit $\gamma$ under
+  $\chain{\gext{E}}$ with vertex $\gext{E}'$ and $\gamma_0 = f$.
+
+  Step 1: the strict tower. By recursion on $n$, choose globular extensions $\gext{D}_n$,
+  morphisms $W_n \colon \gext{D}_n \to \gext{E}_n$ and $V_n \colon \gext{E}_n \to \gext{D}_n$,
+  and two-cells $\eta_n \colon V_n \circ W_n \natto \id_{\gext{D}_n}$ and
+  $\varepsilon_n \colon W_n \circ V_n \natto \id_{\gext{E}_n}$, together with morphisms
+  $H_n \colon \gext{D}_n \to \gext{D}_{n+1}$ and fillers $\psi_{n,i}$ of the pairs
+  $H_n(V_n(p_{n,i}))$, such that $H_n$ adjoins exactly the fillers of the filler data
+  $L_n = (I_n, V_n(p_n), \psi_n)$ and $W_{n+1} \circ H_n \joined G_n \circ W_n$. Put
+  $\gext{D}_0 = \gext{E}$ and $W_0 = V_0 = \id_{\gext{E}}$, with identity two-cells. Given the
+  data at $n$, the chosen filling extension of the parallel pairs $V_n(p_{n,i})$, $i \in I_n$,
+  of $\gext{D}_n$ (Definition~\ref{def:chosen-filling}) gives $\gext{D}_{n+1}$, $H_n$ and the
+  fillers $\psi_{n,i}$, so that $H_n$ adjoins exactly the fillers of $L_n$; then $H_n$ adjoins them up to two-cells
+  (Theorem~\ref{thm:strict-weak-filling}). By Lemma~\ref{lem:weak-filling-precomp}, applied to
+  $G_n$, $W_n$, $V_n$, $\eta_n$ and $\varepsilon_n$, the morphism
+  $G_n \circ W_n \colon \gext{D}_n \to \gext{E}_{n+1}$ adjoins the fillers of
+  $\fdeqv{K_n}{\varepsilon_n}$ up to two-cells, and the pairs of $\fdeqv{K_n}{\varepsilon_n}$
+  are the same pairs $V_n(p_{n,i})$ (Definition~\ref{def:filler-data-precomp}).
+  Lemma~\ref{lem:weak-filling-unique}, applied to these pairs, to $H_n$ and to
+  $G_n \circ W_n$, gives morphisms $W_{n+1} \colon \gext{D}_{n+1} \to \gext{E}_{n+1}$ and
+  $V_{n+1} \colon \gext{E}_{n+1} \to \gext{D}_{n+1}$ with
+  $W_{n+1} \circ H_n \joined G_n \circ W_n$, $V_{n+1} \circ W_{n+1} \joined
+  \id_{\gext{D}_{n+1}}$ and $W_{n+1} \circ V_{n+1} \joined \id_{\gext{E}_{n+1}}$; choose
+  two-cells $\eta_{n+1}$ and $\varepsilon_{n+1}$ for the last two. The morphisms $H_n$ with the
+  filler data $L_n$ form a cellular tower $\celltower{T}$ from $\gext{E}$, with chain
+  $\chain{\gext{D}}$ (Definition~\ref{def:cellular-tower}). No hypothesis on $\gext{E}$ is used
+  in this step.
+
+  Step 2: the weak colimit over the strict tower. For every $n$ the class $\cls{W_n}$ is an
+  isomorphism $\gext{D}_n \iso \gext{E}_n$ of $\ExtUp$ with inverse $\cls{V_n}$, by the two-cells
+  $\eta_n$ and $\varepsilon_n$ (Definitions~\ref{def:ext-up-to} and~\ref{def:iso}), and
+  $\cls{W_0} = \cls{\id_{\gext{E}}}$. These isomorphisms commute with the steps of the chain of
+  classes $\cls{\chain{\gext{D}}}$ (Definition~\ref{def:class-functor}) and of
+  $\chain{\gext{E}}$:
+  $\cls{W_{n+1}} \circ \cls{H_n} = \cls{W_{n+1} \circ H_n} = \cls{G_n \circ W_n}
+  = e_n \circ \cls{W_n}$. By Lemma~\ref{lem:chain-colimit-of-chain-iso}, the cocone
+  $\delta = \chpre{\gamma}{\cls{W}}$ under $\cls{\chain{\gext{D}}}$ with vertex $\gext{E}'$ and
+  legs $\delta_n = \gamma_n \circ \cls{W_n}$ (Definition~\ref{def:chain-cocone-of-chain-iso}) is
+  a weak colimit, and $\delta_0 = \gamma_0 \circ \cls{\id_{\gext{E}}} = f$.
+
+  Step 3: rectification into the image. Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of
+  globular extensions with $\cls{F} = f$ (Definition~\ref{def:ext-up-to}), and let
+  $\gext{L} = \imgExt{F}$ be its image, with comparison $P \colon \gext{L} \to \gext{E}'$ and
+  factor $I \colon \gext{E} \to \gext{L}$ (Definition~\ref{def:image-factorization}), so that
+  $P \circ I = F$ (Lemma~\ref{lem:image-factor}(1)). By Lemma~\ref{lem:image-comparison}(1), $P$
+  reflects fillers (Definition~\ref{def:reflects-fillers}). Since
+  $\cls{P \circ I} = \cls{F} = f = \delta_0$, Lemma~\ref{lem:rectify}, applied to
+  $\celltower{T}$, to $P$, to $\delta$ and to $\ell_0 = I$, gives a cocone $\ell$ under
+  $\chain{\gext{D}}$ in $\Ext$ with vertex $\gext{L}$ such that $\ell_0 = I$ and
+  $\cls{P \circ \ell_n} = \delta_n$ for every $n$.
+
+  Step 4: $\cls{P}$ is an isomorphism of $\ExtUp$. The cocone of classes $\cls{\ell}$ is a cocone
+  under $\cls{\chain{\gext{D}}}$ with vertex $\gext{L}$, so the weak colimit $\delta$ gives a
+  morphism $q \colon \gext{E}' \to \gext{L}$ of $\ExtUp$ with $q \circ \delta_n = \cls{\ell_n}$
+  for every $n$ (Definition~\ref{def:chain-colimit}). Then
+  $\cls{P} \circ q \circ \delta_n = \cls{P \circ \ell_n} = \delta_n
+  = \cls{\id_{\gext{E}'}} \circ \delta_n$ for every $n$, so
+  $\cls{P} \circ q = \cls{\id_{\gext{E}'}}$ (Lemma~\ref{lem:chain-colimit-hom-ext}). For a
+  morphism $Q$ with $\cls{Q} = q$, this says $P \circ Q \joined \id_{\gext{E}'}$, so
+  $Q \circ P \joined \id_{\gext{L}}$ (Lemma~\ref{lem:image-comparison}(2)), that is,
+  $q \circ \cls{P} = \cls{\id_{\gext{L}}}$. So $w = \cls{P}$ is an isomorphism
+  $\gext{L} \iso \gext{E}'$ of $\ExtUp$ with inverse $q$ (Definition~\ref{def:iso}). The cocone
+  $\cls{\ell}$ has the legs $q \circ \delta_n$, so it is the cocone $\pushc{q}{\delta}$
+  (Definition~\ref{def:chain-cocone-push} and Lemma~\ref{lem:chain-cocone-ext}), and it is a
+  weak colimit by Lemma~\ref{lem:chain-colimit-push}, applied to the isomorphism
+  $w^{-1} \colon \gext{E}' \iso \gext{L}$, whose forward morphism is $q$.
+
+  Step 5: strictness. The leg $\ell_0 = I$ is injective and surjective on objects
+  (Lemma~\ref{lem:image-factor}(2) and~(3)), and the steps $H_n$ of $\celltower{T}$ adjoin
+  fillers (Definition~\ref{def:is-filling}), so they are surjective on objects
+  (Lemma~\ref{lem:filling-bijective}). Since $\gext{E}$ is tabular,
+  Lemma~\ref{lem:weak-colimit-strict} shows that $\ell$ is a colimit cocone in $\Ext$. Hence
+  $(\celltower{T}, \ell)$ is a presentation of $I$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}), and $I$ is relative cellular
+  (Definition~\ref{def:is-rel-cellular}). Take $\gext{E}'' = \gext{L}$, $F' = I$ and
+  $w = \cls{P}$: then $w \circ \cls{I} = \cls{P \circ I} = \cls{F} = f$. The tabularity of
+  $\gext{E}$ is used only in this step.
+\end{proof}
+
+\begin{remark}[The strict tower]
+  \label{rem:weak-strict-tower}
+  In the formalization, the tower of Step~1 of the proof of Theorem~\ref{thm:weak-strict} is a
+  construction with choices: the cellular tower \texttt{strictTower}, built by a recursion whose
+  value at $n$ is the stage $(\gext{D}_n, W_n, V_n, \eta_n, \varepsilon_n)$
+  (\texttt{StrictStage}, with the recursion step \texttt{nextStage}), together with the
+  isomorphisms $\cls{W_n}$ of $\ExtUp$ (\texttt{strictIso}) and their compatibility with the
+  steps (\texttt{strictIso\_step}). Its steps are the chosen filling extensions of
+  Definition~\ref{def:chosen-filling}, chosen from Theorem~\ref{thm:filling-exists}, and its
+  comparisons come from Lemma~\ref{lem:weak-filling-unique}, so it uses no construction of a
+  filling extension, and it is used only in the proof of Theorem~\ref{thm:weak-strict}, through
+  the properties stated in Steps~1 and~2 of that proof. The image of $F$
+  (Definition~\ref{def:image-factorization}) is used there only through
+  Lemmas~\ref{lem:image-factor} and~\ref{lem:image-comparison}. No colimit of a chain in $\Ext$
+  is constructed: the vertex of the colimit cocone $\ell$ is the image of $F$, and
+  Lemma~\ref{lem:weak-colimit-strict} shows that $\ell$ is a colimit.
+\end{remark}
+
+\begin{corollary}[Cellular over any given completion, up to equivalence]
+  \label{cor:cellular-over-any-completion}
+  \lean{HomotopyHypothesis.Globular.exists_cellularOver_of_cellularOver}
+  \leanok
+  \uses{def:cellular-over, def:completion, def:globular-equiv}
+  Let $\Theta$, $\Theta'$ and $\gext{C}$ be globular extensions such that $\gext{C}$ is cellular
+  over $\Theta$ and $\Theta'$ is a globular completion. Then there are a globular extension
+  $\gext{C}'$ that is cellular over $\Theta'$ and an equivalence of globular extensions from
+  $\gext{C}'$ to $\gext{C}$.
+\end{corollary}
+
+\begin{proof}
+  \uses{cor:rel-cellular-weakly, prop:completion-initial, prop:weakly-cellular-any-completion,
+    thm:completion-tabular, thm:weak-strict, prop:iso-up-to-equiv, def:cellular,
+    def:cellular-over, def:initial-object, def:weakly-cellular}
+  \leanok
+  The globular extension $\gext{C}$ is cellular (Definition~\ref{def:cellular}), so it is weakly
+  cellular (Definition~\ref{def:weakly-cellular}) by Corollary~\ref{cor:rel-cellular-weakly}(2).
+  The completion $\Theta'$ is an initial object of $\ExtUp$
+  (Proposition~\ref{prop:completion-initial}), so there is a morphism
+  $f \colon \Theta' \to \gext{C}$ of $\ExtUp$ (Definition~\ref{def:initial-object}), and $f$ is
+  weakly relative cellular by Proposition~\ref{prop:weakly-cellular-any-completion}. Since
+  $\Theta'$ is tabular (Theorem~\ref{thm:completion-tabular}), Theorem~\ref{thm:weak-strict} gives
+  a globular extension $\gext{C}'$, a relative cellular morphism $\Theta' \to \gext{C}'$ and an
+  isomorphism $\gext{C}' \iso \gext{C}$ of $\ExtUp$. So $\gext{C}'$ is cellular over $\Theta'$
+  (Definition~\ref{def:cellular-over}), and Proposition~\ref{prop:iso-up-to-equiv}(2) gives an
+  equivalence of globular extensions from $\gext{C}'$ to $\gext{C}$.
+\end{proof}

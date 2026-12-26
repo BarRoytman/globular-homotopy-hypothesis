@@ -1,0 +1,210 @@
+% Section "The filler uses only values at smaller keys" of the chapter "Relative cylinders over Ara
+% coherators": lem:coherator-filler-hypotheses, prop:coherator-filler.
+% Lean: HomotopyHypothesis/CoheratorFillers/FillerHypotheses.lean, FillerEarlier.lean; the
+% proposition is restated in HomotopyHypothesis/CoheratorFillers/Main.lean.
+
+\section{The filler uses only values at smaller keys}
+\label{sec:coheratorfillers-earlier}
+
+This section shows that the filler of $\gext A$ at a marked generator $(X,S)$, with
+$X\in\pgenof{\gext A}Tn$, is a filler of $(X,S)$ relative to every consistent filler set that is
+defined at the marked generators of smaller key, that is, at the marked generators $(W,S')$ with
+$W\in\pgenof{\gext A}{T'}{n'}$ and $\mkeyat{n'}{S'}<\mkeyat nS$.
+
+Throughout the section, $\Theta$ is a globular completion, $\gext A$ is a presented extension over
+$\Theta$ such that the set of all generators of $\gext A$ has the dimension property, $\chi$ is an
+admissible contraction of $\gext A$, filler sets on $\gext A$ are taken for the operations
+$\extops{\id}$ of $\gext A$ (Definition~\ref{def:coherator-ops}), and $\relcyl S$ is the chosen
+relative cylinder of a marking $S$ over $(\gext A,\extops{\id})$, with datum
+$(\beta,\theta,\mu)$. The presented extension $\gext A$ is cellular
+(Lemma~\ref{lem:presented-cellular}(3)), so the partial ends $\pends S$ of $\relcyl S$ form a pair
+of complexes $(\relcyl S,\pends S)$ (Definition~\ref{def:partial-ends}).
+
+Let $\Phi$ be a filler set on $\gext A$ and $(X,S)$ a marked generator. By
+Definition~\ref{def:coherator-filler}, the filler of $\gext A$, $\cfill\Phi XS$, is the filler of
+$(X,S)$ through the vertical cell $\vcell\Phi XS$, and Proposition~\ref{prop:filler-through}
+states when such a filler is a filler of $(X,S)$ relative to $\Phi$. Besides the consistency of
+$\Phi$ and a cell that fills the vertical pair, its hypotheses concern four kinds of marked
+generators. Its hypothesis~(ii) asks for the compatibility of $\pairdat{\relcyl S}$ at the proper
+faces of $\outp X$ outside $\tgensub S$. For a consistent $\Phi$, this follows once $\Phi$ is
+defined at the marked generators of the first kind, which come from the occurrences of these faces
+(Theorem~\ref{thm:values-defined}). The other hypotheses ask that $\Phi$ be defined at the
+remaining kinds. The second kind comes from the occurrences, outside the partial ends, of the
+proper faces of the attached cells of $\relcyl S$. The third comes from the occurrences, outside the
+partial ends, of the canonical conjugate $\canconj S{\outp X}$. The fourth is $(X,\enlarged S)$,
+when $S$ has a higher mark (Definition~\ref{def:higher-mark}).
+Lemma~\ref{lem:coherator-filler-hypotheses} derives the conditions on the first three kinds from
+the definedness of $\Phi$ at every marked generator of smaller key, and
+Proposition~\ref{prop:coherator-filler} treats the fourth and concludes. This is the step at
+which the recursion of Section~\ref{sec:coheratorfillers-fillerset} forms the value at $(X,S)$
+from the values at smaller keys.
+
+\begin{lemma}[What the filler of $\gext A$ reads]
+  \label{lem:coherator-filler-hypotheses}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.isCompatibleAtFaces_faces_output,
+    HomotopyHypothesis.Globular.AraCoherator.definedAtFaces_partialEnds,
+    HomotopyHypothesis.Globular.AraCoherator.definedAtOccurrences_canonicalConj}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:generator-dimension-property,
+    def:admissible-contraction, def:coherator-ops, def:filler-set, def:marked-key,
+    def:iterated-face, def:chosen-relative-cylinder, def:canonical-cells,
+    def:consistent-filler-set, def:pair-compatible, def:table-generated-submodel,
+    def:partial-ends, def:defined-at-faces, def:defined-at-occurrences}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that
+  the set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, and $\Phi$ a filler set on $\gext A$ for $\extops{\id}$. Let $T$ be a table, $n$ a
+  natural number, $X\in\pgenof{\gext A}Tn$ a generator of $\gext A$ and $S$ a marking of $T$. Let
+  $(\beta,\theta,\mu)$ be the datum of $\relcyl S$ and $\xi=\canconj S{\outp X}$ the canonical
+  conjugate of $\beta(\outp X)$. Suppose that $\Phi$ is defined at every marked generator $(W,S')$
+  of $\gext A$, with $W\in\pgenof{\gext A}{T'}{n'}$, such that
+  \[
+    \mkeyat{n'}{S'}<\mkeyat nS .
+  \]
+  \begin{enumerate}
+    \item[(a)] If $\Phi$ is consistent, then for every $i\le n$ the datum $\pairdat{\relcyl S}$ is
+      compatible relative to $\Phi$ at each of the cells $\src_i(\outp X)$ and $\tgt_i(\outp X)$
+      that lies outside $\tgensub S$, and at its faces (Definition~\ref{def:pair-compatible}(1)).
+    \item[(b)] The filler set $\Phi$ is defined at the faces of the pair $(\relcyl S,\pends S)$
+      (Definition~\ref{def:defined-at-faces}).
+    \item[(c)] The filler set $\Phi$ is defined at the occurrences of $\xi$ in the pair
+      $(\relcyl S,\pends S)$ (Definition~\ref{def:defined-at-occurrences}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:subterms-low-dimension, lem:coherator-key-order, lem:canonical-cell-output,
+    thm:values-defined, lem:occurrence-precedes}
+  All three parts rest on one dimension bound. Every cell of a model of $\gext A$ is over the
+  set of all generators of $\gext A$, and this set has the dimension property by hypothesis. By
+  Lemma~\ref{lem:subterms-low-dimension}, every subterm of a $k$-cell then has dimension at most
+  $k$. So if $(W,u)$ is an occurrence of a $k$-cell, with $W\in\pgenof{\gext A}{T'}{n'}$, the
+  generated cell $\gcell Wu$, which is an $(n'+1)$-cell, satisfies
+  \[
+    n'+1\le k .
+  \]
+  Each part compares the key of $S'$ in dimension $n'$ with $\mkeyat nS=(n+1,\,n+1-\leastdim S)$
+  and then applies the hypothesis on smaller keys.
+
+  (a) Let $i\le n$ and let $y$ be $\src_i(\outp X)$ or $\tgt_i(\outp X)$, lying outside
+  $\tgensub S$. The datum $\pairdat{\relcyl S}$ is a cylinder datum for the pair
+  $(\trep T,\tidx S)$, whose subcomplex is $\tgensub S$, and it is compatible relative to $\Phi$
+  (Lemma~\ref{lem:canonical-cell-output}(b)). Since $\Phi$ is consistent,
+  Theorem~\ref{thm:values-defined}(b) reduces the claim to the statement that the value of
+  $\pairdat{\relcyl S}$ at $y$ is defined. By Theorem~\ref{thm:values-defined}(a), again for the
+  consistent $\Phi$, this holds if $\Phi$ is defined at $(W,\tpre u{\tgensub S})$ for every
+  occurrence $(W,u)$ of $y$ with $\gcell Wu$ outside $\tgensub S$. Let $(W,u)$ be such an
+  occurrence, with $W\in\pgenof{\gext A}{T'}{n'}$. The face $y$ is an $i$-cell, so the dimension
+  bound gives $n'+1\le i\le n$, that is, $n'<n$. By Lemma~\ref{lem:coherator-key-order}(a), the key
+  of $\tpre u{\tgensub S}$ in dimension $n'$ is smaller than $\mkeyat nS$, and the hypothesis gives
+  that $\Phi$ is defined at $(W,\tpre u{\tgensub S})$. Consistency of $\Phi$ is used in this part
+  only.
+
+  (b) Let $a$ be an index outside $\pends S$, $k$ the dimension of its attached cell $z_a$, $i<k$,
+  and $y$ the face $\src_i(z_a)$ or $\tgt_i(z_a)$. Let $(W,u)$ be an occurrence of $y$ with
+  $W\in\pgenof{\gext A}{T'}{n'}$ and $\gcell Wu$ outside the subcomplex
+  $\subon{\relcyl S}{\pends S}$. Every proper face of an attached cell of $\relcyl S$ has dimension
+  at most $\dim T$ (Lemma~\ref{lem:occurrence-precedes}(a)), and $\dim T\le n+1$ by the dimension
+  property of $X$. With the dimension bound,
+  \[
+    n'+1\le i\le\dim T\le n+1 ,
+  \]
+  so $n'\le n$. Lemma~\ref{lem:occurrence-precedes}(b) then shows that the key of the marking
+  $\tpre u{\subon{\relcyl S}{\pends S}}$ in dimension $n'$ is smaller than $\mkeyat nS$, and the
+  hypothesis gives that $\Phi$ is defined at $(W,\tpre u{\subon{\relcyl S}{\pends S}})$.
+
+  (c) The canonical conjugate $\xi$ is an $(n+1)$-cell of $\relcyl S$, like $\beta(\outp X)$. Let
+  $(W,u)$ be an occurrence of $\xi$ with $W\in\pgenof{\gext A}{T'}{n'}$ and $\gcell Wu$
+  outside $\subon{\relcyl S}{\pends S}$. The dimension bound gives $n'+1\le n+1$, so $n'\le n$, and
+  Lemma~\ref{lem:occurrence-precedes}(b) applies as in~(b).
+\end{proof}
+
+\begin{remark}[The hypotheses in the formalization]
+  \label{rem:coherator-filler-hypotheses-encoding}
+  In the formalization the proper faces of $\outp X$ in part~(a) are indexed by a dimension
+  $i<n+1$ and a label, source or target, as in Definition~\ref{def:iterated-face}. The hypothesis
+  on smaller keys is stated through the dimension $n$ and the marking $S$ alone, since the key of
+  $(X,S)$ depends only on them (Remark~\ref{rem:marked-key-coherator}). The generator $X$ enters
+  part~(b) only through the bound $\dim T\le n+1$, and part~(c) through the cell $\xi$. Parts~(b)
+  and~(c) assume no consistency. Part~(c) holds whether or not $\xi$ lies in the partial ends. For
+  a consistent $\Phi$, part~(b) is the condition under which the pair $(\relcyl S,\pends S)$ has
+  a cylinder relative to $\Phi$ (Theorem~\ref{thm:pair-cylinder-exists}). The admissible
+  contraction $\chi$ enters the lemma only through the operations $\extops{\id}$.
+\end{remark}
+
+\begin{proposition}[The filler of $\gext A$ uses only values at smaller keys]
+  \label{prop:coherator-filler}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.isFiller_coheratorFiller,
+    HomotopyHypothesis.CoheratorFillers.isFiller_coheratorFiller}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:generator-dimension-property,
+    def:admissible-contraction, def:coherator-ops, def:filler-set, def:consistent-filler-set,
+    def:marked-key, def:coherator-filler, def:filler-relative, def:chosen-relative-cylinder}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ such that
+  the set of all generators of $\gext A$ has the dimension property
+  (Definition~\ref{def:generator-dimension-property}), $\chi$ an admissible contraction of
+  $\gext A$, and $\Phi$ a consistent filler set on $\gext A$ for $\extops{\id}$. Let $T$ be a
+  table, $n$ a natural number, $X\in\pgenof{\gext A}Tn$ a generator of $\gext A$, $S$ a marking of
+  $T$, and $(\beta,\theta,\mu)$ the datum of $\relcyl S$. Suppose that $\Phi$ is defined at every
+  marked generator $(W,S')$ of $\gext A$, with $W\in\pgenof{\gext A}{T'}{n'}$, such that
+  \[
+    \mkeyat{n'}{S'}<\mkeyat nS .
+  \]
+  Then the filler of $\gext A$, $\cfill\Phi XS$, is a filler of $(X,S)$ relative to $\Phi$
+  (Definition~\ref{def:filler-relative}). In particular
+  \[
+    \cfill\Phi XS\colon\canconj S{\outp X}\Rightarrow\theta(\outp X).
+  \]
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{prop:filler-through, lem:coherator-filler-hypotheses, lem:marking-enlarged-proper,
+    lem:marking-least-dim-bound, lem:coherator-key-order, lem:vertical-cell-fills}
+  By Definition~\ref{def:coherator-filler}, $\cfill\Phi XS$ is the filler $\fthrough\Phi XSw$ of
+  $(X,S)$ through the vertical cell $w=\vcell\Phi XS$. We apply
+  Proposition~\ref{prop:filler-through} with $\gext E=\gext A$, with the identity of $\gext A$ as
+  the morphism out of $\gext A$, and with this cell $w$. The filler set $\Phi$ is consistent by
+  hypothesis. We check the hypotheses~(i) to~(v) of that proposition in turn.
+
+  Hypothesis~(i), that $\Phi$ is defined at the faces of the pair $(\relcyl S,\pends S)$, is
+  Lemma~\ref{lem:coherator-filler-hypotheses}(b). Hypothesis~(ii), the compatibility of
+  $\pairdat{\relcyl S}$ at the proper faces of $\outp X$ outside $\tgensub S$ and at their faces,
+  is Lemma~\ref{lem:coherator-filler-hypotheses}(a), which uses the consistency of $\Phi$.
+  Hypothesis~(iii) asks that $\Phi$ be defined at the occurrences of $\canconj S{\outp X}$ when
+  this cell lies outside the partial ends. By Lemma~\ref{lem:coherator-filler-hypotheses}(c) this
+  holds without the condition.
+
+  For hypothesis~(iv), suppose that $S$ has a higher mark, and let $\enlarged S$ be the enlarged
+  marking. By Lemma~\ref{lem:marking-enlarged-proper}(b),
+  \[
+    \leastdim S<\leastdim S+1\le\leastdim{\enlarged S} .
+  \]
+  Moreover $\leastdim{\enlarged S}\le\dim T\le n+1$ by Lemma~\ref{lem:marking-least-dim-bound}
+  and the dimension property of $X\in\pgenof{\gext A}Tn$. So
+  Lemma~\ref{lem:coherator-key-order}(b), applied to the markings $\enlarged S$ and $S$ and the
+  number $n$, gives $\mkeyat n{\enlarged S}<\mkeyat nS$. The hypothesis on
+  smaller keys gives that $\Phi$ is defined at $(X,\enlarged S)$.
+
+  For hypothesis~(v), part~(a) of Lemma~\ref{lem:coherator-filler-hypotheses} is the hypothesis of
+  Lemma~\ref{lem:vertical-cell-fills}, which states that the vertical cell $w$ fills the vertical
+  pair of $(X,S)$ relative to $\Phi$. Here, too, the consistency of $\Phi$ enters through
+  part~(a).
+
+  Proposition~\ref{prop:filler-through} now shows that $\fthrough\Phi XSw=\cfill\Phi XS$ is a
+  filler of $(X,S)$ relative to $\Phi$. The displayed form is clause~(ii) of
+  Definition~\ref{def:filler-relative}.
+\end{proof}
+
+\begin{remark}[The filler of $\gext A$ under the hypotheses]
+  \label{rem:coherator-filler-vertical}
+  The filler of $\gext A$ is defined for every filler set, with an identity cell in place of the
+  value of $\chi$ when the vertical pair is not admissible (Definition~\ref{def:coherator-filler}).
+  Under the hypotheses of Proposition~\ref{prop:coherator-filler} that case does not occur. Indeed,
+  part~(a) of Lemma~\ref{lem:coherator-filler-hypotheses} and Lemma~\ref{lem:coherator-vertical-pair}(b)
+  show that the vertical pair $(y,y')$ is admissible, so by Lemma~\ref{lem:vertical-cell-admissible}
+  the filler $\cfill\Phi XS$ is the filler through the value $\chi_{\vtab S}(y,y')$ of $\chi$. The
+  proof of Proposition~\ref{prop:coherator-filler} does not need this description: it uses only
+  that the vertical cell fills the vertical pair.
+\end{remark}

@@ -1,0 +1,83 @@
+% Lean: HomotopyHypothesis/JSigma/LeftInverseCells.lean; the lemma is restated in
+% HomotopyHypothesis/JSigma/Main.lean.
+% Hypothesis ledger: blueprint/ledger/jsigma-leftinverses.md.
+\section{Left-inverse cells}
+\label{sec:jsigma-left-inverse-cells}
+
+This section defines when composition operations have left-inverse cells, cells that exhibit the
+reversal of a cell as a left inverse of it, and shows that every family of composition operations
+on a globular extension with fillers has them.
+
+Throughout the section $\gext E$ is a globular extension with composition operations $\cops$
+(Definition~\ref{def:composition-operations}). For a model $Y$ of $\gext E$, an $(n+1)$-cell $c$ of $Y$
+has the reversal $\rev c$, an $(n+1)$-cell from $\tgt(c)$ to $\src(c)$, and the composite
+$\rev c\whcomp nc$ of the two $(n+1)$-cells $\rev c$ and $c$ along dimension $n$, defined since
+$\src(\rev c)=\tgt(c)$; it is an $(n+1)$-cell from $\src(c)$ to $\src(c)$
+(Definition~\ref{def:ops-composites} and Lemmas~\ref{lem:ops-composites-faces}(1)
+and~\ref{lem:ops-reversal-faces}(1)). The identity cell $\idcell{\src(c)}$ is also an $(n+1)$-cell
+from $\src(c)$ to $\src(c)$ (Definition~\ref{def:ops-identity-cells}).
+
+\begin{definition}[Left-inverse cells]
+  \label{def:left-inverse-cells}
+  \lean{HomotopyHypothesis.Globular.CompositionOps.HasLeftInverseCells}
+  \leanok
+  \uses{def:composition-operations, def:ops-composites, def:ops-identity-cells, def:model,
+    def:presheaf-cell}
+  Let $\gext E$ be a globular extension and $\cops$ composition operations on $\gext E$. The
+  operations $\cops$ have \emph{left-inverse cells} if for every model $Y$ of $\gext E$, every $n\ge0$ and
+  every $(n+1)$-cell $c$ of $Y$ there is an $(n+2)$-cell $u$ of $Y$ with
+  \[
+    \src(u)=\rev c\whcomp nc\qquad\text{and}\qquad\tgt(u)=\idcell{\src(c)},
+  \]
+  the composite, the reversal and the identity cell computed with $\cops$. Such a cell $u$ is a
+  \emph{left-inverse cell} of $c$.
+\end{definition}
+
+\begin{lemma}[Fillers give left-inverse cells]
+  \label{lem:fillers-left-inverse-cells}
+  \lean{HomotopyHypothesis.JSigma.hasLeftInverseCells_of_hasFillers}
+  \leanok
+  \uses{def:has-fillers, def:composition-operations, def:left-inverse-cells}
+  Let $\gext E$ be a globular extension in which every parallel pair of cells has a filler
+  (Definition~\ref{def:has-fillers}). Then every family $\cops$ of composition operations on
+  $\gext E$ has left-inverse cells.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ops-composites-faces, lem:ops-reversal-faces, lem:ops-identity-faces,
+    lem:representable-fillers, lem:ops-composites-natural, lem:globe-model-represents,
+    lem:presheaf-map-src-tgt}
+  \leanok
+  Let $Y$ be a model of $\gext E$, $n\ge0$ and $c$ an $(n+1)$-cell of $Y$. Composites, reversals and
+  identity cells are computed with $\cops$.
+
+  Step 1. In the globe model $\Dm{n+1}$
+  (Definition~\ref{def:globe-model}), consider the generic cell $\iota=\modgen{n+1}$
+  (Definition~\ref{def:globe-cell}) and the two $(n+1)$-cells $\rev\iota\whcomp n\iota$ and
+  $\idcell{\src(\iota)}$. Both run from $\src(\iota)$ to $\src(\iota)$
+  (Lemmas~\ref{lem:ops-composites-faces}(1), \ref{lem:ops-reversal-faces}(1)
+  and~\ref{lem:ops-identity-faces}(1)).
+
+  Step 2. The two cells are parallel. The globe model $\Dm{n+1}$ is the representable model on
+  $\incl(\D{n+1})$, so it has fillers by Lemma~\ref{lem:representable-fillers}, since $\gext E$
+  has fillers. This gives an $(n+2)$-cell $h$ of $\Dm{n+1}$ from $\rev\iota\whcomp n\iota$ to
+  $\idcell{\src(\iota)}$.
+
+  Step 3. The morphism of models $\yelt c\colon\Dm{n+1}\to Y$ naming $c$
+  (Definition~\ref{def:globe-model-maps}) sends $\iota$ to $c$ (Lemma~\ref{lem:globe-model-represents}) and commutes with sources and targets
+  (Lemma~\ref{lem:presheaf-map-src-tgt}), with composites and reversals
+  (Lemma~\ref{lem:ops-composites-natural}) and with identity cells
+  (Lemma~\ref{lem:ops-identity-faces}(2)). So $\yelt c(h)$ runs from $\rev c\whcomp nc$ to
+  $\idcell{\src(c)}$.
+\end{proof}
+
+\begin{remark}[Left-inverse cells and the composition operations]
+  \label{rem:left-inverse-cells}
+  Left-inverse cells ask for one cell for each $(n+1)$-cell $c$, and for no relation between the
+  cells chosen for different cells $c$; a left-inverse cell is chosen where it is used
+  (Definition~\ref{def:attachment-datum}). They are not the cancellation cells of the vertical
+  table (Chapter~\ref{ch:verticaltable}), which run from $(c\whcomp ng)\whcomp n\rev g$ to $c$. The proof of Lemma~\ref{lem:fillers-left-inverse-cells}
+  uses, for each $n$, the filler of one parallel pair of $\gext E$, formed from the composition
+  operations $\cops$ themselves. So the lemma holds for every family of composition operations on
+  $\gext E$, not only for the operations of a global contraction.
+\end{remark}

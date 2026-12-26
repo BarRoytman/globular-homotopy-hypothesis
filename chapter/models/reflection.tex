@@ -1,0 +1,181 @@
+% Lean: HomotopyHypothesis/Models/Reflection.lean, Reflect.lean; headline in Models/Main.lean.
+\section{The reflection into models}
+\label{sec:models-reflection}
+
+Throughout this section $\gext E$ is a globular extension, and the notation of
+Section~\ref{sec:models-models} is in force. The section proves that every
+presheaf $X$ on $\gext E$ has a reflection into models: a model $\modrefl X$
+with a morphism of presheaves $\reflunit X\colon X\to\modrefl X$ through which
+every morphism of presheaves from $X$ to a model factors in exactly one way
+(Theorem~\ref{thm:reflection}). Nothing is asked of $\gext E$.
+
+The construction is the small object argument for orthogonality of
+Section~\ref{sec:cocone-data-reflection}, which gives, for finite cocone data
+in a small category, a reflection into the presheaves sending them to limits.
+The models of $\gext E$ are the presheaves that send the cocone data
+$\modtabdata{\gext E}$ of the chosen colimit cocones of the table diagrams to
+limits (Lemma~\ref{lem:model-iff-sends-to-limits}), and these cocone data are
+finite (Lemma~\ref{lem:chosen-cocone-data-finite}). At these cocone data the
+two universal properties agree (Lemma~\ref{lem:reflection-iff-cocone-data}),
+so the reflection of Section~\ref{sec:cocone-data-reflection} is a reflection
+into models. A reflection is defined as a property of its unit
+(Remark~\ref{rem:reflection-unit}).
+
+\begin{definition}[Reflection into models]
+  \label{def:reflection}
+  \lean{HomotopyHypothesis.Model.IsReflection}
+  \leanok
+  \uses{def:presheaf, def:presheaf-hom, def:model-cat}
+  Let $X$ be a presheaf on $\gext E$, $L$ a model of $\gext E$ and
+  $\eta\colon X\to L$ a morphism of presheaves. The morphism $\eta$
+  \emph{exhibits $L$ as a reflection of $X$ into models} if for every model
+  $Y$ of $\gext E$ and every morphism of presheaves $g\colon X\to Y$ there is
+  exactly one morphism of models $g'\colon L\to Y$ with $g'\circ\eta=g$. The
+  morphism $\eta$ is then called the \emph{unit} of the reflection.
+\end{definition}
+
+\begin{definition}[Factorization through a reflection]
+  \label{def:reflection-lift}
+  \lean{HomotopyHypothesis.Model.IsReflection.lift}
+  \leanok
+  \uses{def:reflection}
+  Let $X$ be a presheaf on $\gext E$, $L$ a model of $\gext E$ and
+  $\eta\colon X\to L$ a morphism of presheaves that exhibits $L$ as a
+  reflection of $X$ into models. For a model $Y$ of $\gext E$ and a morphism
+  of presheaves $g\colon X\to Y$, the \emph{factorization} of $g$ through
+  $\eta$ is the morphism of models $\modlift g\colon L\to Y$ with
+  $\modlift g\circ\eta=g$ that Definition~\ref{def:reflection} provides.
+\end{definition}
+
+\begin{lemma}[The factorization through a reflection]
+  \label{lem:reflection-lift}
+  \lean{HomotopyHypothesis.Model.IsReflection.lift_unit,
+    HomotopyHypothesis.Model.IsReflection.lift_unique,
+    HomotopyHypothesis.Model.IsReflection.hom_ext}
+  \leanok
+  \uses{def:reflection, def:reflection-lift}
+  Let $X$ be a presheaf on $\gext E$, $L$ a model of $\gext E$,
+  $\eta\colon X\to L$ a morphism of presheaves that exhibits $L$ as a
+  reflection of $X$ into models, and $Y$ a model of $\gext E$.
+  \begin{enumerate}
+    \item[(1)] For every morphism of presheaves $g\colon X\to Y$,
+      $\modlift g\circ\eta=g$.
+    \item[(2)] For every morphism of presheaves $g\colon X\to Y$ and every
+      morphism of models $g'\colon L\to Y$ with $g'\circ\eta=g$,
+      $g'=\modlift g$.
+    \item[(3)] If $g_1,g_2\colon L\to Y$ are morphisms of models with
+      $g_1\circ\eta=g_2\circ\eta$, then $g_1=g_2$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:reflection, def:reflection-lift}
+  \leanok
+  Parts~(1) and~(2) are the existence clause and the uniqueness clause of
+  Definition~\ref{def:reflection} for $Y$ and $g$, the morphism $\modlift g$
+  being the one of Definition~\ref{def:reflection-lift}. For part~(3), put
+  $g=g_1\circ\eta$. Part~(2) applied to $g_1$ gives $g_1=\modlift g$, and
+  applied to $g_2$, which satisfies $g_2\circ\eta=g$ by hypothesis, it gives
+  $g_2=\modlift g$. Hence $g_1=g_2$.
+\end{proof}
+
+\begin{lemma}[The two notions of reflection agree]
+  \label{lem:reflection-iff-cocone-data}
+  \lean{HomotopyHypothesis.Model.isReflection_iff_tableCoconeData}
+  \leanok
+  \uses{def:reflection, def:cocone-data-reflection, def:chosen-cocone-data}
+  Let $X$ be a presheaf on $\gext E$, $L$ a model of $\gext E$ and
+  $\eta\colon X\to L$ a morphism of presheaves. Then $\eta$ exhibits $L$ as a
+  reflection of $X$ into models if and only if $\eta$ exhibits $L$ as a
+  reflection of $X$ into the presheaves sending the cocone data
+  $\modtabdata{\gext E}$ to limits
+  (Definition~\ref{def:cocone-data-reflection}).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:model-iff-sends-to-limits, def:model-cat}
+  \leanok
+  By Lemma~\ref{lem:model-iff-sends-to-limits}, a presheaf on $\gext E$ is a
+  model exactly when it sends $\modtabdata{\gext E}$ to limits. So the two
+  universal properties quantify over the same targets $Y$, and they ask for
+  the same factorizations $g'\colon L\to Y$, since a morphism of models is a
+  morphism of presheaves between them (Definition~\ref{def:model-cat}). The
+  second notion asks in addition that $L$ send $\modtabdata{\gext E}$ to
+  limits, and it does, by Lemma~\ref{lem:model-iff-sends-to-limits}, because
+  $L$ is a model.
+\end{proof}
+
+\begin{definition}[The reflection of a presheaf into models]
+  \label{def:refl-model}
+  \lean{HomotopyHypothesis.Model.reflectModel,
+    HomotopyHypothesis.Model.reflectUnit}
+  \leanok
+  \uses{def:refl-colim, def:chosen-cocone-data, def:model-cat}
+  Let $X$ be a presheaf on $\gext E$. The model $\modrefl X$ is the presheaf
+  $\reflcolim{\modtabdata{\gext E}}X$ of Definition~\ref{def:refl-colim} at
+  the cocone data $\modtabdata{\gext E}$ of
+  Definition~\ref{def:chosen-cocone-data}, regarded as an object of
+  $\Mod{\gext E}$. Its \emph{unit} is the morphism of presheaves
+  $\reflunit X\colon X\to\modrefl X$, the unit
+  $\reflunit X\colon X\to\reflcolim{\modtabdata{\gext E}}X$ of
+  Definition~\ref{def:refl-colim}.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:chosen-cocone-data-finite, thm:refl-sends-to-limits,
+    lem:model-iff-sends-to-limits}
+  \leanok
+  The presheaf $\reflcolim{\modtabdata{\gext E}}X$ is a model: the cocone data
+  $\modtabdata{\gext E}$ are finite
+  (Lemma~\ref{lem:chosen-cocone-data-finite}), so
+  $\reflcolim{\modtabdata{\gext E}}X$ sends them to limits
+  (Theorem~\ref{thm:refl-sends-to-limits}), and a presheaf that sends them to
+  limits is a model (Lemma~\ref{lem:model-iff-sends-to-limits}).
+\end{proof}
+
+\begin{theorem}[Every presheaf has a reflection into models]
+  \label{thm:reflection}
+  \lean{HomotopyHypothesis.Model.isReflection_reflectUnit,
+    HomotopyHypothesis.Model.exists_reflection}
+  \leanok
+  \uses{def:reflection, def:refl-model}
+  Let $\gext E$ be a globular extension and $X$ a presheaf on $\gext E$. Then
+  the unit $\reflunit X\colon X\to\modrefl X$ exhibits $\modrefl X$ as a
+  reflection of $X$ into models. In particular there are a model $L$ of
+  $\gext E$ and a morphism of presheaves $\eta\colon X\to L$ that exhibits $L$
+  as a reflection of $X$ into models.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:chosen-cocone-data-finite, thm:cocone-data-reflection,
+    def:refl-model, lem:reflection-iff-cocone-data}
+  \leanok
+  The cocone data $\modtabdata{\gext E}$ are finite
+  (Lemma~\ref{lem:chosen-cocone-data-finite}). So, by
+  Theorem~\ref{thm:cocone-data-reflection} at these cocone data, the unit
+  $\reflunit X\colon X\to\reflcolim{\modtabdata{\gext E}}X$ exhibits
+  $\reflcolim{\modtabdata{\gext E}}X$ as a reflection of $X$ into the
+  presheaves sending $\modtabdata{\gext E}$ to limits. This presheaf is the
+  underlying presheaf of the model $\modrefl X$, and this unit is $\reflunit X$
+  (Definition~\ref{def:refl-model}). By
+  Lemma~\ref{lem:reflection-iff-cocone-data}, applied to $L=\modrefl X$ and
+  $\eta=\reflunit X$, the unit exhibits $\modrefl X$ as a reflection of $X$
+  into models. The second statement follows with $L=\modrefl X$ and
+  $\eta=\reflunit X$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:reflection-unit}
+  A reflection is a property of its unit, stated in the form ``there is
+  exactly one'' that is used also for colimits
+  (Definition~\ref{def:colimit}) and for attachments
+  (Definition~\ref{def:is-attachment}); it is not a structure that carries
+  the factorizations as data. The factorization $\modlift g$ is extracted
+  from the property by a choice (Definition~\ref{def:reflection-lift}), and
+  Lemma~\ref{lem:reflection-lift} shows that it does not depend on that
+  choice. The formalization does not make $X\mapsto\modrefl X$ into a functor
+  from $\Psh{\gext E}$ to $\Mod{\gext E}$, and it does not prove that
+  $\reflunit X$ is an isomorphism when $X$ is a model. In this chapter the
+  reflection is used to construct attachments of cells
+  (Section~\ref{sec:models-existence}).
+\end{remark}

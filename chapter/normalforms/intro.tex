@@ -1,0 +1,102 @@
+% Chapter "Normal forms": opening prose. The sections follow in cells.tex, morphisms.tex,
+% cellterms.tex and morphismterms.tex.
+
+This chapter describes the cells of models, and the morphisms out of globes, of a globular
+extension that is cellular over a globular completion. Let $\Theta$ be a globular completion and
+$F\colon\Theta\to\gext D$ a morphism of globular extensions with a presentation $P$ as a
+relative cellular morphism, whose generators $g$ have arities $\arity g$, objects of $\Theta$,
+numbers $\gendim g$ and cells $\genfill g$ of dimension $\gendim g+1$ at $F(\arity g)$
+(Definition~\ref{def:presentation-generators}). Let $i\colon X\to Y$ be a relative cell complex
+of models of $\gext D$ with a presentation $Q$. Every cell of $Y$ is exactly one of three
+kinds, each with unique data: an old cell $i(x)$, a cell attached by $Q$, or a generated cell
+$\modres{\genfill g}w$ for a generator $g$ and an element $w\in Y(F(\arity g))$ that is not in
+the image of $i$ (Theorem~\ref{thm:normal-form}). The ranked normal form adds a rank: the
+cells of $Y$ carry a natural number, $0$ exactly on the old cells, larger on an attached cell
+than on its source and its target, and larger on a generated cell $\modres{\genfill g}w$ than
+on its source, its target and the cells $\modres{F(u)}w$ for the cells $u$ of $\Theta$ at
+$\arity g$, among which are the components of $w$ (Theorem~\ref{thm:normal-form-rank}). So a
+property of cells can be proved by strong induction on the rank, with one case for each kind of
+cell (Lemma~\ref{lem:cell-induction}). For the morphisms: for an object $Y$ of $\Theta$,
+every cell of $\gext D$ at $F(Y)$ is exactly one image $F(y)$ of a cell of $\Theta$ at $Y$ or
+one composite $w\circ\genfill g$ with a morphism $w\colon F(\arity g)\to F(Y)$
+(Theorem~\ref{thm:cellular-morphisms}). These cells carry a rank too: a natural number, $0$
+exactly on the images $F(y)$, and larger on a composite $w\circ\genfill g$ than on its source,
+its target and the composites $w\circ F(u)$ for the cells $u$ of $\Theta$ at $\arity g$, among
+which are the components of $w$ (Theorem~\ref{thm:cellular-morphisms-rank}). So a property of
+the cells of $\gext D$ at $F(Y)$ can be proved by strong induction on the rank, with one case
+for each of the two kinds (Lemma~\ref{lem:morphism-induction}).
+
+The route goes through restriction along $F$, to models of the completion. Restriction carries
+$Q$ to a presentation $Q'$ of $\psres Fi$ as a relative cell complex of models of $\Theta$ that
+attaches exactly the cells of $Q$ and the generated cells, each generated cell
+$\modres{\genfill g}w$ at a step whose source stage contains $w$
+(Theorem~\ref{thm:restriction-cellular}). Over a completion, every cell of the target of a
+relative cell complex is exactly one base cell or one attached cell
+(Theorem~\ref{thm:completion-complex-cells}); read in $Y$, this is the normal form of cells. The
+rank of a cell is its stage rank for $Q'$, the least stage of $Q'$ containing it
+(Definition~\ref{def:stage-rank}). It is a natural number, a finite ordinal, because the stages
+of a presentation are indexed by the natural numbers (Remark~\ref{rem:model-complex-omega}), so
+no infinite ordinal is needed; a morphism that has a presentation of ordinal length also has one
+indexed by the natural numbers (Corollary~\ref{cor:transfinite-iff}). Over a completion, a cell
+attached at step $n$ has stage rank $n+1$, and the source and the target of a cell of positive
+stage rank have smaller stage rank (Lemma~\ref{lem:stage-rank-attached}); the stage clause of a
+generated cell places $w$, and with it every restriction of $w$, in the source stage of its step.
+For the morphisms, the cells of
+$\gext D$ at $F(Y)$ are the cells of the restricted representable model $\psres F{\yon(F(Y))}$,
+and the comparison $\yon(Y)\to\psres F{\yon(F(Y))}$ is a relative cell complex of models of
+$\Theta$ that attaches exactly the cells $w\circ\genfill g$, each at a step whose source stage
+contains $w$ (Corollary~\ref{cor:representable-complex}). The description of cells over a
+completion applies to it directly and gives the normal form of morphisms. The rank of a cell is
+again its stage rank, bounded by Lemma~\ref{lem:stage-rank-attached}, and the stage clause
+places $w$, and with it every composite $w\circ F(u)$, in the source stage of the step that
+attaches $w\circ\genfill g$. This use of Lemma~\ref{lem:stage-rank-attached} is why
+Section~\ref{sec:normal-form-cells} precedes Section~\ref{sec:normal-form-morphisms}.
+
+Three features of the treatment are not standard. First, ``exactly one of, with unique data''
+is stated as the bijectivity of a map out of the disjoint union of the data of the three, or
+two, kinds (Definitions~\ref{def:normal-cell-map} and~\ref{def:normal-form-map}), and a cell of
+any dimension is a pair $(k,y)$ of its dimension $k$ and a $k$-cell $y$, so that cells of
+different dimensions are different elements. Second, the rank is part of a theorem, which gives
+it by one clause for each kind of cell: Theorem~\ref{thm:normal-form-rank} states the normal
+form of cells together with the rank, and Theorem~\ref{thm:cellular-morphisms-rank} states the
+rank of the cells of $\gext D$ at $F(Y)$, whose normal form is
+Theorem~\ref{thm:cellular-morphisms}. Each rank is defined through a choice of presentation, of
+$\psres Fi$ for the cells of $Y$ and of the comparison for the cells of $\gext D$ at $F(Y)$. For
+the cells of $Y$, every presentation of $\psres Fi$ in which the cells of $Q$ and the generated
+cells are attached, the generated cells with their stage clause, gives such a rank
+(Lemma~\ref{lem:normal-form-stage-rank}). Third, the arities of the generators are objects of
+$\Theta$ (Remark~\ref{rem:generator-arities}), so the clause on a generated cell
+$\modres{\genfill g}w$ concerns the cells $\modres{F(u)}w$, and the clause on a composite
+$w\circ\genfill g$ the composites $w\circ F(u)$, for all cells $u$ of $\Theta$ at $\arity g$;
+they include the components of $w$, its restrictions along the legs of a colimit cocone of a
+table with vertex $\arity g$ (Remarks~\ref{rem:normal-form-induction}
+and~\ref{rem:cellular-morphisms-induction}). That every relative cell complex of models of
+$\gext D$ is injective at every object is Corollary~\ref{cor:complex-injective} for the cellular
+extension $\gext D$ (Remark~\ref{rem:normal-form-injective}).
+
+The last two sections describe the same cells by terms over a signature
+(Section~\ref{sec:terms}). Fix a globular sum structure $(T_g,c^g)$ on the arity $\arity g$ of
+each generator $g$ (Definition~\ref{def:globular-sum-structure}), with $m_g$ the width of the
+table $T_g$. A term of $Q$ is an old leaf $\sigleaf x$, for a cell $x$ of $X$, an attached leaf
+$\sigleaf s$, for an index $s$ of $Q$, or a node $\signode g{t_j}{j\le m_g}$ with one child $t_j$
+for each long vertex $\zlong j$ of the zigzag graph of $T_g$. The leaves have the values $i(x)$
+and the attached cell of $s$, and the node has the value $\modres{\genfill g}w$ whenever its
+children have as values the long components $\modres{F(c^g_{\zlong j})}w$ of an element
+$w\in Y(F(\arity g))$ (Definition~\ref{def:cell-term}). Every term has at most one value. Over a
+completion, every cell $y$ of $Y$ is the value of exactly one reduced term, one in which no node
+has only old leaves as children (Definition~\ref{def:reduced-term} and
+Theorem~\ref{thm:cell-terms}), and, for an object $Y$ of $\Theta$, every cell of $\gext D$ at
+$F(Y)$ is the value of exactly one term at $Y$, whose leaves are the cells of $\Theta$ at $Y$,
+with no reduction (Theorem~\ref{thm:morphism-terms}); each of these terms has height at most the
+rank of its value, for every rank (Theorems~\ref{thm:cell-terms-height}
+and~\ref{thm:morphism-terms-height}, Remarks~\ref{rem:cell-terms-height}
+and~\ref{rem:morphism-terms-height}). The existence of these terms is proved by induction on cells
+or on morphisms (Lemmas~\ref{lem:cell-induction} and~\ref{lem:morphism-induction}), and their
+uniqueness from the injectivity of the normal-form maps. A node has children at the long vertices
+only, because the components of an element at the short vertices are faces of its long
+components, and the long components determine the element (Remark~\ref{rem:cell-term-long}).
+Each one-to-one correspondence between cells and terms is stated in two parts, parts~(1) and~(2)
+of Theorems~\ref{thm:cell-terms} and~\ref{thm:morphism-terms}, and not as the bijectivity of a
+map as for the normal forms: the value is a relation, since a map would have to choose the
+element, or the morphism, $w$ of every node (Remarks~\ref{rem:cell-terms-two-parts}
+and~\ref{rem:morphism-terms}).

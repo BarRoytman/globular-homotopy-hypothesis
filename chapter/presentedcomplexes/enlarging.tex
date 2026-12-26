@@ -1,0 +1,629 @@
+% Lean: HomotopyHypothesis/PresentedComplexes/Enlarge.lean,
+% HomotopyHypothesis/PresentedComplexes/EnlargeTables.lean, HomotopyHypothesis/PresentedComplexes/Steps.lean,
+% HomotopyHypothesis/PresentedComplexes/ColimitCellsStage.lean.
+\section{Enlarging the extension}
+\label{sec:presentedcomplexes-enlarging}
+
+This section compares a complex over a presented extension with its free model along a morphism
+of presented extensions, and applies the comparison to representables of tables, to the outputs of
+adjoined generators and to the cells of the representables over a colimit of a chain of presented
+extensions.
+
+Throughout the section, $\Theta$ is a globular extension, and the results that use the normal form
+of Theorem~\ref{thm:presented-normal-form} assume that $\Theta$ is a globular completion and say so.
+Let $(\sigma,\gamma)\colon\gext E\to\gext E'$ be a morphism of presented extensions over $\Theta$
+(Definition~\ref{def:presented-hom}). We write
+\[
+  \operatorname{im}\gamma=\bigl\{\,\gamma(X)\bigm| X\in\pgenof{\gext E}Tn\text{ for some table }T
+    \text{ and some }n\ge0\,\bigr\}
+\]
+for the set of generators of $\gext E'$ that are images of generators of $\gext E$. It is a set of
+generators of $\gext E'$ in the sense of Definition~\ref{def:subterm}(3), so a cell of a model of
+$\gext E'$ is over $\operatorname{im}\gamma$ when the generator of each of its occurrences is of the
+form $\gamma(X)$.
+
+Let $Z$ be a model of $\gext E$, $Z'$ a model of $\gext E'$ and $\eta\colon Z\to\psres\sigma{Z'}$
+a morphism of models of $\gext E$. For a cell $z=(k,x)$ of $Z$ we write $\eta(z)=(k,\eta(x))$, an
+element of $\modcells{Z'}$, where the $k$-cell $\eta(x)$ of $\psres\sigma{Z'}$ is read as a $k$-cell
+of $Z'$ (Definition~\ref{def:cell-to-restrict}). We also write $\eta(x)$ for this $k$-cell of
+$Z'$. In the same way, for a table $T$ and a cell $y$ of $\trepin{\gext E}T$, the
+cell $\repcmp\sigma T(y)$ of $\psres\sigma{\trepin{\gext E'}T}$ is read as a cell of
+$\trepin{\gext E'}T$. As in Section~\ref{sec:presentedcomplexes-membership}, for a morphism of
+models $u$ with domain $\trepin{\gext E}T$ and a cell $e$ of $\gs T$ we write $u(e)$ for
+$u\bigl(\tblcell{\thzCh{\gext E}T}(e)\bigr)$.
+
+When $Z$ is a complex over $\gext E$ with presentation $Q$ and $\eta$ exhibits $Z'$ as a free model
+of $\gext E'$ on $Z$ along $\sigma$, the model $Z'$ carries the presentation $\freepres\sigma Q$ of
+Definition~\ref{def:free-complex}. Its index set is $\modidx Q$, and by
+Theorem~\ref{thm:free-complex}(a) its attached cell at an index $a$ is $\eta(z_a)$. For a set
+$S\subseteq\modidx Q$, the submodel $\subon{Z'}S$ is the submodel on $S$ for this presentation.
+
+\subsection{Free models of complexes along a morphism of presented extensions}
+
+The image of a generated cell under a morphism into a restriction is computed by
+Lemma~\ref{lem:enlarge-generated} of Section~\ref{sec:presentedcomplexes-subterms}, which needs
+neither a globular completion, nor a presentation of the model, nor a free model.
+
+\begin{theorem}[Enlarging the extension]
+  \label{thm:enlarge}
+  \lean{HomotopyHypothesis.PresentedComplexes.injective_freeUnit,
+    HomotopyHypothesis.Globular.PresentedExt.Hom.mem_freeAlong_iff,
+    HomotopyHypothesis.PresentedComplexes.mem_range_freeUnit_iff}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:presented-complex,
+    def:presentation-index, def:model-cat, def:restrict-model, def:free-model, def:free-complex,
+    def:cell-to-restrict, def:presheaf-cell, def:closed-index-set, def:submodel-on, def:subterm}
+  Let $\Theta$ be a globular completion, $\gext E$ and $\gext E'$ presented extensions over
+  $\Theta$, $(\sigma,\gamma)\colon\gext E\to\gext E'$ a morphism of presented extensions, $Z$ a
+  complex over $\gext E$ with presentation $Q$, $Z'$ a model of $\gext E'$, and
+  $\eta\colon Z\to\psres\sigma{Z'}$ a morphism of models of $\gext E$ that exhibits $Z'$ as a free
+  model of $\gext E'$ on $Z$ along $\sigma$ (Definition~\ref{def:free-model}). Give $Z'$ the
+  presentation $\freepres\sigma Q$ of Definition~\ref{def:free-complex}, whose index set is
+  $\modidx Q$.
+  \begin{enumerate}
+    \item[(a)] For every $k\ge0$, the map $x\mapsto\eta(x)$ from the $k$-cells of $Z$ to the
+      $k$-cells of $Z'$ is injective.
+    \item[(b)] Let $S\subseteq\modidx Q$ be closed for $Q$ (Definition~\ref{def:closed-index-set})
+      and $z$ a cell of $Z$. The cell $\eta(z)$ lies in the submodel $\subon{Z'}S$ on $S$ for
+      $\freepres\sigma Q$ if and only if $z$ lies in $\subon ZS$.
+    \item[(c)] Let $\operatorname{im}\gamma$ be the set of the generators of $\gext E'$ of the form
+      $\gamma(X)$ for a generator $X$ of $\gext E$. A cell $z'$ of $Z'$ is of the form $\eta(z)$ for
+      some cell $z$ of $Z$ if and only if $z'$ is over $\operatorname{im}\gamma$
+      (Definition~\ref{def:subterm}).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:free-complex, lem:presented-cellular, lem:complex-attached-cells,
+    thm:subterms-injective, thm:membership, lem:membership-sufficient,
+    lem:presented-cell-induction, cor:subterm-over, lem:table-cell-leg,
+    thm:table-representable-families, lem:chosen-cocone-colimit,
+    thm:representable-comparison-free, lem:free-model-lift, lem:cell-to-restrict-map,
+    lem:cell-to-restrict-inv, lem:cell-to-restrict-globe, lem:enlarge-generated}
+  With the presentation $\freepres\sigma Q$, the model $Z'$ is a complex over $\gext E'$
+  (Definition~\ref{def:free-complex}), and by Theorem~\ref{thm:free-complex}(a)
+  \[
+    \modcellof{\freepres\sigma Q}a=\eta(z_a)\qquad\text{for every }a\in\modidx Q .
+  \]
+  So the morphism $\eta$ satisfies the hypothesis of Theorem~\ref{thm:subterms-injective} on
+  attached cells, with $a'=a$ for every index $a$. The hypothesis that $\Theta$ is a globular
+  completion enters through Theorems~\ref{thm:subterms-injective} and~\ref{thm:membership} and
+  Lemmas~\ref{lem:membership-sufficient} and~\ref{lem:presented-cell-induction}.
+
+  (a) Let $a,b\in\modidx Q$ with $\eta(z_a)=\eta(z_b)$. These are the attached cells of $a$ and of
+  $b$ for $\freepres\sigma Q$. The extension $\gext E'$ is cellular by
+  Lemma~\ref{lem:presented-cellular}(3), so $a=b$ by Lemma~\ref{lem:complex-attached-cells}. This
+  is the additional hypothesis of Theorem~\ref{thm:subterms-injective}(b), which gives the claim.
+
+  (b) ``If'': by Theorem~\ref{thm:free-complex}(b), the map $\eta$ carries the cells of
+  $\subon ZS$ into $\subon{Z'}S$. ``Only if'': by Theorem~\ref{thm:free-complex}(c) the set $S$ is
+  closed for $\freepres\sigma Q$, so $(Z',S)$ is a pair of complexes over $\gext E'$. Suppose that
+  $\eta(z)\in\subon{Z'}S$, and let $a$ be an attached subterm of $z$. Then $z_a$ is a subterm of
+  $z$, so $\eta(z_a)$ is a subterm of $\eta(z)$ by Theorem~\ref{thm:subterms-injective}(a). Since
+  $\eta(z_a)$ is the attached cell of $a$ for $\freepres\sigma Q$, the index $a$ is an attached
+  subterm of $\eta(z)$, and Theorem~\ref{thm:membership}(1) in the pair $(Z',S)$ gives $a\in S$.
+  So every attached subterm of $z$ lies in $S$, and Lemma~\ref{lem:membership-sufficient}(2) gives
+  $z\in\subon ZS$.
+
+  (c) ``Only if'': every cell $z$ of $Z$ is over the set of all generators of $\gext E$, which is
+  the preimage of $\operatorname{im}\gamma$ under $\gamma$. So $\eta(z)$ is over
+  $\operatorname{im}\gamma$ by Theorem~\ref{thm:subterms-injective}(a).
+
+  ``If'': we argue by induction on the cells of the complex $Z'$ over $\gext E'$
+  (Lemma~\ref{lem:presented-cell-induction}). The property of a cell $z'$ is the implication: if
+  $z'$ is over $\operatorname{im}\gamma$, then $z'=\eta(z)$ for some cell $z$ of $Z$. The
+  induction hypotheses at the source and the target of a cell are not used.
+
+  Attached cells. The attached cell of an index $a$ is $\eta(z_a)$.
+
+  Generated cells. Let $T$ be a table of width $k$, $n\ge0$, $X'\in\pgenof{\gext E'}Tn$ and
+  $g\colon\trepin{\gext E'}T\to Z'$ a morphism of models such that $\gcell{X'}g$ is over
+  $\operatorname{im}\gamma$. By Corollary~\ref{cor:subterm-over}(c), $X'=\gamma(X)$ for a generator
+  $X\in\pgenof{\gext E}Tn$, and every member $g(e)$ is over $\operatorname{im}\gamma$. By the
+  induction hypothesis at the members, for every cell $e$ of $\gs T$ there is a cell $y_e$ of $Z$,
+  of the dimension of $e$, with $\eta(y_e)=g(e)$. For $i\le k$ put $y_i=y_{\mdisk i}$. The tuple
+  $(y_0,\dots,y_k)$ is a family over $T$ in $Z$ (Definition~\ref{def:table-family}). Indeed, the
+  map $x\mapsto\eta(x)$, from cells of $Z$ to cells of $Z'$, is a morphism of globular sets,
+  because $\eta$ commutes with restriction and reading a cell of $\psres\sigma{Z'}$ in $Z'$
+  commutes with restriction along the morphisms of globes (Lemmas~\ref{lem:cell-to-restrict-globe}
+  and~\ref{lem:cell-to-restrict-inv}). It is injective in every dimension by part~(a). It sends
+  $(y_0,\dots,y_k)$ to the values of $g$ at the main disks, which form a family over $T$ in $Z'$
+  (Theorem~\ref{thm:table-representable-families}(a) and Lemma~\ref{lem:table-cell-leg}). A
+  morphism of globular sets that is injective in every dimension reflects the gluing equations,
+  since it commutes with the restrictions on both sides, so $(y_0,\dots,y_k)$ is a family.
+
+  Let $f=\fm{y_0,\dots,y_k}\colon\trepin{\gext E}T\to Z$ be the morphism of models named by this family
+  through the chosen cocone, a colimit cocone (Lemma~\ref{lem:chosen-cocone-colimit}), and let $f'$
+  be the factorization of $\eta\circ f$ through $\repcmp\sigma T$. For every $i\le k$,
+  \[
+    f'(\mdisk i)=\eta\bigl(f(\mdisk i)\bigr)=\eta(y_i)=g(\mdisk i).
+  \]
+  The first equation holds because $\repcmp\sigma T$ sends the generating cell of $\mdisk i$ over
+  $\gext E$ to the generating cell of $\mdisk i$ over $\gext E'$
+  (Theorem~\ref{thm:representable-comparison-free}(a)), because
+  $\psres\sigma{f'}\circ\repcmp\sigma T=\eta\circ f$ (Lemma~\ref{lem:free-model-lift}(1)), and
+  because $\psres\sigma{f'}$ acts on cells as $f'$ does (Lemma~\ref{lem:cell-to-restrict-map}(1)),
+  the cells being read back in $Z'$ (Lemma~\ref{lem:cell-to-restrict-inv}). The second holds by
+  Theorem~\ref{thm:table-representable-families}(b) and Lemma~\ref{lem:table-cell-leg}. So $f'$ and
+  $g$ agree on the main disks of $\trepin{\gext E'}T$, and $f'=g$ by
+  Theorem~\ref{thm:table-representable-families}(c). Lemma~\ref{lem:enlarge-generated} now gives
+  \[
+    \eta\bigl(\gcell Xf\bigr)=\gcell{\gamma(X)}{f'}=\gcell{X'}g .
+  \]
+\end{proof}
+
+\begin{remark}[The images of attached and generated cells]
+  \label{rem:enlarge-images}
+  The proof of Theorem~\ref{thm:enlarge} rests on two descriptions of $\eta$ that hold more
+  generally. First, the free model $Z'$ attaches the images under $\eta$ of the attached cells of
+  $Z$, at the same steps (Theorem~\ref{thm:free-complex}(a)); this holds along every morphism of
+  globular extensions. Second, $\eta$ sends each generated cell $\gcell Xf$ to
+  $\gcell{\gamma(X)}{f'}$ (Lemma~\ref{lem:enlarge-generated}); this holds for every morphism of
+  models $\eta\colon Z\to\psres\sigma{Z'}$. A closed set $S$ for $Q$ is closed for
+  $\freepres\sigma Q$ (Theorem~\ref{thm:free-complex}(c)), and the attached cells of its indices
+  for $\freepres\sigma Q$ are the images of the attached cells of the subcomplex of $(Z,S)$. Part~(b)
+  says that a cell lies in the subcomplex of $(Z,S)$ if and only if its image lies in the
+  subcomplex of $(Z',S)$. Part~(c) is proved by building a family from the members of a generated
+  cell, and it concludes with the uniqueness of a morphism out of $\trepin{\gext E'}T$ with given
+  values at the main disks.
+\end{remark}
+
+The free model of the representable complex of a table along a morphism of globular extensions is
+the representable over the target, with a second presentation. The next lemma compares this
+presentation with the representable complex over the target, and describes preimages along free
+models.
+
+\begin{lemma}[The free model of a representable complex]
+  \label{lem:enlarge-representable}
+  \lean{HomotopyHypothesis.Model.freeAlong_tableRep_attachesExactly,
+    HomotopyHypothesis.Model.freeAlong_tableRep_mem_iff,
+    HomotopyHypothesis.Globular.PresentedExt.Hom.tablePreimage_of_freeUnit}
+  \leanok
+  \uses{def:globular-functor, def:table-representable, def:representable-comparison,
+    def:representable-complex, def:free-complex, def:attaches-exactly,
+    def:table-globular-set, def:sub-presheaf, def:table-generated-submodel, def:submodel-on,
+    def:completion, def:presented-extension, def:presented-hom, def:complex-pair, def:model-cat,
+    def:restrict-model, def:free-model, def:table-preimage}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions and $T$ a table. Let
+  $Q_T$ be the presentation of the representable complex of $T$ over $\gext E$
+  (Definition~\ref{def:representable-complex}). The comparison morphism $\repcmp\sigma T$ exhibits
+  $\trepin{\gext E'}T$ as a free model of $\gext E'$ on $\trepin{\gext E}T$ along $\sigma$
+  (Theorem~\ref{thm:representable-comparison-free}(b)), and $\freepres\sigma{Q_T}$ is the
+  presentation of $\trepin{\gext E'}T$ of Definition~\ref{def:free-complex}.
+  \begin{enumerate}
+    \item[(a)] The presentation $\freepres\sigma{Q_T}$ attaches exactly the generating cells of
+      $\trepin{\gext E'}T$, the generating cell of an $n$-cell of $\gs T$ at step $n$. That is,
+      there is a bijection $\pi$ from $\modidx{Q_T}$ onto the set $\modcells{\gs T}$ of the cells
+      of $\gs T$ of all dimensions such that, for every index $a$ with $\pi(a)=(n,e)$,
+      \[
+        \modcellof{\freepres\sigma{Q_T}}a=\bigl(n,\tblcell{\thzCh{\gext E'}T}(e)\bigr)
+        \quad\text{and}\quad\stepof a=n
+      \]
+      (Definition~\ref{def:attaches-exactly}).
+    \item[(b)] Let $V$ be a sub-presheaf of $\gs T$ and $\tidx V\subseteq\modidx{Q_T}$ its
+      set of indices for $Q_T$ (Definition~\ref{def:table-generated-submodel}). A cell of
+      $\trepin{\gext E'}T$ lies in the submodel on $\tidx V$ for $\freepres\sigma{Q_T}$ if and
+      only if it lies in the submodel $\tgensub V$ of $\trepin{\gext E'}T$ generated by $V$.
+  \end{enumerate}
+  Suppose now that $\Theta$ is a globular completion, that $\gext E$ and $\gext E'$ are presented
+  extensions over $\Theta$, and that $(\sigma,\gamma)\colon\gext E\to\gext E'$ is a morphism of
+  presented extensions.
+  \begin{enumerate}
+    \item[(c)] Let $(Z,S)$ be a pair of complexes over $\gext E$ (Definition~\ref{def:complex-pair})
+      with presentation $Q$, $Z'$ a model of $\gext E'$, and $\eta\colon Z\to\psres\sigma{Z'}$ a
+      morphism of models that exhibits $Z'$ as a free model of $\gext E'$ on $Z$ along $\sigma$.
+      Give $Z'$ the presentation $\freepres\sigma Q$. Let $w\colon\trepin{\gext E}T\to Z$ and
+      $w'\colon\trepin{\gext E'}T\to Z'$ be morphisms of models with
+      \[
+        \psres\sigma{w'}\circ\repcmp\sigma T=\eta\circ w .
+      \]
+      Then
+      \[
+        \tpre{w'}{\subon{Z'}S}=\tpre w{\subon ZS}
+      \]
+      as sub-presheaves of $\gs T$, where $\subon{Z'}S$ is the submodel on $S$ for
+      $\freepres\sigma Q$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:representable-complex-cells, cor:representable-complex-index, thm:free-complex,
+    thm:representable-comparison-free, lem:cell-to-restrict-inv, lem:submodel-on-generators,
+    lem:submodel-on-least, lem:table-generated-submodel, lem:cell-to-restrict-map, thm:enlarge}
+  (a) Take $\pi=\tidxcell T$, the bijection of the representable complex
+  (Lemma~\ref{lem:representable-complex-cells}). Let $a$ be an index with $\tidxcell T(a)=(n,e)$.
+  Its attached cell for $Q_T$ is the generating cell of $e$ over $\gext E$, and $\stepof a=n$
+  (Lemma~\ref{lem:representable-complex-cells}). By Theorem~\ref{thm:free-complex}(a) its attached
+  cell for $\freepres\sigma{Q_T}$ is $\repcmp\sigma T$ of that generating cell, read in
+  $\trepin{\gext E'}T$. By Theorem~\ref{thm:representable-comparison-free}(a) it is the generating
+  cell of $e$ over $\gext E'$, read in $\psres\sigma{\trepin{\gext E'}T}$ and back, which is that
+  generating cell itself (Lemma~\ref{lem:cell-to-restrict-inv}). The presentation
+  $\freepres\sigma{Q_T}$ gives each index the step it has for $Q_T$
+  (Definition~\ref{def:free-complex}).
+
+  (b) Write $B'$ for the submodel on $\tidx V$ for $\freepres\sigma{Q_T}$. By the proof of~(a),
+  the attached cells of the indices in $\tidx V$ for $\freepres\sigma{Q_T}$ are the generating
+  cells of the cells of $V$ over $\gext E'$. The submodel $B'$ contains them
+  (Lemma~\ref{lem:submodel-on-generators}(3)) and is a submodel
+  (Lemma~\ref{lem:submodel-on-generators}(1)), so $\tgensub V\subseteq B'$ by
+  Lemma~\ref{lem:table-generated-submodel}(b). The submodel $\tgensub V$ contains the generating
+  cells of the cells of $V$ (Lemma~\ref{lem:table-generated-submodel}(c), the half that needs no
+  cellularity, whose proof finds the index of a cell by
+  Corollary~\ref{cor:representable-complex-index}) and is a submodel. The presentation
+  $\freepres\sigma{Q_T}$ starts at the empty model, so
+  $B'\subseteq\tgensub V$ by Lemma~\ref{lem:submodel-on-least}(1).
+
+  (c) Let $n\ge0$ and $e$ an $n$-cell of $\gs T$. The generating cell of $e$ over $\gext E$ is
+  sent by $\repcmp\sigma T$ to the generating cell of $e$ over $\gext E'$
+  (Theorem~\ref{thm:representable-comparison-free}(a)), and $\psres\sigma{w'}$ acts on cells as
+  $w'$ does (Lemma~\ref{lem:cell-to-restrict-map}(1)). The hypothesis on $w$ and $w'$ therefore
+  gives
+  \[
+    w'(e)=\eta\bigl(w(e)\bigr)
+  \]
+  as $n$-cells of $Z'$. The set $S$ is closed for $Q$, because $(Z,S)$ is a pair. By
+  Theorem~\ref{thm:enlarge}(b), the cell $\eta(w(e))$ lies in $\subon{Z'}S$ if and only if $w(e)$
+  lies in $\subon ZS$. So $e$ lies in $\tpre{w'}{\subon{Z'}S}$ if and only if it lies in
+  $\tpre w{\subon ZS}$. The hypothesis that $\Theta$ is a globular completion is used only through
+  Theorem~\ref{thm:enlarge}(b).
+\end{proof}
+
+\begin{remark}[Two presentations of the representable over the target]
+  \label{rem:enlarge-representable}
+  The representable $\trepin{\gext E'}T$ carries two presentations as a complex over $\gext E'$:
+  the presentation of its representable complex, chosen once in
+  Definition~\ref{def:representable-complex}, and the presentation $\freepres\sigma{Q_T}$ of the
+  free model along $\sigma$ of the representable complex of $T$ over $\gext E$
+  (Definition~\ref{def:free-complex}), whose unit is $\repcmp\sigma T$. Both are chosen, through
+  different existence statements, and they need not coincide. Parts~(a) and~(b) of Lemma~\ref{lem:enlarge-representable} show that they attach the
+  same cells at the same steps and that they have the same submodel on the set of indices of each
+  sub-presheaf of $\gs T$, which is what Lemma~\ref{lem:enlarge-section}(b) and the later chapters
+  use. In the formalization the equality of sub-presheaves in part~(c) is stated cell by cell.
+\end{remark}
+
+The next lemma replaces the normal form by a left inverse of the morphism of globular extensions.
+It assumes neither a presented extension nor a globular completion.
+
+\begin{lemma}[Membership along a morphism with a left inverse]
+  \label{lem:enlarge-section}
+  \lean{HomotopyHypothesis.Model.mem_freeAlong_iff_of_retraction,
+    HomotopyHypothesis.Model.tablePreimage_repImage_of_retraction}
+  \leanok
+  \uses{def:globular-functor, def:ext-cat, def:presented-complex, def:presentation-index,
+    def:model-cat, def:restrict-model, def:free-model, def:free-complex, def:cell-to-restrict,
+    def:presheaf-cell, def:submodel-on, def:table-representable,
+    def:representable-image, def:sub-presheaf, def:table-globular-set,
+    def:table-generated-submodel, def:table-preimage}
+  Let $\sigma\colon\gext E\to\gext E'$ and $\rho\colon\gext E'\to\gext E$ be morphisms of globular
+  extensions with
+  \[
+    \rho\circ\sigma=\id_{\gext E}.
+  \]
+  \begin{enumerate}
+    \item[(a)] Let $Z$ be a complex over $\gext E$ with presentation $Q$, $Z'$ a model of $\gext E'$,
+      $\eta\colon Z\to\psres\sigma{Z'}$ a morphism of models that exhibits $Z'$ as a free model of
+      $\gext E'$ on $Z$ along $\sigma$, and $S\subseteq\modidx Q$ a set of indices. Give $Z'$ the presentation $\freepres\sigma Q$ of
+      Definition~\ref{def:free-complex}. For every cell $z$ of $Z$, the cell $\eta(z)$ lies in the
+      submodel $\subon{Z'}S$ on $S$ for $\freepres\sigma Q$ if and only if $z$ lies in
+      $\subon ZS$.
+    \item[(b)] Let $T$ and $T'$ be tables, $w\colon\trepin{\gext E}{T'}\to\trepin{\gext E}T$ a
+      morphism of models of $\gext E$, and $V$ a sub-presheaf of $\gs T$. Then
+      \[
+        \tpre{\bigl(\repimg\sigma w\bigr)}{\tgensub V}=\tpre w{\tgensub V}
+      \]
+      as sub-presheaves of $\gs{T'}$, where on the left $\tgensub V$ is the submodel of
+      $\trepin{\gext E'}T$ generated by $V$, and on the right the submodel of $\trepin{\gext E}T$
+      generated by $V$ (Definitions~\ref{def:table-generated-submodel}
+      and~\ref{def:table-preimage}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:free-complex, lem:restrict-along-retraction, lem:free-model-lift,
+    lem:cell-to-restrict-map, lem:cell-to-restrict-inv, lem:submodel-on-generators,
+    lem:restrict-sub-closed, lem:submodel-preimage, lem:submodel-on-least,
+    thm:representable-comparison-free, lem:enlarge-representable, lem:representable-image,
+    def:restrict-sub}
+  (a) ``If'' is Theorem~\ref{thm:free-complex}(b). For ``only if'' we construct a morphism back
+  from $Z'$ to $Z$. By Lemma~\ref{lem:restrict-along-retraction} and the equation
+  $\rho\circ\sigma=\id_{\gext E}$, the restriction $\psres\sigma{(\psres\rho Z)}$ is $Z$. Since
+  $\eta$ exhibits $Z'$ as a free model, there is a morphism of models of $\gext E'$
+  \[
+    r\colon Z'\to\psres\rho Z\qquad\text{with}\qquad\psres\sigma r\circ\eta=\id_Z
+  \]
+  (Lemma~\ref{lem:free-model-lift}(1)). By the second statement of
+  Lemma~\ref{lem:restrict-along-retraction}, this equation says that $r(\eta(z))=z$ for every cell
+  $z$ of $Z$, with the cells read as in that lemma; the step from $\psres\sigma r$ to $r$ on cells
+  is Lemma~\ref{lem:cell-to-restrict-map}(1) together with
+  Lemma~\ref{lem:cell-to-restrict-inv}. The submodel
+  $\subon ZS$ of $Z$ (Lemma~\ref{lem:submodel-on-generators}(1)) restricts along $\rho$ to a
+  submodel $\psres\rho{(\subon ZS)}$ of $\psres\rho Z$ (Definition~\ref{def:restrict-sub} and
+  Lemma~\ref{lem:restrict-sub-closed}). Its preimage $B$ under $r$ is a submodel of $Z'$
+  (Lemma~\ref{lem:submodel-preimage}). For every $s\in S$ the attached cell of $s$ for
+  $\freepres\sigma Q$ is $\eta(z_s)$ (Theorem~\ref{thm:free-complex}(a)), and
+  $r(\eta(z_s))=z_s$ lies in $\subon ZS$ (Lemma~\ref{lem:submodel-on-generators}(3)), so
+  $\eta(z_s)\in B$. The presentation $\freepres\sigma Q$ starts at the empty model, so
+  Lemma~\ref{lem:submodel-on-least}(1) gives $\subon{Z'}S\subseteq B$. Hence $\eta(z)\in\subon{Z'}S$
+  implies $z=r(\eta(z))\in\subon ZS$. The left inverse $\rho$ is used only to construct $r$.
+
+  (b) Let $Q_T$ be the presentation of the representable complex of $T$ over $\gext E$ and
+  $\tidxcell T$ its bijection onto the cells of $\gs T$ (Definition~\ref{def:representable-complex}),
+  and let $\tidx V\subseteq\modidx{Q_T}$ be the set of indices of $V$, so that the submodel of
+  $\trepin{\gext E}T$ generated by $V$ is $\subon{\trepin{\gext E}T}{\tidx V}$. The comparison
+  morphism $\repcmp\sigma T$ exhibits $\trepin{\gext E'}T$ as a free model of $\gext E'$ on
+  $\trepin{\gext E}T$ along $\sigma$ (Theorem~\ref{thm:representable-comparison-free}(b)). Give
+  $\trepin{\gext E'}T$ the presentation $\freepres\sigma{Q_T}$, and write $B'$ for its submodel on
+  $\tidx V$.
+
+  Step 1. The submodel $B'$ is the submodel of $\trepin{\gext E'}T$ generated by $V$, by
+  Lemma~\ref{lem:enlarge-representable}(b).
+
+  Step 2. Let $n\ge0$ and $e$ an $n$-cell of $\gs{T'}$. By Lemma~\ref{lem:representable-image}(a),
+  $(\repimg\sigma w)(e)=\repcmp\sigma T\bigl(w(e)\bigr)$, read in $\trepin{\gext E'}T$. So $e$ lies
+  in the left side of the claim if and only if $\repcmp\sigma T(w(e))\in B'$, by Step 1. Apply
+  part~(a) to the representable complex of $T$, the unit $\repcmp\sigma T$ and the set $\tidx V$.
+  It shows that $\repcmp\sigma T(w(e))\in B'$ if and only if $w(e)$ lies in the submodel of
+  $\trepin{\gext E}T$ generated by $V$, that is, if and only if $e$ lies in the right side.
+\end{proof}
+
+\begin{remark}[Where the left inverse is used]
+  \label{rem:enlarge-section}
+  Lemma~\ref{lem:enlarge-section}(a) is the analogue of Theorem~\ref{thm:enlarge}(b) for a
+  morphism of globular extensions with a left inverse, and the left inverse takes the place of the
+  normal form. It holds for every set of indices, whereas Theorem~\ref{thm:enlarge}(b) assumes
+  that the set is closed. Part~(b) is stated for every sub-presheaf of $\gs T$, and no
+  cellularity is needed: Step~1 of the proof applies Lemma~\ref{lem:enlarge-representable}(b),
+  whose proof uses only the halves of Lemma~\ref{lem:table-generated-submodel} that hold for every
+  globular extension. In the
+  formalization the equality of sub-presheaves in~(b) is stated cell by cell, as the
+  equivalence of the two memberships for every $n\ge0$ and every $n$-cell of $\gs{T'}$.
+\end{remark}
+
+\subsection{Faces of outputs and cells of colimits}
+
+\begin{lemma}[Images under comparison morphisms are over the image of the generators]
+  \label{lem:faces-over-image}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.Hom.isOver_repCompare,
+    HomotopyHypothesis.Globular.PresentedExt.Hom.isOver_face_output}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:table-representable,
+    def:representable-comparison, def:cell-to-restrict, def:presheaf-cell, def:subterm,
+    def:gs-faces, def:underlying-globular-set}
+  Let $\Theta$ be a globular completion, $\gext E$ and $\gext E'$ presented extensions over
+  $\Theta$, $(\sigma,\gamma)\colon\gext E\to\gext E'$ a morphism of presented extensions and $T$ a
+  table. Let $\operatorname{im}\gamma$ be the set of the generators of $\gext E'$ of the form
+  $\gamma(X)$ for a generator $X$ of $\gext E$.
+  \begin{enumerate}
+    \item[(a)] For every $k\ge0$ and every $k$-cell $y$ of $\trepin{\gext E}T$, the cell
+      $\repcmp\sigma T(y)$ of $\trepin{\gext E'}T$ is over $\operatorname{im}\gamma$
+      (Definition~\ref{def:subterm}).
+    \item[(b)] Let $n\ge0$ and $X'\in\pgenof{\gext E'}Tn$ a generator of $\gext E'$, and suppose
+      that there are $n$-cells $y$ and $y'$ of $\trepin{\gext E}T$ with
+      \[
+        \src\bigl(\outp{X'}\bigr)=\repcmp\sigma T(y)\qquad\text{and}\qquad
+        \tgt\bigl(\outp{X'}\bigr)=\repcmp\sigma T(y').
+      \]
+      Then every proper face of $\outp{X'}$, in the sense of Definition~\ref{def:gs-faces} for the
+      underlying globular set of $\trepin{\gext E'}T$, is over $\operatorname{im}\gamma$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:representable-complex, thm:representable-comparison-free, thm:enlarge,
+    lem:gs-face-face, lem:cell-to-restrict-globe, lem:cell-to-restrict-inv}
+  (a) Apply Theorem~\ref{thm:enlarge}(c) to the representable complex of $T$ over $\gext E$
+  (Definition~\ref{def:representable-complex}), the model $\trepin{\gext E'}T$ and the unit
+  $\repcmp\sigma T$, which exhibits $\trepin{\gext E'}T$ as a free model of $\gext E'$ on
+  $\trepin{\gext E}T$ along $\sigma$ (Theorem~\ref{thm:representable-comparison-free}(b)). The cell
+  $\repcmp\sigma T(y)$ lies in the image of the unit, so it is over $\operatorname{im}\gamma$ by the
+  ``only if'' half of that theorem.
+
+  (b) A proper face of the $(n+1)$-cell $\outp{X'}$ is its face in some dimension $j\le n$, with
+  some label. We distinguish two cases. If $j=n$, the face is the source or the target of
+  $\outp{X'}$, that is, $\repcmp\sigma T(y)$ or $\repcmp\sigma T(y')$, and~(a) applies. If $j<n$,
+  the face is the face in dimension $j$, with the same label, of the source of $\outp{X'}$
+  (Lemma~\ref{lem:gs-face-face}), that is, of $\repcmp\sigma T(y)$. The comparison morphism
+  commutes with restriction along the faces of globes, and a face of a cell of
+  $\psres\sigma{\trepin{\gext E'}T}$, read in $\trepin{\gext E'}T$, is the face there of the cell
+  read in $\trepin{\gext E'}T$ (Lemmas~\ref{lem:cell-to-restrict-globe}
+  and~\ref{lem:cell-to-restrict-inv}). So the face is $\repcmp\sigma T$ of the corresponding face
+  of $y$, and~(a) applies again.
+\end{proof}
+
+\begin{corollary}[The proper faces of an output are over earlier generators]
+  \label{cor:adjunction-steps}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.adjoin_isOver_face_output,
+    HomotopyHypothesis.Globular.PresentedExt.colim_isOver_face_output}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:globular-functor, def:filler-data,
+    def:is-filling-by, def:globular-sum-structure, def:presented-adjoin-generators,
+    def:presented-adjoin, def:pair-at-object, def:table-representable, def:subterm,
+    def:gs-faces, def:underlying-globular-set, def:presented-cellular-hom, def:chain-of-steps,
+    def:chain-colimit, def:ext-cat, def:presented-colimit}
+  Let $\Theta$ be a globular completion.
+  \begin{enumerate}
+    \item[(a)] Let $\gext E$ be a presented extension over $\Theta$ with base $\lambda$,
+      $\gext E'$ a globular extension, $F\colon\gext E\to\gext E'$ a morphism of globular
+      extensions, and $K=(I,p,h)\in\Fill(F)$
+      filler data such that $F$ adjoins exactly the fillers of $K$
+      (Definition~\ref{def:is-filling-by}), where for $j\in I$ the parallel pair $p_j$ has
+      dimension $n_j$ and lies at the object $Z_j$ of $\gext E$. For every $j\in I$ let $a_j$ be an
+      object of $\Theta$ and $(U_j,s_j)$ a globular sum structure on $a_j$, and suppose that
+      $Z_j=\lambda(a_j)$ for every $j\in I$. Let $\padjoin{\gext E}K$ be the presented extension
+      of Definition~\ref{def:presented-adjoin}, and $\psi_j$ the $(n_j+1)$-cell of
+      $\trepin{\gext E'}{U_j}$ of Definition~\ref{def:presented-adjoin-generators}, the output of
+      the generator $j$ of $\padjoin{\gext E}K$. Let $j\in I$, $m\ge0$, and let $y,y'$ be
+      parallel $m$-cells of $\trepin{\gext E}{U_j}$ such that $p_j$ is the pair read at
+      $\lambda(a_j)$ of $(y,y')$ along $s_j$ (Definition~\ref{def:pair-at-object}). Then every
+      proper face of $\psi_j$ (Definition~\ref{def:gs-faces}) is over the set of the generators of
+      $\padjoin{\gext E}K$ that lie in the summands $\pgen Tn$, the generators of $\gext E$.
+    \item[(b)] For every $n\ge0$ let $\gext E_n$ be a presented extension over $\Theta$, and let
+      $(\varpi_n,\gamma_n)\colon\gext E_n\to\gext E_{n+1}$ be a cellular morphism of presented
+      extensions (Definition~\ref{def:presented-cellular-hom}). Let $d$ be a colimit cocone with
+      vertex $\gext L$ and legs $d_n$ under the chain of the stages and steps
+      $(\gext E_n,\varpi_n)_n$ in $\Ext$ (Definitions~\ref{def:chain-of-steps}
+      and~\ref{def:chain-colimit}), and let $\gext E_\infty$ be the colimit of the chain along
+      $d$, with legs $(d_n,\gamma^\infty_n)\colon\gext E_n\to\gext E_\infty$
+      (Definition~\ref{def:presented-colimit}). Let $n\ge0$, $T$ a table, $k\ge0$ and
+      $X'\in\pgenof{n+1}Tk$ a generator such that every proper face of $\outp{X'}$ is over the set
+      $\operatorname{im}\gamma_n$ of the generators of $\gext E_{n+1}$ of the form $\gamma_n(X)$.
+      Then every proper face of the output $\outp{\gamma^\infty_{n+1}(X')}$ of $\gamma^\infty_{n+1}(X')$ in
+      $\gext E_\infty$, a $(k+1)$-cell of $\trepin{\gext L}T$, is over the set
+      $\operatorname{im}\gamma^\infty_n$ of the generators of $\gext E_\infty$ of the form $\gamma^\infty_n(X)$
+      with $X$ a generator of $\gext E_n$.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{thm:presented-adjoin, lem:faces-over-image, def:representable-complex,
+    thm:representable-comparison-free, thm:free-complex, thm:subterms-injective,
+    lem:presented-colimit-steps, thm:presented-colimit, lem:cell-to-restrict-globe,
+    lem:cell-to-restrict-inv}
+  (a) By Theorem~\ref{thm:presented-adjoin}(c), $n_j=m$ and
+  \[
+    \src(\psi_j)=\repcmp F{U_j}(y),\qquad\tgt(\psi_j)=\repcmp F{U_j}(y').
+  \]
+  The pair $(F,\gamma^K)$ is a morphism of presented extensions from $\gext E$ to
+  $\padjoin{\gext E}K$, whose map of generators $\gamma^K$ is the inclusion of the summands
+  $\pgen Tn$ (Definition~\ref{def:presented-adjoin}). So $\operatorname{im}\gamma^K$ is the set of
+  the generators of $\gext E$, and Lemma~\ref{lem:faces-over-image}(b), applied to this morphism,
+  the table $U_j$, the dimension $m$ and the generator $j$ of $\padjoin{\gext E}K$, gives the
+  claim.
+
+  (b) Let $\zeta=\repcmp{d_{n+1}}T$. It exhibits $\trepin{\gext L}T$ as a free model on
+  $\trepin{\gext E_{n+1}}T$ along $d_{n+1}$ (Theorem~\ref{thm:representable-comparison-free}(b)).
+  Give $\trepin{\gext L}T$ the presentation of Definition~\ref{def:free-complex} of the free model
+  along $d_{n+1}$, with unit $\zeta$, of the representable complex of $T$ over $\gext E_{n+1}$
+  (Definition~\ref{def:representable-complex}).
+  By Theorem~\ref{thm:free-complex}(a), $\zeta$ sends attached cells to attached cells, so
+  Theorem~\ref{thm:subterms-injective}(a) applies to $\zeta$ and to the morphism of presented
+  extensions $(d_{n+1},\gamma^\infty_{n+1})$. For the set $\operatorname{im}\gamma^\infty_n$, it says that $\zeta(z)$
+  is over $\operatorname{im}\gamma^\infty_n$ whenever $z$ is over the set of the generators $X''$ of
+  $\gext E_{n+1}$ with $\gamma^\infty_{n+1}(X'')\in\operatorname{im}\gamma^\infty_n$. This set contains
+  $\operatorname{im}\gamma_n$, because $\gamma^\infty_{n+1}\circ\gamma_n=\gamma^\infty_n$
+  (Lemma~\ref{lem:presented-colimit-steps}). So $\zeta$ carries every cell over
+  $\operatorname{im}\gamma_n$ to a cell over $\operatorname{im}\gamma^\infty_n$.
+
+  By Theorem~\ref{thm:presented-colimit}(b), $\outp{\gamma^\infty_{n+1}(X')}=\zeta(\outp{X'})$. The morphism
+  $\zeta$ commutes with restriction along the faces of globes, and reading cells of
+  $\psres{d_{n+1}}{\trepin{\gext L}T}$ in $\trepin{\gext L}T$ commutes with faces
+  (Lemmas~\ref{lem:cell-to-restrict-globe} and~\ref{lem:cell-to-restrict-inv}). So every proper face of $\outp{\gamma^\infty_{n+1}(X')}$ is
+  $\zeta(z)$ for the proper face $z$ of $\outp{X'}$ of the same dimension and label. By hypothesis $z$
+  is over $\operatorname{im}\gamma_n$, so $\zeta(z)$ is over $\operatorname{im}\gamma^\infty_n$.
+\end{proof}
+
+\begin{remark}[Faces of outputs along the constructions]
+  \label{rem:adjunction-steps}
+  A presented extension keeps no chain of steps that adjoin fillers, since its presentation is
+  only required to exist, and the order in which its generators were adjoined is not recoverable
+  from it. So no statement about a single presented extension can say that every proper face of
+  the output of a generator is over the generators adjoined before it.
+  Corollary~\ref{cor:adjunction-steps} therefore treats the two constructions of
+  Section~\ref{sec:presentedcomplexes-constructions} separately. Part~(a) concerns one step that
+  adjoins fillers, and part~(b) carries the conclusion from a step of a chain to the colimit of the
+  chain; the later chapters combine the two along their constructions. Lemma~\ref{lem:faces-over-image}
+  is the common core of both parts.
+
+  The faces in Lemma~\ref{lem:faces-over-image}(b) and Corollary~\ref{cor:adjunction-steps} are
+  the faces of Definition~\ref{def:gs-faces} for the underlying globular set of a representable.
+  They are the faces of Definition~\ref{def:iterated-face} for the representable itself
+  (Remark~\ref{rem:gs-faces}). The formalization uses the first form, so that this chapter does
+  not depend on the chapter on coherators, where the second is defined.
+\end{remark}
+
+\begin{corollary}[Cells over a colimit come from a stage]
+  \label{cor:colimit-cells-stage}
+  \lean{HomotopyHypothesis.PresentedComplexes.colim_exists_stage_cell,
+    HomotopyHypothesis.Globular.PresentedExt.colim_exists_stage_cell,
+    HomotopyHypothesis.Globular.PresentedExt.colim_exists_stage_pair}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-cellular-hom, def:chain-of-steps,
+    def:chain-colimit, def:ext-cat, def:presented-colimit, def:table-representable,
+    def:representable-comparison, def:cell-to-restrict, def:presheaf-cell, def:presheaf-parallel}
+  Let $\Theta$ be a globular completion. For every $n\ge0$ let $\gext E_n$ be a presented extension
+  over $\Theta$, and let $(\varpi_n,\gamma_n)\colon\gext E_n\to\gext E_{n+1}$ be a cellular
+  morphism of presented extensions (Definition~\ref{def:presented-cellular-hom}). Let $d$ be a
+  colimit cocone with vertex $\gext L$ and legs $d_n$ under the chain of the stages and steps
+  $(\gext E_n,\varpi_n)_n$ in $\Ext$ (Definitions~\ref{def:chain-of-steps}
+  and~\ref{def:chain-colimit}); the $d_n$ are the underlying morphisms of the legs
+  $(d_n,\gamma^\infty_n)$ of the colimit $\gext E_\infty$ of the chain along $d$
+  (Definition~\ref{def:presented-colimit}). Let $T$ be a table.
+  \begin{enumerate}
+    \item[(a)] For every $k\ge0$ and every $k$-cell $x$ of $\trepin{\gext L}T$ there are $n\ge0$
+      and a $k$-cell $y$ of $\trepin{\gext E_n}T$ with
+      \[
+        x=\repcmp{d_n}T(y).
+      \]
+    \item[(b)] For every $k\ge0$ and all parallel $k$-cells $x$, $x'$ of $\trepin{\gext L}T$
+      (Definition~\ref{def:presheaf-parallel}) there are $n\ge0$ and parallel $k$-cells $y$, $y'$
+      of $\trepin{\gext E_n}T$ with
+      \[
+        x=\repcmp{d_n}T(y)\qquad\text{and}\qquad x'=\repcmp{d_n}T(y').
+      \]
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{def:representable-complex, lem:subterms-finite, thm:presented-normal-form,
+    lem:finite-set-subsets, thm:presented-colimit, lem:presented-colimit-steps,
+    thm:representable-comparison-free, thm:enlarge, lem:cell-to-restrict-globe,
+    lem:cell-to-restrict-inv, def:finite-set}
+  Let $\gext E_\infty$ be the colimit of the chain along $d$, with legs
+  $(d_n,\gamma^\infty_n)\colon\gext E_n\to\gext E_\infty$ (Definition~\ref{def:presented-colimit}); the
+  underlying morphism of globular extensions of its leg at $n$ is $d_n$.
+
+  Step 1: every cell $x$ of $\trepin{\gext L}T$ has a stage $n_0$ such that $x$ is over
+  $\operatorname{im}\gamma^\infty_N$ for every $N\ge n_0$. The representable complex of $T$ over
+  $\gext L$ (Definition~\ref{def:representable-complex}) is a complex over $\gext E_\infty$. The
+  value map of the normal form (Theorem~\ref{thm:presented-normal-form}) sends the occurrences
+  of $x$ injectively to subterms of $x$, which form a finite set
+  (Lemma~\ref{lem:subterms-finite}), so the occurrences form a finite set
+  (Lemma~\ref{lem:finite-set-subsets}(1)). By Theorem~\ref{thm:presented-colimit}(c), the
+  generator of an occurrence is $\gamma^\infty_m(X_0)$ for some stage $m$ and some generator $X_0$ of
+  $\gext E_m$; choose such an $m$ for each occurrence. By the definition of finiteness
+  (Definition~\ref{def:finite-set}), these stages have an upper bound $n_0$. Let $N\ge n_0$. By
+  Lemma~\ref{lem:presented-colimit-steps}, $\gamma^\infty_{m+1}\circ\gamma_m=\gamma^\infty_m$ for every $m$, so
+  by induction on $N-m$ every generator $\gamma^\infty_m(X_0)$ with $m\le N$ lies in
+  $\operatorname{im}\gamma^\infty_N$.
+
+  Step 2: a $k$-cell $x$ over $\operatorname{im}\gamma^\infty_N$ is $\repcmp{d_N}T(y)$ for a $k$-cell $y$
+  of $\trepin{\gext E_N}T$. Apply Theorem~\ref{thm:enlarge}(c) to the morphism of presented
+  extensions $(d_N,\gamma^\infty_N)\colon\gext E_N\to\gext E_\infty$, the representable complex of $T$
+  over $\gext E_N$, the model $\trepin{\gext L}T$ and the unit $\repcmp{d_N}T$, which exhibits
+  $\trepin{\gext L}T$ as a free model on $\trepin{\gext E_N}T$ along $d_N$
+  (Theorem~\ref{thm:representable-comparison-free}(b)).
+
+  (a) Steps 1 and 2 with $N=n_0$.
+
+  (b) Step 1 gives stages $n_0$ for $x$ and $n'_0$ for $x'$. Put $N=n_0+n'_0$; then $x$ and $x'$
+  are both over $\operatorname{im}\gamma^\infty_N$, and Step 2 gives $k$-cells $y$, $y'$ of
+  $\trepin{\gext E_N}T$ with $x=\repcmp{d_N}T(y)$ and $x'=\repcmp{d_N}T(y')$. If $k=0$ these cells
+  are parallel by definition. If $k\ge1$, then $\src(x)=\src(x')$. The morphism $\repcmp{d_N}T$
+  commutes with restriction along the faces of globes, and reading cells of
+  $\psres{d_N}{\trepin{\gext L}T}$ in $\trepin{\gext L}T$ commutes with faces
+  (Lemmas~\ref{lem:cell-to-restrict-globe} and~\ref{lem:cell-to-restrict-inv}), so
+  \[
+    \repcmp{d_N}T\bigl(\src(y)\bigr)=\repcmp{d_N}T\bigl(\src(y')\bigr).
+  \]
+  Theorem~\ref{thm:enlarge}(a), applied to the representable complex of $T$ over $\gext E_N$ and
+  the unit $\repcmp{d_N}T$, gives $\src(y)=\src(y')$. The targets are treated in the same way, so
+  $y$ and $y'$ are parallel. The common stage is reached by Step 1 for both cells, rather than by
+  moving a cell to a later stage along the comparisons of the steps.
+\end{proof}
+
+\begin{remark}[Uniqueness of the stage cell]
+  \label{rem:colimit-cells-stage}
+  For a fixed stage $n$, the cell $y$ of Corollary~\ref{cor:colimit-cells-stage}(a) is unique: the
+  comparison morphism $\repcmp{d_n}T$ is injective on cells by Theorem~\ref{thm:enlarge}(a),
+  applied to the representable complex of $T$ over $\gext E_n$. The formalization does not state
+  this consequence separately. Part~(b) is the form of the corollary that the later chapters
+  use: a pair
+  of parallel cells of a representable over the colimit is the image of a pair of cells of a
+  representable over one stage $\gext E_n$, parallel there.
+\end{remark}

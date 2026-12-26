@@ -1,0 +1,161 @@
+\section{Categories, functors and natural transformations}
+\label{sec:categories}
+
+\begin{remark}[Sizes]
+  \label{rem:universes}
+  Sizes are measured by the universes of the type theory underlying the
+  formalization, written $\Univ{0}, \Univ{1}, \Univ{2}, \dots$, with
+  $\Univ{n} \in \Univ{n+1}$; the reader may think of them as Grothendieck
+  universes. A \emph{set} is a member of $\Univ{0}$, and a collection is
+  \emph{of level~$u$} if it is a member of $\Univ{u}$. Unlike Grothendieck
+  universes, the levels are not cumulative: a set is not a collection of
+  level~$1$. Accordingly, every size condition below fixes a level exactly,
+  and unless a level is specified, the categories in a statement are at
+  arbitrary levels, independent of one another.
+\end{remark}
+
+\begin{definition}[Category]
+  \label{def:category}
+  \lean{HomotopyHypothesis.CategoryTheory.Category}
+  \leanok
+  Let $u$ be a level. A \emph{category} $\cat C$ \emph{at level~$u$} consists
+  of a collection $\Ob\cat C$ of level~$u$, whose members are the
+  \emph{objects} of $\cat C$; for all objects $X$ and $Y$, a set
+  $\Hom_{\cat C}(X,Y)$, whose members are the \emph{morphisms} from $X$ to
+  $Y$, written $f \colon X \to Y$; for every object $X$, a morphism
+  $\id_X \colon X \to X$, the \emph{identity} of $X$; and for all objects
+  $X$, $Y$ and $Z$, a map
+  $\Hom_{\cat C}(Y,Z) \times \Hom_{\cat C}(X,Y) \to \Hom_{\cat C}(X,Z)$,
+  $(g, f) \mapsto g \circ f$, the \emph{composition}. These are subject to
+  $\id_Y \circ f = f$ and $f \circ \id_X = f$ for every morphism
+  $f \colon X \to Y$, and to $(h \circ g) \circ f = h \circ (g \circ f)$ for
+  all morphisms $f \colon W \to X$, $g \colon X \to Y$ and $h \colon Y \to Z$.
+\end{definition}
+
+\begin{definition}[Small and large categories]
+  \label{def:small-category}
+  \lean{HomotopyHypothesis.CategoryTheory.SmallCategory, HomotopyHypothesis.CategoryTheory.LargeCategory}
+  \leanok
+  \uses{def:category}
+  A \emph{small category} is a category at level~$0$. A \emph{large category}
+  is a category at level~$1$.
+\end{definition}
+
+\begin{definition}[Transport morphisms]
+  \label{def:transport}
+  \lean{HomotopyHypothesis.CategoryTheory.eqToHom, HomotopyHypothesis.CategoryTheory.conj}
+  \leanok
+  \uses{def:category}
+  Let $\cat C$ be a category.
+  \begin{enumerate}
+    \item[(1)] For objects $X$ and $Y$ of $\cat C$ with $X = Y$, the
+      \emph{transport morphism} of the equation $X = Y$ is the morphism
+      $\id_X \colon X \to Y$.
+    \item[(2)] For a morphism $u \colon a \to b$ of $\cat C$ and objects $a'$
+      and $b'$ with $a = a'$ and $b = b'$, the \emph{transport} of $u$ along
+      these equations is the morphism $t_b \circ u \circ t'_a \colon a' \to b'$,
+      where $t'_a \colon a' \to a$ and $t_b \colon b \to b'$ are the transport
+      morphisms of the equations $a' = a$ and $b = b'$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Functor]
+  \label{def:functor}
+  \lean{HomotopyHypothesis.CategoryTheory.Functor, HomotopyHypothesis.CategoryTheory.Functor.id, HomotopyHypothesis.CategoryTheory.Functor.comp}
+  \leanok
+  \uses{def:category}
+  Let $\cat C$ and $\cat D$ be categories. A \emph{functor}
+  $F \colon \cat C \to \cat D$ consists of a map $X \mapsto F(X)$ from
+  $\Ob\cat C$ to $\Ob\cat D$ and, for all objects $X$ and $Y$ of $\cat C$, a
+  map $\Hom_{\cat C}(X,Y) \to \Hom_{\cat D}(F(X),F(Y))$, $f \mapsto F(f)$,
+  such that $F(\id_X) = \id_{F(X)}$ for every object $X$ and
+  $F(g \circ f) = F(g) \circ F(f)$ for all morphisms $f \colon X \to Y$ and
+  $g \colon Y \to Z$ of $\cat C$.
+
+  The \emph{identity functor} $\id_{\cat C} \colon \cat C \to \cat C$ is the
+  identity on objects and on morphisms. For functors
+  $F \colon \cat C \to \cat D$ and $G \colon \cat D \to \cat E$, the
+  \emph{composite} $G \circ F \colon \cat C \to \cat E$ is given by
+  $(G \circ F)(X) = G(F(X))$ and $(G \circ F)(f) = G(F(f))$.
+\end{definition}
+
+\begin{lemma}[Equality of functors]
+  \label{lem:functor-ext}
+  \lean{HomotopyHypothesis.CategoryTheory.Functor.ext, HomotopyHypothesis.CategoryTheory.Functor.ext_eqToHom}
+  \leanok
+  \uses{def:functor, def:transport}
+  Let $F, F' \colon \cat C \to \cat D$ be functors such that $F(X) = F'(X)$
+  for every object $X$ of $\cat C$, and let $t_X \colon F(X) \to F'(X)$ be
+  the transport morphism of this equation (Definition~\ref{def:transport}).
+  If $t_Y \circ F(f) = F'(f) \circ t_X$ for every morphism $f \colon X \to Y$
+  of $\cat C$, then $F = F'$. Since the transport morphisms are identities,
+  the hypothesis on morphisms says that $F(f) = F'(f)$ for every morphism $f$
+  of $\cat C$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:functor}
+  \leanok
+  A functor consists of a map on objects, maps on morphisms, and the two
+  equations of Definition~\ref{def:functor}, which are properties of the maps
+  and carry no data. First, the hypothesis on objects identifies the maps on
+  objects of $F$ and $F'$. Once they are identified, the sets
+  $\Hom_{\cat D}(F(X),F(Y))$ and $\Hom_{\cat D}(F'(X),F'(Y))$ coincide, and
+  the hypothesis on morphisms identifies the maps on morphisms. Hence
+  $F = F'$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:functor-ext}
+  The equation $F(f) = F'(f)$ in Lemma~\ref{lem:functor-ext} compares a
+  member of $\Hom_{\cat D}(F(X),F(Y))$ with a member of
+  $\Hom_{\cat D}(F'(X),F'(Y))$, sets that are equal only by the hypothesis on
+  objects. The formalization states the lemma in two versions, which differ in
+  how this comparison is written. In the first, the hypothesis on objects is an
+  equation between the maps on objects, and the hypothesis on morphisms is an
+  equation between members of possibly different sets (heterogeneous
+  equality). In the second, the hypothesis on objects is pointwise, and the
+  hypothesis on morphisms is the equation $t_Y \circ F(f) = F'(f) \circ t_X$
+  for every $f \colon X \to Y$, where $t_X \colon F(X) \to F'(X)$ is the
+  transport morphism of the equation $F(X) = F'(X)$
+  (Definition~\ref{def:transport} and Remark~\ref{rem:transport}). The proof of the second
+  version identifies the maps on objects first, after which the transport
+  morphisms are identities and the first version applies.
+\end{remark}
+
+\begin{definition}[Natural transformation]
+  \label{def:nat-trans}
+  \lean{HomotopyHypothesis.CategoryTheory.NatTrans, HomotopyHypothesis.CategoryTheory.NatTrans.id, HomotopyHypothesis.CategoryTheory.NatTrans.comp}
+  \leanok
+  \uses{def:functor}
+  Let $F, G \colon \cat C \to \cat D$ be functors. A \emph{natural
+  transformation} $\alpha \colon F \natto G$ consists of a morphism
+  $\alpha_X \colon F(X) \to G(X)$ of $\cat D$ for every object $X$ of
+  $\cat C$, the \emph{component} of $\alpha$ at $X$, such that
+  $\alpha_Y \circ F(f) = G(f) \circ \alpha_X$ for every morphism
+  $f \colon X \to Y$ of $\cat C$.
+
+  The \emph{identity} $\id_F \colon F \natto F$ has components
+  $(\id_F)_X = \id_{F(X)}$. For natural transformations
+  $\alpha \colon F \natto G$ and $\beta \colon G \natto H$ between functors
+  $\cat C \to \cat D$, the \emph{composite} $\beta \circ \alpha \colon F \natto H$
+  has components $(\beta \circ \alpha)_X = \beta_X \circ \alpha_X$.
+\end{definition}
+
+\begin{lemma}[Natural transformations are determined by their components]
+  \label{lem:nat-trans-ext}
+  \lean{HomotopyHypothesis.CategoryTheory.NatTrans.ext}
+  \leanok
+  \uses{def:nat-trans}
+  Let $\alpha, \beta \colon F \natto G$ be natural transformations between
+  functors $F, G \colon \cat C \to \cat D$ such that $\alpha_X = \beta_X$ for
+  every object $X$ of $\cat C$. Then $\alpha = \beta$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:nat-trans}
+  \leanok
+  The naturality condition of Definition~\ref{def:nat-trans} is a property of
+  the family of components, so a natural transformation is determined by that
+  family.
+\end{proof}

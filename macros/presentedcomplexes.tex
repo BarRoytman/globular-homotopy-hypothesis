@@ -1,0 +1,51 @@
+% Macros added for the chapter "Complexes over a presented extension" (ch:presentedcomplexes).
+% Each macro is the notation fixed in the section named in its comment. The chapter writes
+% \gext{E}, \gext{E}' for globular extensions, \Theta for a globular extension that is a globular
+% completion wherever a statement says so, \thzCh{\gext E}{T} and \thzSum{\gext E}{T} for the
+% chosen cocone of a table T and its vertex, \tblcell{c} for the map from \gs{T} to the
+% representable model on the vertex of a cocone c, \cimg{F}{c} for the image of a cocone,
+% \psres{F}{Y} for restriction, \freemod{F}{X} for free models, \modidx{Q}, \modcellof{Q}{a},
+% \stepof{a} and \subon{Y}{S} for presentations as relative cell complexes and their submodels on
+% sets of indices, \gendim{g} for the number of a generator of a presentation, and \mdisk{i},
+% \famgs{x} for the main disks of a table and the maps named by families (earlier macro files).
+% The macros need no renderer-specific forms.
+
+% Representables of tables (Section "Representables of tables").
+\newcommand{\trep}[1]{D^{#1}}                                % \trep{T}: the representable of the table T, over the globular extension fixed by the context
+\newcommand{\trepin}[2]{D^{#2}_{#1}}                         % \trepin{\gext E}{T}: the representable \yon(\thzSum{\gext E}{T}) of the table T over the globular extension E
+\newcommand{\fm}[1]{\langle #1\rangle}                       % \fm{y}: the morphism of models out of \trep{T} named by a family y over T
+\newcommand{\fmc}[2]{\langle #2\rangle_{#1}}                 % \fmc{c}{y}: the morphism of models out of \yon of the vertex of the colimit cocone c named by the family y
+\newcommand{\sumcmp}[2]{\zeta_{#1,#2}}                       % \sumcmp{c}{c'}: the comparison of two colimit cocones c, c' of the same table, a morphism of models from \yon of the vertex of c to \yon of the vertex of c'
+
+% Representables along a morphism of globular extensions (Section "Representables along a
+% morphism of globular extensions").
+\newcommand{\repcmp}[2]{\zeta^{#1}_{#2}}                     % \repcmp{\sigma}{T}: the comparison morphism \trepin{\gext E}{T} -> \psres{\sigma}{\trepin{\gext E'}{T}} along \sigma : E -> E'
+\newcommand{\repimg}[2]{{#1}_{!}#2}                          % \repimg{\sigma}{u}: the image along \sigma of a morphism u between representables of tables over E, a morphism between the representables over E'
+
+% Complexes and pairs (Section "Complexes and pairs").
+\newcommand{\tidxcell}[1]{\pi_{#1}}                          % \tidxcell{T}: the bijection from the indices of the representable complex of T onto the cells of \gs{T}
+\newcommand{\freepres}[2]{{#1}_{!}#2}                        % \freepres{\sigma}{Q}: the presentation, with the indices of Q, of the free model along \sigma of a complex with presentation Q
+\newcommand{\idxrestr}[2]{{#1}|_{#2}}                        % \idxrestr{S'}{S}: the set S' of indices of a complex read as a set of indices of the subcomplex of the pair (Z,S)
+
+% Presented extensions (Section "Presented extensions").
+\newcommand{\pgen}[2]{\mathrm{Gen}_{#1,#2}}                  % \pgen{T}{n}: the set of generators of arity table T and dimension n of the presented extension fixed by the context
+\newcommand{\pgenof}[3]{\mathrm{Gen}^{#1}_{#2,#3}}           % \pgenof{\gext E}{T}{n}: the same set for the presented extension named in the first argument (also an index, as in \pgenof{0}{T}{n})
+\newcommand{\newgens}[3]{\mathrm{Gen}^{\mathrm{new}}_{#2,#3}(#1)} % \newgens{\sigma}{T}{n}: the new generators of a morphism \sigma of presented extensions, those of the target of arity table T and dimension n that are not images of generators of the source
+\newcommand{\artab}[1]{T_{#1}}                               % \artab{X}: the arity table of the generator X
+\newcommand{\outp}[1]{\varphi_{#1}}                          % \outp{X}: the output of the generator X, a (d_X + 1)-cell of \trep{\artab{X}}
+
+% Adjoining fillers and colimits (Section "Adjoining fillers and colimits").
+\newcommand{\padjoin}[2]{{#1}[#2]}                           % \padjoin{\gext E}{K}: the presented extension obtained from E by adjoining the fillers of the filler data K, one new generator for each index of K
+\newcommand{\adjpairs}[2]{{#1}[\![#2]\!]}           % \adjpairs{\gext E}{P}: the presented extension obtained from E by adjoining one generator filling each pair of the family P of pairs of representables
+
+% Generated cells and the normal form (Section "Generated cells and the normal form").
+\newcommand{\gcell}[2]{{#1}[#2]}                             % \gcell{X}{f}: the generated cell f(\outp{X}) of a generator X and a morphism of models f : \trep{\artab{X}} -> Y
+\newcommand{\cxval}[1]{\operatorname{val}_{#1}}             % \cxval{Z}: the value map of a complex Z over a presented extension, from its indices and its pairs (X, f) to its cells
+\newcommand{\relgenidx}[1]{\mathrm{G}(#1)}            % \relgenidx{i}: the quadruples (T, n, W, u) of a generator W in \pgen{T}{n} and a morphism of models u : \trep{T} -> Y that does not factor through i : X -> Y
+\newcommand{\relval}[1]{\operatorname{val}_{#1}}      % \relval{Q}: the value map of the presentation Q of i : X -> Y relative to the base, from \modcells{X} \sqcup \modidx{Q} \sqcup \relgenidx{i} to \modcells{Y}
+\newcommand{\relrank}[1]{\rho(#1)}                    % \relrank{y}: the rank relative to the base of a cell y of Y
+
+% Membership and preimages (Section "Membership and preimages").
+\newcommand{\tidx}[1]{\operatorname{indices}(#1)}            % \tidx{V}: the set of indices of the representable complex of T whose attached cells are the generating cells of the cells of the sub-presheaf V of \gs{T}
+\newcommand{\tgensub}[1]{\langle\!\langle #1\rangle\!\rangle} % \tgensub{V}: the submodel of \trep{T} generated by the sub-presheaf V of \gs{T}, the submodel on \tidx{V}
+\newcommand{\tpre}[2]{{#1}^{-1}#2}                           % \tpre{w}{A}: the preimage of the sub-presheaf A of Y under a morphism of models w : \trep{T} -> Y, a sub-presheaf of \gs{T}

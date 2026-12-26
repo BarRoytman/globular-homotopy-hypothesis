@@ -1,0 +1,805 @@
+% Lean: HomotopyHypothesis/FreeModels/FreeDefs.lean, Free.lean, FreeSystem.lean, FreeRelative.lean
+% and FreeUniversal.lean; the headline results are restated in
+% HomotopyHypothesis/FreeModels/Main.lean.
+\section{Free models on globular sets}
+\label{sec:free-on}
+
+Throughout this section $\gext E$ is a globular extension, with its functor
+$\incl\colon\Glob\to\gext E$. As in Section~\ref{sec:depth}, for a globular set $W$ we write
+$\modcell Wn=W(\D n)$ for its set of $n$-cells and $\modres fw=W(f)(w)$ for the restriction of a
+cell $w$ along a morphism of globes $f$, and for a sub-presheaf $A$ of $W$ the set of $n$-cells of
+$W$ that lie in $A$ is $A(\D n)$. For a presheaf $X$ on $\gext E$, a cell $x\in\modcell Xb$ and a
+morphism of globes $f\colon\D a\to\D b$ we write $\modres fx=X(\incl(f))(x)$. For cells of globular
+sets and of presheaves on $\gext E$ alike, the face of label $\varepsilon\in\{\sigmaf,\tauf\}$ of a
+$b$-cell $x$ in dimension $a<b$ is $\modres{\varepsilon_{a,b}}x$. In codimension one the faces of a
+cell $x$ of a presheaf on $\gext E$ are its source $\src(x)=\modres{\sigmaf_{b-1,b}}x$ and its
+target $\tgt(x)=\modres{\tauf_{b-1,b}}x$ (Definition~\ref{def:presheaf-cell}).
+
+Every presheaf $X$ on $\gext E$ has an underlying globular set $\psres\incl X$, whose $n$-cells are
+the $n$-cells of $X$ (Definition~\ref{def:underlying-globular-set}). A model $F$ is free on a
+globular set $W$ through a morphism of globular sets $\eta\colon W\to\psres\incl F$ if every
+morphism of globular sets from $W$ to the underlying globular set of a model $Y$ is
+$\psres\incl g\circ\eta$ for exactly one morphism of models $g\colon F\to Y$
+(Definition~\ref{def:free-on}). Two free models on $W$ are related by exactly one isomorphism
+compatible with the generating cells (Lemma~\ref{lem:free-on-unique}); a free model is generated
+by its generating cells, in the sense that a submodel containing all of them contains every
+element (Lemma~\ref{lem:free-on-generated}); and free models exist on every globular set
+(Theorem~\ref{thm:free-on-exists}). For a sub-globular set $A\subseteq W$, a
+model $F_A$ free on $A$ and a model $F_W$ free on $W$, a morphism of models $i\colon F_A\to F_W$
+that agrees with the generating cells on $A$ is a relative cell complex that attaches the
+generating cell of each cell $w$ of $W$ outside $A$ at step $\gsdepth Aw$, the depth of $w$
+relative to $A$ (Theorem~\ref{thm:free-on-relative-complex}); this is the standard presentation.
+The representable model of a globular sum of a table $T$ is free on the globular set of $T$
+(Theorem~\ref{thm:representable-free}), so the standard presentation applies to it.
+
+Existence and the standard presentation both come from Section~\ref{sec:ranked-cells}. Over a model
+$F_A$ with a morphism of globular sets $\eta_A\colon A\to\psres\incl{F_A}$, the cells of $W$
+outside $A$, ranked by depth, form a system of ranked generators, the standard system: the boundary
+formula of a cell $w$ is the pair of the cells assigned to the source and to the target of $w$
+(Definition~\ref{def:standard-system}). It is natural (Lemma~\ref{lem:standard-system-natural}),
+and if $F_A$ is free on $A$, a universal solution of it is free on $W$
+(Lemma~\ref{lem:standard-system-free}). Theorem~\ref{thm:ranked-cells-universal} provides a
+universal solution, and Theorem~\ref{thm:ranked-cells-presentation} presents its base. For
+existence, $A$ is empty and $F_A$ is the empty model. The proofs rest on two lemmas on families of
+cells indexed by the cells of $W$: a family that commutes with the faces in codimension one commutes
+with all faces, and is then a morphism of globular sets (Lemma~\ref{lem:maps-from-faces}); and a
+family whose cells have as boundaries the pairs of the cells at their faces commutes with the faces
+(Lemma~\ref{lem:faces-of-formula}).
+
+Two points are nonstandard. Being free on a globular set is a universal property of a pair
+$(F,\eta)$, and it is not the free model along a morphism of globular extensions of
+Definition~\ref{def:free-model} (Remark~\ref{rem:free-on}). And a boundary formula must return a
+boundary datum at every family of cells, so the pair of two cells that are not parallel is
+replaced by a parallel pair (Definition~\ref{def:pair-or-first}); the lemmas show that this case
+does not occur for the families the proofs use.
+
+\begin{definition}[The underlying globular set of a presheaf]
+  \label{def:underlying-globular-set}
+  \lean{HomotopyHypothesis.Model.globCells}
+  \leanok
+  \uses{def:presheaf-restrict-along, def:globular-set, def:globular-extension}
+  Let $\gext E$ be a globular extension and $X$ a presheaf on $\gext E$. The \emph{underlying
+  globular set} of $X$ is the restriction $\psres\incl X$ of $X$ along $\incl\colon\Glob\to\gext E$
+  (Definition~\ref{def:presheaf-restrict-along}), a globular set
+  (Definition~\ref{def:globular-set}).
+\end{definition}
+
+\begin{remark}[The cells of the underlying globular set]
+  \label{rem:underlying-globular-set-cells}
+  The set of $n$-cells of $\psres\incl X$ is $(\psres\incl X)(\D n)=X(\incl(\D n))=\modcell Xn$,
+  the set of $n$-cells of $X$ (Definition~\ref{def:presheaf-cell}), and its restriction along a
+  morphism of globes $f\colon\D a\to\D b$ is $x\mapsto\modres fx$. A morphism of presheaves
+  $g\colon X\to Y$ on $\gext E$ has the restriction $\psres\incl g\colon\psres\incl X\to\psres\incl Y$
+  along $\incl$ (Definition~\ref{def:presheaf-restrict-along}), the morphism of globular sets with
+  components $x\mapsto g(x)$ on the cells.
+\end{remark}
+
+\begin{definition}[Free model on a globular set]
+  \label{def:free-on}
+  \lean{HomotopyHypothesis.Model.IsFreeOn, HomotopyHypothesis.Model.IsFreeOn.lift}
+  \leanok
+  \uses{def:globular-set, def:underlying-globular-set, def:model-cat, def:presheaf-hom}
+  Let $\gext E$ be a globular extension, $W$ a globular set, $F$ a model of $\gext E$ and
+  $\eta\colon W\to\psres\incl F$ a morphism of globular sets
+  (Definitions~\ref{def:globular-set} and~\ref{def:underlying-globular-set}). The model $F$ is
+  \emph{free on $W$ through $\eta$} if for every model $Y$ of $\gext E$ and every morphism of
+  globular sets $\varphi\colon W\to\psres\incl Y$ there is exactly one morphism of models
+  $g\colon F\to Y$ with $\psres\incl g\circ\eta=\varphi$, that is, with $g(\eta(w))=\varphi(w)$ for
+  every cell $w$ of $W$. This morphism is denoted $\gslift{\varphi}\colon F\to Y$. The cells
+  $\eta(w)$ are the \emph{generating cells} of $F$.
+\end{definition}
+
+\begin{remark}[Free models on globular sets and free models along a morphism]
+  \label{rem:free-on}
+  Being free on $W$ is a property of the pair $(F,\eta)$, stated with ``exactly one''. The
+  formalization obtains $\gslift{\varphi}$ from it by a choice, as it does for free models along a
+  morphism of globular extensions (Remark~\ref{rem:free-model-presheaf}), and
+  Lemma~\ref{lem:free-on-lift} records the properties of $\gslift{\varphi}$ that are used. The two
+  notions differ. A free model along a morphism of globular extensions
+  (Definition~\ref{def:free-model}) is generated by a model of another globular extension, through
+  a morphism of models. A free model on a globular set is generated by a globular set, which need
+  not underlie a model, through a morphism of globular sets.
+\end{remark}
+
+\begin{lemma}[Morphisms out of a free model]
+  \label{lem:free-on-lift}
+  \lean{HomotopyHypothesis.Model.IsFreeOn.lift_spec, HomotopyHypothesis.Model.IsFreeOn.lift_unique,
+    HomotopyHypothesis.Model.IsFreeOn.hom_ext}
+  \leanok
+  \uses{def:free-on, def:underlying-globular-set, def:model-cat}
+  Let $\gext E$ be a globular extension, $W$ a globular set, $F$ a model of $\gext E$ free on $W$
+  through a morphism of globular sets $\eta\colon W\to\psres\incl F$
+  (Definition~\ref{def:free-on}), and $Y$ a model of $\gext E$.
+  \begin{enumerate}
+    \item[(1)] For every morphism of globular sets $\varphi\colon W\to\psres\incl Y$,
+      $\psres\incl{\gslift{\varphi}}\circ\eta=\varphi$.
+    \item[(2)] For every morphism of globular sets $\varphi\colon W\to\psres\incl Y$ and every
+      morphism of models $g\colon F\to Y$ with $\psres\incl g\circ\eta=\varphi$,
+      $g=\gslift{\varphi}$.
+    \item[(3)] For all morphisms of models $g,g'\colon F\to Y$ with
+      $\psres\incl g\circ\eta=\psres\incl{g'}\circ\eta$, $g=g'$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:free-on}
+  \leanok
+  Parts~(1) and~(2) are the existence and the uniqueness of Definition~\ref{def:free-on}, of which
+  $\gslift{\varphi}$ is the morphism. For~(3), put $\varphi=\psres\incl g\circ\eta$; the uniqueness
+  of Definition~\ref{def:free-on} applied to $\varphi$ gives $g=g'$, since both satisfy the
+  equation.
+\end{proof}
+
+\begin{lemma}[Free models are unique]
+  \label{lem:free-on-unique}
+  \lean{HomotopyHypothesis.Model.isFreeOn_exists_iso}
+  \leanok
+  \uses{def:free-on, def:iso, def:model-cat, def:underlying-globular-set}
+  Let $\gext E$ be a globular extension, $W$ a globular set, $F$ and $F'$ models of $\gext E$, and
+  $\eta\colon W\to\psres\incl F$ and $\eta'\colon W\to\psres\incl{F'}$ morphisms of globular sets
+  such that $F$ is free on $W$ through $\eta$ and $F'$ is free on $W$ through $\eta'$
+  (Definition~\ref{def:free-on}). Then there is exactly one isomorphism of models $e\colon F\iso F'$
+  (Definition~\ref{def:iso}) with $\psres\incl e\circ\eta=\eta'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:free-on, lem:free-on-lift, def:presheaf-restrict-along, lem:iso-ext}
+  \leanok
+  Let $u\colon F\to F'$ be the morphism of models with $\psres\incl u\circ\eta=\eta'$, given by the
+  freeness of $F$, and $v\colon F'\to F$ the one with $\psres\incl v\circ\eta'=\eta$, given by the
+  freeness of $F'$ (Definition~\ref{def:free-on}). Restriction along $\incl$ is computed on
+  components (Definition~\ref{def:presheaf-restrict-along}), so
+  $\psres\incl{(v\circ u)}\circ\eta=\psres\incl v\circ\eta'=\eta=\psres\incl{\id_F}\circ\eta$, and
+  $v\circ u=\id_F$ by Lemma~\ref{lem:free-on-lift}(3) for $F$. In the same way $u\circ v=\id_{F'}$,
+  by Lemma~\ref{lem:free-on-lift}(3) for $F'$. So $u$ is the forward morphism of an isomorphism $e$
+  with inverse $v$, and $\psres\incl e\circ\eta=\eta'$. If $e'$ is an isomorphism with
+  $\psres\incl{e'}\circ\eta=\eta'$, its forward morphism is $u$ by the uniqueness in
+  Definition~\ref{def:free-on}, and $e'=e$ by Lemma~\ref{lem:iso-ext}.
+\end{proof}
+
+\begin{lemma}[A free model is generated by its generating cells]
+  \label{lem:free-on-generated}
+  \lean{HomotopyHypothesis.Model.IsFreeOn.mem_of_isClosedUnderAmalgamation}
+  \leanok
+  \uses{def:free-on, def:globular-set, def:underlying-globular-set, def:sub-presheaf,
+    def:submodel}
+  Let $\gext E$ be a globular extension, $W$ a globular set, $F$ a model of $\gext E$ free on $W$
+  through a morphism of globular sets $\eta\colon W\to\psres\incl F$
+  (Definition~\ref{def:free-on}), and $Q$ a submodel of $F$ (Definition~\ref{def:submodel}) such
+  that $\eta(w)\in Q(\incl(\D n))$ for every $n\ge0$ and every $w\in\modcell Wn$. Then
+  $x\in Q(b)$ for every object $b$ of $\gext E$ and every $x\in F(b)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:submodel-as-model, def:sub-presheaf-presheaf, def:sub-presheaf-corestrict,
+    def:presheaf-hom, def:model-cat, def:free-on, lem:presheaf-hom-ext, lem:free-on-lift}
+  Regard $Q$ as a model (Definition~\ref{def:submodel-as-model}), and let $j\colon Q\to F$ be its
+  inclusion (Definition~\ref{def:sub-presheaf-corestrict}(2)), a morphism of models
+  (Definition~\ref{def:model-cat}). First, the generating cells $\eta(w)$, read as cells of $Q$,
+  are the components of a morphism of globular sets $\eta_Q\colon W\to\psres\incl Q$: they lie in
+  $Q$ by hypothesis, and they commute with restriction because $\eta$ does and the restriction
+  maps of $Q$ are those of $F$ (Definitions~\ref{def:presheaf-hom}
+  and~\ref{def:sub-presheaf-presheaf}). Since $F$ is free on $W$, there is a morphism of models
+  $g\colon F\to Q$ with $\psres\incl g\circ\eta=\eta_Q$ (Definition~\ref{def:free-on}), that is,
+  $g(\eta(w))=\eta(w)$ for every cell $w$ of $W$.
+
+  Next, $j\circ g=\id_F$. Both are morphisms of models $F\to F$, and
+  $(j\circ g)(\eta(w))=\eta(w)=\id_F(\eta(w))$ for every cell $w$ of $W$; so
+  $\psres\incl{(j\circ g)}\circ\eta=\psres\incl{\id_F}\circ\eta$ by
+  Lemma~\ref{lem:presheaf-hom-ext}, and $j\circ g=\id_F$ by Lemma~\ref{lem:free-on-lift}(3).
+
+  Finally, let $b$ be an object of $\gext E$ and $x\in F(b)$. Then $x=j(g(x))=g(x)$, and $g(x)$ is
+  an element of $Q(b)$.
+\end{proof}
+
+\begin{remark}[Generation by the generating cells]
+  \label{rem:free-on-generated}
+  Lemma~\ref{lem:free-on-generated} is the counterpart for free models on globular sets of
+  Lemma~\ref{lem:attachment-generated}, on attachments, and its proof is the same: the generating
+  cells, read in the submodel, give a morphism into it, whose composite with the inclusion is the
+  identity by the uniqueness in the universal property. So the only submodel of $F$ that contains
+  every generating cell is $F$ itself; the formalization states this as the membership of every
+  element of $F$ in every such submodel.
+\end{remark}
+
+\begin{definition}[The pair of two cells]
+  \label{def:pair-or-first}
+  \lean{HomotopyHypothesis.Model.pairOrFirst}
+  \leanok
+  \uses{def:presheaf-cell, def:presheaf-parallel}
+  Let $\gext E$ be a globular extension, $X$ a presheaf on $\gext E$, $m\ge0$ and
+  $a,b\in\modcell Xm$. The \emph{pair} of $a$ and $b$ is the parallel pair
+  $\parpair(a,b)\in\modPar Xm$ (Definition~\ref{def:presheaf-parallel}) given by
+  $\parpair(a,b)=(a,b)$ if $a\modpar b$, and $\parpair(a,b)=(a,a)$ otherwise.
+\end{definition}
+
+\begin{remark}[Why the pair of two cells is total]
+  \label{rem:pair-or-first}
+  Only the first case of Definition~\ref{def:pair-or-first} is meant. The second makes
+  $\parpair(a,b)$ a boundary datum for all $a$ and $b$; the pair $(a,a)$ is parallel by
+  Lemma~\ref{lem:presheaf-parallel-bdry}. A boundary formula must return a boundary datum at every
+  family of cells (Definition~\ref{def:ranked-cells}), and the boundary formulas of the standard
+  system (Definition~\ref{def:standard-system}) are given by $\parpair$. For the families to
+  which the proofs of this section apply the formula of the standard system, the two cells are
+  parallel (Lemmas~\ref{lem:faces-of-formula} and~\ref{lem:standard-system-natural}), so the
+  second case does not occur there. That $\parpair(a,b)=(a,b)$ when $a\modpar b$ is the first
+  case of the definition; the formalization states it separately.
+\end{remark}
+
+\begin{lemma}[Computing with the pair of two cells]
+  \label{lem:pair-or-first}
+  \lean{HomotopyHypothesis.Model.pairOrFirst_src, HomotopyHypothesis.Model.bdryOf_eq_pairOrFirst,
+    HomotopyHypothesis.Model.pairOrFirst_map}
+  \leanok
+  \uses{def:pair-or-first, def:presheaf-parallel, def:presheaf-bdry-of, def:presheaf-bdry-map,
+    def:presheaf-hom}
+  Let $\gext E$ be a globular extension, $X$ a presheaf on $\gext E$ and $m\ge0$.
+  \begin{enumerate}
+    \item[(1)] For all $a,b\in\modcell Xm$, the source of $\parpair(a,b)$ is $a$.
+    \item[(2)] For every $x\in\modcell X{m+1}$,
+      $\modbdry x=\parpair(\src(x),\tgt(x))$ (Definition~\ref{def:presheaf-bdry-of}).
+    \item[(3)] For every presheaf $Y$ on $\gext E$, every morphism of presheaves $k\colon X\to Y$
+      and all $a,b\in\modcell Xm$ with $a\modpar b$,
+      $\parpair(k(a),k(b))=k(\parpair(a,b))$, the image of the parallel pair
+      $\parpair(a,b)$ under $k$ (Definition~\ref{def:presheaf-bdry-map}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:pair-or-first, lem:presheaf-src-tgt-parallel, def:presheaf-bdry-of,
+    lem:presheaf-map-parallel, def:presheaf-bdry-map}
+  \leanok
+  (1) In both cases of Definition~\ref{def:pair-or-first} the source is $a$. (2) The cells
+  $\src(x)$ and $\tgt(x)$ are parallel (Lemma~\ref{lem:presheaf-src-tgt-parallel}), so
+  $\parpair(\src(x),\tgt(x))=(\src(x),\tgt(x))$, which is $\modbdry x$
+  (Definition~\ref{def:presheaf-bdry-of}). (3) The cells $k(a)$ and $k(b)$ are parallel
+  (Lemma~\ref{lem:presheaf-map-parallel}), so both sides are $(k(a),k(b))$
+  (Definition~\ref{def:presheaf-bdry-map}).
+\end{proof}
+
+\begin{lemma}[Families of cells with the prescribed faces]
+  \label{lem:maps-from-faces}
+  \lean{HomotopyHypothesis.Model.gsFace_of_restrictCell,
+    HomotopyHypothesis.Model.homOfFaces_naturality}
+  \leanok
+  \uses{def:globular-set, def:globe-face, def:presheaf-cell-face, def:underlying-globular-set}
+  Let $\gext E$ be a globular extension, $W$ a globular set and $X$ a presheaf on $\gext E$.
+  \begin{enumerate}
+    \item[(1)] Let $D_n\subseteq\modcell Wn$, $n\ge0$, be sets of cells closed under faces:
+      $\modres{\varepsilon_{a,b}}v\in D_a$ for all $a<b$, every label $\varepsilon$ and every
+      $v\in D_b$. Let $\varphi_n\colon D_n\to\modcell Xn$, $n\ge0$, be maps with
+      $\modres{\varepsilon_{m,m+1}}{\varphi_{m+1}(v)}=\varphi_m(\modres{\varepsilon_{m,m+1}}v)$ for
+      every $m\ge0$, every $v\in D_{m+1}$ and every label $\varepsilon$. Then
+      $\modres{\varepsilon_{a,b}}{\varphi_b(v)}=\varphi_a(\modres{\varepsilon_{a,b}}v)$ for all
+      $a<b$, every $v\in D_b$ and every label $\varepsilon$.
+    \item[(2)] Let $\varphi_n\colon\modcell Wn\to\modcell Xn$, $n\ge0$, be maps with
+      $\modres{\varepsilon_{m,m+1}}{\varphi_{m+1}(v)}=\varphi_m(\modres{\varepsilon_{m,m+1}}v)$ for
+      every $m\ge0$, every $v\in\modcell W{m+1}$ and every label $\varepsilon$. Then
+      $\varphi_a(\modres\psi x)=\modres\psi{\varphi_b(x)}$ for every morphism of globes
+      $\psi\colon\D a\to\D b$ and every $x\in\modcell Wb$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:globe-comp-face, def:presheaf, lem:globe-hom, def:globe-kind, lem:globe-hom-descend,
+    def:functor}
+  \leanok
+  (1) By induction on $b$; there is nothing to prove for $b=0$. Let $b=k+1$ and $v\in D_{k+1}$. For
+  $a=k$ this is the hypothesis. For $a<k$, Lemma~\ref{lem:globe-comp-face} gives
+  $\varepsilon_{k,k+1}\circ\varepsilon_{a,k}=\varepsilon_{a,k+1}$, so a face in dimension $a$ is a
+  face of a face in dimension $k$, in $W$ and in $X$ alike (Definition~\ref{def:presheaf}):
+  \[
+    \begin{aligned}
+      \modres{\varepsilon_{a,k+1}}{\varphi_{k+1}(v)}
+        &=\modres{\varepsilon_{a,k}}{\bigl(\modres{\varepsilon_{k,k+1}}{\varphi_{k+1}(v)}\bigr)}
+        =\modres{\varepsilon_{a,k}}{\varphi_k(\modres{\varepsilon_{k,k+1}}v)}\\
+      &=\varphi_a\bigl(\modres{\varepsilon_{a,k}}{(\modres{\varepsilon_{k,k+1}}v)}\bigr)
+        =\varphi_a(\modres{\varepsilon_{a,k+1}}v),
+    \end{aligned}
+  \]
+  by the hypothesis and by the induction hypothesis applied to
+  $\modres{\varepsilon_{k,k+1}}v\in D_k$.
+
+  (2) Let $\psi\colon\D a\to\D b$. If $a<b$, the classification of $\psi$
+  (Definition~\ref{def:globe-kind}) is $\kface{\varepsilon}$ for a label $\varepsilon$, so
+  $\psi=\varepsilon_{a,b}$ by Lemma~\ref{lem:globe-hom}(2) (Remark~\ref{rem:globe-description}),
+  and the claim is part~(1) for the sets $D_n=\modcell Wn$. There is no morphism $\psi$ with $a>b$
+  (Lemma~\ref{lem:globe-hom-descend}). If $a=b$, then $\psi=\id_a$ by Lemma~\ref{lem:globe-hom}(1),
+  and both sides are $\varphi_a(x)$, since restriction along an identity is the identity
+  (Definition~\ref{def:presheaf}) and $\incl(\id_a)=\id$ (Definition~\ref{def:functor}).
+\end{proof}
+
+\begin{definition}[The morphism of globular sets of a family of cells commuting with the faces]
+  \label{def:hom-of-faces}
+  \lean{HomotopyHypothesis.Model.homOfFaces}
+  \leanok
+  \uses{def:globular-set, def:globe-face, def:presheaf-cell, def:presheaf-cell-face,
+    def:underlying-globular-set, def:presheaf-hom}
+  Let $\gext E$ be a globular extension, $W$ a globular set, $X$ a presheaf on $\gext E$, and
+  $\varphi_n\colon\modcell Wn\to\modcell Xn$, $n\ge0$, maps with
+  $\modres{\varepsilon_{m,m+1}}{\varphi_{m+1}(v)}=\varphi_m(\modres{\varepsilon_{m,m+1}}v)$ for
+  every $m\ge0$, every $v\in\modcell W{m+1}$ and every label $\varepsilon$. The \emph{morphism of
+  globular sets of the family} $(\varphi_n)_n$ is the morphism of globular sets
+  $\varphi\colon W\to\psres\incl X$ (Definitions~\ref{def:presheaf-hom}
+  and~\ref{def:underlying-globular-set}) whose component at $\D n$ is $\varphi_n$, for every
+  $n\ge0$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:maps-from-faces}
+  \leanok
+  The maps $\varphi_n$ commute with restriction along every morphism of globes by
+  Lemma~\ref{lem:maps-from-faces}(2), which is the condition on the components of a morphism of
+  presheaves (Definition~\ref{def:presheaf-hom}).
+\end{proof}
+
+\begin{lemma}[Families of cells bounded by the pair of their faces]
+  \label{lem:faces-of-formula}
+  \lean{HomotopyHypothesis.Model.restrictCell_of_pairOrFirst,
+    HomotopyHypothesis.Model.faces_of_formula}
+  \leanok
+  \uses{def:globular-set, def:globe-face, def:presheaf-cell-face, def:presheaf-bdry-of,
+    def:pair-or-first, def:presheaf-parallel, def:sub-presheaf, def:sub-presheaf-presheaf,
+    def:underlying-globular-set, def:model-cat}
+  Let $\gext E$ be a globular extension and $W$ a globular set.
+  \begin{enumerate}
+    \item[(1)] Let $X$ be a presheaf on $\gext E$, let $D_n\subseteq\modcell Wn$, $n\ge0$, be sets
+      of cells closed under faces in codimension one: $\modres{\varepsilon_{m,m+1}}v\in D_m$ for
+      every $m\ge0$, every $v\in D_{m+1}$ and every label $\varepsilon$. Let
+      $\varphi_n\colon D_n\to\modcell Xn$, $n\ge0$, be maps such that for every $m\ge0$ and every
+      $v\in D_{m+1}$, either
+      $\modres{\varepsilon_{m,m+1}}{\varphi_{m+1}(v)}=\varphi_m(\modres{\varepsilon_{m,m+1}}v)$ for
+      both labels $\varepsilon$, or
+      $\modbdry\varphi_{m+1}(v)=\parpair\bigl(\varphi_m(\modres{\sigmaf_{m,m+1}}v),
+      \varphi_m(\modres{\tauf_{m,m+1}}v)\bigr)$. Then
+      $\modres{\varepsilon_{m,m+1}}{\varphi_{m+1}(v)}=\varphi_m(\modres{\varepsilon_{m,m+1}}v)$ for
+      every $m\ge0$, every $v\in D_{m+1}$ and every label $\varepsilon$.
+    \item[(2)] Let $A$ be a sub-presheaf of $W$, $F_A$ a model of $\gext E$,
+      $\eta_A\colon A\to\psres\incl{F_A}$ a morphism of globular sets, $A$ being regarded as a
+      globular set (Definition~\ref{def:sub-presheaf-presheaf}), $Y$ a model of $\gext E$ and
+      $f\colon F_A\to Y$ a morphism of models. Let $P_n\subseteq\modcell Wn$, $n\ge0$, be sets of
+      cells closed under faces in codimension one, and $x_n\colon P_n\to\modcell Yn$, $n\ge0$,
+      maps such that $x_n(v)=f(\eta_A(v))$ for every $v\in P_n\cap A(\D n)$, and
+      $\modbdry x_{m+1}(v)=\parpair\bigl(x_m(\modres{\sigmaf_{m,m+1}}v),
+      x_m(\modres{\tauf_{m,m+1}}v)\bigr)$ for every $m\ge0$ and every $v\in P_{m+1}$ with
+      $v\notin A(\D{m+1})$. Then, for every $n\ge0$, the cells
+      $x_n(\modres{\sigmaf_{n,n+1}}v)$ and $x_n(\modres{\tauf_{n,n+1}}v)$ are parallel for every
+      $v\in\modcell W{n+1}$ whose two faces $\modres{\sigmaf_{n,n+1}}v$ and
+      $\modres{\tauf_{n,n+1}}v$ lie in $P_n$, and
+      $\modres{\varepsilon_{n,n+1}}{x_{n+1}(v)}=x_n(\modres{\varepsilon_{n,n+1}}v)$ for every
+      $v\in P_{n+1}$ and every label $\varepsilon$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:pair-or-first, lem:presheaf-bdry-face, def:presheaf-parallel, lem:globe-comp-face,
+    def:presheaf, def:presheaf-hom, def:sub-presheaf}
+  \leanok
+  (1) First, let $m\ge0$ and $v\in D_{m+1}$ be such that the cells
+  $\varphi_m(\modres{\sigmaf_{m,m+1}}v)$ and $\varphi_m(\modres{\tauf_{m,m+1}}v)$ are parallel.
+  Then $\varphi_{m+1}(v)$ has the prescribed faces. In the first alternative this is the
+  hypothesis. In the second, $\modbdry\varphi_{m+1}(v)$ is the pair
+  $(\varphi_m(\modres{\sigmaf_{m,m+1}}v),\varphi_m(\modres{\tauf_{m,m+1}}v))$ by
+  Definition~\ref{def:pair-or-first}, and the $\varepsilon$-member of $\modbdry\varphi_{m+1}(v)$ is
+  the $\varepsilon$-face of $\varphi_{m+1}(v)$ (Lemma~\ref{lem:presheaf-bdry-face}(1)).
+
+  The claim follows by induction on $m$. For $m=0$ the two cells are $0$-cells, and any two
+  $0$-cells are parallel (Definition~\ref{def:presheaf-parallel}). For $m+1$, let $v\in D_{m+2}$.
+  Its faces $\modres{\sigmaf_{m+1,m+2}}v$ and $\modres{\tauf_{m+1,m+2}}v$ lie in $D_{m+1}$, so by
+  the induction hypothesis the cells $\varphi_{m+1}(\modres{\sigmaf_{m+1,m+2}}v)$ and
+  $\varphi_{m+1}(\modres{\tauf_{m+1,m+2}}v)$ have the prescribed faces. For a label $\varepsilon'$,
+  Lemma~\ref{lem:globe-comp-face} gives
+  $\modres{\varepsilon'_{m,m+1}}{(\modres{\sigmaf_{m+1,m+2}}v)}=\modres{\varepsilon'_{m,m+2}}v
+  =\modres{\varepsilon'_{m,m+1}}{(\modres{\tauf_{m+1,m+2}}v)}$ (Definition~\ref{def:presheaf}), so
+  the two cells have the same $\varepsilon'$-face, $\varphi_m(\modres{\varepsilon'_{m,m+2}}v)$.
+  They are therefore parallel, and the first step applies to $v$.
+
+  (2) Apply~(1) to the sets $P_n$ and the maps $x_n$. Let $v\in P_{m+1}$. If $v\in A(\D{m+1})$, then
+  $\modres{\varepsilon_{m,m+1}}v\in A(\D m)$ (Definition~\ref{def:sub-presheaf}), and the naturality
+  of $\eta_A$ and of $f$ (Definition~\ref{def:presheaf-hom}) gives
+  $\modres{\varepsilon_{m,m+1}}{x_{m+1}(v)}=\modres{\varepsilon_{m,m+1}}{f(\eta_A(v))}
+  =f(\eta_A(\modres{\varepsilon_{m,m+1}}v))=x_m(\modres{\varepsilon_{m,m+1}}v)$, the first
+  alternative. If $v\notin A(\D{m+1})$, the second alternative is the hypothesis. So~(1) gives the
+  second claim, in every dimension $n$. For the first claim, two $0$-cells are always parallel; for
+  $n=m+1$, the second claim in dimension $m$ and the argument of the induction step of~(1) show
+  that $x_{m+1}(\modres{\sigmaf_{m+1,m+2}}v)$ and $x_{m+1}(\modres{\tauf_{m+1,m+2}}v)$ have the same
+  faces.
+\end{proof}
+
+\begin{definition}[The standard system of a sub-globular set]
+  \label{def:standard-system}
+  \lean{HomotopyHypothesis.Model.depthSystem, HomotopyHypothesis.Model.depthBdry,
+    HomotopyHypothesis.Model.depthVal}
+  \leanok
+  \uses{def:ranked-cells, def:depth, def:pair-or-first, def:sub-presheaf, def:sub-presheaf-presheaf,
+    def:underlying-globular-set, def:model-cat, def:presheaf-bdry}
+  Let $\gext E$ be a globular extension, $W$ a globular set, $A$ a sub-presheaf of $W$, regarded as
+  a globular set (Definition~\ref{def:sub-presheaf-presheaf}), $F_A$ a model of $\gext E$ and
+  $\eta_A\colon A\to\psres\incl{F_A}$ a morphism of globular sets.
+  \begin{enumerate}
+    \item[(1)] Let $Y$ be a model of $\gext E$, $f\colon F_A\to Y$ a morphism of models, $N\ge0$,
+      and $y=(y_u)_u$ a family of cells $y_u\in\modcell Yn$ indexed by the cells
+      $u\in\modcell Wn\setminus A(\D n)$, $n\ge0$, with $\gsdepth Au<N$
+      (Definition~\ref{def:depth}). The \emph{value} at a cell $u\in\modcell Wm$ that lies in
+      $A(\D m)$ or has $\gsdepth Au<N$ is the cell $\stdval{f}{y}(u)\in\modcell Ym$ given by
+      $\stdval{f}{y}(u)=f(\eta_A(u))$ if $u\in A(\D m)$, and $\stdval{f}{y}(u)=y_u$ otherwise.
+    \item[(2)] The \emph{standard system} of $A\subseteq W$ over $(F_A,\eta_A)$ is the system of
+      ranked generators over $F_A$ (Definition~\ref{def:ranked-cells}) whose generators are the
+      cells of $W$ outside $A$, the cells $w\in\modcell Wn\setminus A(\D n)$ for $n\ge0$, with
+      dimension $\rgdim w=n$ and rank $\rgrank w=\gsdepth Aw$, and whose boundary formula is as
+      follows. For a model $Y$, a morphism of models $f\colon F_A\to Y$ and a family $y$ indexed by
+      the generators of rank less than $\gsdepth Aw$, $\rgbd w(f,y)=\modbdzero$ if $n=0$, and
+      \[
+        \rgbd w(f,y)=\parpair\bigl(\stdval{f}{y}(\modres{\sigmaf_{m,m+1}}w),\
+          \stdval{f}{y}(\modres{\tauf_{m,m+1}}w)\bigr)
+      \]
+      if $n=m+1$, with $N=\gsdepth Aw$ in~(1) (Definition~\ref{def:pair-or-first}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:depth-face}
+  \leanok
+  The values in the boundary formula are defined: a face $u$ of $w$ that does not lie in $A$ has
+  $\gsdepth Au<\gsdepth Aw$ by Lemma~\ref{lem:depth-face}(1).
+\end{proof}
+
+\begin{remark}[The standard system]
+  \label{rem:standard-system}
+  The value $\stdval{f}{y}(u)$ is the cell assigned to $u$: the image under $f$ of the generating
+  cell $\eta_A(u)$ if $u$ lies in $A$, and the cell of the generator $u$ otherwise. The boundary
+  formula of $w$ is meant to be the pair of the cells assigned to the source and to the target of
+  $w$; it is that pair whenever $y$ is a solution below $\gsdepth Aw$
+  (Lemma~\ref{lem:standard-system-natural}(1)), and Definition~\ref{def:pair-or-first} makes it a
+  boundary datum in every case. The cells of $A$ are not generators: they enter through $f$ and
+  $\eta_A$. In the formalization a generator is a pair $(n,w)$ with a proof that
+  $w\notin A(\D n)$, and the value $\stdval{f}{y}(u)$ takes a proof that $u\in A(\D m)$ or
+  $\gsdepth Au<N$ as an argument.
+\end{remark}
+
+\begin{lemma}[The standard system is natural]
+  \label{lem:standard-system-natural}
+  \lean{HomotopyHypothesis.Model.depthVal_parallel,
+    HomotopyHypothesis.Model.depthSystem_isNatural}
+  \leanok
+  \uses{def:standard-system, def:ranked-cells-solution, def:ranked-cells-natural,
+    def:presheaf-parallel, def:depth, def:underlying-globular-set, def:sub-presheaf-presheaf}
+  Let $\gext E$ be a globular extension, $W$ a globular set, $A$ a sub-presheaf of $W$, $F_A$ a
+  model of $\gext E$, $\eta_A\colon A\to\psres\incl{F_A}$ a morphism of globular sets, and $S$ the
+  standard system of $A\subseteq W$ over $(F_A,\eta_A)$ (Definition~\ref{def:standard-system}).
+  \begin{enumerate}
+    \item[(1)] Let $Y$ be a model of $\gext E$, $f\colon F_A\to Y$ a morphism of models, $m\ge0$,
+      $w\in\modcell W{m+1}$, and $y$ a solution of $S$ below $\gsdepth Aw$ at $f$
+      (Definition~\ref{def:ranked-cells-solution}). Then
+      $\stdval{f}{y}(\modres{\sigmaf_{m,m+1}}w)\modpar\stdval{f}{y}(\modres{\tauf_{m,m+1}}w)$.
+    \item[(2)] The system $S$ is natural (Definition~\ref{def:ranked-cells-natural}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:sub-presheaf, lem:depth-face, lem:faces-of-formula, def:ranked-cells-solution,
+    def:standard-system, lem:pair-or-first, def:ranked-cells-natural}
+  \leanok
+  (1) For $j\ge0$ let $P_j\subseteq\modcell Wj$ be the set of cells $u$ that lie in $A(\D j)$ or
+  have $\gsdepth Au<\gsdepth Aw$, and let $x_j(u)=\stdval{f}{y}(u)$ for $u\in P_j$. The sets $P_j$
+  are closed under faces in codimension one: if $u\in P_{j+1}$ has a face $u'$ outside $A$, then
+  $u\notin A(\D{j+1})$, since $A$ is closed under restriction
+  (Definition~\ref{def:sub-presheaf}), so $\gsdepth Au<\gsdepth Aw$, and
+  $\gsdepth A{u'}<\gsdepth Au$ by Lemma~\ref{lem:depth-face}(1). The maps $x_j$ satisfy the
+  hypotheses of Lemma~\ref{lem:faces-of-formula}(2): on $A$ by the definition of $\stdval{f}{y}$,
+  and for $u\in P_{j+1}$ outside $A$ by the solution equation
+  (Definition~\ref{def:ranked-cells-solution}),
+  $\modbdry y_u=\rgbd u(f,y)=\parpair(x_j(\modres{\sigmaf_{j,j+1}}u),
+  x_j(\modres{\tauf_{j,j+1}}u))$ (Definition~\ref{def:standard-system}). The two faces of $w$ lie
+  in $P_m$, by Lemma~\ref{lem:depth-face}(1) for a face outside $A$; so the first claim of
+  Lemma~\ref{lem:faces-of-formula}(2), for $n=m$, gives the parallelism.
+
+  (2) Let $w$ be a generator of dimension $n$, $k\colon Y\to Y'$ and $f\colon F_A\to Y$ morphisms
+  of models, and $y$ a solution of $S$ below $\gsdepth Aw$ at $f$. For $n=0$ both sides of the
+  equation of Definition~\ref{def:ranked-cells-natural} are $\modbdzero$. For $n=m+1$, the morphism
+  $k$ commutes with the values: $\stdval{k\circ f}{(k(y_u))_u}(u)=k(\stdval{f}{y}(u))$, which is
+  $k(f(\eta_A(u)))$ on $A$ and $k(y_u)$ outside $A$. So
+  \[
+    \rgbd w\bigl(k\circ f,(k(y_u))_u\bigr)
+      =\parpair\bigl(k(\stdval{f}{y}(\modres{\sigmaf_{m,m+1}}w)),\
+        k(\stdval{f}{y}(\modres{\tauf_{m,m+1}}w))\bigr),
+  \]
+  and this is $k(\rgbd w(f,y))$ by Lemma~\ref{lem:pair-or-first}(3), since the two values are
+  parallel by~(1).
+\end{proof}
+
+\begin{definition}[The morphism of globular sets of a solution]
+  \label{def:solution-map}
+  \lean{HomotopyHypothesis.Model.solHom, HomotopyHypothesis.Model.solVal}
+  \leanok
+  \uses{def:standard-system, def:ranked-cells-solution, def:underlying-globular-set,
+    def:sub-presheaf-presheaf, def:model-cat, def:hom-of-faces}
+  Let $\gext E$ be a globular extension, $W$ a globular set, $A$ a sub-presheaf of $W$, $F_A$ a
+  model of $\gext E$, $\eta_A\colon A\to\psres\incl{F_A}$ a morphism of globular sets, $Y$ a model
+  of $\gext E$, $f\colon F_A\to Y$ a morphism of models and $y$ a solution at $f$ of the standard
+  system of $A\subseteq W$ over $(F_A,\eta_A)$ (Definitions~\ref{def:standard-system}
+  and~\ref{def:ranked-cells-solution}). The \emph{morphism of globular sets of the solution} is
+  the morphism of globular sets $\solmap{f}{y}\colon W\to\psres\incl Y$ of the family of maps
+  given on $v\in\modcell Wn$ by $\solmap{f}{y}(v)=f(\eta_A(v))$ if $v\in A(\D n)$, and
+  $\solmap{f}{y}(v)=y_v$ otherwise (Definition~\ref{def:hom-of-faces}).
+\end{definition}
+
+\begin{proof}
+  \uses{lem:faces-of-formula, def:ranked-cells-solution, def:standard-system, def:hom-of-faces}
+  \leanok
+  The family satisfies the hypothesis of Definition~\ref{def:hom-of-faces}. Apply
+  Lemma~\ref{lem:faces-of-formula}(2) to the sets $P_n=\modcell Wn$ and the maps
+  $x_n=\solmap{f}{y}$. On $A$ the hypothesis holds by definition. For $v\in\modcell W{m+1}$ outside
+  $A$, the solution equation (Definition~\ref{def:ranked-cells-solution}) gives
+  $\modbdry y_v=\rgbd v(f,y)=\parpair(\solmap{f}{y}(\modres{\sigmaf_{m,m+1}}v),
+  \solmap{f}{y}(\modres{\tauf_{m,m+1}}v))$, since $\stdval{f}{y}$ and $\solmap{f}{y}$ agree at the
+  faces of $v$ (Definition~\ref{def:standard-system}). So the maps commute with the faces in
+  codimension one, which is the hypothesis of Definition~\ref{def:hom-of-faces}.
+\end{proof}
+
+\begin{lemma}[A universal solution of the standard system is free]
+  \label{lem:standard-system-free}
+  \lean{HomotopyHypothesis.Model.isSol_of_hom, HomotopyHypothesis.Model.isFreeOn_of_isUniversal}
+  \leanok
+  \uses{def:standard-system, def:ranked-cells-solution, def:ranked-cells-universal,
+    def:solution-map, def:free-on, def:sub-presheaf-corestrict, def:sub-presheaf-presheaf,
+    def:underlying-globular-set, def:model-cat}
+  Let $\gext E$ be a globular extension, $W$ a globular set, $A$ a sub-presheaf of $W$, $F_A$ a
+  model of $\gext E$, $\eta_A\colon A\to\psres\incl{F_A}$ a morphism of globular sets, and $S$ the
+  standard system of $A\subseteq W$ over $(F_A,\eta_A)$ (Definition~\ref{def:standard-system}).
+  \begin{enumerate}
+    \item[(1)] Let $Y$ be a model of $\gext E$, $\varphi\colon W\to\psres\incl Y$ a morphism of
+      globular sets and $g\colon F_A\to Y$ a morphism of models with
+      $\psres\incl g\circ\eta_A=\varphi|_A$, where $\varphi|_A$ is the composite of $\varphi$ with
+      the inclusion of $A$ in $W$ (Definition~\ref{def:sub-presheaf-corestrict}). Then the family
+      $(\varphi(w))_w$, indexed by the generators $w$ of $S$, is a solution of $S$ at $g$
+      (Definition~\ref{def:ranked-cells-solution}).
+    \item[(2)] Assume that $F_A$ is free on $A$ through $\eta_A$ (Definition~\ref{def:free-on}),
+      and let $(Z,f_0,y^0)$ be a universal solution of $S$
+      (Definition~\ref{def:ranked-cells-universal}). Then $Z$ is free on $W$ through the morphism
+      of globular sets $\solmap{f_0}{y^0}\colon W\to\psres\incl Z$ of the solution $y^0$
+      (Definition~\ref{def:solution-map}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:standard-system, lem:pair-or-first, def:free-on, def:ranked-cells-universal,
+    def:solution-map}
+  \leanok
+  (1) Write $y$ for the family $(\varphi(w))_w$. Let $w$ be a generator of dimension $n$. For $n=0$
+  both $\modbdry\varphi(w)$ and the formula are $\modbdzero$. For $n=m+1$ and a label
+  $\varepsilon$, put $u=\modres{\varepsilon_{m,m+1}}w$. The value of $u$ at $g$ and $y$
+  (Definition~\ref{def:standard-system}) is $\stdval{g}{y}(u)=\varphi(u)$: if $u$ lies in $A$, then
+  $\stdval{g}{y}(u)=g(\eta_A(u))=\varphi(u)$ by the hypothesis on $g$, and otherwise
+  $\stdval{g}{y}(u)=y_u=\varphi(u)$ by definition. Since $\varphi$ is a morphism of globular sets,
+  $\varphi(u)=\modres{\varepsilon_{m,m+1}}{\varphi(w)}$. So the formula of $w$ is
+  $\parpair(\src(\varphi(w)),\tgt(\varphi(w)))$, which is $\modbdry\varphi(w)$ by
+  Lemma~\ref{lem:pair-or-first}(2).
+
+  (2) Let $Y$ be a model and $\varphi\colon W\to\psres\incl Y$ a morphism of globular sets. Since
+  $F_A$ is free on $A$, there is exactly one morphism of models $g_A\colon F_A\to Y$ with
+  $\psres\incl{g_A}\circ\eta_A=\varphi|_A$ (Definition~\ref{def:free-on}). By~(1),
+  $(\varphi(w))_w$ is a solution of $S$ at $g_A$, so universality gives exactly one morphism of
+  models $g\colon Z\to Y$ with $g\circ f_0=g_A$ and $g(y^0_w)=\varphi(w)$ for every generator $w$
+  (Definition~\ref{def:ranked-cells-universal}). Then $\psres\incl g\circ\solmap{f_0}{y^0}=\varphi$
+  (Definition~\ref{def:solution-map}): a cell $v$ of $A$ goes to
+  $g(f_0(\eta_A(v)))=g_A(\eta_A(v))=\varphi(v)$, and a cell $v$ outside $A$ to
+  $g(y^0_v)=\varphi(v)$. Let $g'\colon Z\to Y$ be another morphism of models with
+  $\psres\incl{g'}\circ\solmap{f_0}{y^0}=\varphi$. On the cells of $A$ this says
+  $\psres\incl{(g'\circ f_0)}\circ\eta_A=\varphi|_A$, so $g'\circ f_0=g_A$ by the uniqueness in the
+  freeness of $F_A$; outside $A$ it says $g'(y^0_w)=\varphi(w)$. By the uniqueness in the universal
+  property, $g'=g$.
+\end{proof}
+
+\begin{definition}[The empty sub-globular set]
+  \label{def:empty-sub-globular-set}
+  \lean{HomotopyHypothesis.Model.emptySub}
+  \leanok
+  \uses{def:globular-set, def:sub-presheaf}
+  Let $W$ be a globular set. The \emph{empty sub-globular set} $\varnothing_W$ of $W$ is the
+  sub-presheaf of $W$ (Definition~\ref{def:sub-presheaf}) with no element:
+  $\varnothing_W(\D n)=\varnothing$ for every $n\ge0$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:sub-presheaf}
+  \leanok
+  The empty subsets are closed under restriction, so they form a sub-presheaf
+  (Definition~\ref{def:sub-presheaf}).
+\end{proof}
+
+\begin{theorem}[Free models exist]
+  \label{thm:free-on-exists}
+  \lean{HomotopyHypothesis.Model.exists_isFreeOn}
+  \leanok
+  \uses{def:free-on, def:underlying-globular-set, def:globular-set, def:model-cat}
+  Let $\gext E$ be a globular extension and $W$ a globular set. Then there are a model $F$ of
+  $\gext E$ and a morphism of globular sets $\eta\colon W\to\psres\incl F$ such that $F$ is free on
+  $W$ through $\eta$ (Definition~\ref{def:free-on}).
+\end{theorem}
+
+\begin{proof}
+  \uses{def:empty-model, lem:empty-presheaf-initial, def:free-on, def:standard-system,
+    lem:standard-system-natural, thm:ranked-cells-universal, lem:standard-system-free,
+    def:solution-map, def:empty-sub-globular-set}
+  \leanok
+  Let $\varnothing_W$ be the empty sub-globular set of $W$
+  (Definition~\ref{def:empty-sub-globular-set}), $\modempty$ the empty model
+  (Definition~\ref{def:empty-model}), and
+  $\eta_\varnothing\colon\varnothing_W\to\psres\incl\modempty$ the morphism of globular sets with
+  empty components. First, $\modempty$ is free on $\varnothing_W$ through $\eta_\varnothing$
+  (Definition~\ref{def:free-on}). For a model $Y$ and a morphism of globular sets
+  $\varphi\colon\varnothing_W\to\psres\incl Y$ there is exactly one morphism of models
+  $\modempty\to Y$ (Lemma~\ref{lem:empty-presheaf-initial} and
+  Remark~\ref{rem:empty-model-initial}), and it satisfies the equation of the definition, both
+  sides being morphisms out of a globular set with no elements.
+
+  Next, the standard system $S$ of $\varnothing_W\subseteq W$ over $(\modempty,\eta_\varnothing)$
+  (Definition~\ref{def:standard-system}) is natural by
+  Lemma~\ref{lem:standard-system-natural}(2), so it has a universal solution $(Z,f_0,y^0)$ by
+  Theorem~\ref{thm:ranked-cells-universal}. By Lemma~\ref{lem:standard-system-free}(2), $Z$ is free
+  on $W$ through the morphism of globular sets $\solmap{f_0}{y^0}$ of the solution
+  (Definition~\ref{def:solution-map}).
+\end{proof}
+
+\begin{theorem}[The standard presentation, by depth]
+  \label{thm:free-on-relative-complex}
+  \lean{HomotopyHypothesis.Model.exists_standard_presentation}
+  \leanok
+  \uses{def:free-on, def:underlying-globular-set, def:sub-presheaf, def:sub-presheaf-presheaf,
+    def:sub-presheaf-corestrict, def:model-cat, def:rel-cell-complex, def:attaches-exactly,
+    def:depth, def:presheaf-cell}
+  Let $\gext E$ be a globular extension, $W$ a globular set and $A$ a sub-presheaf of $W$, regarded
+  as a globular set (Definition~\ref{def:sub-presheaf-presheaf}). Let $F_A$ be a model of
+  $\gext E$ free on $A$ through a morphism of globular sets $\eta_A\colon A\to\psres\incl{F_A}$, let
+  $F_W$ be a model of $\gext E$ free on $W$ through a morphism of globular sets
+  $\eta_W\colon W\to\psres\incl{F_W}$ (Definition~\ref{def:free-on}), and let
+  $i\colon F_A\to F_W$ be a morphism of models with $\psres\incl i\circ\eta_A=\eta_W|_A$, the
+  composite of $\eta_W$ with the inclusion of $A$ in $W$
+  (Definition~\ref{def:sub-presheaf-corestrict}). Then there is a presentation $P$ of $i$ as a
+  relative cell complex (Definition~\ref{def:rel-cell-complex}) that attaches exactly the cells
+  $(n,\eta_W(w))\in\modcells{F_W}$, indexed by the cells $w\in\modcell Wn\setminus A(\D n)$,
+  $n\ge0$, of $W$ outside $A$, with the stage clauses $R_w$, where $R_w(k)$ holds if and only if
+  $\gsdepth Aw=k$ (Definitions~\ref{def:attaches-exactly} and~\ref{def:depth}).
+\end{theorem}
+
+\begin{proof}
+  \uses{def:standard-system, lem:standard-system-natural, thm:ranked-cells-universal,
+    lem:standard-system-free, def:solution-map, lem:free-on-unique, lem:free-on-lift,
+    thm:ranked-cells-presentation, def:presentation-push, lem:attaches-exactly-transport}
+  \leanok
+  Step 1. Let $S$ be the standard system of $A\subseteq W$ over $(F_A,\eta_A)$
+  (Definition~\ref{def:standard-system}). It is natural
+  (Lemma~\ref{lem:standard-system-natural}(2)), so it has a universal solution $(Z,f_0,y^0)$
+  (Theorem~\ref{thm:ranked-cells-universal}), and $Z$ is free on $W$ through
+  $\eta_Z=\solmap{f_0}{y^0}$ (Lemma~\ref{lem:standard-system-free}(2)). By
+  Definition~\ref{def:solution-map}, $\eta_Z(v)=f_0(\eta_A(v))$ for $v$ in $A$, and
+  $\eta_Z(w)=y^0_w$ for $w$ outside $A$.
+
+  Step 2. By Lemma~\ref{lem:free-on-unique} there is an isomorphism of models $e\colon Z\iso F_W$
+  with $\psres\incl e\circ\eta_Z=\eta_W$.
+
+  Step 3. $i=e\circ f_0$. For a cell $v$ of $A$, $e(f_0(\eta_A(v)))=e(\eta_Z(v))=\eta_W(v)$ by
+  Steps~1 and~2, and $i(\eta_A(v))=\eta_W(v)$ by hypothesis. So
+  $\psres\incl i\circ\eta_A=\psres\incl{(e\circ f_0)}\circ\eta_A$, and $i=e\circ f_0$ by
+  Lemma~\ref{lem:free-on-lift}(3), as $F_A$ is free on $A$.
+
+  Step 4. By Theorem~\ref{thm:ranked-cells-presentation}, $f_0$ has a presentation $P'$ that
+  attaches exactly the cells $(n,y^0_w)$, for the generators $w\in\modcell Wn\setminus A(\D n)$ of
+  $S$, with the stage clauses $R_w$, since $\rgrank w=\gsdepth Aw$. The presentation
+  $P=\modpush e{P'}$ of $e\circ f_0=i$ (Definition~\ref{def:presentation-push}) attaches exactly the
+  cells $e(n,y^0_w)=(n,\eta_W(w))$ with the same stage clauses, by
+  Lemma~\ref{lem:attaches-exactly-transport}(2); here $e(y^0_w)=e(\eta_Z(w))=\eta_W(w)$ by Steps~1
+  and~2.
+\end{proof}
+
+\begin{remark}[Reading the standard presentation]
+  \label{rem:standard-presentation}
+  By Remark~\ref{rem:attaches-exactly}, the presentation of
+  Theorem~\ref{thm:free-on-relative-complex} attaches the generating cell $\eta_W(w)$ of every
+  cell $w$ of $W$ outside $A$ exactly once, at step $\gsdepth Aw$, and no other cell. The step is
+  the depth, not the dimension: a cell outside $A$ whose source and target lie in $A$ is attached at
+  step $0$. The data of the theorem exist: $F_A$ and $F_W$ by Theorem~\ref{thm:free-on-exists},
+  and $i=\gslift{\eta_W|_A}$ is the only morphism of models with
+  $\psres\incl i\circ\eta_A=\eta_W|_A$ (Definition~\ref{def:free-on}). For $A$ empty and $F_A$ the
+  empty model, free on the empty sub-globular set as in the proof of
+  Theorem~\ref{thm:free-on-exists}, the theorem presents the morphism $\modempty\to F_W$, so
+  $F_W$ is a cell complex (Definition~\ref{def:cell-complex}) whose presentation attaches the
+  generating cells of the $n$-cells of $W$ at step $n$ (Remark~\ref{rem:depth}). The
+  formalization does not state this case separately.
+\end{remark}
+
+\begin{definition}[The cells of a table as a morphism of globular sets]
+  \label{def:table-cell-hom}
+  \lean{HomotopyHypothesis.Model.tableCellHom}
+  \leanok
+  \uses{def:table-cell-map, def:table-globular-set, def:underlying-globular-set,
+    def:representable-model, def:cocone, def:table-diagram}
+  Let $\gext E$ be a globular extension, $T$ a table and $c$ a cocone under
+  $\incl\circ\diag T$ with vertex $Z$ and legs $c_X$. The morphism of globular sets
+  $\tblcell c\colon\gs T\to\psres\incl{\yon(Z)}$, from the globular set of $T$
+  (Definition~\ref{def:table-globular-set}) to the underlying globular set of the representable
+  model $\yon(Z)$ (Definition~\ref{def:representable-model}), has at $\D n$ the component
+  \[
+    \tblcell c\colon\gs T_n\to\Cells{\gext E}nZ=\yon(Z)(\incl(\D n)),\qquad
+    \thzcl Xy\mapsto c_X\circ\incl(y),
+  \]
+  the map of Definition~\ref{def:table-cell-map}.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:table-cell-map-restrict, def:representable}
+  \leanok
+  The components commute with restriction: for a morphism of globes $f\colon\D m\to\D n$ and
+  $x\in\gs T_n$, $\tblcell c(\gs T(f)(x))=\tblcell c(x)\circ\incl(f)$ by
+  Lemma~\ref{lem:table-cell-map-restrict}, and the right side is the restriction of $\tblcell c(x)$
+  along $\incl(f)$ in $\yon(Z)$ (Definition~\ref{def:representable}).
+\end{proof}
+
+\begin{theorem}[The representable model of a globular sum is free]
+  \label{thm:representable-free}
+  \lean{HomotopyHypothesis.Model.isFreeOn_yonedaModel}
+  \leanok
+  \uses{def:free-on, def:table-cell-hom, def:table-globular-set, def:representable-model,
+    def:colimit, def:cocone, def:table-diagram}
+  Let $\gext E$ be a globular extension, $T$ a table and $c$ a colimit cocone under
+  $\incl\circ\diag T\colon\Zig{\width(T)}\to\gext E$ with vertex $Z$
+  (Definition~\ref{def:colimit}). Then the representable model $\yon(Z)$ is free on the globular
+  set $\gs T$ of $T$ through $\tblcell c\colon\gs T\to\psres\incl{\yon(Z)}$
+  (Definitions~\ref{def:free-on} and~\ref{def:table-cell-hom}).
+\end{theorem}
+
+\begin{proof}
+  \uses{def:compatible-family, def:table-globular-set, lem:globe-laws, lem:table-cell-path,
+    def:model,
+    def:amalgamation, lem:amalgamation-leg, def:yoneda-maps, def:table-cell-hom,
+    lem:sends-to-limit-ext, lem:yoneda, cor:yoneda-ext}
+  \leanok
+  Let $Y$ be a model of $\gext E$ and $\varphi\colon\gs T\to\psres\incl Y$ a morphism of globular
+  sets.
+
+  Step 1. For every vertex $X$ of $\Zig{\width(T)}$ put
+  $s_X=\varphi(\thzcl X{\id_{T(X)}})\in Y(\incl(\D{T(X)}))$. The family $s$ is compatible
+  (Definition~\ref{def:compatible-family}): for a morphism $p\colon X\to X'$ of
+  $\Zig{\width(T)}$,
+  \[
+    \modres{\diag T(p)}{s_{X'}}=\varphi\bigl(\gs T(\diag T(p))\thzcl{X'}{\id}\bigr)
+      =\varphi(\thzcl{X'}{\diag T(p)})=\varphi(\thzcl X{\id})=s_X,
+  \]
+  since $\varphi$ is a morphism of globular sets, by Definition~\ref{def:table-globular-set} and the
+  unit laws of Lemma~\ref{lem:globe-laws}, and by Lemma~\ref{lem:table-cell-path} applied to
+  $y=\id_{T(X)}$.
+
+  Step 2. Since $Y$ is a model, it sends the colimit cocone $c$ to a limit
+  (Definition~\ref{def:model}); let $x=\amal cs\in Y(Z)$ be the amalgamation of $s$
+  (Definition~\ref{def:amalgamation}), so that $\modres{c_X}x=s_X$ for every vertex $X$
+  (Lemma~\ref{lem:amalgamation-leg}). The morphism $\yelt x\colon\yon(Z)\to Y$ named by $x$
+  (Definition~\ref{def:yoneda-maps}) satisfies, for every cell $\thzcl Xy$ of $T$,
+  \[
+    \yelt x\bigl(\tblcell c\thzcl Xy\bigr)=\modres{(c_X\circ\incl(y))}x
+      =\modres y{(\modres{c_X}x)}=\modres y{s_X}=\varphi\bigl(\gs T(y)\thzcl X{\id}\bigr)
+      =\varphi(\thzcl Xy),
+  \]
+  using that $\varphi$ is a morphism of globular sets, Definition~\ref{def:table-globular-set} and
+  Lemma~\ref{lem:globe-laws}. So $\psres\incl{\yelt x}\circ\tblcell c=\varphi$
+  (Definition~\ref{def:table-cell-hom}).
+
+  Step 3. Let $g'\colon\yon(Z)\to Y$ be a morphism of models with
+  $\psres\incl{g'}\circ\tblcell c=\varphi$. For every vertex $X$, the naturality of $g'$ gives
+  $\modres{c_X}{g'(\id_Z)}=g'(c_X)=g'(\tblcell c\thzcl X{\id})=\varphi(\thzcl X{\id})=s_X
+  =\modres{c_X}x$, since $c_X=c_X\circ\incl(\id)$. So $g'(\id_Z)=x$ by
+  Lemma~\ref{lem:sends-to-limit-ext}, and $x$ is the value of $\yelt x$ at $\id_Z$
+  (Lemma~\ref{lem:yoneda}). By Corollary~\ref{cor:yoneda-ext}, $g'=\yelt x$.
+\end{proof}
+
+\begin{remark}[Standard presentations of representables]
+  \label{rem:representable-free}
+  The vertex $Z$ of Theorem~\ref{thm:representable-free} is a globular sum of $T$
+  (Definition~\ref{def:globular-sum}). With Theorem~\ref{thm:free-on-relative-complex}, the theorem
+  presents the representable model of a globular sum relative to a sub-globular set $A$ of the
+  globular set of its table: for a model $F_A$ free on $A$ through $\eta_A$ and the morphism of
+  models $i\colon F_A\to\yon(Z)$ with $\psres\incl i\circ\eta_A=\tblcell c|_A$, the morphism $i$ is
+  a relative cell complex that attaches the cells $c_X\circ\incl(y)$, for the cells $\thzcl Xy$ of
+  $T$ outside $A$, at the steps given by their depths relative to $A$.
+\end{remark}

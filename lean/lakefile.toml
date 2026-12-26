@@ -1,0 +1,6 @@
+name = "homotopy-hypothesis"
+version = "0.1.0"
+defaultTargets = ["HomotopyHypothesis"]
+
+[[lean_lib]]
+name = "HomotopyHypothesis"

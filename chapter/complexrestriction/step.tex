@@ -1,0 +1,357 @@
+% Lean: HomotopyHypothesis/ComplexRestriction/{StepRestrict,StepRestrictCells,StepFree}.lean.
+\section{One filling step}
+\label{sec:filling-step}
+
+Throughout this section $F\colon\gext C\to\gext C'$ is a morphism of globular extensions
+that adjoins exactly the fillers of filler data $K=(I,p,h)\in\Fill(F)$
+(Definition~\ref{def:is-filling-by}), with $p_j$ of dimension $n_j$ at the object $S_j$ of
+$\gext C$, and the notation of Section~\ref{sec:operation-tower} is in force. The section
+proves the two restriction theorems for one filling step. Restriction along $F$ carries an
+attachment of cells to a model of $\gext C'$ to a relative cell complex of models of
+$\gext C$ that attaches the same cells and, for every new element $w$ at an object $F(S_j)$,
+the cell $\modres{h_j}w$ (Theorem~\ref{thm:restriction-step}). The unit of a free model of
+$\gext C'$ along $F$ is a relative cell complex that attaches the cells $\modres{h_j}w$ for
+all elements $w$ (Theorem~\ref{thm:free-step}). Both theorems assume that attaching cells to
+models of $\gext C$ is injective at the objects $S_j$.
+
+Both proofs realize the morphism in question as the unit of an operation model. For an
+attachment $i\colon X\to X''$ of the cells of $L$, the operation base is the restriction
+$\psres FX$, in which every element at $S_j$ already carries the value given by the filler
+$h_j$, with the cells of $L$ to attach (Definition~\ref{def:restriction-base}); its operation
+model is an attachment of the cells of $L$ to $X$
+(Theorem~\ref{thm:restriction-step-attachment}), hence isomorphic to $i$. For a free model,
+the operation base is the model itself with nothing given (Definition~\ref{def:free-base}),
+and the unit of its operation model is a free model (Lemma~\ref{lem:operation-model-free}).
+In both cases the operation complex, moved along the isomorphism, is the presentation, and
+its attached cells are counted by the new elements of the stages of the operation tower
+(Lemma~\ref{lem:new-elements}).
+
+\begin{definition}[The restriction base]
+  \label{def:restriction-base}
+  \lean{HomotopyHypothesis.Model.restrictBase}
+  \leanok
+  \uses{def:operation-base, def:filler-operations, def:restrict-model, def:cell-data-restrict,
+    def:filler-data}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions,
+  $K=(I,p,h)\in\Fill(F)$ with $p_j$ at $S_j$, $X$ a model of $\gext C'$ and $L$ cell data
+  on $X$. The \emph{restriction base} $\resbase XL$ of $X$ and $L$ is the operation base for
+  $K$ with base $\psres FX$, in which every element $w\in(\psres FX)(S_j)=X(F(S_j))$ carries
+  the given value $\ops{\fillops X}j(w)=\modres{h_j}w$ of the operation of the fillers
+  (Definition~\ref{def:filler-operations}), so that $O_j=(\psres FX)(S_j)$, and whose extra
+  cell data are the restriction $\psres FL$ of $L$ (Definition~\ref{def:cell-data-restrict}).
+\end{definition}
+
+\begin{proof}
+  \uses{lem:operations-boundary}
+  \leanok
+  The given values have the boundaries Definition~\ref{def:operation-base} asks for:
+  $\modbdry{(\ops{\fillops X}j(w))}=\pbd{p_j}w$ by Lemma~\ref{lem:operations-boundary}.
+\end{proof}
+
+\begin{definition}[The inclusion into the operation model of the restriction base]
+  \label{def:restriction-step-inclusion}
+  \lean{HomotopyHypothesis.Model.restrictIncl, HomotopyHypothesis.Model.restrictCellTop}
+  \leanok
+  \uses{def:is-filling-by, def:restriction-base, def:operation-tower, def:operation-model,
+    def:operation-model-unit, def:restrict-model, def:cell-to-restrict, def:filler-data}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions that adjoins exactly
+  the fillers of filler data $K=(I,p,h)\in\Fill(F)$, with $p_j$ at $S_j$, let $X$ be a model
+  of $\gext C'$ and $L$ cell data on $X$ with set $A$, and suppose that every step of the
+  operation tower of $\resbase XL$ is injective at every $S_j$. Write $B=\resbase XL$.
+  \begin{enumerate}
+    \item[(1)] The \emph{inclusion} $\resincl XL\colon X\to\opmodel B$ is the morphism of
+      models of $\gext C'$ with $\psres F{\resincl XL}=\opunit B$, chosen once.
+    \item[(2)] For $a\in A$, the \emph{attached cell} $c'_a\in\modcell{\opmodel B}{\dim a}$ is
+      the extra cell $\opextra a$ of $\psres F{\opmodel B}$
+      (Definition~\ref{def:operation-model-unit}) read as a cell of $\opmodel B$
+      (Definition~\ref{def:cell-to-restrict}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:operation-model-unit-ops, thm:filling-model-morphisms}
+  \leanok
+  A morphism as in~(1) exists. Every element $w$ of the base at $S_j$ carries the given
+  value $\ops{\fillops X}j(w)$, and the unit carries given values to the operations of the
+  fillers (Lemma~\ref{lem:operation-model-unit-ops}), so
+  $\opunit B(\ops{\fillops X}j(w))=\ops{\fillops{\opmodel B}}j(\opunit B(w))$: the unit
+  $\opunit B\colon\psres FX\to\psres F{\opmodel B}$ commutes with the operations of the
+  fillers. By Theorem~\ref{thm:filling-model-morphisms} it is $\psres F\alpha$ for exactly
+  one morphism of models $\alpha\colon X\to\opmodel B$; the formalization chooses it and
+  records $\psres F{\resincl XL}=\opunit B$ as a separate equation.
+\end{proof}
+
+\begin{theorem}[The operation model of the restriction base is an attachment]
+  \label{thm:restriction-step-attachment}
+  \lean{HomotopyHypothesis.Model.isAttachment_restrictIncl}
+  \leanok
+  \uses{def:is-filling-by, def:restriction-base, def:operation-tower,
+    def:restriction-step-inclusion, def:is-attachment, def:filler-data, def:operation-model}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions that adjoins exactly
+  the fillers of filler data $K=(I,p,h)\in\Fill(F)$, with $p_j$ at $S_j$, let $X$ be a model
+  of $\gext C'$ and $L$ cell data on $X$ with set $A$, and suppose that every step of the
+  operation tower of $\resbase XL$ is injective at every $S_j$. Then the inclusion
+  $\resincl XL\colon X\to\opmodel{\resbase XL}$ attaches the cells $(c'_a)_{a\in A}$ to $X$
+  along $L$.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:operation-tower-complex, def:is-attachment, lem:presheaf-bdry-of-map,
+    lem:presheaf-bdry-map-comp, def:chain-cocone, lem:cell-to-restrict-map,
+    lem:bdry-to-restrict-bdry, thm:operation-model-universal,
+    lem:restrict-commutes-operations, lem:restrict-faithful, lem:filling-bijective,
+    lem:cell-of-restrict-map, lem:cell-to-restrict-inv}
+  \leanok
+  Write $B=\resbase XL$, with operation tower $(\opstage Zm,i_m)_m$, colimit legs
+  $\lambda_m$ and attached cells $c_a$, so that
+  $\psres F{\resincl XL}=\opunit B=\opiso B^{-1}\circ\lambda_0$.
+
+  First, the boundaries. Read in $\psres F{\opmodel B}$, the cell $c'_a$ is
+  $\opextra a=\opiso B^{-1}(\lambda_1(c_a))$. The cell $c_a$ is attached at step $0$ along
+  the boundary datum $\beta_a$ of $L$, read in $\psres FX$
+  (Lemma~\ref{lem:operation-tower-complex} and Definition~\ref{def:is-attachment}), so by
+  Lemmas~\ref{lem:presheaf-bdry-of-map} and~\ref{lem:presheaf-bdry-map-comp} and the cocone
+  equation $\lambda_1\circ i_0=\lambda_0$ (Definition~\ref{def:chain-cocone}), the boundary
+  of $\opextra a$ is $(\opiso B^{-1}\circ\lambda_0)(\beta_a)=(\psres F{\resincl XL})(\beta_a)$,
+  which is $\resincl XL(\beta_a)$ read in $\psres F{\opmodel B}$
+  (Lemma~\ref{lem:cell-to-restrict-map}(2)). By Lemma~\ref{lem:bdry-to-restrict-bdry}(3),
+  the boundary of $c'_a$ in $\opmodel B$ is $\resincl XL(\beta_a)$, which is condition~(1) of
+  Definition~\ref{def:is-attachment}.
+
+  Next, the universal property. Let $Y$ be a model of $\gext C'$, $g\colon X\to Y$ a morphism
+  of models and $y_a\in\modcell Y{\dim a}$ cells with $\modbdry y_a=g(\beta_a)$. Read in
+  $\psres FY$, the $y_a$ have the boundaries $(\psres Fg)(\beta_a)$
+  (Lemma~\ref{lem:cell-to-restrict-map}(3)), and $\psres Fg$ carries the given values
+  $\ops{\fillops X}j(w)$ to $\ops{\fillops Y}j(\psres Fg(w))$
+  (Lemma~\ref{lem:restrict-commutes-operations}). Theorem~\ref{thm:operation-model-universal}
+  gives exactly one morphism $u\colon\opmodel B\to Y$ with $\psres Fu\circ\opunit B=\psres Fg$
+  and $(\psres Fu)(\opextra a)=y_a$. The first equation says
+  $\psres F{(u\circ\resincl XL)}=\psres Fg$, hence $u\circ\resincl XL=g$, since $F$ is surjective on
+  objects (Lemma~\ref{lem:filling-bijective}) and restriction along $F$ is faithful
+  (Lemma~\ref{lem:restrict-faithful}). The second says $u(c'_a)=y_a$, by
+  Lemmas~\ref{lem:cell-of-restrict-map} and~\ref{lem:cell-to-restrict-inv}. A morphism $u'$
+  with $u'\circ\resincl XL=g$ and $u'(c'_a)=y_a$ satisfies the two equations of
+  Theorem~\ref{thm:operation-model-universal}, by the same lemmas, so $u'=u$.
+\end{proof}
+
+\begin{definition}[The index set of an attachment along one filling step]
+  \label{def:restriction-step-index}
+  \lean{HomotopyHypothesis.Model.attachRestrictIdx, HomotopyHypothesis.Model.attachRestrictCell,
+    HomotopyHypothesis.Model.attachRestrictStage}
+  \leanok
+  \uses{def:filler-data, def:cell-data, def:restrict-model, def:cell-to-restrict,
+    def:filler-operations, def:presheaf-cell, def:rel-cell-complex, def:in-stage}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions,
+  $K=(I,p,h)\in\Fill(F)$ with $p_j$ of dimension $n_j$ at $S_j$, $i\colon X\to X''$ a morphism
+  of models of $\gext C'$, $L$ cell data on $X$ with set $A$ and dimensions $\dim a$, and
+  $c_a\in\modcell{X''}{\dim a}$, for $a\in A$, cells.
+  \begin{enumerate}
+    \item[(1)] The \emph{index set} of the restriction of $i$ along $L$ for $K$ is the disjoint
+      union of $A$ and the set of pairs $(j,w)$ of an index $j\in I$ and an element
+      $w\in X''(F(S_j))$ that is not $i(x)$ for any $x\in X(F(S_j))$.
+    \item[(2)] The \emph{cell} of an index is the cell $c_a$ read in $\psres F{X''}$
+      (Definition~\ref{def:cell-to-restrict}), of dimension $\dim a$, for $a\in A$, and the
+      $(n_j+1)$-cell $\ops{\fillops{X''}}j(w)=\modres{h_j}w$ of $\psres F{X''}$
+      (Definition~\ref{def:filler-operations}) for a pair $(j,w)$.
+    \item[(3)] For a presentation $Q$ of $\psres Fi$ as a relative cell complex, the
+      \emph{stage clause} of $a\in A$ at $n$ says that $n=0$, and that of $(j,w)$ at $n$ says
+      that $w\in(\psres F{X''})(S_j)$ lies in stage $n$ of $Q$
+      (Definition~\ref{def:in-stage}).
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Restriction of an attachment along one filling step]
+  \label{thm:restriction-step}
+  \lean{HomotopyHypothesis.Model.restrict_attachment}
+  \leanok
+  \uses{def:filler-data, def:is-filling-by, def:attach-injective, def:is-attachment,
+    def:restrict-model, def:rel-cell-complex, def:attaches-exactly,
+    def:restriction-step-index}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions that adjoins exactly
+  the fillers of filler data $K=(I,p,h)\in\Fill(F)$ (Definition~\ref{def:is-filling-by}),
+  where $p_j$ is at $S_j$, such that attaching cells to models of $\gext C$ is injective at
+  $S_j$ for every $j\in I$ (Definition~\ref{def:attach-injective}). Let $i\colon X\to X''$ be
+  a morphism of models of $\gext C'$ that attaches cells $(c_a)_{a\in A}$ to $X$ along cell
+  data $L$ (Definition~\ref{def:is-attachment}). Then the restriction
+  $\psres Fi\colon\psres FX\to\psres F{X''}$ has a presentation $Q$ as a relative cell complex
+  of models of $\gext C$ that attaches exactly the cells of the indices of the index set of the
+  restriction of $i$ along $L$ for $K$, with their stage clauses for $Q$
+  (Definitions~\ref{def:restriction-step-index} and~\ref{def:attaches-exactly}).
+\end{theorem}
+
+\begin{proof}
+  \uses{def:restriction-base, def:restriction-step-index, lem:operation-tower-injective,
+    thm:restriction-step-attachment, lem:attachment-unique, def:operation-tower-complex,
+    def:presentation-push, def:presentation-index, thm:model-chain-colimit, lem:new-elements,
+    def:new-elements, lem:cell-to-restrict-map, lem:cell-to-restrict-inv,
+    def:restriction-step-inclusion, def:stage-operations, def:colimit-operations,
+    thm:filling-model-objects, lem:restrict-commutes-operations}
+  \leanok
+  Let $B=\resbase XL$, with operation tower $(\opstage Zm,i_m)_m$, colimit legs $\lambda_m$
+  and attached cells $c_{j,w}$. First, the steps of the tower are injective at every $S_j$
+  (Lemma~\ref{lem:operation-tower-injective}), so the operation model and the inclusion
+  $\resincl XL$ are defined, and $\resincl XL$ attaches the cells $c'_a$ along $L$
+  (Theorem~\ref{thm:restriction-step-attachment}). By Lemma~\ref{lem:attachment-unique} there
+  is an isomorphism $\alpha\colon\opmodel B\iso X''$ with $\alpha\circ\resincl XL=i$ and
+  $\alpha(c'_a)=c_a$. Let $e'=\psres F\alpha\circ\opiso B^{-1}\colon\opstage Z\infty
+  \iso\psres F{X''}$; then $e'\circ\lambda_0=\psres F\alpha\circ\opunit B
+  =\psres F{(\alpha\circ\resincl XL)}=\psres Fi$. The presentation $Q$ is the operation complex
+  of $B$ (Definition~\ref{def:operation-tower-complex}) pushed along $e'$
+  (Definition~\ref{def:presentation-push}), read as a presentation of $\psres Fi$.
+
+  Next, its indices (Definition~\ref{def:presentation-index}). The base $\psres FX$ has no
+  element without a given value, so the cells attached at step $0$ are the $c_a$, and those
+  attached at step $m+1$ are the $c_{j,w}$ for the new elements $w$ of stage $m+1$ at $S_j$
+  (Definition~\ref{def:new-elements}). Send $(0,a)$ to $a$, and the index of $c_{j,w}$ at step
+  $m+1$ to $(j,e'(\lambda_{m+1}(w)))$. The element $e'(\lambda_{m+1}(w))$ is not of the form
+  $i(x)=e'(\lambda_0(x))$, because a new element is never sent to the image of $\lambda_0$
+  (Lemma~\ref{lem:new-elements}(1), for the colimit legs $\lambda_m$, which form a colimit
+  cocone in the category of models by Theorem~\ref{thm:model-chain-colimit}, the steps being
+  injective at $S_j$). The map is a bijection onto the index set of the restriction of $i$ along
+  $L$ for $K$ (Definition~\ref{def:restriction-step-index}(1)): on the indices of step $0$ trivially, and on the others by
+  Lemma~\ref{lem:new-elements}(2) and~(3), since an element of $X''(F(S_j))$ not of the form
+  $i(x)$ corresponds under $e'$ to an element of $\opstage Z\infty(S_j)$ not in the image of
+  $\lambda_0$.
+
+  Finally, the cells and the stage clauses. The cell of $(0,a)$ is
+  $e'(\lambda_1(c_a))=(\psres F\alpha)(\opextra a)$; the extra cell $\opextra a$ is $c'_a$ read
+  in $\psres F{\opmodel B}$ (Definition~\ref{def:restriction-step-inclusion} and
+  Lemma~\ref{lem:cell-to-restrict-inv}), so this is $\alpha(c'_a)=c_a$ read in
+  $\psres F{X''}$ (Lemma~\ref{lem:cell-to-restrict-map}(1)), attached at step $0$.
+  The cell $c_{j,w}$ attached at step $m+1$ is the operation value $\opsat{m+1}j(w)$
+  (Definition~\ref{def:stage-operations}), so
+  $\lambda_{m+2}(c_{j,w})=\opsat\infty j(\lambda_{m+1}(w))$
+  (Definition~\ref{def:colimit-operations}); the inverse $\opiso B^{-1}$ carries it to
+  $\ops{\fillops{\opmodel B}}j(\opiso B^{-1}(\lambda_{m+1}(w)))$
+  (Theorem~\ref{thm:filling-model-objects}), and $\psres F\alpha$ carries that to
+  $\ops{\fillops{X''}}j(e'(\lambda_{m+1}(w)))$ (Lemma~\ref{lem:restrict-commutes-operations}).
+  The element $e'(\lambda_{m+1}(w))$ is the image of $w$ under the leg of $Q$ at $m+1$, so it
+  lies in stage $m+1$ of $Q$.
+\end{proof}
+
+\begin{definition}[The free base]
+  \label{def:free-base}
+  \lean{HomotopyHypothesis.Model.freeBase}
+  \leanok
+  \uses{def:operation-base, def:cell-data-empty-sum-cells, def:filler-data, def:model-cat}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions,
+  $K=(I,p,h)\in\Fill(F)$ with $p_j$ at $S_j$, and $X$ a model of $\gext C$. The \emph{free
+  base} $\freebase X$ of $X$ is the operation base for $K$ with base $X$, with $O_j=\emptyset$
+  for every $j\in I$, and with the empty cell data on $X$ as extra cell data
+  (Definition~\ref{def:cell-data-empty-sum-cells}).
+\end{definition}
+
+\begin{lemma}[The operation model of the free base is a free model]
+  \label{lem:operation-model-free}
+  \lean{HomotopyHypothesis.Model.isFreeModel_opUnit}
+  \leanok
+  \uses{def:is-filling-by, def:free-base, def:operation-tower, def:operation-model,
+    def:operation-model-unit, def:free-model, def:filler-data}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions that adjoins exactly
+  the fillers of filler data $K=(I,p,h)\in\Fill(F)$, with $p_j$ at $S_j$, let $X$ be a model
+  of $\gext C$, and suppose that every step of the operation tower of $\freebase X$ is
+  injective at every $S_j$. Then the unit
+  $\opunit{\freebase X}\colon X\to\psres F{\opmodel{\freebase X}}$ exhibits
+  $\opmodel{\freebase X}$ as a free model of $\gext C'$ on $X$ along $F$
+  (Definition~\ref{def:free-model}).
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:operation-model-universal, def:free-model}
+  \leanok
+  Let $W$ be a model of $\gext C'$ and $f\colon X\to\psres FW$ a morphism of models. The free
+  base has no given values and no extra cells, so the hypotheses of
+  Theorem~\ref{thm:operation-model-universal} on $f$ are empty, and the theorem gives exactly
+  one morphism $u\colon\opmodel{\freebase X}\to W$ with
+  $\psres Fu\circ\opunit{\freebase X}=f$, which is the condition of
+  Definition~\ref{def:free-model}.
+\end{proof}
+
+\begin{definition}[The index set of a free model along one filling step]
+  \label{def:free-step-index}
+  \lean{HomotopyHypothesis.Model.freeStepIdx, HomotopyHypothesis.Model.freeStepCell,
+    HomotopyHypothesis.Model.freeStepStage}
+  \leanok
+  \uses{def:filler-data, def:restrict-model, def:filler-operations, def:presheaf-cell,
+    def:rel-cell-complex, def:in-stage}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions,
+  $K=(I,p,h)\in\Fill(F)$ with $p_j$ of dimension $n_j$ at $S_j$, and $Z$ a model of $\gext C'$.
+  \begin{enumerate}
+    \item[(1)] The \emph{index set} of $Z$ for $K$ is the set of pairs $(j,w)$ of an index
+      $j\in I$ and an element $w\in Z(F(S_j))$.
+    \item[(2)] The \emph{cell} of $(j,w)$ is the $(n_j+1)$-cell
+      $\ops{\fillops Z}j(w)=\modres{h_j}w$ of $\psres FZ$
+      (Definition~\ref{def:filler-operations}).
+    \item[(3)] For a model $X$ of $\gext C$, a morphism of models $\eta\colon X\to\psres FZ$ and
+      a presentation $Q$ of $\eta$ as a relative cell complex, the \emph{stage clause} of
+      $(j,w)$ at $n$ says that $w\in(\psres FZ)(S_j)$ lies in stage $n$ of $Q$
+      (Definition~\ref{def:in-stage}).
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[The unit of a free model along one filling step]
+  \label{thm:free-step}
+  \lean{HomotopyHypothesis.Model.free_unit_step}
+  \leanok
+  \uses{def:filler-data, def:is-filling-by, def:attach-injective, def:free-model,
+    def:restrict-model, def:rel-cell-complex, def:attaches-exactly, def:free-step-index}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions that adjoins exactly
+  the fillers of filler data $K=(I,p,h)\in\Fill(F)$ (Definition~\ref{def:is-filling-by}),
+  where $p_j$ is at $S_j$, such that attaching cells to models of $\gext C$ is injective at
+  $S_j$ for every $j\in I$ (Definition~\ref{def:attach-injective}). Let $X$ be a model of
+  $\gext C$, $Z$ a model of $\gext C'$, and $\eta\colon X\to\psres FZ$ a morphism of models that
+  exhibits $Z$ as a free model of $\gext C'$ on $X$ along $F$ (Definition~\ref{def:free-model}).
+  Then $\eta$ has a presentation $Q$ as a relative cell complex of models of $\gext C$ that
+  attaches exactly the cells of the indices of the index set of $Z$ for $K$, with their stage
+  clauses for $Q$ (Definitions~\ref{def:free-step-index} and~\ref{def:attaches-exactly}).
+\end{theorem}
+
+\begin{proof}
+  \uses{def:free-base, def:free-step-index, lem:operation-tower-injective,
+    lem:operation-model-free,
+    lem:free-model-unique, def:operation-tower-complex, def:presentation-push,
+    def:presentation-index, thm:model-chain-colimit, lem:model-chain-injective, lem:new-elements,
+    def:stage-operations, def:colimit-operations, thm:filling-model-objects,
+    lem:restrict-commutes-operations}
+  \leanok
+  Let $B=\freebase X$, with operation tower $(\opstage Zm,i_m)_m$, colimit legs $\lambda_m$
+  and attached cells $c_{j,w}$. The steps of the tower are injective at every $S_j$
+  (Lemma~\ref{lem:operation-tower-injective}), so $\opunit B$ exhibits $\opmodel B$ as a
+  free model on $X$ (Lemma~\ref{lem:operation-model-free}), and by
+  Lemma~\ref{lem:free-model-unique} there is an isomorphism $\alpha\colon\opmodel B\iso Z$
+  with $\psres F\alpha\circ\opunit B=\eta$. Let
+  $e'=\psres F\alpha\circ\opiso B^{-1}$, so that $e'\circ\lambda_0=\eta$, and let $Q$ be
+  the operation complex of $B$ pushed along $e'$
+  (Definitions~\ref{def:operation-tower-complex} and~\ref{def:presentation-push}).
+
+  Its indices (Definition~\ref{def:presentation-index}): nothing is given in the free base,
+  so the cells attached at step $0$ are the $c_{j,w}$ for all $w\in X(S_j)$, and those
+  attached at step $m+1$ the $c_{j,w}$ for the new elements $w$ of stage $m+1$ at $S_j$. Send
+  the index of $c_{j,w}$ at step $m$ to $(j,e'(\lambda_m(w)))$. This is a bijection onto the
+  index set of $Z$ for $K$, the pairs $(j,y)$ with $y\in Z(F(S_j))$
+  (Definition~\ref{def:free-step-index}(1)): the legs $\lambda_m$ form a colimit cocone in the
+  category of models (Theorem~\ref{thm:model-chain-colimit}), so the leg $\lambda_0$ is
+  injective at $S_j$ (Lemma~\ref{lem:model-chain-injective}), the new elements are carried
+  injectively to elements outside the image of $\lambda_0$, and every such element is reached
+  (Lemma~\ref{lem:new-elements}).
+
+  The cells and the stage clauses: $c_{j,w}$, attached at step $m$, is the operation value
+  $\opsat mj(w)$ (Definition~\ref{def:stage-operations}), so its image in $\psres FZ$ is
+  $\psres F\alpha(\opiso B^{-1}(\opsat\infty j(\lambda_m(w))))
+  =\ops{\fillops Z}j(e'(\lambda_m(w)))$ (Definition~\ref{def:colimit-operations},
+  Theorem~\ref{thm:filling-model-objects} and Lemma~\ref{lem:restrict-commutes-operations});
+  and $e'(\lambda_m(w))$, the image of $w$ under the leg of $Q$ at $m$, lies in stage $m$ of
+  $Q$.
+\end{proof}
+
+\begin{remark}[The two index sets of one step]
+  \label{rem:filling-step-index}
+  The index sets of Definitions~\ref{def:restriction-step-index}
+  and~\ref{def:free-step-index}, with their cells, are those of the generator system of $K$
+  (Definition~\ref{def:generator-system}), in the sense of Definitions~\ref{def:attachment-index}
+  and~\ref{def:free-index} below, whose generators are the indices $j\in I$ with arity $S_j$
+  and cell $h_j$. Theorem~\ref{thm:restriction-step} is slightly stronger than restriction of
+  attachments with that generator system (Definition~\ref{def:restricts-attachments}): it
+  attaches the cells of $L$ at step $0$, where Definition~\ref{def:attachment-index} asks
+  nothing of them.
+\end{remark}

@@ -1,0 +1,205 @@
+% Lean: HomotopyHypothesis/Supports/SupportTerms.lean.
+\section{Supports and terms}
+\label{sec:supports-terms}
+
+Throughout this section $\Theta$ is a globular completion and $F\colon\Theta\to\gext D$ is a
+morphism of globular extensions with a presentation $P$ as a relative cellular morphism, whose
+generators $g$ have arities $\arity g$ and cells $\genfill g$; so $F$ is relative cellular, and
+$\gext D$ is cellular over $\Theta$ and cellular (Definitions~\ref{def:is-rel-cellular},
+\ref{def:cellular-over} and~\ref{def:cellular}). As in Section~\ref{sec:normal-form-cell-terms},
+$(T_g,c^g)_g$ is a family of globular sum structures, one on the arity $\arity g$ of each
+generator $g$ of the tower of $P$, with $m_g=\width(T_g)$.
+As in Section~\ref{sec:supports-submodels}, $Q$ is a presentation of a morphism of models
+$i\colon X\to Y$ of $\gext D$ as a relative cell complex, with index set $\modidx Q$ and attached
+cells $z_s$, so that $\modcellof Qs=(\dim_n a,z_s)$ for $s=(n,a)$. The support of a $k$-cell $y$
+of $Y$ is its support $\supp Qy$ as an element of $Y(\incl(\D k))$ (Definition~\ref{def:support}).
+
+The section compares the support of a cell with the attached leaves of its terms. The attached
+leaves of a term $t$ of $Q$ (Definition~\ref{def:cell-term}) form the set
+$\attleaves t\subseteq\modidx Q$ of the indices $s$ whose attached leaves $\sigleaf s$ occur in
+$t$ (Definition~\ref{def:term-attached-leaves}). For every term $t$ with the value $y$, reduced or
+not, the support of $y$ contains $\attleaves t$ and is contained in every closed set that contains
+$\attleaves t$ (Theorem~\ref{thm:support-terms}). Since the support is closed
+(Theorem~\ref{thm:supports}(1)), it is the least closed set containing $\attleaves t$. So $y$ lies
+in the subcomplex $\subon YS$ on a closed set $S$ exactly when $S$ contains the attached leaves of
+$t$ (Corollary~\ref{cor:subcomplex-terms}). Over the completion $\Theta$ every cell of $Y$ is the
+value of a reduced term (Theorem~\ref{thm:cell-terms}), so both results apply to every cell of
+$Y$. The proof of the theorem is an induction on the term along the rules that compute the
+support: at an old cell (Lemma~\ref{lem:support-restrict}), at an attached cell
+(Theorem~\ref{thm:support-attached}), at a generated cell (Theorem~\ref{thm:support-generated})
+and at a globular sum (Theorem~\ref{thm:support-amalgam}). The last rule involves the components
+of an element at all the vertices of a zigzag graph, while a node has children at the long vertices
+only; at a short vertex, the component is a face of a long component.
+
+The support is defined from $Q$ alone (Remark~\ref{rem:support-independent}), while the terms and
+their attached leaves depend on $P$ and on the globular sum structures as well. The two results
+hold for every presentation $P$, every family of structures and every term of the cell. The
+support is in general larger than the set of the attached leaves of a term
+(Remark~\ref{rem:support-terms}).
+
+\begin{definition}[Attached leaves of a term]
+  \label{def:term-attached-leaves}
+  \lean{HomotopyHypothesis.Model.CellTerm.attachedLeaves}
+  \leanok
+  \uses{def:rel-cellular, def:tower-generator, def:presentation-generators,
+    def:globular-sum-structure, def:rel-cell-complex, def:presentation-index, def:cell-term}
+  Let $\Theta$ and $\gext D$ be globular extensions, $F\colon\Theta\to\gext D$ a morphism of
+  globular extensions with a presentation $P$ as a relative cellular morphism
+  (Definition~\ref{def:rel-cellular}), with generators $g$, those of the tower of $P$
+  (Definitions~\ref{def:tower-generator} and~\ref{def:presentation-generators}), $(T_g,c^g)_g$ a family of globular sum
+  structures, one on the arity of each generator $g$ of the tower of $P$
+  (Definition~\ref{def:globular-sum-structure}), with $m_g=\width(T_g)$, and $Q$ a presentation
+  of a morphism $i\colon X\to Y$ of models of $\gext D$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}), with index set $\modidx Q$
+  (Definition~\ref{def:presentation-index}). The set $\attleaves t\subseteq\modidx Q$ of the
+  \emph{attached leaves} of a term $t$ of $Q$ (Definition~\ref{def:cell-term}) is defined by
+  recursion on $t$, along the three kinds of terms of Definition~\ref{def:cell-term}(2):
+  \begin{enumerate}
+    \item[(1)] $\attleaves{\sigleaf x}=\varnothing$ for every old leaf $\sigleaf x$;
+    \item[(2)] $\attleaves{\sigleaf s}=\{s\}$ for every $s\in\modidx Q$;
+    \item[(3)] $\attleaves{\signode g{t_j}{j\le m_g}}=\bigcup_{j\le m_g}\attleaves{t_j}$ for every
+      generator $g$ of the tower of $P$ and every family $(t_j)_{j\le m_g}$ of terms of $Q$.
+  \end{enumerate}
+\end{definition}
+
+\begin{theorem}[The support of a cell through a term]
+  \label{thm:support-terms}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.support_cellTerm}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:tower-generator, def:presentation-generators,
+    def:globular-sum-structure, def:rel-cell-complex, def:presentation-index, def:presheaf-cell,
+    def:cell-term, def:term-attached-leaves, def:support, def:closed-index-set}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}),
+  $F\colon\Theta\to\gext D$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism (Definition~\ref{def:rel-cellular}), whose generators $g$, those of
+  the tower of $P$ (Definition~\ref{def:tower-generator}), have arities $\arity g$ and cells
+  $\genfill g$ (Definition~\ref{def:presentation-generators}), $(T_g,c^g)_g$ a family of
+  globular sum structures, one on the arity $\arity g$ of each generator $g$
+  (Definition~\ref{def:globular-sum-structure}), and $Q$ a presentation
+  of a morphism $i\colon X\to Y$ of models of $\gext D$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}), with index set $\modidx Q$
+  (Definition~\ref{def:presentation-index}). Let $t$ be a term of $Q$, reduced or not, and $y$ a
+  $k$-cell of $Y$, for some $k\ge0$, such that $t$ has the value $y$
+  (Definitions~\ref{def:presheaf-cell} and~\ref{def:cell-term}). Then:
+  \begin{enumerate}
+    \item[(1)] $\attleaves t\subseteq\supp Qy$ (Definitions~\ref{def:term-attached-leaves}
+      and~\ref{def:support}), where $y$ is read as an element of $Y(\incl(\D k))$;
+    \item[(2)] $\supp Qy\subseteq S$ for every closed set $S\subseteq\modidx Q$
+      (Definition~\ref{def:closed-index-set}) with $\attleaves t\subseteq S$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{def:cellular, def:cellular-over, def:is-rel-cellular, def:sig-term, def:cell-term,
+    def:term-attached-leaves, lem:support-restrict, thm:support-attached,
+    thm:closed-iff-support, thm:support-generated, def:globular-sum-structure, def:image-cocone,
+    lem:image-cocone, thm:support-amalgam, lem:cocone-short-leg, def:presheaf}
+  \leanok
+  Since $\Theta$ is a globular completion and $P$ presents $F$ as a relative cellular morphism,
+  $\gext D$ is cellular (Definitions~\ref{def:is-rel-cellular}, \ref{def:cellular-over}
+  and~\ref{def:cellular}), as the theorems on supports cited below require. The relation of
+  Definition~\ref{def:cell-term} is the least one with its properties~(a)--(c), so the value of a
+  term comes from the property for its kind. By induction on $t$
+  (Definition~\ref{def:sig-term}), for every cell $y$.
+
+  Old leaf. If $t=\sigleaf x$ for a $k$-cell $x$ of $X$, then $y=i(x)$ by property~(a). Here
+  $\attleaves t=\varnothing$ (Definition~\ref{def:term-attached-leaves}), so~(1) holds, and
+  $\supp Q{i(x)}=\varnothing$ (Lemma~\ref{lem:support-restrict}(2)), so~(2) holds.
+
+  Attached leaf. If $t=\sigleaf s$ for $s\in\modidx Q$, then $y=z_s$ by property~(b), and
+  $\attleaves t=\{s\}$. (1) $s\in\supp Q{z_s}$ (Theorem~\ref{thm:support-attached}(1)). (2) A
+  closed set $S$ with $\{s\}\subseteq S$ contains $\supp Q{z_s}$, by
+  Theorem~\ref{thm:closed-iff-support}(1).
+
+  Node. Let $t=\signode g{t_j}{j\le m_g}$. By property~(c), $y=\modres{\genfill g}w$ for some
+  $w\in Y(F(\arity g))$ such that $t_j$ has the value $\modres{F(c^g_{\zlong j})}w$ for every
+  $j\le m_g$, and $\attleaves t=\bigcup_j\attleaves{t_j}$. The support of the generated cell
+  $\modres{\genfill g}w$ is $\supp Qw$ (Theorem~\ref{thm:support-generated}).
+
+  (1) Let $j\le m_g$ and $a\in\attleaves{t_j}$. By the induction hypothesis~(1) for $t_j$, the
+  index $a$ lies in the support of the long component $\modres{F(c^g_{\zlong j})}w$, which is
+  contained in $\supp Qw$ by Lemma~\ref{lem:support-restrict}(1). So
+  $a\in\supp Q{\modres{\genfill g}w}$.
+
+  (2) Let $S$ be a closed set with $\attleaves t\subseteq S$, and $a\in\supp Q{\modres{\genfill g}w}
+  =\supp Qw$. The cocone of $(T_g,c^g)$ is a colimit cocone
+  (Definition~\ref{def:globular-sum-structure}), so its image $\cimg F{c^g}$, with vertex
+  $F(\arity g)$ and legs $F(c^g_v)$ (Definition~\ref{def:image-cocone}), is a colimit cocone under
+  $\incl\circ\diag{T_g}$ in $\gext D$ (Lemma~\ref{lem:image-cocone}). By
+  Theorem~\ref{thm:support-amalgam}, $a\in\supp Q{\modres{F(c^g_v)}w}$ for some vertex $v$ of
+  $\ZigGr{m_g}$. If $v=\zlong j$ is a long vertex, $a$ lies in the support of the long component
+  at $\zlong j$. If $v=\zshort j$ is a short vertex, $j<m_g$, the leg of $\cimg F{c^g}$ at
+  $\zshort j$ is $F(c^g_{\zlong j})\circ\incl(\sigmaf_{T_g(\zshort j),T_g(\zlong j)})$
+  (Lemma~\ref{lem:cocone-short-leg}), so by the composition law of the presheaf $Y$
+  (Definition~\ref{def:presheaf}) the component at $\zshort j$ is the restriction of the long
+  component $\modres{F(c^g_{\zlong j})}w$ along $\incl(\sigmaf_{T_g(\zshort j),T_g(\zlong j)})$,
+  and its support is contained in that of the long component
+  (Lemma~\ref{lem:support-restrict}(1)). In both cases
+  $a\in\supp Q{\modres{F(c^g_{\zlong j})}w}$ for some $j\le m_g$. Since
+  $\attleaves{t_j}\subseteq\attleaves t\subseteq S$, the induction hypothesis~(2) for $t_j$ gives
+  $\supp Q{\modres{F(c^g_{\zlong j})}w}\subseteq S$, so $a\in S$.
+\end{proof}
+
+\begin{corollary}[Membership in subcomplexes through a term]
+  \label{cor:subcomplex-terms}
+  \lean{HomotopyHypothesis.Globular.IsCompletion.mem_submodelOn_iff_attachedLeaves}
+  \leanok
+  \uses{def:completion, def:rel-cellular, def:tower-generator, def:presentation-generators,
+    def:globular-sum-structure, def:rel-cell-complex, def:presentation-index, def:presheaf-cell,
+    def:cell-term, def:term-attached-leaves, def:closed-index-set, def:submodel-on}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}),
+  $F\colon\Theta\to\gext D$ a morphism of globular extensions with a presentation $P$ as a
+  relative cellular morphism (Definition~\ref{def:rel-cellular}), with generators $g$, those of
+  the tower of $P$ (Definitions~\ref{def:tower-generator}
+  and~\ref{def:presentation-generators}), $(T_g,c^g)_g$ a family of globular sum
+  structures, one on the arity of each generator $g$ of the tower of $P$
+  (Definition~\ref{def:globular-sum-structure}), and $Q$ a presentation of a morphism
+  $i\colon X\to Y$ of models of $\gext D$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}), with index set $\modidx Q$
+  (Definition~\ref{def:presentation-index}). Let $t$ be a term of $Q$ and $y$ a $k$-cell of $Y$,
+  for some $k\ge0$, such that $t$ has the value $y$ (Definitions~\ref{def:presheaf-cell}
+  and~\ref{def:cell-term}), and let $S\subseteq\modidx Q$ be a closed set
+  (Definition~\ref{def:closed-index-set}). Then $y\in\subon YS(\incl(\D k))$
+  (Definition~\ref{def:submodel-on}) if and only if $\attleaves t\subseteq S$
+  (Definition~\ref{def:term-attached-leaves}).
+\end{corollary}
+
+\begin{proof}
+  \uses{def:cellular, thm:supports, thm:support-terms}
+  \leanok
+  The extension $\gext D$ is cellular, as in the proof of Theorem~\ref{thm:support-terms}
+  (Definition~\ref{def:cellular}). By Theorem~\ref{thm:supports}(3), $y\in\subon YS(\incl(\D k))$
+  if and only if $\supp Qy\subseteq S$. If $\supp Qy\subseteq S$, then
+  $\attleaves t\subseteq\supp Qy\subseteq S$ by Theorem~\ref{thm:support-terms}(1). If
+  $\attleaves t\subseteq S$, then $\supp Qy\subseteq S$ by Theorem~\ref{thm:support-terms}(2),
+  since $S$ is closed.
+\end{proof}
+
+\begin{remark}[The support and the leaves of terms]
+  \label{rem:support-terms}
+  The support of an old cell is empty (Lemma~\ref{lem:support-restrict}(2)). With this,
+  Theorems~\ref{thm:support-attached}, \ref{thm:support-generated} and~\ref{thm:support-amalgam}
+  compute the support of every cell of $Y$ along the normal form of cells
+  (Theorem~\ref{thm:normal-form}); the proof of Theorem~\ref{thm:support-finite} is this
+  computation, and the proof of Theorem~\ref{thm:support-terms} carries it out along a term. By
+  Theorem~\ref{thm:support-attached}, the support of an attached cell $z_s$ of positive dimension
+  contains, besides $s$, the supports of its source and its target, whereas the attached leaf
+  $\sigleaf s$, a term with the value $z_s$, has the single attached leaf $s$. So the support of a
+  cell is not, in general, the set of the attached leaves of a term of the cell. For a set
+  $L\subseteq\modidx Q$, let $\bar L$ be the intersection of the closed sets containing $L$; it is
+  closed (Lemma~\ref{lem:closed-intersection}(1)), and a closed set contains $L$ if and only if it
+  contains $\bar L$. For a term $t$ with the value $y$, $\supp Qy=\overline{\attleaves t}$: the
+  support is a closed set (Theorem~\ref{thm:supports}(1)) containing $\attleaves t$
+  (Theorem~\ref{thm:support-terms}(1)), and it is contained in every closed set containing
+  $\attleaves t$ (Theorem~\ref{thm:support-terms}(2)). The formalization does not state this
+  equation. So the statements that compare the support of $y$ with closed sets,
+  Theorem~\ref{thm:supports}(3) and Corollaries~\ref{cor:supports-element-sub}
+  and~\ref{cor:supports-generated-submodel}, read the same with $\attleaves t$ in place of
+  $\supp Qy$. Corollary~\ref{cor:subcomplex-terms} is this reading of
+  Theorem~\ref{thm:supports}(3). The readings of the two corollaries follow from it as the
+  corollaries follow from Theorem~\ref{thm:supports}(3), and they are not stated. Being built from a
+  set (Definition~\ref{def:built-cells}) is not a notion of leaves either: its rule for a cell
+  $\modres{\genfill g}w$ asks every cell $\modres{F(u)}w$ of $w$ to be built from the set, and
+  these cells include the faces of the components of $w$, whereas a node asks for terms of the long
+  components of $w$ only.
+\end{remark}

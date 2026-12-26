@@ -1,0 +1,305 @@
+% Lean: HomotopyHypothesis/SourceAttachments/Existence.lean, Presentation.lean.
+% Hypothesis ledger: blueprint/ledger/sourceattach-existence.md.
+\section{Two attachments of cells}
+\label{sec:sourceattach-existence}
+
+Throughout this section $\gext E$ is a globular extension, and the notation of
+Sections~\ref{sec:presheaf-cells}, \ref{sec:models-attaching}, \ref{sec:models-complexes}
+and~\ref{sec:sourceattach-attaching} is in force.
+
+An attachment of cells along source data is the composite of two attachments along boundary data
+(Definition~\ref{def:is-attachment}). Let $K$ be source data on a model $X$, with sources
+$s_a\in\modcell X{n_a}$. The first attachment adjoins, for every index $a$, an $n_a$-cell $t_a$
+parallel to $s_a$: it attaches cells along the boundaries $\modbdry s_a$. The second attachment
+adjoins, for every index $a$, an $(n_a+1)$-cell from the image of $s_a$ to $t_a$: it attaches
+cells along these parallel pairs. The composite attaches the cells of the second step along $K$
+(Lemma~\ref{lem:source-attachment-two-steps}), and attachments along source data exist
+(Theorem~\ref{thm:source-attachment-exists}). Conversely, a given attachment $i\colon X\to X'$ of
+cells $c_a$ along $K$ factors through an attachment of the targets: the morphism out of it that
+sends $t_a$ to $\tgt(c_a)$ attaches the cells $c_a$ along the parallel pairs
+(Lemma~\ref{lem:source-attachment-target-step}). This gives $i$ a presentation as a relative cell
+complex with two steps, which attaches the targets $\tgt(c_a)$ at step $0$ and the cells $c_a$ at
+step $1$ (Definition~\ref{def:two-step-presentation} and
+Lemma~\ref{lem:source-attachment-presentation}).
+
+\begin{definition}[The boundaries of the sources]
+  \label{def:source-data-boundaries}
+  \lean{HomotopyHypothesis.Model.SourceData.bdryData}
+  \leanok
+  \uses{def:source-data, def:cell-data, def:presheaf-bdry-of}
+  Let $X$ be a presheaf on $\gext E$ and $K$ source data on $X$, with set $A$, dimensions $n_a$
+  and sources $s_a$. The cell data $\sdbd K$ on $X$ (Definition~\ref{def:cell-data}) have the set
+  $A$, the dimensions $n_a$, and the boundary datum $\modbdry s_a\in\Bd X{n_a}$ at $a\in A$
+  (Definition~\ref{def:presheaf-bdry-of}).
+\end{definition}
+
+A filler of $\modbdry s_a$ is an $n_a$-cell with the boundary of $s_a$, that is, an $n_a$-cell
+parallel to $s_a$ (Lemma~\ref{lem:presheaf-parallel-bdry}).
+
+\begin{definition}[The pairs of the sources and the new targets]
+  \label{def:source-data-pairs}
+  \lean{HomotopyHypothesis.Model.SourceData.pairData}
+  \leanok
+  \uses{def:source-data, def:source-data-boundaries, def:cell-data, def:presheaf-bdry,
+    def:presheaf-bdry-of, def:presheaf-bdry-map, def:model-cat}
+  Let $X$ and $X_1$ be models of $\gext E$, $K$ source data on $X$ with set $A$, dimensions $n_a$
+  and sources $s_a$, $i_0\colon X\to X_1$ a morphism of models, and $t=(t_a)_{a\in A}$ a family of
+  cells $t_a\in\modcell{(X_1)}{n_a}$ with $\modbdry t_a=i_0(\modbdry s_a)$ for every $a\in A$. The
+  cell data $\sdpairs K{i_0}t$ on $X_1$ have the set $A$, the dimensions $n_a+1$, and at $a\in A$
+  the boundary datum
+  \[
+    (i_0(s_a),t_a)\in\modPar{X_1}{n_a}=\Bd{X_1}{n_a+1}.
+  \]
+\end{definition}
+
+\begin{proof}
+  \uses{lem:presheaf-bdry-of-map, lem:presheaf-parallel-bdry}
+  \leanok
+  The pair $(i_0(s_a),t_a)$ is parallel. By Lemma~\ref{lem:presheaf-bdry-of-map} and the
+  hypothesis on $t_a$, $\modbdry i_0(s_a)=i_0(\modbdry s_a)=\modbdry t_a$, and two cells with the
+  same boundary are parallel (Lemma~\ref{lem:presheaf-parallel-bdry}).
+\end{proof}
+
+\begin{lemma}[Two attachments of cells attach cells along sources]
+  \label{lem:source-attachment-two-steps}
+  \lean{HomotopyHypothesis.Model.attachesAlongSources_comp}
+  \leanok
+  \uses{def:attaches-along-sources, def:is-attachment, def:source-data-boundaries,
+    def:source-data-pairs, def:model-cat}
+  Let $X$, $X_1$ and $X'$ be models of $\gext E$ and $K$ source data on $X$, with set $A$ and
+  dimensions $n_a$. Let $i_0\colon X\to X_1$ be a morphism of models that attaches cells
+  $t=(t_a)_{a\in A}$ to $X$ along $\sdbd K$, and let $i_1\colon X_1\to X'$ be a morphism of models
+  that attaches cells $c=(c_a)_{a\in A}$, $c_a\in\modcell{X'}{n_a+1}$, to $X_1$ along
+  $\sdpairs K{i_0}t$. Then $i_1\circ i_0$ attaches the cells $c$ to $X$ along $K$.
+\end{lemma}
+
+The cell data $\sdpairs K{i_0}t$ are defined, since $\modbdry t_a=i_0(\modbdry s_a)$ by
+condition~(1) of Definition~\ref{def:is-attachment} for $i_0$.
+
+\begin{proof}
+  \uses{def:is-attachment, def:attaches-along-sources, lem:presheaf-src-tgt-parallel,
+    lem:presheaf-parallel-bdry, lem:presheaf-bdry-of-map, lem:presheaf-map-src-tgt}
+  \leanok
+  Write $s_a$ for the sources of $K$. Condition~(1) of Definition~\ref{def:is-attachment} for
+  $i_1$ says that $\modbdry c_a=(\src(c_a),\tgt(c_a))$ is the pair $(i_1(i_0(s_a)),i_1(t_a))$. So
+  $\src(c_a)=(i_1\circ i_0)(s_a)$, which is condition~(1) of
+  Definition~\ref{def:attaches-along-sources}, and $\tgt(c_a)=i_1(t_a)$.
+
+  Condition~(2). Let $Y$ be a model, $g\colon X\to Y$ a morphism of models and
+  $z_a\in\modcell Y{n_a+1}$ cells with $\src(z_a)=g(s_a)$.
+
+  Step 1: the targets. The source and the target of $z_a$ are parallel
+  (Lemma~\ref{lem:presheaf-src-tgt-parallel}), so they have the same boundary
+  (Lemma~\ref{lem:presheaf-parallel-bdry}), and
+  $\modbdry\tgt(z_a)=\modbdry g(s_a)=g(\modbdry s_a)$ by Lemma~\ref{lem:presheaf-bdry-of-map}. Since
+  $i_0$ attaches the cells $t_a$ along $\sdbd K$, there is exactly one morphism of models
+  $g_1\colon X_1\to Y$ with $g_1\circ i_0=g$ and $g_1(t_a)=\tgt(z_a)$ for every $a$.
+
+  Step 2: the cells. The boundary of $z_a$ is $(\src(z_a),\tgt(z_a))=(g_1(i_0(s_a)),g_1(t_a))$,
+  the image under $g_1$ of the boundary datum of $\sdpairs K{i_0}t$ at $a$. Since $i_1$ attaches
+  the cells $c_a$ along $\sdpairs K{i_0}t$, there is exactly one morphism of models
+  $g'\colon X'\to Y$ with $g'\circ i_1=g_1$ and $g'(c_a)=z_a$ for every $a$. It satisfies
+  $g'\circ(i_1\circ i_0)=g_1\circ i_0=g$.
+
+  Uniqueness. Let $g''\colon X'\to Y$ satisfy $g''\circ i_1\circ i_0=g$ and $g''(c_a)=z_a$ for
+  every $a$. By Lemma~\ref{lem:presheaf-map-src-tgt},
+  $g''(i_1(t_a))=g''(\tgt(c_a))=\tgt(g''(c_a))=\tgt(z_a)$, so $g''\circ i_1$ has the two properties
+  that determine $g_1$, and $g''\circ i_1=g_1$. Then $g''$ has the two properties that determine
+  $g'$, and $g''=g'$.
+\end{proof}
+
+\begin{theorem}[Cells can be attached along sources to every model]
+  \label{thm:source-attachment-exists}
+  \lean{HomotopyHypothesis.SourceAttachments.exists_attachesAlongSources}
+  \leanok
+  \uses{def:attaches-along-sources, def:source-data, def:model-cat, def:presheaf-cell}
+  Let $X$ be a model of $\gext E$ and $K$ source data on $X$, with set $A$ and dimensions $n_a$.
+  There are a model $X'$ of $\gext E$, a morphism of models $i\colon X\to X'$ and cells
+  $c_a\in\modcell{X'}{n_a+1}$ for $a\in A$ such that $i$ attaches the cells $(c_a)_{a\in A}$ to $X$
+  along $K$.
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:attachment-exists, lem:source-attachment-two-steps, def:source-data-boundaries,
+    def:source-data-pairs}
+  \leanok
+  First attach the targets: by Theorem~\ref{thm:attachment-exists} there are a model $X_1$, a
+  morphism of models $i_0\colon X\to X_1$ and cells $t_a\in\modcell{(X_1)}{n_a}$ such that $i_0$
+  attaches the cells $t_a$ to $X$ along $\sdbd K$ (Definition~\ref{def:source-data-boundaries}).
+  Then attach the cells: by Theorem~\ref{thm:attachment-exists} again there are a model $X'$, a
+  morphism of models $i_1\colon X_1\to X'$ and cells $c_a\in\modcell{X'}{n_a+1}$ such that $i_1$
+  attaches the cells $c_a$ to $X_1$ along $\sdpairs K{i_0}t$
+  (Definition~\ref{def:source-data-pairs}). By Lemma~\ref{lem:source-attachment-two-steps}, the
+  composite $i=i_1\circ i_0$ attaches the cells $c_a$ to $X$ along $K$.
+\end{proof}
+
+\begin{lemma}[The second step of an attachment along sources]
+  \label{lem:source-attachment-target-step}
+  \lean{HomotopyHypothesis.Model.AttachesAlongSources.bdryOf_tgt,
+    HomotopyHypothesis.Model.AttachesAlongSources.isAttachment_targetLift}
+  \leanok
+  \uses{def:attaches-along-sources, def:is-attachment, def:attachment-lift,
+    def:source-data-boundaries, def:source-data-pairs, def:presheaf-bdry-of, def:presheaf-bdry-map}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$ that attaches cells
+  $c=(c_a)_{a\in A}$ to $X$ along source data $K$ on $X$, with dimensions $n_a$ and sources $s_a$,
+  and let $i_0\colon X\to X_1$ be a morphism of models that attaches cells $t=(t_a)_{a\in A}$ to $X$
+  along $\sdbd K$.
+  \begin{enumerate}
+    \item[(1)] For every $a\in A$, $\modbdry\tgt(c_a)=i(\modbdry s_a)$.
+    \item[(2)] The morphism of models
+      \[
+        k=\modattlift{i_0}i{(\tgt(c_a))_{a\in A}}\colon X_1\to X'
+      \]
+      out of the attachment $i_0$ (Definition~\ref{def:attachment-lift}), defined by~(1), attaches
+      the cells $c$ to $X_1$ along $\sdpairs K{i_0}t$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:presheaf-src-tgt-parallel, lem:presheaf-parallel-bdry, lem:presheaf-bdry-of-map,
+    lem:attachment-lift, lem:attachment-hom-ext, lem:presheaf-map-src-tgt,
+    def:attaches-along-sources, def:is-attachment}
+  \leanok
+  (1) The source and the target of $c_a$ are parallel (Lemma~\ref{lem:presheaf-src-tgt-parallel}),
+  so $\modbdry\tgt(c_a)=\modbdry\src(c_a)$ (Lemma~\ref{lem:presheaf-parallel-bdry}), and
+  $\modbdry\src(c_a)=\modbdry i(s_a)=i(\modbdry s_a)$ by condition~(1) of
+  Definition~\ref{def:attaches-along-sources} and Lemma~\ref{lem:presheaf-bdry-of-map}.
+
+  (2) By Lemma~\ref{lem:attachment-lift}, $k\circ i_0=i$ and $k(t_a)=\tgt(c_a)$ for every $a$.
+  Condition~(1) of Definition~\ref{def:is-attachment}: the boundary of $c_a$ is
+  $(\src(c_a),\tgt(c_a))=(i(s_a),\tgt(c_a))=(k(i_0(s_a)),k(t_a))$, the image under $k$ of the
+  boundary datum of $\sdpairs K{i_0}t$ at $a$.
+
+  Condition~(2). Let $Y$ be a model, $g_1\colon X_1\to Y$ a morphism of models and
+  $z_a\in\modcell Y{n_a+1}$ cells with $\modbdry z_a=(g_1(i_0(s_a)),g_1(t_a))$. Then
+  $\src(z_a)=(g_1\circ i_0)(s_a)$, and since $i$ attaches the cells $c_a$ along $K$ there is
+  exactly one morphism of models $g'\colon X'\to Y$ with $g'\circ i=g_1\circ i_0$ and $g'(c_a)=z_a$
+  for every $a$. Existence: $g'\circ k=g_1$ by Lemma~\ref{lem:attachment-hom-ext} for $i_0$, since
+  $g'\circ k\circ i_0=g'\circ i=g_1\circ i_0$ and, by Lemma~\ref{lem:presheaf-map-src-tgt},
+  \[
+    g'(k(t_a))=g'(\tgt(c_a))=\tgt(g'(c_a))=\tgt(z_a)=g_1(t_a).
+  \]
+  Uniqueness: a morphism $g''\colon X'\to Y$ with $g''\circ k=g_1$ and $g''(c_a)=z_a$ satisfies
+  $g''\circ i=g''\circ k\circ i_0=g_1\circ i_0$, so $g''=g'$.
+\end{proof}
+
+\begin{definition}[The two-step presentation of an attachment along sources]
+  \label{def:two-step-presentation}
+  \lean{HomotopyHypothesis.Model.AttachesAlongSources.twoStep,
+    HomotopyHypothesis.Model.twoStepSourceChain}
+  \leanok
+  \uses{def:attaches-along-sources, def:is-attachment, def:rel-cell-complex,
+    def:source-data-boundaries, def:source-data-pairs, def:attachment-lift,
+    def:cell-data-empty-sum-cells}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$ that attaches cells
+  $c=(c_a)_{a\in A}$ to $X$ along source data $K$ on $X$, and let $i_0\colon X\to X_1$ be a morphism
+  of models that attaches cells $t=(t_a)_{a\in A}$ to $X$ along $\sdbd K$. Let
+  $k=\modattlift{i_0}i{(\tgt(c_a))_{a\in A}}\colon X_1\to X'$ be the morphism of
+  Lemma~\ref{lem:source-attachment-target-step}(2). The \emph{two-step presentation}
+  $\twopres i{i_0}$ of $i$ is the presentation of $i$ as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}) with the following data.
+  \begin{enumerate}
+    \item[(1)] The chain
+      $X\xrightarrow{\ i_0\ }X_1\xrightarrow{\ k\ }X'\xrightarrow{\ \id\ }X'
+      \xrightarrow{\ \id\ }\cdots$, whose steps $n\ge2$ are $\id_{X'}$.
+    \item[(2)] At step $0$, the cell data $\sdbd K$ and the cells $t_a$; at step $1$, the cell data
+      $\sdpairs K{i_0}t$ and the cells $c_a$; at every step $n\ge2$, the empty cell data
+      (Definition~\ref{def:cell-data-empty-sum-cells}).
+    \item[(3)] The cocone with vertex $X'$ and legs $\lambda_0=i$, $\lambda_1=k$ and
+      $\lambda_n=\id_{X'}$ for $n\ge2$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:source-attachment-target-step, lem:attachment-empty, lem:attachment-lift,
+    def:rel-cell-complex, def:chain-colimit, def:model-cat}
+  \leanok
+  First, the data form a presentation (Definition~\ref{def:rel-cell-complex}). Step $0$ attaches
+  the cells $t_a$ along $\sdbd K$ by hypothesis, step $1$ attaches the cells $c_a$ along
+  $\sdpairs K{i_0}t$ by Lemma~\ref{lem:source-attachment-target-step}(2), and every later step
+  $\id_{X'}$ attaches the empty family along the empty cell data
+  (Lemma~\ref{lem:attachment-empty}). The legs form a cocone, since $k\circ i_0=i$
+  (Lemma~\ref{lem:attachment-lift}), $\id_{X'}\circ k=k$ and $\id_{X'}\circ\id_{X'}=\id_{X'}$, and
+  $\lambda_0=i$.
+
+  Next, the cocone is a colimit (Definition~\ref{def:chain-colimit}), by the argument for the
+  one-step presentation of an attachment (Definition~\ref{def:one-step-presentation}). Let $\delta$ be a cocone under the chain with vertex $W$. By induction on
+  $n$, $\delta_{n+2}=\delta_2$ for every $n\ge0$, since
+  $\delta_{n+3}=\delta_{n+3}\circ\id_{X'}=\delta_{n+2}$. The morphism $\delta_2\colon X'\to W$
+  satisfies $\delta_2\circ\lambda_1=\delta_2\circ k=\delta_1$,
+  $\delta_2\circ\lambda_0=\delta_2\circ k\circ i_0=\delta_1\circ i_0=\delta_0$, and
+  $\delta_2\circ\lambda_{n+2}=\delta_2=\delta_{n+2}$. A morphism $m\colon X'\to W$ with
+  $m\circ\lambda_n=\delta_n$ for every $n$ satisfies $m=m\circ\lambda_2=\delta_2$, which is the
+  uniqueness.
+\end{proof}
+
+\begin{lemma}[The attached cells of the two-step presentation]
+  \label{lem:two-step-presentation-cells}
+  \lean{HomotopyHypothesis.Model.AttachesAlongSources.twoStep_cellOf_zero,
+    HomotopyHypothesis.Model.AttachesAlongSources.twoStep_cellOf_one,
+    HomotopyHypothesis.Model.AttachesAlongSources.twoStep_idx}
+  \leanok
+  \uses{def:two-step-presentation, def:presentation-index}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$ that attaches cells $(c_a)_{a\in A}$
+  to $X$ along source data $K$ on $X$, with dimensions $n_a$, and let $i_0\colon X\to X_1$ be a
+  morphism of models that attaches cells $(t_a)_{a\in A}$ to $X$ along $\sdbd K$. Let
+  $Q=\twopres i{i_0}$.
+  \begin{enumerate}
+    \item[(1)] For every $a\in A$, $\modcellof Q{0,a}=(n_a,\tgt(c_a))$.
+    \item[(2)] For every $a\in A$, $\modcellof Q{1,a}=(n_a+1,c_a)$.
+    \item[(3)] Every index of $Q$ is $(0,a)$ or $(1,a)$ for some $a\in A$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:two-step-presentation, def:presentation-index, lem:attachment-lift}
+  \leanok
+  The attached cell of an index $(n,a)$ is $\lambda_{n+1}(c_{n,a})$, with the dimension of the cell
+  data at $(n,a)$ (Definition~\ref{def:presentation-index}). (1) At step $0$ the cell is
+  $\lambda_1(t_a)=k(t_a)=\tgt(c_a)$ (Lemma~\ref{lem:attachment-lift}), of dimension $n_a$.
+  (2) At step $1$ the cell is $\lambda_2(c_a)=c_a$, since $\lambda_2=\id_{X'}$, of dimension
+  $n_a+1$. (3) The cell data at the steps $n\ge2$ are empty
+  (Definition~\ref{def:two-step-presentation}), so they contribute no index, and the indices of
+  steps $0$ and $1$ are the pairs $(0,a)$ and $(1,a)$ with $a\in A$.
+\end{proof}
+
+\begin{lemma}[An attachment along sources is a relative cell complex with two steps]
+  \label{lem:source-attachment-presentation}
+  \lean{HomotopyHypothesis.Model.AttachesAlongSources.twoStep_attachesExactly,
+    HomotopyHypothesis.SourceAttachments.exists_presentation}
+  \leanok
+  \uses{def:attaches-along-sources, def:two-step-presentation, def:attaches-exactly,
+    def:rel-cell-complex, def:presheaf-cell}
+  Let $i\colon X\to X'$ be a morphism of models of $\gext E$ that attaches cells
+  $(c_a)_{a\in A}$ to $X$ along source data $K$ on $X$, with dimensions $n_a$. On the disjoint
+  union $A\sqcup A$, with inclusions $\iota_0,\iota_1\colon A\to A\sqcup A$, let
+  $(\omega_p)_{p\in A\sqcup A}$ be the family of cells of $X'$ and $(R_p)_{p\in A\sqcup A}$ the
+  family of stage clauses given by
+  \[
+    \omega_{\iota_0(a)}=(n_a,\tgt(c_a)),\quad R_{\iota_0(a)}(k)\colon k=0,\qquad
+    \omega_{\iota_1(a)}=(n_a+1,c_a),\quad R_{\iota_1(a)}(k)\colon k=1.
+  \]
+  \begin{enumerate}
+    \item[(1)] For every morphism of models $i_0\colon X\to X_1$ that attaches cells to $X$ along
+      $\sdbd K$, the two-step presentation $\twopres i{i_0}$ attaches exactly the cells
+      $\omega_p$, $p\in A\sqcup A$, with the stage clauses $R_p$
+      (Definition~\ref{def:attaches-exactly}).
+    \item[(2)] The morphism $i$ has a presentation as a relative cell complex that attaches exactly
+      the cells $\omega_p$, $p\in A\sqcup A$, with the stage clauses $R_p$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:two-step-presentation-cells, thm:attachment-exists, def:attaches-exactly,
+    def:source-data-boundaries}
+  \leanok
+  (1) Let $e$ send the index $(0,a)$ of $\twopres i{i_0}$ to $\iota_0(a)$ and the index $(1,a)$ to
+  $\iota_1(a)$; by Lemma~\ref{lem:two-step-presentation-cells}(3) this defines $e$ on all indices.
+  It is injective, since its value determines the step and the index $a$, and surjective by
+  construction. By Lemma~\ref{lem:two-step-presentation-cells}(1) and~(2),
+  $\omega_{e(n,a)}=\modcellof{\twopres i{i_0}}{n,a}$, and $R_{e(n,a)}(n)$ holds, for $n=0$ and for
+  $n=1$. This is Definition~\ref{def:attaches-exactly}.
+  (2) By Theorem~\ref{thm:attachment-exists} there is a morphism of models $i_0\colon X\to X_1$
+  that attaches cells to $X$ along $\sdbd K$ (Definition~\ref{def:source-data-boundaries}); apply
+  part~(1) to it.
+\end{proof}

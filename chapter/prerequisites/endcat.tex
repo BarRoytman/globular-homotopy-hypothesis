@@ -1,0 +1,237 @@
+\section{Categories of restriction functions}
+\label{sec:end-category}
+
+Let $X$ be a presheaf on a small category $\cat C$. The category
+$\End{X}$ has the objects of $\cat C$, and its morphisms $a \to b$ are all
+the functions $X(b) \to X(a)$, not only the restriction maps of $X$. The
+presheaf $X$ becomes a functor $\hatX{X} \colon \cat C \to \End{X}$, and if
+$X$ sends a cocone to a limit, then $\hatX{X}$ sends it to a colimit
+(Lemma~\ref{lem:end-colimit}). For a morphism of presheaves
+$\beta \colon X_1 \to X_2$, the category $\Endsq{\beta}$ of commuting squares
+over $\beta$ does the same for the two presheaves at once
+(Lemma~\ref{lem:end-square-colimit}). When $X$ is a model of a globular
+extension, Chapter~\ref{ch:restriction} makes $\End{X}$ and $\Endsq{\beta}$
+into globular extensions and uses them to describe the models of an
+extension that adjoins fillers.
+
+\begin{definition}[Category of restriction functions]
+  \label{def:end-category}
+  \lean{HomotopyHypothesis.CategoryTheory.endCat}
+  \leanok
+  \uses{def:presheaf, def:small-category}
+  Let $X$ be a presheaf on a small category $\cat C$. The \emph{category of
+  restriction functions} $\End{X}$ of $X$ is the small category whose objects
+  are the objects of $\cat C$, in which a morphism $u \colon a \to b$ is a
+  function $u \colon X(b) \to X(a)$. The identity of $a$ is the identity
+  function of $X(a)$, and the composite $v \circ u \colon a \to c$ of
+  morphisms $u \colon a \to b$ and $v \colon b \to c$ is the function
+  $X(c) \to X(a)$, $x \mapsto u(v(x))$.
+\end{definition}
+
+\begin{definition}[The presheaf as a functor, and evaluation]
+  \label{def:end-functor}
+  \lean{HomotopyHypothesis.CategoryTheory.endFunctor,
+    HomotopyHypothesis.CategoryTheory.endEval}
+  \leanok
+  \uses{def:end-category, def:functor, def:presheaf}
+  Let $X$ be a presheaf on a small category $\cat C$. The functor
+  $\hatX{X} \colon \cat C \to \End{X}$ is the identity on objects and sends a
+  morphism $f \colon a \to b$ of $\cat C$ to the restriction map
+  $X(f) \colon X(b) \to X(a)$, a morphism $a \to b$ of $\End{X}$. The
+  \emph{evaluation} $\evx{X}$ is the presheaf on $\End{X}$ with
+  $\evx{X}(a) = X(a)$ for every object $a$, whose restriction map along a
+  morphism $u \colon a \to b$ of $\End{X}$ is the function
+  $u \colon X(b) \to X(a)$ itself.
+\end{definition}
+
+\begin{proof}
+  \uses{def:presheaf, def:end-category}
+  \leanok
+  The construction is well defined. The functor $\hatX{X}$ preserves
+  identities and composites by the two conditions of
+  Definition~\ref{def:presheaf}: $X(\id_a)$ is the identity function, and for
+  $f \colon a \to b$ and $g \colon b \to c$ the map $X(g \circ f)$ is
+  $x \mapsto X(f)(X(g)(x))$, the composite of $X(f)$ and $X(g)$ in $\End{X}$
+  (Definition~\ref{def:end-category}). The evaluation satisfies the conditions
+  of Definition~\ref{def:presheaf} because the identities and composites of
+  $\End{X}$ are identity functions and composites of functions.
+\end{proof}
+
+\begin{remark}
+  \label{rem:end-eval}
+  The restriction of $\evx{X}$ along $\hatX{X}$
+  (Definition~\ref{def:presheaf-restrict-along}) is $X$ itself: its set at
+  $a$ is $\evx{X}(a) = X(a)$, and its restriction map along
+  $f \colon a \to b$ is $\hatX{X}(f) = X(f)$. In the formalization this
+  equation holds by definition, and the later chapters use it without
+  naming it.
+\end{remark}
+
+\begin{lemma}[A cocone sent to a limit becomes a colimit]
+  \label{lem:end-colimit}
+  \lean{HomotopyHypothesis.CategoryTheory.endFunctor_isColimit}
+  \leanok
+  \uses{def:end-functor, def:sends-to-limit, def:cocone, def:colimit}
+  Let $X$ be a presheaf on a small category $\cat C$, $J$ a category,
+  $D \colon J \to \cat C$ a functor and $c$ a cocone under $D$ such that $X$
+  sends $c$ to a limit. Then the image $\mapc{\hatX{X}}{c}$ of $c$ under
+  $\hatX{X}$ is a colimit cocone under $\hatX{X} \circ D$ in $\End{X}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:end-category, def:cocone, def:compatible-family, def:amalgamation,
+    lem:amalgamation-leg, lem:sends-to-limit-ext, def:colimit}
+  \leanok
+  Let $P$ be the vertex of $c$, and let $d$ be a cocone under
+  $\hatX{X} \circ D$ with vertex $z$. Its legs are functions
+  $d_j \colon X(z) \to X(D(j))$, and since composition in $\End{X}$ is
+  composition of functions in the opposite order
+  (Definition~\ref{def:end-category}), the condition of
+  Definition~\ref{def:cocone} at a morphism $f \colon i \to j$ of $J$ says
+  $X(D(f))(d_j(x)) = d_i(x)$ for every $x \in X(z)$. So for every
+  $x \in X(z)$ the family $(d_j(x))_j$ is compatible
+  (Definition~\ref{def:compatible-family}). Let $m \colon X(z) \to X(P)$, a
+  morphism $P \to z$ of $\End{X}$, send $x$ to the amalgamation of
+  $(d_j(x))_j$ along $c$ (Definition~\ref{def:amalgamation}). Existence: the
+  composite of $m$ with the leg $X(c_j)$ of $\mapc{\hatX{X}}{c}$ is
+  $x \mapsto X(c_j)(m(x)) = d_j(x)$, by Lemma~\ref{lem:amalgamation-leg}.
+  Uniqueness: if $m'$ satisfies $X(c_j)(m'(x)) = d_j(x)$ for every $j$ and
+  every $x$, then $m'(x)$ and $m(x)$ have the same restrictions along the legs
+  of $c$, so $m'(x) = m(x)$ by Lemma~\ref{lem:sends-to-limit-ext}. Hence
+  $\mapc{\hatX{X}}{c}$ has the universal property of
+  Definition~\ref{def:colimit}.
+\end{proof}
+
+\begin{definition}[Category of commuting squares]
+  \label{def:end-square-category}
+  \lean{HomotopyHypothesis.CategoryTheory.EndSquare,
+    HomotopyHypothesis.CategoryTheory.endSquareCat}
+  \leanok
+  \uses{def:presheaf-hom, def:small-category}
+  Let $\cat C$ be a small category and $\beta \colon X_1 \to X_2$ a morphism
+  of presheaves on $\cat C$. For objects $a$ and $b$ of $\cat C$, a
+  \emph{commuting square over $\beta$} from $a$ to $b$ is a pair
+  $(u_1, u_2)$ of functions $u_1 \colon X_1(b) \to X_1(a)$ and
+  $u_2 \colon X_2(b) \to X_2(a)$ with $\beta_a(u_1(x)) = u_2(\beta_b(x))$ for
+  every $x \in X_1(b)$. The \emph{category of commuting squares}
+  $\Endsq{\beta}$ over $\beta$ is the small category whose objects are the
+  objects of $\cat C$, in which a morphism $a \to b$ is a commuting square
+  over $\beta$ from $a$ to $b$. The identity of $a$ is the pair of identity
+  functions, and the composite of $(u_1, u_2) \colon a \to b$ and
+  $(v_1, v_2) \colon b \to c$ is the pair of functions $x \mapsto u_1(v_1(x))$
+  and $y \mapsto u_2(v_2(y))$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:end-category}
+  \leanok
+  The construction is well defined. The composite of two squares is a
+  square: for $x \in X_1(c)$,
+  $\beta_a(u_1(v_1(x))) = u_2(\beta_b(v_1(x))) = u_2(v_2(\beta_c(x)))$. The
+  identities and composites are those of $\End{X_1}$ and $\End{X_2}$ in each
+  component (Definition~\ref{def:end-category}), and a square is determined
+  by its two functions, so the laws of a category hold.
+\end{proof}
+
+\begin{definition}[The functor to the squares, and the projections]
+  \label{def:end-square-functors}
+  \lean{HomotopyHypothesis.CategoryTheory.endSquareFunctor,
+    HomotopyHypothesis.CategoryTheory.endSquareFst,
+    HomotopyHypothesis.CategoryTheory.endSquareSnd}
+  \leanok
+  \uses{def:end-square-category, def:end-category, def:functor}
+  Let $\cat C$ be a small category and $\beta \colon X_1 \to X_2$ a morphism
+  of presheaves on $\cat C$. The functor
+  $\hatX{\beta} \colon \cat C \to \Endsq{\beta}$ is the identity on objects
+  and sends a morphism $f \colon a \to b$ of $\cat C$ to the square
+  $(X_1(f), X_2(f))$. The \emph{projections}
+  $\pi_1 \colon \Endsq{\beta} \to \End{X_1}$ and
+  $\pi_2 \colon \Endsq{\beta} \to \End{X_2}$ are the identity on objects and
+  send a square $(u_1, u_2)$ to $u_1$, respectively to $u_2$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:presheaf-hom, def:presheaf, def:end-square-category}
+  \leanok
+  The construction is well defined. The pair $(X_1(f), X_2(f))$ is a square
+  over $\beta$ by the naturality of $\beta$ at $f$
+  (Definition~\ref{def:presheaf-hom}). The functor $\hatX{\beta}$ preserves
+  identities and composites in each component, by the conditions of
+  Definition~\ref{def:presheaf} for $X_1$ and $X_2$, and the projections
+  preserve them because the identities and composites of $\Endsq{\beta}$ are
+  formed componentwise (Definition~\ref{def:end-square-category}).
+\end{proof}
+
+\begin{lemma}[A cocone sent to limits becomes a colimit of squares]
+  \label{lem:end-square-colimit}
+  \lean{HomotopyHypothesis.CategoryTheory.endSquareFunctor_isColimit}
+  \leanok
+  \uses{def:end-square-functors, def:sends-to-limit, def:cocone, def:colimit}
+  Let $\cat C$ be a small category, $\beta \colon X_1 \to X_2$ a morphism of
+  presheaves on $\cat C$, $J$ a category, $D \colon J \to \cat C$ a functor
+  and $c$ a cocone under $D$ such that $X_1$ and $X_2$ both send $c$ to a
+  limit. Then the image $\mapc{\hatX{\beta}}{c}$ of $c$ under $\hatX{\beta}$
+  is a colimit cocone under $\hatX{\beta} \circ D$ in $\Endsq{\beta}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:end-square-category, def:cocone, def:compatible-family,
+    def:amalgamation, lem:amalgamation-leg, lem:sends-to-limit-ext,
+    def:presheaf-hom, def:colimit}
+  \leanok
+  Let $P$ be the vertex of $c$, and let $d$ be a cocone under
+  $\hatX{\beta} \circ D$ with vertex $z$, with legs
+  $d_j = (d^1_j, d^2_j)$. The condition of Definition~\ref{def:cocone},
+  read in each component of the squares
+  (Definition~\ref{def:end-square-category}), says that for every
+  $x \in X_1(z)$ the family $(d^1_j(x))_j$ is compatible in $X_1$, and for
+  every $y \in X_2(z)$ the family $(d^2_j(y))_j$ is compatible in $X_2$
+  (Definition~\ref{def:compatible-family}). Let $m_1(x)$ and $m_2(y)$ be
+  their amalgamations along $c$ (Definition~\ref{def:amalgamation}).
+
+  First, $(m_1, m_2)$ is a square over $\beta$ from $P$ to $z$. For
+  $x \in X_1(z)$, the elements $\beta_P(m_1(x))$ and $m_2(\beta_z(x))$ of
+  $X_2(P)$ have the same restriction along every leg $c_j$: by the
+  naturality of $\beta$ at $c_j$ (Definition~\ref{def:presheaf-hom}),
+  Lemma~\ref{lem:amalgamation-leg} for $X_1$, the square condition of $d_j$,
+  and Lemma~\ref{lem:amalgamation-leg} for $X_2$,
+  \[
+    \begin{aligned}
+      X_2(c_j)(\beta_P(m_1(x))) &= \beta_{D(j)}(X_1(c_j)(m_1(x)))
+        = \beta_{D(j)}(d^1_j(x))\\
+      &= d^2_j(\beta_z(x)) = X_2(c_j)(m_2(\beta_z(x))).
+    \end{aligned}
+  \]
+  So they are equal by Lemma~\ref{lem:sends-to-limit-ext} for $X_2$.
+
+  Next, the square $(m_1, m_2)$ composed with the leg
+  $(X_1(c_j), X_2(c_j))$ of $\mapc{\hatX{\beta}}{c}$ is $d_j$, in each
+  component by Lemma~\ref{lem:amalgamation-leg}. Finally, if a square
+  $(m'_1, m'_2)$ has the same property, then in each component $m'_i(x)$ and
+  $m_i(x)$ have the same restrictions along the legs of $c$, so $m'_1 = m_1$
+  and $m'_2 = m_2$ by Lemma~\ref{lem:sends-to-limit-ext} for $X_1$ and for
+  $X_2$. Hence $\mapc{\hatX{\beta}}{c}$ has the universal property of
+  Definition~\ref{def:colimit}.
+\end{proof}
+
+\begin{remark}
+  \label{rem:end-not-op}
+  In textbook terms, $\End{X}$ is the category with the objects of $\cat C$
+  in which a morphism $a \to b$ is a morphism $X(a) \to X(b)$ of
+  $\Set^{\op}$, and $\hatX{X}$ is $X$, regarded as a functor
+  $\cat C \to \Set^{\op}$, with its values taken in this category. Since the
+  formalization constructs neither the category of sets nor opposite
+  categories (Remark~\ref{rem:presheaf}), it writes $\End{X}$ and
+  $\Endsq{\beta}$ directly; their identities, composites and laws are those
+  of functions and hold by definition, and so do the equations
+  $\pi_1 \circ \hatX{\beta} = \hatX{X_1}$ and
+  $\pi_2 \circ \hatX{\beta} = \hatX{X_2}$. For an equation $a = b$ between
+  objects of $\cat C$, the transport morphism $a \to b$ of $\End{X}$
+  (Remark~\ref{rem:transport}) is the restriction map of $X$ along the
+  transport morphism $a \to b$ of $\cat C$, and the transport morphism of
+  $\Endsq{\beta}$ is the pair of the restriction maps of $X_1$ and of $X_2$
+  along it. On paper all of these transport morphisms are identities; the
+  formalization records the two descriptions as lemmas that this blueprint
+  does not state, and states the first again for the globular extension
+  built on $\End{X}$ in Chapter~\ref{ch:restriction}.
+\end{remark}

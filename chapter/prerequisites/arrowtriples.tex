@@ -1,0 +1,145 @@
+% Lean: HomotopyHypothesis/Prerequisites/ArrowTriples.lean.
+\section{Arrow triples}
+\label{sec:arrow-triples}
+
+An arrow triple of a small category $\cat C$ is a morphism of $\cat C$ together with its source
+and its target, and the arrow triples of $\cat C$ form one set $\Ar{\cat C}$
+(Definition~\ref{def:arrow-triple}). Two morphisms $f\colon a\to b$ and $f'\colon a'\to b'$ whose
+sources and targets are equal through equations, but are not the same objects by definition, can
+therefore be compared by an equation $(a,b,f)=(a',b',f')$ in $\Ar{\cat C}$. Such equations are
+compatible with composition, are equations of morphisms when the two triples have the same
+endpoints, and give the commuting squares of transport morphisms of Definition~\ref{def:transport}
+(Lemma~\ref{lem:arrow-triple}). Two functors that agree on all arrow triples are equal
+(Lemma~\ref{lem:arrow-triple-functor-ext}). Unlike the hypothesis on morphisms in
+Lemma~\ref{lem:functor-ext}, the hypothesis of this lemma is an equation in the single set
+$\Ar{\cat D}$, so it compares no members of different hom-sets. On paper an arrow triple is its
+morphism, and the results of the section are immediate. Remark~\ref{rem:arrow-triples} places
+arrow triples beside the other ways in which the formalization compares morphisms across
+equations of objects.
+
+\begin{definition}[Arrow triple]
+  \label{def:arrow-triple}
+  \lean{HomotopyHypothesis.CategoryTheory.ArrowT, HomotopyHypothesis.CategoryTheory.Functor.arrowT}
+  \leanok
+  \uses{def:small-category, def:functor}
+  Let $\cat C$ be a small category. An \emph{arrow triple} of $\cat C$ is a triple $(a,b,f)$ of
+  objects $a$ and $b$ of $\cat C$ and a morphism $f\colon a\to b$ of $\cat C$. The set of arrow
+  triples of $\cat C$ is
+  \[
+    \Ar{\cat C}=\{(a,b,f) : a,b\in\Ob\cat C,\ f\in\Hom_{\cat C}(a,b)\}.
+  \]
+  For a small category $\cat D$ and a functor $G\colon\cat C\to\cat D$, the map
+  $\armap{G}\colon\Ar{\cat C}\to\Ar{\cat D}$ is given by
+  $\armap{G}(a,b,f)=(G(a),G(b),G(f))$.
+\end{definition}
+
+\begin{lemma}[Equations of arrow triples]
+  \label{lem:arrow-triple}
+  \lean{HomotopyHypothesis.CategoryTheory.ArrowT.comp_congr,
+    HomotopyHypothesis.CategoryTheory.ArrowT.hom_eq,
+    HomotopyHypothesis.CategoryTheory.ArrowT.transport_square}
+  \leanok
+  \uses{def:arrow-triple, def:small-category, def:transport}
+  Let $\cat C$ be a small category.
+  \begin{enumerate}
+    \item[(1)] Let $f\colon a\to b$, $g\colon b\to c$, $f'\colon a'\to b'$ and
+      $g'\colon b'\to c'$ be morphisms of $\cat C$ with $(a,b,f)=(a',b',f')$ and
+      $(b,c,g)=(b',c',g')$ in $\Ar{\cat C}$. Then $(a,c,g\circ f)=(a',c',g'\circ f')$ in
+      $\Ar{\cat C}$.
+    \item[(2)] Let $f,f'\colon a\to b$ be morphisms of $\cat C$ with $(a,b,f)=(a,b,f')$ in
+      $\Ar{\cat C}$. Then $f=f'$.
+    \item[(3)] Let $f\colon a\to b$ and $f'\colon a'\to b'$ be morphisms of $\cat C$ with
+      $(a,b,f)=(a',b',f')$ in $\Ar{\cat C}$. Then $t_b\circ f=f'\circ t_a$, where
+      $t_a\colon a\to a'$ and $t_b\colon b\to b'$ are the transport morphisms
+      (Definition~\ref{def:transport}) of the equations $a=a'$ and $b=b'$ that the equation of
+      triples gives for the first and for the second entries.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:arrow-triple, def:category, def:transport}
+  \leanok
+  On paper all three parts are immediate, since equal triples have equal entries. The
+  formalization argues as follows.
+
+  (1) By case analysis on the two equations, whose right-hand sides consist of variables: it
+  suffices to treat the case in which each equation holds by reflexivity. The first equation then
+  makes $a'$, $b'$ and $f'$ the objects $a$, $b$ and the morphism $f$; the second, which now reads
+  $(b,c,g)=(b,c',g')$, makes $c'$ and $g'$ the object $c$ and the morphism $g$. The two sides of
+  the conclusion are then the same triple $(a,c,g\circ f)$.
+
+  (2) The equation of triples gives, since the formation of a pair is injective, an equation
+  between the pairs $(b,f)$ and $(b,f')$ of their second and third entries, and from it a
+  comparison of $f$ with $f'$. That comparison is a priori between members of possibly different
+  sets (heterogeneous equality, Remark~\ref{rem:functor-ext}). Since $f$ and $f'$ both lie in
+  $\Hom_{\cat C}(a,b)$, it is the equation $f=f'$.
+
+  (3) By case analysis on the equation of triples, as in~(1): $a'$, $b'$ and $f'$ become $a$, $b$
+  and $f$, the equations of the first and second entries become the proofs by reflexivity of
+  $a=a$ and of $b=b$, and their transport morphisms are $\id_a$ and $\id_b$
+  (Definition~\ref{def:transport} and Remark~\ref{rem:transport}). Then $\id_b\circ f=f=f\circ\id_a$ by the unit laws of
+  Definition~\ref{def:category}.
+\end{proof}
+
+\begin{lemma}[Functors that agree on arrow triples are equal]
+  \label{lem:arrow-triple-functor-ext}
+  \lean{HomotopyHypothesis.CategoryTheory.Functor.ext_arrowT}
+  \leanok
+  \uses{def:arrow-triple, def:functor, def:small-category}
+  Let $\cat C$ and $\cat D$ be small categories and $G,G'\colon\cat C\to\cat D$ functors such that
+  $\armap{G}(x,y,f)=\armap{G'}(x,y,f)$ in $\Ar{\cat D}$ for every morphism $f\colon x\to y$ of
+  $\cat C$. Then $G=G'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:arrow-triple, lem:functor-ext, def:arrow-triple}
+  \leanok
+  First, the objects. For an object $x$ of $\cat C$, the hypothesis at $\id_x$ is the equation
+  \[
+    (G(x),G(x),G(\id_x))=(G'(x),G'(x),G'(\id_x))
+  \]
+  (Definition~\ref{def:arrow-triple}), whose first entries give $G(x)=G'(x)$.
+
+  Next, the morphisms. For a morphism $f\colon x\to y$ of $\cat C$, the hypothesis at $f$ is the
+  equation $(G(x),G(y),G(f))=(G'(x),G'(y),G'(f))$, and Lemma~\ref{lem:arrow-triple}(3) gives
+  $t_y\circ G(f)=G'(f)\circ t_x$, where $t_x\colon G(x)\to G'(x)$ and $t_y\colon G(y)\to G'(y)$
+  are the transport morphisms of the equations $G(x)=G'(x)$ and $G(y)=G'(y)$.
+
+  Finally, these are the hypotheses of the second version of Lemma~\ref{lem:functor-ext}
+  (Remark~\ref{rem:functor-ext}), which gives $G=G'$. There the equations $G(x)=G'(x)$ and
+  $G(y)=G'(y)$ are those obtained at $\id_x$ and $\id_y$, while Lemma~\ref{lem:arrow-triple}(3)
+  takes them from the triple of $f$. In the formalization any two proofs of one equation are
+  equal, so the transport morphisms are the same in both readings.
+\end{proof}
+
+\begin{remark}[Ways of comparing morphisms across equations of objects]
+  \label{rem:arrow-triples}
+  In the formalization, morphisms $f\colon a\to b$ and $f'\colon a'\to b'$ of a category are
+  members of the sets $\Hom(a,b)$ and $\Hom(a',b')$, which are different sets unless $a$ and
+  $a'$, and $b$ and $b'$, are the same objects by definition; when the objects are only equal
+  through equations, the equation $f=f'$ cannot be written. The formalization compares such
+  morphisms in four ways.
+
+  By heterogeneous equality, $f$ and $f'$ are compared as members of possibly different sets;
+  the first version of Lemma~\ref{lem:functor-ext} is stated in this way
+  (Remark~\ref{rem:functor-ext}). Through transport morphisms (Remark~\ref{rem:transport}), the
+  morphism $f$ is read, along equations $a=a'$ and $b=b'$, as the morphism $a'\to b'$ obtained by
+  composing it with the transport morphisms of $a'=a$ and of $b=b'$, and is then compared with
+  $f'$ by an equation in $\Hom(a',b')$; the second version of Lemma~\ref{lem:functor-ext} is stated in this way
+  (Remark~\ref{rem:functor-ext}). Packaged cells (Remark~\ref{rem:packaged-cells}) compare cells
+  of a globular extension at objects that are equal through an equation, as triples of a
+  dimension, an object and a cell. Arrow triples do the same for the morphisms of a small
+  category: an equation $(a,b,f)=(a',b',f')$ in $\Ar{\cat C}$ contains the equations $a=a'$ and
+  $b=b'$, and by Lemma~\ref{lem:arrow-triple}(3) it says that $f'$ is $f$ read through them.
+  Composition respects such equations (Lemma~\ref{lem:arrow-triple}(1)), and no transport
+  morphism is written. On paper an arrow triple is its morphism, and an equation of arrow triples
+  is an equation of morphisms with the same source and the same target.
+
+  Arrow triples are used in Section~\ref{sec:ext-colimits}, for the colimit of the underlying
+  categories of a diagram of globular extensions over a directed set. A morphism of that colimit
+  is a class of pairs of an index and an arrow triple of the stage at that index. Composites of
+  classes are compared through Lemma~\ref{lem:arrow-triple}(1); two morphisms $f,f'\colon a\to b$
+  of a stage with the same class have the same image at every sufficiently late stage, through
+  Lemma~\ref{lem:arrow-triple}(2); and a functor out of the colimit is determined by its values
+  on arrow triples (Lemma~\ref{lem:arrow-triple-functor-ext}).
+\end{remark}

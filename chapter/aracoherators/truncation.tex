@@ -1,0 +1,382 @@
+% Chapter "Ara coherators", section "Truncation in representables".
+% Lean: HomotopyHypothesis/AraCoherator/Truncation.lean (the truncation morphism, the theorem on
+% truncation in representables) and
+% HomotopyHypothesis/AraCoherator/TruncatedPairs.lean (truncated cells over the formal
+% coherences). Ledger: blueprint/ledger/aracoherators-truncation.md.
+\section{Truncation in representables}
+\label{sec:aracoherators-truncation}
+
+This section extends the truncation map $\truncmap q\colon\gs{\srctrunc Uq}\to\gs U$ of
+Chapter~\ref{ch:tablecells} to a morphism of models
+$\truncmor q\colon\trepin{\gext E}{\srctrunc Uq}\to\trepin{\gext E}U$, and shows that the cells of
+$\trepin{\gext E}U$ of dimension less than $q$ that are over a set of generators with the dimension
+property come from $\trepin{\gext E}{\srctrunc Uq}$.
+
+Throughout the section, $U$ is a table and $q$ is a natural number. The source truncation
+$\srctrunc Uq$, the truncation family of $U$ at $q$ and the truncation map $\truncmap q$ are those
+of Definitions~\ref{def:table-truncate} and~\ref{def:table-trunc-family}. For a globular extension
+$\gext E$ and a table $T$, the generating cell of a cell $e$ of $\gs T$ is the cell
+$\tblcell{\thzCh{\gext E}T}(e)$ of $\trepin{\gext E}T$ (Definition~\ref{def:table-representable}).
+For a morphism of models $u$ with domain $\trepin{\gext E}T$ and a cell $z=(n,y)$ of all dimensions
+of its domain (Definition~\ref{def:presheaf-cell}), we write $u(z)=(n,u(y))$.
+
+\subsection{The truncation morphism}
+
+\begin{definition}[The truncation morphism]
+  \label{def:truncation-morphism}
+  \lean{HomotopyHypothesis.Model.truncRep}
+  \leanok
+  \uses{def:table-trunc-family, def:table-truncate, def:table-representable,
+    def:family-morphism, def:model-cat, def:chosen-cocone}
+  Let $\gext E$ be a globular extension, $U$ a table and $q$ a natural number. Let $h$ be the
+  width of $\srctrunc Uq$, let $x=(x_0,\dots,x_h)$ be the truncation family of $U$ at $q$
+  (Definition~\ref{def:table-trunc-family}), and write $c=\thzCh{\gext E}U$. The
+  \emph{truncation morphism} of $\gext E$ at $U$ and $q$ is the morphism of models
+  \[
+    \truncmor q=\fm{\tblcell c(x_0),\dots,\tblcell c(x_h)}\colon
+      \trepin{\gext E}{\srctrunc Uq}\to\trepin{\gext E}U
+  \]
+  named (Definition~\ref{def:family-morphism}) by the generating cells of the cells of the
+  truncation family.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-family-natural, lem:chosen-cocone-colimit}
+  The truncation family $x$ is a family over $\srctrunc Uq$ in $\gs U$
+  (Definition~\ref{def:table-trunc-family}). The map of generating cells is a morphism of globular
+  sets $\tblcell c\colon\gs U\to\psres\incl{\trepin{\gext E}U}$, so
+  Lemma~\ref{lem:table-family-natural}(a) shows that the tuple
+  $\bigl(\tblcell c(x_0),\dots,\tblcell c(x_h)\bigr)$ is a family over $\srctrunc Uq$ in
+  $\trepin{\gext E}U$. The chosen cocone of $\srctrunc Uq$ is a colimit cocone
+  (Lemma~\ref{lem:chosen-cocone-colimit}), so Definition~\ref{def:family-morphism} applies to the
+  family.
+\end{proof}
+
+The notation $\truncmor q$ leaves $\gext E$ and $U$ implicit. When two globular extensions occur in
+one statement, the text says which one the truncation morphism belongs to.
+
+\begin{lemma}[Values of the truncation morphism]
+  \label{lem:truncation-morphism-cells}
+  \lean{HomotopyHypothesis.Model.truncRep_tableGen, HomotopyHypothesis.Model.truncRep_tableDisk}
+  \leanok
+  \uses{def:truncation-morphism, def:table-trunc-family, def:table-representable,
+    def:table-truncate}
+  Let $\gext E$ be a globular extension, $U$ a table and $q$ a natural number. Let $h$ be the
+  width of $\srctrunc Uq$ and $x=(x_0,\dots,x_h)$ the truncation family of $U$ at $q$.
+  \begin{enumerate}
+    \item[(a)] For every $n\ge0$ and every $n$-cell $e$ of $\gs{\srctrunc Uq}$,
+      \[
+        \truncmor q\Bigl(\tblcell{\thzCh{\gext E}{\srctrunc Uq}}(e)\Bigr)
+          =\tblcell{\thzCh{\gext E}U}\bigl(\truncmap q(e)\bigr).
+      \]
+    \item[(b)] For every $e\le h$, the truncation morphism sends the main disk of
+      $\trepin{\gext E}{\srctrunc Uq}$ at $e$ to the generating cell
+      $\tblcell{\thzCh{\gext E}U}(x_e)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:family-morphism-values, lem:table-family-natural, thm:table-representable-families,
+    lem:chosen-cocone-colimit}
+  Both parts evaluate the morphism of models named by a family over $\srctrunc Uq$, at the chosen cocone of
+  $\srctrunc Uq$, which is a colimit cocone (Lemma~\ref{lem:chosen-cocone-colimit}). Write
+  $c=\thzCh{\gext E}U$ and $\tblcell c(x)$ for the family
+  $\bigl(\tblcell c(x_0),\dots,\tblcell c(x_h)\bigr)$.
+
+  (a) By Lemma~\ref{lem:family-morphism-values}(a), the morphism $\truncmor q$ sends the
+  generating cell of $e$ to $\famgs{\tblcell c(x)}(e)$. By
+  Lemma~\ref{lem:table-family-natural}(b),
+  \[
+    \famgs{\tblcell c(x)}=\tblcell c\circ\famgs x=\tblcell c\circ\truncmap q,
+  \]
+  the second equality being the definition of $\truncmap q$ as the morphism of globular sets named
+  by $x$.
+
+  (b) The main disk at $e$ is the leg of the chosen cocone of $\srctrunc Uq$ at the long vertex
+  $\zlong e$, and Theorem~\ref{thm:table-representable-families}(b) shows that the morphism of models
+  named by $\tblcell c(x)$ sends it to $\tblcell c(x_e)$.
+\end{proof}
+
+\begin{remark}[The two cases of the truncation family]
+  \label{rem:truncation-morphism-cases}
+  Let $a_0,\dots,a_k$ be the long labels of $U$ and $\keptpos 0,\dots,\keptpos h$ its kept positions
+  at $q$ (Definition~\ref{def:table-kept-positions}). By
+  Remark~\ref{rem:table-trunc-family-cases}, the cell $x_e$ is $\src_q(\mdisk{\keptpos e})$ when
+  $a_{\keptpos e}>q$, and the main disk $\mdisk{\keptpos e}$ of $\gs U$ when $a_{\keptpos e}\le q$.
+  Lemma~\ref{lem:truncation-morphism-cells}(b) therefore says that $\truncmor q$ sends the main disk
+  of $\trepin{\gext E}{\srctrunc Uq}$ at $e$ either to the source in dimension $q$ of the main disk
+  of $\trepin{\gext E}U$ at $\keptpos e$, or to that main disk itself. Part~(a) is the statement
+  that $\truncmor q$ extends $\truncmap q$ along the maps of generating cells.
+\end{remark}
+
+\subsection{Truncation in representables over a presented extension}
+
+Let $\gext E$ be a globular extension, $U$ a table and $q$ a natural number. We give
+$\trepin{\gext E}{\srctrunc Uq}$ and $\trepin{\gext E}U$ their representable complexes
+(Definition~\ref{def:representable-complex}), with presentations $Q_{\srctrunc Uq}$ and $Q_U$,
+attached cells $z_a=\modcellof{Q_{\srctrunc Uq}}a$ and $z'_{a'}=\modcellof{Q_U}{a'}$, and the
+bijections $\tidxcell{\srctrunc Uq}$ and $\tidxcell U$ from the index sets onto the cells of
+$\gs{\srctrunc Uq}$ and of $\gs U$. The attached cells are the generating cells, with their
+dimensions (Lemma~\ref{lem:representable-complex-cells}).
+
+\begin{lemma}[The truncation morphism on attached cells]
+  \label{lem:truncation-attached}
+  \lean{HomotopyHypothesis.Globular.tableGen_sigma_injective,
+    HomotopyHypothesis.Globular.truncRep_attached,
+    HomotopyHypothesis.Globular.truncRep_attached_injective}
+  \leanok
+  \uses{def:truncation-morphism, def:representable-complex, def:table-representable,
+    def:presentation-index, def:presheaf-cell, def:cellular, def:table-truncate,
+    def:cell-to-restrict}
+  Let $\gext E$ be a globular extension, $U$ a table and $q$ a natural number, and give the
+  representables of $\srctrunc Uq$ and $U$ over $\gext E$ their representable complexes, with
+  attached cells $z_a$, $a\in\modidx{Q_{\srctrunc Uq}}$, and $z'_{a'}$,
+  $a'\in\modidx{Q_U}$.
+  \begin{enumerate}
+    \item[(a)] Suppose that $\gext E$ is cellular (Definition~\ref{def:cellular}). Let $(n,e)$ and
+      $(n',e')$ be cells of $\gs U$ of all dimensions such that
+      \[
+        \bigl(n,\tblcell{\thzCh{\gext E}U}(e)\bigr)=\bigl(n',\tblcell{\thzCh{\gext E}U}(e')\bigr)
+      \]
+      in $\modcells{\trepin{\gext E}U}$. Then $(n,e)=(n',e')$.
+    \item[(b)] For every index $a\in\modidx{Q_{\srctrunc Uq}}$ there is an index
+      $a'\in\modidx{Q_U}$ with $z'_{a'}=\truncmor q(z_a)$, where $\truncmor q(z_a)$ is read back
+      from the restriction of $\trepin{\gext E}U$ along the identity of $\gext E$
+      (Definition~\ref{def:cell-to-restrict}), as in Theorem~\ref{thm:subterms-injective}.
+    \item[(c)] Suppose that $\gext E$ is cellular. For all indices
+      $a,b\in\modidx{Q_{\srctrunc Uq}}$ with $\truncmor q(z_a)=\truncmor q(z_b)$, we have $a=b$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{cor:representable-complex-index, lem:representable-complex-cells,
+    lem:complex-attached-cells, lem:truncation-morphism-cells, thm:table-trunc-map}
+  (a) By Corollary~\ref{cor:representable-complex-index}(3), the two sides are the attached cells
+  $z'_{a'}$ and $z'_{b'}$ at the indices $a'=\tidxcell U^{-1}(n,e)$ and
+  $b'=\tidxcell U^{-1}(n',e')$. Since $\gext E$ is cellular, distinct indices of a complex have
+  distinct attached cells (Lemma~\ref{lem:complex-attached-cells}), so $a'=b'$. Applying
+  $\tidxcell U$ gives $(n,e)=(n',e')$ by Corollary~\ref{cor:representable-complex-index}(1).
+
+  (b) Let $\tidxcell{\srctrunc Uq}(a)=(n,e)$. By Lemma~\ref{lem:representable-complex-cells},
+  $z_a$ is the generating cell of $e$, of dimension $n$, and by
+  Lemma~\ref{lem:truncation-morphism-cells}(a) its image is the generating cell of
+  $\truncmap q(e)$, of dimension $n$. This is the attached cell of $Q_U$ at the index
+  $a'=\tidxcell U^{-1}\bigl(n,\truncmap q(e)\bigr)$, by
+  Corollary~\ref{cor:representable-complex-index}(3).
+
+  (c) Let $\tidxcell{\srctrunc Uq}(a)=(n,e)$ and $\tidxcell{\srctrunc Uq}(b)=(n',e')$. As in (b),
+  the hypothesis says that the generating cells of $\truncmap q(e)$ and of $\truncmap q(e')$ are
+  equal as cells of all dimensions. Part (a) gives $n=n'$ and $\truncmap q(e)=\truncmap q(e')$.
+  The map $\truncmap q$ is injective in every dimension (Theorem~\ref{thm:table-trunc-map}(a)), so
+  $e=e'$. Since $\tidxcell{\srctrunc Uq}$ is a bijection
+  (Lemma~\ref{lem:representable-complex-cells}), $a=b$.
+\end{proof}
+
+\begin{theorem}[Truncation in representables]
+  \label{thm:truncation-models}
+  \lean{HomotopyHypothesis.AraCoherator.truncRep_injective,
+    HomotopyHypothesis.AraCoherator.exists_truncRep_preimage,
+    HomotopyHypothesis.Globular.PresentedExt.parallel_of_truncRep}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:truncation-morphism, def:table-truncate,
+    def:subterm, def:generator-dimension-property, def:parallel-pair, def:table-representable}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $U$ a table
+  and $q$ a natural number, and let
+  $\truncmor q\colon\trepin{\gext E}{\srctrunc Uq}\to\trepin{\gext E}U$ be the truncation
+  morphism of $\gext E$.
+  \begin{enumerate}
+    \item[(a)] For every $k\ge0$, the map $\hat c\mapsto\truncmor q(\hat c)$ from the $k$-cells of
+      $\trepin{\gext E}{\srctrunc Uq}$ to the $k$-cells of $\trepin{\gext E}U$ is injective.
+    \item[(b)] Let $H$ be a set of generators of $\gext E$ with the dimension property
+      (Definition~\ref{def:generator-dimension-property}), let $k<q$, and let $c$ be a $k$-cell of
+      $\trepin{\gext E}U$ over $H$ (Definition~\ref{def:subterm}). There is a $k$-cell $\hat c$ of
+      $\trepin{\gext E}{\srctrunc Uq}$ over $H$ with $\truncmor q(\hat c)=c$.
+    \item[(c)] Let $k\ge0$, and let $\hat c$, $\hat c'$ be $k$-cells of
+      $\trepin{\gext E}{\srctrunc Uq}$ such that $\truncmor q(\hat c)$ and $\truncmor q(\hat c')$
+      are parallel. Then $\hat c$ and $\hat c'$ are parallel.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:truncation-attached, lem:presented-cellular, thm:subterms-injective,
+    lem:cell-to-restrict-comp, lem:subterms-low-dimension, lem:representable-complex-cells,
+    lem:membership-sufficient, lem:submodel-image, thm:table-trunc-map,
+    lem:truncation-morphism-cells, lem:table-generated-submodel, lem:presheaf-map-src-tgt,
+    def:table-cells-below, def:table-generated-submodel}
+  All three parts apply results on complexes to the representable complexes of $\srctrunc Uq$
+  and of $U$, and to the identity $(\id_{\gext E},\id)$ of $\gext E$ as a morphism of presented
+  extensions. Reading a cell of a presheaf on $\gext E$ as a cell of its restriction along
+  $\id_{\gext E}$ is the identity map (Lemma~\ref{lem:cell-to-restrict-comp}(1)), so
+  Theorem~\ref{thm:subterms-injective} applies with $\truncmor q$ as its morphism of models into
+  the restriction. Its hypothesis, that every
+  attached cell is sent to an attached cell, is Lemma~\ref{lem:truncation-attached}(b).
+
+  Theorem~\ref{thm:subterms-injective} assumes that $\Theta$ is a globular completion, and so does
+  part (3) of Lemma~\ref{lem:presented-cellular}, which is used below.
+
+  (a) The globular extension $\gext E$ is cellular by Lemma~\ref{lem:presented-cellular}(3). By
+  Lemma~\ref{lem:truncation-attached}(c), distinct indices have distinct images of their attached
+  cells. Theorem~\ref{thm:subterms-injective}(b) then shows that $\truncmor q$ is injective on
+  $k$-cells for every $k$.
+
+  (b) The proof has three steps.
+
+  First, $c$ lies in the submodel $\tgensub{\lowcells Uq}$ of $\trepin{\gext E}U$ generated by the
+  cells below $q$ (Definitions~\ref{def:table-generated-submodel}
+  and~\ref{def:table-cells-below}). Let $a'$ be an attached subterm of $c$. Since $H$ has the
+  dimension property and $c$ is over $H$, Lemma~\ref{lem:subterms-low-dimension} bounds the
+  dimension of $z'_{a'}$ by $k$. By Lemma~\ref{lem:representable-complex-cells}, this dimension is
+  the dimension of the cell $\tidxcell U(a')$ of $\gs U$, so that cell has dimension at most
+  $k<q$ and lies in $\lowcells Uq$. Hence $a'$ lies in the set of indices $\tidx{\lowcells Uq}$,
+  and Lemma~\ref{lem:membership-sufficient}(2) puts $c$ in $\tgensub{\lowcells Uq}$. This step uses
+  the hypothesis $k<q$ and the dimension property of $H$.
+
+  Second, the image $\img{\truncmor q}$ contains $\tgensub{\lowcells Uq}$. By part (a) and
+  Lemma~\ref{lem:submodel-image}, the image is a submodel of $\trepin{\gext E}U$. Let $e$ be an
+  $n$-cell of $\gs U$ with $n<q$. Theorem~\ref{thm:table-trunc-map}(b) gives a cell $e_0$ of
+  $\gs{\srctrunc Uq}_n$ with $\truncmap q(e_0)=e$, and
+  Lemma~\ref{lem:truncation-morphism-cells}(a) shows that the generating cell of $e$ is the image
+  of the generating cell of $e_0$. So the image contains the generating cell of every cell of
+  $\lowcells Uq$, and it contains $\tgensub{\lowcells Uq}$ by
+  Lemma~\ref{lem:table-generated-submodel}(b). The first two steps give a $k$-cell $\hat c$ of
+  $\trepin{\gext E}{\srctrunc Uq}$ with $\truncmor q(\hat c)=c$.
+
+  Third, $\hat c$ is over $H$. By Theorem~\ref{thm:subterms-injective}(a) for the identity of
+  $\gext E$, whose map of generators is the identity, the cell $\truncmor q(\hat c)=c$ is over $H$
+  if and only if $\hat c$ is over $H$.
+
+  (c) If $k=0$, every two $k$-cells are parallel. Let $k=n+1$. The morphism of presheaves
+  $\truncmor q$ commutes with sources and targets (Lemma~\ref{lem:presheaf-map-src-tgt}), so
+  \[
+    \truncmor q\bigl(\src(\hat c)\bigr)=\src\bigl(\truncmor q(\hat c)\bigr)
+      =\src\bigl(\truncmor q(\hat c')\bigr)=\truncmor q\bigl(\src(\hat c')\bigr),
+  \]
+  and in the same way for targets. Part (a) in dimension $n$ gives $\src(\hat c)=\src(\hat c')$
+  and $\tgt(\hat c)=\tgt(\hat c')$.
+\end{proof}
+
+\begin{remark}[Uniqueness of the lift]
+  \label{rem:truncation-models-unique}
+  In part (b) of Theorem~\ref{thm:truncation-models}, the cell $\hat c$ is the only $k$-cell of
+  $\trepin{\gext E}{\srctrunc Uq}$ with image $c$, by part (a). The formalization states existence
+  and injectivity separately, and later results combine them. Part (c) has no hypothesis on the
+  dimension $k$ or on the generators of $\hat c$ and $\hat c'$. The dimension property of $H$ is used
+  only in the first step of the proof of part (b), where it bounds the dimensions of the subterms
+  of $c$.
+\end{remark}
+
+The converse of the last step of the proof of part (b) holds for every set of generators, and the
+section on chosen fillers uses it.
+
+\begin{lemma}[Truncation keeps cells over a set of generators]
+  \label{lem:truncation-over}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.isOver_truncRep}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:truncation-morphism, def:table-truncate,
+    def:subterm, def:table-representable}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $H$ a set
+  of generators of $\gext E$, $U$ a table, $q$ a natural number, $k\ge0$, and $\hat c$ a $k$-cell
+  of $\trepin{\gext E}{\srctrunc Uq}$ over $H$. Then the $k$-cell $\truncmor q(\hat c)$ of
+  $\trepin{\gext E}U$ is over $H$, for the truncation morphism $\truncmor q$ of $\gext E$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:subterms-injective, lem:truncation-attached, lem:cell-to-restrict-comp}
+  Apply Theorem~\ref{thm:subterms-injective}(a) to the identity of $\gext E$, the representable complexes
+  of $\srctrunc Uq$ and $U$, and the morphism $\truncmor q$, which sends attached cells to attached
+  cells by Lemma~\ref{lem:truncation-attached}(b). The cell $\truncmor q(\hat c)$ is over $H$ if and
+  only if $\hat c$ is over $H$. Here $\truncmor q(\hat c)$ is read back from the restriction along
+  $\id_{\gext E}$, which changes nothing (Lemma~\ref{lem:cell-to-restrict-comp}(1)).
+\end{proof}
+
+\subsection{Truncated cells over the formal coherences}
+
+Let $\Theta$ be a globular completion, $\gext A$ and $\gext E$ presented extensions over $\Theta$,
+and $(\upsilon,\gamma)\colon\gext A\to\gext E$ a morphism of presented extensions. For a table $V$
+and a cell $z$ of $\trepin{\gext A}V$, recall that $\upsilon(z)$ is the cell $\repcmp\upsilon V(z)$
+read as a cell of $\trepin{\gext E}V$. In the next lemma $V=\srctrunc U{m+1}$, and
+$\truncmor{m+1}\colon\trepin{\gext E}V\to\trepin{\gext E}U$ is the truncation morphism of
+$\gext E$, so that $\truncmor{m+1}(\upsilon(z))$ is a cell of $\trepin{\gext E}U$.
+
+\begin{lemma}[Truncated cells over the formal coherences]
+  \label{lem:truncated-formal-pairs}
+  \lean{HomotopyHypothesis.Globular.AraCoherator.exists_truncated,
+    HomotopyHypothesis.Globular.AraCoherator.truncated_unique,
+    HomotopyHypothesis.Globular.AraCoherator.parallel_of_truncated}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom,
+    def:generator-dimension-property, def:formal-coherences-of-extension, def:table-truncate,
+    def:truncation-morphism, def:repcell-image, def:parallel-pair, def:table-representable}
+  Let $\Theta$ be a globular completion, $\gext A$ and $\gext E$ presented extensions over
+  $\Theta$, $(\upsilon,\gamma)\colon\gext A\to\gext E$ a morphism of presented extensions, $U$ a
+  table, $m\ge0$ and $V=\srctrunc U{m+1}$.
+  \begin{enumerate}
+    \item[(a)] Suppose that the set of all generators of $\gext A$ has the dimension property
+      (Definition~\ref{def:generator-dimension-property}). For every $m$-cell $c$ of
+      $\trepin{\gext E}U$ over $\operatorname{im}\gamma$ there is an $m$-cell $c_0$ of
+      $\trepin{\gext A}V$ with
+      \[
+        \truncmor{m+1}\bigl(\upsilon(c_0)\bigr)=c.
+      \]
+    \item[(b)] For all $m$-cells $c_0$, $c'_0$ of $\trepin{\gext A}V$ with
+      $\truncmor{m+1}(\upsilon(c_0))=\truncmor{m+1}(\upsilon(c'_0))$, we have $c_0=c'_0$.
+    \item[(c)] Let $c_0$, $c'_0$ be $m$-cells of $\trepin{\gext A}V$ such that
+      $\truncmor{m+1}(\upsilon(c_0))$ and $\truncmor{m+1}(\upsilon(c'_0))$ are parallel. Then $c_0$
+      and $c'_0$ are parallel.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:truncation-models, lem:formal-dimension-property, thm:enlarge,
+    thm:representable-comparison-free, def:representable-complex, lem:repcell-image-faces}
+  All three parts compose two maps on cells: the comparison $z\mapsto\upsilon(z)$ from
+  $\trepin{\gext A}V$ to $\trepin{\gext E}V$, and $\truncmor{m+1}$. For the first we use
+  Theorem~\ref{thm:enlarge} for the morphism $(\upsilon,\gamma)$, the representable complex of $V$
+  over $\gext A$ (Definition~\ref{def:representable-complex}) and the comparison morphism
+  $\repcmp\upsilon V$, which exhibits $\trepin{\gext E}V$ as a free model on
+  $\trepin{\gext A}V$ along $\upsilon$ (Theorem~\ref{thm:representable-comparison-free}(b)).
+
+  (a) The generators in $\operatorname{im}\gamma$ have the dimension property
+  (Lemma~\ref{lem:formal-dimension-property}), and $m<m+1$. So
+  Theorem~\ref{thm:truncation-models}(b), with $q=m+1$ and $H=\operatorname{im}\gamma$, gives an
+  $m$-cell $\hat c$ of $\trepin{\gext E}V$ over $\operatorname{im}\gamma$ with
+  $\truncmor{m+1}(\hat c)=c$. By Theorem~\ref{thm:enlarge}(c), a cell over
+  $\operatorname{im}\gamma$ is of the form $\upsilon(z)$ for a cell $z$ of
+  $\trepin{\gext A}V$. The comparison keeps dimensions, so $z$ is an $m$-cell, and $c_0=z$.
+
+  (b) The map $\truncmor{m+1}$ is injective on $m$-cells
+  (Theorem~\ref{thm:truncation-models}(a)), so $\upsilon(c_0)=\upsilon(c'_0)$. The comparison is
+  injective on $m$-cells by Theorem~\ref{thm:enlarge}(a), so $c_0=c'_0$.
+
+  (c) By Theorem~\ref{thm:truncation-models}(c), the cells $\upsilon(c_0)$ and $\upsilon(c'_0)$ are
+  parallel. If $m=0$, every two $0$-cells are parallel. Let $m=n+1$. Images of cells commute with
+  sources and targets (Lemma~\ref{lem:repcell-image-faces}(a)). Hence
+  \[
+    \upsilon\bigl(\src(c_0)\bigr)=\src\bigl(\upsilon(c_0)\bigr)=\src\bigl(\upsilon(c'_0)\bigr)
+      =\upsilon\bigl(\src(c'_0)\bigr),
+  \]
+  and in the same way for targets. Injectivity of the comparison on $n$-cells
+  (Theorem~\ref{thm:enlarge}(a)) gives $\src(c_0)=\src(c'_0)$ and $\tgt(c_0)=\tgt(c'_0)$.
+
+  Only part (a) uses the dimension property.
+\end{proof}
+
+\begin{remark}[Admissibility of the lifted pair]
+  \label{rem:truncated-formal-pairs-admissible}
+  Suppose that the generators of $\gext A$ have the dimension property, and let $c$, $c'$ be
+  parallel $m$-cells of $\trepin{\gext E}U$ over $\operatorname{im}\gamma$. By
+  Lemma~\ref{lem:truncated-formal-pairs}, there are exactly one $m$-cell $c_0$ and exactly one
+  $m$-cell $c'_0$ of $\trepin{\gext A}V$ with $\truncmor{m+1}(\upsilon(c_0))=c$ and
+  $\truncmor{m+1}(\upsilon(c'_0))=c'$, and $c_0$, $c'_0$ are parallel. The table $V$ has dimension
+  at most $m+1$ (Lemma~\ref{lem:table-truncate-dim}), so the pair $(c_0,c'_0)$ is admissible. An
+  admissible contraction of $\gext A$ fills it, and the image of this filler is the chosen filler
+  of $(c,c')$ in Section~\ref{sec:aracoherators-chosen}. The formalization does not record
+  admissibility in Lemma~\ref{lem:truncated-formal-pairs}; the proof of
+  Lemma~\ref{lem:chosen-filler} applies Lemma~\ref{lem:table-truncate-dim} where it needs it.
+\end{remark}

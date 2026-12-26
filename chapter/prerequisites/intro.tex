@@ -1,0 +1,185 @@
+This chapter collects the category theory, and the facts about natural numbers
+and well-ordered sets, that the later chapters use:
+categories, functors and natural transformations
+(Section~\ref{sec:categories}); isomorphisms and natural isomorphisms, and
+the functor conjugated by isomorphisms onto prescribed objects
+(Section~\ref{sec:isomorphisms}); arrow triples, by which morphisms whose
+sources and targets are equal only through equations are compared
+(Section~\ref{sec:arrow-triples}); graphs, free categories, finite sets and
+finite graphs, and the zigzag categories that index the diagrams of tables in
+Chapter~\ref{ch:globular} (Section~\ref{sec:free}); terms over a signature,
+built from leaves by operation symbols whose arguments are indexed by
+arbitrary sets, and their heights (Section~\ref{sec:terms}); cocones and
+colimits, also along a natural isomorphism of diagrams
+(Section~\ref{sec:colimits});
+initial and terminal objects (Section~\ref{sec:initial}); cones and limits,
+complete and cocomplete categories, coproducts, pushouts and pullbacks
+(Section~\ref{sec:squares}); indiscrete categories, in which
+every cocone is a colimit (Section~\ref{sec:indiscrete}); chains, their
+colimits and the composites of their steps (Section~\ref{sec:chains});
+colimits of chains given by two families, their stages and their steps,
+chains whose steps have sections from some stage on (with chains of identities
+and constant chains as instances), the legs from stage $1$ on, and the chain
+of the stages and steps (Section~\ref{sec:chain-steps}); directed sets, agreement at a later stage,
+upper bounds of finite families, and chains as diagrams over the directed set
+$\mathbb N$, through which the uniqueness of colimits of chains and their push
+along an isomorphism are read from those of colimits of diagrams
+(Section~\ref{sec:directed-sets}); colimits of chains whose
+objects agree up to isomorphism (Section~\ref{sec:chain-iso}); double chains,
+whose diagonal has a colimit when the rows and the chain of the vertices of
+their colimits have one (Section~\ref{sec:double-chains}); counting,
+searching and listing the natural numbers below a bound that have a given
+property, and the maximum of finitely many natural numbers
+(Section~\ref{sec:tablecells-counting}); well-ordered sets,
+their stages, successors and limits, and their lexicographic stages
+(Section~\ref{sec:well-orders}); chains of length $I$, indexed by the stages
+of a well-ordered set $I$, their colimits and their continuity at a stage
+(Section~\ref{sec:transfinite-chains}); full subcategories, their
+inclusions, and colimits and limits in them (Section~\ref{sec:fullsub}); equivalences of categories, which are the full,
+faithful and essentially surjective functors
+(Section~\ref{sec:equivalences}); adjunctions, given by natural bijections of
+hom-sets, and their units and counits (Section~\ref{sec:adjunctions});
+presheaves and the Yoneda bijection
+(Section~\ref{sec:presheaves}); the restriction of presheaves along a functor
+(Section~\ref{sec:presheaf-restrict}); sub-presheaves and the element subfunctor of an
+element (Section~\ref{sec:sub-presheaves}); the condition that a presheaf
+send a cocone to a limit of sets, which representable presheaves satisfy for
+every colimit cocone (Section~\ref{sec:limits}); colimits of presheaves,
+constructed once for a family of morphisms, with equality in a colimit over a
+directed set described by agreement at a later stage, and limits of
+presheaves, computed objectwise (Section~\ref{sec:presheaf-colimits}); the
+left Kan extension of a presheaf, the colimit presheaf of a family of
+representable presheaves, which is universal for morphisms into restrictions
+(Section~\ref{sec:lan});
+finitely presentable objects and locally finitely presentable categories, and
+the finite presentability of an object that represents data commuting with
+colimits over directed sets (Section~\ref{sec:presentable}); finite systems of
+generators and relations over a small category and their solutions, which in
+a colimit of presheaves over a directed set come from a stage
+(Section~\ref{sec:genrel}); the
+category $\End{X}$ whose
+morphisms are all the functions between the sets of a presheaf $X$, in which
+a cocone that $X$ sends to a limit becomes a colimit, and its variant
+$\Endsq{\beta}$ for a morphism of presheaves $\beta$
+(Section~\ref{sec:end-category}); colimits of chains of presheaves, computed
+objectwise as the case of the directed set $\mathbb N$
+(Section~\ref{sec:presheaf-chains}); and cocone data, which are
+families of cocones, indexed by a set, under diagrams indexed by free
+categories on graphs, together with the presheaves that send them to limits
+(Section~\ref{sec:cocone-data}). No definition or result of this chapter
+involves globes.
+
+The main result is Theorem~\ref{thm:cocone-data-reflection}: for finite cocone
+data $\Phi$ in a small category $\cat C$, every presheaf on $\cat C$ has a
+reflection into the presheaves that send $\Phi$ to limits. The models of a
+globular extension are the presheaves that send particular finite cocone data
+to limits (Lemma~\ref{lem:model-iff-sends-to-limits}), and
+Chapter~\ref{ch:models} obtains the reflection into models as this case
+(Theorem~\ref{thm:reflection}). The proof is a small object argument for
+orthogonality with countably many steps (Section~\ref{sec:cocone-data-reflection}). A step
+adjoins amalgamations of compatible families and identifies elements that
+have the same restrictions along a cocone, and a morphism to a presheaf that
+sends $\Phi$ to limits extends uniquely over it. The colimit of the chain of
+iterated steps sends $\Phi$ to limits by
+Theorem~\ref{thm:chain-colimit-sends-to-limits}, the case of chains of
+Theorem~\ref{thm:directed-colimit-sends-to-limits}
+(Section~\ref{sec:chain-amalgam}): when the graphs of $\Phi$ are finite, every
+compatible family to be amalgamated in a colimit of presheaves over a directed
+set, and every equation to be checked there, comes from a single stage
+(Section~\ref{sec:presheaf-colimits}). The same theorem shows, in
+Chapter~\ref{ch:models}, that the colimit of a diagram of models over a
+directed set is a model (Theorem~\ref{thm:model-directed-colimit}). The other proofs of the chapter
+are verifications from the definitions, some of them by induction on paths, on
+climbs, on natural numbers or on terms, or along the order of a well-ordered
+set.
+
+The restriction of presheaves, the left Kan extension, adjunctions,
+indiscrete categories and the categories $\End{X}$ and $\Endsq{\beta}$ serve
+the chapters on morphisms of globular extensions. In
+Chapter~\ref{ch:restriction}, models are restricted along a morphism of
+globular extensions, free models are built from the left Kan extension
+(Section~\ref{sec:lan}) and form a functor left adjoint to restriction
+(Theorem~\ref{thm:free-model-adjunction}), and $\End{X}$ and
+$\Endsq{\beta}$, for a model $X$ and a morphism of models $\beta$, become
+globular extensions (Lemmas~\ref{lem:end-colimit}
+and~\ref{lem:end-square-colimit}). In Chapter~\ref{ch:cellular}, morphisms
+into indiscrete globular extensions, built on the categories of
+Section~\ref{sec:indiscrete}, are used to show that relative cellular
+morphisms are bijective on objects. Initial objects, colimits along natural
+isomorphisms of diagrams, conjugated functors and equivalences of categories
+serve the category of globular extensions up to two-cells and the correction
+of morphisms along two-cells (Sections~\ref{sec:ext-up-to}
+and~\ref{sec:rigidity}). Double chains and composites of isomorphisms along a
+chain serve the composites of relative cellular morphisms
+(Chapter~\ref{ch:composites}), whose proofs read a double chain of
+presentations along its diagonal (Section~\ref{sec:diagonal-presentations}).
+Chains up to isomorphism serve the weak notions of Chapter~\ref{ch:weak-strict}: a weakly
+relative cellular morphism stays weakly relative cellular after an isomorphism up to two-cells
+(Lemma~\ref{lem:weakly-rel-cellular-iso}), and a weak colimit is read along an isomorphism of
+chains in the proof of Theorem~\ref{thm:weak-strict}. Equivalences of categories and their
+characterization as the full, faithful and essentially surjective functors serve
+Chapter~\ref{ch:free-models}: over a globular completion, restriction to the
+globes is an equivalence between the category of models and the category of globular sets
+(Theorem~\ref{thm:completion-models-globular-sets}), since it is full, faithful and essentially
+surjective (Theorem~\ref{thm:equivalence-iff}).
+
+Arrow triples and directed sets serve the colimits of diagrams of globular extensions over a
+directed set (Section~\ref{sec:ext-colimits}): the objects and the morphisms of the colimit of the
+underlying categories are classes, under agreement at a later stage, of pairs of an index and an
+object, or an arrow triple, of the stage at that index. Through the diagram of a chain over the
+directed set $\mathbb N$ (Lemma~\ref{lem:chain-diagram-colimit}), they give every chain of globular
+extensions a colimit (Theorem~\ref{thm:chain-ext-colimit}). Counting, searching and listing natural
+numbers serve the cells of tables: the dimension of a table is a maximum
+(Definition~\ref{def:table-dim}), and Chapter~\ref{ch:tablecells} defines the numbers it attaches
+to a table, such as the end of a run and the kept positions of a source truncation, as counts,
+searches and listings. The lexicographic stages of the natural numbers, which are all the pairs of
+natural numbers (Lemma~\ref{lem:nat-pairs-lex-stages}), order the marked generators of
+Chapter~\ref{ch:coheratorfillers}. Well-ordered sets and chains of length
+$I$ serve Chapter~\ref{ch:transfinite}, whose towers and presentations of length $I$ are built on
+chains of length $I$. Its proof that a presentation of any length can be replaced by one indexed
+by the natural numbers reads the rounds, defined by recursion on $n$, as a chain through the
+chain of the stages and steps (Lemma~\ref{lem:chain-of-steps}), and its transfinite composites use
+the lexicographic stages and the directed set of the stages
+(Section~\ref{sec:transfinite-composites}). Terms over a signature serve
+Chapters~\ref{ch:normal-forms} and~\ref{ch:supports}: the cells of the target of a relative cell
+complex, and the cells of a cellular extension at the image of an object, are described by terms
+whose operation symbols are the generators of a presentation of a relative cellular morphism
+(Sections~\ref{sec:normal-form-cell-terms} and~\ref{sec:normal-form-morphism-terms}), and the
+support of a cell is compared with the attached leaves of its terms
+(Section~\ref{sec:supports-terms}).
+
+Each notion is defined from scratch, in the generality described in
+Section~\ref{sec:foundations}. The departures from the textbook definitions
+are each recorded in a remark: presheaves are written directly as
+contravariant functors (Remark~\ref{rem:presheaf}), so the restriction of a
+presheaf along a functor (Remark~\ref{rem:presheaf-restrict}) and the category
+$\End{X}$, whose morphisms are those of the opposite of the category of sets
+(Remark~\ref{rem:end-not-op}), are written out rather than built from
+opposite categories; being a colimit is a
+property of a cocone (Remark~\ref{rem:colimit-choice}); colimits of chains are
+defined directly (Remark~\ref{rem:chain}), and also for chains given by their
+stages and steps (Remark~\ref{rem:chain-colimit-unbundled}); a length is a
+well-ordered set given as a parameter, no type of ordinals is introduced, and
+well-foundedness is stated through accessibility (Remark~\ref{rem:well-order});
+a chain of length $I$ carries all its morphisms, with the identity and
+composition laws as conditions (Remark~\ref{rem:transfinite-chain}); the height
+of a term is a relation, ``height at most $n$'', and not a function
+(Remark~\ref{rem:term-height}); limits of sets occur
+in the form of compatible families (Remark~\ref{rem:sends-to-limit}), while
+limits in a category are those of Definition~\ref{def:limit}; the left Kan
+extension of a presheaf is a colimit presheaf of representable presheaves, and
+it is not defined as a functor (Remark~\ref{rem:lan-quotient}); isomorphisms carry their inverses as data
+(Remark~\ref{rem:iso-data}); natural isomorphisms are families of isomorphisms
+(Remark~\ref{rem:nat-iso}); an equivalence of categories is a property of a
+functor, with both round trips and no triangle identities
+(Remark~\ref{rem:equivalence}); an adjunction carries the inverses of its
+bijections as data (Remark~\ref{rem:adjunction}), and the triangle identities
+of its unit and counit are stated at every object, since only natural
+isomorphisms are whiskered (Remark~\ref{rem:adjunction-forms}); sub-presheaves
+are families of subsets closed under restriction
+(Remark~\ref{rem:sub-presheaf-encoding}); a set is finite
+when every family of natural numbers indexed by it is bounded
+(Remark~\ref{rem:finite-set}); chains of presheaves are given by their objects
+and their steps (Remark~\ref{rem:chain-unbundled}); and a step of the small
+object argument for orthogonality is an explicit quotient rather than a pushout
+(Remark~\ref{rem:refl-step}).

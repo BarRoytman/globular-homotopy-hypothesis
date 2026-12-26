@@ -1,0 +1,690 @@
+% Lean: HomotopyHypothesis/Models/ChainColimit.lean, ChainColimitOfSteps.lean,
+% ChainColimitEventually.lean, ChainUnion.lean, NewElements.lean, and the stage rank and the
+% invariant of Complex.lean; headline in Models/Main.lean.
+% Hypothesis ledger: blueprint/ledger/chains-of-models-and-submodels.md and
+% blueprint/ledger/models-limits-and-colimits.md.
+\section{Chains of models}
+\label{sec:models-chains}
+
+Throughout this section $\gext E$ is a globular extension, and the notation of
+Sections~\ref{sec:presheaves}, \ref{sec:presheaf-chains}
+and~\ref{sec:models-models} is in force. For a table $T$, $\thzCh{\gext E}T$
+is the chosen colimit cocone under $\incl\circ\diag T$, with vertex
+$\thzSum{\gext E}T$ and legs $\thzCh{\gext E}T(v)$
+(Definition~\ref{def:chosen-cocone}), and $\modtabdata{\gext E}$ are the
+cocone data formed by these cocones, indexed by the tables
+(Definition~\ref{def:chosen-cocone-data}). The cells and boundary data of a
+model, and their images under a morphism of models, are those of the
+underlying presheaves (Remark~\ref{rem:presheaf-cells-on-models}).
+
+Let $X$ be a model of $\gext E$ and $\chain X$ a chain in $\Mod{\gext E}$
+starting at $X$ (Definition~\ref{def:chain}). As in
+Section~\ref{sec:models-complexes}, its objects are written
+$X=\modstage X0,\modstage X1,\modstage X2,\dots$ and its steps
+$i_n\colon\modstage Xn\to\modstage X{n+1}$, since $\modcell Xn$ is the set of
+$n$-cells of $X$. For $n\le m$, $\chcomp inm\colon\modstage Xn\to\modstage Xm$
+is the composite of the steps from $n$ to $m$, taken in $\Mod{\gext E}$
+(Definition~\ref{def:chain-composite}). A morphism of models is a morphism of
+presheaves (Definition~\ref{def:model-cat}), so the objects $\modstage Xn$ and
+the steps $i_n$ also form a chain of presheaves on $\gext E$, the
+\emph{underlying chain of presheaves} of $\chain X$. Its objectwise colimit
+(Definition~\ref{def:presheaf-chain-colimit}) is written $\modstage X\infty$,
+with legs $\chleg n\colon\modstage Xn\to\modstage X\infty$.
+
+The section constructs a colimit of $\chain X$ in $\Mod{\gext E}$ and shows
+that every colimit of $\chain X$ is computed objectwise. A chain is a diagram
+over the directed set $\mathbb N$ (Section~\ref{sec:directed-sets}), and the
+statements of this section are the case $\mathbb N$ of those of
+Section~\ref{sec:models-limits} and of Section~\ref{sec:presheaf-colimits}. The
+objectwise colimit $\modstage X\infty$ is a model
+(Theorem~\ref{thm:model-chain-colimit-model}, a case of
+Theorem~\ref{thm:model-directed-colimit}), and with the legs $\chleg n$ it is a
+colimit of $\chain X$ in $\Mod{\gext E}$ (Theorem~\ref{thm:model-chain-colimit}),
+since $\Mod{\gext E}$ is a full subcategory of $\Psh{\gext E}$. Every colimit of
+$\chain X$ in $\Mod{\gext E}$ is a colimit in $\Psh{\gext E}$ of the diagram
+of the chain (part~(2) of Theorem~\ref{thm:model-directed-colimit}), so that
+every element of the vertex comes from a stage
+(Lemma~\ref{lem:model-chain-elt}), two elements of a stage with the same image
+are identified at a later stage (Lemma~\ref{lem:model-chain-eventually}), and
+every boundary datum of the vertex comes from a stage
+(Lemma~\ref{lem:model-chain-bdry}). Injective steps give injective legs
+(Lemma~\ref{lem:model-chain-injective}).
+Theorem~\ref{thm:model-chain-objectwise} collects the existence of the colimit
+and the first two of these facts. Conversely, a cocone under $\chain X$ whose
+legs are injective at every object and whose vertex is the union of the images
+of the legs is a colimit (Lemma~\ref{lem:model-chain-union}).
+
+Two facts about presentations of relative cell complexes rest on these lemmas
+and follow them: every element of the target of a presentation lies in a least
+stage, its stage rank (Definition~\ref{def:stage-rank}), and a relative cell
+complex is injective at every object at which attaching cells is injective
+(Lemma~\ref{lem:complex-injective-invariant}). Two subsections follow.
+Section~\ref{sec:models-chain-steps} treats chains of models given by their
+stages and steps (Section~\ref{sec:chain-steps}): it constructs their
+objectwise colimit and proves Lemmas~\ref{lem:model-chain-elt}
+and~\ref{lem:model-chain-injective} for every colimit cocone of such a chain.
+Section~\ref{sec:models-new-elements} counts the elements of a colimit of a
+chain of models, at an object at which the steps are injective, by the
+elements of each stage that do not come from the stage before
+(Lemmas~\ref{lem:new-elements} and~\ref{lem:count-from-stage}). Later
+chapters use these counts to index the cells attached by the presentations
+they construct.
+
+\begin{theorem}[The objectwise colimit of a chain of models is a model]
+  \label{thm:model-chain-colimit-model}
+  \lean{HomotopyHypothesis.Model.isModel_chainColim}
+  \leanok
+  \uses{def:model-cat, def:presheaf-chain-colimit, def:model}
+  Let $\modstage Xn$, for $n\ge0$, be models of $\gext E$ and
+  $i_n\colon\modstage Xn\to\modstage X{n+1}$ morphisms of models. Then the
+  objectwise colimit $\modstage X\infty$ of the chain of presheaves
+  $\modstage X0\xrightarrow{\ i_0\ }\modstage X1\xrightarrow{\ i_1\ }\cdots$
+  is a model of $\gext E$.
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:model-directed-colimit, lem:presheaf-chain-colimit-diagram}
+  \leanok
+  The legs of $\modstage X\infty$ form a colimit cocone under the diagram of the
+  chain of presheaves over the directed set $\mathbb N$
+  (Lemma~\ref{lem:presheaf-chain-colimit-diagram}), whose objects
+  $\modstage Xn$ are models. Part~(1) of
+  Theorem~\ref{thm:model-directed-colimit} applies.
+\end{proof}
+
+\begin{definition}[The objectwise colimit of a chain of models]
+  \label{def:model-chain-colimit}
+  \lean{HomotopyHypothesis.Model.modelChainColim,
+    HomotopyHypothesis.Model.modelChainCocone}
+  \leanok
+  \uses{def:presheaf-chain-colimit, def:chain-cocone, def:model-cat}
+  Let $X$ be a model of $\gext E$ and $\chain X$ a chain in $\Mod{\gext E}$
+  starting at $X$, with objects $\modstage Xn$ and steps $i_n$, and let
+  $\modstage X\infty$ be the objectwise colimit of the chain of presheaves
+  formed by the $\modstage Xn$ and the $i_n$, with legs
+  $\chleg n\colon\modstage Xn\to\modstage X\infty$. The \emph{objectwise
+  colimit} of $\chain X$ is $\modstage X\infty$, regarded as an object of
+  $\Mod{\gext E}$, together with the cocone under $\chain X$ in
+  $\Mod{\gext E}$ with vertex $\modstage X\infty$ whose $n$-th leg is
+  $\chleg n$.
+\end{definition}
+
+\begin{proof}
+  \uses{thm:model-chain-colimit-model, def:model-cat,
+    lem:presheaf-chain-colimit-cocone, def:chain-cocone}
+  \leanok
+  The construction is well defined. The presheaf $\modstage X\infty$ is a
+  model by Theorem~\ref{thm:model-chain-colimit-model}. The legs $\chleg n$
+  are morphisms of presheaves between models, hence morphisms of models
+  (Definition~\ref{def:model-cat}), and $\chleg{n+1}\circ i_n=\chleg n$ for
+  every $n$ by Lemma~\ref{lem:presheaf-chain-colimit-cocone}, which is the
+  condition of Definition~\ref{def:chain-cocone}.
+\end{proof}
+
+\begin{theorem}[The objectwise colimit is a colimit in the category of models]
+  \label{thm:model-chain-colimit}
+  \lean{HomotopyHypothesis.Model.modelChainCocone_isColimit}
+  \leanok
+  \uses{def:model-chain-colimit, def:chain-colimit}
+  Let $X$ be a model of $\gext E$ and $\chain X$ a chain in $\Mod{\gext E}$
+  starting at $X$. The cocone $(\chleg n)_n$ under $\chain X$ with vertex
+  $\modstage X\infty$ of Definition~\ref{def:model-chain-colimit} is a
+  colimit of $\chain X$ in $\Mod{\gext E}$.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:presheaf-chain-colimit-diagram, lem:fullsub-chain-colimit,
+    lem:chain-colimit-unbundled, thm:model-chain-colimit-model}
+  \leanok
+  The legs $\chleg n$ are a colimit cocone of the chain of presheaves formed by
+  the $\modstage Xn$ and the $i_n$
+  (Lemma~\ref{lem:presheaf-chain-colimit-diagram}). Their vertex is a model
+  (Theorem~\ref{thm:model-chain-colimit-model}), so they are a colimit cocone of
+  the chain in the full subcategory $\Mod{\gext E}$
+  (Lemma~\ref{lem:fullsub-chain-colimit}), and the cocone they form under
+  $\chain X$ is a colimit by Lemma~\ref{lem:chain-colimit-unbundled}.
+\end{proof}
+
+\begin{lemma}[Elements of a colimit of a chain of models come from a stage]
+  \label{lem:model-chain-elt}
+  \lean{HomotopyHypothesis.Model.exists_stage_elt}
+  \leanok
+  \uses{def:chain, def:chain-colimit, def:model-cat}
+  Let $X$ be a model of $\gext E$, $\chain X$ a chain in $\Mod{\gext E}$
+  starting at $X$, with objects $\modstage Xn$, and $\gamma$ a colimit cocone
+  under $\chain X$ in $\Mod{\gext E}$ with vertex $Z$. Let $a$ be an object of
+  $\gext E$ and $y\in Z(a)$. Then there are $n\ge0$ and $x\in\modstage Xn(a)$
+  with $\gamma_n(x)=y$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-colimit-unbundled, lem:chain-steps-diagram-colimit,
+    thm:model-directed-colimit, thm:presheaf-colimits}
+  \leanok
+  The legs of $\gamma$ are a colimit cocone of the objects and steps of $\chain X$
+  (Lemma~\ref{lem:chain-colimit-unbundled}), hence the legs of a colimit cocone
+  under the diagram of the chain in $\Mod{\gext E}$
+  (Lemma~\ref{lem:chain-steps-diagram-colimit}), which is a colimit cocone in
+  $\Psh{\gext E}$ of the diagram of the underlying presheaves by part~(2) of
+  Theorem~\ref{thm:model-directed-colimit}. Part~(3) of
+  Theorem~\ref{thm:presheaf-colimits} gives $n$ and $x$.
+\end{proof}
+
+\begin{definition}[The stage rank of an element]
+  \label{def:stage-rank}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.stageRank}
+  \leanok
+  \uses{def:rel-cell-complex, def:in-stage}
+  Let $P$ be a presentation of a morphism $i\colon X\to X'$ of models of
+  $\gext E$ as a relative cell complex, $b$ an object of $\gext E$ and
+  $y\in X'(b)$. The \emph{stage rank} $\modrank Py$ of $y$ is the least
+  natural number $n$ such that $y$ lies in stage $n$ of $P$
+  (Definition~\ref{def:in-stage}).
+\end{definition}
+
+\begin{proof}
+  \uses{lem:model-chain-elt, def:rel-cell-complex, def:in-stage}
+  \leanok
+  The number exists. The cocone $\lambda$ of $P$ is a colimit cocone under its
+  chain, with vertex $X'$ (Definition~\ref{def:rel-cell-complex}), so by
+  Lemma~\ref{lem:model-chain-elt} the element $y$ is $\lambda_n(x)$ for some
+  $n\ge0$ and some $x\in\modstage Xn(b)$: it lies in some stage of $P$
+  (Definition~\ref{def:in-stage}). A nonempty set of natural numbers has a
+  least element.
+\end{proof}
+
+\begin{lemma}[Properties of the stage rank]
+  \label{lem:stage-rank}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.inStage_stageRank,
+    HomotopyHypothesis.Model.RelCellComplex.stageRank_le,
+    HomotopyHypothesis.Model.RelCellComplex.stageRank_eq_zero_iff}
+  \leanok
+  \uses{def:stage-rank, def:in-stage, def:rel-cell-complex}
+  Let $P$ be a presentation of a morphism $i\colon X\to X'$ of models of
+  $\gext E$ as a relative cell complex, $b$ an object of $\gext E$ and
+  $y\in X'(b)$.
+  \begin{enumerate}
+    \item[(1)] The element $y$ lies in stage $\modrank Py$ of $P$.
+    \item[(2)] If $y$ lies in stage $n$ of $P$, then $\modrank Py\le n$.
+    \item[(3)] $\modrank Py=0$ if and only if $y=i(x)$ for some $x\in X(b)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:stage-rank, def:in-stage, def:rel-cell-complex}
+  \leanok
+  Parts~(1) and~(2) say that $\modrank Py$ is the least $n$ such that $y$ lies
+  in stage $n$ of $P$ (Definition~\ref{def:stage-rank}). For part~(3), stage
+  $0$ of $P$ is $X$ and its leg is $\lambda_0=i$
+  (Definition~\ref{def:rel-cell-complex}), so $y$ lies in stage $0$ exactly
+  when $y=i(x)$ for some $x\in X(b)$ (Definition~\ref{def:in-stage}). If
+  $\modrank Py=0$, then $y$ lies in stage $0$ by~(1). Conversely, if $y$ lies
+  in stage $0$, then $\modrank Py\le0$ by~(2).
+\end{proof}
+
+\begin{lemma}[Elements of a stage identified in a colimit are identified at a later stage]
+  \label{lem:model-chain-eventually}
+  \lean{HomotopyHypothesis.Model.stage_elt_eq_eventually}
+  \leanok
+  \uses{def:chain, def:chain-colimit, def:chain-composite, def:model-cat}
+  Let $X$ be a model of $\gext E$, $\chain X$ a chain in $\Mod{\gext E}$
+  starting at $X$, with objects $\modstage Xk$ and steps $i_k$, and $\gamma$ a
+  colimit cocone under $\chain X$ in $\Mod{\gext E}$ with vertex $Z$. Let $a$
+  be an object of $\gext E$, $n\ge0$, and $x,x'\in\modstage Xn(a)$ with
+  $\gamma_n(x)=\gamma_n(x')$. Then there is $m\ge n$ with
+  $\chcomp inm(x)=\chcomp inm(x')$, where $\chcomp inm$ is the composite of
+  the steps from $n$ to $m$ in $\Mod{\gext E}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-colimit-unbundled, lem:chain-steps-diagram-colimit,
+    thm:model-directed-colimit, lem:presheaf-directed-colimit}
+  \leanok
+  By Lemmas~\ref{lem:chain-colimit-unbundled}
+  and~\ref{lem:chain-steps-diagram-colimit} and part~(2) of
+  Theorem~\ref{thm:model-directed-colimit}, the legs of $\gamma$ form a colimit
+  cocone in $\Psh{\gext E}$ under the diagram of the chain, which sends $n\le m$
+  to the composite $\chcomp inm$ taken in $\Mod{\gext E}$. By
+  Lemma~\ref{lem:presheaf-directed-colimit}, $(n,x)$ and $(n,x')$ agree at some
+  stage $m\ge n$, which is the claim.
+\end{proof}
+
+\begin{lemma}[Injective steps give injective legs]
+  \label{lem:model-chain-injective}
+  \lean{HomotopyHypothesis.Model.leg_injective_of_step_injective}
+  \leanok
+  \uses{def:chain, def:chain-colimit, def:model-cat}
+  Let $X$ be a model of $\gext E$, $\chain X$ a chain in $\Mod{\gext E}$
+  starting at $X$, with objects $\modstage Xk$ and steps $i_k$, and $\gamma$ a
+  colimit cocone under $\chain X$ in $\Mod{\gext E}$ with vertex $Z$. Let $a$
+  be an object of $\gext E$ and $n\ge0$, and suppose that the map
+  $i_k\colon\modstage Xk(a)\to\modstage X{k+1}(a)$ is injective for every
+  $k\ge n$. Then the map $\gamma_n\colon\modstage Xn(a)\to Z(a)$ is injective.
+\end{lemma}
+
+\begin{proof}
+  \uses{thm:model-chain-colimit, lem:chain-colimit-unique,
+    lem:presheaf-chain-colimit-injective}
+  \leanok
+  By Theorem~\ref{thm:model-chain-colimit} and
+  Lemma~\ref{lem:chain-colimit-unique} there is an isomorphism
+  $e\colon\modstage X\infty\iso Z$ in $\Mod{\gext E}$ with
+  $e\circ\chleg k=\gamma_k$ for every $k$. Let $x,x'\in\modstage Xn(a)$ with
+  $\gamma_n(x)=\gamma_n(x')$. Then
+  $\chleg n(x)=e^{-1}(\gamma_n(x))=e^{-1}(\gamma_n(x'))=\chleg n(x')$, and
+  Lemma~\ref{lem:presheaf-chain-colimit-injective}, applied to the underlying
+  chain of presheaves, whose steps from $n$ on are injective at $a$, gives
+  $x=x'$. Every step from $n$ on is assumed injective because the stage at
+  which $x$ and $x'$ are identified is not bounded in advance.
+\end{proof}
+
+\begin{lemma}[A relative cell complex is injective where attaching cells is]
+  \label{lem:complex-injective-invariant}
+  \lean{HomotopyHypothesis.Model.RelCellComplex.injective_of_attachInjectiveAt}
+  \leanok
+  \uses{def:attach-injective, def:rel-cell-complex}
+  Let $b$ be an object of $\gext E$ such that attaching cells to models of
+  $\gext E$ is injective at $b$ (Definition~\ref{def:attach-injective}), and
+  let $i\colon X\to X'$ be a morphism of models of $\gext E$ with a
+  presentation $P$ as a relative cell complex. Then the map
+  $i\colon X(b)\to X'(b)$ is injective.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:rel-cell-complex, def:attach-injective, lem:model-chain-injective}
+  \leanok
+  Every step $i_k$ of the chain of $P$ attaches cells to the model
+  $\modstage Xk$ (Definition~\ref{def:rel-cell-complex}), so it is injective at
+  $b$ by the hypothesis (Definition~\ref{def:attach-injective}). The cocone
+  $\lambda$ of $P$ is a colimit in $\Mod{\gext E}$ and all the steps of its
+  chain are injective at $b$, so $\lambda_0\colon X(b)\to X'(b)$ is injective
+  by Lemma~\ref{lem:model-chain-injective} with $n=0$. Finally, $\lambda_0=i$.
+\end{proof}
+
+\begin{lemma}[Boundary data of a colimit of a chain of models come from a stage]
+  \label{lem:model-chain-bdry}
+  \lean{HomotopyHypothesis.Model.exists_stage_bdry}
+  \leanok
+  \uses{def:chain, def:chain-colimit, def:model-cat, def:presheaf-bdry,
+    def:presheaf-bdry-map}
+  Let $X$ be a model of $\gext E$, $\chain X$ a chain in $\Mod{\gext E}$
+  starting at $X$, with objects $\modstage Xn$ and steps $i_n$, and $\gamma$ a
+  colimit cocone under $\chain X$ in $\Mod{\gext E}$ with vertex $Z$. For
+  every $k\ge0$ and every boundary datum $\beta\in\Bd Zk$ there are $n\ge0$
+  and $\beta'\in\Bd{\modstage Xn}k$ with $\gamma_n(\beta')=\beta$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:model-directed-cells, lem:chain-diagram-colimit}
+  \leanok
+  The cocone $\chdiag{\gamma}$ under the diagram of $\chain X$ is a colimit in
+  $\Mod{\gext E}$ (Lemma~\ref{lem:chain-diagram-colimit}), with the legs of
+  $\gamma$. Part~(1) of Lemma~\ref{lem:model-directed-cells} applies.
+\end{proof}
+
+\begin{theorem}[Chains of models have colimits, computed objectwise]
+  \label{thm:model-chain-objectwise}
+  \lean{HomotopyHypothesis.Model.exists_chain_colimit}
+  \leanok
+  \uses{def:chain, def:chain-colimit, def:chain-composite, def:model-cat}
+  Let $X$ be a model of $\gext E$ and $\chain X$ a chain in $\Mod{\gext E}$
+  starting at $X$, with objects $\modstage Xk$ and steps $i_k$.
+  \begin{enumerate}
+    \item There are a model $Z$ of $\gext E$ and a colimit cocone under
+      $\chain X$ in $\Mod{\gext E}$ with vertex $Z$.
+    \item Let $\gamma$ be a colimit cocone under $\chain X$ in
+      $\Mod{\gext E}$ with vertex $Z$, and let $a$ be an object of $\gext E$.
+      Then every $y\in Z(a)$ is $\gamma_n(x)$ for some $n\ge0$ and some
+      $x\in\modstage Xn(a)$. If $n\ge0$ and $x,x'\in\modstage Xn(a)$ satisfy
+      $\gamma_n(x)=\gamma_n(x')$, then $\chcomp inm(x)=\chcomp inm(x')$ for
+      some $m\ge n$, where $\chcomp inm$ is the composite of the steps from
+      $n$ to $m$ in $\Mod{\gext E}$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \uses{def:model-chain-colimit, thm:model-chain-colimit, lem:model-chain-elt,
+    lem:model-chain-eventually}
+  \leanok
+  Part~1: the objectwise colimit $\modstage X\infty$, with the cocone
+  $(\chleg k)_k$ of Definition~\ref{def:model-chain-colimit}, is a colimit by
+  Theorem~\ref{thm:model-chain-colimit}. Part~2: the first assertion is
+  Lemma~\ref{lem:model-chain-elt} and the second is
+  Lemma~\ref{lem:model-chain-eventually}, both applied to $\gamma$ at $a$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:model-chain-objectwise}
+  Part~2 of Theorem~\ref{thm:model-chain-objectwise} is the usual
+  description of a colimit of a chain of sets: it says that $Z(a)$, with the
+  components $(\gamma_n)_a$, is a colimit of the chain of sets
+  $\modstage X0(a)\to\modstage X1(a)\to\cdots$ given by the components of the
+  steps. The formalization defines no category of sets, so the theorem
+  states the two conditions themselves, and this reading of them is not
+  formalized. The witness of part~1 is the objectwise colimit of
+  Definition~\ref{def:model-chain-colimit}, a quotient construction; the
+  colimit is constructed, not assumed.
+\end{remark}
+
+\begin{lemma}[Unions of chains of models]
+  \label{lem:model-chain-union}
+  \lean{HomotopyHypothesis.Model.isColimit_of_injective_of_surjective}
+  \leanok
+  \uses{def:chain, def:chain-cocone, def:chain-colimit, def:model-cat}
+  Let $X$ be a model of $\gext E$, $\chain X$ a chain in $\Mod{\gext E}$
+  starting at $X$, with objects $\modstage Xn$, and $\gamma$ a cocone under
+  $\chain X$ in $\Mod{\gext E}$ with vertex $Z$ and legs $\gamma_n$
+  (Definition~\ref{def:chain-cocone}). Suppose that every leg $\gamma_n$ is
+  injective at every object of $\gext E$, and that for every object $b$ of
+  $\gext E$ every $z\in Z(b)$ is $\gamma_n(x)$ for some $n\ge0$ and some
+  $x\in\modstage Xn(b)$. Then $\gamma$ is a colimit of $\chain X$ in
+  $\Mod{\gext E}$ (Definition~\ref{def:chain-colimit}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:chain-cocone-composite, lem:presheaf-hom-ext, def:chain-colimit,
+    def:presheaf-hom}
+  Let $\delta$ be a cocone under $\chain X$ in $\Mod{\gext E}$ with vertex $W$
+  (Definition~\ref{def:chain-colimit}). First, two representatives of one
+  element give the same value under $\delta$. Let $x\in\modstage Xn(b)$ and
+  $x'\in\modstage X{n'}(b)$ with $\gamma_n(x)=\gamma_{n'}(x')$, and let
+  $N=n+n'$. By Lemma~\ref{lem:chain-cocone-composite},
+  $\gamma_N(\chcomp inN(x))=\gamma_n(x)=\gamma_{n'}(x')
+  =\gamma_N(\chcomp i{n'}N(x'))$, so $\chcomp inN(x)=\chcomp i{n'}N(x')$ since
+  $\gamma_N$ is injective, and by the same lemma for $\delta$,
+  $\delta_n(x)=\delta_N(\chcomp inN(x))=\delta_N(\chcomp i{n'}N(x'))
+  =\delta_{n'}(x')$. Next, the mediating morphism. For $z\in Z(b)$ choose
+  $(n,x)$ with $\gamma_n(x)=z$, and let $m_b(z)=\delta_n(x)$, which by the
+  first step does not depend on the choice. The maps $m_b$ are natural
+  (Definition~\ref{def:presheaf-hom}): for a morphism $f\colon b'\to b$,
+  $\modres fz=\gamma_n(\modres fx)$, so
+  $m_{b'}(\modres fz)=\delta_n(\modres fx)=\modres f{m_b(z)}$. They satisfy
+  $m\circ\gamma_n=\delta_n$ for every $n$, by the first step. Finally, a
+  morphism $m'\colon Z\to W$ with $m'\circ\gamma_n=\delta_n$ for every $n$
+  satisfies $m'(z)=m'(\gamma_n(x))=\delta_n(x)=m(z)$ for every $z$, so $m'=m$
+  by Lemma~\ref{lem:presheaf-hom-ext}.
+\end{proof}
+
+\subsection{Chains given by their stages and steps}
+\label{sec:models-chain-steps}
+
+A chain defined by recursion on its stages is given most directly by two
+families, its stages and its steps, and a colimit cocone of it by its legs
+(Definition~\ref{def:chain-colimit-unbundled}); for a chain starting at a
+model the two notions of colimit agree (Lemma~\ref{lem:chain-colimit-unbundled}).
+This subsection constructs the objectwise colimit of a chain of models given by
+its stages and steps, and proves for every colimit cocone of such a chain the
+facts of Lemmas~\ref{lem:model-chain-elt}, \ref{lem:model-chain-injective}
+and~\ref{lem:model-chain-eventually}; the first and the last are again cases
+of Section~\ref{sec:models-limits}.
+The stages of such a chain are written $\modstage Xn$, as for a chain starting
+at a model, and its steps $i_n\colon\modstage Xn\to\modstage X{n+1}$.
+
+\begin{definition}[The objectwise colimit of a chain of models given by its stages and steps]
+  \label{def:model-chain-steps-colimit}
+  \lean{HomotopyHypothesis.Model.chainColimModel,
+    HomotopyHypothesis.Model.chainColimModelLeg}
+  \leanok
+  \uses{def:presheaf-chain-colimit, def:model-cat}
+  Let $(\modstage Xn,i_n)_n$ be a chain in $\Mod{\gext E}$ given by its stages
+  and steps (Definition~\ref{def:chain-colimit-unbundled}), and let $\modstage X\infty$ be the objectwise colimit of the chain
+  of presheaves $\modstage X0\xrightarrow{\ i_0\ }\modstage X1\xrightarrow{\ i_1\ }\cdots$
+  (Definition~\ref{def:presheaf-chain-colimit}), with legs
+  $\chleg n\colon\modstage Xn\to\modstage X\infty$. The \emph{objectwise
+  colimit} of $(\modstage Xn,i_n)_n$ in $\Mod{\gext E}$ is $\modstage X\infty$,
+  regarded as a model of $\gext E$, with the legs $\chleg n$, regarded as
+  morphisms of models.
+\end{definition}
+
+\begin{proof}
+  \uses{thm:model-chain-colimit-model, def:model-cat}
+  \leanok
+  The construction is well defined. The presheaf $\modstage X\infty$ is a model
+  by Theorem~\ref{thm:model-chain-colimit-model}. The legs are morphisms of
+  presheaves between models, hence morphisms of models
+  (Definition~\ref{def:model-cat}).
+\end{proof}
+
+\begin{lemma}[The objectwise colimit is a colimit cocone]
+  \label{lem:model-chain-steps-colimit}
+  \lean{HomotopyHypothesis.Model.isChainColimit_chainColimModel}
+  \leanok
+  \uses{def:model-chain-steps-colimit, def:chain-colimit-unbundled}
+  Let $(\modstage Xn,i_n)_n$ be a chain in $\Mod{\gext E}$ given by its stages
+  and steps. The legs $\chleg n\colon\modstage Xn\to\modstage X\infty$ of its
+  objectwise colimit (Definition~\ref{def:model-chain-steps-colimit}) are a
+  colimit cocone of $(\modstage Xn,i_n)_n$ in $\Mod{\gext E}$
+  (Definition~\ref{def:chain-colimit-unbundled}).
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:presheaf-chain-colimit-diagram, lem:fullsub-chain-colimit,
+    thm:model-chain-colimit-model}
+  \leanok
+  The legs $\chleg n$ are a colimit cocone of the chain of underlying presheaves
+  (Lemma~\ref{lem:presheaf-chain-colimit-diagram}), and their vertex is a model
+  (Theorem~\ref{thm:model-chain-colimit-model}), so they are a colimit cocone in
+  the full subcategory $\Mod{\gext E}$ (Lemma~\ref{lem:fullsub-chain-colimit}).
+\end{proof}
+
+\begin{lemma}[Elements of the vertex of a colimit cocone come from a stage]
+  \label{lem:model-chain-steps-elt}
+  \lean{HomotopyHypothesis.CategoryTheory.IsChainColimit.exists_leg_elt}
+  \leanok
+  \uses{def:chain-colimit-unbundled, def:model-cat}
+  Let $(\modstage Xn,i_n)_n$ be a chain in $\Mod{\gext E}$ given by its stages
+  and steps, and $(\gamma_n)_n$ a colimit cocone of it in $\Mod{\gext E}$ with
+  vertex $B$ (Definition~\ref{def:chain-colimit-unbundled}). Let $a$ be an
+  object of $\gext E$ and $y\in B(a)$. Then $y=\gamma_m(x)$ for some $m\ge0$
+  and some $x\in\modstage Xm(a)$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-steps-diagram-colimit, thm:model-directed-colimit,
+    thm:presheaf-colimits}
+  \leanok
+  By Lemma~\ref{lem:chain-steps-diagram-colimit} the legs $\gamma_n$ are the legs
+  of a colimit cocone in $\Mod{\gext E}$ under the diagram of the chain, which by
+  part~(2) of Theorem~\ref{thm:model-directed-colimit} is a colimit cocone in
+  $\Psh{\gext E}$ of the diagram of the underlying presheaves. Part~(3) of
+  Theorem~\ref{thm:presheaf-colimits} gives $m$ and $x$.
+\end{proof}
+
+\begin{lemma}[Injective steps give injective legs, for a colimit cocone]
+  \label{lem:model-chain-steps-injective}
+  \lean{HomotopyHypothesis.CategoryTheory.IsChainColimit.leg_injective}
+  \leanok
+  \uses{def:chain-colimit-unbundled, def:model-cat}
+  Let $(\modstage Xn,i_n)_n$ be a chain in $\Mod{\gext E}$ given by its stages
+  and steps, and $(\gamma_n)_n$ a colimit cocone of it in $\Mod{\gext E}$ with
+  vertex $B$. Let $a$ be an object of $\gext E$ and $n\ge0$, and suppose that
+  the map $i_k\colon\modstage Xk(a)\to\modstage X{k+1}(a)$ is injective for
+  every $k\ge n$. Then the map $\gamma_n\colon\modstage Xn(a)\to B(a)$ is
+  injective.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:model-chain-steps-colimit, lem:chain-colimit-unbundled-desc,
+    lem:presheaf-chain-colimit-injective}
+  \leanok
+  By Lemmas~\ref{lem:model-chain-steps-colimit}
+  and~\ref{lem:chain-colimit-unbundled-desc} there is a morphism of models
+  $\varphi\colon B\to\modstage X\infty$ with $\varphi\circ\gamma_k=\chleg k$
+  for every $k$. Let $x,x'\in\modstage Xn(a)$ with $\gamma_n(x)=\gamma_n(x')$.
+  Then $\chleg n(x)=\varphi(\gamma_n(x))=\varphi(\gamma_n(x'))=\chleg n(x')$,
+  and Lemma~\ref{lem:presheaf-chain-colimit-injective}, whose hypothesis is the
+  injectivity at $a$ of the steps from $n$ on, gives $x=x'$.
+\end{proof}
+
+\begin{lemma}[Elements identified in a colimit cocone are identified at a later stage]
+  \label{lem:model-chain-steps-eventually}
+  \lean{HomotopyHypothesis.CategoryTheory.IsChainColimit.eq_eventually}
+  \leanok
+  \uses{def:chain-colimit-unbundled, def:chain-composite, def:model-cat}
+  Let $(\modstage Xn,i_n)_n$ be a chain in $\Mod{\gext E}$ given by its stages
+  and steps, and $(\mu_n)_n$ a colimit cocone of it in $\Mod{\gext E}$ with
+  vertex $B$ (Definition~\ref{def:chain-colimit-unbundled}). Let $a$ be an
+  object of $\gext E$, $m\ge0$, and $x,x'\in\modstage Xm(a)$ with
+  $\mu_m(x)=\mu_m(x')$. Then there is $N\ge m$ with
+  $\chcomp imN(x)=\chcomp imN(x')$, where $\chcomp imN$ is the composite of the
+  steps from $m$ to $N$ in $\Mod{\gext E}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-steps-diagram-colimit, thm:model-directed-colimit,
+    lem:presheaf-directed-colimit}
+  \leanok
+  By Lemma~\ref{lem:chain-steps-diagram-colimit} and part~(2) of
+  Theorem~\ref{thm:model-directed-colimit}, the legs $\mu_n$ form a colimit cocone
+  in $\Psh{\gext E}$ under the diagram of the chain, which sends $m\le N$ to the
+  composite $\chcomp imN$ taken in $\Mod{\gext E}$. By
+  Lemma~\ref{lem:presheaf-directed-colimit}, $(m,x)$ and $(m,x')$ agree at some
+  stage $N\ge m$, which is the claim.
+\end{proof}
+
+\subsection{The new elements of the stages}
+\label{sec:models-new-elements}
+
+Let a chain of models have steps injective at an object $b$ of $\gext E$. The
+elements at $b$ of a colimit of the chain that do not come from its first stage
+are then counted by the elements of the later stages that do not come from the
+stage before: each of them is the image of exactly one such element
+(Lemma~\ref{lem:new-elements}). The same count holds from any stage on
+(Lemma~\ref{lem:count-from-stage}). Both proofs rest on one observation: the
+legs are injective at $b$, so an element of stage $N+1$ with the same image as
+an element of an earlier stage is the image of an element of stage $N$ under
+the step.
+
+\begin{definition}[New elements of a stage]
+  \label{def:new-elements}
+  \lean{HomotopyHypothesis.Model.newEltMap}
+  \leanok
+  \uses{def:chain, def:chain-cocone, def:model-cat}
+  Let $\chain X$ be a chain in $\Mod{\gext E}$ starting at a model $X$, with
+  objects $\modstage Xn$ and steps $i_n$, let $\gamma$ be a cocone under
+  $\chain X$ with vertex $Y$, and let $b$ be an object of $\gext E$. For
+  $n\ge0$, an element $w\in\modstage X{n+1}(b)$ is a \emph{new element} of
+  stage $n+1$ at $b$ if $w\ne i_n(x)$ for every $x\in\modstage Xn(b)$; these
+  elements form the set $\modnew{n+1}b$. The map
+  \[
+    \modnewmap\gamma b\colon\coprod_{n\ge0}\modnew{n+1}b\to Y(b),\qquad
+    (n,w)\mapsto\gamma_{n+1}(w),
+  \]
+  sends the new elements of the stages after the first to the vertex.
+\end{definition}
+
+\begin{lemma}[Counting the elements of a colimit by the new elements of the stages]
+  \label{lem:new-elements}
+  \lean{HomotopyHypothesis.Model.newEltMap_spec}
+  \leanok
+  \uses{def:new-elements, def:chain-colimit, def:model-cat}
+  Let $\chain X$ be a chain in $\Mod{\gext E}$ starting at a model $X$, with
+  objects $\modstage Xn$ and steps $i_n$, let $\gamma$ be a colimit cocone under
+  $\chain X$ with vertex $Y$, and let $b$ be an object of $\gext E$ such that
+  the map $i_n\colon\modstage Xn(b)\to\modstage X{n+1}(b)$ is injective for
+  every $n\ge1$. Then:
+  \begin{enumerate}
+    \item[(1)] no value of $\modnewmap\gamma b$ is of the form $\gamma_0(x)$
+      with $x\in X(b)$;
+    \item[(2)] the map $\modnewmap\gamma b$ is injective;
+    \item[(3)] every $y\in Y(b)$ that is not of the form $\gamma_0(x)$ with
+      $x\in X(b)$ is a value of $\modnewmap\gamma b$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:model-chain-injective, lem:chain-composite,
+    lem:chain-cocone-composite, def:new-elements, lem:model-chain-elt,
+    def:chain-cocone}
+  \leanok
+  First, for every $n\ge0$ the leg $\gamma_{n+1}$ is injective at $b$, by
+  Lemma~\ref{lem:model-chain-injective}, since the steps from $n+1$ on are
+  injective at $b$. The step $i_0$ is never compared, which is why the
+  hypothesis asks nothing of it.
+
+  Next, the observation. Let $n\le m$, $x\in\modstage Xn(b)$ and
+  $w\in\modstage X{m+1}(b)$ with $\gamma_n(x)=\gamma_{m+1}(w)$. Then
+  $w=i_m(x')$ for $x'=\chcomp inm(x)$, so $w$ is not new. Indeed,
+  $i_m\circ\chcomp inm=\chcomp in{m+1}$ (Lemma~\ref{lem:chain-composite}) and
+  $\gamma_{m+1}\circ\chcomp in{m+1}=\gamma_n$
+  (Lemma~\ref{lem:chain-cocone-composite}), so
+  $\gamma_{m+1}(i_m(x'))=\gamma_n(x)=\gamma_{m+1}(w)$, and $\gamma_{m+1}$ is
+  injective at $b$.
+
+  Part~(1). If $\gamma_0(x)=\modnewmap\gamma b(n,w)=\gamma_{n+1}(w)$ for a new
+  element $w$ (Definition~\ref{def:new-elements}), the observation with $0\le n$
+  says that $w$ is not new, a contradiction.
+
+  Part~(2). Let $(n,w)$ and $(n',w')$ have the same image,
+  $\gamma_{n+1}(w)=\gamma_{n'+1}(w')$. If $n<n'$, the observation with
+  $n+1\le n'$ says that $w'$ is not new, a contradiction, and likewise if
+  $n'<n$. So $n=n'$, and $w=w'$ because $\gamma_{n+1}$ is injective at $b$.
+
+  Part~(3). By Lemma~\ref{lem:model-chain-elt}, $y$ comes from some stage; let
+  $m$ be the least natural number such that $y=\gamma_m(x_0)$ for some
+  $x_0\in\modstage Xm(b)$. Then $m\ne0$ by the hypothesis on $y$, so $m=k+1$
+  for some $k\ge0$. The element $x_0$ is new: if $x_0=i_k(x')$ for some
+  $x'\in\modstage Xk(b)$, then $y=\gamma_{k+1}(i_k(x'))=\gamma_k(x')$ by the
+  cocone equation (Definition~\ref{def:chain-cocone}), contradicting the
+  minimality of $m$. So $y=\modnewmap\gamma b(k,x_0)$.
+\end{proof}
+
+\begin{lemma}[Counting the elements of a colimit from a stage on]
+  \label{lem:count-from-stage}
+  \lean{HomotopyHypothesis.Model.count_from_stage}
+  \leanok
+  \uses{def:chain-colimit-unbundled, def:model-cat}
+  Let $(\modstage Xn,i_n)_n$ be a chain in $\Mod{\gext E}$ given by its stages
+  and steps, $(\gamma_n)_n$ a colimit cocone of it in $\Mod{\gext E}$ with
+  vertex $Y$ (Definition~\ref{def:chain-colimit-unbundled}), $b$ an object of
+  $\gext E$, and $m_0\ge0$ such that the map
+  $i_n\colon\modstage Xn(b)\to\modstage X{n+1}(b)$ is injective for every
+  $n\ge m_0$. For $n\ge0$ let
+  \[
+    N_n=\bigl\{w\in\modstage X{m_0+n+1}(b)\;:\;w\ne i_{m_0+n}(x)\text{ for
+      every }x\in\modstage X{m_0+n}(b)\bigr\}
+  \]
+  be the set of new elements of stage $m_0+n+1$ at $b$. Then the map
+  \[
+    \modstage X{m_0}(b)\sqcup\coprod_{n\ge0}N_n\to Y(b),\qquad
+    x\mapsto\gamma_{m_0}(x),\quad(n,w)\mapsto\gamma_{m_0+n+1}(w),
+  \]
+  is a bijection.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:model-chain-steps-injective, def:chain-colimit-unbundled,
+    lem:chain-steps-cocone-composite, lem:model-chain-steps-elt}
+  \leanok
+  First, the legs $\gamma_n$ with $n\ge m_0$ are injective at $b$, by
+  Lemma~\ref{lem:model-chain-steps-injective}. The steps before stage $m_0$ are
+  never compared, which is why the hypothesis asks nothing of them.
+
+  Next, the observation. Let $m_0\le M\le N$, $x\in\modstage XM(b)$ and
+  $w\in\modstage X{N+1}(b)$ with $\gamma_M(x)=\gamma_{N+1}(w)$. Then
+  $w=i_N(\chcomp iMN(x))$, so $w$ is not a new element of stage $N+1$. Indeed,
+  $\gamma_{N+1}\circ i_N=\gamma_N$ (Definition~\ref{def:chain-colimit-unbundled})
+  and $\gamma_N\circ\chcomp iMN=\gamma_M$
+  (Lemma~\ref{lem:chain-steps-cocone-composite}), so both $w$ and
+  $i_N(\chcomp iMN(x))$ have the image $\gamma_M(x)$ under $\gamma_{N+1}$, which
+  is injective at $b$.
+
+  Injectivity, by cases on the two arguments. Two elements of
+  $\modstage X{m_0}(b)$ with the same image are equal, since $\gamma_{m_0}$ is
+  injective at $b$. An element $x\in\modstage X{m_0}(b)$ and a pair $(n,w)$
+  never have the same image, by the observation with $M=m_0$ and $N=m_0+n$. Two
+  pairs $(n,w)$ and $(n',w')$ with the same image have $n=n'$, by the
+  observation applied to the pair of the larger index, and then $w=w'$ since
+  $\gamma_{m_0+n+1}$ is injective at $b$.
+
+  Surjectivity. Let $y\in Y(b)$. By Lemma~\ref{lem:model-chain-steps-elt},
+  $y=\gamma_n(x)$ for some $n$ and some $x\in\modstage Xn(b)$, and then also
+  $y=\gamma_{m_0+n}(\chcomp in{m_0+n}(x))$
+  (Lemma~\ref{lem:chain-steps-cocone-composite}). Let $N$ be the least natural
+  number such that $y=\gamma_{m_0+N}(x_0)$ for some
+  $x_0\in\modstage X{m_0+N}(b)$. If $N=0$, then $y$ is the image of
+  $x_0\in\modstage X{m_0}(b)$. If $N=k+1$, then $x_0\in N_k$: if
+  $x_0=i_{m_0+k}(x')$, then $y=\gamma_{m_0+k}(x')$ by the cocone equations,
+  contradicting the minimality of $N$. So $y$ is the image of $(k,x_0)$.
+\end{proof}

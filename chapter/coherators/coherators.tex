@@ -1,0 +1,127 @@
+% Lean: HomotopyHypothesis/Coherator/Coherator.lean.
+\section{Coherators and global contractions}
+\label{sec:coherators}
+
+This section defines coherators and global contractions, and proves that a globular extension
+has a global contraction if and only if every parallel pair of it has a filler. A coherator is a
+cellular globular extension in which every parallel pair has a filler
+(Definition~\ref{def:coherator}). A global contraction $\kappa$ of a globular extension
+$\gext E$ assigns to every parallel pair $p$ of $\gext E$ a filler $\kappa(p)$ of $p$
+(Definition~\ref{def:global-contraction}). One direction of
+Lemma~\ref{lem:global-contraction-exists} applies $\kappa$ to each pair; the other chooses a
+filler of each pair, by the axiom of choice. In particular every coherator has a global
+contraction.
+
+Two features of these definitions are nonstandard. Being a coherator is a property, and a global
+contraction is data; no notion of the blueprint bundles the two. The later sections of this
+chapter work with composition operations on an arbitrary globular extension
+(Definition~\ref{def:composition-operations}), and none of them assumes the extension to be a
+coherator. The composition operations of a global contraction are those of
+Chapter~\ref{ch:aracoherators} (Definition~\ref{def:gc-composition-ops} and
+Remark~\ref{rem:global-contraction-data}). Moreover, the globular completion over which a
+coherator is cellular is any globular completion, not necessarily $\Th$
+(Remark~\ref{rem:coherator-unfolded}).
+
+\begin{definition}[Coherator]
+  \label{def:coherator}
+  \lean{HomotopyHypothesis.Globular.IsCoherator}
+  \leanok
+  \uses{def:globular-extension, def:cellular, def:has-fillers}
+  A globular extension $\gext C$ is a \emph{coherator} if $\gext C$ is cellular
+  (Definition~\ref{def:cellular}) and $\gext C$ has fillers (Definition~\ref{def:has-fillers}).
+\end{definition}
+
+\begin{remark}[The definition unfolded]
+  \label{rem:coherator-unfolded}
+  By Definitions~\ref{def:cellular}, \ref{def:cellular-over} and~\ref{def:has-fillers}, a
+  globular extension $\gext C$ is a coherator if and only if there are a globular completion
+  $\Theta$ (Definition~\ref{def:completion}) and a relative cellular morphism
+  $\Theta\to\gext C$ (Definition~\ref{def:is-rel-cellular}), and every parallel pair of
+  $\gext C$ has a filler. Neither $\Theta$, nor the relative cellular morphism, nor a
+  presentation of it by a cellular tower (Definition~\ref{def:rel-cellular}), nor any filler is
+  part of the definition: being a coherator is a property of $\gext C$.
+
+  Fillers are asked for every parallel pair of $\gext C$, in every dimension $n\ge0$ and at
+  every object of $\gext C$, with no restriction on the pair. In dimension $0$, any two $0$-cells
+  at the same object form a parallel pair (Definition~\ref{def:parallel-pair}), so any two of
+  them are the source and the target of a $1$-cell.
+
+  Grothendieck's coherators are colimits of towers starting at $\Th$
+  (Remark~\ref{rem:tower-omega}). Definition~\ref{def:coherator} allows a tower starting at any
+  globular completion (Remark~\ref{rem:cellular-completion}).
+\end{remark}
+
+\begin{definition}[Global contraction]
+  \label{def:global-contraction}
+  \lean{HomotopyHypothesis.Globular.GlobalContraction}
+  \leanok
+  \uses{def:globular-extension, def:parallel-pair, def:filler}
+  Let $\gext E$ be a globular extension. A \emph{global contraction} $\kappa$ of $\gext E$
+  assigns to every parallel pair $p$ of $\gext E$ (Definition~\ref{def:parallel-pair}) a filler
+  $\kappa(p)$ of $p$ (Definition~\ref{def:filler}): for a parallel pair $p=(u,v)$ of dimension
+  $n$ at an object $Z$, $\kappa(p)\in\Cells{\gext E}{n+1}{Z}$ is an $(n+1)$-cell at $Z$ with
+  $\src(\kappa(p))=u$ and $\tgt(\kappa(p))=v$.
+\end{definition}
+
+\begin{lemma}[Existence of global contractions]
+  \label{lem:global-contraction-exists}
+  \lean{HomotopyHypothesis.Globular.nonempty_globalContraction_iff}
+  \leanok
+  \uses{def:global-contraction, def:has-fillers}
+  Let $\gext E$ be a globular extension. Then $\gext E$ has a global contraction
+  (Definition~\ref{def:global-contraction}) if and only if $\gext E$ has fillers
+  (Definition~\ref{def:has-fillers}).
+\end{lemma}
+
+\begin{proof}
+  \uses{def:global-contraction, def:has-fillers, def:filler}
+  \leanok
+  First, ``only if''. Let $\kappa$ be a global contraction of $\gext E$. For every parallel pair
+  $p$ of $\gext E$, the cell $\kappa(p)$ is a filler of $p$
+  (Definitions~\ref{def:global-contraction} and~\ref{def:filler}), so every parallel pair of
+  $\gext E$ has a filler, which is the condition of Definition~\ref{def:has-fillers}.
+
+  Next, ``if''. Suppose that every parallel pair $p$ of $\gext E$ has a filler, so that the set
+  of the fillers of $p$ is nonempty for every $p$. By the axiom of choice there is a function
+  $\kappa$ assigning to every parallel pair $p$ of $\gext E$ a member $\kappa(p)$ of this set; it
+  is a global contraction of $\gext E$ (Definition~\ref{def:global-contraction}). This direction
+  is the only use of choice in the proof.
+\end{proof}
+
+\begin{remark}[Property and data]
+  \label{rem:global-contraction-data}
+  A coherator has fillers (Definition~\ref{def:coherator}), so it has a global contraction by
+  Lemma~\ref{lem:global-contraction-exists}. A global contraction is data: it chooses one filler
+  of each parallel pair among all the fillers of that pair. The blueprint keeps the property and
+  the data apart, and no notion bundles a coherator with a global contraction.
+
+  The composition operations of a global contraction $\kappa$ of a globular extension $\gext E$
+  (Definition~\ref{def:gc-composition-ops} of Chapter~\ref{ch:aracoherators}), and the composites, reversals and identity cells of
+  cells of models computed with them (Section~\ref{sec:aracoherators-composites}), are defined
+  from the fillers $\kappa(p)$. None of these constructions assumes $\gext E$ cellular, so none
+  assumes $\gext E$ to be a coherator. They apply to a coherator through a global contraction of
+  it, which Lemma~\ref{lem:global-contraction-exists} provides, and they are functions of that
+  global contraction.
+\end{remark}
+
+A global contraction supplies the fillers of the image pairs of filler data along every morphism into
+its globular extension.
+
+\begin{definition}[The fillers of a global contraction along a morphism]
+  \label{def:contraction-fillers}
+  \lean{HomotopyHypothesis.Globular.GlobalContraction.fillerFamily}
+  \leanok
+  \uses{def:global-contraction, def:globular-functor, def:filler-data, def:filler-family,
+    def:image-pair}
+  Let $\gext C$ be a globular extension and $\kappa$ a global contraction of $\gext C$. Let
+  $F\colon\gext E\to\gext E'$ be a morphism of globular extensions, $K=(I,p,h)$ filler data over
+  $F$ (Definition~\ref{def:filler-data}), and $G\colon\gext E\to\gext C$ a morphism of globular
+  extensions. The \emph{fillers of $\kappa$ along $G$} for $K$ form the family
+  \[
+    \kappa(G(p))=\bigl(\kappa(G(p_i))\bigr)_{i\in I},
+  \]
+  where $\kappa(G(p_i))$ is the filler that $\kappa$ assigns to the image pair $G(p_i)$ of
+  $\gext C$ (Definition~\ref{def:image-pair}). Each $\kappa(G(p_i))$ is a filler of $G(p_i)$ by
+  Definition~\ref{def:global-contraction}, so $\kappa(G(p))$ is a family of fillers for $K$
+  along $G$ (Definition~\ref{def:filler-family}).
+\end{definition}

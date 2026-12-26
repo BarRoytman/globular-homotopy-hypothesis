@@ -1,0 +1,336 @@
+\section{Restriction functions of a model}
+\label{sec:end-extension}
+
+Let $X$ be a model of a globular extension $\gext E$. The category $\End X$ of
+restriction functions of $X$ (Definition~\ref{def:end-category}) has the objects of
+$\gext E$, and its morphisms $a\to b$ are all the functions $X(b)\to X(a)$. Because
+$X$ sends the colimit cocones of table diagrams to limits, $\End X$ is a globular
+extension, and $X$ itself becomes a morphism of globular extensions
+$\hatX X\colon\gext E\to\End X$ (Definition~\ref{def:end-extension}); the same holds
+for the category $\Endsq\beta$ of commuting squares over a morphism of models
+$\beta$ (Definitions~\ref{def:end-square-extension}
+and~\ref{def:end-square-extension-projections}). Conversely, let
+$F\colon\gext E\to\gext D$ be a morphism of globular extensions and
+$V\colon\gext D\to\End X$ a morphism with $V\circ F=\hatX X$. Then evaluation,
+restricted along $V$, is a model of $\gext D$ whose restriction along $F$ is
+isomorphic to $X$ (Definition~\ref{def:model-of-end}). A model of $\gext D$
+restricting to $X$ is therefore obtained by extending $\hatX X$ along $F$. The later
+sections extend it by the universal property of a morphism that adjoins fillers
+(Section~\ref{sec:filling-models}), by the lifting along relative cellular morphisms
+(Section~\ref{sec:receives-globe}) and by the colimit property of a tower
+(Section~\ref{sec:models-glue}); the first and the last treat morphisms of models in
+the same way, with $\Endsq\beta$.
+
+\begin{definition}[The globular extension of restriction functions of a model]
+  \label{def:end-extension}
+  \lean{HomotopyHypothesis.Model.endExt, HomotopyHypothesis.Model.endGlobular}
+  \leanok
+  \uses{def:end-category, def:end-functor, def:globular-extension,
+    def:globular-functor, def:model, def:model-cat}
+  Let $X$ be a model of a globular extension $\gext E$, with functor
+  $\incl\colon\Glob\to\gext E$ from the globes. The \emph{globular extension of
+  restriction functions} of $X$, also written $\End X$, is the category $\End X$ of
+  Definition~\ref{def:end-category} with the functor
+  $\hatX X\circ\incl\colon\Glob\to\End X$, which sends the globe $\D n$ to the
+  object $\incl(\D n)$ and a morphism $g$ of $\Glob$ to the function $X(\incl(g))$.
+  The model $X$ \emph{as a morphism of globular extensions} is the functor
+  $\hatX X\colon\gext E\to\End X$ of Definition~\ref{def:end-functor}.
+\end{definition}
+
+\begin{proof}
+  \uses{def:globular-extension, def:model, lem:end-colimit, def:globular-functor}
+  \leanok
+  The construction is well defined. Let $T$ be a table. Since $\gext E$ is a
+  globular extension, there is a colimit cocone $c$ under $\incl\circ\diag T$
+  (Definition~\ref{def:globular-extension}). The model $X$ sends $c$ to a limit
+  (Definition~\ref{def:model}), so the image $\mapc{\hatX X}c$ is a colimit cocone
+  under $\hatX X\circ\incl\circ\diag T$ (Lemma~\ref{lem:end-colimit}). Hence
+  $\End X$ is a globular extension. The functor $\hatX X$ satisfies condition~(1) of
+  Definition~\ref{def:globular-functor} by the choice of the functor from the globes
+  of $\End X$, and condition~(2) by Lemma~\ref{lem:end-colimit}, since $X$ sends
+  every colimit cocone under a table diagram to a limit.
+\end{proof}
+
+\begin{lemma}[Restriction functions of a model without cells have fillers]
+  \label{lem:end-has-fillers}
+  \lean{HomotopyHypothesis.Model.endExt_hasFillers}
+  \leanok
+  \uses{def:end-extension, def:has-fillers, def:presheaf-cell}
+  Let $X$ be a model of a globular extension $\gext E$ that has no cells: the set
+  $\modcell Xn$ of $n$-cells of $X$ is empty for every $n\ge0$. Then the globular
+  extension $\End X$ has fillers.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:parallel-pair, def:cell, def:end-category, def:filler, def:has-fillers}
+  \leanok
+  Let $p=(u,v)$ be a parallel pair of $\End X$ of dimension $n$ at an object $S$
+  (Definition~\ref{def:parallel-pair}). Its source $u$ is an $n$-cell of $\End X$ at
+  $S$ (Definition~\ref{def:cell}), a morphism $\incl(\D n)\to S$ of $\End X$, that
+  is, a function $u\colon X(S)\to\modcell Xn$ (Definition~\ref{def:end-category}).
+  Since $\modcell Xn$ is empty, so is $X(S)$. Therefore the empty function
+  $X(S)\to\modcell X{n+1}$ is an $(n+1)$-cell of $\End X$ at $S$ whose source and
+  target are $u$ and $v$, all three being functions out of the empty set; it is a
+  filler of $p$ (Definition~\ref{def:filler}). Hence every parallel pair of $\End X$
+  has a filler (Definition~\ref{def:has-fillers}).
+\end{proof}
+
+\begin{definition}[The globular extension of commuting squares over a morphism of models]
+  \label{def:end-square-extension}
+  \lean{HomotopyHypothesis.Model.endSquareExt,
+    HomotopyHypothesis.Model.endSquareGlobular}
+  \leanok
+  \uses{def:end-square-category, def:end-square-functors, def:globular-extension,
+    def:globular-functor, def:model-cat}
+  Let $\beta\colon X_1\to X_2$ be a morphism of models of a globular extension
+  $\gext E$, with functor $\incl\colon\Glob\to\gext E$ from the globes. The
+  \emph{globular extension of commuting squares} over $\beta$, also written
+  $\Endsq\beta$, is the category $\Endsq\beta$ of
+  Definition~\ref{def:end-square-category} with the functor
+  $\hatX\beta\circ\incl\colon\Glob\to\Endsq\beta$. The two models \emph{side by
+  side} form the morphism of globular extensions
+  $\hatX\beta\colon\gext E\to\Endsq\beta$, $f\mapsto(X_1(f),X_2(f))$, of
+  Definition~\ref{def:end-square-functors}.
+\end{definition}
+
+\begin{proof}
+  \uses{def:globular-extension, def:model, lem:end-square-colimit,
+    def:globular-functor}
+  \leanok
+  The construction is well defined. Let $T$ be a table and $c$ a colimit cocone
+  under $\incl\circ\diag T$; one exists for every $T$
+  (Definition~\ref{def:globular-extension}). Both models $X_1$ and $X_2$ send $c$ to a
+  limit (Definition~\ref{def:model}), so the image $\mapc{\hatX\beta}c$ is a colimit
+  cocone under $\hatX\beta\circ\incl\circ\diag T$
+  (Lemma~\ref{lem:end-square-colimit}). Applied to one colimit cocone for each table,
+  this shows that $\Endsq\beta$ is a globular extension; applied to every colimit
+  cocone, it is condition~(2) of Definition~\ref{def:globular-functor} for
+  $\hatX\beta$. Condition~(1) holds by the choice of the functor from the globes of
+  $\Endsq\beta$.
+\end{proof}
+
+\begin{definition}[The projections as morphisms of globular extensions]
+  \label{def:end-square-extension-projections}
+  \lean{HomotopyHypothesis.Model.endSquareFstGlobular,
+    HomotopyHypothesis.Model.endSquareSndGlobular}
+  \leanok
+  \uses{def:end-square-extension, def:end-extension, def:end-square-functors,
+    def:globular-functor}
+  Let $\beta\colon X_1\to X_2$ be a morphism of models of a globular extension
+  $\gext E$. The projections $\pi_1\colon\Endsq\beta\to\End{X_1}$ and
+  $\pi_2\colon\Endsq\beta\to\End{X_2}$ of Definition~\ref{def:end-square-functors},
+  $(u_1,u_2)\mapsto u_1$ and $(u_1,u_2)\mapsto u_2$, are morphisms of globular
+  extensions between the globular extensions of
+  Definitions~\ref{def:end-square-extension} and~\ref{def:end-extension}; as such
+  they are written $\pi_1$ and $\pi_2$ again.
+\end{definition}
+
+\begin{proof}
+  \uses{def:globular-functor, def:globular-extension, lem:end-square-colimit,
+    lem:end-colimit, lem:colimit-map-of-map, def:model}
+  \leanok
+  The construction is well defined: the projections are morphisms of globular
+  extensions. Consider $\pi_1$; the case of $\pi_2$ is the same. Condition~(1) of
+  Definition~\ref{def:globular-functor} holds because $\pi_1\circ\hatX\beta$ is
+  $\hatX{X_1}$ by definition (Remark~\ref{rem:end-not-op}). For condition~(2), let $T$
+  be a table and $c_0$ a colimit cocone under the table diagram of $T$ in $\gext E$
+  (Definition~\ref{def:globular-extension}). Both models send $c_0$ to a limit
+  (Definition~\ref{def:model}). So the image $\mapc{\hatX\beta}{c_0}$ is a colimit
+  cocone under the table diagram of $T$ in $\Endsq\beta$
+  (Lemma~\ref{lem:end-square-colimit}), and $\pi_1$ carries it to
+  $\mapc{\hatX{X_1}}{c_0}$, a colimit cocone by Lemma~\ref{lem:end-colimit}. By
+  Lemma~\ref{lem:colimit-map-of-map}, $\pi_1$ then carries every colimit cocone under
+  that diagram to a colimit cocone.
+\end{proof}
+
+\begin{definition}[The comparison of restriction functions]
+  \label{def:end-comparison}
+  \lean{HomotopyHypothesis.Model.restrictEndFunctor,
+    HomotopyHypothesis.Model.restrictEndGlobular}
+  \leanok
+  \uses{def:end-category, def:end-extension, def:presheaf-restrict-along,
+    def:restrict-model, def:globular-functor, def:functor}
+  Let $F\colon\gext E\to\gext E'$ be a morphism of globular extensions and $Y$ a
+  presheaf on $\gext E'$. The \emph{comparison}
+  $\Endcmp FY\colon\End{\psres FY}\to\End Y$ is the functor that sends an object $a$
+  of $\gext E$ to $F(a)$, and a morphism $u\colon a\to b$ of $\End{\psres FY}$, which
+  is a function $u\colon Y(F(b))\to Y(F(a))$, to the same function, a morphism
+  $F(a)\to F(b)$ of $\End Y$. If $Y$ is a model of $\gext E'$, then $\Endcmp FY$ is a
+  morphism of globular extensions from the globular extension $\End{\psres FY}$ of
+  the model $\psres FY$ of $\gext E$ (Definitions~\ref{def:restrict-model}
+  and~\ref{def:end-extension}) to the globular extension $\End Y$; as such it is
+  written $\Endcmp FY$ again.
+\end{definition}
+
+\begin{proof}
+  \uses{def:end-category, def:globular-functor, def:globular-extension, def:model,
+    lem:end-colimit, lem:colimit-map-of-map}
+  \leanok
+  The construction is well defined. The functor laws hold because the identities
+  and composites of both categories are identity functions and composites of
+  functions (Definition~\ref{def:end-category}). Let $Y$ be a model of $\gext E'$,
+  and let $\incl_{\gext E}$ and $\incl_{\gext E'}$ be the functors from the globes.
+  Condition~(1) of Definition~\ref{def:globular-functor}: the comparison sends the
+  object $\incl_{\gext E}(\D n)$ to $F(\incl_{\gext E}(\D n))=\incl_{\gext E'}(\D n)$
+  and the function $(\psres FY)(\incl_{\gext E}(g))=Y(F(\incl_{\gext E}(g)))$ to
+  $Y(\incl_{\gext E'}(g))$, by condition~(1) for $F$. Condition~(2): let $T$ be a
+  table and $c_0$ a colimit cocone under $\incl_{\gext E}\circ\diag T$
+  (Definition~\ref{def:globular-extension}). The model $\psres FY$ sends $c_0$ to a
+  limit (Definition~\ref{def:model}), so $\mapc{\hatX{\psres FY}}{c_0}$ is a colimit
+  cocone (Lemma~\ref{lem:end-colimit}). The comparison carries it to the image under
+  $\hatX Y$ of the cocone $\mapc F{c_0}$, which $Y$ sends to a limit, this being the
+  same condition on the same sets and maps; so that image is a colimit cocone, again
+  by Lemma~\ref{lem:end-colimit}. By Lemma~\ref{lem:colimit-map-of-map} the
+  comparison carries every colimit cocone under the table diagram of $T$ in
+  $\End{\psres FY}$ to a colimit cocone. No inverse of $F$ on objects is used.
+\end{proof}
+
+\begin{definition}[Functors into restriction functions as morphisms of globular extensions]
+  \label{def:end-functor-globular}
+  \lean{HomotopyHypothesis.Model.globularOfEnd,
+    HomotopyHypothesis.Model.globularOfEndSquare}
+  \leanok
+  \uses{def:end-extension, def:end-square-extension, def:globular-functor,
+    def:functor}
+  Let $G\colon\gext E\to\gext D$ be a morphism of globular extensions.
+  \begin{enumerate}
+    \item[(1)] Let $Y$ be a model of $\gext E$ and $U\colon\gext D\to\End Y$ a functor
+      with $U\circ G=\hatX Y$. Then $U$ is a morphism of globular extensions
+      $\gext D\to\End Y$, written $U$ again.
+    \item[(2)] Let $\beta\colon X_1\to X_2$ be a morphism of models of $\gext E$ and
+      $U\colon\gext D\to\Endsq\beta$ a functor with $U\circ G=\hatX\beta$. Then $U$ is
+      a morphism of globular extensions $\gext D\to\Endsq\beta$, written $U$ again.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:globular-functor, def:globular-extension, lem:end-colimit,
+    lem:end-square-colimit, lem:colimit-map-of-map, def:model}
+  \leanok
+  The construction is well defined: $U$ satisfies the two conditions of
+  Definition~\ref{def:globular-functor}. Consider~(1); the proof of~(2) is the same,
+  with $\Endsq\beta$, $\hatX\beta$ and Lemma~\ref{lem:end-square-colimit} in place of
+  $\End Y$, $\hatX Y$ and Lemma~\ref{lem:end-colimit}. Let $\incl_{\gext E}$ and
+  $\incl_{\gext D}$ be the functors from the globes. Condition~(1):
+  $U\circ\incl_{\gext D}=U\circ G\circ\incl_{\gext E}=\hatX Y\circ\incl_{\gext E}$, by
+  condition~(1) for $G$ and the hypothesis, and this is the functor from the globes
+  of $\End Y$ (Definition~\ref{def:end-extension}). Condition~(2): let $T$ be a table
+  and $d$ a colimit cocone under
+  $\incl_{\gext D}\circ\diag T=G\circ\incl_{\gext E}\circ\diag T$, and let $c_0$ be a
+  colimit cocone under $\incl_{\gext E}\circ\diag T$
+  (Definition~\ref{def:globular-extension}). Its image $\mapc G{c_0}$ is a colimit
+  cocone under the same diagram as $d$, by condition~(2) for $G$, and $U$ carries
+  $\mapc G{c_0}$ to $\mapc{\hatX Y}{c_0}$, a colimit cocone by
+  Lemma~\ref{lem:end-colimit}, since the model $Y$ sends $c_0$ to a limit
+  (Definition~\ref{def:model}). By Lemma~\ref{lem:colimit-map-of-map}, $U$ carries $d$
+  to a colimit cocone. In the formalization the diagrams $\incl_{\gext D}\circ\diag T$
+  and $G\circ\incl_{\gext E}\circ\diag T$ are equal only through condition~(1) for
+  $G$, an equation of functors, which the proof eliminates by substitution.
+\end{proof}
+
+\begin{definition}[The presheaf of a morphism into restriction functions]
+  \label{def:presheaf-of-end}
+  \lean{HomotopyHypothesis.Model.presheafOfEnd}
+  \leanok
+  \uses{def:end-extension, def:end-functor, def:presheaf-restrict-along,
+    def:globular-functor}
+  Let $X$ be a model of a globular extension $\gext E$, $\gext D$ a globular extension
+  and $V\colon\gext D\to\End X$ a morphism of globular extensions. The
+  \emph{presheaf of $V$} is the restriction $\psres V{\evx X}$ of the evaluation
+  presheaf $\evx X$ on $\End X$ along $V$
+  (Definitions~\ref{def:end-functor} and~\ref{def:presheaf-restrict-along}): the
+  presheaf on $\gext D$ with the set $X(V(d))$ at an object $d$ and the function
+  $V(f)$ as restriction map along a morphism $f$.
+\end{definition}
+
+\begin{lemma}[The restriction of evaluation along a morphism into restriction functions]
+  \label{lem:model-of-end}
+  \lean{HomotopyHypothesis.Model.restrictAlong_presheafOfEnd,
+    HomotopyHypothesis.Model.map_apply_of_comp_eq}
+  \leanok
+  \uses{def:end-extension, def:end-functor, def:presheaf-restrict-along,
+    def:globular-functor, def:presheaf-of-end, def:transport}
+  Let $F\colon\gext E\to\gext D$ be a morphism of globular extensions, $X$ a model of
+  $\gext E$ and $V\colon\gext D\to\End X$ a morphism of globular extensions with
+  $V\circ F=\hatX X$ as functors.
+  \begin{enumerate}
+    \item[(1)] The restriction along $F$ of the presheaf $\psres V{\evx X}$ of $V$
+      (Definition~\ref{def:presheaf-of-end}) is $X$:
+      $\psres F{(\psres V{\evx X})}=X$ as presheaves on $\gext E$.
+    \item[(2)] For every object $a$ of $\gext E$, let $t_a\colon V(F(a))\to a$ be the
+      transport morphism of $\gext E$ of the equation $V(F(a))=a$
+      (Definition~\ref{def:transport}). Then for every morphism $f\colon a\to b$ of
+      $\gext E$ and every $x\in X(b)$, the function
+      $V(F(f))\colon X(V(F(b)))\to X(V(F(a)))$ satisfies
+      $V(F(f))\bigl(X(t_b)(x)\bigr)=X(t_a)\bigl(X(f)(x)\bigr)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf-restrict-along, def:end-functor, def:end-category}
+  \leanok
+  (1) The restriction of $\psres V{\evx X}$ along $F$ is the restriction of
+  $\evx X$ along $V\circ F$, by Definition~\ref{def:presheaf-restrict-along}, and
+  $V\circ F=\hatX X$. The restriction of $\evx X$ along $\hatX X$ is $X$
+  (Definition~\ref{def:end-functor} and Remark~\ref{rem:end-eval}).
+  (2) This is the equation $V\circ F=\hatX X$ read at the morphism $f$: the two
+  functors take the values $V(F(f))$ and $X(f)$ at $f$, which agree through the
+  transport morphisms of the equations of objects $V(F(a))=a$ and $V(F(b))=b$
+  (Remark~\ref{rem:transport}). In $\End X$ the transport morphism of an equation of
+  objects is the restriction map of $X$ along the transport morphism of $\gext E$
+  (Remark~\ref{rem:end-not-op}), and composition in $\End X$ is composition of
+  functions in the opposite order (Definition~\ref{def:end-category}); written out
+  at $x$, the equation is the claim.
+\end{proof}
+
+\begin{definition}[The model of a morphism into restriction functions]
+  \label{def:model-of-end}
+  \lean{HomotopyHypothesis.Model.modelOfEnd, HomotopyHypothesis.Model.modelOfEndIso}
+  \leanok
+  \uses{def:end-extension, def:end-functor, def:presheaf-of-end,
+    def:model-cat, def:restrict-model, def:iso, def:globular-functor, def:transport}
+  Let $F\colon\gext E\to\gext D$ be a morphism of globular extensions, $X$ a model of
+  $\gext E$ and $V\colon\gext D\to\End X$ a morphism of globular extensions with
+  $V\circ F=\hatX X$ as functors; for an object $a$ of $\gext E$, let
+  $t_a\colon V(F(a))\to a$ be the transport morphism of the equation $V(F(a))=a$
+  (Definition~\ref{def:transport}). The
+  \emph{model of $V$} is the presheaf $\psres V{\evx X}$ of $V$
+  (Definition~\ref{def:presheaf-of-end}), regarded as a model of $\gext D$. Its \emph{isomorphism} is the
+  isomorphism of models $\modeliso V\colon X\iso\psres F{(\psres V{\evx X})}$ of
+  $\gext E$ whose component at an object $a$ is the restriction map
+  $X(t_a)\colon X(a)\to X(V(F(a)))$, and whose inverse has as component at $a$ the
+  restriction map along the transport morphism $a\to V(F(a))$ of the reverse
+  equation.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:model-of-end, lem:model-restrict-iff, def:presheaf-hom, def:presheaf,
+    lem:presheaf-hom-ext}
+  \leanok
+  The construction is well defined. The restriction of $\psres V{\evx X}$ along $F$
+  is the model $X$ (Lemma~\ref{lem:model-of-end}(1)), so $\psres V{\evx X}$ is a
+  model of $\gext D$ by Lemma~\ref{lem:model-restrict-iff}. The maps $X(t_a)$ are
+  natural in $a$ (Definition~\ref{def:presheaf-hom}) by
+  Lemma~\ref{lem:model-of-end}(2), and so are the maps in the reverse direction, by
+  the same lemma applied to the transported element. The two families are inverse to
+  each other, which is checked at every element (Lemma~\ref{lem:presheaf-hom-ext}): a
+  transport morphism composed with the transport morphism of the reverse equation is
+  an identity (Remark~\ref{rem:transport}), and restriction along an identity is the
+  identity (Definition~\ref{def:presheaf}).
+\end{proof}
+
+\begin{remark}[The model of a morphism in the formalization]
+  \label{rem:model-of-end-encoding}
+  On paper $V(F(a))=a$ for every object $a$ of $\gext E$ and $V(F(f))=X(f)$ for
+  every morphism $f$, so that $\psres F{(\psres V{\evx X})}=X$ and $\modeliso V$ is the
+  identity. In the formalization the equation $V\circ F=\hatX X$ is an equation of
+  functors, which identifies $V(F(a))$ with $a$ only through a proof. So
+  Lemma~\ref{lem:model-of-end}(2) carries the transport morphisms $t_a$, and
+  Definition~\ref{def:model-of-end} records the identification of $X$ with the
+  restriction of the model of $V$ as the isomorphism $\modeliso V$, whose components
+  are restrictions along transport morphisms
+  (Remark~\ref{rem:restrict-transport-encoding}). That the underlying presheaf of the
+  model of $V$ is $\psres V{\evx X}$, and that the component of $\modeliso V$ at $a$ is
+  $X(t_a)$, hold by definition, and the later sections compute with these two
+  descriptions without naming them.
+\end{remark}

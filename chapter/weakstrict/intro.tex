@@ -1,0 +1,77 @@
+% Chapter "Weak and strict": opening prose. The sections follow in notions.tex, strictweak.tex
+% and essential.tex.
+
+The universal properties of Chapter~\ref{ch:cellular} are strict. A morphism that adjoins exactly
+the fillers of filler data extends every morphism out of its source, carrying the fillers to given
+ones, by a morphism that satisfies the equations on the nose and is unique on the nose
+(Definition~\ref{def:is-filling-by}), and the
+target of a relative cellular morphism is a colimit of a chain in $\Ext$
+(Definition~\ref{def:rel-cellular}). This chapter states the same notions up to two-cells, in the
+category $\ExtUp$ of globular extensions up to two-cells (Definition~\ref{def:ext-up-to}). A weak
+filling extension extends a morphism up to a two-cell that carries the fillers, uniquely up to
+two-cells (Definition~\ref{def:weak-filling}). A weakly relative cellular morphism of $\ExtUp$ is
+the leg out of the first object of a colimit, in $\ExtUp$, of a chain whose steps are classes of
+weak filling extensions (Definition~\ref{def:weakly-rel-cellular}), and a weakly cellular globular
+extension receives one from a globular completion (Definition~\ref{def:weakly-cellular}). The
+chapter proves that, out of tabular globular extensions, the weak notions are the strict ones up to
+isomorphism in $\ExtUp$. As a consequence, a globular extension cellular over one globular
+completion is equivalent to a globular extension cellular over any other.
+
+Strict implies weak. A morphism that adjoins exactly the fillers of filler data adjoins them up
+to two-cells (Theorem~\ref{thm:strict-weak-filling}), and out of a tabular globular extension the
+classes of a colimit cocone of a cellular tower form a colimit in $\ExtUp$
+(Theorem~\ref{thm:strict-weak-colimit}). So a relative cellular morphism out of a tabular globular
+extension has a weakly relative cellular class, and a cellular globular extension is weakly
+cellular (Corollary~\ref{cor:rel-cellular-weakly}).
+
+Weak is essentially strict. Out of a tabular globular extension $\gext{E}$, every weakly relative
+cellular morphism $f \colon \gext{E} \to \gext{E}'$ of $\ExtUp$ is $w \circ \cls{F'}$ for a
+relative cellular morphism $F' \colon \gext{E} \to \gext{E}''$ and an isomorphism
+$w \colon \gext{E}'' \iso \gext{E}'$ of $\ExtUp$ (Theorem~\ref{thm:weak-strict}). Three facts make
+this true. First, strict filling extensions exist: for every globular extension and every family
+of parallel pairs of it there is a morphism that adjoins exactly fillers of these pairs
+(Theorem~\ref{thm:filling-exists}), and it is a weak filling extension of them. Second, two weak
+filling extensions of the same parallel pairs are equivalent, by an equivalence of globular
+extensions that commutes up to a two-cell with the two morphisms out of the source
+(Lemma~\ref{lem:weak-filling-unique}), and a weak filling extension precomposed with an
+equivalence is again one (Lemma~\ref{lem:weak-filling-precomp}). So the steps of the chain of $f$
+can be replaced, one after another, by strict filling extensions, and these form a cellular tower
+whose chain of classes is isomorphic in $\ExtUp$ to the chain of $f$. Third, rigidity and
+correction: two joined morphisms that agree after a morphism out of a tabular globular extension
+that is surjective on objects are equal (Lemma~\ref{lem:rigidity}), and along a morphism $P$
+injective and surjective on objects, a morphism $M$ with $M \circ P$ joined to $N$ can be
+corrected to a morphism $M'$ joined to $M$ with $M' \circ P = N$ (Lemma~\ref{lem:correction}).
+The strict universal properties of the steps turn a cocone of $\ExtUp$ over the tower into a
+cocone of $\Ext$ (Lemma~\ref{lem:rectify}). The steps are surjective on objects (Lemma~\ref{lem:filling-bijective}),
+so rigidity and correction show that a cocone of $\Ext$ over the tower whose classes form a colimit
+in $\ExtUp$, and whose first leg is injective and surjective on objects, is a colimit in $\Ext$
+(Lemma~\ref{lem:weak-colimit-strict}). The image of a
+representative of $f$ (Definition~\ref{def:image-factorization}) gives such a first leg, and the
+vertex of the colimit; no colimit of a chain of globular extensions is constructed.
+
+Changing the completion. Let $\gext{C}$ be a globular extension cellular over a globular
+completion $\Theta$, and let $\Theta'$ be a globular completion. Then $\gext{C}$ is weakly
+cellular (Corollary~\ref{cor:rel-cellular-weakly}), so the unique morphism
+$\Theta' \to \gext{C}$ of $\ExtUp$ (Proposition~\ref{prop:completion-initial}) is weakly
+relative cellular (Proposition~\ref{prop:weakly-cellular-any-completion}).
+Theorem~\ref{thm:weak-strict} turns it into a relative cellular morphism from $\Theta'$ to a
+globular extension $\gext{C}'$ isomorphic to $\gext{C}$ in $\ExtUp$, and an isomorphism of
+$\ExtUp$ is the class of the first morphism of an equivalence of globular extensions
+(Proposition~\ref{prop:iso-up-to-equiv}). So $\gext{C}$ is equivalent to the globular extension
+$\gext{C}'$, which is cellular over $\Theta'$ (Corollary~\ref{cor:cellular-over-any-completion}).
+
+The proofs that strict implies weak construct no globular extension: they correct morphisms along
+filling extensions and use rigidity, with no cylinder of a globular extension
+(Remark~\ref{rem:no-cylinder}). The proof that weak is essentially strict builds a cellular tower
+by recursion, taking its steps from the chosen filling extensions (Definition~\ref{def:chosen-filling})
+and its comparisons from
+Lemma~\ref{lem:weak-filling-unique} (Remark~\ref{rem:weak-strict-tower}). This tower, and the
+images and re-indexings of Section~\ref{sec:reindexing}, occur only inside the proof of
+Theorem~\ref{thm:weak-strict}; no statement mentions them.
+
+Two points are not standard. First, $\ExtUp$ has quotient hom-sets
+(Remark~\ref{rem:ext-up-to-quotient}), so the weak colimits and the isomorphisms up to two-cells are
+the colimits of chains and the isomorphisms of Chapter~\ref{ch:prerequisites}, taken in $\ExtUp$;
+no bicategorical notion is defined. Second, the weak notions are defined for every source, with no
+tabularity hypothesis, and a tabular source is assumed only where it is used
+(Remark~\ref{rem:weak-filling-tabular}).

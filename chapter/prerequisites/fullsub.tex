@@ -1,0 +1,113 @@
+\section{Full subcategories}
+\label{sec:fullsub}
+
+\begin{definition}[Full subcategory]
+  \label{def:full-subcategory}
+  \lean{HomotopyHypothesis.CategoryTheory.fullSub}
+  \leanok
+  \uses{def:category}
+  Let $\cat C$ be a category at level~$u$ and $P$ a property of objects of
+  $\cat C$. The \emph{full subcategory} $\Full{\cat C}{P}$ is the category at
+  level~$u$ whose objects are the objects $X$ of $\cat C$ that satisfy $P$,
+  with $\Hom_{\Full{\cat C}{P}}(X,Y) = \Hom_{\cat C}(X,Y)$, and with the
+  identities and the composition of $\cat C$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:full-subcategory}
+  In the formalization an object of $\Full{\cat C}{P}$ is a pair consisting
+  of an object $X$ of $\cat C$ and a proof that $X$ satisfies $P$. Any two
+  proofs of one proposition are equal, so such a pair is determined by $X$,
+  and the description of the objects in
+  Definition~\ref{def:full-subcategory} is exact. The category laws of
+  $\Full{\cat C}{P}$ are those of $\cat C$.
+\end{remark}
+
+\begin{definition}[The inclusion of a full subcategory]
+  \label{def:full-subcategory-inclusion}
+  \lean{HomotopyHypothesis.CategoryTheory.fullSubIncl}
+  \leanok
+  \uses{def:full-subcategory, def:functor}
+  Let $\cat C$ be a category and $P$ a property of objects of $\cat C$. The
+  \emph{inclusion} of $\Full{\cat C}{P}$ is the functor
+  $\fullincl{P} \colon \Full{\cat C}{P} \to \cat C$ with $\fullincl{P}(X) = X$
+  for every object and $\fullincl{P}(f) = f$ for every morphism.
+\end{definition}
+
+\begin{proof}
+  \uses{def:functor, def:full-subcategory}
+  \leanok
+  The identities and the composites of $\Full{\cat C}{P}$ are those of
+  $\cat C$ (Definition~\ref{def:full-subcategory}), so the two laws of
+  Definition~\ref{def:functor} hold.
+\end{proof}
+
+\begin{lemma}[Colimits in a full subcategory]
+  \label{lem:fullsub-colimit}
+  \lean{HomotopyHypothesis.CategoryTheory.fullSub_isColimit}
+  \leanok
+  \uses{def:full-subcategory-inclusion, def:colimit}
+  Let $\cat C$ be a category, $P$ a property of objects of $\cat C$,
+  $F \colon J \to \Full{\cat C}{P}$ a functor and $c$ a colimit cocone of
+  $\fullincl{P} \circ F$ in $\cat C$ whose vertex $Q$ satisfies $P$. Then the
+  cocone under $F$ with vertex $Q$ and legs $c_j$ is a colimit cocone in
+  $\Full{\cat C}{P}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:colimit, def:full-subcategory}
+  \leanok
+  The legs $c_j \colon F(j) \to Q$ are morphisms of $\Full{\cat C}{P}$ and
+  satisfy the cocone equations there, since morphisms and composites of
+  $\Full{\cat C}{P}$ are those of $\cat C$ (Definition~\ref{def:full-subcategory}).
+  For the same reason a cocone $d$ under $F$ in $\Full{\cat C}{P}$ is a cocone
+  under $\fullincl{P} \circ F$ in $\cat C$ with the same vertex $Q'$ and the same
+  legs, and a morphism $m \colon Q \to Q'$ with $m \circ c_j = d_j$ for every $j$ is
+  the same in both categories. The universal property of $c$
+  (Definition~\ref{def:colimit}) gives exactly one such $m$.
+\end{proof}
+
+\begin{lemma}[Limits in a full subcategory]
+  \label{lem:fullsub-limit}
+  \lean{HomotopyHypothesis.CategoryTheory.fullSub_isLimit}
+  \leanok
+  \uses{def:full-subcategory-inclusion, def:limit}
+  Let $\cat C$ be a category, $P$ a property of objects of $\cat C$,
+  $F \colon J \to \Full{\cat C}{P}$ a functor and $c$ a limit cone over
+  $\fullincl{P} \circ F$ in $\cat C$ whose vertex $Q$ satisfies $P$. Then the
+  cone over $F$ with vertex $Q$ and legs $c_j$ is a limit cone in
+  $\Full{\cat C}{P}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:limit, def:full-subcategory}
+  \leanok
+  The legs $c_j$ are morphisms of $\Full{\cat C}{P}$ satisfying the cone
+  equations there, and a cone over $F$ in $\Full{\cat C}{P}$ is a cone over
+  $\fullincl{P} \circ F$ in $\cat C$ with the same vertex and legs, since
+  morphisms and composites of $\Full{\cat C}{P}$ are those of $\cat C$
+  (Definition~\ref{def:full-subcategory}). The universal property of $c$
+  (Definition~\ref{def:limit}) gives exactly one factorization through $c$.
+\end{proof}
+
+\begin{lemma}[Colimits of chains in a full subcategory]
+  \label{lem:fullsub-chain-colimit}
+  \lean{HomotopyHypothesis.CategoryTheory.fullSub_isChainColimit}
+  \leanok
+  \uses{def:full-subcategory, def:chain-colimit-unbundled}
+  Let $\cat C$ be a category, $P$ a property of objects of $\cat C$, $X_n$ objects and
+  $x_n \colon X_n \to X_{n+1}$ morphisms of $\Full{\cat C}{P}$, for $n \in \mathbb N$, and
+  $\lambda_n \colon X_n \to B$ morphisms of $\cat C$ that are a colimit cocone of the chain
+  $(X_n, x_n)_n$ in $\cat C$ (Definition~\ref{def:chain-colimit-unbundled}). If $B$ satisfies $P$,
+  then the $\lambda_n$ are a colimit cocone of the chain in $\Full{\cat C}{P}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:chain-colimit-unbundled, def:full-subcategory}
+  \leanok
+  The cocone equations $\lambda_{n+1} \circ x_n = \lambda_n$, the families of morphisms
+  $e_n \colon X_n \to W$ with $e_{n+1} \circ x_n = e_n$ into an object $W$ of
+  $\Full{\cat C}{P}$, and the morphisms $m \colon B \to W$ with $m \circ \lambda_n = e_n$ are the
+  same in both categories (Definition~\ref{def:full-subcategory}). So the universal property of
+  Definition~\ref{def:chain-colimit-unbundled} in $\cat C$ gives it in $\Full{\cat C}{P}$.
+\end{proof}

@@ -1,0 +1,69 @@
+% Lean: HomotopyHypothesis/SourceAttachments/Retraction.lean.
+% Hypothesis ledger: blueprint/ledger/sourceattach-retraction.md.
+\section{The canonical retraction}
+\label{sec:sourceattach-retraction}
+
+Throughout this section $\gext E$ is a globular extension with composition operations $\cops$
+(Definition~\ref{def:composition-operations}), and identity cells are computed with $\cops$
+(Definition~\ref{def:ops-identity-cells}). An attachment $i\colon X\to X'$ of cells $c_a$ along
+sources $s_a$ has a retraction $\canret i\colon X'\to X$, which collapses each attached cell $c_a$
+onto the identity cell of its source. It sends the target $\tgt(c_a)$ back to $s_a$.
+
+\begin{definition}[The canonical retraction]
+  \label{def:canonical-retraction}
+  \lean{HomotopyHypothesis.Model.AttachesAlongSources.retraction}
+  \leanok
+  \uses{def:attaches-along-sources, def:source-attachment-lift, def:composition-operations,
+    def:ops-identity-cells, def:model-cat}
+  Let $\cops$ be composition operations on $\gext E$, and let $i\colon X\to X'$ be a morphism of
+  models of $\gext E$ that attaches cells $(c_a)_{a\in A}$ to $X$ along source data $K$ on $X$, with
+  sources $s_a$. The \emph{canonical retraction} of $i$ is the morphism of models
+  \[
+    \canret i=\salift i{\id_X}{(\idcell{s_a})_{a\in A}}\colon X'\to X
+  \]
+  out of the attachment along sources (Definition~\ref{def:source-attachment-lift}), given by the
+  identity of $X$ and the identity cells $\idcell{s_a}$ of the sources.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:ops-identity-faces}
+  \leanok
+  The morphism is defined: the identity cell $\idcell{s_a}$ has the source $s_a=\id_X(s_a)$
+  (Lemma~\ref{lem:ops-identity-faces}(1)).
+\end{proof}
+
+\begin{lemma}[The canonical retraction on the base, the cells and their targets]
+  \label{lem:canonical-retraction-target}
+  \lean{HomotopyHypothesis.Model.AttachesAlongSources.retraction_comp,
+    HomotopyHypothesis.Model.AttachesAlongSources.retraction_cell,
+    HomotopyHypothesis.Model.AttachesAlongSources.retraction_tgt}
+  \leanok
+  \uses{def:canonical-retraction, def:attaches-along-sources, def:ops-identity-cells,
+    def:model-cat}
+  Let $\cops$ be composition operations on $\gext E$, and let $i\colon X\to X'$ be a morphism of
+  models of $\gext E$ that attaches cells $(c_a)_{a\in A}$ to $X$ along source data $K$ on $X$,
+  with sources $s_a$. Identity cells are computed with $\cops$.
+  \begin{enumerate}
+    \item[(1)] $\canret i\circ i=\id_X$.
+    \item[(2)] For every $a\in A$, $\canret i(c_a)=\idcell{s_a}$.
+    \item[(3)] For every $a\in A$, $\canret i(\tgt(c_a))=s_a$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:source-attachment-lift, lem:presheaf-map-src-tgt, lem:ops-identity-faces}
+  \leanok
+  Parts~(1) and~(2) are the two equations of Lemma~\ref{lem:source-attachment-lift} for the
+  morphism of Definition~\ref{def:canonical-retraction}. For part~(3), by
+  Lemma~\ref{lem:presheaf-map-src-tgt}, part~(2) and Lemma~\ref{lem:ops-identity-faces}(1),
+  \[
+    \canret i(\tgt(c_a))=\tgt(\canret i(c_a))=\tgt(\idcell{s_a})=s_a.
+  \]
+\end{proof}
+
+\begin{remark}[The canonical retraction is not an inverse]
+  \label{rem:canonical-retraction}
+  The composite $i\circ\canret i\colon X'\to X'$ is not the identity: it sends $c_a$ to
+  $i(\idcell{s_a})$ and $\tgt(c_a)$ to $i(s_a)$. Of the composition operations, the canonical
+  retraction uses only the identity operations.
+\end{remark}

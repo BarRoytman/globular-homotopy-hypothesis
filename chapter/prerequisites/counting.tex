@@ -1,0 +1,130 @@
+\section{Counting, searching and listing natural numbers}
+\label{sec:tablecells-counting}
+
+Several numbers that later chapters attach to a table are defined by counting the natural numbers
+below a bound that have a property, by searching for the least such number, or by listing them in
+increasing order, and the dimension of a table is a maximum
+(Definition~\ref{def:table-dim}). This section defines these four operations. Throughout, $Q$ is
+a property of natural numbers, that is, a statement $Q(j)$ about each natural number $j$, and $b$
+is a natural number, the \emph{bound}. For natural numbers $m$
+and $l$ we write $m\dotminus l$ for $m-l$ if $l\le m$ and for $0$ if $l>m$.
+
+\begin{definition}[Counting]
+  \label{def:nat-count}
+  \lean{HomotopyHypothesis.CategoryTheory.countBelow}
+  \leanok
+  For a natural number $r$, the \emph{count} $\natcount Qr$ of the natural numbers below $r$ with
+  the property $Q$ is defined by recursion on $r$:
+  \[
+    \natcount Q0=0,\qquad
+    \natcount Q{r+1}=
+    \begin{cases}
+      \natcount Qr+1 & \text{if } Q(r),\\
+      \natcount Qr & \text{otherwise}.
+    \end{cases}
+  \]
+\end{definition}
+
+By induction on $r$, the count $\natcount Qr$ is the number of natural numbers $j<r$ such that
+$Q(j)$.
+
+\begin{definition}[Searching]
+  \label{def:nat-search}
+  \lean{HomotopyHypothesis.CategoryTheory.firstFrom, HomotopyHypothesis.CategoryTheory.firstFromAux}
+  \leanok
+  \begin{enumerate}
+    \item[(1)] For natural numbers $f$ and $l$, the \emph{search with $f$ steps} for $Q$ from $l$
+      below $b$ is the natural number $\natsearchsteps Qfbl$ defined by recursion on $f$:
+      \[
+        \natsearchsteps Q0bl=b,\qquad
+        \natsearchsteps Q{f+1}bl=
+        \begin{cases}
+          l & \text{if } Q(l),\\
+          \natsearchsteps Qfb{l+1} & \text{otherwise}.
+        \end{cases}
+      \]
+    \item[(2)] For a natural number $l$, the \emph{search} for $Q$ from $l$ below $b$ is the
+      natural number
+      \[
+        \natsearch Qbl=\natsearchsteps Q{b\dotminus l}bl .
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[The search finds the least number with the property]
+  \label{lem:nat-search}
+  \lean{HomotopyHypothesis.CategoryTheory.firstFrom_spec,
+    HomotopyHypothesis.CategoryTheory.firstFrom_eq_of,
+    HomotopyHypothesis.CategoryTheory.firstFrom_of_le}
+  \leanok
+  \uses{def:nat-search}
+  Let $l$ be a natural number.
+  \begin{enumerate}
+    \item[(a)] Suppose $l\le b$, and let $j=\natsearch Qbl$. Then $l\le j\le b$, no natural
+      number $i$ with $l\le i<j$ satisfies $Q(i)$, and $Q(j)$ holds if $j<b$.
+    \item[(b)] Let $j$ be a natural number such that $l\le j\le b$, no natural number $i$ with
+      $l\le i<j$ satisfies $Q(i)$, and $Q(j)$ holds if $j<b$. Then $\natsearch Qbl=j$.
+    \item[(c)] If $b\le l$, then $\natsearch Qbl=b$.
+  \end{enumerate}
+  In other words, $\natsearch Qbl=\min\bigl(\{\,j : l\le j<b\text{ and }Q(j)\,\}\cup\{b\}\bigr)$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:nat-search}
+  (a) We show by induction on $f$ that, for every natural number $l$ with $l+f=b$, the number
+  $j=\natsearchsteps Qfbl$ satisfies $l\le j\le b$, that no $i$ with $l\le i<j$ satisfies
+  $Q(i)$, and that $Q(j)$ holds if $j<b$. For $f=0$ we have $l=b$ and $j=b$, and the three
+  claims hold, the second and the third vacuously. Let $l+(f+1)=b$. If $Q(l)$, then $j=l<b$ and
+  the claims hold. Otherwise $j=\natsearchsteps Qfb{l+1}$ with $(l+1)+f=b$, and the induction
+  hypothesis gives the claims from $l+1$; the number $i=l$, which the claims from $l+1$ do not
+  cover, does not satisfy $Q$. For $l\le b$ we apply this with $f=b-l$.
+
+  (b) Let $j'=\natsearch Qbl$, which has the properties of (a), since $l\le j\le b$. If $j'<j$,
+  then $j'<b$, so $Q(j')$ holds by (a), whereas $l\le j'<j$ excludes $Q(j')$ by the hypothesis
+  on $j$. If $j<j'$, then $j<b$, so $Q(j)$ holds by hypothesis, whereas $l\le j<j'$ excludes
+  $Q(j)$ by (a). Hence $j'=j$.
+
+  (c) If $b\le l$, then $b\dotminus l=0$, and $\natsearchsteps Q0bl=b$.
+\end{proof}
+
+\begin{definition}[Listing]
+  \label{def:nat-list}
+  \lean{HomotopyHypothesis.CategoryTheory.nthBelow}
+  \leanok
+  \uses{def:nat-search}
+  The \emph{listing} of the natural numbers below $b$ with the property $Q$ is the sequence of
+  natural numbers $\natlist Qbe$, $e\in\mathbb N$, defined by recursion on $e$ with the searches of
+  Definition~\ref{def:nat-search}:
+  \[
+    \natlist Qb0=\natsearch Qb0,\qquad
+    \natlist Qb{e+1}=\natsearch Qb{\natlist Qbe+1}.
+  \]
+\end{definition}
+
+\begin{remark}[What the listing lists]
+  \label{rem:nat-list}
+  Let $h=\natcount Qb$ be the number of natural numbers below $b$ with the property $Q$. By
+  Lemma~\ref{lem:nat-search}, the numbers $\natlist Qb0<\natlist Qb1<\dots<\natlist Qb{h-1}$ are
+  these $h$ numbers in increasing order, and $\natlist Qbe=b$ for every $e\ge h$. The later
+  chapters prove the instances of these facts that they use.
+\end{remark}
+
+\begin{definition}[Maximum of finitely many natural numbers]
+  \label{def:nat-max}
+  \lean{HomotopyHypothesis.CategoryTheory.finMax}
+  \leanok
+  Let $r$ be a natural number and $g(0),\dots,g(r-1)$ natural numbers. Their \emph{maximum}
+  $\max_{i<r}g(i)$ is defined by recursion on $r$:
+  \[
+    \max_{i<0}g(i)=0,\qquad
+    \max_{i<r+1}g(i)=\max\Bigl(g(r),\ \max_{i<r}g(i)\Bigr).
+  \]
+\end{definition}
+
+\begin{remark}[The maximum of no numbers]
+  \label{rem:nat-max}
+  Since $\max(g(0),0)=g(0)$, the value $0$ given to the maximum of no numbers does not change
+  $\max_{i<r}g(i)$ for $r\ge1$, and $\max_{i<r}g(i)$ is the largest of the numbers
+  $g(0),\dots,g(r-1)$ for every $r\ge1$.
+\end{remark}

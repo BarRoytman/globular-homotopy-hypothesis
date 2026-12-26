@@ -1,0 +1,491 @@
+\section{The vertical extension}
+\label{sec:verticalext-extension}
+
+This section iterates the next stage of Section~\ref{sec:verticalext-step}, starting from
+$\gext A$ extended by $\gext M$, and takes the colimit of the resulting chain. This colimit is the
+vertical extension, and its filler set collects the values of all the stages.
+
+The first stage is $\gext A$ extended by $\gext M$ with the filler set $\cohfillers$ of $\gext A$
+read along the leg $\cohextleg 0$ and no vertical fillers. Its iterates under the next
+stage are the stages $\vstage r$, and the vertical extension $\vext{\gext M}$ is the chosen colimit of
+the chain they form. At a marked generator of $\vext{\gext M}$, the filler set $\vfsall$ takes the
+value of a stage at which one is defined, read along the leg of the colimit. The main result of the
+section, Theorem~\ref{thm:vertical-extension}, shows that every stage is sound, that $\vfsall$ is
+consistent, and that $\vfsall$ extends $\cohfillers$; Theorem~\ref{thm:vertical-extension-cellular}
+shows that the vertical extension is cellular over $\Theta$. That $\vfsall$ is defined at every marked
+generator is proved in Section~\ref{sec:verticalext-totality}.
+
+\subsection{The stages and their colimit}
+
+\begin{definition}[The stages of the vertical extension]
+  \label{def:vertical-stages}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.start, HomotopyHypothesis.Globular.VerticalExt.stage,
+    HomotopyHypothesis.Globular.VerticalExt.stageStep}
+  \leanok
+  \uses{def:completion, def:generator-dimension-property, def:admissible-contraction,
+    def:rel-cellular, def:globular-sum-structure, def:extended-coherator, def:coherator-ops,
+    def:coherator-filler-set, def:filler-set-read, def:vertical-stage,
+    def:vertical-step-components, def:vertical-step}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, $P$ a
+  presentation of a morphism of globular extensions $\lambda\colon\Theta\to\gext M$ as a relative
+  cellular morphism by a cellular tower, and $s$ an assignment of a globular sum structure to the
+  arity of every generator of $P$. Let $\cohext{\gext M}$ be $\gext A$
+  extended by $\gext M$, with leg $\cohextleg 0\colon\gext A\to\cohext{\gext M}$
+  (Definition~\ref{def:extended-coherator}). Filler sets on $\gext A$ are taken for the operations
+  $\extops\id$ of $\gext A$ (Definition~\ref{def:coherator-ops}).
+  \begin{enumerate}
+    \item[(1)] The \emph{first stage} is the stage for vertical fillers
+      (Definition~\ref{def:vertical-stage})
+      \[
+        \bigl(\cohext{\gext M},\ \cohextleg 0,\ \fsread{\cohextleg 0}{\cohfillers},\ V_0\bigr),
+      \]
+      whose filler set is the filler set $\cohfillers$ of $\gext A$
+      (Definition~\ref{def:coherator-filler-set}) read along $\cohextleg 0$
+      (Definition~\ref{def:filler-set-read}), and whose assignment of vertical fillers $V_0$ is
+      defined at no marked generator. The reading is formed with the operations $\extops\id$ on
+      $\gext A$ and $\extops{\cohextleg 0}$ on $\cohext{\gext M}$, which satisfy
+      \[
+        \opsimg{\cohextleg 0}{\extops\id}=\extops{\cohextleg 0}.
+      \]
+    \item[(2)] The \emph{stages} $(\vstage r,\vfrom r,\vfs r,V_r)$, for $r\ge0$, are defined by
+      recursion on $r$. Stage $0$ is the first stage, and stage $r+1$ is the next stage of stage $r$
+      (Definition~\ref{def:vertical-step}). The \emph{step}
+      $\vstep r\colon\vstage r\to\vstage{r+1}$ is the step of stage $r$, the cellular morphism of
+      presented extensions of Definition~\ref{def:vertical-step-components}(1), so that
+      \[
+        \vfrom{r+1}=\vstep r\circ\vfrom r .
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:extension-ops-functorial}
+  The only claim is the equation of operations in~(1). The composite of the identity of
+  $\gext A$ with $\cohextleg 0$ is $\cohextleg 0$ (Definition~\ref{def:presented-hom}), so
+  Lemma~\ref{lem:extension-ops-functorial}(b), applied to the identity of $\gext A$ and to
+  $\cohextleg 0$, gives $\extops{\cohextleg 0}=\opsimg{\cohextleg 0}{\extops\id}$.
+\end{proof}
+
+\begin{definition}[The composites of the steps]
+  \label{def:vertical-step-composites}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.stageHom}
+  \leanok
+  \uses{def:vertical-stages, def:presented-hom}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, $P$ a
+  presentation of a morphism of globular extensions $\lambda\colon\Theta\to\gext M$ as a relative
+  cellular morphism by a cellular tower, and $s$ an assignment of a globular sum structure to the
+  arity of every generator of $P$. Let $\vstage r$ and $\vstep r$ be the stages and
+  the steps of Definition~\ref{def:vertical-stages}. For $r\ge0$ and $k\ge0$, the morphism of
+  presented extensions $\vsteps r{r+k}\colon\vstage r\to\vstage{r+k}$ is defined by recursion on
+  $k$:
+  \[
+    \vsteps rr=\id_{\vstage r},\qquad \vsteps r{r+k+1}=\vstep{r+k}\circ\vsteps r{r+k}.
+  \]
+\end{definition}
+
+\begin{remark}[The stages as iterates]
+  \label{rem:vertical-stages-records}
+  In the formalization the stages are the iterates of one function on stages for vertical fillers,
+  the next stage of Definition~\ref{def:vertical-step}, by primitive recursion on $r$. The
+  equations $\vstage 0=\cohext{\gext M}$ and $\vfrom{r+1}=\vstep r\circ\vfrom r$ hold by definition.
+  The composite $\vsteps r{r+k}$ is indexed by the pair $(r,k)$, and not by a pair of indices
+  $r\le r'$, so that its target is the stage $r+k$ itself and no two indices have to be identified.
+\end{remark}
+
+\begin{definition}[The vertical extension]
+  \label{def:vertical-extension}
+  \lean{HomotopyHypothesis.VerticalExtension.extension,
+    HomotopyHypothesis.Globular.VerticalExt.extension,
+    HomotopyHypothesis.Globular.VerticalExt.stageLeg}
+  \leanok
+  \uses{def:vertical-stages, def:chosen-chain-colimit}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, $P$ a
+  presentation of a morphism of globular extensions $\lambda\colon\Theta\to\gext M$ as a relative
+  cellular morphism by a cellular tower, and $s$ an assignment of a globular sum structure to the
+  arity of every generator of $P$. Let $(\vstage r,\vfrom r,\vfs r,V_r)$ be the
+  stages and $\vstep r$ the steps of Definition~\ref{def:vertical-stages}. The \emph{vertical
+  extension} $\vext{\gext M}$ of $\gext M$ is the chosen colimit of the chain of the stages
+  $\vstage r$ and the steps $\vstep r$ (Definition~\ref{def:chosen-chain-colimit}), a presented
+  extension over $\Theta$. Its \emph{leg} at $r$ is the morphism of presented extensions
+  $\vleg r\colon\vstage r\to\vext{\gext M}$ of that definition.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:vertical-step-components}
+  The steps $\vstep r$ are cellular morphisms of presented extensions
+  (Definition~\ref{def:vertical-step-components}(1)), so the chain has a chosen colimit
+  (Definition~\ref{def:chosen-chain-colimit}).
+\end{proof}
+
+\begin{definition}[The morphism from $\gext A$ and the inclusion of $\gext M$]
+  \label{def:vertical-extension-morphisms}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.fromCoherator,
+    HomotopyHypothesis.Globular.VerticalExt.inclusion,
+    HomotopyHypothesis.VerticalExtension.inclusion}
+  \leanok
+  \uses{def:vertical-extension, def:presented-hom, def:presented-of-relcellular,
+    def:extended-inclusion}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, $P$ a
+  presentation of a morphism of globular extensions $\lambda\colon\Theta\to\gext M$ as a relative
+  cellular morphism by a cellular tower, and $s$ an assignment of a globular sum structure to the
+  arity of every generator of $P$. Let $(\vstage r,\vfrom r,\vfs r,V_r)$ be the
+  stages of Definition~\ref{def:vertical-stages}, and $\vext{\gext M}$ the vertical extension, with
+  legs $\vleg r$ (Definition~\ref{def:vertical-extension}).
+  \begin{enumerate}
+    \item[(1)] The \emph{morphism from $\gext A$} is the morphism of presented extensions
+      \[
+        \vfrom\infty=\vleg 0\circ\vfrom 0=\vleg 0\circ\cohextleg 0\colon\gext A\to\vext{\gext M}.
+      \]
+      Composites, reversals and identity cells in the models of $\vext{\gext M}$ are those of the
+      operations $\extops{\vfrom\infty}$.
+    \item[(2)] The \emph{inclusion of $\gext M$ into the vertical extension} is the morphism of
+      presented extensions
+      \[
+        \incN=\vleg 0\circ\incM\colon\gext M\to\vext{\gext M}.
+      \]
+      Here $\gext M$ is the presented extension of $(P,s)$
+      (Definition~\ref{def:presented-of-relcellular}), and
+      $\incM\colon\gext M\to\cohext{\gext M}$ is the inclusion of
+      Definition~\ref{def:extended-inclusion}.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:presented-colimit}
+  The legs $\vleg r$ are morphisms of presented extensions by Theorem~\ref{thm:presented-colimit}(b).
+  The morphisms in~(1) and~(2) are composites of morphisms of presented extensions, hence morphisms
+  of presented extensions (Definition~\ref{def:presented-hom}(3)).
+\end{proof}
+
+The steps, their composites, the legs and the morphisms from $\gext A$ satisfy the following
+equations.
+
+\begin{lemma}[Steps, legs and the morphisms from $\gext A$]
+  \label{lem:vertical-legs}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.stage_fromCoherator_add,
+    HomotopyHypothesis.Globular.VerticalExt.stageLeg_comp_stageHom,
+    HomotopyHypothesis.Globular.VerticalExt.stageLeg_comp_fromCoherator}
+  \leanok
+  \uses{def:vertical-stages, def:vertical-step-composites, def:vertical-extension,
+    def:vertical-extension-morphisms}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, $P$ a
+  presentation of a morphism of globular extensions $\lambda\colon\Theta\to\gext M$ as a relative
+  cellular morphism by a cellular tower, and $s$ an assignment of a globular sum structure to the
+  arity of every generator of $P$. For all natural numbers $r$ and $k$, the
+  following equations of morphisms of presented extensions hold.
+  \begin{enumerate}
+    \item[(a)] The morphism from $\gext A$ of stage $r+k$ is
+      \[
+        \vfrom{r+k}=\vsteps r{r+k}\circ\vfrom r .
+      \]
+    \item[(b)] The legs of the vertical extension satisfy
+      \[
+        \vleg{r+k}\circ\vsteps r{r+k}=\vleg r .
+      \]
+    \item[(c)] The morphism from $\gext A$ of the vertical extension is
+      \[
+        \vfrom\infty=\vleg r\circ\vfrom r .
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:presented-colimit-steps}
+  Two morphisms of presented extensions are equal when their morphisms of globular extensions and
+  their maps of generators are equal (Definition~\ref{def:presented-hom}).
+
+  (a) Induction on $k$. For $k=0$ the composite $\vsteps rr$ is the identity. For the induction step,
+  $\vfrom{r+k+1}=\vstep{r+k}\circ\vfrom{r+k}$ by Definition~\ref{def:vertical-stages}(2), and the
+  induction hypothesis and the recursion for $\vsteps r{r+k+1}$
+  (Definition~\ref{def:vertical-step-composites}) give
+  $\vstep{r+k}\circ\vsteps r{r+k}\circ\vfrom r=\vsteps r{r+k+1}\circ\vfrom r$.
+
+  (b) Induction on $k$. For $k=0$ both sides are $\vleg r$. For the induction step, the leg satisfies
+  $\vleg{r+k+1}\circ\vstep{r+k}=\vleg{r+k}$, on the morphisms of globular extensions and on the maps of
+  generators (Lemma~\ref{lem:presented-colimit-steps}). Hence
+  $\vleg{r+k+1}\circ\vsteps r{r+k+1}=\vleg{r+k}\circ\vsteps r{r+k}$, which is $\vleg r$ by the induction
+  hypothesis.
+
+  (c) Induction on $r$. For $r=0$ the equation is the definition of $\vfrom\infty$
+  (Definition~\ref{def:vertical-extension-morphisms}(1)). For the induction
+  step, $\vleg{r+1}\circ\vfrom{r+1}=\vleg{r+1}\circ\vstep r\circ\vfrom r=\vleg r\circ\vfrom r$, by
+  Definition~\ref{def:vertical-stages}(2) and Lemma~\ref{lem:presented-colimit-steps}, and the
+  induction hypothesis concludes.
+\end{proof}
+
+By Lemma~\ref{lem:extension-ops-functorial}(b), parts~(a) and~(c) of
+Lemma~\ref{lem:vertical-legs} give, for all natural numbers $r$ and $k$,
+\begin{equation}
+  \label{eq:vertical-ops}
+  \extops{\vfrom{r+k}}=\opsimg{\vsteps r{r+k}}{\extops{\vfrom r}},\qquad
+  \extops{\vfrom\infty}=\opsimg{\vleg r}{\extops{\vfrom r}} .
+\end{equation}
+In the same way, $\extops{\vfrom\infty}=\opsimg{\vfrom\infty}{\extops\id}$ for the operations
+$\extops\id$ of $\gext A$. These are the equations
+of operations under which filler sets are read and extended along $\vsteps r{r+k}$, along $\vleg r$
+and along $\vfrom\infty$ (Definition~\ref{def:filler-set-read}). In the formalization the two
+equations of~\eqref{eq:vertical-ops} are separate statements, derived from
+Lemma~\ref{lem:vertical-legs} as here.
+
+\subsection{The filler set of the vertical extension}
+
+\begin{definition}[Witnesses for the filler set of the vertical extension]
+  \label{def:fillers-witness}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.FillersWitness,
+    HomotopyHypothesis.Globular.VerticalExt.FillersWitness.image}
+  \leanok
+  \uses{def:vertical-stages, def:vertical-extension, def:vertical-extension-morphisms,
+    def:chosen-relative-cylinder, def:relative-cylinder-comparison, def:cell-to-restrict}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, $P$ a
+  presentation of a morphism of globular extensions $\lambda\colon\Theta\to\gext M$ as a relative
+  cellular morphism by a cellular tower, and $s$ an assignment of a globular sum structure to the
+  arity of every generator of $P$. Let $(\vstage r,\vfrom r,\vfs r,V_r)$ be the
+  stages of Definition~\ref{def:vertical-stages}, and $\vext{\gext M}$ the vertical extension, with
+  legs $\vleg r$ and morphism from $\gext A$ $\vfrom\infty$
+  (Definitions~\ref{def:vertical-extension} and~\ref{def:vertical-extension-morphisms}). Let $T$
+  be a table, $n\ge0$, $W\in\pgenof{\vext{\gext M}}Tn$ and $S$ a marking of $T$.
+  \begin{enumerate}
+    \item[(1)] A \emph{witness at $(W,S)$} is a triple $(r,X,x)$ of a natural number $r$, a
+      generator $X\in\pgenof{\vstage r}Tn$ and an $(n+2)$-cell $x$ of the relative cylinder
+      $\relcyl S$ over $(\vstage r,\extops{\vfrom r})$ such that
+      \[
+        \vleg r X=W\qquad\text{and}\qquad \vfs r(X,S)=x,
+      \]
+      the second equation saying that $\vfs r$ is defined at $(X,S)$ with the value $x$.
+    \item[(2)] The \emph{cell} of a witness $(r,X,x)$ at $(W,S)$ is the image
+      \[
+        \cylcmp{\vleg r}S(x)
+      \]
+      of $x$ under the comparison of relative cylinders along $\vleg r$
+      (Definition~\ref{def:relative-cylinder-comparison}), formed with the operations
+      $\extops{\vfrom r}$ and $\extops{\vfrom\infty}$ and read as an $(n+2)$-cell of
+      $\relcylin{\vext{\gext M}}S$ (Definition~\ref{def:cell-to-restrict}).
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:vertical-legs, lem:extension-ops-functorial}
+  The comparison along $\vleg r$ is defined when $\opsimg{\vleg r}{\extops{\vfrom r}}=\extops{\vfrom\infty}$.
+  This is Lemma~\ref{lem:vertical-legs}(c) together with
+  Lemma~\ref{lem:extension-ops-functorial}(b).
+\end{proof}
+
+\begin{definition}[The filler set of the vertical extension]
+  \label{def:vertical-fillers}
+  \lean{HomotopyHypothesis.VerticalExtension.fillers,
+    HomotopyHypothesis.Globular.VerticalExt.fillers}
+  \leanok
+  \uses{def:vertical-extension, def:vertical-extension-morphisms, def:extension-ops,
+    def:filler-set, def:fillers-witness}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, $P$ a
+  presentation of a morphism of globular extensions $\lambda\colon\Theta\to\gext M$ as a relative
+  cellular morphism by a cellular tower, and $s$ an assignment of a globular sum structure to the
+  arity of every generator of $P$. The \emph{filler set of the vertical extension} is
+  the filler set $\vfsall$ on $\vext{\gext M}$ for the operations $\extops{\vfrom\infty}$
+  (Definition~\ref{def:filler-set}) defined as follows. Let $(W,S)$ be a marked generator of
+  $\vext{\gext M}$. The filler set $\vfsall$ is defined at $(W,S)$ exactly when there is a witness
+  at $(W,S)$ (Definition~\ref{def:fillers-witness}), that is, a natural number $r$ and a generator
+  $X$ of $\vstage r$ with
+  \[
+    \vleg r X=W\qquad\text{and}\qquad \vfs r\text{ defined at }(X,S).
+  \]
+  In that case its value $\vfsall(W,S)$ is the cell $\cylcmp{\vleg r}S\bigl(\vfs r(X,S)\bigr)$ of a
+  witness $(r,X,\vfs r(X,S))$ chosen once and for all.
+\end{definition}
+
+\begin{remark}[The choice in the filler set of the vertical extension]
+  \label{rem:vertical-fillers-choice}
+  The witness in Definition~\ref{def:vertical-fillers} is chosen by the axiom of choice whenever
+  one exists. The value of $\vfsall$ does not depend on this choice. This is part~(b) of Lemma~\ref{lem:vertical-fillers}
+  below: for every stage $r$ and every generator $X$ of $\vstage r$ at which $\vfs r$ is defined,
+  $\vfsall(\vleg rX,S)$ is the image of $\vfs r(X,S)$ along $\vleg r$. So $\vfsall$ is the filler set
+  that extends every $\vfs r$ and is defined only where some $\vfs r$ is
+  (Lemma~\ref{lem:vertical-fillers}(b) and~(c)).
+\end{remark}
+
+\begin{lemma}[The filler sets of the stages and of the vertical extension]
+  \label{lem:vertical-fillers}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.stageFillers_extends,
+    HomotopyHypothesis.Globular.VerticalExt.fillers_extends,
+    HomotopyHypothesis.Globular.VerticalExt.fillers_isSome_iff}
+  \leanok
+  \uses{def:vertical-stages, def:vertical-step-composites, def:vertical-extension,
+    def:vertical-fillers, def:filler-set-read}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, $P$ a
+  presentation of a morphism of globular extensions $\lambda\colon\Theta\to\gext M$ as a relative
+  cellular morphism by a cellular tower, and $s$ an assignment of a globular sum structure to the
+  arity of every generator of $P$. The extensions below are formed with the
+  operations of~\eqref{eq:vertical-ops}.
+  \begin{enumerate}
+    \item[(a)] For all natural numbers $r$ and $k$, the filler set $\vfs{r+k}$ extends $\vfs r$ along
+      $\vsteps r{r+k}$.
+    \item[(b)] For every natural number $r$, the filler set $\vfsall$ extends $\vfs r$ along $\vleg r$.
+    \item[(c)] Let $r$ be a natural number, $X\in\pgenof{\vstage r}Tn$ a generator of $\vstage r$
+      and $S$ a marking of $T$. Then $\vfsall$ is defined at $(\vleg rX,S)$ if and only if there
+      are a natural number $m$ and a generator $X''\in\pgenof{\vstage m}Tn$ such that
+      \[
+        \vleg mX''=\vleg rX\qquad\text{and}\qquad\vfs m\text{ is defined at }(X'',S).
+      \]
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:relative-cylinder-comparison-compose, lem:cell-to-restrict-comp,
+    lem:filler-set-read-extends, lem:vertical-step, lem:filler-set-extends-compose,
+    lem:vertical-legs, thm:presented-colimit}
+  (a) Induction on $k$. For $k=0$, the morphism $\vsteps rr$ is the identity, the comparison along
+  the identity is the identity (Lemma~\ref{lem:relative-cylinder-comparison-compose}(a)), and
+  reading along the identity changes no cell (Lemma~\ref{lem:cell-to-restrict-comp}(1)). So $\vfs r$
+  extends itself along $\vsteps rr$. For the induction step, let $\sigma=\vstep{r+k}$. The reading
+  $\fsread\sigma{\vfs{r+k}}$ extends $\vfs{r+k}$ along $\sigma$
+  (Lemma~\ref{lem:filler-set-read-extends}), and
+  $\fsread\sigma{\vfs{r+k}}\le\vfs{r+k+1}$ by Lemma~\ref{lem:vertical-step}(b), because stage $r+k+1$ is
+  the next stage of stage $r+k$. So $\vfs{r+k+1}$ extends $\vfs{r+k}$ along $\sigma$. With the induction
+  hypothesis, Lemma~\ref{lem:filler-set-extends-compose} shows that $\vfs{r+k+1}$ extends $\vfs r$
+  along $\sigma\circ\vsteps r{r+k}=\vsteps r{r+k+1}$.
+
+  (b) Let $X\in\pgenof{\vstage r}Tn$ and let $S$ be a marking of $T$ such that $\vfs r$ is defined at
+  $(X,S)$, with value $x$. The triple $(r,X,x)$ is a witness at $W=\vleg rX$
+  (Definition~\ref{def:fillers-witness}), so $\vfsall$ is defined at $(W,S)$, with the
+  value $\cylcmp{\vleg{r'}}S(x')$ for the chosen witness $(r',X',x')$. It remains to
+  show that this value is $\cylcmp{\vleg r}S(x)$. Both pairs are moved to the stage $m=r+r'$. Let
+  $X_1=\vsteps r{m}X$ and $X'_1=\vsteps{r'}{m}X'$, the second composite taken as $\vsteps{r'}{r'+r}$. By
+  part~(a), $\vfs m$ is defined at $(X_1,S)$ with value $\cylcmp{\vsteps rm}S(x)$, and at $(X'_1,S)$ with
+  value $\cylcmp{\vsteps{r'}m}S(x')$. By Lemma~\ref{lem:vertical-legs}(b),
+  \[
+    \vleg mX_1=\vleg rX=W=\vleg{r'}X'=\vleg mX'_1 .
+  \]
+  The leg $\vleg m$ is injective on generators (Theorem~\ref{thm:presented-colimit}(b)), so
+  $X_1=X'_1$, and the two values of $\vfs m$ at this marked generator are equal. Finally, the
+  comparisons compose (Lemma~\ref{lem:relative-cylinder-comparison-compose}(b) and
+  Lemma~\ref{lem:cell-to-restrict-comp}(2)), and $\vleg m\circ\vsteps rm=\vleg r$ by
+  Lemma~\ref{lem:vertical-legs}(b). Hence
+  \[
+    \cylcmp{\vleg r}S(x)=\cylcmp{\vleg m}S\bigl(\cylcmp{\vsteps rm}S(x)\bigr)
+    =\cylcmp{\vleg m}S\bigl(\cylcmp{\vsteps{r'}m}S(x')\bigr)=\cylcmp{\vleg{r'}}S(x').
+  \]
+
+  (c) This is Definition~\ref{def:vertical-fillers} at the generator $W=\vleg rX$: the filler set
+  $\vfsall$ is defined at $(W,S)$ exactly when there is a witness at $(W,S)$, that is, when some
+  stage $m$ has a generator $X''$ with $\vleg mX''=W$ at which $\vfs m$ is defined.
+\end{proof}
+
+\begin{remark}[The form of part~(c)]
+  \label{rem:vertical-fillers-later}
+  Part~(c) of Lemma~\ref{lem:vertical-fillers} quantifies over all stages $m$ and all generators
+  $X''$ of $\vstage m$ with the same image as $X$, rather than over the images $\vsteps r{r+k}X$ of $X$
+  at the later stages. The formalization states it in this form so that no stage index of the form
+  $r+k$ has to be compared with an index $m$. The two forms are equivalent. If $m\ge r$, then
+  $\vleg m(\vsteps rmX)=\vleg rX=\vleg mX''$ by Lemma~\ref{lem:vertical-legs}(b), so $X''=\vsteps rmX$ by
+  the injectivity of $\vleg m$. If $m<r$, the same argument gives $\vsteps mrX''=X$, and $\vfs r$ is
+  defined at $(X,S)$ by part~(a).
+\end{remark}
+
+\subsection{The vertical extension is well defined}
+
+\begin{theorem}[The vertical extension is cellular]
+  \label{thm:vertical-extension-cellular}
+  \lean{HomotopyHypothesis.VerticalExtension.isCellularOver_extension,
+    HomotopyHypothesis.Globular.VerticalExt.isCellularOver_extension}
+  \leanok
+  \uses{def:vertical-extension, def:cellular-over}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, $P$ a
+  presentation of a morphism of globular extensions $\lambda\colon\Theta\to\gext M$ as a relative
+  cellular morphism by a cellular tower, and $s$ an assignment of a globular sum structure to the
+  arity of every generator of $P$. Then the globular extension underlying the
+  vertical extension $\vext{\gext M}$ is cellular over $\Theta$
+  (Definition~\ref{def:cellular-over}).
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:presented-colimit, lem:presented-cellular}
+  The vertical extension is a chosen colimit of a chain of cellular morphisms, so it is a
+  presented extension over $\Theta$ (Theorem~\ref{thm:presented-colimit}(a)). A presented extension
+  over a globular completion is cellular over it (Lemma~\ref{lem:presented-cellular}(2)).
+\end{proof}
+
+\begin{theorem}[The vertical extension is well defined]
+  \label{thm:vertical-extension}
+  \lean{HomotopyHypothesis.VerticalExtension.stage_isSound,
+    HomotopyHypothesis.VerticalExtension.isConsistent_fillers,
+    HomotopyHypothesis.VerticalExtension.fillers_extends_coherator}
+  \leanok
+  \uses{def:vertical-stages, def:vertical-extension-morphisms, def:vertical-fillers,
+    def:sound-stage, def:consistent-filler-set, def:coherator-ops, def:coherator-filler-set,
+    def:filler-set-read}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ whose
+  generators have the dimension property, $\chi$ an admissible contraction of $\gext A$, $P$ a
+  presentation of a morphism of globular extensions $\lambda\colon\Theta\to\gext M$ as a relative
+  cellular morphism by a cellular tower, and $s$ an assignment of a globular sum structure to the
+  arity of every generator of $P$.
+  \begin{enumerate}
+    \item[(a)] For every natural number $r$, the stage $(\vstage r,\vfrom r,\vfs r,V_r)$ is sound
+      (Definition~\ref{def:sound-stage}).
+    \item[(b)] The filler set $\vfsall$ is consistent (Definition~\ref{def:consistent-filler-set}),
+      and it extends the filler set $\cohfillers$ of $\gext A$ along $\vfrom\infty$
+      (Definition~\ref{def:filler-set-read}(2)), for the operations $\extops\id$ on $\gext A$
+      (Definition~\ref{def:coherator-ops}) and $\extops{\vfrom\infty}$ on $\vext{\gext M}$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{thm:coherator-filler-set, lem:persist-fillers, lem:filler-set-read-extends,
+    prop:vertical-step-sound, lem:vertical-fillers, lem:filler-set-extends-compose}
+  (a) Induction on $r$. For $r=0$ we check the three conditions of Definition~\ref{def:sound-stage}
+  for the first stage. First, $\cohfillers$ is consistent (Theorem~\ref{thm:coherator-filler-set}(c)),
+  so its reading $\vfs 0=\fsread{\cohextleg 0}{\cohfillers}$ is consistent
+  (Lemma~\ref{lem:persist-fillers}(b)). Second, the formal coherences of $\vstage 0$ are the generators
+  $\cohextleg 0X_0$, for $X_0$ a generator of $\gext A$. Since $\cohfillers$ is defined at
+  $(X_0,S)$ for every marking $S$ (Theorem~\ref{thm:coherator-filler-set}(a)), its reading is defined
+  at $(\cohextleg 0X_0,S)$ (Lemma~\ref{lem:filler-set-read-extends}). Third, the condition on
+  vertical fillers concerns the marked generators at which $V_0$ is defined, and there are none. For the induction step,
+  stage $r+1$ is the next stage of stage $r$, which is sound by the induction hypothesis, and
+  Proposition~\ref{prop:vertical-step-sound} shows that it is sound.
+
+  (b) Consistency. Let $(W,S)$ be a marked generator of $\vext{\gext M}$ at which $\vfsall$ is
+  defined. By Definition~\ref{def:vertical-fillers} its value is $\cylcmp{\vleg r}S(x)$ for a stage
+  $r$, a generator $X$ of $\vstage r$ with $\vleg rX=W$, and $x=\vfs r(X,S)$. By part~(a) the filler
+  set $\vfs r$ is consistent, so $x$ is a filler of $(X,S)$ relative to $\vfs r$. The filler set
+  $\vfsall$ extends $\vfs r$ along $\vleg r$ (Lemma~\ref{lem:vertical-fillers}(b)), so
+  Lemma~\ref{lem:persist-fillers}(a) shows that $\cylcmp{\vleg r}S(x)$ is a filler of $(W,S)$
+  relative to $\vfsall$.
+
+  Extension of $\cohfillers$. The reading $\vfs 0$ extends $\cohfillers$ along $\cohextleg 0$
+  (Lemma~\ref{lem:filler-set-read-extends}), and $\vfsall$ extends $\vfs 0$ along $\vleg 0$
+  (Lemma~\ref{lem:vertical-fillers}(b)). By Lemma~\ref{lem:filler-set-extends-compose}, $\vfsall$
+  extends $\cohfillers$ along $\vleg 0\circ\cohextleg 0$, which is $\vfrom\infty$ by
+  Definition~\ref{def:vertical-extension-morphisms}(1).
+\end{proof}
+
+\begin{remark}[Values at the formal coherences, and cellularity]
+  \label{rem:vertical-extension}
+  Since $\cohfillers$ is defined at every marked generator of $\gext A$
+  (Theorem~\ref{thm:coherator-filler-set}(a)), part~(b) of Theorem~\ref{thm:vertical-extension}
+  shows that $\vfsall$ is defined at every marked formal coherence $(\vfrom\infty X_0,S)$ of
+  $\vext{\gext M}$, with the value $\cylcmp{\vfrom\infty}S\bigl(\cohfillers(X_0,S)\bigr)$.
+
+  That $\vext{\gext M}$ is a presented extension over $\Theta$, and that $\incN$ and $\vfrom\infty$
+  are morphisms of presented extensions, are part of the data of the constructions of
+  Definitions~\ref{def:vertical-extension} and~\ref{def:vertical-extension-morphisms}.
+  Theorem~\ref{thm:vertical-extension-cellular} states the cellularity of $\vext{\gext M}$, which
+  comes from Theorem~\ref{thm:presented-colimit}, by which the chosen colimit is a presented
+  extension over $\Theta$. No single tower through the stages of $\gext A$, of $\cohext{\gext M}$
+  and of the vertical extension needs to be assembled.
+\end{remark}

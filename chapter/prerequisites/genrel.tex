@@ -1,0 +1,135 @@
+% Lean: HomotopyHypothesis/Prerequisites/GenRel.lean.
+% Hypothesis ledger: blueprint/ledger/prerequisites-genrel.md.
+\section{Generators and relations}
+\label{sec:genrel}
+
+This section defines finite systems of generators and relations over a small category $\cat C$
+(Definition~\ref{def:genrel-system}) and their solutions in a presheaf
+(Definition~\ref{def:genrel-solution}). A generator is a pair of an object $b$ of $\cat C$ and a
+natural number, a relation asks that the restriction of one generator along a morphism be another,
+and a solution in a presheaf $Y$ assigns to every generator at $b$ an element of $Y(b)$ so that the
+relations hold. Solutions in the vertex of a colimit of presheaves over a directed set come from a
+stage, and two solutions in one stage with the same image agree at a later stage
+(Lemma~\ref{lem:genrel-solutions-directed}): there are finitely many generators and finitely many
+relations, so Lemma~\ref{lem:presheaf-directed-finite} applies. The section ends with the
+finiteness of the set of members of a list (Lemma~\ref{lem:list-members-finite}). The models
+presented by such systems are the finitely presentable models of
+Section~\ref{sec:models-presentable}.
+
+\begin{definition}[Finite system of generators and relations]
+  \label{def:genrel-system}
+  \lean{HomotopyHypothesis.CategoryTheory.GenRelSystem,
+    HomotopyHypothesis.CategoryTheory.GenRelCode}
+  \leanok
+  \uses{def:small-category, def:finite-set}
+  Let $\cat C$ be a small category. A \emph{finite system of generators and relations} $D$ over
+  $\cat C$ consists of
+  \begin{enumerate}
+    \item[(1)] a finite set $\gens D$ (Definition~\ref{def:finite-set}) of pairs $(b, n)$ of an
+      object $b$ of $\cat C$ and a natural number $n$, the \emph{generators} of $D$, and
+    \item[(2)] a finite set $\rels D$ of quintuples $(a, b, f, n, n')$ of objects $a$ and $b$ of
+      $\cat C$, a morphism $f \colon a \to b$ and natural numbers $n$ and $n'$, the
+      \emph{relations} of $D$,
+  \end{enumerate}
+  such that $(b, n) \in \gens D$ and $(a, n') \in \gens D$ for every
+  $(a, b, f, n, n') \in \rels D$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:genrel-system}
+  The number $n$ of a generator $(b, n)$ is a label that tells generators at the same object
+  apart. Since a generator carries its object and a label, the finite systems of generators and
+  relations over $\cat C$ form a set: each is a pair of subsets of the sets
+  $\operatorname{Ob}(\cat C) \times \mathbb N$ and
+  $\{(a, b, f, n, n') : f \in \Hom(a, b),\ n, n' \in \mathbb N\}$. This set indexes the family of
+  finitely presentable models of Theorem~\ref{thm:models-lfp}. A solution of $D$ in a presheaf
+  $Y$ (Definition~\ref{def:genrel-solution}) is, by the Yoneda bijection, a morphism into $Y$ from
+  the colimit of the representable presheaves $\yon(b)$, one for each generator $(b, n)$, along
+  the morphisms $\yon(f) \colon \yon(a) \to \yon(b)$, one for each relation $(a, b, f, n, n')$; the
+  proof of Lemma~\ref{lem:genrel-presented-exists} uses this colimit.
+\end{remark}
+
+\begin{definition}[Solutions of a system of generators and relations]
+  \label{def:genrel-solution}
+  \lean{HomotopyHypothesis.CategoryTheory.GenRelSystem.Solution,
+    HomotopyHypothesis.CategoryTheory.GenRelSystem.Solution.map}
+  \leanok
+  \uses{def:genrel-system, def:presheaf, def:presheaf-hom}
+  Let $\cat C$ be a small category and $D$ a finite system of generators and relations over
+  $\cat C$.
+  \begin{enumerate}
+    \item[(1)] Let $Y$ be a presheaf on $\cat C$. A \emph{solution} of $D$ in $Y$ is a family
+      $y = (y_{(b,n)})_{(b,n) \in \gens D}$ of elements $y_{(b,n)} \in Y(b)$ such that
+      \[
+        Y(f)(y_{(b,n)}) = y_{(a,n')}
+      \]
+      for every relation $(a, b, f, n, n') \in \rels D$.
+    \item[(2)] Let $\varphi \colon Y \to Y'$ be a morphism of presheaves and $y$ a solution of $D$
+      in $Y$. The \emph{image} of $y$ under $\varphi$ is the solution $\varphi(y)$ of $D$ in $Y'$
+      with $\varphi(y)_{(b,n)} = \varphi_b(y_{(b,n)})$ for every $(b, n) \in \gens D$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:presheaf-hom}
+  \leanok
+  (2) For a relation $(a, b, f, n, n')$, naturality of $\varphi$
+  (Definition~\ref{def:presheaf-hom}) gives
+  $Y'(f)(\varphi_b(y_{(b,n)})) = \varphi_a(Y(f)(y_{(b,n)})) = \varphi_a(y_{(a,n')})$. Directly from
+  the definition, $(\psi \circ \varphi)(y) = \psi(\varphi(y))$ for morphisms
+  $\varphi \colon Y \to Y'$ and $\psi \colon Y' \to Y''$.
+\end{proof}
+
+\begin{lemma}[Solutions in a colimit over a directed set]
+  \label{lem:genrel-solutions-directed}
+  \lean{HomotopyHypothesis.CategoryTheory.IsColimit.exists_genRel_solution,
+    HomotopyHypothesis.CategoryTheory.IsColimit.genRel_solution_eq_eventually}
+  \leanok
+  \uses{def:genrel-solution, def:directed-order, def:colimit, def:presheaf-category}
+  Let $\cat C$ be a small category, $I$ a directed set, $F \colon \dircat{I} \to \Psh{\cat C}$ a
+  functor, $c$ a colimit cocone under $F$ with vertex $P$, and $D$ a finite system of generators and
+  relations over $\cat C$.
+  \begin{enumerate}
+    \item[(1)] For every solution $y$ of $D$ in $P$ there are $k \in I$ and a solution $t$ of $D$
+      in $F(k)$ with $c_k(t) = y$.
+    \item[(2)] For every $i \in I$ and all solutions $t$ and $t'$ of $D$ in $F(i)$ with
+      $c_i(t) = c_i(t')$ there is $k \in I$ with $i \le k$ and
+      $F(i \le k)(t) = F(i \le k)(t')$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:presheaf-directed-system, lem:presheaf-directed-finite, def:genrel-solution}
+  \leanok
+  (1) A solution $y$ of $D$ in $P$ is a family of elements $y_{(b,n)} \in P(b)$, indexed by the
+  finite set $\gens D$, satisfying one equation
+  $P(f)(y_{(b,n)}) = P(\id_a)(y_{(a,n')})$ for every relation $(a, b, f, n, n')$ of the finite set
+  $\rels D$. Lemma~\ref{lem:presheaf-directed-system} gives $k \in I$ and elements
+  $t_{(b,n)} \in F(k)(b)$ with $c_k(t_{(b,n)}) = y_{(b,n)}$ and
+  $F(k)(f)(t_{(b,n)}) = t_{(a,n')}$ for every relation, that is, a solution $t$ of $D$ in $F(k)$
+  with $c_k(t) = y$.
+
+  (2) The equations $c_i(t_{(b,n)}) = c_i(t'_{(b,n)})$, $(b, n) \in \gens D$, are finitely many, so
+  by Lemma~\ref{lem:presheaf-directed-finite}(2) they hold after applying $F(i \le k)$ for one
+  $k \ge i$.
+\end{proof}
+
+\begin{lemma}[The members of a list form a finite set]
+  \label{lem:list-members-finite}
+  \lean{HomotopyHypothesis.CategoryTheory.isFinite_mem_list}
+  \leanok
+  \uses{def:finite-set}
+  Let $A$ be a set and $L = (x_1, \dots, x_m)$, $m \ge 0$, a list of elements of $A$. Then the set
+  $\{x_1, \dots, x_m\}$ of the members of $L$ is finite.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:finite-set-small, lem:finite-set-unions, lem:finite-set-subsets}
+  \leanok
+  By induction on $m$. The empty list has no members, and the empty set is finite
+  (Lemma~\ref{lem:finite-set-small}). The members of $(x_1, \dots, x_{m+1})$ are $x_1$ and the
+  members of $(x_2, \dots, x_{m+1})$; the union of the one-point set $\{x_1\}$
+  (Lemma~\ref{lem:finite-set-small}) and of a finite set is finite
+  (Lemma~\ref{lem:finite-set-unions}), and so is its subset of the members
+  (Lemma~\ref{lem:finite-set-subsets}).
+\end{proof}

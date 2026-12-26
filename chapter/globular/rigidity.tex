@@ -1,0 +1,142 @@
+% Lean: HomotopyHypothesis/Globular/Rigid.lean, Correct.lean.
+\section{Rigidity and correction}
+\label{sec:rigidity}
+
+Two facts compare morphisms that are joined by a two-cell with morphisms that
+are equal. Rigidity: joined morphisms that agree after a morphism out of a
+tabular extension that is surjective on objects are equal
+(Lemma~\ref{lem:rigidity}). Correction: along a morphism $P$ that is bijective
+on objects, a morphism $M$ with $M \circ P$ joined to $N$ can be replaced by a
+morphism $M'$ joined to $M$ with $M' \circ P = N$ on the nose
+(Lemma~\ref{lem:correction}). The corrected morphism is obtained by
+transporting $M$ along a natural isomorphism that is the identity at the
+globes (Lemma~\ref{lem:transport-nat-iso}).
+
+\begin{lemma}[Rigidity]
+  \label{lem:rigidity}
+  \lean{HomotopyHypothesis.Globular.eq_of_joined_of_comp_eq}
+  \leanok
+  \uses{def:tabular, def:globular-functor, def:joined, def:ext-cat}
+  Let $\gext{X}$ be a tabular globular extension,
+  $H \colon \gext{X} \to \gext{Y}$ a morphism of globular extensions that is
+  surjective on objects, and $A, B \colon \gext{Y} \to \gext{Z}$ morphisms of
+  globular extensions with $A \circ H = B \circ H$. If $A \joined B$, then
+  $A = B$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:two-cell-unique, lem:functor-ext, def:two-cell-whiskering, def:two-cell-of-equation, def:joined, def:tabular}
+  Let $\alpha \colon A \natto B$ be a two-cell. The whiskered two-cell
+  $\whiskR{\alpha}{H} \colon A \circ H \natto B \circ H$
+  (Definition~\ref{def:two-cell-whiskering}) and the two-cell of the equation
+  $A \circ H = B \circ H$ (Definition~\ref{def:two-cell-of-equation}) are
+  two-cells between the same two morphisms out of the tabular $\gext{X}$, so
+  they are equal (Lemma~\ref{lem:two-cell-unique}). Every object $y$ of
+  $\gext{Y}$ is $H(x)$ for some object $x$ of $\gext{X}$; so $A(y) = B(y)$, and
+  the component $\alpha_y = (\whiskR{\alpha}{H})_x$ is the transport morphism
+  $t_y$ of this equation. The naturality of $\alpha$ at a morphism
+  $f \colon y \to y'$ then reads $t_{y'} \circ A(f) = B(f) \circ t_y$, the
+  hypothesis of the second version of Lemma~\ref{lem:functor-ext}
+  (Remark~\ref{rem:functor-ext}). So $A$ and $B$ have the same underlying
+  functor, and $A = B$ (Remark~\ref{rem:strict-morphisms}).
+\end{proof}
+
+\begin{lemma}[Transport along a natural isomorphism that is the identity at the globes]
+  \label{lem:transport-nat-iso}
+  \lean{HomotopyHypothesis.Globular.GlobularFunctor.ofNatIso, HomotopyHypothesis.Globular.TwoCell.toOfNatIso}
+  \leanok
+  \uses{def:globular-functor, def:two-cell, def:two-cell-of-globes, def:nat-iso, def:functor, def:transport}
+  Let $\gext{Y}$ and $\gext{Z}$ be globular extensions, with functors $\incl$
+  and $\incl'$ from the globes, $M \colon \gext{Y} \to \gext{Z}$ a morphism of
+  globular extensions, $M' \colon \gext{Y} \to \gext{Z}$ a functor between the
+  underlying categories with $M'(\incl(\D{n})) = \incl'(\D{n})$ for every
+  $n \in \mathbb{N}$, and $\kappa \colon M \iso M'$ a natural isomorphism
+  between the underlying functors such that, for every $n$, the component
+  $\kappa_{\incl(\D{n})}$ followed by the transport morphism of the equation
+  $M'(\incl(\D{n})) = \incl'(\D{n})$ is the transport morphism of the
+  equation $M(\incl(\D{n})) = \incl'(\D{n})$. Then $M'$ is a morphism of
+  globular extensions, and $\kappa$ is a two-cell $M \natto M'$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:iso-cancel-right, lem:functor-ext, lem:colimit-of-nat-iso, lem:two-cell-of-globes, def:globular-functor, def:two-cell, def:whiskering}
+  Condition~(1) of Definition~\ref{def:globular-functor},
+  $M' \circ \incl = \incl'$: on objects it is the hypothesis. At a morphism
+  $g \colon \D{n} \to \D{m}$ of $\Glob$, the two sides, read through the
+  transport morphisms, agree after composing with $\kappa_{\incl(\D{n})}$ on
+  the right, by the naturality of $\kappa$ at $\incl(g)$, condition~(1) for
+  $M$ and the hypothesis on the components at $\D{n}$ and at $\D{m}$; so they
+  agree, by Lemma~\ref{lem:iso-cancel-right}, and the second version of
+  Lemma~\ref{lem:functor-ext} gives $M' \circ \incl = \incl'$.
+  Condition~(2): for a table $T$ and a colimit cocone $c$ under
+  $\incl \circ \diag{T}$, the cocone $\mapc{M}{c}$ is a colimit, and
+  $\mapc{M'}{c}$ is related to it by the natural isomorphism
+  $\whiskR{\kappa}{(\incl \circ \diag{T})}$ (Definition~\ref{def:whiskering})
+  and by the component of $\kappa$ at the vertex, through the naturality of
+  $\kappa$ at the legs; so $\mapc{M'}{c}$ is a colimit
+  (Lemma~\ref{lem:colimit-of-nat-iso}). Finally, the hypothesis on the
+  components of $\kappa$ at the globes, read with the image cells of the
+  identities of the globes, is the hypothesis of
+  Lemma~\ref{lem:two-cell-of-globes}; so $\kappa$ is a two-cell.
+\end{proof}
+
+On paper the hypothesis on $\kappa$ says that its component at every globe is
+the identity of $\incl'(\D{n})$.
+
+\begin{lemma}[Correction along a morphism bijective on objects]
+  \label{lem:correction}
+  \lean{HomotopyHypothesis.Globular.exists_comp_eq_twoCell, HomotopyHypothesis.Globular.exists_comp_eq_of_joined}
+  \leanok
+  \uses{def:globular-functor, def:two-cell, def:joined, def:ext-cat, def:transport}
+  Let $P \colon \gext{X} \to \gext{Y}$ be a morphism of globular extensions
+  that is injective and surjective on objects, and let
+  $M \colon \gext{Y} \to \gext{Z}$ and $N \colon \gext{X} \to \gext{Z}$ be
+  morphisms of globular extensions.
+  \begin{enumerate}
+    \item[(1)] For every two-cell $\delta \colon M \circ P \natto N$ there are a
+      morphism $M' \colon \gext{Y} \to \gext{Z}$ of globular extensions with
+      $M' \circ P = N$ and a two-cell $\beta \colon M \natto M'$ such that, for
+      every object $x$ of $\gext{X}$, the component
+      $\beta_{P(x)} \colon M(P(x)) \to M'(P(x))$ followed by the transport
+      morphism of the equation $M'(P(x)) = N(x)$ is $\delta_x$.
+    \item[(2)] If $M \circ P \joined N$, then there is a morphism
+      $M' \colon \gext{Y} \to \gext{Z}$ of globular extensions with
+      $M' \circ P = N$ and $M \joined M'$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:transport-nat-iso, lem:two-cell-globe, lem:iso-cancel-right, lem:functor-ext, def:conj-functor, def:joined, def:two-cell}
+  Part~(1). By surjectivity choose, for every object $y$ of $\gext{Y}$, an
+  object $r(y)$ of $\gext{X}$ with $P(r(y)) = y$. Let
+  $\kappa_y \colon M(y) \iso N(r(y))$ be $\delta_{r(y)}$ after the transport
+  morphism of the equation $M(y) = M(P(r(y)))$, and let $M'$ be the conjugate
+  of $M$ by $\kappa$ (Definition~\ref{def:conj-functor}), with
+  $M'(y) = N(r(y))$ and $M'(f) = \kappa_{y'} \circ M(f) \circ \kappa_y^{-1}$
+  for $f \colon y \to y'$. Write
+  $\incl_{\gext{X}}$, $\incl_{\gext{Y}}$ and $\incl_{\gext{Z}}$ for the
+  functors from the globes. By injectivity,
+  $r(\incl_{\gext{Y}}(\D{n})) = \incl_{\gext{X}}(\D{n})$, since both have the
+  image $\incl_{\gext{Y}}(\D{n})$ under $P$; so
+  $M'(\incl_{\gext{Y}}(\D{n})) = N(\incl_{\gext{X}}(\D{n}))
+  = \incl_{\gext{Z}}(\D{n})$, and $\kappa$ at a globe is a transport morphism,
+  because the components of $\delta$ at the globes are
+  (Lemma~\ref{lem:two-cell-globe}).
+  Lemma~\ref{lem:transport-nat-iso} makes $M'$ a morphism of globular
+  extensions and $\kappa$ a two-cell $\beta \colon M \natto M'$. By injectivity
+  again, $r(P(x)) = x$, so the component of $\beta$ at $P(x)$ is $\delta_x$,
+  read through $M'(P(x)) = N(x)$. Finally $M' \circ P = N$: on objects,
+  $M'(P(x)) = N(x)$; at a morphism $f \colon x \to x'$ of $\gext{X}$, the
+  naturality of $\delta$ gives $\delta_{x'} \circ M(P(f)) = N(f) \circ
+  \delta_x$, and cancelling $\kappa_{P(x)}$ on the right
+  (Lemma~\ref{lem:iso-cancel-right}) gives $M'(P(f)) = N(f)$, read through the
+  transport morphisms; the second version of Lemma~\ref{lem:functor-ext}
+  concludes. Surjectivity is used to define $r$, and injectivity to get
+  $r(P(x)) = x$.
+
+  Part~(2). Apply part~(1) to a two-cell $\delta \colon M \circ P \natto N$; the
+  two-cell $\beta$ joins $M$ to $M'$.
+\end{proof}

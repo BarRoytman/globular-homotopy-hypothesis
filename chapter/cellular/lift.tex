@@ -1,0 +1,69 @@
+\section{Extending along relative cellular morphisms}
+\label{sec:lift-rel-cellular}
+
+A globular extension has fillers if every parallel pair of it has a filler
+(Definition~\ref{def:has-fillers}). Every morphism into such an extension
+from the source of a relative cellular morphism $F$ extends along $F$. The
+extension is built step by step along the tower of a presentation of $F$, by
+sending the fillers adjoined at each step to fillers chosen in the target, so
+it need not be unique (Remark~\ref{rem:lift-no-uniqueness}).
+
+\begin{theorem}[Extending along a relative cellular morphism]
+  \label{thm:lift-rel-cellular}
+  \lean{HomotopyHypothesis.Globular.exists_extension_of_isRelativeCellular}
+  \leanok
+  \uses{def:globular-functor, def:is-rel-cellular, def:has-fillers, def:ext-cat}
+  Let $F \colon \gext{C} \to \gext{D}$ be a relative cellular morphism of
+  globular extensions, let $\gext{W}$ be a globular extension that has
+  fillers, and let $G \colon \gext{C} \to \gext{W}$ be a morphism of globular
+  extensions. Then there is a morphism $U \colon \gext{D} \to \gext{W}$ of
+  globular extensions with $U \circ F = G$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:rel-cellular, def:cellular-tower, def:is-filling-by, def:extends, def:has-fillers, def:chain-cocone, def:chain-colimit}
+  \leanok
+  Fix a presentation $(\celltower{T}, \lambda)$ of $F$
+  (Definition~\ref{def:is-rel-cellular}), where $\celltower{T}$ has chain
+  $\gext{C} = \gext{C}_0 \to \gext{C}_1 \to \cdots$, steps
+  $F_n \colon \gext{C}_n \to \gext{C}_{n+1}$ and filler data
+  $K_n = (I_n, p_n, h_n)$.
+
+  Step 1: morphisms out of the extensions of the tower. Morphisms
+  $U_n \colon \gext{C}_n \to \gext{W}$ are defined by recursion on $n$. Let
+  $U_0 = G$. Given $U_n$, choose for each $i \in I_n$ a filler $k_{n,i}$ of the
+  parallel pair $U_n(p_{n,i})$ of $\gext{W}$, which exists because $\gext{W}$
+  has fillers (Definition~\ref{def:has-fillers}). The step $F_n$ adjoins
+  exactly the fillers of $K_n$ (Definition~\ref{def:cellular-tower}), so by
+  condition~(i) of Definition~\ref{def:is-filling-by} there is a morphism
+  $\gext{C}_{n+1} \to \gext{W}$ that extends $U_n$ along $F_n$, carrying $h_n$
+  to $k_n$; let $U_{n+1}$ be one such morphism. By condition~(i) of
+  Definition~\ref{def:extends}, $U_{n+1} \circ F_n = U_n$ as functors, hence as
+  morphisms of globular extensions (Remark~\ref{rem:strict-morphisms}).
+
+  Step 2: so the morphisms $U_n$ are the legs of a cocone with vertex
+  $\gext{W}$ under the chain of $\celltower{T}$ in $\Ext$
+  (Definition~\ref{def:chain-cocone}).
+
+  Step 3: the cocone $\lambda$ is a colimit in $\Ext$
+  (Definition~\ref{def:rel-cellular}), so there is a morphism
+  $U \colon \gext{D} \to \gext{W}$ with $U \circ \lambda_n = U_n$ for every
+  $n$ (Definition~\ref{def:chain-colimit}). For $n = 0$ this reads
+  $U \circ F = U \circ \lambda_0 = U_0 = G$, since $\lambda_0 = F$.
+
+  The uniqueness clauses of Definitions~\ref{def:is-filling-by}
+  and~\ref{def:chain-colimit} are not used.
+\end{proof}
+
+\begin{remark}[No uniqueness]
+  \label{rem:lift-no-uniqueness}
+  Theorem~\ref{thm:lift-rel-cellular} asserts existence only. The morphism $U$
+  built in its proof depends on the fillers $k_{n,i}$ chosen in $\gext{W}$:
+  since $U \circ \lambda_{n+1} = U_{n+1}$, condition~(ii) of
+  Definition~\ref{def:extends} and Lemma~\ref{lem:image-cell-composite} show
+  that $U$ carries the filler $\lambda_{n+1}(h_{n,i})$ of the generator
+  $(n, i)$ (Definition~\ref{def:gen-filler}) to $k_{n,i}$. The globular
+  extension $\gext{W}$ is assumed to have fillers, not unique ones, so
+  different choices can give different morphisms $U$. The proof chooses the
+  fillers and the extensions at every step with the axiom of choice.
+\end{remark}

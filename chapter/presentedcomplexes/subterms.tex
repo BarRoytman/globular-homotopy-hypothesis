@@ -1,0 +1,534 @@
+% Lean: HomotopyHypothesis/PresentedComplexes/Subterms.lean, HomotopyHypothesis/PresentedComplexes/Injective.lean.
+% Hypothesis ledger: blueprint/ledger/presentedcomplexes-subterms.md.
+\section{Subterms and occurrences}
+\label{sec:presentedcomplexes-subterms}
+
+This section defines the subterms of a cell of a model of a presented extension, the cells
+reached from it by passing repeatedly from a generated cell to its members. It then derives from the
+normal form relative to the base (Theorem~\ref{thm:relative-normal-form}) how subterms behave in
+complexes relative to a model, and from the normal form of Theorem~\ref{thm:presented-normal-form}
+how they behave in complexes and under morphisms of models.
+
+Throughout, $\Theta$ is a globular extension and $\gext E$ is a presented extension over $\Theta$
+(Definition~\ref{def:presented-extension}), with sets of generators $\pgen Tn$ and outputs
+$\outp X$. The results that use the normal form assume that $\Theta$ is a globular completion, and
+they say so. For a model $Y$ of $\gext E$, a \emph{cell} of $Y$ is an element of the set
+$\modcells Y$ of the cells of all dimensions of $Y$ (Definition~\ref{def:presheaf-cell}). A
+generated cell $\gcell Xf$ with $X\in\pgen Tn$ is read as the element $(n+1,\gcell Xf)$ of
+$\modcells Y$, and a member $f(e)$, for a $k$-cell $e$ of $\gs T$, as the element $(k,f(e))$
+(Definition~\ref{def:generated-cell}). For a complex $Z$ over $\gext E$ relative to a model $B$,
+with base map $i\colon B\to Z$ and presentation $Q$, the attached cell of an index $a\in\modidx Q$
+is $z_a=\modcellof Qa$, an element of $\modcells Z$ (Definition~\ref{def:presented-complex}). The
+letter $X$ names generators, so the base model is written $B$.
+
+Over a globular completion the normal form determines the subterms of a cell. An attached cell is
+its own only subterm, and the subterms of a generated cell $\gcell Xf$ with $f$ not factoring
+through $i$ are $\gcell Xf$ and the subterms of its members (Lemma~\ref{lem:subterm-basic}). Subterms other than the cell itself have
+smaller rank (Lemma~\ref{lem:subterm-rank}), and every cell has finitely many subterms
+(Lemma~\ref{lem:subterms-finite}). Under a morphism of models between complexes, the subterms of
+an image are images of subterms or subterms of images of attached cells
+(Lemma~\ref{lem:subterms-image}). The image of a generated cell under a morphism of models into a
+restriction along a morphism of presented extensions is again a generated cell
+(Lemma~\ref{lem:enlarge-generated}). When the morphism sends attached cells to attached cells, the
+subterms of an image are exactly the images of the subterms. If moreover distinct indices have
+distinct images of their attached cells, the morphism is injective on all cells
+(Theorem~\ref{thm:subterms-injective}).
+
+\begin{definition}[Subterms, occurrences, and cells over a set of generators]
+  \label{def:subterm}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.IsSubterm,
+    HomotopyHypothesis.Globular.PresentedExt.IsOver}
+  \leanok
+  \uses{def:presented-extension, def:model, def:model-cat, def:presheaf-cell,
+    def:table-representable, def:generated-cell}
+  Let $\Theta$ be a globular extension, $\gext E$ a presented extension over $\Theta$ and $Y$ a
+  model of $\gext E$.
+  \begin{enumerate}
+    \item[(1)] The \emph{subterm} relation on $\modcells Y$ is the least relation with the
+      following two properties; we say that $y$ is a \emph{subterm} of $x$ when $y$ is related
+      to $x$.
+      \begin{enumerate}
+        \item[(i)] Every cell $x$ of $Y$ is a subterm of $x$.
+        \item[(ii)] Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$ a generator,
+          $f\colon\trep T\to Y$ a morphism of models and $x$ a cell of $Y$. If $\gcell Xf$ is a
+          subterm of $x$, then every member $f(e)$ of $\gcell Xf$ is a subterm of $x$, for every
+          $k\ge0$ and every $k$-cell $e$ of $\gs T$.
+      \end{enumerate}
+    \item[(2)] An \emph{occurrence} of a cell $x$ of $Y$ is a pair $(X,f)$ of a generator
+      $X\in\pgen Tn$, for some table $T$ and some $n\ge0$, and a morphism of models
+      $f\colon\trep T\to Y$ such that $\gcell Xf$ is a subterm of $x$.
+    \item[(3)] A \emph{set of generators} of $\gext E$ is a subset $H$ of the disjoint union of
+      the sets $\pgen Tn$ over all tables $T$ and all $n\ge0$. A cell $x$ of $Y$ is \emph{over}
+      $H$ if $X\in H$ for every occurrence $(X,f)$ of $x$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Attached subterms]
+  \label{def:attached-subterm}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.IsAttachedSubterm}
+  \leanok
+  \uses{def:subterm, def:presented-complex, def:presentation-index}
+  Let $\Theta$ be a globular extension, $\gext E$ a presented extension over $\Theta$, $B$ a model
+  of $\gext E$ and $Z$ a complex over $\gext E$ relative to $B$ with presentation $Q$
+  (Definition~\ref{def:presented-complex}). An
+  \emph{attached subterm} of a cell $x$ of $Z$ is an index $a\in\modidx Q$
+  (Definition~\ref{def:presentation-index}) such that the attached cell $z_a$ is a subterm of $x$
+  (Definition~\ref{def:subterm}).
+\end{definition}
+
+\begin{remark}[Subterms in the formalization]
+  \label{rem:subterm-encoding}
+  The subterm relation is formalized as an inductive predicate with one rule for each of the
+  properties~(i) and~(ii) of Definition~\ref{def:subterm}. An inductive predicate is the least
+  relation closed under its rules, so a proof by induction on the derivation of a subterm is an
+  application of this leastness: a relation with properties~(i) and~(ii) contains the subterm
+  relation. A set of generators is formalized as a family of predicates, one on each set
+  $\pgen Tn$. Occurrences have no definition of their own in the formalization: the predicate
+  ``over $H$'' quantifies over the generators $X$ and the morphisms $f$ such that $\gcell Xf$ is a
+  subterm. An occurrence is a pair and not a cell because in an arbitrary model two different
+  pairs $(X,f)$ and $(X',f')$ can have the same generated cell. In a complex over a presented
+  extension over a globular completion they cannot, by the uniqueness in
+  Theorem~\ref{thm:presented-normal-form}, and the occurrences of a cell are then the same as
+  its subterms that are generated cells. In a complex relative to an arbitrary model $B$ the old
+  cells can have several occurrences: $\gcell Xf=\gcell{X'}{f'}$ is possible when $f$ and $f'$
+  factor through the base map.
+
+  In every model, the subterms of a cell are the cells of the least set that contains the cell and
+  contains the members of each generated cell in it. The definition is stated for every model
+  because it needs no normal form; only the results below do.
+\end{remark}
+
+\begin{lemma}[Elementary properties of subterms]
+  \label{lem:subterm-basic}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.IsSubterm.trans,
+    HomotopyHypothesis.Globular.PresentedExt.isSubterm_cellOf_iff,
+    HomotopyHypothesis.Globular.PresentedExt.isSubterm_generated_iff}
+  \leanok
+  \uses{def:subterm, def:completion, def:presented-extension, def:presented-complex,
+    def:presentation-index, def:generated-cell, def:factors-through}
+  Let $\Theta$ be a globular extension and $\gext E$ a presented extension over $\Theta$.
+  \begin{enumerate}
+    \item[(a)] Let $Y$ be a model of $\gext E$ and $x$, $y$, $z$ cells of $Y$. If $x$ is a subterm
+      of $y$ and $y$ is a subterm of $z$, then $x$ is a subterm of $z$.
+  \end{enumerate}
+  Suppose moreover that $\Theta$ is a globular completion, and let $Z$ be a complex over $\gext E$
+  relative to a model $B$, with base map $i\colon B\to Z$ and presentation $Q$.
+  \begin{enumerate}
+    \item[(b)] Let $a\in\modidx Q$. A cell $y$ of $Z$ is a subterm of the attached cell $z_a$ if
+      and only if $y=z_a$.
+    \item[(c)] Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$ and $f\colon\trep T\to Z$ a morphism
+      of models that does not factor through $i$ (Definition~\ref{def:factors-through}). A cell
+      $y$ of $Z$ is a subterm of $\gcell Xf$ if and only if $y=\gcell Xf$, or there exist $k\ge0$
+      and a $k$-cell $e$ of $\gs T$ such that $y$ is a subterm of the member $f(e)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:relative-normal-form, lem:generated-cell-natural, def:subterm}
+  All three parts use the leastness of the subterm relation (Definition~\ref{def:subterm}). Parts
+  (b) and (c) use one consequence of Theorem~\ref{thm:relative-normal-form}(a): a generated cell
+  $\gcell{X'}{f'}$ is not an attached cell, and it equals a generated cell $\gcell Xf$ with $f$ not
+  factoring through $i$ only if $(X',f')=(X,f)$. Indeed, if $f'=i\circ v$, then
+  $\gcell{X'}{f'}=i(\gcell{X'}v)$ is an old cell (Lemma~\ref{lem:generated-cell-natural}(a)), and
+  otherwise it is the generated cell of $(T',n',X',f')$ in the sense of
+  Definition~\ref{def:relative-normal-form-map}; the three kinds of cells are distinct, and the
+  data of a generated cell are unique. For a complex, no morphism factors through
+  $i\colon\modempty\to Z$, since the empty model has no element.
+
+  (a) Fix $z$. The relation ``if $y$ is a subterm of $z$, then $x$ is a subterm of $z$'' between
+  $x$ and $y$ has property~(i). It has property~(ii): if $\gcell Xf$ is related to $y$ and $y$ is
+  a subterm of $z$, then $\gcell Xf$ is a subterm of $z$, and so is every member $f(e)$ by
+  property~(ii) of the subterm relation. By leastness it contains the subterm relation, which is
+  the claim. This is the formalized proof, an induction on the derivation of ``$x$ is a subterm of
+  $y$''.
+
+  (b) The cell $z_a$ is a subterm of itself by property~(i). Conversely, consider the relation
+  ``if $x=z_a$, then $y=z_a$'' between $y$ and $x$. It has property~(i). For property~(ii),
+  suppose that $\gcell Xf$ is related to $x$ and that $x=z_a$. Then $\gcell Xf=z_a$. This is
+  impossible, because a generated cell is not an attached cell. So property~(ii) holds vacuously,
+  and by leastness every subterm of $z_a$ is $z_a$. The normal form, and with it the hypothesis
+  that $\Theta$ is a globular completion, is used only in this step.
+
+  (c) ``If'': the cell $\gcell Xf$ is a subterm of itself by property~(i), so every member
+  $f(e)$ is a subterm of $\gcell Xf$ by property~(ii), and a subterm of $f(e)$ is a subterm of
+  $\gcell Xf$ by~(a). ``Only if'': by induction on the derivation of ``$y$ is a subterm of
+  $\gcell Xf$''. If the derivation ends with property~(i), then $y=\gcell Xf$. Otherwise
+  $y=f'(e')$ is a member of a generated cell $\gcell{X'}{f'}$, with $X'\in\pgen{T'}{n'}$, that is
+  a subterm of $\gcell Xf$. By the induction hypothesis, either $\gcell{X'}{f'}=\gcell Xf$ or
+  $\gcell{X'}{f'}$ is a subterm of a member $f(e)$. In the first case, since $f$ does not factor
+  through $i$, the consequence above gives $T'=T$, $n'=n$, $X'=X$ and $f'=f$, so $y=f(e')$
+  is a member of $\gcell Xf$ and a subterm of itself. In the second case $\gcell{X'}{f'}$ is a subterm of
+  $f(e)$, so its member $y=f'(e')$ is a subterm of $f(e)$ by property~(ii) of
+  Definition~\ref{def:subterm}.
+\end{proof}
+
+\begin{corollary}[Cells over a set of generators]
+  \label{cor:subterm-over}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.IsOver.of_isSubterm,
+    HomotopyHypothesis.Globular.PresentedExt.isOver_cellOf,
+    HomotopyHypothesis.Globular.PresentedExt.isOver_generated_iff}
+  \leanok
+  \uses{def:subterm, def:completion, def:presented-extension, def:presented-complex,
+    def:presentation-index, def:generated-cell, def:factors-through}
+  Let $\Theta$ be a globular extension, $\gext E$ a presented extension over $\Theta$ and $H$ a
+  set of generators of $\gext E$.
+  \begin{enumerate}
+    \item[(a)] Let $Y$ be a model of $\gext E$ and $x$, $y$ cells of $Y$ such that $y$ is a
+      subterm of $x$. If $x$ is over $H$, then $y$ is over $H$.
+  \end{enumerate}
+  Suppose moreover that $\Theta$ is a globular completion, and let $Z$ be a complex over $\gext E$
+  relative to a model $B$, with base map $i\colon B\to Z$ and presentation $Q$.
+  \begin{enumerate}
+    \item[(b)] For every $a\in\modidx Q$, the attached cell $z_a$ is over $H$.
+    \item[(c)] Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$ and $f\colon\trep T\to Z$ a morphism
+      of models that does not factor through $i$ (Definition~\ref{def:factors-through}). The cell
+      $\gcell Xf$ is over $H$ if and only if $X\in H$ and, for every $k\ge0$ and every $k$-cell
+      $e$ of $\gs T$, the member $f(e)$ is over $H$.
+  \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{lem:subterm-basic, thm:relative-normal-form, def:subterm}
+  (a) Let $(X,f)$ be an occurrence of $y$. Then $\gcell Xf$ is a subterm of $y$, hence of $x$ by
+  Lemma~\ref{lem:subterm-basic}(a). So $(X,f)$ is an occurrence of $x$, and $X\in H$.
+
+  (b) Suppose that $(X,f)$ is an occurrence of $z_a$. Then $\gcell Xf=z_a$ by
+  Lemma~\ref{lem:subterm-basic}(b), which contradicts Theorem~\ref{thm:relative-normal-form}(a):
+  a generated cell is an old cell or the generated cell of a quadruple, and in neither case an
+  attached cell (proof of Lemma~\ref{lem:subterm-basic}). So $z_a$ has no occurrence, and it is
+  over every set of generators.
+
+  (c) ``Only if'': the pair $(X,f)$ is an occurrence of $\gcell Xf$ by property~(i) of
+  Definition~\ref{def:subterm}, so $X\in H$. Every member $f(e)$ is a subterm of $\gcell Xf$ by
+  property~(ii), so it is over $H$ by~(a). ``If'': let $(X',f')$ be an occurrence of $\gcell Xf$.
+  By Lemma~\ref{lem:subterm-basic}(c), either $\gcell{X'}{f'}=\gcell Xf$ or $\gcell{X'}{f'}$ is a
+  subterm of a member $f(e)$. In the first case $X'=X$ by the uniqueness in
+  Theorem~\ref{thm:relative-normal-form}(a), since $f$ does not factor through $i$, and $X\in H$. In the second case $(X',f')$ is an
+  occurrence of $f(e)$, which is over $H$, so $X'\in H$.
+\end{proof}
+
+\begin{lemma}[Subterms have smaller rank]
+  \label{lem:subterm-rank}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.rank_le_of_isSubterm,
+    HomotopyHypothesis.Globular.PresentedExt.rank_lt_of_isSubterm_ne}
+  \leanok
+  \uses{def:subterm, def:completion, def:presented-extension, def:presented-complex,
+    def:relative-rank}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $Z$ a
+  complex over $\gext E$ with presentation $Q$ and the rank $\rho$ of $Q$ relative to the base
+  (Definition~\ref{def:relative-rank}), and $x$, $y$ cells of $Z$ such that $y$ is a subterm of $x$.
+  Then $\relrank y\le\relrank x$. If moreover $y\ne x$, then $\relrank y<\relrank x$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:relative-rank, def:subterm}
+  Both inequalities are proved by induction on the derivation of ``$y$ is a subterm of $x$'', with
+  $x$ fixed. The only property of the rank that is used is that the members of a generated cell
+  $\gcell Xf$ have smaller rank than the cell (property~(3) of Definition~\ref{def:relative-rank}),
+  which applies since $f$ does not factor through the base map $\modempty\to Z$: the empty model
+  has no element.
+
+  First inequality. If the derivation ends with property~(i) of Definition~\ref{def:subterm}, then
+  $y=x$. Otherwise $y=f(e)$ is a member of a generated cell $\gcell Xf$ that is a subterm of $x$.
+  Then $\relrank{f(e)}<\relrank{\gcell Xf}$, and $\relrank{\gcell Xf}\le\relrank x$ by the
+  induction hypothesis, so $\relrank y<\relrank x$.
+
+  Second inequality. The derivation cannot end with property~(i), since $y\ne x$. So $y=f(e)$ is a
+  member of a generated cell $\gcell Xf$ that is a subterm of $x$. Then
+  $\relrank{f(e)}<\relrank{\gcell Xf}$, and $\relrank{\gcell Xf}\le\relrank x$ by the first
+  inequality.
+\end{proof}
+
+\begin{lemma}[Subterms of images]
+  \label{lem:subterms-image}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.isSubterm_image,
+    HomotopyHypothesis.Globular.PresentedExt.isOccurrence_image}
+  \leanok
+  \uses{def:subterm, def:completion, def:presented-extension, def:presented-complex,
+    def:presentation-index, def:generated-cell, def:model-cat}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $Z'$ and
+  $Z$ complexes over $\gext E$, where $Z'$ has the presentation $Q'$ with attached cells
+  $z'_a=\modcellof{Q'}a$ for $a\in\modidx{Q'}$, and $p\colon Z'\to Z$ a morphism of models of
+  $\gext E$. For a cell $z=(k,x)$ of $Z'$ write $p(z)=(k,p(x))$. Let $z$ be a cell of $Z'$.
+  \begin{enumerate}
+    \item[(a)] Let $y$ be a subterm of $p(z)$. Then $y=p(y')$ for some subterm $y'$ of $z$, or
+      $y$ is a subterm of $p(z'_a)$ for some attached subterm $a$ of $z$.
+    \item[(b)] Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$ and $g\colon\trep T\to Z$ a morphism of
+      models such that $(X,g)$ is an occurrence of $p(z)$. Then there is a morphism of models
+      $f\colon\trep T\to Z'$ such that $(X,f)$ is an occurrence of $z$ and $g=p\circ f$, or
+      $(X,g)$ is an occurrence of $p(z'_a)$ for some attached subterm $a$ of $z$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:presented-cell-induction, lem:subterm-basic, thm:presented-normal-form, def:subterm,
+    def:generated-cell}
+  (a) By induction on the cell $z$ of $Z'$ (Lemma~\ref{lem:presented-cell-induction}), for all
+  subterms $y$ of $p(z)$ at once. The hypotheses of the induction at the source and the target of
+  a cell are not used.
+
+  Attached cells. If $z=z'_a$, then $a$ is an attached subterm of $z$ by property~(i) of
+  Definition~\ref{def:subterm}, and $y$ is a subterm of $p(z'_a)$. This is the second case.
+
+  Generated cells. Let $z=\gcell Wf$ with $W\in\pgen Tn$ and $f\colon\trep T\to Z'$. Then
+  $p(z)=p(f(\outp W))=\gcell W{p\circ f}$ by Definition~\ref{def:generated-cell}, and the members of
+  $\gcell W{p\circ f}$ are the cells $p(f(e))$. By Lemma~\ref{lem:subterm-basic}(c) in the complex
+  $Z$,
+  either $y=p(z)$, which is the first case with $y'=z$, or $y$ is a subterm of $p(f(e))$ for some
+  cell $e$ of $\gs T$. In the latter case the induction hypothesis at the member $f(e)$ gives
+  $y=p(y')$ for a subterm $y'$ of $f(e)$, or a subterm of $p(z'_a)$ for an attached subterm $a$
+  of $f(e)$. The member $f(e)$ is a subterm of $z$ by property~(ii), so $y'$ and $z'_a$ are
+  subterms of $z$ by Lemma~\ref{lem:subterm-basic}(a).
+
+  (b) Apply~(a) to $y=\gcell Xg$. In the second case of~(a), $(X,g)$ is an occurrence of
+  $p(z'_a)$. In the first case $\gcell Xg=p(y')$ for a subterm $y'$ of $z$, and by
+  Theorem~\ref{thm:presented-normal-form} in $Z'$ the cell $y'$ is attached or generated. If
+  $y'=z'_a$, then $a$ is an attached subterm of $z$, and $(X,g)$ is an occurrence of
+  $p(z'_a)=\gcell Xg$ by property~(i). If $y'=\gcell{X'}{f'}$ with $X'\in\pgen{T'}{n'}$, then
+  $\gcell Xg=p(\gcell{X'}{f'})=\gcell{X'}{p\circ f'}$ by Definition~\ref{def:generated-cell}. The
+  uniqueness in
+  Theorem~\ref{thm:presented-normal-form} in $Z$ gives $T'=T$, $n'=n$, $X'=X$ and
+  $g=p\circ f'$, so $f=f'$ is as required.
+\end{proof}
+
+\begin{lemma}[A cell has finitely many subterms]
+  \label{lem:subterms-finite}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.isFinite_subterms}
+  \leanok
+  \uses{def:subterm, def:completion, def:presented-extension, def:presented-complex,
+    def:finite-set}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $Z$ a
+  complex over $\gext E$ and $x$ a cell of $Z$. The set
+  \[
+    \{\,y\in\modcells Z \;:\; y \text{ is a subterm of } x\,\}
+  \]
+  is finite (Definition~\ref{def:finite-set}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:presented-cell-induction, lem:subterm-basic, lem:finite-set-small,
+    lem:table-cells-finite, lem:finite-set-unions, lem:finite-set-subsets, def:subterm}
+  Write $\mathrm{Sub}(x)$ for the set of the subterms of $x$. By induction on the cell $x$
+  (Lemma~\ref{lem:presented-cell-induction}); the hypotheses of the induction at the source and
+  the target are not used.
+
+  Attached cells. By Lemma~\ref{lem:subterm-basic}(b), $\mathrm{Sub}(z_a)=\{z_a\}$, which is
+  finite by Lemma~\ref{lem:finite-set-small}.
+
+  Generated cells. Let $x=\gcell Xf$ with $X\in\pgen Tn$ and $f\colon\trep T\to Z$. By
+  Lemma~\ref{lem:subterm-basic}(c),
+  \[
+    \mathrm{Sub}(\gcell Xf)=\{\gcell Xf\}\cup\bigcup_{(k,e)}\mathrm{Sub}\bigl(f(e)\bigr),
+  \]
+  where the union runs over the cells $(k,e)$ of all dimensions of $\gs T$. These form a finite
+  set by Lemma~\ref{lem:table-cells-finite}, and each $\mathrm{Sub}(f(e))$ is finite by the
+  induction hypothesis at the member $f(e)$. So the right-hand side is finite by
+  Lemma~\ref{lem:finite-set-unions}(2) and~(1) together with
+  Lemma~\ref{lem:finite-set-small}, and the left-hand side, a subset of it, is finite by
+  Lemma~\ref{lem:finite-set-subsets}(2).
+\end{proof}
+
+\begin{remark}[Occurrences and their generators]
+  \label{rem:subterms-finite-occurrences}
+  In the situation of Lemma~\ref{lem:subterms-finite}, the occurrences of $x$ also form a finite
+  set, and so do their generators. The map $(X,f)\mapsto\gcell Xf$ from the occurrences of $x$ to
+  the subterms of $x$ is injective by the uniqueness in
+  Theorem~\ref{thm:presented-normal-form}, so Lemma~\ref{lem:finite-set-subsets}(1) applies.
+  These consequences are not stated separately in the formalization.
+\end{remark}
+
+The next lemma computes the image of a generated cell under a morphism of models into a
+restriction. It needs neither a globular completion, nor a presentation of the model, nor a free
+model, and the proof of Theorem~\ref{thm:subterms-injective} starts from it.
+
+\begin{lemma}[Generated cells under a morphism into a restriction]
+  \label{lem:enlarge-generated}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.Hom.cellOfRestrict_generated}
+  \leanok
+  \uses{def:presented-extension, def:presented-hom, def:model-cat,
+    def:restrict-model, def:cell-to-restrict, def:table-representable,
+    def:representable-comparison, def:free-model-lift, def:generated-cell}
+  Let $\Theta$ be a globular extension, $\gext E$ and $\gext E'$ presented extensions over $\Theta$,
+  $(\sigma,\gamma)\colon\gext E\to\gext E'$ a morphism of presented extensions, $Z$ a model of
+  $\gext E$, $Z'$ a model of $\gext E'$ and $\eta\colon Z\to\psres\sigma{Z'}$ a morphism of models
+  of $\gext E$. Let $T$ be a table, $n\ge0$, $X\in\pgenof{\gext E}Tn$ a generator and
+  $f\colon\trepin{\gext E}T\to Z$ a morphism of models. Let
+  \[
+    f'=\freelift\sigma{\eta\circ f}\colon\trepin{\gext E'}T\to Z'
+  \]
+  be the factorization of $\eta\circ f$ through the comparison morphism $\repcmp\sigma T$
+  (Definition~\ref{def:free-model-lift}), the morphism of models of $\gext E'$ with
+  \[
+    \psres\sigma{f'}\circ\repcmp\sigma T=\eta\circ f .
+  \]
+  Then the cell $\eta\bigl(\gcell Xf\bigr)$ of $\psres\sigma{Z'}$, read as a cell of $Z'$
+  (Definition~\ref{def:cell-to-restrict}), is the generated cell
+  \[
+    \eta\bigl(\gcell Xf\bigr)=\gcell{\gamma(X)}{f'} .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:representable-comparison-free, lem:free-model-lift, lem:hom-output,
+    lem:cell-to-restrict-inv, def:generated-cell}
+  The factorization exists because $\repcmp\sigma T$ exhibits $\trepin{\gext E'}T$ as a free model
+  of $\gext E'$ on $\trepin{\gext E}T$ along $\sigma$
+  (Theorem~\ref{thm:representable-comparison-free}(b)), and it satisfies the displayed equation by
+  Lemma~\ref{lem:free-model-lift}(1). By Definition~\ref{def:generated-cell} and this equation,
+  \[
+    \eta\bigl(\gcell Xf\bigr)=\gcell X{\eta\circ f}
+      =\gcell X{\psres\sigma{f'}\circ\repcmp\sigma T}
+  \]
+  as $(n+1)$-cells of $\psres\sigma{Z'}$. Lemma~\ref{lem:hom-output}, applied to $f'$, says that
+  the right side is the cell $\gcell{\gamma(X)}{f'}$ of $Z'$ read as a cell of
+  $\psres\sigma{Z'}$. Reading both sides back in $Z'$ gives the claim, because the identification of
+  Definition~\ref{def:cell-to-restrict} and its reverse are mutually inverse
+  (Lemma~\ref{lem:cell-to-restrict-inv}).
+\end{proof}
+
+\begin{lemma}[Generated cells in the image of a morphism that sends attached cells to attached cells]
+  \label{lem:image-generated}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.Hom.eq_generated_of_map_eq}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:presented-complex,
+    def:presentation-index, def:restrict-model, def:cell-to-restrict, def:model-cat,
+    def:generated-cell, def:representable-comparison, def:free-model-lift}
+  Let $\Theta$ be a globular completion, $(\sigma,\gamma)\colon\gext E\to\gext E'$ a morphism of
+  presented extensions over $\Theta$, $Z$ a complex over $\gext E$ with presentation $Q$, $Z'$ a
+  complex over $\gext E'$ with presentation $Q'$, and $p\colon Z\to\psres\sigma{Z'}$ a morphism of
+  models of $\gext E$ such that for every $a\in\modidx Q$ the cell $p(z_a)$, read in $Z'$
+  (Definition~\ref{def:cell-to-restrict}), is $\modcellof{Q'}{a'}$ for some $a'\in\modidx{Q'}$. Let
+  $T$ be a table, $n\ge0$, $X'\in\pgenof{\gext E'}Tn$, $u'\colon\trepin{\gext E'}T\to Z'$ a
+  morphism of models and $y$ a cell of $Z$ such that $\gcell{X'}{u'}=p(y)$, read in $Z'$. Then
+  $y=\gcell Xu$ for a generator $X\in\pgenof{\gext E}Tn$ with $\gamma(X)=X'$ and a morphism of
+  models $u\colon\trepin{\gext E}T\to Z$ with $u'=\freelift\sigma{p\circ u}$
+  (Definition~\ref{def:free-model-lift}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:presented-normal-form, lem:enlarge-generated}
+  By Theorem~\ref{thm:presented-normal-form} in $Z$, the cell $y$ is attached or generated. It
+  is not attached: otherwise $p(y)$ would be an attached cell of $Z'$ by the hypothesis on $p$, and
+  also the generated cell $\gcell{X'}{u'}$, which contradicts
+  Theorem~\ref{thm:presented-normal-form} in $Z'$. So $y=\gcell Xu$ for a generator
+  $X\in\pgenof{\gext E}{T_0}{n_0}$ and a morphism of models $u$, and
+  $p(\gcell Xu)=\gcell{\gamma(X)}{\freelift\sigma{p\circ u}}$ (Lemma~\ref{lem:enlarge-generated}).
+  The uniqueness in Theorem~\ref{thm:presented-normal-form} in $Z'$ gives $T_0=T$, $n_0=n$,
+  $\gamma(X)=X'$ and $\freelift\sigma{p\circ u}=u'$.
+\end{proof}
+
+\begin{theorem}[Morphisms that send attached cells to attached cells]
+  \label{thm:subterms-injective}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.Hom.isSubterm_map_iff,
+    HomotopyHypothesis.Globular.PresentedExt.Hom.isOver_map_iff,
+    HomotopyHypothesis.Globular.PresentedExt.Hom.injective_of_attached}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:presented-complex,
+    def:presentation-index, def:restrict-model, def:cell-to-restrict, def:model-cat,
+    def:subterm}
+  Let $\Theta$ be a globular completion, $\gext E$ and $\gext E'$ presented extensions over
+  $\Theta$, and $(\sigma,\gamma)\colon\gext E\to\gext E'$ a morphism of presented extensions
+  (Definition~\ref{def:presented-hom}), with $\sigma\colon\gext E\to\gext E'$ its morphism of
+  globular extensions and $\gamma\colon\pgenof{\gext E}Tn\to\pgenof{\gext E'}Tn$ its maps of
+  generators. Let
+  $Z$ be a complex over $\gext E$ with presentation $Q$, $Z'$ a complex over $\gext E'$ with
+  presentation $Q'$, and $p\colon Z\to\psres\sigma{Z'}$ a morphism of models of $\gext E$. For a
+  cell $z=(k,x)$ of $Z$ write $p(z)=(k,p(x))$, an element of $\modcells{Z'}$, where the $k$-cell
+  $p(x)$ of $\psres\sigma{Z'}$ is read as a $k$-cell of $Z'$
+  (Definition~\ref{def:cell-to-restrict}). Suppose that for every $a\in\modidx Q$ there is an
+  $a'\in\modidx{Q'}$ with
+  \[
+    \modcellof{Q'}{a'}=p(z_a).
+  \]
+  \begin{enumerate}
+    \item[(a)] Let $z$ be a cell of $Z$. A cell $y'$ of $Z'$ is a subterm of $p(z)$ if and only if
+      $y'=p(y)$ for some subterm $y$ of $z$. For every set $H'$ of generators of $\gext E'$, the
+      cell $p(z)$ is over $H'$ if and only if $z$ is over the set
+      \[
+        \gamma^{-1}H'=\{\,X \;:\; \gamma(X)\in H'\,\}
+      \]
+      of generators of $\gext E$.
+    \item[(b)] Suppose moreover that $a=b$ for all $a,b\in\modidx Q$ with $p(z_a)=p(z_b)$. Then,
+      for every $k\ge0$, the map $x\mapsto p(x)$ from the $k$-cells of $Z$ to the $k$-cells of
+      $Z'$ is injective.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:enlarge-generated, thm:representable-comparison-free,
+    lem:cell-to-restrict-map, lem:presented-cell-induction, lem:image-generated,
+    lem:subterm-basic, thm:presented-normal-form, lem:chosen-cocone-colimit,
+    thm:table-representable-families, lem:table-cell-leg, def:presented-hom, def:subterm,
+    def:generated-cell}
+  We first describe the image of a generated cell. Let $X\in\pgenof{\gext E}Tn$ and
+  $f\colon\trepin{\gext E}T\to Z$ a morphism of models, and let
+  \[
+    f'\colon\trepin{\gext E'}T\to Z'\qquad\text{with}\qquad
+    \psres\sigma{f'}\circ\repcmp\sigma T=p\circ f
+  \]
+  be the factorization of $p\circ f$ through $\repcmp\sigma T$. By
+  Lemma~\ref{lem:enlarge-generated}, applied to $\eta=p$, the cell $p(\gcell Xf)$, read in $Z'$,
+  is the generated cell $\gcell{\gamma(X)}{f'}$. Since
+  $\repcmp\sigma T$ sends each generating cell of $\trepin{\gext E}T$ to the generating cell of
+  $\trepin{\gext E'}T$ of the same cell of $\gs T$
+  (Theorem~\ref{thm:representable-comparison-free}(a)), and reading a cell in a restriction
+  commutes with $f'$ (Lemma~\ref{lem:cell-to-restrict-map}(1)), the members of
+  $\gcell{\gamma(X)}{f'}$ are the cells $f'(e)=p(f(e))$.
+
+  (a), subterms. By induction on the cell $z$ of $Z$ (Lemma~\ref{lem:presented-cell-induction}),
+  for all cells $y'$ of $Z'$ at once; the hypotheses at the source and the target are not used.
+  If $z=z_a$, then $p(z_a)$ is an attached cell of $Z'$ by the hypothesis on $p$. By
+  Lemma~\ref{lem:subterm-basic}(b), applied in $Z'$ and in $Z$, the only subterm of $p(z_a)$ is
+  $p(z_a)$ and the only subterm of $z_a$ is $z_a$, so both sides say $y'=p(z_a)$. This is the
+  only use of the hypothesis on attached cells in~(a). If $z=\gcell Xf$, then
+  $p(z)=\gcell{\gamma(X)}{f'}$. By Lemma~\ref{lem:subterm-basic}(c) in $Z'$, the cell $y'$ is a
+  subterm of $p(z)$ if and only if $y'=p(z)$ or $y'$ is a subterm of a member $p(f(e))$. By the
+  induction hypothesis at the members $f(e)$, the latter holds if and only if $y'=p(y)$ for a
+  subterm $y$ of some member $f(e)$. By Lemma~\ref{lem:subterm-basic}(c) in $Z$, the subterms of
+  $z$ are $z$ and the subterms of its members, which gives the claim.
+
+  (a), generators. Suppose that $p(z)$ is over $H'$, and let $(X,f)$ be an occurrence of $z$. By
+  the first part, $p(\gcell Xf)=\gcell{\gamma(X)}{f'}$ is a subterm of $p(z)$, so $(\gamma(X),f')$ is
+  an occurrence of $p(z)$ and $\gamma(X)\in H'$. Conversely, suppose that $z$ is over $\gamma^{-1}H'$,
+  and let $(X',g')$ be an occurrence of $p(z)$. By the first part, $\gcell{X'}{g'}=p(y)$ for a
+  subterm $y$ of $z$, and by Lemma~\ref{lem:image-generated}, $y=\gcell Xf$ with $\gamma(X)=X'$.
+  Since $(X,f)$ is an occurrence of $z$, we have $X'=\gamma(X)\in H'$.
+
+  (b) We show that $z=z'$ for all cells $z$, $z'$ of $Z$ with $p(z)=p(z')$, by induction on the
+  cell $z$ (Lemma~\ref{lem:presented-cell-induction}), for all $z'$ at once; the hypotheses at the
+  source and the target are not used. By
+  Theorem~\ref{thm:presented-normal-form} in $Z$, each of $z$ and $z'$ is attached or
+  generated. The image of an attached cell is attached, by the hypothesis on $p$, and the image of
+  a generated cell is generated, by the first paragraph. Since no cell of $Z'$ is both
+  (Theorem~\ref{thm:presented-normal-form} in $Z'$), the cells $z$ and $z'$ are of the same
+  kind. If $z=z_a$ and $z'=z_b$, then $p(z_a)=p(z_b)$, so $a=b$ by the hypothesis of~(b), and
+  $z=z'$. If $z=\gcell Xf$ and $z'=\gcell Wg$, then $\gcell{\gamma(X)}{f'}=\gcell{\gamma(W)}{g'}$.
+  The uniqueness in Theorem~\ref{thm:presented-normal-form} in $Z'$ gives that $X$ and $W$
+  have the same arity table $T$ and the same dimension $n$, that $\gamma(X)=\gamma(W)$, and that
+  $f'=g'$. Since $\gamma$ is injective (Definition~\ref{def:presented-hom}), $X=W$. For every cell
+  $e$ of $\gs T$,
+  \[
+    p\bigl(f(e)\bigr)=f'(e)=g'(e)=p\bigl(g(e)\bigr).
+  \]
+  The induction hypothesis at the member $f(e)$ gives $f(e)=g(e)$. Take for $e$ the main disks
+  $\mdisk i$ of $\gs T$: their generating cells are the main disks of $\trepin{\gext E}T$
+  (Lemma~\ref{lem:table-cell-leg}), the legs of the chosen cocone at the long vertices, which is a
+  colimit cocone (Lemma~\ref{lem:chosen-cocone-colimit}). So $f=g$ by
+  Theorem~\ref{thm:table-representable-families}(c), and $z=z'$. The induction on cells is
+  itself an induction on the rank of Definition~\ref{def:relative-rank}.
+\end{proof}
+
+\begin{remark}[Injectivity on indices and on attached cells]
+  \label{rem:subterms-injective-hypothesis}
+  The hypothesis of part~(b) of Theorem~\ref{thm:subterms-injective} says that $p$ is injective on
+  the attached cells of $Z$. Indeed, $\gext E$ is cellular (Lemma~\ref{lem:presented-cellular}(3)),
+  so distinct indices of $Q$ have distinct attached cells (Lemma~\ref{lem:complex-attached-cells}).
+\end{remark}

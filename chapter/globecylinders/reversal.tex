@@ -1,0 +1,454 @@
+% Section "Reversal and cancellation" of the chapter "Cylinders of globes and boundaries".
+% Lean: HomotopyHypothesis/GlobeCylinders/Reversal.lean, ReversalExists.lean, SphereReversal.lean,
+% Cancellation.lean, CancellationTop.lean.
+% Hypothesis ledger: blueprint/ledger/globecylinders-reversal.md.
+\section{Reversal and cancellation}
+\label{sec:globecylinders-reversal}
+
+This section reverses boundary homotopies and shows that conjugating forward and then backward is
+cancelled by a cell, in both orders. For every $k$ a cell $\revfill k$ of the cylinder
+$\gcyl k=\pcyl{\Dm k}\varnothing$ is chosen from the conjugate of the source of the generic middle cell
+$\gmid k$ to the bottom of $\modgen k$, and composed with the conjugate of the reversed generic middle
+cell it gives a cell $\revcell k$ from the conjugate of the top of $\modgen k$ to its bottom
+(Definition~\ref{def:reversal-cells} and Lemma~\ref{lem:reversal-cells}). The images of these cells at
+the attached cells of $\modbdmodel n$ form a cylinder datum from the top to the bottom, whose lift is
+the reversal $\sphrev n$ of the cylinder of the boundary (Definition~\ref{def:sphere-reversal}). For a
+boundary homotopy $K$, the homotopy extension carries $\rev{(\revfill n)}$ to a cell $\cancA xK$ from
+$x$ to $\bdconj{(\bdconj xK)}{K\circ\sphrev n}$ (Lemma~\ref{lem:reversal-cancel-cell}). With it, a cell
+between two conjugates by $K$ is carried back to a cell between the cells themselves
+(Lemma~\ref{lem:backward-transport-cells}), and cancellation in the other order follows
+(Lemma~\ref{lem:reversal-cancel-cell-top}).
+
+The statements take $\Theta$, $\gext E$, $\cops$ and $\Phi$ as in
+Section~\ref{sec:globecylinders-extension}. For $k\ge0$ we write $\gcyl k=\pcyl{\Dm k}\varnothing$, with
+datum $(\beta_{\Dm k},\theta_{\Dm k},\nu_{\Dm k})$ and generic middle cell $\gmid k$
+(Definition~\ref{def:globe-cylinder-generic}). A morphism of models $g_w$ names a cell $w$
+(Definition~\ref{def:globe-model-maps}), and $\pcylmap f$ is the map of cylinders along a morphism $f$
+of complexes (Definition~\ref{def:complex-cylinders}(2)).
+
+\subsection{Families of reversal cells}
+
+\begin{definition}[Families of reversal cells]
+  \label{def:reversal-cells}
+  \lean{HomotopyHypothesis.GlobeCylinders.revFamily, HomotopyHypothesis.GlobeCylinders.IsReversalCellAt,
+    HomotopyHypothesis.GlobeCylinders.IsReversalCells}
+  \leanok
+  \uses{def:globe-cylinder-generic, def:boundary-conjugate, def:complex-cylinders, def:globe-cylinders,
+    def:globe-model-maps, def:middle-cells, def:conjugate-along, def:ops-composites,
+    def:representable-complex, def:point-table}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, and $\Phi$ a consistent filler set on
+  $\gext E$ defined at every marked generator. Let $F=(\revfill k)_{k\ge0}$ and $R=(\revcell k)_{k\ge0}$
+  be families of cells, $\revfill k$ and $\revcell k$ being $(k+1)$-cells of $\gcyl k$.
+  \begin{enumerate}
+    \item[(1)] For $k\ge0$, $\revfam k$ is the family of middle cells below $k$ on the cells of $\Dm k$,
+      relative to the subcomplex of $(\Dm k,\varnothing)$ (Definition~\ref{def:middle-cells}), with
+      \[
+        \revfam k(w)=\pcylmap{(g_w)}(\revcell j)
+      \]
+      for every $j$-cell $w$ of $\Dm k$ with $j<k$, where $g_w\colon\Dm j\to\Dm k$ names $w$ and
+      $\pcylmap{(g_w)}\colon\gcyl j\to\gcyl k$ is the map of cylinders along it.
+    \item[(2)] The pair $(F,R)$ is a \emph{family of reversal cells} if for every $k\ge0$
+      \[
+        \revfill k\colon\cnjf{\src(\gmid k)}{\revfam k}\Rightarrow\beta_{\Dm k}(\modgen k)
+        \qquad\text{and}\qquad
+        \revcell k=\revfill k\whcomp k\cnj{(\rev{(\gmid k)})}{\revfam k}{\modgen k}k ,
+      \]
+      the conjugates being formed along $\modgen k$ (Definition~\ref{def:conjugate-along}) and the
+      composite with $\cops$ (Definition~\ref{def:ops-composites}).
+  \end{enumerate}
+\end{definition}
+
+The condition in dimension $k$ reads $\revfill k$ and the cells $\revcell j$ with $j\le k$; the
+definition involves no recursion, and the cells are chosen by recursion on the dimension only in the
+proof of Lemma~\ref{lem:reversal-cells}(1).
+
+\begin{definition}[The reversed datum of a complex]
+  \label{def:reversed-generic-datum}
+  \lean{HomotopyHypothesis.GlobeCylinders.revDatumOf, HomotopyHypothesis.GlobeCylinders.revDatum}
+  \leanok
+  \uses{def:pair-cylinder-datum, def:complex-cylinders, def:globe-cylinders, def:globe-model-maps,
+    def:representable-complex, def:point-table}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a consistent filler set on
+  $\gext E$ defined at every marked generator, $R=(\revcell k)_{k\ge0}$ a family of cells,
+  $\revcell k$ a $(k+1)$-cell of $\gcyl k$, and $Z$ a complex over $\gext E$. The \emph{reversed
+  datum} of $Z$ is the cylinder datum $\revdatum Z=(\theta_Z,\beta_Z,x)$ for $(Z,\varnothing)$ in
+  $\pcyl Z\varnothing$, with the top $\theta_Z$ of the cylinder as bottom and its bottom $\beta_Z$ as
+  top, whose component at an index with attached cell $z$ of dimension $j$ is
+  $x=\pcylmap{(g_z)}(\revcell j)$, where $g_z\colon\Dm j\to Z$ names $z$. For $k\ge0$, the
+  \emph{reversed generic datum} is $\revdatum k=\revdatum{\Dm k}$.
+\end{definition}
+
+The morphism $g_{\modgen k}$ is the identity, so the component of $\revdatum k$ at $\modgen k$ is
+$\revcell k$, and its components at the proper faces of $\modgen k$ are the cells of $\revfam k$.
+
+\begin{lemma}[The reversed datum at an attached cell]
+  \label{lem:reversed-datum-compatible}
+  \lean{HomotopyHypothesis.GlobeCylinders.isCompatibleAtFaces_revDatumOf}
+  \leanok
+  \uses{def:reversed-generic-datum, def:pair-compatible}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$ and $R$ be as in
+  Definition~\ref{def:reversed-generic-datum}, $Z$ a complex over $\gext E$, $j\ge0$, and $c$ an
+  attached $j$-cell of $Z$ such that every face of $c$ is an attached cell of $Z$. If the reversed
+  generic datum $\revdatum j$ is compatible (Definition~\ref{def:pair-compatible}), then the reversed
+  datum $\revdatum Z$ is compatible at $c$ and its faces.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{cor:compatible-image, lem:values-pair-morphism, lem:complex-cylinder-maps,
+    lem:complex-cylinder-functor, lem:globe-model-represents, lem:globe-complex-cells,
+    lem:pair-values-unfold}
+  Let $g=g_c\colon\Dm j\to Z$. The image of $\revdatum j$ under $\pcylmap g$ is compatible
+  (Corollary~\ref{cor:compatible-image}). Its bottom and top are $\pcylmap g\circ\theta_{\Dm j}=
+  \theta_Z\circ g$ and $\pcylmap g\circ\beta_{\Dm j}=\beta_Z\circ g$
+  (Lemma~\ref{lem:complex-cylinder-maps}(a)), and its component at an index with attached cell $v$ is
+  $\pcylmap g(\pcylmap{(g_v)}(\revcell{\dim v}))=\pcylmap{(g_{g(v)})}(\revcell{\dim v})$
+  (Lemmas~\ref{lem:complex-cylinder-functor} and~\ref{lem:globe-model-represents}). The attached cells
+  $v$ of $\Dm j$ are $\modgen j$ and its proper faces (Lemma~\ref{lem:globe-complex-cells}), so $g(v)$ is
+  $c$ or a face of $c$, an attached cell of $Z$ by hypothesis, where the value of $\revdatum Z$ is its
+  component $\pcylmap{(g_{g(v)})}(\revcell{\dim v})$ (Lemma~\ref{lem:pair-values-unfold}(b)). So
+  Lemma~\ref{lem:values-pair-morphism}(b), for the morphism of pairs
+  $g\colon(\Dm j,\varnothing)\to(Z,\varnothing)$, shows that $\revdatum Z$ is compatible at
+  $g(\modgen j)=c$ and its faces.
+\end{proof}
+
+\begin{lemma}[Families of reversal cells]
+  \label{lem:reversal-cells}
+  \lean{HomotopyHypothesis.GlobeCylinders.exists_isReversalCells,
+    HomotopyHypothesis.GlobeCylinders.revCell_src_tgt,
+    HomotopyHypothesis.GlobeCylinders.isCompatible_revDatum}
+  \leanok
+  \uses{def:reversal-cells, def:reversed-generic-datum, def:has-fillers, def:left-inverse-cells,
+    def:pair-compatible}
+  Let $\Theta$, $\gext E$, $\cops$ and $\Phi$ be as in Definition~\ref{def:reversal-cells}.
+  \begin{enumerate}
+    \item[(1)] If the globular extension of $\gext E$ has fillers (Definition~\ref{def:has-fillers})
+      and $\cops$ has left-inverse cells (Definition~\ref{def:left-inverse-cells}), there is a family of
+      reversal cells.
+    \item[(2)] Let $F$ and $R$ be families as in Definition~\ref{def:reversal-cells} that satisfy the
+      condition of Definition~\ref{def:reversal-cells}(2) in dimension $k$. Then
+      \[
+        \revcell k\colon\cnjf{\theta_{\Dm k}(\modgen k)}{\revfam k}\Rightarrow\beta_{\Dm k}(\modgen k) .
+      \]
+      If $(F,R)$ is a family of reversal cells, the reversed generic datum $\revdatum k$ is compatible
+      for every $k\ge0$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:conjugate-faces-above, lem:ops-reversal-faces, lem:ops-composites-faces,
+    lem:reversed-datum-compatible, lem:globe-complex-cells,
+    lem:iterated-face-face, lem:conjugate-congr, lem:compatible-transport,
+    lem:conjugate-faces, lem:conjugate-family-extension, lem:presheaf-parallel-bdry,
+    lem:presheaf-bdry-of-map, lem:weq-relative-fillers, lem:cylinder-bottom-source-complex,
+    lem:representable-fillers, lem:generic-middle-cell}
+  (2), the faces of $\revcell k$. The cell $\rev{(\gmid k)}$ runs from $\tgt(\gmid k)=
+  \theta_{\Dm k}(\modgen k)$ to $\src(\gmid k)$ (Lemmas~\ref{lem:ops-reversal-faces}(1)
+  and~\ref{lem:generic-middle-cell}), so its conjugate along $\modgen k$ by $\revfam k$ runs from
+  $\cnjf{\theta_{\Dm k}(\modgen k)}{\revfam k}$ to $\cnjf{\src(\gmid k)}{\revfam k}$
+  (Lemma~\ref{lem:conjugate-faces-above}, with $i=k<k+1$). There $\revfill k$ starts, so the composite
+  is defined and runs from $\cnjf{\theta_{\Dm k}(\modgen k)}{\revfam k}$ to $\beta_{\Dm k}(\modgen k)$
+  (Lemma~\ref{lem:ops-composites-faces}(1)).
+
+  (2), compatibility, by strong induction on $k$.
+  Step 1 (the proper faces). Let $\revdatum j$ be compatible for every $j<k$, and let $w$ be a proper
+  face of $\modgen k$, of dimension $j<k$. Then $w$ and its faces are proper faces of $\modgen k$
+  (Lemma~\ref{lem:iterated-face-face}(1)), hence attached cells of $\Dm k$
+  (Lemma~\ref{lem:globe-complex-cells}), and Lemma~\ref{lem:reversed-datum-compatible}, for $Z=\Dm k$
+  and $c=w$, shows that $\revdatum k$ is compatible at $w$ and its faces. This step reads
+  $\revdatum k$ only at $w$ and its faces, not $\revcell k$.
+
+  Step 2 (the generic cell). The value of $\revdatum k$ at $\modgen k$ is $\revcell k$, and its values
+  at the proper faces are the cells of $\revfam k$, so the conjugate of $\theta_{\Dm k}(\modgen k)$ by
+  them is $\cnjf{\theta_{\Dm k}(\modgen k)}{\revfam k}$ (Lemma~\ref{lem:conjugate-congr}); the faces of
+  $\revcell k$ give the compatibility at $\modgen k$. Steps 1 and 2 cover every attached cell of
+  $\Dm k$ (Lemma~\ref{lem:globe-complex-cells}).
+
+  (1) We choose $\revfill k$ and $\revcell k$ by recursion on $k$; the condition in dimension $j$ reads
+  $\revfill j$ and $\revcell i$ for $i\le j$ only, so later choices do not change it. Let the condition
+  hold below $k$. Then $\revdatum j$ is compatible for $j<k$ by the induction of~(2), and
+  Lemma~\ref{lem:reversed-datum-compatible}, as in Step~1 of~(2), makes the values of $\revdatum k$
+  compatible at the proper faces of $\modgen k$; these values are the
+  cells of $\revfam k$ there and at their faces, so the extension of $\revfam k$ by identity cells is
+  compatible at the proper faces of $\modgen k$ with $\theta_{\Dm k}$ and $\beta_{\Dm k}$
+  (Lemma~\ref{lem:compatible-transport} with the identity). The faces of $\src(\gmid k)$ below $k$ are
+  those of $\gmid k$, hence those of $\tgt(\gmid k)=\theta_{\Dm k}(\modgen k)$
+  (Lemma~\ref{lem:iterated-face-face}(1)), so Lemma~\ref{lem:conjugate-faces}(a), with
+  Lemma~\ref{lem:conjugate-family-extension}, shows that $\cnjf{\src(\gmid k)}{\revfam k}$ has the faces
+  of $\beta_{\Dm k}(\modgen k)$: both cells have the boundary $\beta_{\Dm k}(\modbdry{\modgen k})$
+  (Lemmas~\ref{lem:presheaf-parallel-bdry} and~\ref{lem:presheaf-bdry-of-map}). The bottom
+  $\beta_{\Dm k}$ is a weak equivalence (Lemma~\ref{lem:cylinder-bottom-source-complex}(2)) and $\Dm k$
+  has fillers (Lemma~\ref{lem:representable-fillers}), so Lemma~\ref{lem:weq-relative-fillers} gives a
+  cell $\revfill k$ from $\cnjf{\src(\gmid k)}{\revfam k}$ to $\beta_{\Dm k}(\modgen k)$, and $\revcell k$
+  is the composite of Definition~\ref{def:reversal-cells}(2). For $k=0$ both cells are
+  $\beta_{\Dm 0}(\modgen 0)$.
+\end{proof}
+
+\subsection{The reversal of the cylinder of a boundary}
+
+\begin{definition}[The reversal of the cylinder of a boundary]
+  \label{def:sphere-reversal}
+  \lean{HomotopyHypothesis.GlobeCylinders.sphereRevDatum, HomotopyHypothesis.GlobeCylinders.sphereRev}
+  \leanok
+  \uses{def:reversal-cells, def:reversed-generic-datum, def:boundary-complex,
+    def:complex-cylinders, def:pair-cylinder-lift}
+  Let $\Theta$, $\gext E$, $\cops$ and $\Phi$ be as in Definition~\ref{def:reversal-cells}, $(F,R)$ a
+  family of reversal cells and $n\ge0$. Let $\sphrevdatum n=\revdatum{\modbdmodel n}$ be the reversed
+  datum of the boundary complex (Definition~\ref{def:reversed-generic-datum}): its component at an
+  index with attached cell $c$ of dimension $k$ is $\pcylmap{(g_c)}(\revcell k)$, where
+  $g_c\colon\Dm k\to\modbdmodel n$ names $c$. The \emph{reversal} of the cylinder of the boundary is
+  its lift
+  \[
+    \sphrev n=\rclift{\pcyl{\modbdmodel n}\varnothing}{\sphrevdatum n}\colon
+    \pcyl{\modbdmodel n}\varnothing\to\pcyl{\modbdmodel n}\varnothing .
+  \]
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:reversal-cells, lem:reversed-datum-compatible, lem:globe-complexes-face-closed}
+  The datum is compatible, so its lift is defined. Let $c$ be an attached cell of $\modbdmodel n$, of
+  dimension $k$. Every face of $c$ is an attached cell of $\modbdmodel n$
+  (Lemma~\ref{lem:globe-complexes-face-closed}(2)), and $\revdatum k$ is compatible
+  (Lemma~\ref{lem:reversal-cells}(2)), so Lemma~\ref{lem:reversed-datum-compatible}, for
+  $Z=\modbdmodel n$, gives the compatibility of $\sphrevdatum n$ at $c$ and its faces.
+\end{proof}
+
+\begin{lemma}[The reversal of the cylinder of a boundary]
+  \label{lem:sphere-reversal}
+  \lean{HomotopyHypothesis.GlobeCylinders.sphereRev_comp,
+    HomotopyHypothesis.GlobeCylinders.bdryConjFamily_sphereRev,
+    HomotopyHypothesis.GlobeCylinders.bdryConj_sphereRev}
+  \leanok
+  \uses{def:sphere-reversal, def:boundary-conjugate, def:reversal-cells, def:globe-cylinder-generic,
+    def:boundary-complex, def:globe-model-maps}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $(F,R)$ and $n$ be as in
+  Definition~\ref{def:sphere-reversal}, and $r=\sphrev n$.
+  \begin{enumerate}
+    \item[(a)] $r\circ\beta_{\modbdmodel n}=\theta_{\modbdmodel n}$ and
+      $r\circ\theta_{\modbdmodel n}=\beta_{\modbdmodel n}$.
+    \item[(b)] For every model $Y$, every morphism of models $K\colon\pcyl{\modbdmodel n}\varnothing\to Y$,
+      every $k<n$ and every label $\varepsilon$, with $c=\bdcell k\varepsilon n$,
+      \[
+        \bdfam{K\circ r}\bigl(\modres{\varepsilon_{k,n}}{\modgen n}\bigr)
+          =K\bigl(\pcylmap{(g_c)}(\revcell k)\bigr) .
+      \]
+    \item[(c)] For every $\ell\ge n$ and every $\ell$-cell $x$ of $\gcyl n$,
+      $\bdconj x{\pcylmap{(\bdinc n)}\circ r}=\cnj x{\revfam n}{\modgen n}n$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:pair-cylinder-values, lem:pair-values-unfold, lem:boundary-lift,
+    lem:complex-cylinder-functor, lem:globe-model-represents, lem:boundary-complex-cells,
+    lem:conjugate-congr}
+  (a) The lift carries the datum of the cylinder to $\sphrevdatum n$
+  (Lemma~\ref{lem:pair-cylinder-values}(a)). (b) The cell $\bdfam{K\circ r}(\modres{\varepsilon_{k,n}}
+  {\modgen n})$ is $K(r(\dval{d_{\modbdmodel n}}c))$, since $\bdlift n(\modres{\varepsilon_{k,n}}{\modgen n})=c$
+  (Lemma~\ref{lem:boundary-lift}); the canonical cell at $c$ is the component of the datum of the
+  cylinder there (Lemma~\ref{lem:pair-values-unfold}(b)), which $r$ sends to the component
+  $\pcylmap{(g_c)}(\revcell k)$ of $\sphrevdatum n$ (Lemma~\ref{lem:pair-cylinder-values}(a)). (c) At a
+  proper face $v=\modres{\varepsilon_{k,n}}{\modgen n}$ of $\modgen n$, with $c=\bdcell k\varepsilon n$,
+  part~(b) gives $\bdfam{\pcylmap{(\bdinc n)}\circ r}(v)=\pcylmap{(\bdinc n)}(\pcylmap{(g_c)}(\revcell k))=
+  \pcylmap{(g_{\bdinc n(c)})}(\revcell k)$ (Lemmas~\ref{lem:complex-cylinder-functor}
+  and~\ref{lem:globe-model-represents}), and $\bdinc n(c)=v$
+  (Lemma~\ref{lem:boundary-complex-cells}(2)), so this is $\revfam n(v)$. Conjugates along $\modgen n$
+  read the families only at the proper faces of $\modgen n$ (Lemma~\ref{lem:conjugate-congr}).
+\end{proof}
+
+By~(a), for every morphism of models $K\colon\pcyl{\modbdmodel n}\varnothing\to Y$ the bottom of
+$K\circ r$ is the top of $K$ and its top is the bottom of $K$:
+$(K\circ r)\circ\beta_{\modbdmodel n}=K\circ\theta_{\modbdmodel n}$ and
+$(K\circ r)\circ\theta_{\modbdmodel n}=K\circ\beta_{\modbdmodel n}$. At cells of dimension less than
+$n$ that are not faces of $\modgen n$ the two families of~(c) may differ, since the boundary lift there
+is $\bdcell k\sigmaf n$ (Definition~\ref{def:boundary-lift}); conjugates along $\modgen n$ do not read
+them.
+
+\subsection{Cancellation}
+
+\begin{definition}[The cancellation cell]
+  \label{def:reversal-cancel-cell}
+  \lean{HomotopyHypothesis.GlobeCylinders.cancelA}
+  \leanok
+  \uses{def:globe-extension, def:ops-composites, def:globe-model-maps, def:globe-cylinders,
+    def:boundary-inclusion-family}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$ with
+  composition operations $\cops$ on its globular extension, $\Phi$ a consistent filler set on
+  $\gext E$ defined at every marked generator, $F=(\revfill k)_{k\ge0}$ a family of cells,
+  $\revfill k$ a $(k+1)$-cell of $\gcyl k$, $n\ge0$, $Y$ a model of $\gext E$, $K\colon\pcyl{\modbdmodel n}\varnothing\to Y$ a morphism of models and $x$ an
+  $n$-cell of $Y$ with $K\circ\beta_{\modbdmodel n}=g_x\circ\bdinc n$. The \emph{cancellation cell} of
+  $x$ and $K$ is the image of the reversal of $\revfill n$ under the homotopy extension of $(g_x,K)$
+  (Definition~\ref{def:globe-extension}):
+  \[
+    \cancA xK=\hext{g_x}K\bigl(\rev{(\revfill n)}\bigr) .
+  \]
+\end{definition}
+
+\begin{lemma}[Cancellation, forward then reversed]
+  \label{lem:reversal-cancel-cell}
+  \lean{HomotopyHypothesis.GlobeCylinders.cancelA_src, HomotopyHypothesis.GlobeCylinders.cancelA_tgt,
+    HomotopyHypothesis.GlobeCylinders.map_cancelA}
+  \leanok
+  \uses{def:reversal-cancel-cell, def:reversal-cells, def:sphere-reversal, def:boundary-conjugate}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $F$, $n$, $Y$, $K$ and $x$ be as in
+  Definition~\ref{def:reversal-cancel-cell}.
+  \begin{enumerate}
+    \item[(1)] If $(F,R)$ is a family of reversal cells and $r=\sphrev n$ its reversal of the cylinder of
+      the boundary, then
+      \[
+        \cancA xK\colon x\Rightarrow\bdconj{(\bdconj xK)}{K\circ r} .
+      \]
+    \item[(2)] For every morphism of models $g\colon Y\to Y'$, $g(\cancA xK)=\cancA{g(x)}{g\circ K}$; the
+      right side is defined, since $(g\circ K)\circ\beta_{\modbdmodel n}=g_{g(x)}\circ\bdinc n$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:ops-reversal-faces, lem:presheaf-map-src-tgt, lem:globe-homotopy-extension,
+    lem:globe-model-represents, lem:boundary-conjugate, lem:sphere-reversal,
+    lem:complex-cylinder-maps, lem:ops-identity-faces, lem:boundary-conjugate-natural,
+    lem:generic-middle-cell, lem:globe-datum-natural}
+  Write $\Xi=\hext{g_x}K$. (1) The cell $\rev{(\revfill n)}$ runs from $\tgt(\revfill n)=
+  \beta_{\Dm n}(\modgen n)$ to $\src(\revfill n)=\cnjf{\src(\gmid n)}{\revfam n}$
+  (Lemma~\ref{lem:ops-reversal-faces}(1), Definition~\ref{def:reversal-cells}(2)), which is
+  $\bdconj{(\bdconj{\beta_{\Dm n}(\modgen n)}{\pcylmap{(\bdinc n)}})}{\pcylmap{(\bdinc n)}\circ r}$
+  (Lemmas~\ref{lem:generic-middle-cell} and~\ref{lem:sphere-reversal}(c)). The morphism $\Xi$ sends
+  $\beta_{\Dm n}(\modgen n)$ to $x$, and $\Xi\circ\pcylmap{(\bdinc n)}=K$
+  (Lemmas~\ref{lem:globe-homotopy-extension} and~\ref{lem:globe-model-represents}). The cell
+  $\beta_{\Dm n}(\modgen n)$ is named by $\beta_{\Dm n}$, with $\pcylmap{(\bdinc n)}\circ
+  \beta_{\modbdmodel n}=\beta_{\Dm n}\circ\bdinc n$ (Lemma~\ref{lem:complex-cylinder-maps}(a)), and the
+  boundary of its conjugate by $\pcylmap{(\bdinc n)}$ is the top of $\pcylmap{(\bdinc n)}$, which is the
+  bottom of $\pcylmap{(\bdinc n)}\circ r$ (Lemmas~\ref{lem:boundary-conjugate}(a)
+  and~\ref{lem:sphere-reversal}(a)). So Lemma~\ref{lem:boundary-conjugate-natural}, applied to $\Xi$ twice,
+  carries the target to $\bdconj{(\bdconj xK)}{K\circ r}$, and the source to $x$
+  (Lemma~\ref{lem:presheaf-map-src-tgt}).
+
+  (2) The composite $g\circ\Xi$ is the lift of $\gdatum{g\circ g_x}{g\circ g_y}{g\circ K}{g(\idcell y)}$ for
+  $y=\bdconj xK$ (Lemma~\ref{lem:globe-datum-natural}), and $g\circ g_x=g_{g(x)}$,
+  $g\circ g_y=g_{g(y)}$ (Lemma~\ref{lem:globe-model-represents}), $g(y)=\bdconj{(g(x))}{g\circ K}$
+  (Lemma~\ref{lem:boundary-conjugate-natural}) and $g(\idcell y)=\idcell{g(y)}$
+  (Lemma~\ref{lem:ops-identity-faces}). So $g\circ\Xi=\hext{g_{g(x)}}{g\circ K}$, and $g$ carries
+  $\Xi(\rev{(\revfill n)})$ to $\hext{g_{g(x)}}{g\circ K}(\rev{(\revfill n)})$.
+\end{proof}
+
+\begin{definition}[Backward transport]
+  \label{def:backward-transport}
+  \lean{HomotopyHypothesis.GlobeCylinders.backTransport}
+  \leanok
+  \uses{def:reversal-cancel-cell, def:reversal-cells, def:sphere-reversal, def:boundary-conjugate,
+    def:ops-composites, def:globe-model-maps, def:globe-cylinders, def:boundary-inclusion-family}
+  Let $\Theta$, $\gext E$, $\cops$ and $\Phi$ be as in Definition~\ref{def:reversal-cells}, $(F,R)$ a
+  family of reversal cells, $n\ge0$, $r=\sphrev n$, $Y$ a model of $\gext E$,
+  $K\colon\pcyl{\modbdmodel n}\varnothing\to Y$ a morphism of models, $e$ and $e'$ $n$-cells of $Y$ with
+  $K\circ\beta_{\modbdmodel n}=g_e\circ\bdinc n=g_{e'}\circ\bdinc n$, and
+  $\varphi\colon\bdconj eK\Rightarrow\bdconj{e'}K$. The \emph{backward transport} of $\varphi$ along
+  $K$ is
+  \[
+    \btrans Ke{e'}\varphi=\rev{(\cancA{e'}K)}\whcomp n\bigl(\bdconj\varphi{K\circ r}\whcomp n
+    \cancA eK\bigr) .
+  \]
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:boundary-conjugate, lem:reversal-cancel-cell, lem:ops-composites-faces,
+    lem:ops-reversal-faces}
+  The composites are of composable cells. By Lemma~\ref{lem:boundary-conjugate}(b) the cell
+  $\bdconj\varphi{K\circ r}$ runs from $\bdconj{(\bdconj eK)}{K\circ r}$, where $\cancA eK$ ends, to
+  $\bdconj{(\bdconj{e'}K)}{K\circ r}$, where $\cancA{e'}K$ ends (Lemma~\ref{lem:reversal-cancel-cell}(1)),
+  that is, where $\rev{(\cancA{e'}K)}$ starts (Lemmas~\ref{lem:ops-composites-faces}(1)
+  and~\ref{lem:ops-reversal-faces}(1)). The formal definition takes no hypothesis on $\varphi$
+  (Remark~\ref{rem:boundary-conjugate-encoding}).
+\end{proof}
+
+\begin{lemma}[Cells carried back along a boundary homotopy]
+  \label{lem:backward-transport-cells}
+  \lean{HomotopyHypothesis.GlobeCylinders.backTransport_src_tgt,
+    HomotopyHypothesis.GlobeCylinders.map_backTransport}
+  \leanok
+  \uses{def:backward-transport}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $(F,R)$, $n$, $Y$, $K$, $e$, $e'$ and $\varphi$ be as in
+  Definition~\ref{def:backward-transport}.
+  \begin{enumerate}
+    \item[(1)] $\btrans Ke{e'}\varphi\colon e\Rightarrow e'$.
+    \item[(2)] For every morphism of models $g\colon Y\to Y'$,
+      $g(\btrans Ke{e'}\varphi)=\btrans{g\circ K}{g(e)}{g(e')}{g(\varphi)}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:ops-composites-faces, lem:ops-reversal-faces, lem:reversal-cancel-cell,
+    lem:ops-composites-natural, lem:boundary-conjugate, lem:sphere-reversal,
+    lem:boundary-conjugate-natural}
+  (1) The inner composite runs from the source $e$ of $\cancA eK$ to the target of
+  $\bdconj\varphi{K\circ r}$, and the outer one ends at the target of $\rev{(\cancA{e'}K)}$, the source
+  $e'$ of $\cancA{e'}K$ (Lemmas~\ref{lem:ops-composites-faces}(1), \ref{lem:ops-reversal-faces}(1)
+  and~\ref{lem:reversal-cancel-cell}(1)). (2) Morphisms of models preserve composites of composable
+  cells and reversals (Lemma~\ref{lem:ops-composites-natural}); $g$ carries $\cancA eK$ and
+  $\cancA{e'}K$ to $\cancA{g(e)}{g\circ K}$ and $\cancA{g(e')}{g\circ K}$
+  (Lemma~\ref{lem:reversal-cancel-cell}(2)), and $\bdconj\varphi{K\circ r}$ to
+  $\bdconj{(g(\varphi))}{g\circ K\circ r}$ (Lemma~\ref{lem:boundary-conjugate-natural}, whose hypothesis holds
+  because the source $\bdconj eK$ of $\varphi$ has the top of $K$, the bottom of $K\circ r$, as
+  boundary: Lemmas~\ref{lem:boundary-conjugate}(a) and~\ref{lem:sphere-reversal}(a)).
+\end{proof}
+
+\begin{definition}[The cancellation cell in the other order]
+  \label{def:reversal-cancel-cell-top}
+  \lean{HomotopyHypothesis.GlobeCylinders.cancelB}
+  \leanok
+  \uses{def:backward-transport, def:reversal-cancel-cell, def:sphere-reversal, def:boundary-conjugate,
+    def:ops-composites, def:globe-model-maps, def:globe-cylinders, def:boundary-inclusion-family}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $(F,R)$, $n$, $r$, $Y$ and $K$ be as in
+  Definition~\ref{def:backward-transport}, and $e$ an $n$-cell of $Y$ with
+  $K\circ\theta_{\modbdmodel n}=g_e\circ\bdinc n$. Let $L=K\circ r$ and $e'=\bdconj eL$. The
+  \emph{cancellation cell} of $e$ and $K$ in the other order is
+  \[
+    \cancB eK=\rev{\bigl(\btrans Le{\bdconj{e'}K}{(\cancA{e'}K)}\bigr)} .
+  \]
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:sphere-reversal, lem:boundary-conjugate, lem:reversal-cancel-cell}
+  The hypotheses of Definitions~\ref{def:reversal-cancel-cell} and~\ref{def:backward-transport} hold.
+  First, $L\circ\beta_{\modbdmodel n}=K\circ\theta_{\modbdmodel n}=g_e\circ\bdinc n$
+  (Lemma~\ref{lem:sphere-reversal}(a)). So the boundary of $e'$ is the top of $L$, which is the bottom
+  of $K$ (Lemmas~\ref{lem:boundary-conjugate}(a) and~\ref{lem:sphere-reversal}(a)), and $\cancA{e'}K$
+  is defined; and the boundary of $\bdconj{e'}K$ is the top of $K$, the bottom of $L$. Finally
+  $\cancA{e'}K$ runs from $e'=\bdconj eL$ to $\bdconj{(\bdconj{e'}K)}L$
+  (Lemma~\ref{lem:reversal-cancel-cell}(1)).
+\end{proof}
+
+\begin{lemma}[Cancellation, reversed then forward]
+  \label{lem:reversal-cancel-cell-top}
+  \lean{HomotopyHypothesis.GlobeCylinders.cancelB_src_tgt, HomotopyHypothesis.GlobeCylinders.map_cancelB}
+  \leanok
+  \uses{def:reversal-cancel-cell-top}
+  Let $\Theta$, $\gext E$, $\cops$, $\Phi$, $(F,R)$, $n$, $r$, $Y$, $K$ and $e$ be as in
+  Definition~\ref{def:reversal-cancel-cell-top}.
+  \begin{enumerate}
+    \item[(1)] $\cancB eK\colon\bdconj{(\bdconj e{K\circ r})}K\Rightarrow e$.
+    \item[(2)] For every morphism of models $g\colon Y\to Y'$, $g(\cancB eK)=\cancB{g(e)}{g\circ K}$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:backward-transport-cells, lem:reversal-cancel-cell, lem:ops-reversal-faces,
+    lem:ops-composites-natural, lem:boundary-conjugate-natural}
+  (1) With $L=K\circ r$ and $e'=\bdconj eL$, the backward transport along $L$ of $\cancA{e'}K\colon
+  \bdconj eL\Rightarrow\bdconj{(\bdconj{e'}K)}L$ runs from $e$ to $\bdconj{e'}K$
+  (Lemma~\ref{lem:backward-transport-cells}(1)), and its reversal from $\bdconj{e'}K=
+  \bdconj{(\bdconj eL)}K$ to $e$ (Lemma~\ref{lem:ops-reversal-faces}(1)). Only cancellation in the first
+  order is used, and $r\circ r$ is never compared with the identity. (2) The reversal is natural
+  (Lemma~\ref{lem:ops-composites-natural}(3)), and so are the backward transport, the cancellation
+  cell and the conjugates $e'$ and $\bdconj{e'}K$ (Lemmas~\ref{lem:backward-transport-cells}(2),
+  \ref{lem:reversal-cancel-cell}(2) and~\ref{lem:boundary-conjugate-natural}), with $g\circ(K\circ r)=
+  (g\circ K)\circ r$.
+\end{proof}

@@ -1,0 +1,533 @@
+\section{Membership and preimages}
+\label{sec:presentedcomplexes-membership}
+
+% Lean: HomotopyHypothesis/PresentedComplexes/{Membership,Preimage}.lean.
+% Hypothesis ledger: blueprint/ledger/presentedcomplexes-membership.md.
+
+This section decides which cells of a complex relative to a model over a presented extension lie
+in the submodel on a set of indices, and transfers the answer to morphisms of models out of the
+representable of a table by means of preimages.
+
+Throughout the section, for a globular extension $\gext E$, a table $T$ and a cell $e$ of $\gs T$,
+the generating cell of $e$ is the cell $\tblcell{\thzCh{\gext E}T}(e)$ of $\trepin{\gext E}T$
+(Definition~\ref{def:table-representable}). For a morphism of models $u$ with
+domain $\trepin{\gext E}T$ we write $u(e)$ for $u\bigl(\tblcell{\thzCh{\gext E}T}(e)\bigr)$, as in
+Definition~\ref{def:family-morphism}. A $k$-cell $y$ of a model $Y$ \emph{lies in} a sub-presheaf
+$A$ of $Y$ if $y\in A(\incl(\D k))$, and we then also write $y\in A$.
+
+\subsection{Membership in a subcomplex}
+
+Let $\gext E$ be a presented extension over a globular extension $\Theta$, $B$ a model of
+$\gext E$ and $Z$ a complex over $\gext E$ relative to $B$, with base map $i\colon B\to Z$ and
+presentation $Q$; the letter $X$ names generators in this section, so the base model is written
+$B$. We write $z_a$ for the attached cell of an index $a\in\modidx Q$. Recall that an
+attached subterm of a cell $z$ of $Z$ is an index $a$ such that $z_a$ is a subterm of $z$
+(Definition~\ref{def:attached-subterm}). The first lemma gives two sufficient conditions for a
+cell to lie in the submodel $\subon ZS$ on a set $S$ of indices. Neither needs $S$ to be closed.
+
+\begin{lemma}[Sufficient conditions for membership]
+  \label{lem:membership-sufficient}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.generated_mem_submodelOn_of_members,
+    HomotopyHypothesis.Globular.PresentedExt.mem_submodelOn_of_attachedSubterms}
+  \leanok
+  \uses{def:presented-extension, def:presented-complex, def:submodel-on, def:table-representable,
+    def:generated-cell, def:attached-subterm, def:completion}
+  Let $\Theta$ be a globular extension, $\gext E$ a presented extension over $\Theta$
+  (Definition~\ref{def:presented-extension}), $B$ a model of $\gext E$, $Z$ a complex over
+  $\gext E$ relative to $B$ with presentation $Q$ and attached cells $z_a$, $a\in\modidx Q$
+  (Definition~\ref{def:presented-complex}), and $S\subseteq\modidx Q$ a set of indices.
+  \begin{enumerate}
+    \item[(1)] Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$ a generator and
+      $f\colon\trep T\to Z$ a morphism of models such that $f(e)\in\subon ZS$
+      (Definition~\ref{def:submodel-on}) for every cell $e$ of $\gs T$. Then the generated cell
+      $\gcell Xf$ (Definition~\ref{def:generated-cell}) lies in $\subon ZS$.
+    \item[(2)] Suppose that $\Theta$ is a globular completion (Definition~\ref{def:completion}).
+      Let $z$ be a cell of $Z$ such that $a\in S$ for every attached subterm $a$ of $z$
+      (Definition~\ref{def:attached-subterm}). Then $z$ lies in $\subon ZS$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:submodel-on-generators, lem:submodel-preimage, lem:table-representable-free,
+    lem:free-on-generated, lem:relative-cell-induction, lem:subterm-basic}
+  (1) Let $P$ be the preimage of $\subon ZS$ under $f$ in the sense of
+  Definition~\ref{def:sub-presheaf-preimage}, a sub-presheaf of $\trep T$. The sub-presheaf
+  $\subon ZS$ is a submodel of $Z$ by Lemma~\ref{lem:submodel-on-generators}(1), so $P$ is a
+  submodel of $\trep T$ by Lemma~\ref{lem:submodel-preimage}. By hypothesis $P$ contains the
+  generating cell of every cell of $\gs T$. The model $\trep T$ is free on $\gs T$ through
+  $\tblcell{\thzCh{\gext E}T}$ by Lemma~\ref{lem:table-representable-free}.
+  Lemma~\ref{lem:free-on-generated} therefore shows that $P$ contains every element of
+  $\trep T$. In particular $P$ contains the output $\outp X$, that is, $\gcell Xf=f(\outp X)$ lies
+  in $\subon ZS$. This part uses no hypothesis on $\Theta$ and no hypothesis on $S$.
+
+  (2) We argue by induction on the cells of $Z$ over the base
+  (Lemma~\ref{lem:relative-cell-induction}); this is where the hypothesis that $\Theta$ is a
+  globular completion is used. The property of a cell $z$ is the implication: if every attached
+  subterm of $z$ lies in $S$, then $z$ lies in $\subon ZS$. An old cell $i(b)$, $b$ a cell of $B$,
+  lies in $\subon ZS$
+  by Lemma~\ref{lem:submodel-on-generators}(2). For an attached cell $z_a$, the index $a$ is an attached subterm of $z_a$, because
+  every cell is a subterm of itself. So $a\in S$, and $z_a$ lies in $\subon ZS$ by
+  Lemma~\ref{lem:submodel-on-generators}(3). Let now $\gcell Xf$ be a generated cell all of whose
+  attached subterms lie in $S$, and let $e$ be a cell of the arity table of $X$. The member
+  $f(e)$ is a subterm of $\gcell Xf$. By transitivity of the subterm relation
+  (Lemma~\ref{lem:subterm-basic}(a)), every attached subterm of $f(e)$ is an attached subterm of
+  $\gcell Xf$, and so lies in $S$. The induction hypothesis then shows that $f(e)$ lies in
+  $\subon ZS$, and part (1) shows that $\gcell Xf$ lies in $\subon ZS$. The induction hypotheses
+  at the source and the target of a cell are not needed.
+\end{proof}
+
+\begin{theorem}[Membership in a subcomplex]
+  \label{thm:membership}
+  \lean{HomotopyHypothesis.PresentedComplexes.mem_iff_attachedSubterms,
+    HomotopyHypothesis.PresentedComplexes.generated_mem_iff}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:complex-pair, def:attached-subterm,
+    def:table-representable, def:generated-cell}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}), $\gext E$ a presented
+  extension over $\Theta$ (Definition~\ref{def:presented-extension}), $B$ a model of $\gext E$
+  and $(Z,S)$ a pair over $\gext E$ relative to $B$ (Definition~\ref{def:complex-pair}). Let $Q$
+  be the presentation of $Z$ and $z_a$, $a\in\modidx Q$, its attached cells.
+  \begin{enumerate}
+    \item[(1)] A cell $z$ of $Z$ lies in the subcomplex $\subon ZS$ if and only if $a\in S$ for
+      every attached subterm $a$ of $z$ (Definition~\ref{def:attached-subterm}).
+    \item[(2)] Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$ a generator and
+      $f\colon\trep T\to Z$ a morphism of models. The generated cell $\gcell Xf$
+      (Definition~\ref{def:generated-cell}) lies in $\subon ZS$ if and only if $f(e)\in\subon ZS$
+      for every cell $e$ of $\gs T$.
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:membership-sufficient, lem:presented-cellular, lem:generated-bridge, thm:supports,
+    thm:support-generated, cor:cell-in-submodel-on}
+  The ``if'' halves of (1) and (2) are Lemma~\ref{lem:membership-sufficient}(2) and~(1). The
+  extension $\gext E$ is cellular by Lemma~\ref{lem:presented-cellular}(3).
+
+  Step 1, the ``only if'' half of (2). Let $\gcell Xf\in\subon ZS$. By
+  Definition~\ref{def:presented-extension} there are a presentation $R$ of the base
+  $\lambda\colon\Theta\to\gext E$ as a relative cellular morphism and a generator $r$ of $R$ whose
+  cell is carried to $\outp X$ by the comparison of a globular sum structure on its arity. By
+  Lemma~\ref{lem:generated-bridge} there is an element $w$ of $Z$ at $\lambda(\arity r)$ with
+  $\gcell Xf=\modres{\genfill r}w$, and every member $f(e)$ is a restriction $\modres{\lambda(c)}w$
+  of $w$. The cell $\gcell Xf$ and the element $w$ have the same support
+  (Theorem~\ref{thm:support-generated}). Since $\gcell Xf\in\subon ZS$ and $S$ is closed, this
+  support is contained in $S$, and therefore $w\in\subon ZS$ (Theorem~\ref{thm:supports}(3), twice;
+  this is where the cellularity of $\gext E$ and the closedness of $S$ are used). The sub-presheaf
+  $\subon ZS$ is closed under restriction, so every member $f(e)=\modres{\lambda(c)}w$ lies in it.
+
+  Step 2: every subterm of a cell of $\subon ZS$ lies in $\subon ZS$. The subterm relation is the
+  least relation that contains every pair $(z,z)$ and passes from a generated cell to its members
+  (Definition~\ref{def:subterm}). We induct on this definition. The first rule relates a cell
+  to itself, so it preserves membership, and the second rule preserves membership by Step 1.
+
+  Step 3, the ``only if'' half of (1). Let $z\in\subon ZS$ and let $a$ be an attached subterm of
+  $z$. By Step 2 the cell $z_a$ lies in $\subon ZS$. The extension $\gext E$ is cellular and $S$ is
+  closed, so Corollary~\ref{cor:cell-in-submodel-on}(1) gives $a\in S$.
+\end{proof}
+
+\begin{remark}[Attached cells, the base, and the route of the proof]
+  \label{rem:membership-route}
+  For an attached cell $z_a$, whose only subterm is $z_a$ itself
+  (Lemma~\ref{lem:subterm-basic}(b)), Theorem~\ref{thm:membership}(1) says that $z_a\in\subon ZS$
+  if and only if $a\in S$. This special case is Corollary~\ref{cor:cell-in-submodel-on}(1).
+
+  Part~(2) is proved by supports, with no normal form: a generated cell and the element of which it
+  is a restriction have the same support, and the members are restrictions of that element. Its
+  case $S=\varnothing$, where $\subon Z\varnothing=\img i$ (Lemma~\ref{lem:submodel-on-empty}), says
+  that a generated cell $\gcell Xf$ lies in the base if and only if every member does; with
+  Lemma~\ref{lem:factor-through-base} this holds if and only if $f$ factors through $i$. The ``if''
+  halves are stated separately in Lemma~\ref{lem:membership-sufficient}, since they hold for every
+  set of indices, and the first of them for every globular extension $\Theta$.
+\end{remark}
+
+\subsection{The submodel of a representable generated by a sub-presheaf}
+
+A globular set is a presheaf on $\Glob$ (Definition~\ref{def:globular-set}), so its sub-presheaves
+are those of Definition~\ref{def:sub-presheaf}. For a sub-presheaf $V$ of the globular set $\gs T$ of a
+table $T$ and a cell $e\in\gs T_n$, we write $e\in V$ for $e\in V(\D n)$, and call $e$ a cell of
+$V$. Let $\gext E$ be a globular extension. By Theorem~\ref{thm:representable-complex} the
+representable $\trep T=\trepin{\gext E}T$ is a complex over $\gext E$, the representable complex of
+$T$. We write $Q_T$ for its presentation and $\tidxcell T$ for the bijection from $\modidx{Q_T}$
+onto the cells of $\gs T$. The attached cell of an index $a$ is the generating cell of
+$\tidxcell T(a)$, attached at the step $\stepof a$ equal to the dimension of $\tidxcell T(a)$.
+
+\begin{definition}[The submodel generated by a sub-presheaf]
+  \label{def:table-generated-submodel}
+  \lean{HomotopyHypothesis.Model.tableSubmodelIdx, HomotopyHypothesis.Model.tableSubmodel}
+  \leanok
+  \uses{def:sub-presheaf, def:table-globular-set, def:table-representable,
+    def:representable-complex, def:submodel-on}
+  Let $\gext E$ be a globular extension, $T$ a table and $V$ a sub-presheaf of $\gs T$. Let
+  $Q_T$ be the presentation of the representable complex of $T$ and $\tidxcell T$ the bijection
+  from $\modidx{Q_T}$ onto the cells of $\gs T$ (Definition~\ref{def:representable-complex}). The
+  \emph{set of indices of $V$} is
+  \[
+    \tidx V=\{\,a\in\modidx{Q_T}\mid \tidxcell T(a)\in V\,\},
+  \]
+  and the \emph{submodel generated by $V$} is the submodel on it
+  (Definition~\ref{def:submodel-on}),
+  \[
+    \tgensub V=\subon{\trep T}{\tidx V},
+  \]
+  a sub-presheaf of $\trep T$.
+\end{definition}
+
+A marking $V$ of $T$ (Definition~\ref{def:table-marking}) is a sub-presheaf of $\gs T$, so
+Definition~\ref{def:table-generated-submodel} applies to it.
+
+\begin{lemma}[Properties of the generated submodel]
+  \label{lem:table-generated-submodel}
+  \lean{HomotopyHypothesis.Model.isClosedSet_tableSubmodelIdx,
+    HomotopyHypothesis.Model.tableSubmodel_le,
+    HomotopyHypothesis.Model.tableGen_mem_tableSubmodel_iff}
+  \leanok
+  \uses{def:table-generated-submodel, def:closed-index-set, def:submodel, def:sub-presheaf-le,
+    def:cellular}
+  Let $\gext E$ be a globular extension, $T$ a table and $V$ a sub-presheaf of $\gs T$.
+  \begin{enumerate}
+    \item[(a)] The set $\tidx V$ is closed (Definition~\ref{def:closed-index-set}).
+    \item[(b)] Let $B$ be a submodel of $\trep T$ (Definition~\ref{def:submodel}) that contains
+      the generating cell of every cell of $V$. Then $\tgensub V\subseteq B$
+      (Definition~\ref{def:sub-presheaf-le}).
+    \item[(c)] Suppose that $\gext E$ is cellular (Definition~\ref{def:cellular}). For every cell
+      $e$ of $\gs T$, the generating cell of $e$ lies in $\tgensub V$ if and only if $e\in V$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:representable-complex-cells, cor:representable-complex-index,
+    lem:submodel-on-generators, lem:submodel-on-least, cor:cell-in-submodel-on}
+  (a) Let $a\in\tidx V$ be an index whose cell $e=\tidxcell T(a)$ has positive dimension $m+1$;
+  indices of dimension $0$ impose no condition in Definition~\ref{def:closed-index-set}. By
+  Lemma~\ref{lem:representable-complex-cells} the attached cell of $a$ is the generating cell of
+  $e$, and $\stepof a=m+1$.
+  Its source and target are the generating cells of $\src(e)$ and $\tgt(e)$, because
+  $\tblcell{\thzCh{\gext E}T}$ is a morphism of globular sets. These two cells of $\gs T$ lie in
+  $V$, since $V$ is closed under restriction. Their indices $\tidxcell T^{-1}(m,\src(e))$ and
+  $\tidxcell T^{-1}(m,\tgt(e))$ therefore lie in $\tidx V$ (Corollary~\ref{cor:representable-complex-index}(1)),
+  have step $m<\stepof a$ (Lemma~\ref{lem:representable-complex-cells}), and have the two
+  generating cells as attached cells (Corollary~\ref{cor:representable-complex-index}(3)), so they
+  lie in $\trunc{(\tidx V)}{\stepof a}$. By
+  Lemma~\ref{lem:submodel-on-generators}(3) their attached cells, the source and the target of the
+  attached cell of $a$, lie in $\subon{\trep T}{\trunc{(\tidx V)}{\stepof a}}$, which is the
+  condition of Definition~\ref{def:closed-index-set}.
+
+  (b) We apply Lemma~\ref{lem:submodel-on-least}(1) to the presentation $Q_T$. It starts at the
+  empty model, so the condition of that lemma on the image of the domain is vacuous. For $a\in\tidx V$ the attached cell of $a$
+  is the generating cell of the cell $\tidxcell T(a)$ of $V$
+  (Lemma~\ref{lem:representable-complex-cells}), which lies in $B$ by hypothesis.
+
+  (c) Let $a=\tidxcell T^{-1}(e)$; its attached cell is the generating cell of $e$, and
+  $\tidxcell T(a)=e$ (Corollary~\ref{cor:representable-complex-index}(3) and~(1)). If $e\in V$,
+  then $a\in\tidx V$, and the generating cell of $e$ lies in $\tgensub V$ by
+  Lemma~\ref{lem:submodel-on-generators}(3); this half does not use that $\gext E$ is cellular.
+  Conversely, $\tidx V$ is closed by (a) and $\gext E$ is cellular, so
+  Corollary~\ref{cor:cell-in-submodel-on}(1) shows that the attached cell of $a$ lies in
+  $\tgensub V$ only if $a\in\tidx V$, that is, only if $e\in V$.
+\end{proof}
+
+By Lemma~\ref{lem:submodel-on-generators}(1) and the ``if'' half of part~(c), which holds for every
+globular extension, $\tgensub V$ is a submodel of $\trep T$ that contains the generating cells of
+the cells of $V$. By part~(b) it is the least such submodel.
+
+\begin{definition}[The pair of complexes of a sub-presheaf]
+  \label{def:table-submodel-pair}
+  \lean{HomotopyHypothesis.Model.tableSubmodelPair}
+  \leanok
+  \uses{def:complex-pair, def:representable-complex, def:table-generated-submodel}
+  Let $\gext E$ be a globular extension, $T$ a table and $V$ a sub-presheaf of $\gs T$. The
+  \emph{pair of complexes of $V$} is the pair of complexes $(\trep T,\tidx V)$ over $\gext E$
+  (Definition~\ref{def:complex-pair}), formed by the representable complex of $T$
+  (Definition~\ref{def:representable-complex}) and the set of indices of $V$
+  (Definition~\ref{def:table-generated-submodel}). Its subcomplex is $\tgensub V$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-generated-submodel}
+  The set $\tidx V$ is closed by Lemma~\ref{lem:table-generated-submodel}(a). The subcomplex of the
+  pair is the submodel on $\tidx V$, which is $\tgensub V$ by definition.
+\end{proof}
+
+\begin{definition}[The generating cells of a generated submodel]
+  \label{def:table-submodel-gen}
+  \lean{HomotopyHypothesis.Model.tableSubmodelGen}
+  \leanok
+  \uses{def:table-generated-submodel, def:sub-presheaf-presheaf, def:submodel-as-model,
+    def:underlying-globular-set, def:table-representable}
+  Let $\gext E$ be a globular extension, $T$ a table and $V$ a sub-presheaf of $\gs T$. The
+  morphism of globular sets
+  \[
+    \eta_V\colon V\to\psres\incl{\tgensub V},\qquad \eta_V(e)=\tblcell{\thzCh{\gext E}T}(e),
+  \]
+  which sends a cell of $V$ to its generating cell (Definition~\ref{def:table-representable}),
+  goes from $V$, regarded as a globular set (Definition~\ref{def:sub-presheaf-presheaf}), to the
+  underlying globular set of $\tgensub V$ regarded as a model
+  (Definitions~\ref{def:submodel-as-model} and~\ref{def:underlying-globular-set}).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-generated-submodel}
+  The value $\tblcell{\thzCh{\gext E}T}(e)$ is the generating cell of $e$, which lies in
+  $\tgensub V$ for every cell $e$ of $V$ by the ``if'' half of
+  Lemma~\ref{lem:table-generated-submodel}(c). The map commutes with restriction because
+  $\tblcell{\thzCh{\gext E}T}$ does.
+\end{proof}
+
+\begin{lemma}[Generated submodels of a representable are free]
+  \label{lem:generated-submodel-free}
+  \lean{HomotopyHypothesis.Model.isFreeOn_tableSubmodel}
+  \leanok
+  \uses{def:cellular, def:table-generated-submodel, def:sub-presheaf-presheaf,
+    def:submodel-as-model, def:table-submodel-gen, def:free-on}
+  Let $\gext E$ be a cellular globular extension (Definition~\ref{def:cellular}), $T$ a table and
+  $V$ a sub-presheaf of $\gs T$, regarded as a globular set
+  (Definition~\ref{def:sub-presheaf-presheaf}). Then the submodel $\tgensub V$ of $\trep T$,
+  regarded as a model (Definition~\ref{def:submodel-as-model}), is free on $V$
+  (Definition~\ref{def:free-on}) through the morphism of globular sets
+  $\eta_V\colon V\to\psres\incl{\tgensub V}$ of Definition~\ref{def:table-submodel-gen}.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:free-on-exists, lem:free-on-lift, lem:table-representable-free,
+    thm:free-on-relative-complex, cor:complex-injective, lem:submodel-image,
+    lem:table-generated-submodel, lem:submodel-preimage, lem:submodel-on-generators,
+    lem:free-on-generated, lem:presheaf-hom-ext}
+  Let $F$ be a model free on $V$ through a morphism of globular sets $\eta\colon V\to\psres\incl F$
+  (Theorem~\ref{thm:free-on-exists}), and let $i\colon F\to\trep T$ be the morphism of models with
+  $i(\eta(e))=\tblcell{\thzCh{\gext E}T}(e)$ for every cell $e$ of $V$, given by the freeness of
+  $F$ (Lemma~\ref{lem:free-on-lift}(1)).
+
+  Step 1. The morphism $i$ is injective at every object. The model $\trep T$ is free on $\gs T$ through
+  $\tblcell{\thzCh{\gext E}T}$ (Lemma~\ref{lem:table-representable-free}), so
+  Theorem~\ref{thm:free-on-relative-complex}, with the globular set $\gs T$ and its sub-presheaf
+  $V$, gives a presentation of $i$ as a relative cell complex. Since $\gext E$ is cellular, $i$ is
+  injective at every object by Corollary~\ref{cor:complex-injective}. This is the only use of the
+  hypothesis that $\gext E$ is cellular.
+
+  Step 2: the image of $i$ is $\tgensub V$. By Step 1 and Lemma~\ref{lem:submodel-image}, the image
+  of $i$ is a submodel of $\trep T$. It contains the generating cells of the cells of $V$, so it
+  contains $\tgensub V$ by Lemma~\ref{lem:table-generated-submodel}(b). Conversely, the preimage of
+  $\tgensub V$ under $i$ is a submodel of $F$ by Lemmas~\ref{lem:submodel-on-generators}(1)
+  and~\ref{lem:submodel-preimage}. It contains $\eta(e)$ for every cell $e$ of $V$, because
+  $i(\eta(e))$ is the generating cell of $e$, which lies in $\tgensub V$ by the ``if'' half of
+  Lemma~\ref{lem:table-generated-submodel}(c), a half that holds without cellularity. So the
+  preimage is all of $F$ by
+  Lemma~\ref{lem:free-on-generated}, and the image of $i$ is contained in $\tgensub V$.
+
+  Step 3. By Steps 1 and 2, $i$ corestricts to a morphism of models $j\colon F\to\tgensub V$ that
+  is bijective at every object, hence an isomorphism of models, and it carries $\eta$ to $\eta_V$.
+  The universal property of Definition~\ref{def:free-on} transfers along an isomorphism compatible
+  with the morphisms from $V$: a morphism $g$ out of $F$ gives $g\circ j^{-1}$ out of $\tgensub V$,
+  and uniqueness follows from uniqueness for $F$. The composites $j^{-1}\circ j$ and
+  $j\circ j^{-1}$ are identities, because $j$ is bijective at every object and two morphisms of
+  presheaves that agree at every element are equal (Lemma~\ref{lem:presheaf-hom-ext}). So $\tgensub V$ is free on
+  $V$ through $\eta_V$.
+\end{proof}
+
+\subsection{Preimages}
+
+\begin{definition}[The restriction of a sub-presheaf to the globes]
+  \label{def:sub-presheaf-globes}
+  \lean{HomotopyHypothesis.Model.globSub}
+  \leanok
+  \uses{def:sub-presheaf, def:underlying-globular-set}
+  Let $\gext E$ be a globular extension, $X$ a presheaf on $\gext E$ and $A$ a sub-presheaf of $X$
+  (Definition~\ref{def:sub-presheaf}). The \emph{restriction of $A$ to the globes} is the
+  sub-presheaf $\psres\incl A$ of the underlying globular set $\psres\incl X$
+  (Definition~\ref{def:underlying-globular-set}) with
+  \[
+    (\psres\incl A)(\D n)=A(\incl(\D n))\qquad(n\ge0).
+  \]
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:sub-presheaf}
+  For a morphism of globes $y\colon\D m\to\D n$, the restriction of $\psres\incl X$ along $y$ is
+  the restriction of $X$ along $\incl(y)$, and $A$ is closed under it
+  (Definition~\ref{def:sub-presheaf}).
+\end{proof}
+
+\begin{definition}[Preimages under a morphism out of a representable]
+  \label{def:table-preimage}
+  \lean{HomotopyHypothesis.Model.tablePreimage, HomotopyHypothesis.Model.mem_tablePreimage}
+  \leanok
+  \uses{def:sub-presheaf, def:table-globular-set, def:table-representable, def:model-cat,
+    def:sub-presheaf-globes, def:sub-presheaf-preimage, def:presheaf-restrict-along,
+    def:presheaf-hom}
+  Let $\gext E$ be a globular extension, $T$ a table, $Y$ a model of $\gext E$, $A$ a sub-presheaf
+  of $Y$ and $w\colon\trep T\to Y$ a morphism of models. The \emph{preimage} of $A$ under $w$ is
+  the sub-presheaf $\tpre wA$ of $\gs T$ that is the preimage
+  (Definition~\ref{def:sub-presheaf-preimage}) of the restriction $\psres\incl A$ of $A$ to the
+  globes (Definition~\ref{def:sub-presheaf-globes}) under the composite morphism of globular sets
+  \[
+    \psres\incl w\circ\tblcell{\thzCh{\gext E}T}\colon\gs T\to\psres\incl Y
+  \]
+  (Definitions~\ref{def:presheaf-restrict-along} and~\ref{def:table-representable}). Its set of
+  $n$-cells, for $n\ge0$, is
+  \[
+    (\tpre wA)(\D n)=\{\,e\in\gs T_n\mid w(e)\in A(\incl(\D n))\,\}.
+  \]
+\end{definition}
+
+For a pair $(Z,S)$ relative to a model and a morphism $w\colon\trep T\to Z$ we use the
+preimage $\tpre w{\subon ZS}$ of the subcomplex. For a morphism $w\colon\trep{T'}\to\trep T$ and a
+sub-presheaf $V$ of $\gs T$, such as a marking of $T$, we write $\tpre wV$ for
+$\tpre w{\tgensub V}$.
+
+\begin{remark}[Two preimages]
+  \label{rem:table-preimage}
+  The preimage $\tpre wA$ is a sub-presheaf of the globular set $\gs T$, not a sub-presheaf of the
+  model $\trep T$. The
+  preimage of $A$ under $w$ in the sense of Definition~\ref{def:sub-presheaf-preimage} is a
+  sub-presheaf of $\trep T$, and $\tpre wA$ consists of the cells of $\gs T$ whose generating cells
+  lie in it. The formalization defines $\tpre wA$ in this way: as the preimage of the restriction
+  of $A$ to the globes under the composite of $\tblcell{\thzCh{\gext E}T}$ with the morphism of
+  underlying globular sets of $w$. The displayed equation of
+  Definition~\ref{def:table-preimage} is the unfolding of that definition. When $A$ is a
+  subcomplex, Theorem~\ref{thm:membership-preimage}(a) below shows that the two preimages contain
+  the same cells of $\trep T$ once $\tpre wA$ is replaced by the submodel it generates.
+\end{remark}
+
+\begin{theorem}[Preimages and generated submodels]
+  \label{thm:membership-preimage}
+  \lean{HomotopyHypothesis.PresentedComplexes.mem_iff_mem_tableSubmodel,
+    HomotopyHypothesis.Globular.PresentedExt.tablePreimage_comp,
+    HomotopyHypothesis.Model.tablePreimage_id_tableSubmodel}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:complex-pair, def:submodel-on,
+    def:table-representable, def:table-preimage, def:table-generated-submodel, def:cellular}
+  \begin{enumerate}
+    \item[(a)] Let $\Theta$ be a globular completion (Definition~\ref{def:completion}), $\gext E$ a
+      presented extension over $\Theta$ (Definition~\ref{def:presented-extension}), $B$ a model of
+      $\gext E$, $(Z,S)$ a pair over $\gext E$ relative to $B$ (Definition~\ref{def:complex-pair}),
+      $T'$ a table and $w\colon\trep{T'}\to Z$ a morphism of models. For every cell $x$ of $\trep{T'}$,
+      \[
+        w(x)\in\subon ZS\quad\text{if and only if}\quad x\in\tgensub{\tpre w{\subon ZS}}.
+      \]
+    \item[(b)] Let $\Theta$, $\gext E$, $B$, $(Z,S)$, $T'$ and $w$ be as in (a), let $T''$ be a table and
+      $w'\colon\trep{T''}\to\trep{T'}$ a morphism of models. Then
+      \[
+        \tpre{(w\circ w')}{\subon ZS}=\tpre{w'}{\tgensub{\tpre w{\subon ZS}}}.
+      \]
+    \item[(c)] Let $\gext D$ be a cellular globular extension (Definition~\ref{def:cellular}), $T$ a
+      table and $V$ a sub-presheaf of $\gs T$. For the identity $\id$ of $\trepin{\gext D}T$,
+      \[
+        \tpre{\id}{\tgensub V}=V.
+      \]
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  \leanok
+  \uses{lem:submodel-on-generators, lem:submodel-preimage, lem:table-generated-submodel,
+    lem:presented-cell-induction, lem:representable-complex-cells,
+    cor:representable-complex-index, def:generated-cell, thm:membership,
+    lem:membership-sufficient}
+  (a) First the ``if'' half. Let $B$ be the preimage of $\subon ZS$ under $w$ in the sense of
+  Definition~\ref{def:sub-presheaf-preimage}. It is a submodel of $\trep{T'}$ by
+  Lemmas~\ref{lem:submodel-on-generators}(1) and~\ref{lem:submodel-preimage}. For every cell $e$ of
+  $\tpre w{\subon ZS}$ the cell $w(e)$ lies in $\subon ZS$, that is, the generating cell of $e$ lies
+  in $B$. So $\tgensub{\tpre w{\subon ZS}}\subseteq B$ by
+  Lemma~\ref{lem:table-generated-submodel}(b), which is the ``if'' half.
+
+  For the ``only if'' half we argue by induction on the cells of the representable complex of $T'$
+  (Lemma~\ref{lem:presented-cell-induction}, which needs $\Theta$ to be a globular completion). The
+  property of a cell $x$ is the implication: if $w(x)\in\subon ZS$, then
+  $x\in\tgensub{\tpre w{\subon ZS}}$. The attached cells are the generating cells
+  (Lemma~\ref{lem:representable-complex-cells}). If $x$ is the generating cell of $e$ and
+  $w(x)=w(e)\in\subon ZS$, then $e\in\tpre w{\subon ZS}$, and $x$ lies in the generated submodel by
+  the ``if'' half of Lemma~\ref{lem:table-generated-submodel}(c), whose proof uses
+  Corollary~\ref{cor:representable-complex-index} and needs no cellularity. Let now $x=\gcell Wg$
+  be a generated cell, for a generator $W$ of arity table $U$ and a morphism of models
+  $g\colon\trep U\to\trep{T'}$. By Definition~\ref{def:generated-cell},
+  $w(x)=w(g(\outp W))=\gcell W{w\circ g}$, whose members are the
+  cells $w(g(e))$ for the cells $e$ of $\gs U$. If $w(x)\in\subon ZS$, then every $w(g(e))$ lies in
+  $\subon ZS$ by Theorem~\ref{thm:membership}(2), applied to the pair $(Z,S)$. The induction
+  hypothesis at the members gives $g(e)\in\tgensub{\tpre w{\subon ZS}}$ for every cell $e$ of
+  $\gs U$. Lemma~\ref{lem:membership-sufficient}(1), applied to the representable complex of $T'$
+  and the set of indices of $\tpre w{\subon ZS}$, then gives $x\in\tgensub{\tpre w{\subon ZS}}$.
+
+  (b) Let $e$ be a cell of $\gs{T''}$. By Definition~\ref{def:table-preimage}, $e$ lies in
+  $\tpre{(w\circ w')}{\subon ZS}$ if and only if $w(w'(e))\in\subon ZS$. By (a), applied to the cell
+  $x=w'(e)$, this holds if and only if $w'(e)\in\tgensub{\tpre w{\subon ZS}}$, that is, if and only
+  if $e$ lies in $\tpre{w'}{\tgensub{\tpre w{\subon ZS}}}$.
+
+  (c) A cell $e$ of $\gs T$ lies in $\tpre{\id}{\tgensub V}$ if and only if its generating cell lies
+  in $\tgensub V$. Since $\gext D$ is cellular, this holds if and only if $e\in V$, by
+  Lemma~\ref{lem:table-generated-submodel}(c).
+\end{proof}
+
+\begin{corollary}[An output lies in no generated submodel of a proper sub-presheaf]
+  \label{cor:output-not-in-generated-submodel}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.output_not_mem_tableSubmodel}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:table-representable,
+    def:table-generated-submodel}
+  Let $\Theta$ be a globular completion (Definition~\ref{def:completion}), $\gext E$ a presented
+  extension over $\Theta$ (Definition~\ref{def:presented-extension}), $T$ a table, $n\ge0$,
+  $X\in\pgen Tn$ a generator, and $V$ a sub-presheaf of $\gs T$ such that some cell of $\gs T$
+  is not a cell of $V$. Then the output $\outp X$ does not lie in $\tgensub V$.
+\end{corollary}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-generated-submodel, def:generated-cell, thm:membership,
+    lem:presented-cellular}
+  We argue by contradiction. Suppose that $\outp X\in\tgensub V$, and let $e$ be a cell of $\gs T$
+  with $e\notin V$. The pair of complexes of $V$ is $(\trep T,\tidx V)$, with subcomplex
+  $\tgensub V$ (Definition~\ref{def:table-submodel-pair}). By Definition~\ref{def:generated-cell},
+  $\outp X=\gcell X{\id}$, and the members of
+  $\gcell X{\id}$ are the generating cells of $\trep T$. Theorem~\ref{thm:membership}(2), applied to
+  this pair, shows that the generating cell of $e$ lies in $\tgensub V$. The extension $\gext E$ is
+  cellular by Lemma~\ref{lem:presented-cellular}(3), so Lemma~\ref{lem:table-generated-submodel}(c)
+  gives $e\in V$, a contradiction.
+\end{proof}
+
+\begin{remark}[Preimages under identities and composites]
+  \label{rem:membership-preimage-laws}
+  For a sub-presheaf $V$ of $\gs T$ and a morphism of models $w$ into $\trep T$, write, in this
+  remark only, $\tpre wV$ for $\tpre w{\tgensub V}$. With this notation, part~(c) of
+  Theorem~\ref{thm:membership-preimage} and the case $(Z,S)=(\trep T,\tidx V)$ of part~(b) are the
+  two laws
+  \[
+    \tpre{\id}V=V\qquad\text{and}\qquad\tpre{(w\circ w')}{V}=\tpre{w'}{(\tpre wV)} .
+  \]
+  Here $(\trep T,\tidx V)$ is the pair of complexes of $V$ (Definition~\ref{def:table-submodel-pair}),
+  whose subcomplex is $\tgensub V$. Part~(b) states the second law for the subcomplex of every pair.
+  In the formalization the equalities of sub-presheaves in (b) and (c) are stated cell by cell,
+  as the equivalence of the two memberships for every $n\ge0$ and every $e\in\gs{T''}_n$,
+  respectively $e\in\gs T_n$.
+\end{remark}
+
+By Theorem~\ref{thm:membership}(2), a generated cell outside the subcomplex of a pair has a member
+outside the subcomplex, so the preimage of the subcomplex under its morphism misses a
+cell of the table.
+
+\begin{definition}[The marking of a generated cell outside the subcomplex]
+  \label{def:preimage-marking}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.preimageMarking}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:complex-pair, def:generated-cell,
+    def:table-preimage, def:table-marking}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $B$ a model
+  of $\gext E$, $(Z,A)$ a pair over $\gext E$ relative to $B$ and $\gcell Xu$ a generated cell of $Z$, with $X\in\pgen Tn$ and
+  $u\colon\trep T\to Z$ (Definition~\ref{def:generated-cell}), that lies outside $\subon ZA$. The
+  \emph{marking of $\gcell Xu$ relative to $A$} is the preimage $\tpre u{\subon ZA}$
+  (Definition~\ref{def:table-preimage}), a marking of $T$ (Definition~\ref{def:table-marking}).
+  Its marks are the cells $e$ of $\gs T$ with $u(e)$ outside $\subon ZA$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:membership}
+  The preimage is a sub-presheaf of $\gs T$. By Theorem~\ref{thm:membership}(2), some member
+  $u(e)$ of $\gcell Xu$ lies outside $\subon ZA$, so the cell $e$ lies outside the preimage, and
+  the preimage is a marking.
+\end{proof}

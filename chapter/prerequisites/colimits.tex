@@ -1,0 +1,225 @@
+\section{Colimits}
+\label{sec:colimits}
+
+\begin{definition}[Cocone]
+  \label{def:cocone}
+  \lean{HomotopyHypothesis.CategoryTheory.Cocone, HomotopyHypothesis.CategoryTheory.Cocone.map}
+  \leanok
+  \uses{def:functor}
+  Let $F \colon J \to \cat C$ be a functor. A \emph{cocone} $c$ under $F$
+  consists of an object $P$ of $\cat C$, its \emph{vertex}, and a morphism
+  $c_j \colon F(j) \to P$ for every object $j$ of $J$, its \emph{leg} at $j$,
+  such that $c_j \circ F(f) = c_i$ for every morphism $f \colon i \to j$ of
+  $J$. The collection of cocones under $F$ is denoted $\Cocone{F}$.
+
+  For a functor $G \colon \cat C \to \cat D$ and a cocone $c$ under $F$ with
+  vertex $P$, the \emph{image} $\mapc{G}{c}$ is the cocone under
+  $G \circ F$ with vertex $G(P)$ and legs $\mapc{G}{c}_j = G(c_j)$.
+\end{definition}
+
+\begin{definition}[Pushing a cocone along a morphism]
+  \label{def:cocone-push}
+  \lean{HomotopyHypothesis.CategoryTheory.Cocone.push}
+  \leanok
+  \uses{def:cocone}
+  Let $F \colon J \to \cat C$ be a functor, $c$ a cocone under $F$ with
+  vertex $P$, and $f \colon P \to Q$ a morphism of $\cat C$. The cocone
+  $\pushc{f}{c}$ under $F$ has vertex $Q$ and legs
+  $(\pushc{f}{c})_j = f \circ c_j$.
+\end{definition}
+
+\begin{definition}[Colimit]
+  \label{def:colimit}
+  \lean{HomotopyHypothesis.CategoryTheory.IsColimit, HomotopyHypothesis.CategoryTheory.IsColimit.desc}
+  \leanok
+  \uses{def:cocone}
+  Let $F \colon J \to \cat C$ be a functor. A cocone $c$ under $F$ with vertex
+  $P$ is a \emph{colimit} if for every cocone $d$ under $F$, with vertex $Q$
+  say, there is exactly one morphism $m \colon P \to Q$ such that
+  $m \circ c_j = d_j$ for every object $j$ of $J$. If $c$ is a colimit, this
+  morphism is the \emph{mediating morphism} from $c$ to $d$, denoted
+  $\desc{c}{d} \colon P \to Q$.
+\end{definition}
+
+\begin{remark}
+  \label{rem:colimit-choice}
+  Being a colimit is a property of a cocone: a statement that an object is a
+  colimit names a cocone with that vertex and asserts that it has the
+  universal property of Definition~\ref{def:colimit}. The colimits this
+  chapter constructs are the colimit presheaves of families of morphisms of
+  presheaves (Definition~\ref{def:presheaf-family-colimit}), and through them
+  a colimit cocone of every diagram of presheaves
+  (Definition~\ref{def:presheaf-colimit-cocone}) and the objectwise colimit of
+  a chain of presheaves (Definition~\ref{def:presheaf-chain-colimit}). The
+  morphism
+  $\desc{c}{d}$ is extracted from the existence part of the universal
+  property by the axiom of choice; by the uniqueness part, every morphism with
+  the defining equations equals it, so nothing depends on the choice. The
+  indexing category $J$ may be at any level, independently of the level of
+  $\cat C$.
+\end{remark}
+
+\begin{lemma}[The mediating morphism]
+  \label{lem:colimit-desc}
+  \lean{HomotopyHypothesis.CategoryTheory.IsColimit.desc_leg, HomotopyHypothesis.CategoryTheory.IsColimit.desc_unique}
+  \leanok
+  \uses{def:colimit}
+  Let $F \colon J \to \cat C$ be a functor, $c$ a colimit cocone under $F$
+  with vertex $P$, and $d$ a cocone under $F$ with vertex $Q$. Then
+  $\desc{c}{d} \circ c_j = d_j$ for every object $j$ of $J$. Moreover, every
+  morphism $m \colon P \to Q$ with $m \circ c_j = d_j$ for every object $j$
+  of $J$ is equal to $\desc{c}{d}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:colimit}
+  \leanok
+  The morphism $\desc{c}{d}$ is chosen as a witness of the existence
+  statement in Definition~\ref{def:colimit}; the two assertions are the two
+  clauses that the witness satisfies.
+\end{proof}
+
+\begin{lemma}[Morphisms out of a colimit are determined by the legs]
+  \label{lem:colimit-hom-ext}
+  \lean{HomotopyHypothesis.CategoryTheory.IsColimit.hom_ext}
+  \leanok
+  \uses{def:colimit}
+  Let $F \colon J \to \cat C$ be a functor, $c$ a colimit cocone under $F$
+  with vertex $P$, and $m, m' \colon P \to Z$ morphisms of $\cat C$ with
+  $m \circ c_j = m' \circ c_j$ for every object $j$ of $J$. Then $m = m'$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:colimit, def:cocone-push}
+  \leanok
+  Apply the universal property of $c$ (Definition~\ref{def:colimit}) to the
+  cocone $\pushc{m}{c}$ of Definition~\ref{def:cocone-push}, which has vertex
+  $Z$ and legs $m \circ c_j$; the formalized proof writes this cocone out
+  rather than citing the definition. The morphism $m$ satisfies the equations
+  $x \circ c_j = m \circ c_j$ trivially, and $m'$ satisfies them by
+  hypothesis. By uniqueness both equal the morphism the universal property
+  provides, so $m = m'$.
+\end{proof}
+
+\begin{lemma}[Uniqueness of colimits]
+  \label{lem:colimit-unique}
+  \lean{HomotopyHypothesis.CategoryTheory.IsColimit.exists_iso_leg}
+  \leanok
+  \uses{def:colimit, def:iso}
+  Let $F \colon J \to \cat C$ be a functor and let $c$ and $c'$ be colimit
+  cocones under $F$, with vertices $P$ and $P'$. Then there is an isomorphism
+  $e \colon P \iso P'$ with $e \circ c_j = c'_j$ for every object $j$ of $J$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:colimit, lem:colimit-hom-ext}
+  \leanok
+  First, the existence part of the universal property of $c$
+  (Definition~\ref{def:colimit}), applied to $c'$, gives $u \colon P \to P'$
+  with $u \circ c_j = c'_j$ for every $j$; that of $c'$, applied to $c$, gives
+  $v \colon P' \to P$ with $v \circ c'_j = c_j$. Next,
+  $(v \circ u) \circ c_j = v \circ c'_j = c_j = \id_P \circ c_j$ for every
+  $j$, so $v \circ u = \id_P$ by Lemma~\ref{lem:colimit-hom-ext} applied to
+  $c$; in the same way $u \circ v = \id_{P'}$ by that lemma applied to $c'$.
+  Finally, $e$ is the isomorphism with forward morphism $u$ and inverse
+  morphism $v$.
+\end{proof}
+
+\begin{lemma}[Moving the vertex of a colimit along an isomorphism]
+  \label{lem:colimit-push}
+  \lean{HomotopyHypothesis.CategoryTheory.IsColimit.push}
+  \leanok
+  \uses{def:colimit, def:cocone-push, def:iso}
+  Let $F \colon J \to \cat C$ be a functor, $c$ a colimit cocone under $F$
+  with vertex $P$, and $e \colon P \iso Y$ an isomorphism. Then the cocone
+  $\pushc{e}{c}$, with vertex $Y$ and legs $e \circ c_j$, is a colimit.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:colimit}
+  \leanok
+  Let $d$ be a cocone under $F$ with vertex $Q$, and let $m \colon P \to Q$
+  be the morphism with $m \circ c_j = d_j$ for every $j$ given by the
+  universal property of $c$ (Definition~\ref{def:colimit}). Existence: the
+  morphism $m \circ e^{-1} \colon Y \to Q$ satisfies
+  $(m \circ e^{-1}) \circ (e \circ c_j) = m \circ c_j = d_j$, since
+  $e^{-1} \circ e = \id_P$. Uniqueness: if $m' \colon Y \to Q$ satisfies
+  $m' \circ (e \circ c_j) = d_j$ for every $j$, then
+  $(m' \circ e) \circ c_j = d_j$, so $m' \circ e = m$ by the uniqueness part
+  of the universal property of $c$, and
+  $m' = (m' \circ e) \circ e^{-1} = m \circ e^{-1}$, since
+  $e \circ e^{-1} = \id_Y$.
+\end{proof}
+
+\begin{lemma}[Preservation of colimits does not depend on the colimit]
+  \label{lem:colimit-map-of-map}
+  \lean{HomotopyHypothesis.CategoryTheory.IsColimit.map_of_map}
+  \leanok
+  \uses{def:colimit, def:cocone}
+  Let $F \colon J \to \cat A$ and $G \colon \cat A \to \cat B$ be functors,
+  and let $c$ and $c'$ be colimit cocones under $F$. If $\mapc{G}{c}$ is a
+  colimit cocone under $G \circ F$, then so is $\mapc{G}{c'}$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:colimit, lem:colimit-hom-ext}
+  \leanok
+  Let $P$ and $P'$ be the vertices of $c$ and $c'$, and let $d$ be a cocone
+  under $G \circ F$ with vertex $Q$. First, three applications of the
+  existence part of a universal property (Definition~\ref{def:colimit}) give
+  $m \colon G(P) \to Q$ with $m \circ G(c_j) = d_j$, from $\mapc{G}{c}$;
+  $v \colon P' \to P$ with $v \circ c'_j = c_j$, from $c'$; and
+  $u \colon P \to P'$ with $u \circ c_j = c'_j$, from $c$. Existence: the
+  morphism $m \circ G(v)$ satisfies
+  $(m \circ G(v)) \circ G(c'_j) = m \circ G(v \circ c'_j) = m \circ G(c_j) = d_j$.
+  Uniqueness: since $(u \circ v) \circ c'_j = u \circ c_j = c'_j$ for every
+  $j$, Lemma~\ref{lem:colimit-hom-ext} applied to $c'$ gives
+  $u \circ v = \id_{P'}$. If $m' \colon G(P') \to Q$ satisfies
+  $m' \circ G(c'_j) = d_j$ for every $j$, then
+  $(m' \circ G(u)) \circ G(c_j) = m' \circ G(c'_j) = d_j$, so
+  $m' \circ G(u) = m$ by the uniqueness part of the universal property of
+  $\mapc{G}{c}$. Hence
+  $m' = m' \circ G(u \circ v) = (m' \circ G(u)) \circ G(v) = m \circ G(v)$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:colimit-map-of-map}
+  By Lemma~\ref{lem:colimit-map-of-map}, whether a functor $G$ carries
+  colimits of $F$ to colimits can be tested on a single colimit cocone
+  under $F$.
+\end{remark}
+
+\begin{lemma}[Colimits along a natural isomorphism of diagrams]
+  \label{lem:colimit-of-nat-iso}
+  \lean{HomotopyHypothesis.CategoryTheory.IsColimit.of_natIso}
+  \leanok
+  \uses{def:colimit, def:cocone, def:nat-iso, def:iso}
+  Let $K, K' \colon J \to \cat C$ be functors and $\theta \colon K \iso K'$ a
+  natural isomorphism. Let $c$ be a colimit cocone under $K$ with vertex $P$,
+  $c'$ a cocone under $K'$ with vertex $P'$, and $e \colon P \iso P'$ an
+  isomorphism with $e \circ c_j = c'_j \circ \theta_j$ for every object $j$ of
+  $J$. Then $c'$ is a colimit cocone.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:colimit-desc, lem:iso-cancel, def:nat-iso, def:cocone, def:colimit}
+  \leanok
+  Let $d'$ be a cocone under $K'$ with vertex $Q$. The morphisms
+  $d'_j \circ \theta_j \colon K(j) \to Q$ are the legs of a cocone $d$ under
+  $K$: for $f \colon j \to j'$, the naturality of $\theta$
+  (Definition~\ref{def:nat-iso}) gives
+  $d'_{j'} \circ \theta_{j'} \circ K(f) = d'_{j'} \circ K'(f) \circ \theta_j
+  = d'_j \circ \theta_j$. Let $m = \desc{c}{d}$ (Lemma~\ref{lem:colimit-desc}).
+
+  Existence. Since $e \circ (c_j \circ \theta_j^{-1})
+  = c'_j \circ \theta_j \circ \theta_j^{-1} = c'_j$,
+  Lemma~\ref{lem:iso-cancel} gives $c_j \circ \theta_j^{-1} = e^{-1} \circ c'_j$.
+  Hence $(m \circ e^{-1}) \circ c'_j = m \circ c_j \circ \theta_j^{-1}
+  = d'_j \circ \theta_j \circ \theta_j^{-1} = d'_j$ for every $j$.
+
+  Uniqueness. If $m' \colon P' \to Q$ satisfies $m' \circ c'_j = d'_j$ for
+  every $j$, then $(m' \circ e) \circ c_j = m' \circ c'_j \circ \theta_j
+  = d'_j \circ \theta_j = d_j$, so $m' \circ e = m$ by the uniqueness clause
+  of Lemma~\ref{lem:colimit-desc}, and
+  $m' = m' \circ e \circ e^{-1} = m \circ e^{-1}$.
+\end{proof}

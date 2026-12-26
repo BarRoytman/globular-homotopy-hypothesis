@@ -1,0 +1,568 @@
+% Lean: HomotopyHypothesis/ComplexRestriction/{OpTower,OpColimit,OpModel,OpUniversal}.lean.
+\section{The operation tower}
+\label{sec:operation-tower}
+
+Throughout this section $F\colon\gext C\to\gext C'$ is a morphism of globular extensions
+and $K=(I,p,h)\in\Fill(F)$ is filler data over $F$ (Definition~\ref{def:filler-data}):
+for $j\in I$, $p_j$ is a parallel pair of $\gext C$ of dimension $n_j$ at an object $S_j$,
+and $h_j\in\Cells{\gext C'}{n_j+1}{F(S_j)}$ is a filler of $F(p_j)$. The index of the
+filler data is written $j$, since $i$ denotes morphisms of models. An element $w\in Y(S_j)$
+of a presheaf $Y$ on $\gext C$ has the boundary datum $\pbd{p_j}w\in\Bd Y{n_j+1}$
+(Definition~\ref{def:pair-boundary}), and an operation for $p_j$ gives each such $w$ an
+$(n_j+1)$-cell with that boundary (Definition~\ref{def:operations}). Cell data are written
+$L$ in this chapter, since $K$ is filler data; their set is $A$, their dimensions $\dim a$
+and their boundary data $\beta_a$.
+
+The section builds, from a model $Z$ of $\gext C$ on which some operation values are
+already given, a model of $\gext C'$ when $F$ adjoins exactly the fillers of $K$. Every
+element of $Z(S_j)$ without an operation value receives a new cell along its boundary datum
+at the pair $p_j$; attaching these cells creates new elements at the objects $S_j$, which
+receive cells at the next step, and so on. The colimit $\opstage Z\infty$ of this tower
+carries operations for the pairs of $K$, provided that every step of the tower is
+injective at the objects $S_j$ (Definition~\ref{def:colimit-operations}), and the model
+of $\gext C'$ given by these operations (Section~\ref{sec:filling-models}) is the
+operation model of the data. Morphisms out of it are described by a universal property
+(Theorem~\ref{thm:operation-model-universal}). Section~\ref{sec:filling-step} applies the
+construction to the restriction of a model of $\gext C'$ and to a model of $\gext C$ with no
+operation values. In the construction, the injectivity of the steps is used only to make
+the operations on the colimit well defined; it holds when attaching cells to models of
+$\gext C$ is injective at the objects $S_j$ (Lemma~\ref{lem:operation-tower-injective}).
+
+\begin{definition}[Operation base]
+  \label{def:operation-base}
+  \lean{HomotopyHypothesis.Model.OpBase}
+  \leanok
+  \uses{def:filler-data, def:model, def:model-cat, def:presheaf-cell, def:presheaf-bdry-of,
+    def:pair-boundary, def:cell-data}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions and
+  $K=(I,p,h)\in\Fill(F)$, where $p_j$ is a parallel pair of dimension $n_j$ at the object
+  $S_j$ of $\gext C$. An \emph{operation base} $B=(Z,O,o,L)$ for $K$ consists of
+  \begin{enumerate}
+    \item[(1)] a model $Z$ of $\gext C$, the \emph{base};
+    \item[(2)] for every $j\in I$, a subset $O_j\subseteq Z(S_j)$, the elements that
+      already carry an operation value, and for every $w\in O_j$ an $(n_j+1)$-cell
+      $o_j(w)\in\modcell Z{n_j+1}$, the \emph{given value} at $w$, with
+      $\modbdry{(o_j(w))}=\pbd{p_j}w$;
+    \item[(3)] cell data $L$ on $Z$, the \emph{extra cell data}, with set $A$,
+      dimensions $\dim a$ and boundary data $\beta_a$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[The cell data for the pairs outside a family of subsets]
+  \label{def:pair-cell-data}
+  \lean{HomotopyHypothesis.Model.opPairCells}
+  \leanok
+  \uses{def:filler-data, def:model, def:model-cat, def:cell-data, def:pair-boundary}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions,
+  $K=(I,p,h)\in\Fill(F)$ with $p_j$ of dimension $n_j$ at $S_j$, $Y$ a model of $\gext C$, and
+  $D_j\subseteq Y(S_j)$ a subset for every $j\in I$. The \emph{cell data for the pairs outside
+  $D$} are the cell data on $Y$ whose set consists of the pairs $(j,w)$ of an index $j\in I$
+  and an element $w\in Y(S_j)\setminus D_j$, with dimension $n_j+1$ and boundary datum
+  $\pbd{p_j}w$ (Definition~\ref{def:pair-boundary}) at $(j,w)$.
+\end{definition}
+
+\begin{definition}[The steps of the operation tower]
+  \label{def:operation-tower-steps}
+  \lean{HomotopyHypothesis.Model.OpStep, HomotopyHypothesis.Model.opStep,
+    HomotopyHypothesis.Model.imageAt}
+  \leanok
+  \uses{def:filler-data, def:operation-base, def:model-cat, def:pair-cell-data,
+    def:cell-data-operations, def:attach-model}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions,
+  $K=(I,p,h)\in\Fill(F)$ with $p_j$ at $S_j$, and $B=(Z,O,o,L)$ an operation base for $K$.
+  \begin{enumerate}
+    \item[(1)] For a morphism of models $f\colon X\to Y$ of $\gext C$ and $j\in I$, the
+      \emph{image of $f$ at $S_j$} is the subset $f(X(S_j))\subseteq Y(S_j)$.
+    \item[(2)] The \emph{steps} of the operation tower of $B$ are the morphisms of models
+      $i_m\colon\opstage Zm\to\opstage Z{m+1}$ of $\gext C$, for $m\ge0$, defined together
+      with their sources and targets by recursion on $m$. The step $i_0$ has source
+      $\opstage Z0=Z$ and is the morphism $Z\to\modattach Z{L\sqcup L'_0}$ obtained by
+      attaching the cells of the sum (Definition~\ref{def:cell-data-operations}) of $L$ and
+      the cell data $L'_0$ on $Z$ for the pairs outside $O$
+      (Definitions~\ref{def:pair-cell-data} and~\ref{def:attach-model}). The step $i_{m+1}$
+      has source the target $\opstage Z{m+1}$ of $i_m$ and is the morphism obtained by
+      attaching the cells of the cell data on $\opstage Z{m+1}$ for the pairs outside the
+      images of $i_m$ at the objects $S_j$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:attach-model, def:pair-cell-data, def:cell-data-operations}
+  \leanok
+  The recursion is well defined. The cell data attached by $i_{m+1}$
+  (Definition~\ref{def:pair-cell-data}) are determined by the target $\opstage Z{m+1}$ and the
+  images of $i_m$, both produced at step $m$, and for every model and all cell data on it the
+  morphism obtained by attaching their cells is defined (Definition~\ref{def:attach-model}).
+\end{proof}
+
+\begin{definition}[The operation tower]
+  \label{def:operation-tower}
+  \lean{HomotopyHypothesis.Model.opChain, HomotopyHypothesis.Model.opCells,
+    HomotopyHypothesis.Model.opNewCell}
+  \leanok
+  \uses{def:filler-data, def:operation-base, def:operation-tower-steps, def:chain,
+    def:model-cat, def:cell-data, def:pair-cell-data, def:cell-data-operations,
+    def:attach-model}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions,
+  $K=(I,p,h)\in\Fill(F)$ with $p_j$ at $S_j$, and $B=(Z,O,o,L)$ an operation base for $K$,
+  where $L$ has set $A$. The \emph{operation tower} of $B$ is the chain
+  \[
+    Z=\opstage Z0\xrightarrow{\ i_0\ }\opstage Z1\xrightarrow{\ i_1\ }\opstage Z2
+      \xrightarrow{\ i_2\ }\cdots
+  \]
+  in $\Mod{\gext C}$ of the steps of $B$ (Definition~\ref{def:operation-tower-steps}), together
+  with cell data $L_m$ on $\opstage Zm$ and cells of $\opstage Z{m+1}$, the cells
+  \emph{attached at step $m$}. At step $0$, $L_0=L\sqcup L'_0$ is the sum
+  (Definition~\ref{def:cell-data-operations}) of $L$ and the cell data $L'_0$ on $Z$ for the
+  pairs outside $O$ (Definition~\ref{def:pair-cell-data}), and the cells attached at step $0$
+  are the cells attached by $i_0\colon Z\to\modattach Z{L_0}$
+  (Definition~\ref{def:attach-model}), written $c_a$ for $a\in A$ and $c_{j,w}$ for the
+  indices $(j,w)$ of $L'_0$. At step $m+1$, $L_{m+1}$ is the cell data on $\opstage Z{m+1}$
+  for the pairs outside the images $i_m(\opstage Zm(S_j))\subseteq\opstage Z{m+1}(S_j)$, and
+  the cells attached at step $m+1$ are the cells $c_{j,w}$ attached by $i_{m+1}$, for the
+  indices $(j,w)$ of $L_{m+1}$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:operation-tower-steps}
+  \leanok
+  The cell data $L_m$ are those attached by the step $i_m$
+  (Definition~\ref{def:operation-tower-steps}). In the formalization the stages and the steps
+  of the chain are read off from the recursion of Definition~\ref{def:operation-tower-steps},
+  which produces each step together with its source and its target, so that the target of
+  each step is the source of the next by definition; the two readings of ``$w$ is in the image
+  of $i_m$'' that this produces are shown to agree.
+\end{proof}
+
+At step $0$ a cell $c_{j,w}$ is attached at each element $w$ of the base that carries no
+operation value; at step $m+1$ a cell $c_{j,w}$ is attached at each new element $w$ of the
+stage $m+1$ at $S_j$ (Definition~\ref{def:new-elements}).
+
+\begin{lemma}[The steps of the operation tower attach their cells]
+  \label{lem:operation-tower-complex}
+  \lean{HomotopyHypothesis.Model.opAttach}
+  \leanok
+  \uses{def:operation-tower, def:is-attachment, def:filler-data, def:operation-base}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions, $K\in\Fill(F)$,
+  and $B$ an operation base for $K$, with operation tower $(\opstage Zm,i_m)_m$ and cell data
+  $L_m$. Then for every $m\ge0$ the step $i_m$ attaches the cells attached at step $m$ to
+  $\opstage Zm$ along $L_m$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:operation-tower, thm:attachment-exists}
+  \leanok
+  Each step is the morphism obtained by attaching the cells of its cell data
+  (Definition~\ref{def:operation-tower}), which attaches the cells of
+  Definition~\ref{def:attach-model} by Theorem~\ref{thm:attachment-exists}.
+\end{proof}
+
+\begin{lemma}[The steps are injective at the objects of the pairs]
+  \label{lem:operation-tower-injective}
+  \lean{HomotopyHypothesis.Model.opChain_step_injective}
+  \leanok
+  \uses{def:operation-tower, def:attach-injective, def:filler-data, def:operation-base}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions,
+  $K=(I,p,h)\in\Fill(F)$ with $p_j$ at the object $S_j$, and $B$ an operation base for
+  $K$, with operation tower $(\opstage Zm,i_m)_m$. If attaching cells to models of
+  $\gext C$ is injective at $S_j$ for every $j\in I$
+  (Definition~\ref{def:attach-injective}), then the map
+  $i_m\colon\opstage Zm(S_j)\to\opstage Z{m+1}(S_j)$ is injective for every $j\in I$ and
+  every $m\ge0$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:operation-tower-complex, def:attach-injective}
+  \leanok
+  The step $i_m$ attaches cells to $\opstage Zm$ (Lemma~\ref{lem:operation-tower-complex}),
+  and attaching cells to models of $\gext C$ is injective at $S_j$
+  (Definition~\ref{def:attach-injective}).
+\end{proof}
+
+\begin{definition}[The colimit of the operation tower]
+  \label{def:operation-colimit}
+  \lean{HomotopyHypothesis.Model.opColim, HomotopyHypothesis.Model.opLeg}
+  \leanok
+  \uses{def:filler-data, def:operation-base, def:operation-tower, def:model-chain-colimit}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions, $K\in\Fill(F)$, and
+  $B$ an operation base for $K$, with operation tower $(\opstage Zm,i_m)_m$. The \emph{colimit}
+  $\opstage Z\infty$ of the operation tower is the objectwise colimit of the chain
+  $(\opstage Zm,i_m)_m$ in $\Mod{\gext C}$, and its \emph{legs} are the legs
+  $\lambda_m\colon\opstage Zm\to\opstage Z\infty$ of the objectwise colimit
+  (Definition~\ref{def:model-chain-colimit}).
+\end{definition}
+
+\begin{definition}[The operation complex]
+  \label{def:operation-tower-complex}
+  \lean{HomotopyHypothesis.Model.opComplex}
+  \leanok
+  \uses{def:filler-data, def:operation-base, def:operation-tower, def:operation-colimit,
+    def:model-chain-colimit, def:rel-cell-complex}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions, $K\in\Fill(F)$,
+  and $B=(Z,O,o,L)$ an operation base for $K$, with operation tower $(\opstage Zm,i_m)_m$,
+  colimit $\opstage Z\infty$ and legs $\lambda_m$ (Definition~\ref{def:operation-colimit}).
+  The \emph{operation complex} of $B$ is the presentation of
+  $\lambda_0\colon Z\to\opstage Z\infty$ as a relative cell complex whose chain is the
+  operation tower, whose cell data and attached cells are those of
+  Definition~\ref{def:operation-tower}, and whose cocone is the cocone of the objectwise colimit
+  (Definition~\ref{def:model-chain-colimit}), with legs $(\lambda_m)_m$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:operation-tower-complex, thm:model-chain-colimit, def:rel-cell-complex}
+  \leanok
+  The data form a presentation of $\lambda_0$ (Definition~\ref{def:rel-cell-complex}):
+  every step attaches its cells along its cell data
+  (Lemma~\ref{lem:operation-tower-complex}), the cocone $(\lambda_m)_m$ is a colimit in
+  $\Mod{\gext C}$ (Theorem~\ref{thm:model-chain-colimit}), and its leg at $0$ is
+  $\lambda_0$.
+\end{proof}
+
+The stages of the tower carry operation values, each with values in the next stage.
+
+\begin{definition}[The operations on the stages]
+  \label{def:stage-operations}
+  \lean{HomotopyHypothesis.Model.opAt}
+  \leanok
+  \uses{def:operation-base, def:operation-tower, def:presheaf-cell, def:filler-data}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions,
+  $K=(I,p,h)\in\Fill(F)$ with $p_j$ of dimension $n_j$ at $S_j$, and $B=(Z,O,o,L)$ an
+  operation base for $K$, with operation tower $(\opstage Zm,i_m)_m$ and attached cells
+  $c_{j,w}$. For $m\ge0$, $j\in I$ and $w\in\opstage Zm(S_j)$, the \emph{operation value}
+  $\opsat mj(w)\in\modcell{\opstage Z{m+1}}{n_j+1}$ is defined by recursion on $m$:
+  \begin{enumerate}
+    \item[(1)] $\opsat 0j(w)=i_0(o_j(w))$ if $w\in O_j$, and $\opsat 0j(w)=c_{j,w}$
+      otherwise;
+    \item[(2)] $\opsat{m+1}j(w)=i_{m+1}(\opsat mj(x))$ if $w=i_m(x)$ for some
+      $x\in\opstage Zm(S_j)$, where one such $x$ is chosen once, and
+      $\opsat{m+1}j(w)=c_{j,w}$ otherwise.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{def:operation-tower}
+  \leanok
+  The cells named in the second case of each clause exist: if $w\notin O_j$, then $(j,w)$
+  is an index of the cell data $L'_0$ of step $0$, and if $w$ is not in the image of
+  $i_m$, then $(j,w)$ is an index of the cell data $L_{m+1}$ of step $m+1$
+  (Definition~\ref{def:operation-tower}); in both cases $c_{j,w}$ is an $(n_j+1)$-cell of
+  the next stage. The formalization decides the two cases classically and chooses the
+  preimage $x$ by the axiom of choice.
+\end{proof}
+
+\begin{lemma}[Boundaries of the operation values, and their passage along the steps]
+  \label{lem:stage-operations}
+  \lean{HomotopyHypothesis.Model.bdryOf_opAt, HomotopyHypothesis.Model.opAt_step}
+  \leanok
+  \uses{def:stage-operations, def:presheaf-bdry-of, def:presheaf-bdry-map, def:pair-boundary,
+    def:filler-data, def:operation-base, def:operation-tower}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions,
+  $K=(I,p,h)\in\Fill(F)$ with $p_j$ at $S_j$, and $B$ an operation base for $K$, with
+  operation tower $(\opstage Zm,i_m)_m$.
+  \begin{enumerate}
+    \item[(1)] For every $m\ge0$, $j\in I$ and $w\in\opstage Zm(S_j)$,
+      $\modbdry{(\opsat mj(w))}=i_m(\pbd{p_j}w)$.
+    \item[(2)] Let $m\ge0$ and $j\in I$ be such that the map
+      $i_m\colon\opstage Zm(S_j)\to\opstage Z{m+1}(S_j)$ is injective. Then
+      $\opsat{m+1}j(i_m(x))=i_{m+1}(\opsat mj(x))$ for every $x\in\opstage Zm(S_j)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:stage-operations, def:operation-base, lem:presheaf-bdry-of-map,
+    lem:operation-tower-complex, def:is-attachment, lem:pair-boundary-natural}
+  \leanok
+  (1) Induction on $m$, following the cases of Definition~\ref{def:stage-operations}. For
+  a given value, $\modbdry{(i_0(o_j(w)))}=i_0(\modbdry{(o_j(w))})=i_0(\pbd{p_j}w)$, by
+  Lemma~\ref{lem:presheaf-bdry-of-map} and Definition~\ref{def:operation-base}(2). For an
+  attached cell $c_{j,w}$ of step $m$, the boundary is the image under $i_m$ of its boundary
+  datum $\pbd{p_j}w$, by condition~(1) of Definition~\ref{def:is-attachment}, since $i_m$
+  attaches the cells of step $m$ (Lemma~\ref{lem:operation-tower-complex}). For
+  $w=i_m(x)$ with the chosen $x$,
+  \[
+    \begin{aligned}
+      \modbdry{\bigl(i_{m+1}(\opsat mj(x))\bigr)}&=i_{m+1}\bigl(\modbdry{(\opsat mj(x))}\bigr)
+        =i_{m+1}\bigl(i_m(\pbd{p_j}x)\bigr)\\
+      &=i_{m+1}\bigl(\pbd{p_j}{(i_m(x))}\bigr)=i_{m+1}(\pbd{p_j}w),
+    \end{aligned}
+  \]
+  by Lemma~\ref{lem:presheaf-bdry-of-map}, the induction hypothesis and
+  Lemma~\ref{lem:pair-boundary-natural}. No injectivity is used.
+
+  (2) The element $i_m(x)$ is in the image of $i_m$, so
+  $\opsat{m+1}j(i_m(x))=i_{m+1}(\opsat mj(x'))$ for the chosen preimage $x'$
+  (Definition~\ref{def:stage-operations}(2)). Since $i_m(x')=i_m(x)$ and $i_m$ is
+  injective at $S_j$, $x'=x$.
+\end{proof}
+
+\begin{definition}[The operations on the colimit]
+  \label{def:colimit-operations}
+  \lean{HomotopyHypothesis.Model.opTopFun}
+  \leanok
+  \uses{def:stage-operations, def:presheaf-cell, def:filler-data, def:operation-base,
+    def:operation-tower, def:operation-colimit}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions,
+  $K=(I,p,h)\in\Fill(F)$ with $p_j$ of dimension $n_j$ at $S_j$, and $B$ an operation base
+  for $K$, with operation tower $(\opstage Zm,i_m)_m$, colimit $\opstage Z\infty$ and legs
+  $\lambda_m$ (Definition~\ref{def:operation-colimit}). Let $j\in I$ be such that the map
+  $i_m\colon\opstage Zm(S_j)\to\opstage Z{m+1}(S_j)$ is injective for every $m\ge0$. The
+  \emph{operation} $\opsat\infty j\colon\opstage Z\infty(S_j)\to\modcell{\opstage Z\infty}{n_j+1}$
+  is the map with
+  \[
+    \opsat\infty j(\lambda_m(w))=\lambda_{m+1}(\opsat mj(w))\qquad\text{for every }m\ge0
+      \text{ and every }w\in\opstage Zm(S_j).
+  \]
+\end{definition}
+
+\begin{proof}
+  \uses{def:presheaf-chain-colimit, lem:stage-operations, lem:presheaf-chain-colimit-cocone}
+  \leanok
+  The map is well defined. The set $\opstage Z\infty(S_j)$ is the set of classes
+  $\lambda_m(w)$ of the pairs $(m,w)$ with $w\in\opstage Zm(S_j)$, for the equivalence
+  relation generated by $(m,w)\sim(m+1,i_m(w))$ (Definition~\ref{def:presheaf-chain-colimit}),
+  so it suffices that the two values at such a pair agree:
+  \[
+    \lambda_{m+2}\bigl(\opsat{m+1}j(i_m(w))\bigr)
+      =\lambda_{m+2}\bigl(i_{m+1}(\opsat mj(w))\bigr)=\lambda_{m+1}(\opsat mj(w)),
+  \]
+  by Lemma~\ref{lem:stage-operations}(2), which applies because $i_m$ is injective at
+  $S_j$, and by the cocone equation $\lambda_{m+2}\circ i_{m+1}=\lambda_{m+1}$ of the
+  objectwise colimit (Lemma~\ref{lem:presheaf-chain-colimit-cocone}).
+\end{proof}
+
+\begin{lemma}[The operations on the colimit have the boundaries of operations]
+  \label{lem:colimit-operations}
+  \lean{HomotopyHypothesis.Model.opTopFun_bdry}
+  \leanok
+  \uses{def:colimit-operations, def:presheaf-bdry-of, def:pair-boundary, def:filler-data,
+    def:operation-base, def:operation-tower, def:operation-colimit}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions,
+  $K=(I,p,h)\in\Fill(F)$ with $p_j$ at $S_j$, and $B$ an operation base for $K$, with
+  operation tower $(\opstage Zm,i_m)_m$ and colimit $\opstage Z\infty$
+  (Definition~\ref{def:operation-colimit}). Let
+  $j\in I$ be such that the map $i_m\colon\opstage Zm(S_j)\to\opstage Z{m+1}(S_j)$ is
+  injective for every $m\ge0$. Then
+  $\modbdry{(\opsat\infty j(q))}=\pbd{p_j}q$ for every $q\in\opstage Z\infty(S_j)$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:presheaf-chain-colimit-rep, def:colimit-operations, lem:presheaf-bdry-of-map,
+    lem:stage-operations, lem:presheaf-bdry-map-comp, def:chain-cocone,
+    lem:pair-boundary-natural}
+  \leanok
+  Write $q=\lambda_m(w)$ with $w\in\opstage Zm(S_j)$
+  (Lemma~\ref{lem:presheaf-chain-colimit-rep}). By Definition~\ref{def:colimit-operations},
+  Lemma~\ref{lem:presheaf-bdry-of-map}, Lemma~\ref{lem:stage-operations}(1) and
+  Lemma~\ref{lem:presheaf-bdry-map-comp},
+  \[
+    \begin{aligned}
+      \modbdry{(\opsat\infty j(q))}&=\lambda_{m+1}\bigl(\modbdry{(\opsat mj(w))}\bigr)
+        =\lambda_{m+1}\bigl(i_m(\pbd{p_j}w)\bigr)=(\lambda_{m+1}\circ i_m)(\pbd{p_j}w)\\
+      &=\lambda_m(\pbd{p_j}w)=\pbd{p_j}{(\lambda_m(w))}=\pbd{p_j}q,
+    \end{aligned}
+  \]
+  the first line as stated, the second by the cocone equation
+  (Definition~\ref{def:chain-cocone}) and Lemma~\ref{lem:pair-boundary-natural}. The
+  injectivity enters only through Definition~\ref{def:colimit-operations}.
+\end{proof}
+
+\begin{definition}[The operation model]
+  \label{def:operation-model}
+  \lean{HomotopyHypothesis.Model.opTop, HomotopyHypothesis.Model.opModel,
+    HomotopyHypothesis.Model.opIso}
+  \leanok
+  \uses{def:is-filling-by, def:operation-base, def:colimit-operations, def:operations-of-boundary,
+    def:filling-model, def:restrict-model, def:iso, def:iso-ops, def:filler-data,
+    def:operations, def:operation-tower, def:operation-colimit}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions,
+  $K=(I,p,h)\in\Fill(F)$ with $p_j$ at $S_j$, and $B$ an operation base for $K$ whose
+  operation tower $(\opstage Zm,i_m)_m$ has every map
+  $i_m\colon\opstage Zm(S_j)\to\opstage Z{m+1}(S_j)$, for $j\in I$ and $m\ge0$, injective.
+  \begin{enumerate}
+    \item[(1)] The \emph{operations of the colimit} are the operations $\opsat\infty{}$ on
+      $\opstage Z\infty$ for the pairs of $K$ given by the maps $\opsat\infty j$, $j\in I$,
+      of Definition~\ref{def:colimit-operations} (Definition~\ref{def:operations-of-boundary}).
+  \end{enumerate}
+  Suppose moreover that $F$ adjoins exactly the fillers of $K$
+  (Definition~\ref{def:is-filling-by}).
+  \begin{enumerate}
+    \item[(2)] The \emph{operation model} of $B$ is the model
+      $\opmodel B=\opsmod{(\opstage Z\infty)}{\opsat\infty{}}$ of $\gext C'$ given by
+      $\opstage Z\infty$ and the operations $\opsat\infty{}$
+      (Definition~\ref{def:filling-model}).
+    \item[(3)] Its \emph{isomorphism} is the isomorphism of models
+      $\opiso B\colon\psres F{\opmodel B}\iso\opstage Z\infty$ of $\gext C$ inverse to the
+      isomorphism $\modeliso{\opsat\infty{}}\colon\opstage Z\infty\iso\psres F{\opmodel B}$
+      of Definition~\ref{def:filling-model}.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \uses{lem:colimit-operations, def:operations-of-boundary, def:filling-model}
+  \leanok
+  The construction is well defined. The maps $\opsat\infty j$ are defined for every
+  $j\in I$, since the steps are injective at every $S_j$, and their values have the boundary
+  data $\pbd{p_j}q$ (Lemma~\ref{lem:colimit-operations}), which is the condition of
+  Definition~\ref{def:operations-of-boundary}. For~(2) and~(3),
+  Definition~\ref{def:filling-model} applies to the model $\opstage Z\infty$ of $\gext C$
+  with these operations, because $F$ adjoins exactly the fillers of $K$.
+\end{proof}
+
+\begin{definition}[The unit and the extra cells of the operation model]
+  \label{def:operation-model-unit}
+  \lean{HomotopyHypothesis.Model.opUnit, HomotopyHypothesis.Model.opExtraCell}
+  \leanok
+  \uses{def:operation-model, def:operation-tower, def:model-cat, def:restrict-model,
+    def:presheaf-cell, def:filler-data, def:is-filling-by, def:operation-base,
+    def:operation-colimit, def:pair-cell-data}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions that adjoins exactly
+  the fillers of filler data $K=(I,p,h)\in\Fill(F)$, with $p_j$ at $S_j$, and let
+  $B=(Z,O,o,L)$ be an operation base for $K$, where $L$ has set $A$ and dimensions
+  $\dim a$, whose operation tower $(\opstage Zm,i_m)_m$ has every map
+  $i_m\colon\opstage Zm(S_j)\to\opstage Z{m+1}(S_j)$, for $j\in I$ and $m\ge0$, injective,
+  with colimit legs $\lambda_m$ (Definition~\ref{def:operation-colimit}) and attached cells
+  $c_a$, $a\in A$, at step $0$. The
+  \emph{unit} of the operation model is the morphism of models of $\gext C$
+  \[
+    \opunit B=\opiso B^{-1}\circ\lambda_0\colon Z\to\psres F{\opmodel B},
+  \]
+  and the \emph{extra cell} of an index $a\in A$ is the cell
+  $\opextra a=\opiso B^{-1}(\lambda_1(c_a))\in\modcell{(\psres F{\opmodel B})}{\dim a}$.
+\end{definition}
+
+\begin{lemma}[The unit carries the given values to the operations of the fillers]
+  \label{lem:operation-model-unit-ops}
+  \lean{HomotopyHypothesis.Model.opUnit_op}
+  \leanok
+  \uses{def:operation-model-unit, def:operation-base, def:filler-operations, def:filler-data,
+    def:is-filling-by, def:operation-tower, def:operation-model, def:restrict-model}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions that adjoins exactly
+  the fillers of filler data $K=(I,p,h)\in\Fill(F)$, with $p_j$ at $S_j$, and let
+  $B=(Z,O,o,L)$ be an operation base for $K$ whose operation tower $(\opstage Zm,i_m)_m$ has
+  every map $i_m\colon\opstage Zm(S_j)\to\opstage Z{m+1}(S_j)$, for $j\in I$ and $m\ge0$,
+  injective. Then
+  \[
+    \opunit B(o_j(w))=\ops{\fillops{\opmodel B}}j(\opunit B(w))
+      \qquad\text{for every }j\in I\text{ and every }w\in O_j .
+  \]
+\end{lemma}
+
+\begin{proof}
+  \uses{def:stage-operations, def:chain-cocone, def:colimit-operations,
+    def:operation-model, thm:filling-model-objects}
+  \leanok
+  By the first clause of Definition~\ref{def:stage-operations}(1),
+  $i_0(o_j(w))=\opsat 0j(w)$, so by the cocone equation
+  $\lambda_1\circ i_0=\lambda_0$ (Definition~\ref{def:chain-cocone}) and
+  Definition~\ref{def:colimit-operations},
+  \[
+    \lambda_0(o_j(w))=\lambda_1(\opsat 0j(w))=\opsat\infty j(\lambda_0(w)).
+  \]
+  The morphism $\opiso B^{-1}$ is the isomorphism of the model given by $\opstage Z\infty$
+  and its operations (Definition~\ref{def:operation-model}(3)), and it carries the
+  operation $\opsat\infty j$ to the operation of the fillers of $\opmodel B$, by
+  Theorem~\ref{thm:filling-model-objects}. Applying $\opiso B^{-1}$ gives
+  $\opunit B(o_j(w))=\ops{\fillops{\opmodel B}}j(\opiso B^{-1}(\lambda_0(w)))
+  =\ops{\fillops{\opmodel B}}j(\opunit B(w))$.
+\end{proof}
+
+\begin{theorem}[The universal property of the operation model]
+  \label{thm:operation-model-universal}
+  \lean{HomotopyHypothesis.Model.opModel_universal}
+  \leanok
+  \uses{def:is-filling-by, def:operation-base, def:operation-tower, def:operation-model,
+    def:operation-model-unit, def:filler-operations, def:restrict-model, def:presheaf-bdry-of,
+    def:presheaf-bdry-map, def:filler-data}
+  Let $F\colon\gext C\to\gext C'$ be a morphism of globular extensions that adjoins exactly
+  the fillers of filler data $K=(I,p,h)\in\Fill(F)$ (Definition~\ref{def:is-filling-by}),
+  with $p_j$ at $S_j$, and let $B=(Z,O,o,L)$ be an operation base for $K$, where $L$ has set
+  $A$, dimensions $\dim a$ and boundary data $\beta_a$, whose operation tower
+  $(\opstage Zm,i_m)_m$ has every map $i_m\colon\opstage Zm(S_j)\to\opstage Z{m+1}(S_j)$,
+  for $j\in I$ and $m\ge0$, injective. Let $W$ be a model of $\gext C'$, let
+  $g\colon Z\to\psres FW$ be a morphism of models of $\gext C$ with
+  \[
+    g(o_j(w))=\ops{\fillops W}j(g(w))\qquad\text{for every }j\in I\text{ and every }
+      w\in O_j,
+  \]
+  and let $y_a\in\modcell{(\psres FW)}{\dim a}$, for $a\in A$, be cells with
+  $\modbdry y_a=g(\beta_a)$. Then there is exactly one morphism of models
+  $u\colon\opmodel B\to W$ of $\gext C'$ with $\psres Fu\circ\opunit B=g$ and
+  $(\psres Fu)(\opextra a)=y_a$ for every $a\in A$.
+\end{theorem}
+
+\begin{proof}
+  \uses{def:attachment-lift, lem:attachment-lift, lem:operation-tower-complex,
+    lem:operations-boundary, lem:pair-boundary-natural, def:presheaf-chain-colimit-desc,
+    lem:presheaf-chain-colimit-universal, lem:presheaf-chain-colimit-rep,
+    def:stage-operations, def:colimit-operations, thm:filling-model-objects,
+    thm:filling-model-morphisms, lem:attachment-hom-ext, def:chain-cocone,
+    lem:restrict-commutes-operations, lem:filling-bijective, lem:restrict-faithful,
+    lem:presheaf-hom-ext}
+  \leanok
+  First, the stage maps. Define morphisms of models $g_m\colon\opstage Zm\to\psres FW$ by
+  recursion on $m$: $g_0=g$, and $g_{m+1}$ is the morphism out of the attachment $i_m$
+  (Lemma~\ref{lem:operation-tower-complex}) given by $g_m$ and the fillers that send $c_a$
+  to $y_a$ (at step $0$) and $c_{j,w}$ to $\ops{\fillops W}j(g_m(w))$
+  (Definition~\ref{def:attachment-lift}). The fillers have the required boundaries: that
+  of $y_a$ by hypothesis, and that of $\ops{\fillops W}j(g_m(w))$ is
+  $\pbd{p_j}{(g_m(w))}=g_m(\pbd{p_j}w)$, by Lemmas~\ref{lem:operations-boundary}
+  and~\ref{lem:pair-boundary-natural}. By Lemma~\ref{lem:attachment-lift},
+  $g_{m+1}\circ i_m=g_m$, so the $g_m$ define a morphism
+  $g_\infty\colon\opstage Z\infty\to\psres FW$ with $g_\infty\circ\lambda_m=g_m$
+  (Definition~\ref{def:presheaf-chain-colimit-desc} and
+  Lemma~\ref{lem:presheaf-chain-colimit-universal}).
+
+  Next, $g_\infty$ carries the operations of the colimit to those of the fillers. By
+  induction on $m$, $g_{m+1}(\opsat mj(w))=\ops{\fillops W}j(g_m(w))$ for every
+  $w\in\opstage Zm(S_j)$, following the cases of Definition~\ref{def:stage-operations}: a
+  given value $i_0(o_j(w))$ goes to $g_0(o_j(w))=\ops{\fillops W}j(g(w))$ by the hypothesis
+  on $g$; an attached cell $c_{j,w}$ goes to its filler; and for $w=i_m(x)$,
+  $g_{m+2}(i_{m+1}(\opsat mj(x)))=g_{m+1}(\opsat mj(x))=\ops{\fillops W}j(g_m(x))
+  =\ops{\fillops W}j(g_{m+1}(w))$. Every element of $\opstage Z\infty(S_j)$ is
+  $\lambda_m(w)$ (Lemma~\ref{lem:presheaf-chain-colimit-rep}), and
+  $g_\infty(\opsat\infty j(\lambda_m(w)))=g_{m+1}(\opsat mj(w))$ by
+  Definition~\ref{def:colimit-operations}.
+
+  Existence. By Theorem~\ref{thm:filling-model-objects}, the inverse
+  $\opiso B^{-1}=\modeliso{\opsat\infty{}}$ carries each operation $\opsat\infty j$ to the
+  operation $\ops{\fillops{\opmodel B}}j$ of the fillers, so $\opiso B$ carries
+  $\ops{\fillops{\opmodel B}}j$ to $\opsat\infty j$. Hence
+  $g_\infty\circ\opiso B\colon\psres F{\opmodel B}\to\psres FW$ commutes with the
+  operations of the fillers, and Theorem~\ref{thm:filling-model-morphisms} gives a morphism
+  of models $u\colon\opmodel B\to W$ with $\psres Fu=g_\infty\circ\opiso B$. Then
+  $\psres Fu\circ\opunit B=g_\infty\circ\lambda_0=g$, the two sides agreeing at every element
+  (Lemma~\ref{lem:presheaf-hom-ext}), and
+  $(\psres Fu)(\opextra a)=g_\infty(\lambda_1(c_a))=g_1(c_a)=y_a$.
+
+  Uniqueness. Let $u'$ have the two properties. By induction on $m$,
+  $\psres F{u'}\circ\opiso B^{-1}\circ\lambda_m=g_m$. For $m=0$ this is the first property.
+  For $m+1$, both sides agree after $i_m$, by the induction hypothesis and the cocone
+  equation (Definition~\ref{def:chain-cocone}), and on the attached cells: $c_a$ goes to
+  $y_a$ by the second property, and $c_{j,w}$, which is the operation value $\opsat mj(w)$
+  (Definition~\ref{def:stage-operations}), goes under $\opiso B^{-1}\circ\lambda_{m+1}$ to
+  $\ops{\fillops{\opmodel B}}j(\opiso B^{-1}(\lambda_m(w)))$
+  (Definition~\ref{def:colimit-operations} and Theorem~\ref{thm:filling-model-objects}),
+  which $\psres F{u'}$ carries to $\ops{\fillops W}j(g_m(w))$
+  (Lemma~\ref{lem:restrict-commutes-operations} and the induction hypothesis). So the two
+  morphisms out of the attachment $i_m$ are equal (Lemma~\ref{lem:attachment-hom-ext}).
+  Hence $\psres F{u'}\circ\opiso B^{-1}=g_\infty$
+  (Lemma~\ref{lem:presheaf-chain-colimit-universal}(ii)), so $\psres F{u'}=\psres Fu$, both
+  being $g_\infty\circ\opiso B$ at every element (Lemma~\ref{lem:presheaf-hom-ext}), and
+  $u'=u$ because $F$ is surjective on objects (Lemma~\ref{lem:filling-bijective}) and
+  restriction along such a morphism is faithful (Lemma~\ref{lem:restrict-faithful}).
+\end{proof}
+
+\begin{remark}[The operation model as a free construction]
+  \label{rem:operation-model}
+  By Theorem~\ref{thm:operation-model-universal}, a morphism of models of $\gext C'$ out of
+  $\opmodel B$ is the same as a morphism of models $g\colon Z\to\psres FW$ of $\gext C$
+  that carries the given values to the operations of the fillers, together with fillers
+  $y_a$ of the images $g(\beta_a)$. In this sense $\opmodel B$ is obtained from $Z$ by
+  adjoining fillers for the pairs of $K$ freely, keeping the given values, and by
+  attaching the cells of $L$. The tower is more than a device for existence: in
+  Section~\ref{sec:filling-step} the operation complex
+  (Definition~\ref{def:operation-tower-complex}), moved along $\opiso B^{-1}$, presents the
+  unit $\opunit B$ as a relative cell complex, and its attached cells are counted. The
+  construction itself uses the injectivity of the steps only to define the operations on
+  the colimit.
+\end{remark}

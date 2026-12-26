@@ -1,0 +1,56 @@
+% Macros added for the chapter "The vertical extension" (ch:verticalext).
+% Each macro is the notation fixed in the section named in its comment. Throughout the chapter
+% \Theta is a globular completion, \gext A a presented extension over \Theta whose generators have
+% the dimension property, \chi an admissible contraction of \gext A,
+% \lambda : \Theta -> \gext M a morphism of globular extensions with a presentation P by a cellular
+% tower, s a family of globular sum structures on the arities of the generators of P, and \gext M
+% also the presented extension of (P,s), with stages \gext M_n. The notation of the chapter leaves
+% \gext A and \chi implicit. A morphism of presented extensions is written with one letter, which
+% also names its map of generators; a morphism from \gext A is written \upsilon, as in the chapters
+% "Fillers through the vertical table" and "Relative cylinders over Ara coherators". The chapter
+% also uses \genLevel (cellular.tex), \leastdim, \enlarged (tablecells.tex), \trep, \trepin,
+% \artab, \outp, \gcell, \tgensub, \tpre, \repcmp, \adjpairs (presentedcomplexes.tex), \extops,
+% \opsof (aracoherators.tex), \relcyl, \cylcmp, \fsread, \dval, \cancell, \canconj, \pcyl,
+% \cylmor, \pends (relcylinders.tex), \vtab, \vbot, \vtp, \vfold, \vunfold, \vhtpy, \shtpy,
+% \fthrough (verticaltable.tex) and \cohfillers (coheratorfillers.tex).
+% No macro needs a renderer-specific form: each expands to plain TeX that MathJax renders. The
+% names \vfil and \vtop are TeX primitives, so the vertical filler is \vfiller.
+
+% The steps and the legs of the two chains of this chapter share the letter \varpi, which elsewhere
+% only chapter "Complexes over a presented extension" uses, for the steps (\varpi_n,\gamma_n) of a
+% chain of cellular morphisms, whose legs it writes (d_n,\gamma^\infty_n): \varpi_r is a step, \varpi_{r,s} a composite of steps, and \varpi_{r,\infty} the leg into
+% the chosen colimit, whose index \infty is that of \vfrom{\infty} and \vfsall; the superscript 0
+% marks the chain of \gext A extended by M, as in \cohextst{n}. The letters \sigma and
+% \kappa are kept for a morphism of globular extensions and for a global contraction.
+
+% \gext A extended by M (Section "\gext A extended by \gext M").
+\newcommand{\cohextst}[1]{\mathcal{N}_{0,#1}}       % \cohextst{n}: the stage n of \gext A extended by \gext M, a presented extension over \Theta; \cohextst{0} is \gext A
+\newcommand{\cohextstep}[1]{\varpi^{0}_{#1}}        % \cohextstep{n}: the step \cohextst{n} -> \cohextst{n+1}, a cellular morphism of presented extensions adjoining one generator for each generator of level n of \gext M
+\newcommand{\cohext}[1]{\mathcal{N}_{0}(#1)}        % \cohext{\gext M}: \gext A extended by \gext M, the chosen colimit of the chain of the stages \cohextst{n} and the steps \cohextstep{n}
+\newcommand{\cohextleg}[1]{\varpi^{0}_{#1,\infty}}  % \cohextleg{n}: the leg \cohextst{n} -> \cohext{\gext M} of the chosen colimit
+\newcommand{\incM}{i}                               % \incM: the inclusion \gext M -> \cohext{\gext M}; written \incM_n for the inclusion \gext M_n -> \cohextst{n} of the stage n, and \iota' for the next morphism at a morphism \iota out of a stage of \gext M
+\newcommand{\cohextnew}[1]{\nu_{#1}}                % \cohextnew{g}: the new generator of \cohextst{n+1} adjoined for the generator g = (n,j) of P
+
+% Stages for vertical fillers (Section "A step of vertical fillers").
+\newcommand{\vfiller}[2]{V(#1,#2)}                  % \vfiller{X}{S}: the vertical filler of the marked generator (X,S), a generator of arity table \vtab{S} and dimension n+1 for X of dimension n
+\newcommand{\vnewgen}[2]{V_{\mathrm{new}}(#1,#2)}   % \vnewgen{X}{S}: the new generator of the next stage adjoined for the due marked generator (X,S)
+
+% The vertical extension (Section "The vertical extension").
+\newcommand{\vstage}[1]{\mathcal{N}_{#1}}           % \vstage{r}: the presented extension of the stage r of the vertical extension; \vstage{0} is \cohext{\gext M}
+\newcommand{\vfrom}[1]{\upsilon_{#1}}               % \vfrom{r}: the morphism of presented extensions \gext A -> \vstage{r} of the stage r; \vfrom{\infty}: the morphism \gext A -> \vext{\gext M}
+\newcommand{\vfs}[1]{\Phi_{#1}}                     % \vfs{r}: the filler set of the stage r, on \vstage{r} for the operations \extops{\vfrom{r}}
+\newcommand{\vstep}[1]{\varpi_{#1}}                 % \vstep{r}: the step \vstage{r} -> \vstage{r+1}, a cellular morphism of presented extensions adjoining the vertical fillers of the due marked generators
+\newcommand{\vsteps}[2]{\varpi_{#1,#2}}             % \vsteps{r}{s}: for r <= s, the composite \vstage{r} -> \vstage{s} of the steps \vstep{r}, ..., \vstep{s-1}; the identity for s = r
+\newcommand{\vext}[1]{\mathcal{N}(#1)}              % \vext{\gext M}: the vertical extension of \gext M, the chosen colimit of the chain of the stages \vstage{r} and the steps \vstep{r}
+\newcommand{\vleg}[1]{\varpi_{#1,\infty}}           % \vleg{r}: the leg \vstage{r} -> \vext{\gext M} of the chosen colimit
+\newcommand{\incN}{\bar{\imath}}                    % \incN: the inclusion \gext M -> \vext{\gext M}, the composite of \incM and \vleg{0}
+\newcommand{\vfsall}{\Phi_{\infty}}                 % \vfsall: the filler set of the vertical extension, on \vext{\gext M} for the operations \extops{\vfrom{\infty}}
+
+% Ancestors and generations (Section "Ancestors and generations").
+\newcommand{\ancof}[1]{\operatorname{ancestor}(#1)} % \ancof{W}: the ancestor of the generator W for the ancestry fixed by the context, a generator of \gext M or none
+\newcommand{\genof}[1]{\operatorname{generation}(#1)} % \genof{W}: the generation of the generator W for the ancestry fixed by the context, a natural number
+\newcommand{\vanc}[1]{\alpha_{#1}}                  % \vanc{r}: the ancestry of the stage \vstage{r} over \gext M
+
+% Keys (Section "What a filler reads, and the order").
+\newcommand{\lexlt}{<_{\mathrm{lex}}}               % (a,b,c) \lexlt (a',b',c'): the lexicographic order on triples of natural numbers
+\newcommand{\vkey}[3]{\operatorname{key}_{#1}(#2,#3)} % \vkey{\alpha}{W}{S}: the key of the marked generator (W,S) relative to the ancestry \alpha, a triple of natural numbers

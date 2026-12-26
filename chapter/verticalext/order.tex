@@ -1,0 +1,518 @@
+% Section "What a filler reads, and the order" of the chapter "The vertical extension".
+% Lean: HomotopyHypothesis/VerticalExtension/Key.lean (def:vertical-key, lem:vertical-key-induction),
+% HomotopyHypothesis/VerticalExtension/Reads.lean (lem:partial-ends-defined, def:filler-reads,
+% def:defined-at-reads, lem:defined-at-reads, lem:filler-reads),
+% HomotopyHypothesis/VerticalExtension/Descent.lean (prop:reads-precede).
+% Ledger: blueprint/ledger/verticalext-order.md.
+
+\section{What a filler reads, and the order}
+\label{sec:verticalext-order}
+
+This section lists the marked generators at which the filler of a marked generator reads the
+filler set, and orders marked generators by keys so that every marked generator read at $(X,S)$
+has a smaller key than $(X,S)$.
+
+Throughout the section, $\gext A$ and $\gext E$ are presented extensions over a globular extension
+$\Theta$, $\chi$ is an admissible contraction of $\gext A$, and $\upsilon\colon\gext A\to\gext E$
+is a morphism of presented extensions; filler sets on $\gext E$ are filler sets for the operations
+$\extops\upsilon$ formed with $\chi$ (Definition~\ref{def:extension-ops}). From Lemma~\ref{lem:partial-ends-defined} on, $\Theta$ is a
+globular completion, so that $\gext E$ is cellular (Lemma~\ref{lem:presented-cellular}) and the
+partial ends $\pends S$ of $\relcyl S$ form a pair of complexes $(\relcyl S,\pends S)$
+(Definition~\ref{def:partial-ends}). For a table $T$ and a marking $S$ of $T$, the pair
+$(\trep T,\tidx S)$ has the subcomplex $\tgensub S$
+(Definitions~\ref{def:table-generated-submodel} and~\ref{def:canonical-cells}). For a generator
+$X\in\pgen Tn$, the proper faces of the $(n+1)$-cell $\outp X$ are the cells $\src_i(\outp X)$ and
+$\tgt_i(\outp X)$ for $i\le n$ (Definition~\ref{def:iterated-face}).
+
+\subsection{Keys and induction on keys}
+
+\begin{definition}[Keys of marked generators]
+  \label{def:vertical-key}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.KeyLt,
+    HomotopyHypothesis.Globular.VerticalExt.Ancestry.key}
+  \leanok
+  \uses{def:presented-extension, def:ancestry, def:table-dim, def:table-marking,
+    def:marking-least-dim}
+  \begin{enumerate}
+    \item[(1)] The \emph{lexicographic order} on triples of natural numbers is the relation
+      $\lexlt$ given by $(a',b',c')\lexlt(a,b,c)$ if
+      \[
+        a'<a,\quad\text{or}\quad a'=a\ \text{and}\ b'<b,\quad\text{or}\quad
+        a'=a,\ b'=b\ \text{and}\ c'<c .
+      \]
+    \item[(2)] Let $\Theta$ be a globular extension and $\gext M$ and $\gext E$ presented
+      extensions over $\Theta$. Let $\rho$ be a level function on $\gext M$
+      (Section~\ref{sec:verticalext-below}), which assigns a natural number $\rho(g)$, the
+      \emph{level} of $g$, to every generator $g$ of $\gext M$. Let $\alpha$ be an ancestry of $\gext E$ over
+      $\gext M$ (Definition~\ref{def:ancestry}), with ancestors $\ancof W$ and generations
+      $\genof W$, let $W$ be a generator of $\gext E$ of arity table $T$, and let $S$ be a marking
+      of $T$. The \emph{key} of $(W,S)$ relative to $\alpha$ is the triple of natural numbers
+      \[
+        \vkey\alpha WS=
+        \begin{cases}
+          (0,0,0) & \text{if $W$ has no ancestor},\\
+          \bigl(\rho(g)+1,\ \genof W,\ c\bigr) & \text{if }\ancof W=g,
+        \end{cases}
+      \]
+      where $\artab g$ is the arity table of the generator $g$ of $\gext M$ and
+      \[
+        c=
+        \begin{cases}
+          \dim\artab g+\genof W-\leastdim S & \text{if }\leastdim S\le\dim\artab g+\genof W,\\
+          0 & \text{otherwise}.
+        \end{cases}
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[Levels and the third entry]
+  \label{rem:vertical-key-levels}
+  In this chapter $\gext M$ is always the presented extension of the presentation $(P,s)$, and
+  $\rho(g)$ is the level $\genLevel g$ of $g$ as a generator of the tower of $P$
+  (Definition~\ref{def:tower-generator}). Definition~\ref{def:vertical-key} and the results of
+  this section hold for every level function, and the formalization takes the level function as a
+  parameter.
+
+  The second case in the definition of $c$ is the truncated subtraction of natural numbers of the
+  formalization. It does not occur when $\alpha$ has bounded tables
+  (Definition~\ref{def:ancestry}). Indeed, if $\ancof W=g$, then
+  \[
+    \leastdim S\le\dim\artab W\le\dim\artab g+\genof W
+  \]
+  by Lemma~\ref{lem:marking-least-dim-bound} and the bound on tables. In
+  Proposition~\ref{prop:reads-precede}, the comparisons in which the third entry decides all assume
+  bounded tables.
+\end{remark}
+
+\begin{lemma}[Induction on keys]
+  \label{lem:vertical-key-induction}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.keyLt_induction}
+  \leanok
+  \uses{def:vertical-key}
+  Let $Q$ be a property of triples of natural numbers. Suppose that, for every triple $k$, if $Q$
+  holds at every triple $k'$ with $k'\lexlt k$, then $Q$ holds at $k$. Then $Q$ holds at every
+  triple of natural numbers.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:vertical-key}
+  The proof consists of three nested strong inductions on natural numbers. We show that
+  $Q(a,b,c)$ holds for all $a$, $b$ and $c$: by strong induction on $a$; for a fixed $a$, by strong
+  induction on $b$, simultaneously for all $c$; and for fixed $a$ and $b$, by strong induction on
+  $c$. At the triple $(a,b,c)$ the three induction hypotheses say that $Q$ holds at $(a',b',c')$
+  for $a'<a$ and all $b'$, $c'$; at $(a,b',c')$ for $b'<b$ and all $c'$; and at $(a,b,c')$ for
+  $c'<c$. By the hypothesis on $Q$ it suffices to show that $Q$ holds at every triple
+  $(a',b',c')\lexlt(a,b,c)$. The three cases of Definition~\ref{def:vertical-key}(1) are exactly
+  the three situations covered by the three induction hypotheses, in this order.
+\end{proof}
+
+\begin{remark}[Choices in the key, and the key of Chapter~\ref{ch:coheratorfillers}]
+  \label{rem:vertical-key-choices}
+  Keys are computed at the stages of the construction, relative to the ancestry of the stage, and
+  no order on $\vext{\gext M}$ is defined. For one ancestor $g$ the key compares the generation, and
+  then $\dim\artab g+\genof W-\leastdim S$. The dimension of the output is not used, so no relation
+  between output dimensions and generations is needed, and every entry is a natural number. Marked
+  generators whose ancestors are different generators of the same level are compared by their
+  keys; since only induction along the relation is used, this comparison costs nothing.
+  Transitivity is neither proved nor needed: Lemma~\ref{lem:vertical-key-induction} is the only
+  property of the order that the totality proof uses.
+
+  The key of Chapter~\ref{ch:coheratorfillers} (Definition~\ref{def:marked-key}) is a pair, and
+  its order is that of the well-ordered set $\lexst{\mathbb N}$ of the lexicographic stages of
+  $\mathbb N$ (Definition~\ref{def:lex-stages}). It is not reused here, for two reasons. First, a
+  third entry is needed, because a marked generator read through the canonical conjugate may keep
+  the ancestor and the generation of $X$ (Proposition~\ref{prop:reads-precede}(b)). Second, the
+  second entry of that key is the difference $\dim\outp X-\leastdim S$, which can be negative for
+  a generator $X$ of $\gext M$: the set of generators of $\gext M$ need not have the dimension
+  property (Definition~\ref{def:generator-dimension-property}). The shift by $\dim\artab g$ in the third entry
+  of the present key makes the difference a natural number.
+\end{remark}
+
+\subsection{What a filler reads}
+
+\begin{lemma}[Filler sets at the faces of the partial ends]
+  \label{lem:partial-ends-defined}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.definedAtFaces_partialEnds}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:admissible-contraction,
+    def:extension-ops, def:filler-set, def:chosen-relative-cylinder, def:partial-ends,
+    def:defined-at-faces}
+  Let $\Theta$ be a globular completion, $\gext A$ and $\gext E$ presented extensions over $\Theta$,
+  $\chi$ an admissible contraction of $\gext A$, $\upsilon\colon\gext A\to\gext E$ a morphism of
+  presented extensions, and $\Phi$ a filler set on $\gext E$ for $\extops\upsilon$. Suppose that,
+  for every table $T'$, every $n\ge0$, every generator $X_0\in\pgenof{\gext A}{T'}n$ and every
+  marking $S'$ of $T'$, the filler set $\Phi$ is defined at $(\upsilon X_0,S')$. Then, for every table $T$ and every marking $S$ of $T$, the filler
+  set $\Phi$ is defined at the faces of the pair $(\relcyl S,\pends S)$
+  (Definition~\ref{def:defined-at-faces}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:formal-structure}
+  The relative cylinder $\relcyl S$ has formal faces
+  (Lemma~\ref{lem:formal-structure}(a)): every proper face of every attached cell of $\relcyl S$
+  is over the formal coherences. Let $a$ be an index of $\relcyl S$ outside $\pends S$, let $y$ be
+  a proper face of the attached cell $z_a$, and let $(W,u)$ be an occurrence of $y$ with
+  $\gcell Wu$ outside the partial ends. Since $y$ is over the formal coherences, $W$ is a formal
+  coherence (Definition~\ref{def:formal-coherences-of-extension}(2)), so $W=\upsilon X_0$ for a
+  generator $X_0$ of $\gext A$. The hypothesis on $\Phi$, applied to $X_0$ and to the marking
+  $\tpre u{\subon{\relcyl S}{\pends S}}$, shows that $\Phi$ is defined at the marked generator
+  that Definition~\ref{def:defined-at-faces} asks for. No induction is needed, and the
+  consistency of $\Phi$ is not used.
+\end{proof}
+
+\begin{remark}[The reads at the faces of the attached cells]
+  \label{rem:partial-ends-defined-reads}
+  The filler at $(X,S)$ also reads the filler set at the occurrences of the cells $\canconj Sv$,
+  for $v$ a mark of $\enlarged S$. Each of these cells is a proper face of the attached cell $\mu_v$ of $\relcyl S$, which lies
+  outside the partial ends. The proof of Lemma~\ref{lem:partial-ends-defined} shows that the
+  generators of their occurrences are formal coherences, and every filler set of the construction
+  is defined at the marked formal coherences (Definition~\ref{def:sound-stage}(ii)). The hypothesis
+  of Lemma~\ref{lem:partial-ends-defined} says that $\Phi$ is defined at every marked formal
+  coherence of $\gext E$ along $\upsilon$. These marked generators therefore need no place in the
+  order, and Definition~\ref{def:filler-reads} omits them.
+\end{remark}
+
+\begin{definition}[The marked generators read at a marked generator]
+  \label{def:filler-reads}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.IsFaceRead,
+    HomotopyHypothesis.Globular.VerticalExt.IsConjugateRead,
+    HomotopyHypothesis.Globular.VerticalExt.IsEnlargedRead,
+    HomotopyHypothesis.Globular.VerticalExt.IsRead}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:admissible-contraction,
+    def:extension-ops, def:filler-set, def:generated-cell, def:iterated-face, def:subterm,
+    def:table-submodel-pair, def:preimage-marking, def:canonical-cells, def:partial-ends,
+    def:higher-mark, def:marking-enlarged-marking}
+  Let $\Theta$ be a globular completion, $\gext A$ and $\gext E$ presented extensions over
+  $\Theta$, $\chi$ an admissible contraction of $\gext A$, $\upsilon\colon\gext A\to\gext E$ a
+  morphism of presented extensions, $\Phi$ a filler set on $\gext E$ for $\extops\upsilon$, $T$ a
+  table, $n\ge0$, $X\in\pgen Tn$ a generator and $S$ a marking of $T$. Let $\xi=\canconj S{\outp X}$
+  be the canonical conjugate relative to $\Phi$ (Definition~\ref{def:canonical-cells}), an
+  $(n+1)$-cell of $\relcyl S$. Let $(W,S')$ be a marked generator of $\gext E$, with $W$ of arity
+  table $T'$. Markings relative to a subcomplex are those of Definition~\ref{def:preimage-marking}.
+  \begin{enumerate}
+    \item[(i)] The marked generator $(W,S')$ is \emph{read at $(X,S)$ with kind (i)} if there are
+      $i\le n$, a cell $y\in\{\src_i(\outp X),\tgt_i(\outp X)\}$ and an occurrence $(W,f)$ of $y$
+      (Definition~\ref{def:subterm}) such that $\gcell Wf$ lies outside $\tgensub S$, the
+      subcomplex of the pair $(\trep T,\tidx S)$ (Definition~\ref{def:table-submodel-pair}), and
+      $S'=\tpre f{\tgensub S}$ is the marking of $\gcell Wf$ relative to it.
+    \item[(ii)] It is \emph{read at $(X,S)$ with kind (ii)} if there is an occurrence $(W,f)$ of
+      $\xi$ such that $\gcell Wf$ lies outside the partial ends of $\relcyl S$
+      (Definition~\ref{def:partial-ends}) and $S'=\tpre f{\subon{\relcyl S}{\pends S}}$ is the
+      marking of $\gcell Wf$ relative to them.
+    \item[(iii)] It is \emph{read at $(X,S)$ with kind (iii)} if $S$ has a higher mark
+      (Definition~\ref{def:higher-mark}) and $(W,S')=(X,\enlarged S)$, where $\enlarged S$ is the
+      enlarged marking (Definition~\ref{def:marking-enlarged-marking}).
+  \end{enumerate}
+  The marked generator $(W,S')$ is \emph{read at $(X,S)$} relative to $\Phi$ if it is read at
+  $(X,S)$ with kind (i), (ii) or (iii).
+\end{definition}
+
+\begin{definition}[Filler sets defined at the reads]
+  \label{def:defined-at-reads}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.DefinedAtReads,
+    HomotopyHypothesis.Globular.VerticalExt.definedAtReads_def}
+  \leanok
+  \uses{def:filler-reads, def:filler-set}
+  Let $\Theta$, $\gext A$, $\gext E$, $\chi$, $\upsilon$, $\Phi$, $T$, $n$, $X$ and $S$ be as in
+  Definition~\ref{def:filler-reads}. The filler set $\Phi$ is \emph{defined at the reads} of
+  $(X,S)$ if it is defined at every marked generator read at $(X,S)$ relative to $\Phi$.
+\end{definition}
+
+\begin{lemma}[Defined at the reads, kind by kind]
+  \label{lem:defined-at-reads}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.definedAtReads_iff}
+  \leanok
+  \uses{def:defined-at-reads, def:defined-at-occurrences, def:table-submodel-pair,
+    def:partial-ends, def:canonical-cells, def:iterated-face, def:higher-mark,
+    def:marking-enlarged-marking}
+  Let $\Theta$ be a globular completion, $\gext A$ and $\gext E$ presented extensions over
+  $\Theta$, $\chi$ an admissible contraction of $\gext A$, $\upsilon\colon\gext A\to\gext E$ a
+  morphism of presented extensions, $\Phi$ a filler set on $\gext E$ for $\extops\upsilon$, $T$ a
+  table, $n\ge0$, $X\in\pgen Tn$ a generator and $S$ a marking of $T$, and let
+  $\xi=\canconj S{\outp X}$ be the canonical conjugate relative to $\Phi$. The filler set $\Phi$ is
+  defined at the reads of $(X,S)$ if and only if the following three conditions hold.
+  \begin{enumerate}
+    \item[(a)] For every $i\le n$, the filler set $\Phi$ is defined at the occurrences of
+      $\src_i(\outp X)$ and at the occurrences of $\tgt_i(\outp X)$ relative to the pair
+      $(\trep T,\tidx S)$ (Definition~\ref{def:defined-at-occurrences}).
+    \item[(b)] The filler set $\Phi$ is defined at the occurrences of $\xi$ relative to the pair
+      $(\relcyl S,\pends S)$.
+    \item[(c)] If $S$ has a higher mark, then $\Phi$ is defined at $(X,\enlarged S)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:defined-at-occurrences}
+  Condition~(a) says that $\Phi$ is defined at the reads of kind (i), condition~(b) at the reads
+  of kind (ii), and condition~(c) at the read of kind (iii): by
+  Definition~\ref{def:defined-at-occurrences}, $\Phi$ is defined at the occurrences of a cell $y$
+  relative to a pair $(Z,A)$ if it is defined at the marked generator $(W,\tpre f{\subon ZA})$ for
+  every occurrence $(W,f)$ of $y$ with $\gcell Wf$ outside $\subon ZA$. Each direction is a
+  rearrangement of the quantifiers.
+\end{proof}
+
+\begin{remark}[Reads at a stage]
+  \label{rem:filler-reads-stage}
+  The reads of kind (i) and (iii) do not depend on $\Phi$, and the reads of kind (i) depend on
+  $\gext A$, $\chi$ and $\upsilon$ only through $\gext E$. The reads of kind (ii) depend on $\Phi$
+  through the canonical conjugate. The reads are formed over a stage $\vstage r$
+  and relative to its filler set $\vfs r$, where the induction of
+  Section~\ref{sec:verticalext-totality} takes place, and not over $\vext{\gext M}$; that section passes from the reads at one
+  stage to the reads at a later stage.
+\end{remark}
+
+\begin{lemma}[What the next stage gains from the reads]
+  \label{lem:filler-reads}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.Stage.facesCompatible_of_reads,
+    HomotopyHypothesis.Globular.VerticalExt.Stage.next_verticalFiller_isSome,
+    HomotopyHypothesis.Globular.VerticalExt.Stage.next_fillers_isSome}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:admissible-contraction,
+    def:generator-dimension-property, def:extension-ops, def:consistent-filler-set,
+    def:iterated-face, def:table-submodel-pair, def:defined-at-occurrences,
+    def:output-faces-compatible, def:formal-coherences-of-extension, def:vertical-stage,
+    def:vertical-step-components, def:vertical-step, def:sound-stage, def:defined-at-reads}
+  Let $\Theta$ be a globular completion, $\gext A$ a presented extension over $\Theta$ and $\chi$
+  an admissible contraction of $\gext A$.
+  \begin{enumerate}
+    \item[(a)] Let $\gext E$ be a presented extension over $\Theta$,
+      $\upsilon\colon\gext A\to\gext E$ a morphism of presented extensions, $\Phi$ a
+      consistent filler set on $\gext E$ for $\extops\upsilon$, $T$ a table, $n\ge0$,
+      $X\in\pgen Tn$ and $S$ a marking of $T$. Suppose that $\Phi$ is defined at the reads of
+      $(X,S)$ of kind (i): for every $i\le n$, the filler set $\Phi$ is defined at the occurrences
+      of $\src_i(\outp X)$ and of $\tgt_i(\outp X)$ relative to the pair $(\trep T,\tidx S)$.
+      Then the datum of $\relcyl S$ is compatible at the faces of $\outp X$ relative to $\Phi$
+      (Definition~\ref{def:output-faces-compatible}): for every $i\le n$, the datum
+      $\pairdat{\relcyl S}$ is compatible relative to $\Phi$ at each of the cells
+      $\src_i(\outp X)$ and $\tgt_i(\outp X)$ that lies outside $\tgensub S$, and at its faces.
+    \item[(b)] Suppose that the generators of $\gext A$ have the dimension property. Let
+      $(\gext E,\upsilon,\Phi,V)$ be a stage for vertical fillers over $(\gext A,\chi)$
+      (Definition~\ref{def:vertical-stage}), with next stage $(\gext E',\upsilon',\Phi',V')$ and
+      step $\sigma\colon\gext E\to\gext E'$ (Definitions~\ref{def:vertical-step-components}
+      and~\ref{def:vertical-step}). Let $T$ be a
+      table, $n\ge0$, $X\in\pgen Tn$ a generator that is not a formal coherence, and $S$ a
+      marking of $T$. If the datum of $\relcyl S$ is compatible at the faces of $\outp X$ relative
+      to $\Phi$, then $V'$ is defined at $(\sigma X,S)$.
+    \item[(c)] Suppose that the generators of $\gext A$ have the dimension property. Let
+      $(\gext E,\upsilon,\Phi,V)$ be a sound stage for vertical fillers over $(\gext A,\chi)$
+      (Definition~\ref{def:sound-stage}), with next stage $(\gext E',\upsilon',\Phi',V')$ and step
+      $\sigma\colon\gext E\to\gext E'$. Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$ a generator
+      that is not a formal coherence, and $S$ a marking of $T$. If $\Phi$ is defined at the reads
+      of $(X,S)$ (Definition~\ref{def:defined-at-reads}), then $\Phi'$ is defined at
+      $(\sigma X,S)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:canonical-cell-output, thm:values-defined, lem:vertical-step-vertical,
+    lem:vertical-step, lem:persist-fillers, lem:filler-set-read-extends, lem:partial-ends-defined,
+    lem:output-faces-compatible, lem:defined-at-reads,
+    lem:persist-canonical, lem:matching-occurrences, prop:vertical-step-sound,
+    lem:vertical-pair-mono, prop:filler-through}
+  (a) Let $y$ be one of the cells $\src_i(\outp X)$, $\tgt_i(\outp X)$, $i\le n$, and suppose that
+  $y$ lies outside $\tgensub S$. The datum $\pairdat{\relcyl S}$ is a compatible cylinder datum for
+  the pair $(\trep T,\tidx S)$ (Lemma~\ref{lem:canonical-cell-output}(b)), and $\Phi$ is
+  consistent, so Theorem~\ref{thm:values-defined} applies. By the hypothesis, $\Phi$ is defined at
+  $(W,\tpre f{\tgensub S})$ for every occurrence $(W,f)$ of $y$ with $\gcell Wf$ outside
+  $\tgensub S$. By Theorem~\ref{thm:values-defined}(a) the value of $\pairdat{\relcyl S}$ at $y$ is
+  defined, and by Theorem~\ref{thm:values-defined}(b) the datum is compatible at $y$ and its
+  faces.
+
+  (b) We distinguish two cases. If $V$ is defined at $(X,S)$, then $V'(\sigma X,S)$ is
+  $\sigma(\vfiller XS)$ by Lemma~\ref{lem:vertical-step-vertical}(a). If $V$ is not defined at $(X,S)$, then
+  $(X,S)$ is due for a vertical filler: the generator $X$ is not a formal coherence, $V$ is undefined at
+  $(X,S)$, and the compatibility of the hypothesis is condition (iii) of
+  Definition~\ref{def:vertical-due}. Then $V'(\sigma X,S)$ is the new generator $\vnewgen XS$, again
+  by Lemma~\ref{lem:vertical-step-vertical}(a). Soundness is not used.
+
+  (c) By Lemma~\ref{lem:defined-at-reads}, $\Phi$ satisfies the conditions (a) to (c) of that
+  lemma. The filler set $\Phi$ is consistent (soundness (i)), so (a) shows that the datum of
+  $\relcyl S$ over $\gext E$ is compatible at the faces of $\outp X$ relative to $\Phi$, and then
+  (b) shows that $V'$ is defined at $(\sigma X,S)$. Write
+  $V''=V'(\sigma X,S)$. If $\fsread\sigma\Phi$ is defined at $(\sigma X,S)$, then so is $\Phi'$,
+  since $\fsread\sigma\Phi\le\Phi'$ (Lemma~\ref{lem:vertical-step}(b)). Otherwise, by
+  Lemma~\ref{lem:vertical-step}(b), it suffices to show that the cell
+  \[
+    \fthrough{\fsread\sigma\Phi}{\sigma X}S{\outp{V''}}
+  \]
+  is a filler of $(\sigma X,S)$ relative to $\fsread\sigma\Phi$; then $\Phi'(\sigma X,S)$ is this
+  cell. We apply Proposition~\ref{prop:filler-through} over $\gext E'$, with the morphism
+  $\upsilon'=\sigma\upsilon$ and the filler set $\fsread\sigma\Phi$, which is consistent by
+  Lemma~\ref{lem:persist-fillers}(b). Its five hypotheses are checked as follows.
+
+  First, the formal coherences of $\gext E'$ along $\upsilon'$ are the generators
+  $\sigma(\upsilon X_0)$, for $X_0$ a generator of $\gext A$, and
+  $\fsread\sigma\Phi$ is defined at $(\sigma(\upsilon X_0),S')$ because $\Phi$ is defined at
+  $(\upsilon X_0,S')$ (soundness (ii)) and $\fsread\sigma\Phi$ extends $\Phi$ along $\sigma$
+  (Lemma~\ref{lem:filler-set-read-extends}). Lemma~\ref{lem:partial-ends-defined} over $\gext E'$ then
+  gives hypothesis (i), that $\fsread\sigma\Phi$ is defined at the faces of
+  $(\relcyl S,\pends S)$.
+
+  Second, since $\fsread\sigma\Phi$ extends $\Phi$ along $\sigma$,
+  Lemma~\ref{lem:output-faces-compatible}(b) carries the compatibility at the faces of $\outp X$
+  relative to $\Phi$ to compatibility at the faces of $\outp{\sigma X}$ relative to
+  $\fsread\sigma\Phi$. This is hypothesis (ii).
+
+  Third, by Lemma~\ref{lem:persist-canonical}(b), which uses the compatibility at the faces of
+  $\outp X$, the canonical conjugate of $\outp{\sigma X}$ relative to $\fsread\sigma\Phi$ is the
+  image under $\cylcmp\sigma S$ of the canonical conjugate $\xi$ of $\outp X$ relative to $\Phi$.
+  The comparison $\cylcmp\sigma S$ is a matching of the pairs of partial ends
+  (Remark~\ref{rem:matching-instances}), and $\Phi$ is defined at the occurrences of $\xi$
+  relative to $(\relcyl S,\pends S)$ (reads of kind (ii)). By
+  Lemma~\ref{lem:matching-occurrences}(b), $\fsread\sigma\Phi$ is defined at the occurrences of the
+  image of $\xi$. This gives hypothesis (iii).
+
+  Fourth, if $S$ has a higher mark, then $\Phi$ is defined at $(X,\enlarged S)$ (read of kind
+  (iii)), so $\fsread\sigma\Phi$ is defined at $(\sigma X,\enlarged S)$. This is hypothesis (iv).
+
+  Fifth, the next stage is sound (Proposition~\ref{prop:vertical-step-sound}), so the output of
+  $V''$ fills the vertical pair of $(\sigma X,S)$ relative to $\Phi'$ (soundness (iii)). Since
+  $\fsread\sigma\Phi\le\Phi'$ and the datum is compatible at the faces of $\outp{\sigma X}$
+  relative to $\fsread\sigma\Phi$ (second step), Lemma~\ref{lem:vertical-pair-mono} shows that
+  this vertical pair is the vertical pair of $(\sigma X,S)$ relative to $\fsread\sigma\Phi$. This
+  is hypothesis (v).
+
+  Proposition~\ref{prop:filler-through} now shows that the filler through $\outp{V''}$ is a filler
+  of $(\sigma X,S)$ relative to $\fsread\sigma\Phi$, and $\Phi'$ is defined at $(\sigma X,S)$.
+\end{proof}
+
+\begin{remark}[What the parts of the lemma conclude]
+  \label{rem:filler-reads-parts}
+  Under the hypothesis on the reads of kind (i), part (a) concludes more than that the canonical
+  cells at the proper faces of $\outp X$ outside $\tgensub S$ are defined: the datum
+  $\pairdat{\relcyl S}$ is compatible at these faces and their faces. This is condition (iii) of
+  Definition~\ref{def:vertical-due}, and it makes the two cells of the vertical pair parallel. The
+  step adds the filler through the vertical filler
+  exactly when it is a filler (Definition~\ref{def:vertical-step}(3)), and part (c) proves that it is
+  one by Proposition~\ref{prop:filler-through}. Parts (a) and (b) are stated without soundness:
+  part (a) holds for every consistent filler set and part (b) for every stage.
+\end{remark}
+
+\subsection{The reads have smaller keys}
+
+\begin{proposition}[The marked generators read have smaller keys]
+  \label{prop:reads-precede}
+  \lean{HomotopyHypothesis.Globular.VerticalExt.keyLt_read_face,
+    HomotopyHypothesis.Globular.VerticalExt.keyLt_read_conj,
+    HomotopyHypothesis.Globular.VerticalExt.keyLt_read_enlarged}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:presented-hom, def:admissible-contraction,
+    def:generator-dimension-property, def:filler-set, def:extension-ops, def:ancestry, def:bounds,
+    def:vertical-key, def:formal-coherences-of-extension, def:filler-reads}
+  Let $\Theta$ be a globular extension and $\gext M$ and $\gext E$ presented extensions over
+  $\Theta$, and $\rho$ a level function on $\gext M$. Let $\alpha$ be an ancestry of $\gext E$
+  over $\gext M$. Keys are relative to $\alpha$ and $\rho$ (Definition~\ref{def:vertical-key}), and
+  bounded faces, bounded fillers and cells below a pair are taken for $\rho$ and $\alpha$. Reads are
+  those of Definition~\ref{def:filler-reads}.
+  \begin{enumerate}
+    \item[(a)] Suppose that $\Theta$ is a globular completion, and let $\gext A$ be a presented
+      extension over $\Theta$ and $\upsilon\colon\gext A\to\gext E$ a morphism of presented
+      extensions such that $\alpha$ is exact for $\upsilon$ (Definition~\ref{def:ancestry}) and has
+      bounded faces (Definition~\ref{def:bounds}). Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$ a
+      generator that is not a formal coherence along $\upsilon$, and $S$ a marking of $T$. Then
+      every marked generator $(W,S')$ read at $(X,S)$ with kind (i) satisfies
+      \[
+        \vkey\alpha W{S'}\lexlt\vkey\alpha XS .
+      \]
+    \item[(b)] Suppose that $\Theta$ is a globular completion, and let $\gext A$ be a presented
+      extension over $\Theta$ whose generators have the dimension property, $\chi$ an admissible
+      contraction of $\gext A$ and $\upsilon\colon\gext A\to\gext E$ a morphism of presented
+      extensions such that $\alpha$ is exact for $\upsilon$ and has bounded faces and bounded
+      tables. Let $\Phi$ be a filler set on $\gext E$ for $\extops\upsilon$ with formal fillers and
+      bounded fillers (Definition~\ref{def:bounds}). Let $T$ be a table, $n\ge0$, $X\in\pgen Tn$ a
+      generator that is not a formal coherence along $\upsilon$, and $S$ a marking of $T$. Then
+      every marked generator $(W,S')$ read at $(X,S)$ with kind (ii) relative to $\Phi$ satisfies
+      \[
+        \vkey\alpha W{S'}\lexlt\vkey\alpha XS .
+      \]
+    \item[(c)] Suppose that $\alpha$ has bounded tables. Let $X$ be a generator of $\gext E$ that
+      has an ancestor, and $S$ a marking of $\artab X$. Then every marked generator $(W,S')$ read
+      at $(X,S)$ with kind (iii) satisfies
+      \[
+        \vkey\alpha W{S'}\lexlt\vkey\alpha XS ,
+      \]
+      that is, if $S$ has a higher mark, then $\vkey\alpha X{\enlarged S}\lexlt\vkey\alpha XS$.
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:below-canonical-conjugate, lem:representable-complex-cells,
+    lem:formal-dimension-property, lem:low-cells, lem:marking-least-dim-bound,
+    lem:marking-enlarged-proper}
+  In (a) and (b), $X$ is not a formal coherence and $\alpha$ is exact, so $X$ has an ancestor $g$
+  and
+  \[
+    \vkey\alpha XS=\bigl(\rho(g)+1,\ \genof X,\ c\bigr)
+  \]
+  for the third entry $c$ of Definition~\ref{def:vertical-key}. By
+  Definition~\ref{def:filler-reads}, the read $(W,S')$ comes with an occurrence $(W,f)$: in (a) of a
+  face $y\in\{\src_i(\outp X),\tgt_i(\outp X)\}$, $i\le n$, with $S'=\tpre f{\tgensub S}$, and in (b)
+  of the canonical conjugate $\xi=\canconj S{\outp X}$, with
+  $S'=\tpre f{\subon{\relcyl S}{\pends S}}$. In both parts the cell $y$ or $\xi$ is below $(g,h)$
+  for some $h$ (Definition~\ref{def:below}), and we split into the three cases of that definition
+  for the occurrence $(W,f)$.
+
+  (a) The face $y$ is below $(g,\genof X)$, because $\alpha$ has bounded faces. If $W$ is a formal
+  coherence, it has no ancestor by exactness, and its key $(0,0,0)$ has first entry
+  $0<\rho(g)+1$. If the ancestor $g'$ of $W$ has $\rho(g')<\rho(g)$, the first entry
+  decreases. Otherwise $\ancof W=g$ and $\genof W<\genof X$: the first entries agree and the
+  second entry decreases. The third entries are not compared, and bounded tables are not needed.
+
+  (b) By Lemma~\ref{lem:below-canonical-conjugate}(b), which uses the dimension property of the
+  generators of $\gext A$, the bounded faces and the formal and bounded fillers, the canonical conjugate $\xi$ is below $(g,\genof X+1)$. The first two cases
+  of Definition~\ref{def:below} are handled as in (a). In the third case $\ancof W=g$,
+  $\genof W<\genof X+1$ and $f$ is formal. If $\genof W<\genof X$, the second entry decreases.
+  Otherwise $\genof W=\genof X$, the first two entries agree, and the third entry decides. The
+  generating cells of $\trep{\artab W}$ are its
+  attached cells (Lemma~\ref{lem:representable-complex-cells}), so the formality of $f$
+  (Definition~\ref{def:formal-morphism}) says that
+  $f(e)$ is over the formal coherences for every cell $e$ of $\gs{\artab W}$. The formal
+  coherences have the dimension property (Lemma~\ref{lem:formal-dimension-property}), because the
+  generators of $\gext A$ have it; this is the second use of that hypothesis in part~(b). So
+  Lemma~\ref{lem:low-cells}(b), with $H$ the set of formal coherences, gives
+  \[
+    \leastdim S+1\le\leastdim{S'} .
+  \]
+  On the other side, Lemma~\ref{lem:marking-least-dim-bound} and the bounded tables give
+  \[
+    \leastdim{S'}\le\dim\artab W\le\dim\artab g+\genof W=\dim\artab g+\genof X .
+  \]
+  Both third entries are therefore given by the first case of Definition~\ref{def:vertical-key},
+  and
+  \[
+    \dim\artab g+\genof X-\leastdim{S'}<\dim\artab g+\genof X-\leastdim S .
+  \]
+
+  (c) A read of kind (iii) is $(X,\enlarged S)$ for $S$ with a higher mark. Let $g$ be the ancestor
+  of $X$. The keys of $(X,\enlarged S)$ and of $(X,S)$ have the same
+  first entry $\rho(g)+1$ and the same second entry $\genof X$. By
+  Lemma~\ref{lem:marking-enlarged-proper}(b), Lemma~\ref{lem:marking-least-dim-bound} and the
+  bounded tables,
+  \[
+    \leastdim S+1\le\leastdim{\enlarged S}\le\dim\artab X\le\dim\artab g+\genof X ,
+  \]
+  so the third entry decreases as in (b).
+\end{proof}
+
+\begin{remark}[How the proposition is used]
+  \label{rem:reads-precede-use}
+  Let the generators of $\gext A$ have the dimension property, let $\alpha$ be exact for $\upsilon$,
+  with bounded faces and bounded tables, and let $\Phi$ have formal and bounded fillers. For a marked generator $(X,S)$ with $X$ not a formal
+  coherence, the three parts of Proposition~\ref{prop:reads-precede} together say that every
+  marked generator read at $(X,S)$ relative to $\Phi$ (Definition~\ref{def:filler-reads}) has a
+  smaller key than $(X,S)$; part (c) applies because $X$ has an ancestor by exactness. The three
+  parts are kept apart, since each needs fewer hypotheses than the conjunction. In Section~\ref{sec:verticalext-totality} the proposition is applied at the
+  stages $\vstage r$ with the ancestries $\vanc r$, whose hypotheses are provided by
+  Lemma~\ref{lem:vertical-ancestry} and Proposition~\ref{prop:vertical-bounds}.
+
+  In the third case of part (b) the proof does not compare output dimensions. The generations
+  are equal there, and the bounded tables bound $\leastdim{S'}$ by
+  $\dim\artab g+\genof X$, which is what makes the third entry of the key a natural number that
+  decreases.
+\end{remark}

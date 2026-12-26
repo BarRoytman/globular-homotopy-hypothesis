@@ -1,0 +1,636 @@
+% Lean: HomotopyHypothesis/Models/FormalCells.lean, AttachExists.lean, BoundaryExists.lean,
+% BoundaryComplex.lean; headlines in Models/Main.lean.
+\section{Attachments and boundary models exist}
+\label{sec:models-existence}
+
+Throughout this section $\gext E$ is a globular extension, and the notation of
+Sections~\ref{sec:presheaf-cells}, \ref{sec:models-attaching}
+and~\ref{sec:models-reflection} is in force. The section proves that cells can
+be attached to every model of $\gext E$ along any cell data
+(Theorem~\ref{thm:attachment-exists}) and that $\gext E$ has a boundary model
+in every dimension (Theorem~\ref{thm:boundary-model-exists}). Nothing is asked
+of $\gext E$.
+
+Let $X$ be a model of $\gext E$ and $K$ cell data on $X$, with set $A$,
+dimensions $\dim a$ and boundary data $\beta_a$. The attachment of the cells of
+$K$ to $X$ is built in two steps. First, formal cells are adjoined to $X$ in
+the category of presheaves. The presheaf $\modfcpsh XK$
+(Definition~\ref{def:formal-cell-presheaf}) consists of the elements of $X$
+and, for every $a\in A$, of a formal $(\dim a)$-cell $\modfccell a$ and its
+restrictions. When $\dim a=m+1$, the restriction of $\modfccell a$ along a
+morphism $f=\incl(\varepsilon_{m,m+1})\circ h$ that factors through a face of
+the globe $\incl(\D{\dim a})$ is identified with the restriction
+$\modres h{(\beta_a)_\varepsilon}$ of the $\varepsilon$-member of $\beta_a$
+(Definition~\ref{def:bdry-carries}), so that the boundary of $\modfccell a$ is
+the image of $\beta_a$ (Lemma~\ref{lem:bdry-formal-cell}). A morphism of presheaves out of
+$\modfcpsh XK$ is the same as a morphism of presheaves $g$ out of $X$ together
+with a cell of boundary $g(\beta_a)$ for every $a\in A$
+(Lemma~\ref{lem:formal-cell-desc}). This is the universal property of an
+attachment, but among all presheaves on $\gext E$, and $\modfcpsh XK$ is not
+shown to be a model (Remark~\ref{rem:formal-cell-presheaf}). Second, $\modfcpsh XK$ is
+reflected into models (Theorem~\ref{thm:reflection}), and its reflection is
+the attachment (Definition~\ref{def:attach-model} and
+Theorem~\ref{thm:attachment-exists}). The boundary model of dimension $n+1$
+is then obtained from the boundary model of dimension $n$ by attaching two
+$n$-cells along its universal boundary datum
+(Definition~\ref{def:boundary-model-construction}). No pushout and no
+coproduct of models is constructed.
+
+The definitions and lemmas up to Lemma~\ref{lem:formal-cell-desc} are stated
+for an arbitrary presheaf $X$ on $\gext E$ and for morphisms of presheaves,
+since they use no model condition. Attachments and boundary models are notions
+about models.
+
+\begin{definition}[A morphism carrying a boundary datum to an element]
+  \label{def:bdry-carries}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.Bdry.RestrictsTo}
+  \leanok
+  \uses{def:presheaf, def:presheaf-bdry, def:presheaf-pair-face,
+    def:cell-face, def:globular-extension}
+  Let $X$ be a presheaf on $\gext E$, $n\ge0$, $\beta\in\Bd Xn$, $b$ an object
+  of $\gext E$, $f\colon b\to\incl(\D n)$ a morphism of $\gext E$ and
+  $x\in X(b)$. The morphism $f$ \emph{carries $\beta$ to $x$}, written
+  $\modcarries f\beta x$, if $n=m+1$ for some $m\ge0$ and there are a label
+  $\varepsilon\in\{\sigmaf,\tauf\}$ and a morphism $h\colon b\to\incl(\D m)$ of
+  $\gext E$ with
+  \[
+    f=\incl(\varepsilon_{m,m+1})\circ h
+    \qquad\text{and}\qquad
+    x=\modres h{\beta_\varepsilon},
+  \]
+  where $\incl(\varepsilon_{m,m+1})$ is the image of the face
+  $\varepsilon_{m,m+1}$ (Definition~\ref{def:cell-face}) and
+  $\beta_\varepsilon$ is the $\varepsilon$-member of the parallel pair
+  $\beta$ (Definition~\ref{def:presheaf-pair-face}). In particular,
+  no morphism carries a boundary datum of dimension~$0$ to an element.
+\end{definition}
+
+\begin{lemma}[Carrying is stable under restriction]
+  \label{lem:bdry-carries-restrict}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.Bdry.RestrictsTo.restrict}
+  \leanok
+  \uses{def:bdry-carries}
+  Let $X$ be a presheaf on $\gext E$, $n\ge0$, $\beta\in\Bd Xn$, $b$ an object
+  of $\gext E$, $f\colon b\to\incl(\D n)$ a morphism of $\gext E$ and
+  $x\in X(b)$ with $\modcarries f\beta x$. Then
+  $\modcarries{f\circ g}\beta{\modres gx}$ for every morphism $g\colon b'\to b$
+  of $\gext E$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf}
+  \leanok
+  By cases on $n$. For $n=0$ there is nothing to prove, since no morphism
+  carries $\beta$. For $n=m+1$, let $\varepsilon$ and $h\colon b\to\incl(\D m)$
+  witness $\modcarries f\beta x$, so that $f=\incl(\varepsilon_{m,m+1})\circ h$
+  and $x=\modres h{\beta_\varepsilon}$. Then $h\circ g$ witnesses
+  $\modcarries{f\circ g}\beta{\modres gx}$: by associativity,
+  $f\circ g=\incl(\varepsilon_{m,m+1})\circ(h\circ g)$, and
+  $\modres gx=\modres g{(\modres h{\beta_\varepsilon})}
+  =\modres{(h\circ g)}{\beta_\varepsilon}$ by the functoriality of $X$
+  (Definition~\ref{def:presheaf}).
+\end{proof}
+
+\begin{lemma}[Boundaries of cells, through carrying]
+  \label{lem:bdry-carries-cell}
+  \lean{HomotopyHypothesis.CategoryTheory.Presheaf.restrict_of_restrictsTo,
+    HomotopyHypothesis.CategoryTheory.Presheaf.bdryOf_eq_of_restrictsTo}
+  \leanok
+  \uses{def:bdry-carries, def:presheaf-hom, def:presheaf-cell,
+    def:presheaf-bdry-of, def:presheaf-bdry-map}
+  Let $g\colon X\to Y$ be a morphism of presheaves on $\gext E$, $n\ge0$,
+  $\beta\in\Bd Xn$ and $c\in\modcell Yn$.
+  \begin{enumerate}
+    \item[(1)] If $\modbdry c=g(\beta)$, then $\modres fc=g(x)$ for every
+      object $b$ of $\gext E$, every morphism $f\colon b\to\incl(\D n)$ and
+      every $x\in X(b)$ with $\modcarries f\beta x$.
+    \item[(2)] If $\modres fc=g(x)$ for every object $b$ of $\gext E$, every
+      morphism $f\colon b\to\incl(\D n)$ and every $x\in X(b)$ with
+      $\modcarries f\beta x$, then $\modbdry c=g(\beta)$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:presheaf, lem:presheaf-bdry-face, def:presheaf-hom,
+    def:presheaf-bdry-of, def:presheaf-bdry-map}
+  \leanok
+  Both parts are proved by cases on $n$.
+
+  Part~(1). For $n=0$ no morphism carries $\beta$, and there is nothing to
+  prove. For $n=m+1$, let $\varepsilon$ and $h$ witness $\modcarries f\beta x$,
+  so that $f=\incl(\varepsilon_{m,m+1})\circ h$ and
+  $x=\modres h{\beta_\varepsilon}$. Then
+  \[
+    \modres fc=\modres h{\bigl(\modres{\varepsilon_{m,m+1}}c\bigr)}
+      =\modres h{\bigl((\modbdry c)_\varepsilon\bigr)}
+      =\modres h{\bigl(g(\beta)_\varepsilon\bigr)}
+      =\modres h{\bigl(g(\beta_\varepsilon)\bigr)}
+      =g\bigl(\modres h{\beta_\varepsilon}\bigr)=g(x).
+  \]
+  The first equality is the functoriality of $Y$
+  (Definition~\ref{def:presheaf}); the second is part~(1) of
+  Lemma~\ref{lem:presheaf-bdry-face} for the cell $c$; the third is the
+  hypothesis; the fourth is part~(2) of Lemma~\ref{lem:presheaf-bdry-face} for
+  the morphism $g$; the fifth is the naturality of $g$
+  (Definition~\ref{def:presheaf-hom}).
+
+  Part~(2). For $n=0$ both sides are $\modbdzero$. For $n=m+1$ and a label
+  $\varepsilon$, the morphism
+  $\incl(\varepsilon_{m,m+1})=\incl(\varepsilon_{m,m+1})\circ\id$ carries
+  $\beta$ to $\modres{\id}{\beta_\varepsilon}=\beta_\varepsilon$, so the
+  hypothesis gives $\modres{\varepsilon_{m,m+1}}c=g(\beta_\varepsilon)$. For
+  $\varepsilon=\sigmaf$ this says $\src(c)=g(\beta_\sigmaf)$, and for
+  $\varepsilon=\tauf$ it says $\tgt(c)=g(\beta_\tauf)$. Since
+  $\modbdry c=(\src(c),\tgt(c))$ (Definition~\ref{def:presheaf-bdry-of}) and
+  $g(\beta)=(g(\beta_\sigmaf),g(\beta_\tauf))$
+  (Definition~\ref{def:presheaf-bdry-map}), $\modbdry c=g(\beta)$.
+\end{proof}
+
+\begin{definition}[Representatives of formal cells]
+  \label{def:formal-cell-representatives}
+  \lean{HomotopyHypothesis.Model.FormalCellSum,
+    HomotopyHypothesis.Model.FormalCellRel,
+    HomotopyHypothesis.Model.formalCellPresheafRestrict}
+  \leanok
+  \uses{def:presheaf, def:cell-data, def:bdry-carries}
+  Let $X$ be a presheaf on $\gext E$ and $K$ cell data on $X$, with set $A$,
+  dimensions $\dim a$ and boundary data $\beta_a$. For an object $b$ of
+  $\gext E$, the \emph{representatives} at $b$ are the elements of the
+  disjoint union of $X(b)$ and the set of pairs $(a,f)$ of an index $a\in A$
+  and a morphism $f\colon b\to\incl(\D{\dim a})$ of $\gext E$. They are related
+  by the relation
+  \[
+    (a,f)\sim x\qquad\text{whenever }\modcarries f{\beta_a}x,
+  \]
+  for $a\in A$, $f\colon b\to\incl(\D{\dim a})$ and $x\in X(b)$. The
+  \emph{restriction} of representatives along a morphism $g\colon b'\to b$ of
+  $\gext E$ sends $x\in X(b)$ to $\modres gx$ and $(a,f)$ to $(a,f\circ g)$.
+\end{definition}
+
+\begin{definition}[The presheaf with formal cells adjoined]
+  \label{def:formal-cell-presheaf}
+  \lean{HomotopyHypothesis.Model.formalCellPresheaf}
+  \leanok
+  \uses{def:formal-cell-representatives, def:presheaf}
+  Let $X$ be a presheaf on $\gext E$ and $K$ cell data on $X$. The presheaf
+  $\modfcpsh XK$ \emph{of $X$ with formal cells adjoined along $K$} is defined
+  as follows. For an object $b$ of $\gext E$, the set $\modfcpsh XK(b)$ is the
+  quotient of the set of representatives at $b$ by the equivalence relation
+  generated by the relation $\sim$ of
+  Definition~\ref{def:formal-cell-representatives}; the class of a
+  representative $r$ is written $[r]$. The restriction along a morphism
+  $g\colon b'\to b$ of $\gext E$ sends $[r]$ to the class of the restriction of
+  $r$ along $g$: $\modres g{[x]}=[\modres gx]$ for $x\in X(b)$ and
+  $\modres g{[(a,f)]}=[(a,f\circ g)]$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:bdry-carries-restrict, def:presheaf}
+  \leanok
+  Restriction along $g$ is well defined on classes: it carries a generating
+  pair $(a,f)\sim x$ to $(a,f\circ g)\sim\modres gx$, which is a generating
+  pair by Lemma~\ref{lem:bdry-carries-restrict}. The two laws of a presheaf
+  (Definition~\ref{def:presheaf}) hold on representatives: on the classes of
+  elements of $X$ they are the laws of $X$, and on the classes of pairs they
+  are $f\circ\id=f$ and the associativity of composition in $\gext E$.
+\end{proof}
+
+\begin{definition}[The canonical morphism and the formal cells]
+  \label{def:formal-cell-presheaf-maps}
+  \lean{HomotopyHypothesis.Model.formalCellBase,
+    HomotopyHypothesis.Model.formalCell}
+  \leanok
+  \uses{def:formal-cell-presheaf, def:presheaf-hom, def:presheaf-cell}
+  Let $X$ be a presheaf on $\gext E$ and $K$ cell data on $X$, with set $A$
+  and dimensions $\dim a$. The \emph{canonical morphism}
+  $X\to\modfcpsh XK$ is the morphism of presheaves with components
+  $x\mapsto[x]$. For $a\in A$, the \emph{formal cell} of index $a$ is the
+  $(\dim a)$-cell $\modfccell a=[(a,\id_{\incl(\D{\dim a})})]$ of
+  $\modfcpsh XK$.
+\end{definition}
+
+\begin{proof}
+  \uses{def:formal-cell-presheaf}
+  \leanok
+  The maps $x\mapsto[x]$ are natural, since restriction in $\modfcpsh XK$
+  satisfies $\modres g{[x]}=[\modres gx]$
+  (Definition~\ref{def:formal-cell-presheaf}).
+\end{proof}
+
+\begin{lemma}[Restrictions of a formal cell]
+  \label{lem:formal-cell-restrict}
+  \lean{HomotopyHypothesis.Model.formalCell_restrict,
+    HomotopyHypothesis.Model.formalCell_restrictsTo}
+  \leanok
+  \uses{def:formal-cell-presheaf-maps, def:bdry-carries}
+  Let $X$ be a presheaf on $\gext E$, $K$ cell data on $X$ with set $A$,
+  dimensions $\dim a$ and boundary data $\beta_a$, $a\in A$, $b$ an object of
+  $\gext E$ and $f\colon b\to\incl(\D{\dim a})$ a morphism of $\gext E$. Then
+  $\modres f{\modfccell a}=[(a,f)]$. If moreover $x\in X(b)$ and
+  $\modcarries f{\beta_a}x$, then $\modres f{\modfccell a}=[x]$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:formal-cell-presheaf}
+  \leanok
+  By the definition of restriction in $\modfcpsh XK$
+  (Definition~\ref{def:formal-cell-presheaf}),
+  $\modres f{\modfccell a}=[(a,\id\circ f)]=[(a,f)]$. If
+  $\modcarries f{\beta_a}x$, then $(a,f)\sim x$ is a generating
+  identification, so $[(a,f)]=[x]$.
+\end{proof}
+
+\begin{lemma}[The boundary of a formal cell]
+  \label{lem:bdry-formal-cell}
+  \lean{HomotopyHypothesis.Model.bdryOf_formalCell}
+  \leanok
+  \uses{def:formal-cell-presheaf-maps, def:presheaf-bdry-of,
+    def:presheaf-bdry-map}
+  Let $X$ be a presheaf on $\gext E$, $K$ cell data on $X$ with set $A$,
+  dimensions $\dim a$ and boundary data $\beta_a$, and $j\colon X\to\modfcpsh XK$
+  the canonical morphism. Then $\modbdry\modfccell a=j(\beta_a)$ for every
+  $a\in A$.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:bdry-carries-cell, lem:formal-cell-restrict}
+  \leanok
+  By part~(2) of Lemma~\ref{lem:bdry-carries-cell}, applied to $j$, the
+  boundary datum $\beta_a$ and the cell $\modfccell a$, it suffices that
+  $\modres f{\modfccell a}=j(x)$ for every object $b$ of $\gext E$, every
+  morphism $f\colon b\to\incl(\D{\dim a})$ and every $x\in X(b)$ with
+  $\modcarries f{\beta_a}x$. This is the second statement of
+  Lemma~\ref{lem:formal-cell-restrict}, since $j(x)=[x]$.
+\end{proof}
+
+\begin{definition}[Morphisms out of the presheaf with formal cells]
+  \label{def:formal-cell-desc}
+  \lean{HomotopyHypothesis.Model.formalCellDescFun,
+    HomotopyHypothesis.Model.formalCellDesc}
+  \leanok
+  \uses{def:formal-cell-presheaf, def:presheaf-hom, def:presheaf-cell,
+    def:presheaf-bdry-of, def:presheaf-bdry-map}
+  Let $X$ and $W$ be presheaves on $\gext E$, $K$ cell data on $X$ with set
+  $A$, dimensions $\dim a$ and boundary data $\beta_a$, $g\colon X\to W$ a
+  morphism of presheaves, and $(z_a)_{a\in A}$ a family of cells
+  $z_a\in\modcell W{\dim a}$ with $\modbdry z_a=g(\beta_a)$ for every
+  $a\in A$. The morphism of presheaves $h\colon\modfcpsh XK\to W$
+  \emph{given by $g$ and $(z_a)_{a\in A}$} has the components
+  \[
+    h([x])=g(x),\qquad h([(a,f)])=\modres f{z_a},
+  \]
+  for every object $b$ of $\gext E$, every $x\in X(b)$, every $a\in A$ and
+  every morphism $f\colon b\to\incl(\D{\dim a})$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:bdry-carries-cell, def:presheaf-hom, def:presheaf}
+  \leanok
+  The values on representatives respect the generating identifications:
+  if $\modcarries f{\beta_a}x$, then $\modres f{z_a}=g(x)$ by part~(1) of
+  Lemma~\ref{lem:bdry-carries-cell}, applied to $g$, $\beta_a$ and the cell
+  $z_a$, whose boundary is $g(\beta_a)$. So $h$ is well defined on classes.
+  It is natural: for a morphism $g'\colon b'\to b$, at a class $[x]$ this is
+  the naturality of $g$ (Definition~\ref{def:presheaf-hom}), and at a class
+  $[(a,f)]$ it is $\modres{(f\circ g')}{z_a}=\modres{g'}{(\modres f{z_a})}$,
+  the functoriality of $W$ (Definition~\ref{def:presheaf}).
+\end{proof}
+
+\begin{lemma}[The universal property of the presheaf with formal cells]
+  \label{lem:formal-cell-desc}
+  \lean{HomotopyHypothesis.Model.formalCellDesc_base,
+    HomotopyHypothesis.Model.formalCellDesc_formalCell,
+    HomotopyHypothesis.Model.formalCellPresheaf_hom_ext}
+  \leanok
+  \uses{def:formal-cell-desc, def:formal-cell-presheaf-maps}
+  Let $X$ and $W$ be presheaves on $\gext E$ and $K$ cell data on $X$, with
+  set $A$, dimensions $\dim a$ and boundary data $\beta_a$.
+  \begin{enumerate}
+    \item[(1)] Let $g\colon X\to W$ be a morphism of presheaves,
+      $(z_a)_{a\in A}$ a family of cells $z_a\in\modcell W{\dim a}$ with
+      $\modbdry z_a=g(\beta_a)$ for every $a\in A$, and
+      $h\colon\modfcpsh XK\to W$ the morphism given by $g$ and
+      $(z_a)_{a\in A}$ (Definition~\ref{def:formal-cell-desc}). Then the
+      composite of $h$ with the canonical morphism $X\to\modfcpsh XK$ is $g$,
+      and $h(\modfccell a)=z_a$ for every $a\in A$.
+    \item[(2)] Let $h_1,h_2\colon\modfcpsh XK\to W$ be morphisms of presheaves
+      whose composites with the canonical morphism $X\to\modfcpsh XK$ are
+      equal and such that $h_1(\modfccell a)=h_2(\modfccell a)$ for every
+      $a\in A$. Then $h_1=h_2$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{def:formal-cell-desc, def:presheaf, lem:presheaf-hom-ext,
+    lem:formal-cell-restrict, def:presheaf-hom}
+  \leanok
+  Part~(1). The composite sends $x$ to $h([x])=g(x)$, and
+  $h(\modfccell a)=h([(a,\id)])=\modres{\id}{z_a}=z_a$, by
+  Definition~\ref{def:formal-cell-desc} and the identity law of the presheaf
+  $W$ (Definition~\ref{def:presheaf}).
+
+  Part~(2). By Lemma~\ref{lem:presheaf-hom-ext} it suffices to show
+  $h_1(r)=h_2(r)$ for every object $b$ of $\gext E$ and every
+  $r\in\modfcpsh XK(b)$, and $r$ is a class $[x]$ with $x\in X(b)$ or a class
+  $[(a,f)]$. At $[x]$ the two values agree by the hypothesis on the
+  composites. At $[(a,f)]$, which is $\modres f{\modfccell a}$ by
+  Lemma~\ref{lem:formal-cell-restrict}, the naturality of $h_1$ and $h_2$
+  (Definition~\ref{def:presheaf-hom}) gives
+  \[
+    h_1\bigl(\modres f{\modfccell a}\bigr)=\modres f{h_1(\modfccell a)}
+      =\modres f{h_2(\modfccell a)}=h_2\bigl(\modres f{\modfccell a}\bigr).
+  \]
+\end{proof}
+
+\begin{remark}
+  \label{rem:formal-cell-presheaf}
+  Lemma~\ref{lem:formal-cell-desc} says that a morphism of presheaves out of
+  $\modfcpsh XK$ is the same as a morphism of presheaves $g$ out of $X$
+  together with a cell of boundary $g(\beta_a)$ in the target for every
+  $a\in A$. This is condition~(2) of Definition~\ref{def:is-attachment}, with
+  every presheaf on $\gext E$ as a target in place of the models. The presheaf
+  $\modfcpsh XK$ is auxiliary: it is not shown to be a model, even when $X$
+  is one, and it serves only to construct the attachment. For a model $X$,
+  the attachment of the cells of $K$ to $X$ is the reflection of
+  $\modfcpsh XK$ into models (Definition~\ref{def:attach-model} and
+  Theorem~\ref{thm:attachment-exists}). The proof of
+  Theorem~\ref{thm:attachment-exists} uses $\modfcpsh XK$ only through the
+  restrictions of its formal cells (Lemma~\ref{lem:formal-cell-restrict}) and
+  its universal property among presheaves
+  (Lemma~\ref{lem:formal-cell-desc}).
+\end{remark}
+
+\begin{definition}[The model obtained by attaching cells]
+  \label{def:attach-model}
+  \lean{HomotopyHypothesis.Model.attachModel,
+    HomotopyHypothesis.Model.attachIncl,
+    HomotopyHypothesis.Model.attachCell}
+  \leanok
+  \uses{def:model-cat, def:cell-data, def:refl-model,
+    def:formal-cell-presheaf-maps, def:presheaf-cell}
+  Let $X$ be a model of $\gext E$ and $K$ cell data on $X$, with set $A$ and
+  dimensions $\dim a$. The model $\modattach XK$ \emph{obtained from $X$ by
+  attaching the cells of $K$} is the reflection
+  $\modrefl{(\modfcpsh XK)}$ of the presheaf $\modfcpsh XK$ into models
+  (Definition~\ref{def:refl-model}). The morphism of models
+  $i_K\colon X\to\modattach XK$ is the composite of the canonical morphism
+  $X\to\modfcpsh XK$ with the unit
+  $\reflunit{\modfcpsh XK}\colon\modfcpsh XK\to\modattach XK$, so that
+  $i_K(x)=\reflunit{\modfcpsh XK}([x])$. For $a\in A$, the \emph{attached
+  cell} of index $a$ is the $(\dim a)$-cell
+  $c_a=\reflunit{\modfcpsh XK}(\modfccell a)$ of $\modattach XK$.
+\end{definition}
+
+\begin{theorem}[Cells can be attached to every model]
+  \label{thm:attachment-exists}
+  \lean{HomotopyHypothesis.Model.isAttachment_attachIncl,
+    HomotopyHypothesis.Model.exists_attachment}
+  \leanok
+  \uses{def:globular-extension, def:model-cat, def:cell-data,
+    def:attach-model, def:is-attachment, def:presheaf-cell}
+  Let $\gext E$ be a globular extension, $X$ a model of $\gext E$ and $K$ cell
+  data on $X$, with set $A$ and dimensions $\dim a$. Then the morphism of
+  models $i_K\colon X\to\modattach XK$ attaches the cells $(c_a)_{a\in A}$ to
+  $X$ along $K$. In particular there are a model $X'$ of $\gext E$, a
+  morphism of models $i\colon X\to X'$ and cells $c'_a\in\modcell{X'}{\dim a}$
+  for $a\in A$ such that $i$ attaches the cells $(c'_a)_{a\in A}$ to $X$ along
+  $K$.
+\end{theorem}
+
+\begin{proof}
+  \uses{thm:reflection, def:is-attachment, lem:bdry-carries-cell,
+    lem:formal-cell-restrict, def:formal-cell-desc, def:reflection-lift,
+    lem:reflection-lift, lem:formal-cell-desc}
+  \leanok
+  Write $\beta_a$ for the boundary data of $K$ and $\eta$ for the unit
+  $\reflunit{\modfcpsh XK}$. By Theorem~\ref{thm:reflection}, $\eta$ exhibits
+  $\modattach XK$ as a reflection of $\modfcpsh XK$ into models. The two
+  conditions of Definition~\ref{def:is-attachment} are checked in turn.
+
+  Condition~(1). Let $a\in A$. By part~(2) of
+  Lemma~\ref{lem:bdry-carries-cell}, applied to the morphism $i_K$, the
+  boundary datum $\beta_a$ and the cell $c_a$, it suffices to show that
+  $\modres f{c_a}=i_K(x)$ whenever $\modcarries f{\beta_a}x$. For such $f$
+  and $x$, the naturality of $\eta$ and Lemma~\ref{lem:formal-cell-restrict}
+  give
+  $\modres f{c_a}=\eta(\modres f{\modfccell a})=\eta([x])=i_K(x)$.
+
+  Condition~(2), existence. Let $Y$ be a model of $\gext E$,
+  $g\colon X\to Y$ a morphism of models and $(z_a)_{a\in A}$ a family of
+  cells $z_a\in\modcell Y{\dim a}$ with $\modbdry z_a=g(\beta_a)$ for every
+  $a\in A$. Let $h\colon\modfcpsh XK\to Y$ be the morphism given by $g$ and
+  $(z_a)_{a\in A}$ (Definition~\ref{def:formal-cell-desc}), and let
+  $g'=\modlift h\colon\modattach XK\to Y$ be its factorization through $\eta$
+  (Definition~\ref{def:reflection-lift}), so that $g'\circ\eta=h$ by part~(1)
+  of Lemma~\ref{lem:reflection-lift}. Then $g'\circ i_K$ is the composite of
+  $h$ with the canonical morphism, which is $g$, and
+  $g'(c_a)=h(\modfccell a)=z_a$, both by part~(1) of
+  Lemma~\ref{lem:formal-cell-desc}.
+
+  Condition~(2), uniqueness. Let $g''\colon\modattach XK\to Y$ be a morphism
+  of models with $g''\circ i_K=g$ and $g''(c_a)=z_a$ for every $a\in A$. The
+  morphisms $g''\circ\eta$ and $h$ out of $\modfcpsh XK$ have the same
+  composite $g$ with the canonical morphism and the same value $z_a$ at every
+  formal cell $\modfccell a$, so $g''\circ\eta=h$ by part~(2) of
+  Lemma~\ref{lem:formal-cell-desc}. Hence $g''=\modlift h=g'$ by part~(2) of
+  Lemma~\ref{lem:reflection-lift}.
+
+  The second statement follows with $X'=\modattach XK$, $i=i_K$ and
+  $c'_a=c_a$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:attach-model-unique}
+  By Lemma~\ref{lem:attachment-unique}, the attachment of
+  Theorem~\ref{thm:attachment-exists} is determined up to a unique
+  isomorphism: if a morphism of models $i\colon X\to X'$ attaches cells
+  $(c'_a)_{a\in A}$ to $X$ along $K$, there is exactly one isomorphism of
+  models $e\colon\modattach XK\to X'$ with $e\circ i_K=i$ and $e(c_a)=c'_a$
+  for every $a\in A$.
+\end{remark}
+
+\begin{definition}[Two cells along one boundary datum]
+  \label{def:cell-data-pair}
+  \lean{HomotopyHypothesis.Model.CellData.pair}
+  \leanok
+  \uses{def:cell-data, def:globe-morphisms}
+  Let $X$ be a presheaf on $\gext E$, $n\ge0$ and $u\in\Bd Xn$. The cell data
+  $\modpair u$ on $X$ have as set the two labels $\{\sigmaf,\tauf\}$
+  (Definition~\ref{def:globe-morphisms}), the dimension $n$ at both labels,
+  and the boundary datum $u$ at both labels.
+\end{definition}
+
+\begin{definition}[The boundary models]
+  \label{def:boundary-model-construction}
+  \lean{HomotopyHypothesis.Model.bdryModelData,
+    HomotopyHypothesis.Model.bdryModel,
+    HomotopyHypothesis.Model.bdryModelBdry}
+  \leanok
+  \uses{def:empty-model, def:presheaf-bdry, def:cell-data-pair,
+    def:attach-model}
+  The models $\modbdmodel n$ of $\gext E$ and the boundary data
+  $\modbdu n\in\Bd{(\modbdmodel n)}n$, for $n\ge0$, are defined by recursion
+  on $n$. For $n=0$, $\modbdmodel 0=\modempty$ is the empty model and
+  $\modbdu 0=\modbdzero$. For $n\ge0$,
+  \[
+    \modbdmodel{n+1}=\modattach{\modbdmodel n}{\modpair{\modbdu n}}
+  \]
+  is the model obtained from $\modbdmodel n$ by attaching the cells of
+  $\modpair{\modbdu n}$ (Definition~\ref{def:attach-model}), whose two
+  attached cells $c_\sigmaf$ and $c_\tauf$ are $n$-cells, and
+  \[
+    \modbdu{n+1}=(c_\sigmaf,c_\tauf)\in\modPar{\modbdmodel{n+1}}n
+      =\Bd{(\modbdmodel{n+1})}{n+1}.
+  \]
+\end{definition}
+
+\begin{proof}
+  \uses{def:attach-model, thm:attachment-exists, def:is-attachment,
+    lem:presheaf-parallel-bdry}
+  \leanok
+  The pair $(c_\sigmaf,c_\tauf)$ is parallel. Let
+  $i\colon\modbdmodel n\to\modbdmodel{n+1}$ be the morphism of
+  Definition~\ref{def:attach-model}. By Theorem~\ref{thm:attachment-exists},
+  $i$ attaches $c_\sigmaf$ and $c_\tauf$ to $\modbdmodel n$ along
+  $\modpair{\modbdu n}$, so condition~(1) of
+  Definition~\ref{def:is-attachment} gives
+  $\modbdry c_\sigmaf=i(\modbdu n)=\modbdry c_\tauf$. Cells with equal
+  boundaries are parallel (Lemma~\ref{lem:presheaf-parallel-bdry}).
+\end{proof}
+
+\begin{theorem}[Boundary models exist]
+  \label{thm:boundary-model-exists}
+  \lean{HomotopyHypothesis.Model.isBoundaryModel_bdryModel,
+    HomotopyHypothesis.Model.exists_boundaryModel}
+  \leanok
+  \uses{def:globular-extension, def:boundary-model-construction,
+    def:boundary-model}
+  Let $\gext E$ be a globular extension and $n\ge0$. Then
+  $(\modbdmodel n,\modbdu n)$ is a boundary model of dimension $n$. In
+  particular there are a model $S$ of $\gext E$ and a boundary datum
+  $u\in\Bd Sn$ such that $(S,u)$ is a boundary model of dimension $n$.
+\end{theorem}
+
+\begin{proof}
+  \uses{lem:empty-presheaf-initial, def:model-cat,
+    def:boundary-model-construction, thm:attachment-exists,
+    lem:presheaf-parallel-bdry, def:is-attachment,
+    lem:presheaf-bdry-map-comp, lem:presheaf-bdry-of-map}
+  \leanok
+  By induction on $n$. Let $Y$ be a model of $\gext E$.
+
+  For $n=0$, the only boundary datum of dimension~$0$ is $\modbdzero$, and
+  every morphism carries $\modbdzero$ to $\modbdzero$, so the claim is that
+  there is exactly one morphism of models $\modempty\to Y$. This is
+  Lemma~\ref{lem:empty-presheaf-initial} for the underlying presheaf of $Y$,
+  a morphism of models being a morphism of presheaves
+  (Definition~\ref{def:model-cat}).
+
+  For the step from $n$ to $n+1$, let
+  $i\colon\modbdmodel n\to\modbdmodel{n+1}$ be the morphism and
+  $c_\sigmaf,c_\tauf$ the attached cells of
+  Definition~\ref{def:boundary-model-construction}; by
+  Theorem~\ref{thm:attachment-exists}, $i$ attaches $c_\sigmaf$ and
+  $c_\tauf$ to $\modbdmodel n$ along $\modpair{\modbdu n}$. Let
+  $\beta=(s,t)\in\Bd Y{n+1}$, a parallel pair of $n$-cells of $Y$.
+
+  Step~1. By the induction hypothesis, applied to $\modbdry s\in\Bd Yn$,
+  there is exactly one morphism $g_0\colon\modbdmodel n\to Y$ with
+  $g_0(\modbdu n)=\modbdry s$. Since $s\modpar t$, also
+  $\modbdry t=\modbdry s$ (Lemma~\ref{lem:presheaf-parallel-bdry}), so both
+  $s$ and $t$ have boundary $g_0(\modbdu n)$.
+
+  Step~2. Condition~(2) of Definition~\ref{def:is-attachment}, applied to
+  $g_0$ and to the cells $z_\sigmaf=s$ and $z_\tauf=t$, gives exactly one
+  morphism $g\colon\modbdmodel{n+1}\to Y$ with $g\circ i=g_0$,
+  $g(c_\sigmaf)=s$ and $g(c_\tauf)=t$. Then
+  $g(\modbdu{n+1})=(g(c_\sigmaf),g(c_\tauf))=\beta$.
+
+  Step~3. Let $g'\colon\modbdmodel{n+1}\to Y$ be a morphism with
+  $g'(\modbdu{n+1})=\beta$, that is, with $g'(c_\sigmaf)=s$ and
+  $g'(c_\tauf)=t$. Then
+  \[
+    (g'\circ i)(\modbdu n)=g'\bigl(i(\modbdu n)\bigr)
+      =g'(\modbdry c_\sigmaf)=\modbdry\bigl(g'(c_\sigmaf)\bigr)=\modbdry s,
+  \]
+  by Lemma~\ref{lem:presheaf-bdry-map-comp}, condition~(1) of
+  Definition~\ref{def:is-attachment} and
+  Lemma~\ref{lem:presheaf-bdry-of-map}. So $g'\circ i=g_0$ by the uniqueness
+  in Step~1, and then $g'=g$ by the uniqueness in Step~2.
+
+  The second statement follows with $S=\modbdmodel n$ and $u=\modbdu n$.
+\end{proof}
+
+The construction presents each boundary model as a cell complex.
+
+\begin{lemma}[The boundary models are cell complexes]
+  \label{lem:boundary-model-complex}
+  \lean{HomotopyHypothesis.Model.exists_bdryModelPres}
+  \leanok
+  \uses{def:boundary-model-construction, def:attach-model, def:cell-data-pair,
+    def:chain-composite, def:rel-cell-complex, def:attaches-exactly, def:presheaf-cell}
+  Let $\gext E$ be a globular extension and $n\ge0$. For $k\ge0$ let
+  $e_k\colon\modbdmodel k\to\modbdmodel{k+1}$ be the morphism of
+  Definition~\ref{def:attach-model} that attaches the cells of $\modpair{\modbdu k}$, and
+  $c^k_\sigmaf,c^k_\tauf$ the two attached $k$-cells of $\modbdmodel{k+1}$
+  (Definition~\ref{def:boundary-model-construction}); for $k\le m$ let
+  $\chcomp ekm\colon\modbdmodel k\to\modbdmodel m$ be the composite of $e_k,\dots,e_{m-1}$
+  (Definition~\ref{def:chain-composite}). Then the morphism
+  $\chcomp e0n\colon\modempty\to\modbdmodel n$ out of the empty model $\modbdmodel 0$ has a
+  presentation as a relative cell complex
+  (Definition~\ref{def:rel-cell-complex}) that attaches exactly
+  (Definition~\ref{def:attaches-exactly}) the cells
+  \[
+    \bigl(k,\chcomp e{k+1}n(c^k_\varepsilon)\bigr)\in\modcells{\modbdmodel n},
+  \]
+  indexed by the pairs $(k,\varepsilon)$ of a natural number $k<n$ and a label
+  $\varepsilon\in\{\sigmaf,\tauf\}$, with the stage clause of $(k,\varepsilon)$ that holds at $m$
+  if and only if $m=k$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:attachment-exists, lem:chain-composite, lem:chain-colimit-eventually-iso,
+    lem:chain-of-steps}
+  The presentation is the construction followed by identities. Write $m\wedge n$ for the smaller of
+  $m$ and $n$. Its stage $m$ is $\modbdmodel{m\wedge n}$, and its step $m$ is the composite
+  $\chcomp e{m\wedge n}{(m+1)\wedge n}$. At a step $m<n$ the cell data are
+  $\modpair{\modbdu m}$, with the cells $c^m_\sigmaf$ and $c^m_\tauf$; at a step $m\ge n$ they
+  are empty.
+
+  Step 1 (the steps attach the cells). For $m<n$ the step is $e_m$, which attaches $c^m_\sigmaf$
+  and $c^m_\tauf$ along $\modpair{\modbdu m}$ (Theorem~\ref{thm:attachment-exists}); the composites
+  $\chcomp emm$ and $\chcomp e{m+1}{m+1}$ through which the cell data and the cells are read are
+  identities, and $\chcomp e m{m+1}=e_m$ (Lemma~\ref{lem:chain-composite}). For $m\ge n$ the step
+  is $\chcomp enn=\id$, which attaches the empty family of cells: a morphism out of its target is
+  the morphism out of its source.
+
+  Step 2 (the colimit). The legs are $\lambda_m=\chcomp e{m\wedge n}n$; they form a cocone by
+  Lemma~\ref{lem:chain-composite}. The leg $\lambda_n=\chcomp enn$ is the identity, and every step
+  $m\ge n$ is $\chcomp enn=\id$, its own section. So the legs form a colimit cocone of the stages and
+  steps by Lemma~\ref{lem:chain-colimit-eventually-iso} with $N=n$, hence a colimit of the chain
+  they define (Lemma~\ref{lem:chain-of-steps}), and its leg at $0$ is $\chcomp e0n$.
+
+  Step 3 (the attached cells). The indices of the presentation are the pairs $(m,\varepsilon)$ with
+  $m<n$, since the steps $m\ge n$ attach no cell. The index $(m,\varepsilon)$ has the attached cell
+  $\lambda_{m+1}(c^m_\varepsilon)=\chcomp e{m+1}n(c^m_\varepsilon)$, of dimension $m$, attached at
+  step $m$.
+\end{proof}
+
+\begin{remark}
+  \label{rem:boundary-model-construction-pushout}
+  Let $n\ge0$ and let $j\colon\modbdmodel n\to\Dm n$ be the boundary
+  inclusion of $(\modbdmodel n,\modbdu n)$
+  (Definition~\ref{def:boundary-inclusion}). Apply
+  Remark~\ref{rem:model-attachment-pushout} to the attachment of the cells of
+  $\modpair{\modbdu n}$ to $\modbdmodel n$, with the boundary model
+  $(\modbdmodel n,\modbdu n)$ at both labels: both morphisms $h_a$ are the
+  identity of $\modbdmodel n$, since the identity carries $\modbdu n$ to
+  $\modbdu n$. So $\modbdmodel{n+1}$, with the two morphisms
+  $\Dm n\to\modbdmodel{n+1}$ naming $c_\sigmaf$ and $c_\tauf$, is a pushout of
+  $j$ along $j$: two copies of the $n$-globe model glued along their
+  boundary, which is the usual description of the boundary of the
+  $(n+1)$-globe. This is Lemma~\ref{lem:boundary-model-pushout} of
+  Chapter~\ref{ch:weakequiv}, stated there for every boundary model of
+  dimension $n+1$.
+\end{remark}

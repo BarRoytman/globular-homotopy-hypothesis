@@ -1,0 +1,172 @@
+% Lean: HomotopyHypothesis/ModelCategories/ModelStructure.lean.
+% Hypothesis ledger: blueprint/ledger/modelcategories-definitions.md.
+\section{Model structures}
+\label{sec:modelcategories-definitions}
+
+Throughout this chapter $\cat M$ is a category (Definition~\ref{def:category}). A \emph{class of
+morphisms} of $\cat M$ is a property of morphisms of $\cat M$; for classes $K$ and $K'$,
+$K\cap K'$ is the class of the morphisms in both. The notions of
+Chapter~\ref{ch:lifting} are used throughout: squares and lifts
+(Section~\ref{sec:lifting-properties}), the classes $\Inj A$, $\Llp{\Inj A}$ and $\Cof A$ of a
+family $A$ of morphisms (Definitions~\ref{def:injective} and~\ref{def:generated-cofibration}), and
+functorial factorizations (Definition~\ref{def:functorial-factorization}).
+
+\begin{definition}[Two-out-of-three]
+  \label{def:two-out-of-three}
+  \lean{HomotopyHypothesis.CategoryTheory.SatisfiesTwoOutOfThree}
+  \leanok
+  \uses{def:category}
+  A class $W$ of morphisms of $\cat M$ \emph{satisfies two-out-of-three} if for all morphisms
+  $f\colon X\to Y$ and $g\colon Y\to Z$ of $\cat M$ the following hold.
+  \begin{enumerate}
+    \item[(1)] If $f\in W$ and $g\in W$, then $g\circ f\in W$.
+    \item[(2)] If $g\circ f\in W$ and $g\in W$, then $f\in W$.
+    \item[(3)] If $g\circ f\in W$ and $f\in W$, then $g\in W$.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Classes closed under retracts]
+  \label{def:retract-closed}
+  \lean{HomotopyHypothesis.CategoryTheory.IsClosedUnderRetracts}
+  \leanok
+  \uses{def:morphism-retract}
+  A class $K$ of morphisms of $\cat M$ is \emph{closed under retracts} if every retract
+  (Definition~\ref{def:morphism-retract}) of a morphism of $K$ lies in $K$.
+\end{definition}
+
+\begin{definition}[Model structure]
+  \label{def:model-structure}
+  \lean{HomotopyHypothesis.CategoryTheory.ModelStructure}
+  \leanok
+  \uses{def:two-out-of-three, def:retract-closed, def:lifting-property}
+  A \emph{model structure} on $\cat M$ is a triple $(W,\mCof,\mFib)$ of classes of morphisms of
+  $\cat M$, whose members are called \emph{weak equivalences}, \emph{cofibrations} and
+  \emph{fibrations}, such that the following hold.
+  \begin{enumerate}
+    \item[(MS1)] $W$ satisfies two-out-of-three (Definition~\ref{def:two-out-of-three}).
+    \item[(MS2)] $W$, $\mCof$ and $\mFib$ are closed under retracts
+      (Definition~\ref{def:retract-closed}).
+    \item[(MS3)] Every morphism of $\mCof\cap W$ has the left lifting property
+      (Definition~\ref{def:lifting-property}) against every morphism of $\mFib$, and every
+      morphism of $\mCof$ has the left lifting property against every morphism of $\mFib\cap W$.
+    \item[(MS4)] Every morphism $f$ of $\cat M$ factors as $f=p\circ j$ with $j\in\mCof\cap W$ and
+      $p\in\mFib$, and as $f=p\circ j$ with $j\in\mCof$ and $p\in\mFib\cap W$.
+  \end{enumerate}
+  The morphisms of $\mCof\cap W$ are called \emph{trivial cofibrations}, and those of
+  $\mFib\cap W$ \emph{trivial fibrations}.
+\end{definition}
+
+\begin{remark}[Model categories]
+  \label{rem:model-category}
+  Condition~(MS4) asserts that the factorizations exist; they are not part of the structure, as in
+  Quillen's factorization axiom \cite[Chapter~I, Section~1]{quillen1967}. Hovey
+  \cite[Definition~1.1.3]{hovey} builds two functorial factorizations into a model
+  structure; his notion is the model structure with functorial factorizations of
+  Definition~\ref{def:model-structure-functorial} below, which is the form the main theorem of
+  Chapter~\ref{ch:modelstructure} proves. Limits and colimits are not part of the structure either.
+  Quillen asks a model category for finite limits and colimits, and Hovey
+  \cite[Definition~1.1.4]{hovey} defines a model category as a complete and cocomplete
+  category (Definition~\ref{def:complete-cocomplete}) with a model structure in his sense. The
+  recognition theorem (Theorem~\ref{thm:recognition}) asks for functorial cell factorizations, not
+  for limits and colimits; the small object argument
+  (Theorem~\ref{thm:functorial-small-object-argument}) provides them from attachments and colimits
+  of cell chains only. So a model structure is defined on any category, and completeness and
+  cocompleteness are stated separately where they hold.
+\end{remark}
+
+\begin{definition}[Model structure with functorial factorizations]
+  \label{def:model-structure-functorial}
+  \lean{HomotopyHypothesis.CategoryTheory.FunctorialModelStructure}
+  \leanok
+  \uses{def:model-structure, def:functorial-factorization}
+  A \emph{model structure with functorial factorizations} on $\cat M$ is a model structure
+  $(W,\mCof,\mFib)$ on $\cat M$ together with two functorial factorizations $\Phi_1$ and $\Phi_2$ of
+  $\cat M$ (Definition~\ref{def:functorial-factorization}) such that for every morphism $f$ of
+  $\cat M$
+  \[
+    \ffL{\Phi_1}f\in\mCof\cap W,\qquad\ffR{\Phi_1}f\in\mFib,\qquad
+    \ffL{\Phi_2}f\in\mCof,\qquad\ffR{\Phi_2}f\in\mFib\cap W .
+  \]
+\end{definition}
+
+\begin{definition}[Cofibrantly generated model structure]
+  \label{def:cofibrantly-generated}
+  \lean{HomotopyHypothesis.CategoryTheory.ModelStructure.IsCofibrantlyGenerated}
+  \leanok
+  \uses{def:model-structure, def:morphism-family, def:generated-cofibration, def:injective}
+  Let $I$ and $J$ be families of morphisms of $\cat M$ (Definition~\ref{def:morphism-family}). A
+  model structure $(W,\mCof,\mFib)$ on $\cat M$ is \emph{cofibrantly generated} by $I$ and $J$ if
+  \[
+    \mCof=\Cof I,\qquad\mFib=\Inj J,\qquad\mCof\cap W=\Cof J,\qquad\mFib\cap W=\Inj I .
+  \]
+\end{definition}
+
+\begin{remark}[Comparison with Hovey]
+  \label{rem:cofibrantly-generated}
+  Hovey~\cite[Definition~2.1.17]{hovey} calls a model category cofibrantly generated
+  by sets $I$ and $J$ if the sources of the members of $I$ and of $J$ are small relative to the
+  transfinite relative cell complexes of $I$, respectively of $J$, and if $\mFib=\Inj J$ and
+  $\mFib\cap W=\Inj I$. The two equations for the cofibrations are then a proposition (Hovey,
+  Proposition~2.1.18), in which the cofibrations generated by $I$ and by $J$ are the classes
+  $\Llp{\Inj I}$ and $\Llp{\Inj J}$. Definition~\ref{def:cofibrantly-generated} has no smallness
+  clause, builds $\Cof I$ and $\Cof J$ from relative cell complexes indexed by the natural numbers,
+  and asks for all four equations. When $I$ and $J$ have cell factorizations
+  (Definition~\ref{def:cell-factorizations}), as the small object argument provides them
+  (Theorem~\ref{thm:small-object-argument}), $\Cof I=\Llp{\Inj I}$ and $\Cof J=\Llp{\Inj J}$
+  (Corollary~\ref{cor:cofibration-eq-llp}), the classes of Hovey's proposition.
+\end{remark}
+
+\begin{definition}[Finitely combinatorial model structure]
+  \label{def:finitely-combinatorial}
+  \lean{HomotopyHypothesis.CategoryTheory.ModelStructure.IsFinitelyCombinatorial}
+  \leanok
+  \uses{def:cofibrantly-generated, def:locally-finitely-presentable, def:finitely-presentable}
+  A model structure on $\cat M$ is \emph{finitely combinatorial} if $\cat M$ is locally finitely
+  presentable (Definition~\ref{def:locally-finitely-presentable}) and the model structure is
+  cofibrantly generated by two families $I=(I_\lambda\colon P_\lambda\to Q_\lambda)_{\lambda\in\Lambda}$
+  and $J=(J_\kappa\colon P'_\kappa\to Q'_\kappa)_{\kappa\in K}$ of morphisms of $\cat M$ whose sources
+  $P_\lambda$, $P'_\kappa$ and targets $Q_\lambda$, $Q'_\kappa$ are finitely presentable
+  (Definition~\ref{def:finitely-presentable}).
+\end{definition}
+
+\begin{remark}[Combinatorial model structures]
+  \label{rem:finitely-combinatorial}
+  A combinatorial model structure in the sense of J.~Smith is a cofibrantly generated model
+  structure on a locally presentable category; a finitely combinatorial one is the case of the
+  cardinal $\omega$, with generating families indexed by sets and with finitely presentable sources
+  and targets. The blueprint has no theory of cardinals and uses only this case.
+\end{remark}
+
+\begin{definition}[Fibrant and cofibrant objects]
+  \label{def:fibrant-object}
+  \lean{HomotopyHypothesis.CategoryTheory.ModelStructure.IsFibrant,
+    HomotopyHypothesis.CategoryTheory.ModelStructure.IsCofibrant}
+  \leanok
+  \uses{def:model-structure, def:terminal-object, def:initial-object}
+  Let $(W,\mCof,\mFib)$ be a model structure on $\cat M$, and let $X$ be an object of $\cat M$.
+  \begin{enumerate}
+    \item[(1)] Let $T$ be a terminal object of $\cat M$ (Definition~\ref{def:terminal-object}). The
+      object $X$ is \emph{fibrant} if the morphism $X\to T$ is a fibration.
+    \item[(2)] Let $Z$ be an initial object of $\cat M$ (Definition~\ref{def:initial-object}). The
+      object $X$ is \emph{cofibrant} if the morphism $Z\to X$ is a cofibration.
+  \end{enumerate}
+\end{definition}
+
+\begin{definition}[Proper model structures]
+  \label{def:proper}
+  \lean{HomotopyHypothesis.CategoryTheory.ModelStructure.IsLeftProper,
+    HomotopyHypothesis.CategoryTheory.ModelStructure.IsRightProper}
+  \leanok
+  \uses{def:model-structure, def:pushout, def:pullback}
+  Let $(W,\mCof,\mFib)$ be a model structure on $\cat M$.
+  \begin{enumerate}
+    \item[(1)] It is \emph{left proper} if for every cofibration $i\colon X\to X'$, every weak
+      equivalence $f\colon X\to Y$ and every pushout $Y'$ of $i$ and $f$
+      (Definition~\ref{def:pushout}), with morphisms $f'\colon X'\to Y'$ and $i'\colon Y\to Y'$,
+      the morphism $f'$ is a weak equivalence.
+    \item[(2)] It is \emph{right proper} if for every fibration $p\colon E\to Y$, every weak
+      equivalence $f\colon X\to Y$ and every pullback $P$ of $p$ and $f$
+      (Definition~\ref{def:pullback}), with morphisms $f'\colon P\to E$ and $p'\colon P\to X$, the
+      morphism $f'$ is a weak equivalence.
+  \end{enumerate}
+\end{definition}

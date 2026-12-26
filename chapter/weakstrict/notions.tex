@@ -1,0 +1,386 @@
+% Lean: HomotopyHypothesis/WeakStrict/Notions.lean, WeakUnique.lean, WeakIso.lean, Main.lean.
+\section{The weak notions}
+\label{sec:weak-notions}
+
+This section defines the weak forms of the notions of Chapter~\ref{ch:cellular}. They are stated
+in the category $\ExtUp$ of globular extensions up to two-cells (Definition~\ref{def:ext-up-to}),
+and they hold up to two-cells where the strict notions hold on the nose. A morphism adjoins the
+fillers of filler data up to two-cells if it has the universal property of
+Definition~\ref{def:is-filling-by} with the equations replaced by a two-cell that carries the
+fillers, and with uniqueness up to two-cells (Definitions~\ref{def:carries-fillers}
+and~\ref{def:weak-filling}). A weak colimit is a colimit of a chain in $\ExtUp$
+(Definition~\ref{def:weak-colimit}). The weakly relative cellular morphisms of $\ExtUp$ are the
+legs out of the first object of weak colimits of chains whose steps are classes of weak filling
+extensions (Definition~\ref{def:weakly-rel-cellular}), and the weakly cellular globular
+extensions receive one from a globular completion (Definition~\ref{def:weakly-cellular}). The
+definitions assume nothing of the source of a morphism (Remark~\ref{rem:weak-filling-tabular}).
+The section proves that two weak filling extensions of the same parallel pairs are equivalent up
+to two-cells, compatibly with the morphisms out of the source
+(Lemma~\ref{lem:weak-filling-unique}); that a weak filling extension precomposed with an
+equivalence of globular extensions is again one (Lemma~\ref{lem:weak-filling-precomp}); that the
+weakly relative cellular morphisms are stable under composition with isomorphisms of $\ExtUp$ on
+either side (Lemma~\ref{lem:weakly-rel-cellular-iso}); and that whether a globular extension is
+weakly cellular does not depend on the globular completion
+(Proposition~\ref{prop:weakly-cellular-any-completion}).
+
+\begin{definition}[Two-cells carrying fillers]
+  \label{def:carries-fillers}
+  \lean{HomotopyHypothesis.Globular.CarriesFillers}
+  \leanok
+  \uses{def:filler-data, def:filler-family, def:two-cell, def:image-cell, def:ext-cat}
+  Let $F \colon \gext{E} \to \gext{E}'$ and $G \colon \gext{E} \to \gext{D}$ be morphisms of
+  globular extensions, let $K = (I, p, h) \in \Fill(F)$, where $p_i$ is a parallel pair of
+  $\gext{E}$ of dimension $n_i$ at the object $Z_i$, and let $k$ be a family of fillers for $K$
+  along $G$. Let $U \colon \gext{E}' \to \gext{D}$ be a morphism of globular extensions and
+  $\alpha \colon U \circ F \natto G$ a two-cell. The two-cell $\alpha$ \emph{carries the fillers
+  of $K$ to $k$} if
+  \[
+    \alpha_{Z_i} \circ U(h_i) = k_i
+  \]
+  for every $i \in I$. Here $U(h_i)$ is the image cell of $h_i$, an $(n_i+1)$-cell of $\gext{D}$
+  at $U(F(Z_i))$, and both sides are $(n_i+1)$-cells of $\gext{D}$ at $G(Z_i)$.
+\end{definition}
+
+\begin{definition}[Adjoining fillers up to two-cells]
+  \label{def:weak-filling}
+  \lean{HomotopyHypothesis.Globular.IsWeakFillingBy}
+  \leanok
+  \uses{def:carries-fillers, def:filler-data, def:filler-family, def:two-cell, def:joined,
+    def:ext-cat}
+  Let $F \colon \gext{E} \to \gext{E}'$ be a morphism of globular extensions and
+  $K \in \Fill(F)$. The morphism $F$ \emph{adjoins the fillers of $K$ up to two-cells}, and is
+  then called a \emph{weak filling extension}, if for every globular extension $\gext{D}$, every
+  morphism $G \colon \gext{E} \to \gext{D}$ of globular extensions and every family $k$ of
+  fillers for $K$ along $G$,
+  \begin{enumerate}
+    \item[(1)] there are a morphism $U \colon \gext{E}' \to \gext{D}$ of globular extensions and
+      a two-cell $U \circ F \natto G$ that carries the fillers of $K$ to $k$, and
+    \item[(2)] any two morphisms $U, U' \colon \gext{E}' \to \gext{D}$ of globular extensions
+      for which there are two-cells $\alpha \colon U \circ F \natto G$ and
+      $\alpha' \colon U' \circ F \natto G$ that carry the fillers of $K$ to $k$ satisfy
+      $U \joined U'$.
+  \end{enumerate}
+\end{definition}
+
+These are the conditions of Definition~\ref{def:is-filling-by}, with the equations
+$U \circ F = G$ and $U(h_i) = k_i$ of Definition~\ref{def:extends} replaced by a two-cell that
+carries the fillers, and with the equality of two such morphisms replaced by their being joined
+(Definition~\ref{def:joined}).
+
+\begin{remark}[Carrying fillers out of a tabular extension]
+  \label{rem:weak-filling-tabular}
+  In Definition~\ref{def:carries-fillers}, if $\gext{E}$ is tabular, then any two two-cells
+  $U \circ F \natto G$ are equal (Lemma~\ref{lem:two-cell-unique}). A morphism $U$ then has at
+  most one two-cell $U \circ F \natto G$, and whether it carries the fillers of $K$ to $k$ is a
+  condition on $U$ alone. The definitions of this section assume nothing of the source
+  $\gext{E}$, as in the formalization, and neither do the results about weak filling extensions
+  (Lemmas~\ref{lem:weak-filling-unique} and~\ref{lem:weak-filling-precomp}, and
+  Theorem~\ref{thm:strict-weak-filling}). In this section and the next, a tabular source is
+  assumed only in the results about colimits of chains (Lemmas~\ref{lem:strict-agreement}
+  and~\ref{lem:weak-colimit-strict}, Theorem~\ref{thm:strict-weak-colimit} and
+  Corollary~\ref{cor:rel-cellular-weakly}(1)), where it enters through rigidity
+  (Lemma~\ref{lem:rigidity}).
+\end{remark}
+
+\begin{definition}[Weak colimit]
+  \label{def:weak-colimit}
+  \lean{HomotopyHypothesis.Globular.IsWeakColimit}
+  \leanok
+  \uses{def:chain-colimit, def:chain, def:chain-cocone, def:ext-up-to}
+  Let $\chain{\gext{E}}$ be a chain in $\ExtUp$ starting at a globular extension $\gext{E}$, and
+  let $\gamma$ be a cocone under $\chain{\gext{E}}$ in $\ExtUp$ with vertex $\gext{E}'$. The
+  cocone $\gamma$ is a \emph{weak colimit} if it is a colimit in $\ExtUp$ in the sense of
+  Definition~\ref{def:chain-colimit}: for every globular extension $\gext{W}$ and every cocone
+  $\delta$ under $\chain{\gext{E}}$ in $\ExtUp$ with vertex $\gext{W}$ there is exactly one
+  morphism $m \colon \gext{E}' \to \gext{W}$ of $\ExtUp$ such that $m \circ \gamma_n = \delta_n$
+  for every natural number $n$.
+\end{definition}
+
+\begin{definition}[Weakly relative cellular morphism]
+  \label{def:weakly-rel-cellular}
+  \lean{HomotopyHypothesis.Globular.ExtClass.IsWeaklyRelCellular}
+  \leanok
+  \uses{def:weak-colimit, def:weak-filling, def:filler-data, def:chain, def:chain-cocone,
+    def:ext-up-to}
+  Let $\gext{E}$ and $\gext{E}'$ be globular extensions. A morphism
+  $f \colon \gext{E} \to \gext{E}'$ of $\ExtUp$ is \emph{weakly relative cellular} if there are
+  a chain $\chain{\gext{E}}$ in $\ExtUp$ starting at $\gext{E}$, with objects $\gext{E}_n$ and
+  steps $e_n \colon \gext{E}_n \to \gext{E}_{n+1}$, and a weak colimit $\gamma$ under
+  $\chain{\gext{E}}$ with vertex $\gext{E}'$, such that
+  \begin{enumerate}
+    \item[(1)] for every $n$ there are a morphism
+      $G_n \colon \gext{E}_n \to \gext{E}_{n+1}$ of globular extensions and filler data
+      $K_n \in \Fill(G_n)$ such that $G_n$ adjoins the fillers of $K_n$ up to two-cells and
+      $e_n = \cls{G_n}$, and
+    \item[(2)] $\gamma_0 = f$.
+  \end{enumerate}
+\end{definition}
+
+The morphisms of $\ExtUp$ are the classes of the morphisms of globular extensions
+(Definition~\ref{def:ext-up-to}), so that a statement that the class $\cls{F}$ of a morphism $F$
+is weakly relative cellular depends on $F$ only up to two-cells.
+
+\begin{definition}[Weakly cellular globular extension]
+  \label{def:weakly-cellular}
+  \lean{HomotopyHypothesis.Globular.IsWeaklyCellular}
+  \leanok
+  \uses{def:weakly-rel-cellular, def:completion, def:ext-class, def:globular-functor}
+  A globular extension $\gext{C}$ is \emph{weakly cellular} if there are a globular completion
+  $\Theta$ and a morphism $F \colon \Theta \to \gext{C}$ of globular extensions such that the
+  class $\cls{F}$ is weakly relative cellular.
+\end{definition}
+
+Since $\Theta$ is an initial object of $\ExtUp$ (Proposition~\ref{prop:completion-initial}),
+$\cls{F}$ is the only morphism $\Theta \to \gext{C}$ of $\ExtUp$.
+Proposition~\ref{prop:weakly-cellular-any-completion} shows that the choice of the globular
+completion does not matter.
+
+\begin{lemma}[Uniqueness of weak filling extensions]
+  \label{lem:weak-filling-unique}
+  \lean{HomotopyHypothesis.Globular.weakFilling_unique}
+  \leanok
+  \uses{def:weak-filling, def:filler-data, def:parallel-pair, def:filler, def:image-pair,
+    def:joined, def:ext-cat}
+  Let $\gext{X}$ be a globular extension and $(p_i)_{i \in I}$ a family of parallel pairs of
+  $\gext{X}$ indexed by a set $I$. Let $G \colon \gext{X} \to \gext{Y}$ and
+  $G' \colon \gext{X} \to \gext{Y}'$ be morphisms of globular extensions and, for every
+  $i \in I$, let $h_i$ be a filler of the image pair $G(p_i)$ and $h'_i$ a filler of the image
+  pair $G'(p_i)$. If $G$ adjoins the fillers of the filler data $(I, p, h)$ up to two-cells and
+  $G'$ adjoins the fillers of the filler data $(I, p, h')$ up to two-cells, then there are
+  morphisms $w \colon \gext{Y} \to \gext{Y}'$ and $w' \colon \gext{Y}' \to \gext{Y}$ of
+  globular extensions such that
+  \[
+    w \circ G \joined G', \qquad w' \circ w \joined \id_{\gext{Y}}, \qquad
+    w \circ w' \joined \id_{\gext{Y}'}.
+  \]
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:image-cell-composite, lem:cell-postcomp, def:weak-filling, def:carries-fillers,
+    def:two-cell-whiskering, def:two-cell-ops, def:joined}
+  \leanok
+  Write $Z_i$ for the object of $p_i$, $K = (I, p, h)$ and $K' = (I, p, h')$. The family $h'$ is
+  a family of fillers for $K$ along $G'$, and $h$ is a family of fillers for $K'$ along $G$.
+
+  Step 1: the morphisms. Condition~(1) of Definition~\ref{def:weak-filling} for $G$, applied to
+  $\gext{D} = \gext{Y}'$, to the morphism $G'$ and to the family $h'$, gives a morphism
+  $w \colon \gext{Y} \to \gext{Y}'$ and a two-cell $\alpha \colon w \circ G \natto G'$ that
+  carries the fillers of $K$ to $h'$, that is, $\alpha_{Z_i} \circ w(h_i) = h'_i$ for every $i$
+  (Definition~\ref{def:carries-fillers}); in particular $w \circ G \joined G'$. In the same way,
+  condition~(1) for $G'$, applied to $\gext{Y}$, $G$ and $h$, gives a morphism
+  $w' \colon \gext{Y}' \to \gext{Y}$ and a two-cell $\alpha' \colon w' \circ G' \natto G$ with
+  $\alpha'_{Z_i} \circ w'(h'_i) = h_i$ for every $i$.
+
+  Step 2: $w' \circ w \joined \id_{\gext{Y}}$. The two-cell
+  $\alpha' \circ \whiskL{w'}{\alpha} \colon (w' \circ w) \circ G \natto w' \circ G' \natto G$
+  (Definitions~\ref{def:two-cell-whiskering} and~\ref{def:two-cell-ops}) has the component
+  $\alpha'_{Z_i} \circ w'(\alpha_{Z_i})$ at $Z_i$, and it carries the fillers of $K$ to $h$: by
+  Lemmas~\ref{lem:image-cell-composite}(2) and~\ref{lem:cell-postcomp},
+  \[
+    \alpha'_{Z_i} \circ w'(\alpha_{Z_i}) \circ (w' \circ w)(h_i)
+      = \alpha'_{Z_i} \circ w'\bigl(\alpha_{Z_i} \circ w(h_i)\bigr)
+      = \alpha'_{Z_i} \circ w'(h'_i) = h_i .
+  \]
+  The identity two-cell of $\id_{\gext{Y}} \circ G = G$ also carries the fillers of $K$ to $h$,
+  since $\id_{\gext{Y}}(h_i) = h_i$ (Lemma~\ref{lem:image-cell-composite}(1)). Condition~(2) of
+  Definition~\ref{def:weak-filling} for $G$, applied to $\gext{Y}$, $G$ and $h$, gives
+  $w' \circ w \joined \id_{\gext{Y}}$.
+
+  Step 3: $w \circ w' \joined \id_{\gext{Y}'}$, by the argument of Step~2 with the roles of $G$
+  and $G'$ exchanged, from condition~(2) for $G'$. No hypothesis on $\gext{X}$ is used.
+\end{proof}
+
+\begin{definition}[Filler data carried back along an equivalence]
+  \label{def:filler-data-precomp}
+  \lean{HomotopyHypothesis.Globular.FillerData.precomp}
+  \leanok
+  \uses{def:filler-data, def:two-cell, def:image-pair, def:two-cell-whiskering,
+    def:filler-back-along, def:filler-composite-image, def:ext-cat}
+  Let $G \colon \gext{X} \to \gext{Y}$ be a morphism of globular extensions and
+  $K = (I, p, h) \in \Fill(G)$, where $p_i$ is of dimension $n_i$ at the object $Z_i$. Let
+  $V \colon \gext{X}_0 \to \gext{X}$ and $V' \colon \gext{X} \to \gext{X}_0$ be morphisms of
+  globular extensions and $\varepsilon \colon V \circ V' \natto \id_{\gext{X}}$ a two-cell. The
+  filler data $\fdeqv{K}{\varepsilon} \in \Fill(G \circ V)$ consist of the set $I$, the parallel
+  pairs $V'(p_i)$ of $\gext{X}_0$, and, for every $i \in I$, the following filler of the image
+  pair $(G \circ V)(V'(p_i))$: the filler of the image pair $(G \circ V \circ V')(p_i)$ moved back
+  from $h_i$ along the whiskered two-cell
+  $\whiskL{G}{\varepsilon} \colon G \circ V \circ V' \natto G \circ \id_{\gext{X}} = G$
+  (Definitions~\ref{def:two-cell-whiskering} and~\ref{def:filler-back-along}), read as a filler
+  of the image pair $(G \circ V)(V'(p_i))$ (Definition~\ref{def:filler-composite-image}). Its cell
+  is the $(n_i+1)$-cell
+  \[
+    G(\varepsilon_{Z_i})^{-1} \circ h_i
+  \]
+  of $\gext{Y}$ at $G(V(V'(Z_i)))$.
+\end{definition}
+
+\begin{proof}
+  \uses{lem:image-cell-composite, def:two-cell-whiskering, def:filler-back-along,
+    def:filler-composite-image, def:filler, def:image-pair}
+  \leanok
+  The whiskered two-cell $\whiskL{G}{\varepsilon}$ has at $Z_i$ the component
+  $G(\varepsilon_{Z_i})$, the image of the isomorphism $\varepsilon_{Z_i}$ under $G$
+  (Definition~\ref{def:two-cell-whiskering}), whose inverse is $G(\varepsilon_{Z_i}^{-1})$.
+  Moving the filler $h_i$ of $G(p_i)$ back along this two-cell gives the filler
+  $G(\varepsilon_{Z_i})^{-1} \circ h_i$ of the pair $(G \circ V \circ V')(p_i)$
+  (Definition~\ref{def:filler-back-along}), which is the pair $(G \circ V)(V'(p_i))$ by
+  Lemma~\ref{lem:image-cell-composite}(2); Definition~\ref{def:filler-composite-image} reads it
+  as a filler of that pair with the same cell.
+\end{proof}
+
+\begin{lemma}[A weak filling extension after an equivalence]
+  \label{lem:weak-filling-precomp}
+  \lean{HomotopyHypothesis.Globular.IsWeakFillingBy.precomp}
+  \leanok
+  \uses{def:weak-filling, def:filler-data-precomp, def:two-cell, def:ext-cat}
+  Let $G \colon \gext{X} \to \gext{Y}$ be a morphism of globular extensions that adjoins the
+  fillers of $K \in \Fill(G)$ up to two-cells. Let $V \colon \gext{X}_0 \to \gext{X}$ and
+  $V' \colon \gext{X} \to \gext{X}_0$ be morphisms of globular extensions, and let
+  $\eta \colon V' \circ V \natto \id_{\gext{X}_0}$ and
+  $\varepsilon \colon V \circ V' \natto \id_{\gext{X}}$ be two-cells. Then $G \circ V$ adjoins
+  the fillers of $\fdeqv{K}{\varepsilon}$ up to two-cells.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:adjusted-unit, lem:adjusted-unit, lem:cell-postcomp, lem:image-cell-composite,
+    def:weak-filling, def:carries-fillers, def:filler-data-precomp, def:filler-family,
+    def:two-cell-whiskering, def:two-cell-ops, def:two-cell}
+  \leanok
+  Write $K = (I, p, h)$, with $p_i$ at the object $Z_i$. Let
+  $\eta' \colon V' \circ V \natto \id_{\gext{X}_0}$ be the adjusted unit of $\eta$ and
+  $\varepsilon$ (Definition~\ref{def:adjusted-unit}). By Lemma~\ref{lem:adjusted-unit},
+  \[
+    \eta'_{V'(x)} = V'(\varepsilon_x) \qquad (\ast)
+  \]
+  for every object $x$ of $\gext{X}$. Let $H \colon \gext{X}_0 \to \gext{D}$ be a morphism of
+  globular extensions and $k$ a family of fillers for $\fdeqv{K}{\varepsilon}$ along $H$, so
+  that $k_i$ is a filler of $H(V'(p_i))$. By Lemma~\ref{lem:image-cell-composite}(2), $k$ is also
+  a family of fillers for $K$ along $H \circ V'$ (Remark~\ref{rem:filler-moves}).
+
+  Existence. Condition~(1) of Definition~\ref{def:weak-filling} for $G$, applied to $H \circ V'$
+  and $k$, gives a morphism $U \colon \gext{Y} \to \gext{D}$ and a two-cell
+  $\alpha \colon U \circ G \natto H \circ V'$ with $\alpha_{Z_i} \circ U(h_i) = k_i$ for every
+  $i$. Let
+  $\beta = \whiskL{H}{\eta'} \circ \whiskR{\alpha}{V} \colon U \circ G \circ V \natto
+  H \circ V' \circ V \natto H$ (Definitions~\ref{def:two-cell-whiskering}
+  and~\ref{def:two-cell-ops}), whose component at an object $x$ of $\gext{X}_0$ is
+  $H(\eta'_x) \circ \alpha_{V(x)}$. It carries the fillers of $\fdeqv{K}{\varepsilon}$ to $k$:
+  for every $i$,
+  \begin{align*}
+    \beta_{V'(Z_i)} \circ U\bigl(G(\varepsilon_{Z_i}^{-1}) \circ h_i\bigr)
+      &= H(\eta'_{V'(Z_i)}) \circ \alpha_{V(V'(Z_i))} \circ U(G(\varepsilon_{Z_i}^{-1}))
+        \circ U(h_i) \\
+      &= H(\eta'_{V'(Z_i)}) \circ H(V'(\varepsilon_{Z_i}^{-1})) \circ \alpha_{Z_i}
+        \circ U(h_i) \\
+      &= H\bigl(\eta'_{V'(Z_i)} \circ V'(\varepsilon_{Z_i}^{-1})\bigr) \circ k_i = k_i .
+  \end{align*}
+  The first equation is Lemma~\ref{lem:cell-postcomp}; the second is the naturality of $\alpha$
+  at $\varepsilon_{Z_i}^{-1} \colon Z_i \to V(V'(Z_i))$ (Definition~\ref{def:two-cell}); the
+  third holds because $H$ is a functor and $\alpha_{Z_i} \circ U(h_i) = k_i$; and the last
+  because $\eta'_{V'(Z_i)} \circ V'(\varepsilon_{Z_i}^{-1}) = V'(\varepsilon_{Z_i} \circ
+  \varepsilon_{Z_i}^{-1})$ is an identity, by $(\ast)$ at $x = Z_i$.
+
+  Uniqueness. Let $U_1, U_2 \colon \gext{Y} \to \gext{D}$ be morphisms of globular extensions
+  with two-cells $\beta_r \colon U_r \circ G \circ V \natto H$, for $r = 1, 2$, that carry the
+  fillers of $\fdeqv{K}{\varepsilon}$ to $k$. The two-cells
+  \[
+    \alpha_r = \whiskR{\beta_r}{V'} \circ \bigl(\whiskL{(U_r \circ G)}{\varepsilon}\bigr)^{-1}
+      \colon U_r \circ G \natto U_r \circ G \circ V \circ V' \natto H \circ V'
+  \]
+  have at $Z_i$ the components $\beta_{r, V'(Z_i)} \circ U_r(G(\varepsilon_{Z_i}^{-1}))$, and they
+  carry the fillers of $K$ to $k$: by Lemma~\ref{lem:cell-postcomp},
+  \[
+    \beta_{r, V'(Z_i)} \circ U_r(G(\varepsilon_{Z_i}^{-1})) \circ U_r(h_i)
+      = \beta_{r, V'(Z_i)} \circ U_r\bigl(G(\varepsilon_{Z_i}^{-1}) \circ h_i\bigr) = k_i .
+  \]
+  Condition~(2) of Definition~\ref{def:weak-filling} for $G$ gives $U_1 \joined U_2$.
+
+  The uniqueness does not use $\eta$. The formalization first proves the lemma for a two-cell
+  $\eta$ that satisfies $(\ast)$ itself, and then applies that case to the adjusted unit
+  $\eta'$. No hypothesis on $\gext{X}$ or $\gext{X}_0$ is used.
+\end{proof}
+
+\begin{lemma}[Weakly relative cellular morphisms composed with isomorphisms]
+  \label{lem:weakly-rel-cellular-iso}
+  \lean{HomotopyHypothesis.Globular.ExtClass.IsWeaklyRelCellular.postcomp,
+    HomotopyHypothesis.Globular.ExtClass.IsWeaklyRelCellular.precomp}
+  \leanok
+  \uses{def:weakly-rel-cellular, def:ext-up-to, def:iso}
+  Let $f \colon \gext{E} \to \gext{E}'$ be a weakly relative cellular morphism of $\ExtUp$.
+  \begin{enumerate}
+    \item[(1)] For every isomorphism $w \colon \gext{E}' \iso \gext{E}''$ of $\ExtUp$, the
+      composite $w \circ f$ is weakly relative cellular.
+    \item[(2)] For every isomorphism $v \colon \gext{E}_0 \iso \gext{E}$ of $\ExtUp$, the
+      composite $f \circ v$ is weakly relative cellular.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:chain-colimit-push, lem:chain-precomp-iso-colimit, lem:weak-filling-precomp,
+    def:chain-cocone-push, def:chain-precomp-iso, def:weakly-rel-cellular, def:filler-data-precomp,
+    def:ext-up-to, def:iso}
+  \leanok
+  By Definition~\ref{def:weakly-rel-cellular} there are a chain $\chain{\gext{E}}$ in $\ExtUp$
+  starting at $\gext{E}$, with objects $\gext{E}_n$ and steps $e_n = \cls{G_n}$ for morphisms
+  $G_n$ that adjoin the fillers of filler data $K_n \in \Fill(G_n)$ up to two-cells, and a weak
+  colimit $\gamma$ under $\chain{\gext{E}}$ with vertex $\gext{E}'$ and $\gamma_0 = f$.
+
+  (1) The cocone $\pushc{w}{\gamma}$ under the same chain, with vertex $\gext{E}''$ and legs
+  $w \circ \gamma_n$ (Definition~\ref{def:chain-cocone-push}), is a colimit by
+  Lemma~\ref{lem:chain-colimit-push}, and its leg at $0$ is $w \circ f$.
+
+  (2) The chain $\chpre{\chain{\gext{E}}}{v}$ starts at $\gext{E}_0$, with the first step
+  $e_0 \circ v$ and the steps $e_n$ for $n \ge 1$, and the cocone $\chpre{\gamma}{v}$ under it,
+  with the first leg $\gamma_0 \circ v = f \circ v$, is a colimit
+  (Definition~\ref{def:chain-precomp-iso} and Lemma~\ref{lem:chain-precomp-iso-colimit}). Its
+  steps for $n \ge 1$ are those of $\chain{\gext{E}}$, classes of weak filling extensions. For
+  the first step, choose morphisms
+  $V \colon \gext{E}_0 \to \gext{E}$ and $V' \colon \gext{E} \to \gext{E}_0$ of globular
+  extensions with $\cls{V} = v$ and $\cls{V'} = v^{-1}$ (Definition~\ref{def:ext-up-to}). The
+  equations $v^{-1} \circ v = \cls{\id_{\gext{E}_0}}$ and $v \circ v^{-1} = \cls{\id_{\gext{E}}}$
+  (Definition~\ref{def:iso}) say that $V' \circ V \joined \id_{\gext{E}_0}$ and
+  $V \circ V' \joined \id_{\gext{E}}$; choose two-cells
+  $\eta \colon V' \circ V \natto \id_{\gext{E}_0}$ and
+  $\varepsilon \colon V \circ V' \natto \id_{\gext{E}}$. By
+  Lemma~\ref{lem:weak-filling-precomp}, $G_0 \circ V$ adjoins the fillers of
+  $\fdeqv{K_0}{\varepsilon} \in \Fill(G_0 \circ V)$ up to two-cells
+  (Definition~\ref{def:filler-data-precomp}), and
+  $e_0 \circ v = \cls{G_0} \circ \cls{V} = \cls{G_0 \circ V}$. Neither part uses a hypothesis on
+  $\gext{E}$.
+\end{proof}
+
+\begin{proposition}[Weak cellularity does not depend on the completion]
+  \label{prop:weakly-cellular-any-completion}
+  \lean{HomotopyHypothesis.Globular.isWeaklyCellular_iff_forall,
+    HomotopyHypothesis.Globular.isWeaklyRelCellular_of_isWeaklyCellular}
+  \leanok
+  \uses{def:weakly-cellular, def:weakly-rel-cellular, def:completion, def:ext-class}
+  A globular extension $\gext{C}$ is weakly cellular if and only if, for every globular
+  completion $\Theta$, every morphism $f \colon \Theta \to \gext{C}$ of $\ExtUp$ is weakly
+  relative cellular.
+\end{proposition}
+
+\begin{proof}
+  \uses{prop:completion-initial, lem:initial-unique, lem:weakly-rel-cellular-iso,
+    thm:theta-zero-completion, def:initial-object, def:completion, def:weakly-cellular}
+  \leanok
+  ``Only if''. Let $\gext{C}$ be weakly cellular: there are a globular completion $\Theta_1$ and
+  a morphism $F_1 \colon \Theta_1 \to \gext{C}$ such that $\cls{F_1}$ is weakly relative
+  cellular. Let $\Theta$ be a globular completion and $f \colon \Theta \to \gext{C}$ a morphism
+  of $\ExtUp$. By Proposition~\ref{prop:completion-initial}, $\Theta$ and $\Theta_1$ are initial
+  objects of $\ExtUp$, so there is an isomorphism $v \colon \Theta \iso \Theta_1$ of $\ExtUp$
+  (Lemma~\ref{lem:initial-unique}), and $\cls{F_1} \circ v$ is weakly relative cellular by
+  Lemma~\ref{lem:weakly-rel-cellular-iso}(2). Since $\Theta$ is initial, there is only one
+  morphism $\Theta \to \gext{C}$ of $\ExtUp$ (Definition~\ref{def:initial-object}), so
+  $f = \cls{F_1} \circ v$, and $f$ is weakly relative cellular.
+
+  ``If''. The globular extension $\Th$ is a globular completion
+  (Theorem~\ref{thm:theta-zero-completion}), so there is a morphism
+  $F \colon \Th \to \gext{C}$ of globular extensions (condition~(1) of
+  Definition~\ref{def:completion}). By hypothesis $\cls{F}$ is weakly relative cellular, so
+  $\gext{C}$ is weakly cellular.
+\end{proof}
+
+In Proposition~\ref{prop:weakly-cellular-any-completion}, for every globular completion $\Theta$
+there is exactly one morphism $\Theta \to \gext{C}$ of $\ExtUp$
+(Proposition~\ref{prop:completion-initial}).

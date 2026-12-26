@@ -1,0 +1,103 @@
+% Lean: HomotopyHypothesis/WeakEquivalences/Retracts.lean; the headline results are restated in
+% HomotopyHypothesis/WeakEquivalences/Main.lean.
+% Hypothesis ledger: blueprint/ledger/weakequiv-retracts.md.
+\section{Retracts and restriction}
+\label{sec:weakequiv-retracts}
+
+This section proves that a retract of a weak equivalence is a weak equivalence, an instance of
+Lemma~\ref{lem:ball-lifting-retract}, and that restriction along a morphism of globular extensions
+carries weak equivalences to weak equivalences. Neither result needs composition operations. Retracts of morphisms are defined in
+Chapter~\ref{ch:lifting} (Definition~\ref{def:morphism-retract}).
+
+\begin{remark}[Retracts]
+  \label{rem:weq-retract}
+  The four equations of Definition~\ref{def:morphism-retract} say that the squares
+  \[
+    \begin{array}{ccc}
+      X & \xrightarrow{\ i\ } & X'\\
+      {\scriptstyle f}\downarrow & & \downarrow{\scriptstyle g}\\
+      Y & \xrightarrow{\ i'\ } & Y'
+    \end{array}
+    \qquad\qquad
+    \begin{array}{ccc}
+      X' & \xrightarrow{\ r\ } & X\\
+      {\scriptstyle g}\downarrow & & \downarrow{\scriptstyle f}\\
+      Y' & \xrightarrow{\ r'\ } & Y
+    \end{array}
+  \]
+  commute, and that the composites of their horizontal morphisms, $r\circ i$ and $r'\circ i'$, are
+  identities. Each of the four equations is used in the proof of
+  Lemma~\ref{lem:ball-lifting-retract}, of which Lemma~\ref{lem:weq-retract} is an instance.
+\end{remark}
+
+\begin{lemma}[Retracts of weak equivalences]
+  \label{lem:weq-retract}
+  \lean{HomotopyHypothesis.WeakEquivalences.isWeakEquivalence_of_retract}
+  \leanok
+  \uses{def:weak-equivalence, def:model-cat, def:morphism-retract}
+  Let $\gext E$ be a globular extension and let $f\colon X\to Y$ and $g\colon X'\to Y'$ be morphisms
+  of models of $\gext E$ such that $f$ is a retract of $g$ in $\Mod{\gext E}$
+  (Definitions~\ref{def:model-cat} and~\ref{def:morphism-retract}). If $g$ is a weak equivalence,
+  then $f$ is a weak equivalence.
+\end{lemma}
+
+\begin{proof}
+  \uses{lem:ball-lifting-retract, lem:weq-is-ball-lifting}
+  \leanok
+  Lemma~\ref{lem:ball-lifting-retract} for the ball shapes of models, through
+  Lemma~\ref{lem:weq-is-ball-lifting}. In cells: with the morphisms $i$, $r$, $i'$, $r'$ of the
+  retract, the lifting criterion for $g$ at $i(\beta)$ and $i'(b)$ gives $a'$ with cells between
+  $i'(b)$ and $g(a')$; then $r(a')$ has boundary $\beta$, and $r'$ carries the cells to cells
+  between $b$ and $f(r(a'))$.
+\end{proof}
+
+
+In the next lemma, cells and boundary data of a model $Y$ of $\gext E'$ are read as cells and
+boundary data of its restriction $\psres\sigma Y$ along a morphism $\sigma\colon\gext E\to\gext E'$
+(Definitions~\ref{def:cell-to-restrict} and~\ref{def:bdry-to-restrict}), and conversely
+(Definitions~\ref{def:cell-to-restrict} and~\ref{def:bdry-of-restrict}).
+
+\begin{lemma}[Restriction preserves weak equivalences]
+  \label{lem:weq-restrict}
+  \lean{HomotopyHypothesis.WeakEquivalences.isWeakEquivalence_restrictModelHom}
+  \leanok
+  \uses{def:weak-equivalence, def:globular-functor, def:restrict-model, def:model-cat}
+  Let $\sigma\colon\gext E\to\gext E'$ be a morphism of globular extensions
+  (Definition~\ref{def:globular-functor}) and $f\colon X\to Y$ a morphism of models of $\gext E'$.
+  If $f$ is a weak equivalence, then its restriction $\psres\sigma f\colon\psres\sigma X\to\psres\sigma Y$
+  (Definition~\ref{def:restrict-model}) is a weak equivalence of models of $\gext E$.
+\end{lemma}
+
+\begin{proof}
+  \uses{def:cell-to-restrict, def:bdry-of-restrict, def:bdry-to-restrict, lem:cell-to-restrict-inv,
+    lem:bdry-to-restrict-bdry, lem:cell-to-restrict-map, lem:cell-to-restrict-face}
+  \leanok
+  Let $\beta\in\Bd{(\psres\sigma X)}n$ and $b\in\modcell{(\psres\sigma Y)}n$ with
+  $\modbdry b=(\psres\sigma f)(\beta)$, boundaries taken in $\psres\sigma Y$.
+
+  Step 1: reading in $X$ and $Y$. Let $\bar\beta\in\Bd Xn$ be $\beta$ read in $X$
+  (Definition~\ref{def:bdry-of-restrict}), and $\bar b\in\modcell Yn$ the cell $b$ read in $Y$
+  (Definition~\ref{def:cell-to-restrict}). Read back in $\psres\sigma X$, the boundary datum
+  $\bar\beta$ is $\beta$, and read back in $\psres\sigma Y$, the cell $\bar b$ is $b$, by
+  Lemma~\ref{lem:cell-to-restrict-inv} applied to the members of $\beta$ and to $b$. Read in
+  $\psres\sigma Y$ (Definition~\ref{def:bdry-to-restrict}), the boundary $\modbdry\bar b$ of
+  $\bar b$ in $Y$ is the boundary of $b$ in $\psres\sigma Y$
+  (Lemma~\ref{lem:bdry-to-restrict-bdry}(2)), that is $(\psres\sigma f)(\beta)$; and $f(\bar\beta)$,
+  read in $\psres\sigma Y$, is $(\psres\sigma f)(\beta)$ as well
+  (Lemma~\ref{lem:cell-to-restrict-map}(2)). Distinct boundary data of $Y$ stay distinct when read
+  in $\psres\sigma Y$ (Lemma~\ref{lem:bdry-to-restrict-bdry}(1)), so $\modbdry\bar b=f(\bar\beta)$
+  in $Y$.
+
+  Step 2: the lifting criterion for $f$ at $\bar\beta$ and $\bar b$ gives $\bar a\in\modcell Xn$
+  with $\modbdry\bar a=\bar\beta$, an $(n+1)$-cell $u$ of $Y$ from $\bar b$ to $f(\bar a)$, and an
+  $(n+1)$-cell $v$ from $f(\bar a)$ to $\bar b$.
+
+  Step 3: reading back. Let $a$ be $\bar a$ read in $\psres\sigma X$. Its boundary in
+  $\psres\sigma X$ is $\bar\beta$ read in $\psres\sigma X$
+  (Lemma~\ref{lem:bdry-to-restrict-bdry}(2)), which is $\beta$ by Step~1. Read in $\psres\sigma Y$,
+  the cell $f(\bar a)$ is $(\psres\sigma f)(a)$ (Lemma~\ref{lem:cell-to-restrict-map}(1)), and
+  $\bar b$ is $b$. The sources and targets of $u$ and $v$ in $\psres\sigma Y$ are their sources and
+  targets in $Y$, read in $\psres\sigma Y$ (Lemma~\ref{lem:cell-to-restrict-face}). So $u$, read in
+  $\psres\sigma Y$, is a cell from $b$ to $(\psres\sigma f)(a)$, and $v$ a cell from
+  $(\psres\sigma f)(a)$ to $b$.
+\end{proof}

@@ -1,0 +1,705 @@
+\section{Presented extensions}
+\label{sec:presentedcomplexes-presented}
+
+This section defines presented extensions over a globular extension $\Theta$, their morphisms,
+and the presented extension and its stages determined by a presentation of a relative cellular
+morphism together with globular sum structures on the arities of its generators.
+
+Throughout the section $\Theta$ is a globular extension. A statement that needs $\Theta$ to be a
+globular completion says so. For a globular extension $\gext D$, a table $T$ and $n\ge0$, the
+$(n+1)$-cells of the representable $\trepin{\gext D}T$ (Definition~\ref{def:table-representable})
+are the elements of $\modcell{(\trepin{\gext D}T)}{n+1}$. For a presentation $P$ of a morphism
+$F\colon\gext C\to\gext D$ as a relative cellular morphism, a generator $g$ of $P$ has the arity
+$\arity g$, an object of $\gext C$, the number $\gendim g$ and the $(\gendim g+1)$-cell $\genfill g$
+of $\gext D$ at $F(\arity g)$ (Definition~\ref{def:presentation-generators}). The number
+$\gendim g$ is the dimension of the pair of $g$, and we call it the \emph{dimension} of $g$.
+
+\subsection{Outputs that present a morphism}
+
+\begin{definition}[Outputs that present a morphism]
+  \label{def:outputs-present}
+  \lean{HomotopyHypothesis.Globular.Presents}
+  \leanok
+  \uses{def:globular-extension, def:globular-functor, def:table, def:table-representable,
+    def:rel-cellular, def:presentation-generators, def:globular-sum-structure, def:image-cocone,
+    def:chosen-cocone, def:globular-sum-comparison}
+  Let $\Theta$, $\gext C$ and $\gext D$ be globular extensions, and let
+  $\lambda\colon\Theta\to\gext C$ and $F\colon\gext C\to\gext D$ be morphisms of globular
+  extensions. Let $G$ assign to every table $T$ and every $n\ge0$ a set $G_{T,n}$, and let $\psi$
+  assign to every element $X$ of $G_{T,n}$ an $(n+1)$-cell $\psi_X$ of $\trepin{\gext D}T$. The
+  cells $\psi_X$ \emph{present $F$ over $\lambda$} if there exist a presentation $P$ of $F$ as a
+  relative cellular morphism and a bijection
+  \[
+    e\colon\towerGens{\gensys P}\to\coprod_{T,\,n}G_{T,n}
+  \]
+  from the set of generators of $P$ onto the disjoint union of the sets $G_{T,n}$, over all tables
+  $T$ and all $n\ge0$, with the following property. For every generator $g$ of $P$ there exist an
+  object $a$ of $\Theta$ with $\lambda(a)=\arity g$ and a globular sum structure $(U,s)$ on $a$ in
+  $\Theta$ such that $e(g)$ lies in $G_{U,\gendim g}$ and
+  \[
+    \psi_{e(g)}=\sumcmp{\cimg{(F\circ\lambda)}s}{\thzCh{\gext D}U}\bigl(\genfill g\bigr).
+  \]
+  Here $\cimg{(F\circ\lambda)}s$ is the image of the cocone of $(U,s)$ under $F\circ\lambda$, a
+  colimit cocone by Lemma~\ref{lem:image-cocone}, with vertex $F(\lambda(a))=F(\arity g)$. So
+  $\genfill g$ is a $(\gendim g+1)$-cell of the representable model on that vertex, and the
+  comparison carries it to a cell of $\trepin{\gext D}U$.
+\end{definition}
+
+\begin{remark}[Reading the definition]
+  \label{rem:outputs-present}
+  The presentation $P$ and the bijection $e$ are only required to exist. The data are the sets
+  $G_{T,n}$ and the cells $\psi_X$, and an element $X$ of $G_{T,n}$ is a generator of arity table
+  $T$ and dimension $n$ whose cell $\psi_X$ is the cell of the corresponding generator of $P$, read
+  in the representable of $T$. The globular sum structure is asked on an object of $\Theta$ and not
+  on the arity $\arity g$, which is an object of $\gext C$. This is what allows presentations of
+  composites to be assembled from presentations of their factors
+  (Theorem~\ref{thm:presents-chain}): the arities of a composite presentation are objects of the
+  first extension, and a structure on an object of an intermediate extension need not come from
+  one on an object of $\Theta$.
+
+  In the formalization the two conditions on $e(g)$ form one equation between triples
+  $(T,n,x)$ of a table $T$, a number $n$ and an $(n+1)$-cell $x$ of $\trepin{\gext D}T$: the triple
+  $(U,\gendim g,\sumcmp{\cimg{(F\circ\lambda)}s}{\thzCh{\gext D}U}(\genfill g))$ equals the triple
+  formed by $e(g)$ and $\psi_{e(g)}$. Comparing triples avoids an equation between a cell of
+  $\trepin{\gext D}U$ and a cell of $\trepin{\gext D}T$ for tables $U$ and $T$ that are equal but
+  not equal by definition in the formalization. The equation $\lambda(a)=\arity g$
+  is given as a witness, and $\genfill g$, a cell at $F(\arity g)$, is carried along it to a cell
+  at $F(\lambda(a))$ by the transport morphism of Remark~\ref{rem:transport}, as for the packaged
+  cells of Remark~\ref{rem:packaged-cells}.
+\end{remark}
+
+\begin{lemma}[Renaming the outputs]
+  \label{lem:presents-rename}
+  \lean{HomotopyHypothesis.Globular.Presents.of_equiv}
+  \leanok
+  \uses{def:outputs-present}
+  Let $\Theta$, $\gext C$ and $\gext D$ be globular extensions, and let
+  $\lambda\colon\Theta\to\gext C$ and $F\colon\gext C\to\gext D$ be morphisms of globular
+  extensions. Let $G$ and $G'$ assign sets $G_{T,n}$ and $G'_{T,n}$ to every table $T$ and every
+  $n\ge0$, and let $\psi$ and $\psi'$ assign $(n+1)$-cells $\psi_X$ and $\psi'_{X'}$ of
+  $\trepin{\gext D}T$ to the elements $X$ of $G_{T,n}$ and $X'$ of $G'_{T,n}$. Let
+  $f_{T,n}\colon G_{T,n}\to G'_{T,n}$ be bijections such that
+  \[
+    \psi'_{f_{T,n}(X)}=\psi_X
+  \]
+  for every table $T$, every $n\ge0$ and every $X\in G_{T,n}$. If the cells $\psi_X$ present $F$
+  over $\lambda$, then the cells $\psi'_{X'}$ present $F$ over $\lambda$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:outputs-present}
+  Let $P$ and $e$ be a presentation of $F$ and a bijection as in
+  Definition~\ref{def:outputs-present} for the cells $\psi_X$. The bijections $f_{T,n}$ assemble
+  to a map $f$ from $\coprod_{T,n}G_{T,n}$ to $\coprod_{T,n}G'_{T,n}$ that keeps the summand. It is
+  injective, since two elements with the same image lie in the same summand $G_{T,n}$, on which
+  $f_{T,n}$ is injective, and it is surjective because every $f_{T,n}$ is. So $f\circ e$ is a
+  bijection from the generators of $P$. For a generator $g$ of $P$ take the object $a$ and the
+  structure $(U,s)$ given for $e(g)$. Then $f(e(g))$ lies in $G'_{U,\gendim g}$, and
+  $\psi'_{f(e(g))}=\psi_{e(g)}$ is the comparison of $\genfill g$ required by
+  Definition~\ref{def:outputs-present}.
+\end{proof}
+
+\begin{lemma}[The identity is presented by no outputs]
+  \label{lem:presents-id-empty}
+  \lean{HomotopyHypothesis.Globular.presents_id_empty}
+  \leanok
+  \uses{def:outputs-present, def:ext-cat}
+  Let $\Theta$ be a globular extension, and let $G_{T,n}$ be the empty set for every table $T$ and
+  every $n\ge0$. The empty family of cells indexed by the sets $G_{T,n}$ presents the identity
+  $\id_\Theta$ over $\id_\Theta$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:id-rel-cellular, def:empty-filler-data, def:tower-generator}
+  Take for $P$ the presentation of $\id_\Theta$ of Definition~\ref{def:id-rel-cellular}. Its tower
+  has the empty filler data at every step (Definition~\ref{def:empty-filler-data}), so it has no
+  generators (Definition~\ref{def:tower-generator}). The empty map is then a bijection from the
+  generators of $P$ onto the empty disjoint union, and the condition on the generators of $P$ is
+  vacuous.
+\end{proof}
+
+\subsection{Presented extensions and their morphisms}
+
+\begin{definition}[Presented extension]
+  \label{def:presented-extension}
+  \lean{HomotopyHypothesis.Globular.PresentedExt}
+  \leanok
+  \uses{def:globular-extension, def:globular-functor, def:table, def:table-representable,
+    def:outputs-present}
+  Let $\Theta$ be a globular extension. A \emph{presented extension over $\Theta$} consists of
+  \begin{enumerate}
+    \item[(i)] a globular extension $\gext E$;
+    \item[(ii)] a morphism of globular extensions $\lambda\colon\Theta\to\gext E$, the \emph{base};
+    \item[(iii)] for every table $T$ and every $n\ge0$, a set $\pgen Tn$, whose elements are the
+      \emph{generators of arity table $T$ and dimension $n$}; and
+    \item[(iv)] for every table $T$, every $n\ge0$ and every $X\in\pgen Tn$, an $(n+1)$-cell
+      $\outp X$ of $\trepin{\gext E}T$, the \emph{output} of $X$,
+  \end{enumerate}
+  such that the outputs $\outp X$ present $\lambda$ over $\id_\Theta$
+  (Definition~\ref{def:outputs-present}). For a generator $X\in\pgen Tn$ we write $\artab X=T$ for
+  its arity table and $\gendim X=n$ for its dimension. A presented extension is denoted by its
+  globular extension $\gext E$, and its sets of generators by $\pgenof{\gext E}Tn$ when several
+  presented extensions occur.
+\end{definition}
+
+\begin{remark}[The condition on a presented extension]
+  \label{rem:presented-extension}
+  For the morphism $\id_\Theta$ in the place of $\lambda$ in
+  Definition~\ref{def:outputs-present}, the object $a$ of $\Theta$ with $\id_\Theta(a)=\arity g$
+  is the arity $\arity g$ itself. The condition on a presented extension $\gext E$ with base
+  $\lambda$ therefore says the following. There exist a presentation $P$ of $\lambda$ as a
+  relative cellular morphism and a bijection $e$ from the generators of $P$ onto the disjoint
+  union of the sets $\pgen Tn$ such that, for every generator $g$ of $P$, the arity $\arity g$
+  carries a globular sum structure $(U,s)$ in $\Theta$ with $e(g)\in\pgen U{\gendim g}$ and
+  \[
+    \outp{e(g)}=\sumcmp{\cimg\lambda s}{\thzCh{\gext E}U}\bigl(\genfill g\bigr).
+  \]
+  The output of a generator is thus the cell of the corresponding generator of $P$, read in the
+  representable of its arity table, and its source and target form the parallel pair that the
+  generator fills.
+
+  The presentation of $\lambda$ is a chain indexed by the natural numbers. No generality is lost:
+  by Theorem~\ref{thm:omega-suffices-ext}, a presentation by a tower of ordinal length can be
+  replaced by one indexed by the natural numbers, with a bijection between their generators under
+  which corresponding generators have the same filler. The presentation is kept only as a
+  property. The generators, their arity tables and their outputs are data, so a generator is
+  named as an element of a set $\pgen Tn$ and never through a bijection chosen in a proof. The
+  arity table of a generator is part of these data and is not recovered from its arity.
+\end{remark}
+
+\begin{lemma}[Presented extensions are cellular]
+  \label{lem:presented-cellular}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.isRelativeCellular,
+    HomotopyHypothesis.Globular.PresentedExt.isCellularOver,
+    HomotopyHypothesis.Globular.PresentedExt.isCellular}
+  \leanok
+  \uses{def:presented-extension, def:is-rel-cellular, def:completion, def:cellular-over,
+    def:cellular}
+  Let $\Theta$ be a globular extension and $\gext E$ a presented extension over $\Theta$ with base
+  $\lambda$.
+  \begin{enumerate}
+    \item[(1)] The base $\lambda$ is a relative cellular morphism.
+    \item[(2)] If $\Theta$ is a globular completion, then $\gext E$ is cellular over $\Theta$.
+    \item[(3)] If $\Theta$ is a globular completion, then $\gext E$ is cellular.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:outputs-present, def:is-rel-cellular, def:cellular-over, def:cellular}
+  (1) The outputs of $\gext E$ present $\lambda$ over $\id_\Theta$, so by
+  Definition~\ref{def:outputs-present} there is a presentation of $\lambda$ as a relative cellular
+  morphism, and $\lambda$ is relative cellular (Definition~\ref{def:is-rel-cellular}).
+  (2) The globular completion $\Theta$ and the relative cellular morphism $\lambda$ of~(1) witness
+  Definition~\ref{def:cellular-over}.
+  (3) By~(2) the extension $\Theta$ witnesses Definition~\ref{def:cellular}.
+\end{proof}
+
+\begin{definition}[The trivial presented extension]
+  \label{def:presented-trivial}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.trivial}
+  \leanok
+  \uses{def:presented-extension, def:ext-cat}
+  Let $\Theta$ be a globular extension. The \emph{trivial presented extension} over $\Theta$ is
+  $\Theta$ with the base $\id_\Theta$ and the empty set $\pgen Tn$ for every table $T$ and every
+  $n\ge0$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:presents-id-empty}
+  It is a presented extension: the empty family of outputs presents $\id_\Theta$ over
+  $\id_\Theta$ by Lemma~\ref{lem:presents-id-empty}.
+\end{proof}
+
+\begin{definition}[Morphisms of presented extensions]
+  \label{def:presented-hom}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.Hom,
+    HomotopyHypothesis.Globular.PresentedExt.Hom.id,
+    HomotopyHypothesis.Globular.PresentedExt.Hom.comp}
+  \leanok
+  \uses{def:presented-extension, def:globular-functor, def:ext-cat, def:representable-comparison,
+    def:cell-to-restrict}
+  Let $\Theta$ be a globular extension.
+  \begin{enumerate}
+    \item[(1)] Let $\gext E$ and $\gext E'$ be presented extensions over $\Theta$, with bases
+      $\lambda$ and $\lambda'$. A \emph{morphism of presented extensions}
+      $(\sigma,\gamma)\colon\gext E\to\gext E'$ consists of a morphism of globular extensions
+      $\sigma\colon\gext E\to\gext E'$ with
+      \[
+        \sigma\circ\lambda=\lambda'
+      \]
+      and, for every table $T$ and every $n\ge0$, an injective map
+      $\gamma\colon\pgenof{\gext E}Tn\to\pgenof{\gext E'}Tn$, such that
+      \[
+        \outp{\gamma(X)}=\repcmp\sigma T\bigl(\outp X\bigr)
+      \]
+      for every table $T$, every $n\ge0$ and every $X\in\pgenof{\gext E}Tn$. On the right the
+      $(n+1)$-cell $\repcmp\sigma T(\outp X)$ of $\psres\sigma{\trepin{\gext E'}T}$ is read as a
+      cell of $\trepin{\gext E'}T$ (Definition~\ref{def:cell-to-restrict}).
+    \item[(2)] The \emph{identity} of a presented extension $\gext E$ is the morphism
+      $(\id_{\gext E},\id)\colon\gext E\to\gext E$, whose map of generators is the identity.
+    \item[(3)] The \emph{composite} of morphisms $(\sigma,\gamma)\colon\gext E\to\gext E'$ and
+      $(\tau,\delta)\colon\gext E'\to\gext E''$ of presented extensions over $\Theta$ is the
+      morphism $(\tau\circ\sigma,\delta\circ\gamma)\colon\gext E\to\gext E''$.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:representable-comparison-compose, lem:cell-to-restrict-comp, lem:cell-to-restrict-inv,
+    lem:cell-of-restrict-map}
+  We check that the identity and the composite are morphisms of presented extensions.
+
+  (2) The equation $\id_{\gext E}\circ\lambda=\lambda$ holds, and the identity map of generators
+  is injective. The comparison morphism $\repcmp{\id}T$ is the identity of $\trepin{\gext E}T$
+  (Lemma~\ref{lem:representable-comparison-compose}(a)). Reading a cell of $\trepin{\gext E}T$ in
+  its restriction along $\id_{\gext E}$ is the identity map
+  (Lemma~\ref{lem:cell-to-restrict-comp}(1)), so its reverse, which is its inverse
+  (Lemma~\ref{lem:cell-to-restrict-inv}), is the identity as well. Hence the output equation
+  reads $\outp X=\outp X$.
+
+  (3) The base equation follows from those of the two morphisms:
+  $\tau\circ\sigma\circ\lambda=\tau\circ\lambda'=\lambda''$. The map $\delta\circ\gamma$ is
+  injective as a composite of injective maps. For the outputs, let $X\in\pgenof{\gext E}Tn$. The
+  output equations of $(\tau,\delta)$ and of $(\sigma,\gamma)$ give
+  \[
+    \outp{\delta(\gamma(X))}=\repcmp\tau T\bigl(\outp{\gamma(X)}\bigr)
+      =\repcmp\tau T\bigl(\repcmp\sigma T(\outp X)\bigr),
+  \]
+  with the inner cell read in $\trepin{\gext E'}T$ and the outer one in $\trepin{\gext E''}T$. By
+  Lemma~\ref{lem:cell-of-restrict-map}, applying $\repcmp\tau T$ after reading
+  $\repcmp\sigma T(\outp X)$ in $\trepin{\gext E'}T$ is the same as applying the restriction
+  $\psres\sigma{(\repcmp\tau T)}$ first and reading afterwards. By
+  Lemma~\ref{lem:representable-comparison-compose}(b),
+  \[
+    \repcmp{\tau\circ\sigma}T=\psres\sigma{(\repcmp\tau T)}\circ\repcmp\sigma T .
+  \]
+  Finally, reading back along $\sigma$ and then along $\tau$ is reading back along
+  $\tau\circ\sigma$, since the identification along $\tau\circ\sigma$ is the identification along
+  $\tau$ followed by the one along $\sigma$ (Lemma~\ref{lem:cell-to-restrict-comp}(2)) and the
+  reverse maps are the inverses of the identifications (Lemma~\ref{lem:cell-to-restrict-inv}).
+  Together these give $\outp{\delta(\gamma(X))}=\repcmp{\tau\circ\sigma}T(\outp X)$.
+\end{proof}
+
+\begin{remark}[What a morphism keeps]
+  \label{rem:presented-hom}
+  A morphism $(\sigma,\gamma)$ of presented extensions takes a generator $X$ of $\gext E$ to the
+  generator $\gamma(X)$ of $\gext E'$, which has the same arity table and the same dimension,
+  because $\gamma$ maps $\pgenof{\gext E}Tn$ into $\pgenof{\gext E'}Tn$. Its output is the output
+  of $X$ read over $\gext E'$ through the comparison morphism. Nothing is required of the
+  generators of $\gext E'$ outside the image of $\gamma$; the next definition asks that they
+  present $\sigma$.
+\end{remark}
+
+\begin{definition}[Cellular morphisms of presented extensions]
+  \label{def:presented-cellular-hom}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.CellularHom}
+  \leanok
+  \uses{def:presented-hom, def:outputs-present}
+  Let $\Theta$ be a globular extension and $\gext E$, $\gext E'$ presented extensions over
+  $\Theta$, where $\gext E$ has base $\lambda$. Let $(\sigma,\gamma)\colon\gext E\to\gext E'$ be a
+  morphism of presented extensions. For a table $T$ and $n\ge0$, the \emph{new generators} of
+  $(\sigma,\gamma)$ of arity table $T$ and dimension $n$ are the generators of $\gext E'$ that are
+  not images of generators of $\gext E$:
+  \[
+    \newgens\sigma Tn=\pgenof{\gext E'}Tn\setminus\gamma\bigl(\pgenof{\gext E}Tn\bigr).
+  \]
+  The morphism $(\sigma,\gamma)$ is a \emph{cellular morphism of presented extensions} if the
+  outputs $\outp{X'}$ of the new generators $X'\in\newgens\sigma Tn$, over all tables $T$ and all
+  $n\ge0$, present $\sigma$ over $\lambda$ (Definition~\ref{def:outputs-present}).
+\end{definition}
+
+\begin{remark}[Cellular morphisms]
+  \label{rem:presented-cellular-hom}
+  A cellular morphism $\gext E\to\gext E'$ expresses that $\gext E'$ is obtained from $\gext E$ by
+  further steps that adjoin fillers. Since the presentations of presented extensions are only
+  required to exist, the definition does not ask that a presentation of $\gext E'$ extend one of
+  $\gext E$. It asks instead that the new generators present $\sigma$ over the base of $\gext E$, with globular sum
+  structures on objects of $\Theta$. The formalization defines composites only of morphisms of
+  presented extensions (Definition~\ref{def:presented-hom}), not of cellular morphisms.
+\end{remark}
+
+\subsection{The presented extension of a presentation}
+
+\begin{definition}[The presented extension of a presentation]
+  \label{def:presented-of-relcellular}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.ofRelCellular,
+    HomotopyHypothesis.Globular.PresentedExt.RelCellularGen,
+    HomotopyHypothesis.Globular.PresentedExt.RelCellularGen.gen,
+    HomotopyHypothesis.Globular.PresentedExt.relCellularOutput}
+  \leanok
+  \uses{def:presented-extension, def:rel-cellular, def:presentation-generators,
+    def:globular-sum-structure, def:image-cocone, def:chosen-cocone,
+    def:globular-sum-comparison}
+  Let $\Theta$ and $\gext E$ be globular extensions, $\lambda\colon\Theta\to\gext E$ a morphism of
+  globular extensions and $P$ a presentation of $\lambda$ as a relative cellular morphism. Let $s$
+  assign to every generator $g$ of $P$ a globular sum structure $s_g$ on its arity $\arity g$ in
+  $\Theta$, and write $T_g$ for the table of $s_g$. The \emph{presented extension of $(P,s)$},
+  written $\gext E_{P,s}$, is the globular extension $\gext E$ with the base $\lambda$, the sets of
+  generators
+  \[
+    \pgenof{\gext E_{P,s}}Tn=\bigl\{\bar g\bigm| g\text{ a generator of }P\text{ with }T_g=T
+      \text{ and }\gendim g=n\bigr\},
+  \]
+  with one generator $\bar g$ for each generator $g$ of $P$ (we call $g$ the generator of $P$
+  underlying $\bar g$), and the outputs
+  \[
+    \outp{\bar g}=\sumcmp{\cimg\lambda{s_g}}{\thzCh{\gext E}{T_g}}\bigl(\genfill g\bigr).
+  \]
+  Here $\cimg\lambda{s_g}$ is a colimit cocone with vertex $\lambda(\arity g)$
+  (Lemma~\ref{lem:image-cocone}), at which the cell $\genfill g$ lies.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:outputs-present}
+  The outputs present $\lambda$ over $\id_\Theta$ (Definition~\ref{def:outputs-present}). Take the
+  presentation $P$ itself and the map $e(g)=\bar g$. It is injective because $\bar g$ determines
+  $g$, and surjective by the definition of the sets of generators. For a generator $g$ take the
+  object $a=\arity g$ of $\Theta$ and the structure $s_g$. Then $e(g)=\bar g$ lies in
+  $\pgenof{\gext E_{P,s}}{T_g}{\gendim g}$, and since $\lambda\circ\id_\Theta=\lambda$ the required
+  equation is the definition of $\outp{\bar g}$.
+\end{proof}
+
+\begin{lemma}[Structures on the arities exist over a completion]
+  \label{lem:arity-structures-exist}
+  \lean{HomotopyHypothesis.Globular.exists_arityTables}
+  \leanok
+  \uses{def:completion, def:globular-functor, def:rel-cellular, def:presentation-generators,
+    def:globular-sum-structure}
+  Let $\Theta$ be a globular completion, $\gext E$ a globular extension,
+  $\lambda\colon\Theta\to\gext E$ a morphism of globular extensions and $P$ a presentation of
+  $\lambda$ as a relative cellular morphism. There is a family $s$ that assigns to every generator
+  $g$ of $P$ a globular sum structure on its arity $\arity g$ in $\Theta$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:completion-tabular, def:tabular, def:globular-sum-structure}
+  By Theorem~\ref{thm:completion-tabular} the completion $\Theta$ is tabular, so every object $a$
+  of $\Theta$ is the vertex of a colimit cocone under the diagram of some table $T$
+  (Definition~\ref{def:tabular}). That table with the legs of the cocone is a globular sum
+  structure on $a$ (Definition~\ref{def:globular-sum-structure}). The axiom of choice selects one
+  such structure on the arity of every generator of $P$.
+\end{proof}
+
+\begin{remark}[Generators of the presented extension of a presentation]
+  \label{rem:presented-of-relcellular}
+  The generator $\bar g$ of $\gext E_{P,s}$ has the arity table $T_g$ and the dimension
+  $\gendim g$, so the family $s$ is what turns the arities of $P$, which are objects of $\Theta$,
+  into arity tables. Over a globular completion such a family exists by
+  Lemma~\ref{lem:arity-structures-exist}, but it is not unique, and the presented extension
+  depends on it through the arity tables and the outputs. In the formalization the sets
+  $\pgenof{\gext E_{P,s}}Tn$ form a family of sets defined inductively, with one element $\bar g$
+  in the set indexed by $T_g$ and $\gendim g$ for each generator $g$. With this description the
+  output of $\bar g$ is a cell of $\trepin{\gext E}{T_g}$ by definition, and it is not carried
+  along an equation of tables or of dimensions.
+\end{remark}
+
+\subsection{The stages of a presentation}
+
+For the rest of the section, let $\Theta$ and $\gext E$ be globular extensions,
+$\lambda\colon\Theta\to\gext E$ a morphism of globular extensions, $P$ a presentation of $\lambda$
+as a relative cellular morphism and $s$ a family of globular sum structures $s_g$ on the arities
+$\arity g$ in $\Theta$, with tables $T_g$, as in Definition~\ref{def:presented-of-relcellular}.
+Write the tower of $P$ as the chain
+\[
+  \Theta=\gext C_0\xrightarrow{F_0}\gext C_1\xrightarrow{F_1}\gext C_2\xrightarrow{F_2}\cdots
+\]
+with filler data $K_\ell=(I_\ell,p_\ell,h_\ell)$ at the step $F_\ell$
+(Definition~\ref{def:cellular-tower}), and write $\mu_\ell\colon\gext C_\ell\to\gext E$ for the
+legs of the colimit cocone of $P$ (the letter $\lambda$ of Definition~\ref{def:rel-cellular} is
+the base here). The generators of $P$ are the pairs $(\ell,j)$ with $j\in I_\ell$
+(Definition~\ref{def:tower-generator}). Let $\chupto F\ell\colon\Theta\to\gext C_\ell$ be the
+composite of the first $\ell$ steps (Definition~\ref{def:tower-composite}). For $j\in I_\ell$ the
+pair $p_{\ell,j}$ lies at the object $\chupto F\ell(\arity{(\ell,j)})$ of $\gext C_\ell$
+(Lemma~\ref{lem:presentation-generator-arity}(2)), and its dimension is $\gendim{(\ell,j)}$. So
+the filler $h_{\ell,j}$ is a $(\gendim{(\ell,j)}+1)$-cell of $\gext C_{\ell+1}$ at
+$F_\ell(\chupto F\ell(\arity{(\ell,j)}))=\chupto F{\ell+1}(\arity{(\ell,j)})$, the vertex of the
+colimit cocone $\cimg{(\chupto F{\ell+1})}{s_{(\ell,j)}}$.
+
+\begin{definition}[Generators and outputs of the stages]
+  \label{def:tower-stage-generators}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.TowerStageGen,
+    HomotopyHypothesis.Globular.PresentedExt.towerStageOutput,
+    HomotopyHypothesis.Globular.PresentedExt.towerStageToGen}
+  \leanok
+  \uses{def:rel-cellular, def:tower-generator, def:tower-composite,
+    def:presentation-generators, def:representable-comparison, def:cell-to-restrict,
+    def:globular-sum-comparison, def:image-cocone, def:chosen-cocone,
+    def:presented-of-relcellular}
+  In the setting above, for every table $T$ and every $n\ge0$ let
+  \[
+    I^{T,n}_\ell=\bigl\{j\in I_\ell\bigm| T_{(\ell,j)}=T\text{ and }\gendim{(\ell,j)}=n\bigr\}.
+  \]
+  By recursion on $\ell\ge0$ we define sets $\pgenof\ell Tn$, for every table $T$ and every
+  $n\ge0$, the \emph{generators of stage $\ell$}, together with an $(n+1)$-cell $\psi^\ell_X$ of
+  $\trepin{\gext C_\ell}T$ and a generator $\gamma_\ell(X)\in\pgenof{\gext E_{P,s}}Tn$ for every
+  $X\in\pgenof\ell Tn$.
+  \begin{enumerate}
+    \item[(1)] The set $\pgenof0Tn$ is empty.
+    \item[(2)] The set $\pgenof{\ell+1}Tn$ is the disjoint union
+      $\pgenof\ell Tn\sqcup I^{T,n}_\ell$.
+    \item[(3)] For $X$ in the summand $\pgenof\ell Tn$,
+      \[
+        \psi^{\ell+1}_X=\repcmp{F_\ell}T\bigl(\psi^\ell_X\bigr)
+        \qquad\text{and}\qquad
+        \gamma_{\ell+1}(X)=\gamma_\ell(X),
+      \]
+      the cell $\repcmp{F_\ell}T(\psi^\ell_X)$ of $\psres{F_\ell}{\trepin{\gext C_{\ell+1}}T}$ read
+      as a cell of $\trepin{\gext C_{\ell+1}}T$ (Definition~\ref{def:cell-to-restrict}).
+    \item[(4)] For $j$ in the summand $I^{T,n}_\ell$,
+      \[
+        \psi^{\ell+1}_j=\sumcmp{\cimg{(\chupto F{\ell+1})}{s_{(\ell,j)}}}{\thzCh{\gext C_{\ell+1}}T}
+          \bigl(h_{\ell,j}\bigr)
+        \qquad\text{and}\qquad
+        \gamma_{\ell+1}(j)=\overline{(\ell,j)} .
+      \]
+  \end{enumerate}
+\end{definition}
+
+\begin{lemma}[The legs keep generators and outputs]
+  \label{lem:tower-stage-leg}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.towerStageToGen_injective,
+    HomotopyHypothesis.Globular.PresentedExt.towerStageLeg_output}
+  \leanok
+  \uses{def:tower-stage-generators, def:presented-of-relcellular, def:representable-comparison,
+    def:cell-to-restrict, def:rel-cellular}
+  Let $\Theta$ and $\gext E$ be globular extensions, $\lambda\colon\Theta\to\gext E$ a morphism of
+  globular extensions, $P$ a presentation of $\lambda$ as a relative cellular morphism, with chain
+  $(\gext C_\ell)_{\ell\ge0}$ and colimit cocone $(\mu_\ell)_{\ell\ge0}$, and $s$ a family of
+  globular sum structures in $\Theta$ on the arities of the generators of $P$. Let $\ell\ge0$, $T$
+  a table and $n\ge0$.
+  \begin{enumerate}
+    \item[(1)] The map $\gamma_\ell\colon\pgenof\ell Tn\to\pgenof{\gext E_{P,s}}Tn$ is injective.
+    \item[(2)] For every $X\in\pgenof\ell Tn$,
+      \[
+        \outp{\gamma_\ell(X)}=\repcmp{\mu_\ell}T\bigl(\psi^\ell_X\bigr),
+      \]
+      the output on the left taken in $\gext E_{P,s}$, and the cell on the right read as a cell of
+      $\trepin{\gext E}T$ (Definition~\ref{def:cell-to-restrict}).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:representable-comparison-compose, lem:cell-of-restrict-map, lem:cell-to-restrict-comp,
+    lem:cell-to-restrict-inv, lem:representable-comparison-image-cell, lem:image-cell-composite,
+    lem:tower-composite-leg, lem:presentation-generator-arity}
+  Both parts are proved by induction on $\ell$; at $\ell=0$ there are no generators.
+
+  (1) First, by induction on $\ell$, every generator $\gamma_\ell(X)$ is $\bar g$ for a generator
+  $g$ of $P$ of level less than $\ell$. At stage $\ell+1$ the images of the summand
+  $\pgenof\ell Tn$ are therefore distinct from the images $\overline{(\ell,j)}$ of the summand
+  $I^{T,n}_\ell$, which have level $\ell$. On the first summand $\gamma_{\ell+1}$ is injective by
+  the induction hypothesis, and on the second because $\overline{(\ell,j)}$ determines $j$.
+
+  (2) Let $X$ be a generator of stage $\ell+1$. If $X$ lies in the summand $\pgenof\ell Tn$, then
+  $\psi^{\ell+1}_X=\repcmp{F_\ell}T(\psi^\ell_X)$. The cocone equation
+  $\mu_{\ell+1}\circ F_\ell=\mu_\ell$ (Definition~\ref{def:rel-cellular}) and
+  Lemma~\ref{lem:representable-comparison-compose}(b) give
+  $\repcmp{\mu_{\ell+1}}T(\repcmp{F_\ell}T(\psi^\ell_X))=\repcmp{\mu_\ell}T(\psi^\ell_X)$, read in
+  $\trepin{\gext E}T$. Here the inner cell is read in $\trepin{\gext C_{\ell+1}}T$ before
+  $\repcmp{\mu_{\ell+1}}T$ is applied, which is the same as applying the restriction of
+  $\repcmp{\mu_{\ell+1}}T$ first (Lemma~\ref{lem:cell-of-restrict-map}), and reading back along
+  $F_\ell$ and then along $\mu_{\ell+1}$ is reading back along $\mu_{\ell+1}\circ F_\ell$
+  (Lemmas~\ref{lem:cell-to-restrict-comp}(2) and~\ref{lem:cell-to-restrict-inv}). This cell is $\outp{\gamma_\ell(X)}=\outp{\gamma_{\ell+1}(X)}$ by the
+  induction hypothesis. If $X=j$ lies in the summand $I^{T,n}_\ell$, then
+  $\psi^{\ell+1}_j=\sumcmp{\cimg{(\chupto F{\ell+1})}{s_{(\ell,j)}}}{\thzCh{\gext C_{\ell+1}}T}(h_{\ell,j})$.
+  By Lemma~\ref{lem:representable-comparison-image-cell}, its image under
+  $\repcmp{\mu_{\ell+1}}T$ is the comparison, from the image of the cocone
+  $\cimg{(\chupto F{\ell+1})}{s_{(\ell,j)}}$ under $\mu_{\ell+1}$ to the chosen cocone
+  $\thzCh{\gext E}T$, of the image cell $\mu_{\ell+1}(h_{\ell,j})$. The image of the cocone is
+  $\cimg\lambda{s_{(\ell,j)}}$: its legs are the images of the legs of $s_{(\ell,j)}$ under the
+  composite $\mu_{\ell+1}\circ\chupto F{\ell+1}$ (Lemma~\ref{lem:image-cell-composite}(2)), which is
+  $\lambda$ (Lemma~\ref{lem:tower-composite-leg}), and $\mu_{\ell+1}(h_{\ell,j})$ is the cell
+  $\genfill{(\ell,j)}$ of the generator $(\ell,j)$ (Definition~\ref{def:presentation-generators}).
+  So the image is $\outp{\overline{(\ell,j)}}=\outp{\gamma_{\ell+1}(j)}$. The two cells lie at
+  objects that are equal by Lemma~\ref{lem:presentation-generator-arity}(2), and the composites of
+  the transport morphisms along the equations of objects (Remark~\ref{rem:transport}) agree, since
+  the image of a transport morphism under $\mu_{\ell+1}$ is a transport morphism.
+\end{proof}
+
+\begin{lemma}[The outputs of the stages present the composites of the steps]
+  \label{lem:tower-stage-presents}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.presents_towerStage,
+    HomotopyHypothesis.Globular.PresentedExt.presents_towerStage_new}
+  \leanok
+  \uses{def:tower-stage-generators, def:outputs-present, def:tower-composite}
+  Let $\Theta$ and $\gext E$ be globular extensions, $\lambda\colon\Theta\to\gext E$ a morphism of
+  globular extensions, $P$ a presentation of $\lambda$ as a relative cellular morphism, with
+  steps $F_\ell\colon\gext C_\ell\to\gext C_{\ell+1}$, and $s$ a family of globular sum structures
+  in $\Theta$ on the arities of the generators of $P$. Let $\ell\ge0$.
+  \begin{enumerate}
+    \item[(1)] The cells $\psi^\ell_X$, for the generators $X\in\pgenof\ell Tn$ of stage $\ell$
+      over all tables $T$ and all $n\ge0$, present $\chupto F\ell$ over $\id_\Theta$.
+    \item[(2)] The cells $\psi^{\ell+1}_j$, for the generators $j$ of stage $\ell+1$ in the summands
+      $I^{T,n}_\ell$ over all tables $T$ and all $n\ge0$, present $F_\ell$ over $\chupto F\ell$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:id-rel-cellular, def:empty-filler-data, def:tower-generator, def:tower-composite,
+    def:outputs-present, def:tower-stage-generators, lem:presentation-generator-arity,
+    lem:image-cell-composite, lem:representable-comparison-image-cell,
+    lem:representable-comparison-compose, lem:presents-rename, lem:chain-composite,
+    lem:tower-composite-laws, lem:tower-stage-leg, thm:rel-cellular-bijective}
+  Both parts put a step that adjoins fillers in front of a presentation. Let $F'\colon\gext B\to\gext
+  D$ be a morphism of globular extensions with a presentation $R'$, and let
+  $F_0\colon\gext A\to\gext B$ adjoin exactly the fillers of filler data $K$. Then $F'\circ F_0$
+  has the presentation whose tower has the first step $F_0$, with filler data $K$, followed by the
+  steps of the tower of $R'$, and whose cocone has the legs $F'\circ F_0$, $F'$ and then the legs
+  of $R'$ after the first. It is a colimit cocone: the legs after the first of a cocone under the
+  new tower form a cocone under the tower of $R'$, and the mediating morphism of $R'$ is the
+  mediating morphism of the new tower. Its generators are the pairs $(0,j)$ for the indices $j$ of
+  $K$ and the pairs $(k+1,g)$ for the generators $(k,g)$ of $R'$
+  (Definition~\ref{def:tower-generator}).
+
+  (2) Apply the construction to $F_0=F_\ell$ with the filler data
+  $K_\ell$ and to the presentation $R'$ of $\id_{\gext C_{\ell+1}}$ of
+  Definition~\ref{def:id-rel-cellular}. The steps of $R'$ carry the empty filler data
+  (Definition~\ref{def:empty-filler-data}), so the generators of the presentation of $F_\ell$ are
+  the pairs $(0,j)$ with $j\in I_\ell$. Send $(0,j)$ to the generator $j$ of stage $\ell+1$, which
+  lies in $I^{T,n}_\ell$ for $T=T_{(\ell,j)}$ and $n=\gendim{(\ell,j)}$. This map is injective,
+  and it is surjective onto the summands $I^{T,n}_\ell$. For the generator $(0,j)$ take the object
+  $\arity{(\ell,j)}$ of $\Theta$ and the structure $s_{(\ell,j)}$. By
+  Lemma~\ref{lem:presentation-generator-arity}, applied to $P$ and to the new presentation,
+  $\chupto F\ell$ carries $\arity{(\ell,j)}$ to the arity of $(0,j)$, the object of $p_{\ell,j}$.
+  The cell of $(0,j)$ is the image of $h_{\ell,j}$ under the identity leg, which is $h_{\ell,j}$
+  (Lemma~\ref{lem:image-cell-composite}(1)). Since $F_\ell\circ\chupto F\ell=\chupto F{\ell+1}$, the
+  equation required by Definition~\ref{def:outputs-present} is clause~(4) of
+  Definition~\ref{def:tower-stage-generators}, up to the transport morphisms of the equations of
+  objects.
+
+  (1) The proof is a descending induction. Let $m\le\ell$. A generator $X$ of stage $\ell$ has
+  \emph{level at least $m$} if $\gamma_\ell(X)=\overline{(k,j)}$ for a generator $(k,j)$ of $P$ with
+  $k\ge m$. Let $\chcomp Fm\ell\colon\gext C_m\to\gext C_\ell$ be the composite of the steps
+  $F_m,\dots,F_{\ell-1}$ (Definition~\ref{def:tower-composite}(2)). We show, by descending
+  induction on $m$ from $m=\ell$ to $m=0$, that the cells $\psi^\ell_X$ of the generators $X$ of
+  stage $\ell$ of level at least $m$ present $\chcomp Fm\ell$ over $\chupto Fm$.
+
+  Base case $m=\ell$. By induction on $\ell$, the generator $\gamma_\ell(X)$ has level less than
+  $\ell$ for every generator $X$ of stage $\ell$, so no generator of stage $\ell$ has level at least
+  $\ell$. The composite $\chcomp F\ell\ell$ is the identity (Lemma~\ref{lem:chain-composite}), and
+  the presentation of the identity of Definition~\ref{def:id-rel-cellular} has no generators.
+
+  Inductive step from $m+1$ to $m$, for $m<\ell$. Put the step $F_m$, with the filler data $K_m$,
+  in front of a presentation $R'$ of $\chcomp F{m+1}\ell$ given by the induction hypothesis. This
+  is a presentation of $\chcomp F{m+1}\ell\circ F_m$, which is $\chcomp Fm\ell$ by
+  Lemma~\ref{lem:tower-composite-laws}(3). Its generator $(0,j)$, for $j\in I_m$, goes to a
+  generator $X$ of stage $\ell$ with $\gamma_\ell(X)=\overline{(m,j)}$. Such an $X$ exists by
+  induction on $\ell$, since every generator $(k,j)$ of $P$ with $k<\ell$ is $\gamma_\ell(X)$ for a
+  generator $X$ of stage $\ell$. The generator $(k+1,g)$ goes to the generator of stage $\ell$
+  that $R'$ assigns to $(k,g)$. This map is injective, because $(0,j)$ goes to level $m$ and
+  $(k+1,g)$ to a level at least $m+1$, and because $\gamma_\ell$ is injective
+  (Lemma~\ref{lem:tower-stage-leg}(1)). It is surjective onto the generators of level at least $m$,
+  because a generator of level exactly $m$ lies over some $(m,j)$ and the others are reached
+  through $R'$.
+
+  It remains to check the outputs. For $(0,j)$ take the object $\arity{(m,j)}$ of $\Theta$ and the
+  structure $s_{(m,j)}$. The arity of $(0,j)$ is the object of $p_{m,j}$, which is
+  $\chupto Fm(\arity{(m,j)})$ by Lemma~\ref{lem:presentation-generator-arity}(2); the arity is
+  determined by its image under $\chcomp Fm\ell$, which is injective on objects by
+  Theorem~\ref{thm:rel-cellular-bijective}, since the new presentation presents it. By induction on $X$, the output
+  $\psi^\ell_X$ is the output $\psi^{m+1}_j$ of stage $m+1$ read along $\chcomp F{m+1}\ell$, by
+  Lemmas~\ref{lem:tower-composite-laws}(2) and~\ref{lem:representable-comparison-compose}. By
+  Lemma~\ref{lem:representable-comparison-image-cell}, this cell is the comparison, from the image
+  of $s_{(m,j)}$ under $\chcomp F{m+1}\ell\circ\chupto F{m+1}=\chupto F\ell$ to the chosen cocone
+  of $T_{(m,j)}$ in $\gext C_\ell$, of the image of $h_{m,j}$ under $\chcomp F{m+1}\ell$; the image
+  of the cocone is computed by Lemma~\ref{lem:image-cell-composite}(2). This is the equation
+  required by Definition~\ref{def:outputs-present} for $(0,j)$. For $(k+1,g)$ take the object and
+  the structure that $R'$ gives for $(k,g)$. The required equation is the one for $(k,g)$, up to
+  the transport morphisms of the equations of objects.
+
+  For $m=0$, the composite $\chcomp F0\ell$ is $\chupto F\ell$
+  (Lemma~\ref{lem:tower-composite-laws}(1)) and $\chupto F0=\id_\Theta$. Every generator of stage
+  $\ell$ has level at least $0$, and Lemma~\ref{lem:presents-rename} drops the condition on the
+  level.
+
+  The presentation of $F_\ell$ in part~(2) continues with identity steps. It is used instead of the
+  one-step presentation of Section~\ref{sec:presentedcomplexes-constructions}, so that this section
+  does not depend on that one.
+\end{proof}
+
+\begin{definition}[The stages of a presentation]
+  \label{def:presented-tower-stage}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.towerStage}
+  \leanok
+  \uses{def:presented-extension, def:tower-stage-generators, def:tower-composite}
+  In the setting above, let $\ell\ge0$. The \emph{stage $\ell$} of $(P,s)$ is the presented
+  extension over $\Theta$ given by the globular extension $\gext C_\ell$, the base
+  $\chupto F\ell\colon\Theta\to\gext C_\ell$, the generators $\pgenof\ell Tn$ of stage $\ell$ and
+  the outputs $\psi^\ell_X$ of Definition~\ref{def:tower-stage-generators}. It is denoted
+  $\gext C_\ell$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:tower-stage-presents}
+  The outputs present $\chupto F\ell$ over $\id_\Theta$ by
+  Lemma~\ref{lem:tower-stage-presents}(1).
+\end{proof}
+
+\begin{definition}[The steps of a presentation as cellular morphisms]
+  \label{def:presented-tower-step}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.towerStageStep}
+  \leanok
+  \uses{def:presented-cellular-hom, def:presented-tower-stage}
+  In the setting above, let $\ell\ge0$. The step $F_\ell$, together with the inclusion of the
+  summand $\pgenof\ell Tn$ into $\pgenof{\ell+1}Tn$ for every table $T$ and every $n\ge0$, is a
+  cellular morphism of presented extensions $\gext C_\ell\to\gext C_{\ell+1}$ between the stages
+  $\ell$ and $\ell+1$ of $(P,s)$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{def:tower-composite, def:tower-stage-generators, lem:tower-stage-presents}
+  The bases satisfy $F_\ell\circ\chupto F\ell=\chupto F{\ell+1}$ by the recursive clause of
+  Definition~\ref{def:tower-composite}. The inclusion of a summand is injective. The output
+  equation $\psi^{\ell+1}_X=\repcmp{F_\ell}T(\psi^\ell_X)$ is clause~(3) of
+  Definition~\ref{def:tower-stage-generators}. The new generators are the elements of the
+  summands $I^{T,n}_\ell$, and their outputs present $F_\ell$ over the base $\chupto F\ell$ of
+  stage $\ell$ by Lemma~\ref{lem:tower-stage-presents}(2).
+\end{proof}
+
+\begin{definition}[The legs of a presentation as morphisms of presented extensions]
+  \label{def:presented-tower-leg}
+  \lean{HomotopyHypothesis.Globular.PresentedExt.towerStageLeg}
+  \leanok
+  \uses{def:presented-hom, def:presented-tower-stage, def:presented-of-relcellular,
+    def:tower-stage-generators, def:rel-cellular}
+  In the setting above, let $\ell\ge0$. The leg $\mu_\ell\colon\gext C_\ell\to\gext E$, together
+  with the maps $\gamma_\ell$ of Definition~\ref{def:tower-stage-generators}, is a morphism of
+  presented extensions $(\mu_\ell,\gamma_\ell)$ from the stage $\gext C_\ell$ of $(P,s)$ to the
+  presented extension $\gext E_{P,s}$.
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:tower-composite-leg, lem:tower-stage-leg}
+  The bases satisfy $\mu_\ell\circ\chupto F\ell=\lambda$ by Lemma~\ref{lem:tower-composite-leg}.
+  The maps $\gamma_\ell$ are injective, and they satisfy the output equation, by
+  Lemma~\ref{lem:tower-stage-leg}(1) and~(2).
+\end{proof}
+
+\begin{remark}[The generators of the stages]
+  \label{rem:tower-stage-generators}
+  On paper the generators of stage $\ell$ are the generators $(m,j)$ of $P$ with $m<\ell$, and
+  $\gamma_\ell$ is the inclusion $(m,j)\mapsto\overline{(m,j)}$; an induction on $\ell$ shows that
+  $\gamma_\ell$ is a bijection onto these generators. The formalization does not state this
+  bijection. It defines the generators of all stages, by the recursion of
+  Definition~\ref{def:tower-stage-generators}, as one family of sets indexed by the stage, the
+  table and the dimension. The generators of stage $\ell+1$ then contain those of stage $\ell$ by
+  construction, and the output of a generator of stage $\ell+1$ is defined by cases on the
+  summand. The only transport
+  is that of the filler $h_{\ell,j}$, from the image under $F_\ell$ of the object of $p_{\ell,j}$
+  to the object $\chupto F{\ell+1}(\arity{(\ell,j)})$, along the equation of
+  Lemma~\ref{lem:presentation-generator-arity}(2).
+  The morphisms of presented extensions of Definitions~\ref{def:presented-tower-step}
+  and~\ref{def:presented-tower-leg} need only the injectivity of
+  Lemma~\ref{lem:tower-stage-leg}(1).
+\end{remark}

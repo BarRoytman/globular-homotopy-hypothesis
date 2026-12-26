@@ -1,0 +1,639 @@
+\section{Relative cylinder functors}
+\label{sec:relcylinders-functors}
+
+% Lean: HomotopyHypothesis/RelativeCylinder/Functors.lean; the existence of cylinders of all pairs,
+% Lemma lem:filler-set-defined-everywhere (b), is restated in Main.lean.
+
+This section defines relative cylinder functors, which send morphisms between representables of
+tables to morphisms between relative cylinders, and shows that a consistent filler set defined at
+every marked generator gives one.
+
+For a table $T$, a $k$-cell $v$ of $\gs T$ and a globular extension $\gext E$, we write
+\[
+  \fm v\colon\trep{\pt k}\to\trep T
+\]
+for the morphism of models named by the generating cell of $v$, a $k$-cell of $\trep T$, through
+the chosen cocone of the point table $\pt k$ (Definitions~\ref{def:point-table}
+and~\ref{def:family-morphism}). The generating cell of the main disk $\pdisk k$ of $\gs{\pt k}$ is
+the main disk of $\trep{\pt k}$ (Lemma~\ref{lem:table-cell-leg}), so $\fm v(\pdisk k)$ is the
+generating cell of $v$ (Lemma~\ref{lem:family-morphism-point}(a)). For a relative cylinder $R$ of
+a marking $S$ (Definition~\ref{def:marking-relative-cylinder}) we write $(\beta,\theta,\mu)$ for its
+datum, with middle cells $\mu_v$ at the marks $v$ of $S$, whenever it is clear which relative
+cylinder is meant.
+
+\subsection{The definition}
+
+\begin{definition}[Relative cylinder functors]
+  \label{def:relative-cylinder-functor}
+  \lean{HomotopyHypothesis.Model.RelCylFunctor}
+  \leanok
+  \uses{def:composition-operations, def:marking-relative-cylinder, def:table-marking,
+    def:table-representable, def:model-cat, def:table-preimage, def:table-generated-submodel,
+    def:family-morphism, def:point-table, def:table-main-disk}
+  Let $\gext E$ be a globular extension with composition operations $\cops$, and let $R$ be a
+  family that assigns to every table $T$ and every marking $S$ of $T$ a relative cylinder
+  $R_{T,S}$ of $S$ over $\gext E$ and $\cops$ (Definition~\ref{def:marking-relative-cylinder}). A
+  \emph{relative cylinder functor} for $R$ assigns to all tables $T$ and $T'$, every marking $S$ of
+  $T$, every marking $S'$ of $T'$ and every morphism of models $w\colon\trep{T'}\to\trep T$ with
+  $S'=\tpre w{\tgensub S}$, that is, with
+  \[
+    e\in S'\quad\text{if and only if}\quad w(e)\in\tgensub S\qquad\text{for every cell $e$ of
+    $\gs{T'}$,}
+  \]
+  a morphism of models
+  \[
+    \cylmor w\colon R_{T',S'}\to R_{T,S},
+  \]
+  such that the following three conditions hold. The notation $\cylmor w$ leaves the markings $S$
+  and $S'$ implicit.
+  \begin{enumerate}
+    \item[(i)] For all $T$, $T'$, $S$, $S'$ and $w$ as above,
+      \[
+        \cylmor w\circ\beta=\beta\circ w\qquad\text{and}\qquad\cylmor w\circ\theta=\theta\circ w,
+      \]
+      where $\beta$ and $\theta$ on the left are the bottom and the top of $R_{T',S'}$, and on the
+      right those of $R_{T,S}$.
+    \item[(ii)] For every table $T$ and every marking $S$ of $T$ with $S=\tpre{\id}{\tgensub S}$,
+      where $\id$ is the identity of $\trep T$, the morphism $\cylmor{\id}\colon R_{T,S}\to R_{T,S}$
+      is the identity. For all tables $T$, $T'$, $T''$, markings $S$, $S'$, $S''$ of them and
+      morphisms of models $w\colon\trep{T'}\to\trep T$ and $w'\colon\trep{T''}\to\trep{T'}$ with
+      \[
+        S'=\tpre w{\tgensub S},\qquad S''=\tpre{w'}{\tgensub{S'}}\qquad\text{and}\qquad
+        S''=\tpre{(w\circ w')}{\tgensub S},
+      \]
+      we have
+      \[
+        \cylmor{w\circ w'}=\cylmor w\circ\cylmor{w'}.
+      \]
+    \item[(iii)] Let $T$ be a table, $S$ a marking of $T$, $v$ a mark of $S$ of dimension $k$, and
+      $S'$ a marking of the point table $\pt k$ with $S'=\tpre{\fm v}{\tgensub S}$ such that
+      $\pdisk k$ is a mark of $S'$. Then
+      \[
+        \cylmor{\fm v}\bigl(\mu_{\pdisk k}\bigr)=\mu_v,
+      \]
+      where $\mu_{\pdisk k}$ is the middle cell of $R_{\pt k,S'}$ at $\pdisk k$ and $\mu_v$ is the
+      middle cell of $R_{T,S}$ at $v$.
+  \end{enumerate}
+\end{definition}
+
+\begin{remark}[The equations between markings]
+  \label{rem:relative-cylinder-functor-markings}
+  In the formalization the morphism $\cylmor w$ takes as arguments the markings $S$ and $S'$, the
+  morphism $w$, and a proof of the equivalence displayed in
+  Definition~\ref{def:relative-cylinder-functor}; the markings are not computed from $w$. Each
+  condition is required for all markings that satisfy the equations it states. The definition is
+  made for an arbitrary globular extension, over which these equations need not follow from one
+  another, so condition~(ii) assumes all three equations and condition~(iii) assumes that $\pdisk k$
+  is a mark. Over a presented extension $\gext E$ on a globular completion, which is cellular
+  (Lemma~\ref{lem:presented-cellular}(3)), the hypotheses of~(ii) and~(iii) other than
+  $S'=\tpre w{\tgensub S}$ and $S''=\tpre{w'}{\tgensub{S'}}$ always hold. The equation
+  $S=\tpre{\id}{\tgensub S}$ holds by Theorem~\ref{thm:membership-preimage}(c). The third equation
+  in~(ii) follows from the first two by Theorem~\ref{thm:membership-preimage}(b). In~(iii), the cell
+  $\fm v(\pdisk k)$ is the generating cell of $v$, which lies outside $\tgensub S$ because
+  $v\notin S$ (Lemma~\ref{lem:table-generated-submodel}(c)); so $\pdisk k\notin S'$.
+\end{remark}
+
+\begin{remark}[Arbitrary families of relative cylinders]
+  \label{rem:relative-cylinder-functor-family}
+  The composition operations $\cops$ and the family $R$ of
+  Definition~\ref{def:relative-cylinder-functor} are arbitrary. The definition uses only the
+  universal properties of the members of the family; every relative cylinder of $S$ is isomorphic to
+  $\relcyl S$ through the comparison of Lemma~\ref{lem:relative-cylinder-compare}.
+  Definition~\ref{def:filler-set-relative-cylinder-functor} gives a relative cylinder functor for
+  the family of the chosen relative cylinders. The family $R$ is indexed by the table $T$ and the
+  marking $S$ together.
+\end{remark}
+
+\subsection{Filler sets defined at every marked generator}
+
+From here to the end of the section, $\Theta$ is a globular completion and $\gext E$ a presented
+extension over $\Theta$. For a marking $S$ of a table $T$, the datum $\pairdat{\relcyl S}$ is the
+datum of the chosen relative cylinder $\relcyl{T,S}$ regarded as a cylinder datum for the pair
+$(\trep T,\tidx S)$ (Definition~\ref{def:canonical-cells}(1)); its values are the canonical cells
+$\cancell S\psi$. Let $T'$ be a table, $w\colon\trep{T'}\to\trep T$ a morphism of models and $S'$ a
+marking of $T'$ with $S'=\tpre w{\tgensub S}$, and suppose that $\pairdat{\relcyl S}$ is compatible
+at $w(e)$ and its faces for every mark $e$ of $S'$. The morphism
+$\cylmor w\colon\relcyl{T',S'}\to\relcyl{T,S}$ \emph{formed with $\pairdat{\relcyl S}$} is the lift
+of the datum pulled back along $w$ with the canonical cells (Definitions~\ref{def:datum-pullback}
+and~\ref{def:pair-compatible}):
+\[
+  \cylmor w=\rclift{\relcyl{T',S'}}{\bigl(\beta\circ w,\ \theta\circ w,\
+  e\mapsto\cancell S{w(e)}\bigr)},
+\]
+where $(\beta,\theta,\mu)$ is the datum of $\relcyl{T,S}$ and $e$ runs over the marks of $S'$.
+
+\begin{lemma}[Filler sets defined at every marked generator]
+  \label{lem:filler-set-defined-everywhere}
+  \lean{HomotopyHypothesis.Globular.FillerSet.definedAtFaces_of_total,
+    HomotopyHypothesis.RelCylinders.nonempty_pairCylinder_of_total,
+    HomotopyHypothesis.Globular.FillerSet.isCompatibleAtFaces_of_total}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:filler-set-defined-everywhere, def:consistent-filler-set, def:complex-pair,
+    def:defined-at-faces, def:pair-cylinder, def:pair-cylinder-datum, def:pair-compatible,
+    def:relative-compatible}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $\cops$
+  composition operations on $\gext E$, and $\Phi$ a filler set on $\gext E$ for $\cops$ that is
+  defined at every marked generator of $\gext E$
+  (Definition~\ref{def:filler-set-defined-everywhere}).
+  \begin{enumerate}
+    \item[(a)] For every model $B$ of $\gext E$ and every pair $(Z,A)$ over $\gext E$ relative to
+      $B$, the filler set $\Phi$ is defined at the faces of $(Z,A)$
+      (Definition~\ref{def:defined-at-faces}).
+    \item[(b)] Suppose that $\Phi$ is consistent (Definition~\ref{def:consistent-filler-set}). Then,
+      for every model $B$ of $\gext E$, every pair over $\gext E$ relative to $B$ has a cylinder
+      relative to $\Phi$ (Definition~\ref{def:pair-cylinder}).
+    \item[(c)] Suppose that $\Phi$ is consistent. Let $B$ be a model of $\gext E$, $(Z,A)$ a pair
+      over $\gext E$ relative to $B$, $Y$ a model of $\gext E$ and $d$ a cylinder datum for $(Z,A)$
+      in $Y$ that is compatible at its attached cells relative to $\Phi$
+      (Definition~\ref{def:relative-compatible}). Then, for every cell $z$ of $Z$, the datum $d$ is
+      compatible relative to $\Phi$ at $z$ and its faces (Definition~\ref{def:pair-compatible}(1)).
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:pair-cylinder-exists, lem:relative-cell-induction, lem:submodel-on-generators,
+    lem:iterated-face-face, lem:values-generated-compatible}
+  (a) Definition~\ref{def:defined-at-faces} asks that $\Phi$ be defined at certain marked
+  generators $(X,\tpre u{\subon ZA})$, and $\Phi$ is defined at every marked generator.
+
+  (b) Let $(Z,A)$ be a pair over $\gext E$ relative to $B$. By~(a), $\Phi$ is defined at the faces
+  of $(Z,A)$. Since $\Phi$ is consistent, Theorem~\ref{thm:pair-cylinder-exists} gives a cylinder
+  of $(Z,A)$ relative to $\Phi$.
+
+  (c) Let $i_Z\colon B\to Z$ be the base map. We show by induction on the cells of $Z$ over the
+  base (Lemma~\ref{lem:relative-cell-induction}) that $d$ is compatible at every cell $z$ and its
+  faces. If $z$ lies in $\subon ZA$, so do its proper faces, since $\subon ZA$ is a sub-presheaf of
+  $Z$, and the condition of Definition~\ref{def:pair-compatible}(1) is empty. This covers the old
+  cells $i_Z(b)$, which lie in $\subon ZA$ (Lemma~\ref{lem:submodel-on-generators}(2)). Let
+  $z=z_a$ be an attached cell. If $z_a$ lies outside $\subon ZA$, the values of $d$ are compatible
+  with $d$ at $z_a$ by the hypothesis. A proper face of $z_a$ is its source, its target, or a proper
+  face of its source (Lemma~\ref{lem:iterated-face-face}(1)), so the induction hypothesis at the
+  source and the target gives the compatibility at the proper faces. Let $z=\gcell Xu$, with
+  $X\in\pgen Tn$ and $u\colon\trep T\to Z$ not factoring through $i_Z$, lie outside $\subon ZA$.
+  The filler set $\Phi$ is defined at $(X,\tpre u{\subon ZA})$, since it is defined at every marked
+  generator, and the induction hypothesis holds at every member $u(e)$. So
+  Lemma~\ref{lem:values-generated-compatible} shows that $d$ is compatible at $\gcell Xu$ and its
+  faces.
+\end{proof}
+
+\begin{remark}[Values defined everywhere]
+  \label{rem:filler-set-defined-everywhere}
+  Compatibility at a cell includes that the value there is defined
+  (Definition~\ref{def:family-compatible-at}). So, under the hypotheses of
+  Lemma~\ref{lem:filler-set-defined-everywhere}(c), the value $\dval dz$ is defined at every cell
+  $z$ of $Z$ outside $\subon ZA$, and $d$ is compatible (Definition~\ref{def:pair-compatible}(2)).
+  Applied to the universal datum of a cylinder of a pair, this is the statement that every cell
+  outside the subcomplex has a canonical cell, at which the datum is compatible. The hypothesis of
+  part~(c) asks for compatibility at the attached cells only, without their faces: at a generated
+  cell the induction needs the members only, since the proper faces of a member are members, and at
+  an attached cell the faces are reached through its source and its target.
+
+  For $A=\varnothing$ the subcomplex $\subon Z\varnothing$ is the image of the base map $i_Z$ when
+  $i_Z$ is injective on cells (Lemma~\ref{lem:submodel-on-empty}). The values of $d$ then form a
+  family of cells $\dval dz$ indexed by the cells $z$ of $Z$ outside $i_Z(B)$, each running from the
+  conjugate of $f_0(z)$ by the values at the proper faces of $z$ to $f_1(z)$. Let $C$ be a cylinder
+  of $(Z,\varnothing)$ relative to $\Phi$, which exists by part~(b). The morphism $H\colon C\to Y$
+  that carries $d_C$ to $d$ is a homotopy from $f_0$ to $f_1$ fixing $\varnothing$
+  (Definition~\ref{def:pair-cylinder}), and its values are those of $d$; they are read off $d$
+  without constructing $C$. Part~(a) uses neither consistency nor a cylinder datum. The formalization states part~(b) separately and proves it from part~(a) and
+  Theorem~\ref{thm:pair-cylinder-exists}.
+\end{remark}
+
+\subsection{The relative cylinder functor of a filler set}
+
+The next lemma computes the morphisms $\cylmor w$ formed with $\pairdat{\relcyl S}$ at the identity
+and at the morphisms $\fm v$. It needs no consistency, only that these morphisms are defined.
+
+\begin{lemma}[The morphisms of the canonical cells at the identity and at a mark]
+  \label{lem:canonical-cylinder-morphisms}
+  \lean{HomotopyHypothesis.Globular.FillerSet.relCylFunctor_map_id,
+    HomotopyHypothesis.Globular.FillerSet.relCylFunctor_map_mid}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:canonical-cells, def:pair-compatible, def:chosen-relative-cylinder,
+    def:table-preimage, def:table-generated-submodel, def:family-morphism, def:point-table,
+    def:table-main-disk}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $\cops$
+  composition operations on $\gext E$, $\Phi$ a filler set on $\gext E$ for $\cops$, $T$ a table,
+  $S$ a marking of $T$ and $(\beta,\theta,\mu)$ the datum of $\relcyl{T,S}$. Compatibility and
+  canonical cells are relative to $\Phi$, and the morphisms $\cylmor w$ are formed with
+  $\pairdat{\relcyl S}$.
+  \begin{enumerate}
+    \item[(a)] Suppose that $S=\tpre{\id}{\tgensub S}$ for the identity $\id$ of $\trep T$, and that
+      $\pairdat{\relcyl S}$ is compatible at the generating cell of $e$ and its faces for every mark
+      $e$ of $S$. Then
+      \[
+        \cylmor{\id}=\id_{\relcyl{T,S}}.
+      \]
+    \item[(b)] Let $v$ be a mark of $S$ of dimension $k$ and $S'$ a marking of the point table
+      $\pt k$ with $S'=\tpre{\fm v}{\tgensub S}$ such that $\pdisk k$ is a mark of $S'$. Suppose
+      that $\pairdat{\relcyl S}$ is compatible at $\fm v(e)$ and its faces for every mark $e$ of
+      $S'$. Then
+      \[
+        \cylmor{\fm v}\bigl(\mu'_{\pdisk k}\bigr)=\mu_v,
+      \]
+      where $\mu'_{\pdisk k}$ is the middle cell of $\relcyl{\pt k,S'}$ at $\pdisk k$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:canonical-cell-output, lem:relative-cylinder-compare, lem:marking-relative-cylinder,
+    lem:table-cell-leg, lem:family-morphism-point}
+  (a) The datum pulled back along $\id$ with the canonical cells has bottom $\beta\circ\id=\beta$,
+  top $\theta\circ\id=\theta$, and middle cell $\cancell Se$ at a mark $e$ of $S$, the canonical
+  cell at the generating cell of $e$. By Lemma~\ref{lem:canonical-cell-output}(a) this canonical
+  cell is $\mu_e$. So the pulled-back datum is the datum $(\beta,\theta,\mu)$ of $\relcyl{T,S}$
+  itself, and $\cylmor{\id}$ is its lift, which is the identity of $\relcyl{T,S}$ by
+  Lemma~\ref{lem:relative-cylinder-compare}(1).
+
+  (b) By Lemma~\ref{lem:marking-relative-cylinder}(1), the morphism $\cylmor{\fm v}$ carries the
+  datum of $\relcyl{\pt k,S'}$ to the datum pulled back along $\fm v$. So it sends
+  $\mu'_{\pdisk k}$ to the middle cell of the pulled-back datum at $\pdisk k$, which is the
+  canonical cell of $\relcyl{T,S}$ at $\fm v(\pdisk k)$. The generating cell of $\pdisk k$ is the
+  main disk of $\trep{\pt k}$ (Lemma~\ref{lem:table-cell-leg}), and $\fm v$ sends it to the
+  generating cell of $v$ (Lemma~\ref{lem:family-morphism-point}(a)). Since $v$ is a mark of $S$, the
+  canonical cell at the generating cell of $v$ is $\mu_v$
+  (Lemma~\ref{lem:canonical-cell-output}(a)).
+\end{proof}
+
+\begin{definition}[The relative cylinder functor of a filler set]
+  \label{def:filler-set-relative-cylinder-functor}
+  \lean{HomotopyHypothesis.Globular.FillerSet.relCylFunctor}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:filler-set-defined-everywhere, def:consistent-filler-set, def:canonical-cells,
+    def:pair-compatible, def:chosen-relative-cylinder, def:table-preimage,
+    def:table-generated-submodel, def:relative-cylinder-functor}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $\cops$
+  composition operations on $\gext E$, and $\Phi$ a consistent filler set on $\gext E$ for $\cops$
+  that is defined at every marked generator of $\gext E$
+  (Definition~\ref{def:filler-set-defined-everywhere}). The \emph{relative cylinder functor of
+  $\Phi$} is the relative cylinder functor for the family of the chosen relative cylinders
+  $\relcyl{T,S}$ over $\gext E$ and $\cops$ (Definitions~\ref{def:chosen-relative-cylinder}
+  and~\ref{def:relative-cylinder-functor}) whose morphism at a morphism of models
+  $w\colon\trep{T'}\to\trep T$, for tables $T$ and $T'$, a marking $S$ of $T$ and a marking $S'$ of
+  $T'$ with $S'=\tpre w{\tgensub S}$, is the morphism
+  \[
+    \cylmor w=\rclift{\relcyl{T',S'}}{\bigl(\beta\circ w,\ \theta\circ w,\
+    e\mapsto\cancell S{w(e)}\bigr)}\colon\relcyl{T',S'}\to\relcyl{T,S}
+  \]
+  formed with $\pairdat{\relcyl S}$, where $(\beta,\theta,\mu)$ is the datum of $\relcyl{T,S}$ and
+  $\cancell S\psi$ is the canonical cell of $\relcyl{T,S}$ at a cell $\psi$ of $\trep T$ relative to
+  $\Phi$ (Definition~\ref{def:canonical-cells}).
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:canonical-cell-output, lem:filler-set-defined-everywhere,
+    lem:marking-relative-cylinder, lem:canonical-cylinder-morphisms, lem:values-compose}
+  \emph{The morphisms are defined.} The datum $\pairdat{\relcyl S}$ is compatible relative to $\Phi$
+  (Lemma~\ref{lem:canonical-cell-output}(b)), hence compatible at its attached cells
+  (Definition~\ref{def:relative-compatible}). Since $\Phi$ is consistent and defined at every marked
+  generator, Lemma~\ref{lem:filler-set-defined-everywhere}(c) shows that $\pairdat{\relcyl S}$ is
+  compatible at every cell of $\trep T$ and its faces, in particular at the cells $w(e)$. This is
+  the only use of the two hypotheses on $\Phi$. The same argument applies to $\pairdat{\relcyl{S'}}$
+  for every marking $S'$.
+
+  \emph{Condition (i).} By Lemma~\ref{lem:marking-relative-cylinder}(1), the lift $\cylmor w$
+  carries the datum of $\relcyl{T',S'}$ to the pulled-back datum, whose bottom is $\beta\circ w$
+  and whose top is $\theta\circ w$.
+
+  \emph{Condition (ii).} The identity is Lemma~\ref{lem:canonical-cylinder-morphisms}(a), whose
+  compatibility hypothesis holds by the first step. For composites, let $w'$, $S''$ be as in
+  Definition~\ref{def:relative-cylinder-functor}(ii). Apply Lemma~\ref{lem:values-compose}(b) to the
+  pair $(\trep T,\tidx S)$, the datum $\pairdat{\relcyl S}$ in $\relcyl{T,S}$, $u=w$ and $w'$. Its
+  hypotheses are the compatibility of $\pairdat{\relcyl S}$ at the cells $w(e)$ and of
+  $\pairdat{\relcyl{S'}}$ at the cells $w'(e')$, for the marks $e$ of $S'$ and $e'$ of $S''$, which
+  hold by the first step. It gives $\cylmor{w\circ w'}=\cylmor w\circ\cylmor{w'}$. The lemma obtains
+  the equation $S''=\tpre{(w\circ w')}{\tgensub S}$ from its part~(a) rather than from the
+  hypothesis of Definition~\ref{def:relative-cylinder-functor}(ii), but the morphism
+  $\cylmor{w\circ w'}$ is determined by $w\circ w'$, $S''$ and $\pairdat{\relcyl S}$, so both
+  describe the same morphism.
+
+  \emph{Condition (iii).} This is Lemma~\ref{lem:canonical-cylinder-morphisms}(b), whose
+  compatibility hypothesis holds by the first step.
+\end{proof}
+
+\begin{proposition}[Consistent filler sets defined everywhere give relative cylinder functors]
+  \label{prop:relative-cylinder-functor}
+  \lean{HomotopyHypothesis.Globular.FillerSet.relCylFunctor_map}
+  \leanok
+  \uses{def:completion, def:presented-extension, def:composition-operations, def:filler-set,
+    def:filler-set-defined-everywhere, def:consistent-filler-set, def:canonical-cells,
+    def:pair-compatible, def:chosen-relative-cylinder, def:table-preimage,
+    def:table-generated-submodel, def:filler-set-relative-cylinder-functor}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $\cops$
+  composition operations on $\gext E$, and $\Phi$ a consistent filler set on $\gext E$ for $\cops$
+  that is defined at every marked generator of $\gext E$
+  (Definition~\ref{def:filler-set-defined-everywhere}). Let $T$ and $T'$ be tables, $S$ a marking
+  of $T$, $S'$ a marking of $T'$ and $w\colon\trep{T'}\to\trep T$ a morphism of models with
+  $S'=\tpre w{\tgensub S}$. Then the datum $\pairdat{\relcyl S}$ is compatible relative to $\Phi$ at
+  $w(e)$ and its faces for every mark $e$ of $S'$, and the morphism at $w$ of the relative cylinder
+  functor of $\Phi$ (Definition~\ref{def:filler-set-relative-cylinder-functor}) is the morphism
+  \[
+    \cylmor w=\rclift{\relcyl{T',S'}}{\bigl(\beta\circ w,\ \theta\circ w,\
+    e\mapsto\cancell S{w(e)}\bigr)}\colon\relcyl{T',S'}\to\relcyl{T,S}
+  \]
+  formed with $\pairdat{\relcyl S}$. In particular, these morphisms form a relative cylinder
+  functor for the family of the chosen relative cylinders $\relcyl{T,S}$ over $\gext E$ and $\cops$
+  (Definition~\ref{def:relative-cylinder-functor}).
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:canonical-cell-output, lem:filler-set-defined-everywhere}
+  The datum $\pairdat{\relcyl S}$ is compatible relative to $\Phi$
+  (Lemma~\ref{lem:canonical-cell-output}(b)), hence compatible at its attached cells
+  (Definition~\ref{def:relative-compatible}). Since $\Phi$ is consistent and defined at every
+  marked generator, Lemma~\ref{lem:filler-set-defined-everywhere}(c) shows that it is compatible at
+  every cell of $\trep T$ and its faces, in particular at the cells $w(e)$. The morphism at $w$ is
+  $\cylmor w$ by Definition~\ref{def:filler-set-relative-cylinder-functor}, whose proof shows that
+  these morphisms satisfy the three conditions of Definition~\ref{def:relative-cylinder-functor}.
+\end{proof}
+
+\begin{remark}[The relative cylinder functor as a definition]
+  \label{rem:relative-cylinder-functor-definition}
+  A relative cylinder functor consists of data, the morphisms $\cylmor w$, together with the
+  equations (i)--(iii). Definition~\ref{def:filler-set-relative-cylinder-functor} therefore gives
+  the relative cylinder functor of $\Phi$ as data, and its proof verifies the equations; the
+  formalization proves them inside that definition, from
+  Lemma~\ref{lem:canonical-cylinder-morphisms} and Lemma~\ref{lem:values-compose}.
+  Proposition~\ref{prop:relative-cylinder-functor} records that its morphisms are the morphisms
+  $\cylmor w$ formed with $\pairdat{\relcyl S}$, which holds by definition. The two facts that the
+  construction needs about pairs, that every pair has a cylinder and that every cell outside the
+  subcomplex has a canonical cell, are Lemma~\ref{lem:filler-set-defined-everywhere}, which is
+  stated for every compatible cylinder datum. Condition~(iii) is proved without the values along a
+  pulled-back datum (Lemma~\ref{lem:values-pullback}(a)): the middle cell of the pulled-back datum
+  is read off the lift by Lemma~\ref{lem:marking-relative-cylinder}(1).
+\end{remark}
+
+\subsection{The filler set of a relative cylinder functor}
+
+% Lean: HomotopyHypothesis/RelativeCylinder/FunctorFillers.lean and FunctorFillerSet.lean; part (b) of
+% Proposition prop:functor-filler-set is restated in Main.lean.
+
+This subsection proves the converse of Proposition~\ref{prop:relative-cylinder-functor}. A relative
+cylinder functor $F$ for the chosen relative cylinders gives a filler set $\ffs F$ that is
+consistent and defined at every marked generator, and the canonical cells relative to $\ffs F$ are
+the images of middle cells under $F$.
+
+Let $\gext D$ be a globular extension with composition operations $\cops$, and let $F$ be a relative
+cylinder functor for the family of the chosen relative cylinders $\relcyl{T,S}$ over $\gext D$ and
+$\cops$ (Definitions~\ref{def:chosen-relative-cylinder} and~\ref{def:relative-cylinder-functor}).
+For tables $T$ and $T'$, markings $S$ of $T$ and $S'$ of $T'$ and a morphism of models
+$w\colon\trep{T'}\to\trep T$ with $S'=\tpre w{\tgensub S}$, we write
+\[
+  F(w)\colon\relcyl{T',S'}\to\relcyl{T,S}
+\]
+for the morphism of $F$ at $w$; the markings will be clear from the context. For a $k$-cell $\psi$
+of $\trep T$, the morphism of models $\fm\psi\colon\trep{\pt k}\to\trep T$ named by $\psi$
+(Definition~\ref{def:family-morphism}) sends the generating cell of the main disk $\pdisk k$ to
+$\psi$ (Lemmas~\ref{lem:table-cell-leg} and~\ref{lem:family-morphism-point}(a)). In the notation
+$u(e)$ of Definition~\ref{def:family-morphism}, $\fm\psi(\pdisk k)=\psi$.
+
+\begin{definition}[The filler set of a relative cylinder functor]
+  \label{def:functor-filler-set}
+  \lean{HomotopyHypothesis.Model.pointMarking, HomotopyHypothesis.Model.RelCylFunctor.cell,
+    HomotopyHypothesis.Model.RelCylFunctor.fillerSet}
+  \leanok
+  \uses{def:relative-cylinder-functor, def:chosen-relative-cylinder,
+    def:table-marking, def:table-preimage, def:table-generated-submodel, def:family-morphism,
+    def:point-table, def:table-main-disk, def:table-representable, def:completion,
+    def:presented-extension, def:filler-set}
+  Let $\gext D$ be a globular extension, $\cops$ composition operations on $\gext D$, and $F$ a
+  relative cylinder functor for the family of the chosen relative cylinders $\relcyl{T,S}$ over
+  $\gext D$ and $\cops$. Let $T$ be a table, $S$ a marking of $T$, $k\ge0$ and $\psi$ a $k$-cell of
+  $\trep T$ outside $\tgensub S$.
+  \begin{enumerate}
+    \item[(1)] The \emph{marking of $\psi$} is the marking $\pmark S\psi=\tpre{\fm\psi}{\tgensub S}$
+      of the point table $\pt k$: for every cell $e$ of $\gs{\pt k}$,
+      \[
+        e\in\pmark S\psi\quad\text{if and only if}\quad\fm\psi(e)\in\tgensub S .
+      \]
+      The main disk $\pdisk k$ is a mark of $\pmark S\psi$.
+    \item[(2)] The \emph{cell of $F$ at $\psi$} is the $(k+1)$-cell
+      \[
+        \fcell F\psi=F(\fm\psi)\bigl(\mu_{\pdisk k}\bigr)
+      \]
+      of $\relcyl{T,S}$, where $\mu_{\pdisk k}$ is the middle cell of $\relcyl{\pt k,\pmark S\psi}$
+      at the main disk and $F(\fm\psi)\colon\relcyl{\pt k,\pmark S\psi}\to\relcyl{T,S}$ is the
+      morphism of $F$ at $\fm\psi$.
+    \item[(3)] Let now $\Theta$ be a globular completion and $\gext D=\gext E$ a presented extension
+      over $\Theta$ (Definition~\ref{def:presented-extension}). The \emph{filler set of $F$} is the
+      filler set $\ffs F$ on $\gext E$ for $\cops$ (Definition~\ref{def:filler-set}) with
+      \[
+        \ffs F(X,S)=\fcell F{\outp X}
+      \]
+      for every table $T$, every $n\ge0$, every generator $X\in\pgen Tn$ and every marking $S$ of
+      $T$. It is defined at every marked generator.
+  \end{enumerate}
+\end{definition}
+
+\begin{proof}
+  \leanok
+  \uses{lem:table-cell-leg, lem:family-morphism-point, cor:output-not-in-generated-submodel}
+  (1) The preimage $\tpre{\fm\psi}{\tgensub S}$ is a sub-presheaf of $\gs{\pt k}$
+  (Definition~\ref{def:table-preimage}). It does not contain the main disk, since
+  $\fm\psi(\pdisk k)=\psi$ (Lemmas~\ref{lem:table-cell-leg} and~\ref{lem:family-morphism-point}(a))
+  lies outside $\tgensub S$; so it is a marking with the mark $\pdisk k$.
+  (3) The output $\outp X$ lies outside $\tgensub S$, because $S$ misses a cell of $\gs T$
+  (Corollary~\ref{cor:output-not-in-generated-submodel}); so the cell $\fcell F{\outp X}$ is defined
+  by~(2).
+\end{proof}
+
+\begin{lemma}[The cell of a relative cylinder functor at a mark]
+  \label{lem:functor-cell-mark}
+  \lean{HomotopyHypothesis.Model.RelCylFunctor.cell_tableGen}
+  \leanok
+  \uses{def:functor-filler-set, def:relative-cylinder-functor, def:chosen-relative-cylinder,
+    def:table-marking, def:table-generated-submodel}
+  Let $\gext D$ be a globular extension, $\cops$ composition operations on $\gext D$, $F$ a relative
+  cylinder functor for the family of the chosen relative cylinders over $\gext D$ and $\cops$, $T$ a
+  table, $S$ a marking of $T$ and $v$ a mark of $S$ of dimension $k$ whose generating cell lies
+  outside $\tgensub S$. Then the cell of $F$ at the generating cell of $v$ is the middle cell
+  $\mu_v$ of $\relcyl{T,S}$ at $v$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{def:relative-cylinder-functor, def:functor-filler-set}
+  Write $\psi$ for the generating cell of $v$. The morphism $\fm\psi$ is the morphism $\fm v$ of
+  condition~(iii) of Definition~\ref{def:relative-cylinder-functor}, and the marking
+  $\pmark S\psi=\tpre{\fm v}{\tgensub S}$ has the mark $\pdisk k$
+  (Definition~\ref{def:functor-filler-set}(1)). Condition~(iii) says
+  $F(\fm v)(\mu_{\pdisk k})=\mu_v$, and the left side is $\fcell F\psi$.
+\end{proof}
+
+From here to the end of the section, $\Theta$ is a globular completion, $\gext E$ a presented
+extension over $\Theta$, $\cops$ composition operations on $\gext E$ and $F$ a relative cylinder
+functor for the family of the chosen relative cylinders over $\gext E$ and $\cops$.
+
+\begin{lemma}[Cells of a relative cylinder functor along a morphism]
+  \label{lem:functor-cells-along}
+  \lean{HomotopyHypothesis.Model.RelCylFunctor.map_cell,
+    HomotopyHypothesis.Model.RelCylFunctor.map_mid_eq}
+  \leanok
+  \uses{def:functor-filler-set, def:completion, def:presented-extension, def:relative-cylinder-functor,
+    def:chosen-relative-cylinder, def:table-marking, def:table-preimage,
+    def:table-generated-submodel, def:table-submodel-pair, def:table-representable}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $\cops$
+  composition operations on $\gext E$ and $F$ a relative cylinder functor for the family of the
+  chosen relative cylinders over $\gext E$ and $\cops$. Let $T$ and $T'$ be tables, $S$ a marking of
+  $T$, $S'$ a marking of $T'$ and $w\colon\trep{T'}\to\trep T$ a morphism of models with
+  $S'=\tpre w{\tgensub S}$.
+  \begin{enumerate}
+    \item[(a)] For every $k$-cell $\chi$ of $\trep{T'}$ outside $\tgensub{S'}$, the cell $w(\chi)$
+      lies outside $\tgensub S$, and
+      \[
+        F(w)\bigl(\fcell F\chi\bigr)=\fcell F{w(\chi)} .
+      \]
+    \item[(b)] For every mark $e$ of $S'$, the cell $w(e)$ lies outside $\tgensub S$, and
+      $F(w)(\mu'_e)=\fcell F{w(e)}$, where $\mu'_e$ is the middle cell of $\relcyl{T',S'}$ at $e$.
+  \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{thm:membership-preimage, lem:family-morphism-point, lem:functor-cell-mark,
+    lem:table-generated-submodel, lem:presented-cellular}
+  (a) The cell $w(\chi)$ lies outside $\tgensub S$ by Theorem~\ref{thm:membership-preimage}(a),
+  since $\tgensub{S'}=\tgensub{\tpre w{\tgensub S}}$. Let $\chi$ have dimension $k$. Step 1. By
+  Theorem~\ref{thm:membership-preimage}(b),
+  $\tpre{\fm\chi}{\tgensub{S'}}=\tpre{(w\circ\fm\chi)}{\tgensub S}$, so condition~(ii) of
+  Definition~\ref{def:relative-cylinder-functor} applies to $w$ and $\fm\chi$ and gives
+  $F(w)\circ F(\fm\chi)=F(w\circ\fm\chi)$. Step 2. The composite $w\circ\fm\chi$ is $\fm{w(\chi)}$,
+  since both send the main disk to $w(\chi)$ (Lemma~\ref{lem:family-morphism-point}(b)), and the
+  marking $\pmark{S'}\chi$ is then $\pmark S{w(\chi)}$. So
+  $F(w)(\fcell F\chi)=F(\fm{w(\chi)})(\mu_{\pdisk k})=\fcell F{w(\chi)}$. (b) Since $\gext E$ is
+  cellular (Lemma~\ref{lem:presented-cellular}), the generating cell of the mark $e$ lies outside
+  $\tgensub{S'}$ (Lemma~\ref{lem:table-generated-submodel}(c)), and $\mu'_e=\fcell F{e}$ by
+  Lemma~\ref{lem:functor-cell-mark}, where $\fcell F e$ is the cell of $F$ at the generating cell of
+  $e$. Part~(a) concludes.
+\end{proof}
+
+\begin{lemma}[Compatibility at a cell whose canonical cells are cells of the functor]
+  \label{lem:functor-cells-compatible}
+  \lean{HomotopyHypothesis.Model.RelCylFunctor.isCompatibleAt_of_cells}
+  \leanok
+  \uses{def:functor-filler-set, def:completion, def:presented-extension, def:filler-set,
+    def:canonical-cells, def:family-compatible-at, def:table-submodel-pair, def:iterated-face}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $\cops$
+  composition operations on $\gext E$, $F$ a relative cylinder functor for the family of the chosen
+  relative cylinders over $\gext E$ and $\cops$, and $\Phi$ a filler set on $\gext E$ for $\cops$.
+  Let $T$ be a table, $S$ a marking of $T$ and $\psi$ a $k$-cell of $\trep T$ outside $\tgensub S$.
+  Suppose that the canonical cell $\cancell S\psi$ of $\relcyl{T,S}$ relative to $\Phi$
+  (Definition~\ref{def:canonical-cells}) is defined and equals $\fcell F\psi$, and that for every
+  $j<k$ and every face $\psi'\in\{\src_j(\psi),\tgt_j(\psi)\}$ outside $\tgensub S$ the canonical
+  cell $\cancell S{\psi'}$ is defined and equals $\fcell F{\psi'}$. Then the canonical cells are
+  compatible with $\pairdat{\relcyl S}$ at $\psi$ (Definition~\ref{def:family-compatible-at}).
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  \uses{lem:canonical-cell-output, lem:family-compatible-natural, cor:family-compatible-transport,
+    thm:membership-preimage, lem:functor-cells-along, lem:pair-values-unfold, lem:family-morphism-point}
+  Write $S_\psi=\pmark S\psi$, $J'=\relcyl{\pt k,S_\psi}$ with datum $(\beta',\theta',\mu')$, and
+  $(\beta,\theta,\mu)$ for the datum of $\relcyl{T,S}$. Step 1. The datum $\pairdat{J'}$ is
+  compatible relative to $\Phi$ at the main disk and at its faces outside $\tgensub{S_\psi}$, and
+  its canonical cells there are the middle cells $\mu'$ (Lemma~\ref{lem:canonical-cell-output}(a)
+  and~(b)). Step 2. The family $z\mapsto\cancell S{\fm\psi(z)}$ is compatible at the main disk with
+  the image of $\pairdat{J'}$ under $F(\fm\psi)$, by Lemma~\ref{lem:family-compatible-natural}
+  applied to $F(\fm\psi)$ with the canonical cells of $J'$ as $V$ and this family as $V'$. Its
+  hypothesis $V'(z)=F(\fm\psi)(V(z))$ at the main disk and at its faces is checked as follows. At
+  the main disk,
+  $F(\fm\psi)(\mu'_{\pdisk k})=\fcell F\psi=\cancell S\psi$ by the hypothesis. At a face $e$ of the
+  main disk that is a mark of $S_\psi$, $F(\fm\psi)(\mu'_e)=\fcell F{\fm\psi(e)}$ by
+  Lemma~\ref{lem:functor-cells-along}(b), and $\fm\psi(e)$ is the corresponding face of $\psi$, at
+  which the hypothesis applies. At a face in $S_\psi$ the canonical cell of $J'$ is undefined
+  (Lemma~\ref{lem:pair-values-unfold}(a)). Step 3. Condition~(i) of
+  Definition~\ref{def:relative-cylinder-functor} gives $F(\fm\psi)\circ\beta'=\beta\circ\fm\psi$ and
+  $F(\fm\psi)\circ\theta'=\theta\circ\fm\psi$, and a cell $z$ of $\trep{\pt k}$ lies in
+  $\tgensub{S_\psi}$ if and only if $\fm\psi(z)$ lies in $\tgensub S$
+  (Theorem~\ref{thm:membership-preimage}(a)). So Corollary~\ref{cor:family-compatible-transport},
+  applied to $\fm\psi$, to the data $\dimg{F(\fm\psi)}{\pairdat{J'}}$ and $\pairdat{\relcyl S}$, and
+  to the family $z\mapsto\cancell S{\fm\psi(z)}$ and the canonical cells, which agree along
+  $\fm\psi$, carries the compatibility at the main disk to the compatibility of the canonical
+  cells with $\pairdat{\relcyl S}$ at $\fm\psi(\pdisk k)=\psi$
+  (Lemma~\ref{lem:family-morphism-point}(a)).
+\end{proof}
+
+\begin{proposition}[Relative cylinder functors give consistent filler sets]
+  \label{prop:functor-filler-set}
+  \lean{HomotopyHypothesis.Model.RelCylFunctor.canonicalCell_fillerSet,
+    HomotopyHypothesis.RelCylinders.isConsistent_fillerSet}
+  \leanok
+  \uses{def:functor-filler-set, def:completion, def:presented-extension, def:canonical-cells,
+    def:consistent-filler-set, def:filler-set-defined-everywhere, def:table-submodel-pair}
+  Let $\Theta$ be a globular completion, $\gext E$ a presented extension over $\Theta$, $\cops$
+  composition operations on $\gext E$ and $F$ a relative cylinder functor for the family of the
+  chosen relative cylinders $\relcyl{T,S}$ over $\gext E$ and $\cops$, with filler set $\ffs F$
+  (Definition~\ref{def:functor-filler-set}).
+  \begin{enumerate}
+    \item[(a)] For every table $T$, every marking $S$ of $T$, every $k\ge0$ and every $k$-cell
+      $\psi$ of $\trep T$ outside $\tgensub S$, the canonical cell $\cancell S\psi$ of
+      $\relcyl{T,S}$ relative to $\ffs F$ (Definition~\ref{def:canonical-cells}) is defined and
+      \[
+        \cancell S\psi=\fcell F\psi .
+      \]
+    \item[(b)] The filler set $\ffs F$ is consistent (Definition~\ref{def:consistent-filler-set})
+      and defined at every marked generator of $\gext E$
+      (Definition~\ref{def:filler-set-defined-everywhere}).
+  \end{enumerate}
+\end{proposition}
+
+\begin{proof}
+  \leanok
+  \uses{thm:presented-normal-form, lem:relative-rank-faces, lem:canonical-cell-output,
+    lem:functor-cell-mark, lem:functor-cells-compatible, lem:pair-values-unfold,
+    lem:functor-cells-along, lem:marking-relative-cylinder}
+  (a) Fix $T$ and $S$. We prove~(a) by induction on the rank $\relrank\psi$ of $\psi$ relative to
+  the base of the complex $\trep T$ (Definition~\ref{def:relative-rank}), with the cases given by
+  the normal form of the cells of $\trep T$ (Theorem~\ref{thm:presented-normal-form}). By the
+  induction hypothesis and Lemma~\ref{lem:relative-rank-faces}, (a) holds at the proper faces of
+  every cell of smaller rank, the base of $\trep T$ being empty; so, by
+  Lemma~\ref{lem:functor-cells-compatible}, the canonical cells are compatible with
+  $\pairdat{\relcyl S}$ at every cell of smaller rank outside $\tgensub S$.
+
+  Case 1: $\psi$ is an attached cell, the generating cell of a cell $v$ of $\gs T$. Since $\psi$
+  lies outside $\tgensub S$, $v$ is a mark of $S$, and $\cancell S\psi=\mu_v$
+  (Lemma~\ref{lem:canonical-cell-output}(a)), which is $\fcell F\psi$ by
+  Lemma~\ref{lem:functor-cell-mark}.
+
+  Case 2: $\psi=\gcell Wu$ with $W\in\pgen{T'}n$ and $u\colon\trep{T'}\to\trep T$; let
+  $S''=\tpre u{\tgensub S}$. The members $u(e)$ have smaller rank, so the canonical cells are
+  compatible with $\pairdat{\relcyl S}$ at $u(e)$ for every mark $e$ of $S''$, and $\ffs F$ is
+  defined at $(W,S'')$. By Lemma~\ref{lem:pair-values-unfold}(c),
+  $\cancell S\psi=\cylmor u(\ffs F(W,S''))$, where $\cylmor u$ is the lift of the datum
+  $(\beta\circ u,\theta\circ u,e\mapsto\cancell S{u(e)})$ pulled back along $u$. The morphism $F(u)$
+  carries the datum of $\relcyl{T',S''}$ to this datum: the bottom and the top by condition~(i) of
+  Definition~\ref{def:relative-cylinder-functor}, and the middle cell at a mark $e$ because
+  $F(u)(\mu''_e)=\fcell F{u(e)}=\cancell S{u(e)}$ (Lemma~\ref{lem:functor-cells-along}(b) and the
+  induction hypothesis). By the uniqueness of lifts (Lemma~\ref{lem:marking-relative-cylinder}(2)),
+  $\cylmor u=F(u)$. Hence
+  $\cancell S\psi=F(u)(\fcell F{\outp W})=\fcell F{u(\outp W)}=\fcell F\psi$ by
+  Lemma~\ref{lem:functor-cells-along}(a).
+
+  (b) The filler set $\ffs F$ is defined at every marked generator by its definition. Let $X\in\pgen
+  Tn$, $S$ a marking of $T$ and $x=\ffs F(X,S)=\fcell F{\outp X}$. By~(a) and
+  Lemma~\ref{lem:functor-cells-compatible}, the canonical cells are compatible with
+  $\pairdat{\relcyl S}$ at every cell of $\trep T$ outside $\tgensub S$. This gives clause~(i) of
+  Definition~\ref{def:filler-relative} at the faces of $\outp X$. At $\outp X$ itself the canonical
+  cell is $x$ by~(a), and its compatibility says $x\colon\canconj S{\outp X}\Rightarrow\theta(\outp
+  X)$, which is clause~(ii).
+\end{proof}
+
+\begin{remark}[The two directions]
+  \label{rem:functor-filler-set}
+  Proposition~\ref{prop:relative-cylinder-functor} obtains a relative cylinder functor from a
+  consistent filler set defined at every marked generator, and
+  Proposition~\ref{prop:functor-filler-set} obtains such a filler set from a relative cylinder
+  functor. The cells $\fcell F\psi$ do not depend on a filler set, and
+  Lemma~\ref{lem:functor-cell-mark} and Lemma~\ref{lem:functor-cells-along} use only
+  conditions~(i)--(iii) of Definition~\ref{def:relative-cylinder-functor}. The filler set enters
+  only through the canonical cells, which Proposition~\ref{prop:functor-filler-set}(a) identifies
+  with the cells $\fcell F\psi$. Corollary~\ref{cor:contraction-filler-set} applies the proposition
+  to the relative cylinder functor of a global contraction of a coherator.
+\end{remark}

@@ -1,0 +1,88 @@
+% Macros added for the models chapter.
+% Each macro is the notation fixed in the section named in its comment; once that
+% section is written, the notation section of the conventions chapter lists the macro.
+% The chapter also uses, from common.tex, \Mod (models), \Dm (globe models), \Bd
+% (boundary data), \src, \tgt, \yon, and, from macros/prerequisites.tex and
+% macros/prerequisites2.tex, \yelt, \yev, \eltsub, \cvert, \reflcolim and
+% \reflunit. All names below start with "mod" so that they cannot clash with the
+% macros of other chapters. Some are used before the Models chapter and keep
+% their names: the restriction \modres from Section "Presheaves and the Yoneda
+% bijection" of the Prerequisites chapter on, and the cell macros from Section
+% "Cells and boundaries in a presheaf" of the Globular chapter on.
+
+% Restriction and the empty presheaf (Section "Presheaves and the Yoneda
+% bijection"); the empty model (Section "Models").
+% The argument is braced so that primed or subscripted arguments work.
+\newcommand{\modres}[2]{{#1}^{*}#2}          % \modres{f}{x} = X(f)(x); for a globe map g, \modres{g}{x} = X(\iota g)(x)
+\newcommand{\modempty}{\varnothing}          % the empty presheaf, and the empty model
+
+% Cells and boundaries (Section "Cells and boundaries in a presheaf", Globular chapter).
+\newcommand{\modcell}[2]{#1_{#2}}            % \modcell{X}{n} = X(\iota D_n), the set of n-cells of the presheaf X
+\newcommand{\modpar}{\parallel}              % a \modpar b: the cells a and b are parallel
+\newcommand{\modPar}[2]{\mathrm{Par}_{#2}(#1)} % \modPar{X}{m}: the set of parallel pairs of m-cells of X
+\newcommand{\modbdzero}{\ast}                % the unique boundary datum of dimension 0
+\newcommand{\modbdry}[1]{\partial #1}        % \modbdry{x}: the boundary datum of the cell x
+% The images of a parallel pair p and of a boundary datum \beta under a morphism
+% of presheaves g are written g(p) and g(\beta), as images under morphisms of
+% globular extensions are in the globular chapter; no macro is needed. The member
+% of a parallel pair p named by a face label \varepsilon is written p_\varepsilon.
+
+% Attaching cells (Section "Attaching cells").
+\newcommand{\modattlift}[3]{\langle #2,#3\rangle_{#1}} % \modattlift{i}{g}{z}: the morphism out of the attachment i given by the morphism g and the fillers z
+
+% Relative cell complexes (Section "Relative cell complexes").
+\newcommand{\modstage}[2]{#1^{(#2)}}         % \modstage{X}{k}: the k-th model of a chain starting at X
+\newcommand{\modcells}[1]{\mathrm{Cell}(#1)}            % \modcells{Y}: the cells of all dimensions of the presheaf Y, the pairs (m, y) of m >= 0 and an m-cell y
+\newcommand{\modidx}[1]{A_{#1}}                          % \modidx{P}: the index set of the presentation P, the pairs (k, a) of a step k and an index a of the cells attached at step k
+\newcommand{\modcellof}[2]{\operatorname{cell}_{#1}(#2)} % \modcellof{P}{r}: the attached cell of the index r of P, with its dimension, an element of \modcells{X'}
+\newcommand{\modpush}[2]{{#1}_{*}#2}                    % \modpush{e}{P}: the presentation P pushed along the isomorphism e of its target
+\newcommand{\modba}[1]{\operatorname{ba}_{#1}}          % \modba{P}: the map from the cells of the base and the indices of P to the cells of the target
+
+% Chains of models (Section "Chains of models").
+\newcommand{\modrank}[2]{\rho_{#1}(#2)}                 % \modrank{P}{y}: the stage rank of the element y of the target of the presentation P
+\newcommand{\modnew}[2]{\mathrm{New}_{#1}(#2)}          % \modnew{n}{b}: the new elements of stage n at the object b, those not coming from stage n-1
+\newcommand{\modnewmap}[2]{\nu^{#1}_{#2}}               % \modnewmap{\gamma}{b}: the map (n, w) |-> \gamma_{n+1}(w) on the new elements at b
+
+% Composites of relative cell complexes (Section "Composites of relative cell complexes").
+\newcommand{\modtriv}[1]{\operatorname{triv}_{#1}}      % \modtriv{X}: the trivial presentation of the identity of the model X
+
+% Globe and boundary models (Section "Globes and boundaries as models").
+\newcommand{\modgen}[1]{\gamma_{#1}}         % \modgen{n}: the generic n-cell, the identity of \iota D_n, a cell of D^n
+
+% Submodels (Section "Submodels"); matches \eltsub of macros/prerequisites2.tex.
+\newcommand{\modgensub}[1]{\langle\!\langle #1 \rangle\!\rangle_{\mathrm{mod}}} % the closure under amalgamation of the element #1; on a model, the submodel it generates
+
+% The cocone data of a globular extension (Section "Models").
+\newcommand{\modtabdata}[1]{\mathsf{c}^{#1}}           % \modtabdata{E}: the cocone data of the chosen colimit cocones \thzCh{E}{T} of the table diagrams of E
+
+% The reflection into models (Section "The reflection into models").
+\newcommand{\modrefl}[1]{\mathrm{L}#1}                 % \modrefl{X}: the model LX reflecting the presheaf X, the presheaf \reflcolim{\modtabdata{E}}{X} regarded as a model
+\newcommand{\modlift}[1]{\operatorname{lift}(#1)}      % \modlift{g}: the factorization through a reflection of a morphism g to a model
+
+% Formal cells, attachments and boundary models (Section "Attachments and
+% boundary models exist").
+\newcommand{\modcarries}[3]{#1\colon #2\rightsquigarrow #3} % \modcarries{f}{\beta}{x}: the morphism f carries the boundary datum \beta to the element x
+\newcommand{\modfcpsh}[2]{#1[#2]}                      % \modfcpsh{X}{K}: the presheaf X with formal cells adjoined along the cell data K; auxiliary, not an attachment
+\newcommand{\modfccell}[1]{\xi_{#1}}                   % \modfccell{a}: the formal cell of index a (not \varphi_a, the component of a morphism of presheaves)
+\newcommand{\modattach}[2]{#1\cup_{#2}}                % \modattach{X}{K}: the attachment of the cells of K to the model X, the model \modrefl{(\modfcpsh{X}{K})}
+\newcommand{\modpair}[1]{\operatorname{pair}(#1)}      % \modpair{u}: the cell data with the two indices \sigma, \tau, both of dimension n with boundary datum u
+\newcommand{\modbdmodel}[1]{\partial\Dm{#1}}           % \modbdmodel{n}: the boundary model of dimension n built by attaching cells
+\newcommand{\modbdu}[1]{u_{#1}}                        % \modbdu{n}: its universal boundary datum
+
+% Models of a completion (Section "Models of a completion"): the nerve of a globular
+% set W over a globular extension E, a presheaf on E that is a model when E is a
+% completion, and the unit of a presheaf P on E into the nerve of its globular set.
+\newcommand{\nerve}[2]{\mathrm{N}_{#1}(#2)}             % \nerve{E}{W}: the nerve N_E(W) of the globular set W
+\newcommand{\nerveunit}[1]{u_{#1}}                      % \nerveunit{P}: the unit u_P : P -> N_E(iota^* P)
+
+
+% Limits and colimits of models (Sections "Limits and directed colimits of models" and
+% "Colimits of models").
+\newcommand{\modincl}{\mathrm{in}}                     % \modincl: the inclusion \fullincl{P} of \Mod{E} into \Psh{E}, P the property of being a model
+\newcommand{\modterm}{\mathbf{1}}                      % \modterm: the terminal model, one element at every object
+
+% Finitely presentable models (Section "Finitely presentable models"): the stages of a model in
+% the proof of Lemma lem:model-directed-presented.
+\newcommand{\stlabel}[2]{\operatorname{pos}_{#1}(#2)}  % \stlabel{L}{v}: the chosen position of the member v in the list L of elements of a model
+\newcommand{\stsys}[1]{D_{#1}}                         % \stsys{s}: the finite system of generators and relations of the stage s
+\newcommand{\stgen}[2]{g_{#1}(#2)}                     % \stgen{s}{v}: the generator of Q_{D_s} standing for the member v of the list of the stage s
